@@ -68,6 +68,10 @@ const EXPORTS = {
         'markdownToPlainText',
         'parseMarkdown',
         'redactText',
+        'filterByQuery',
+        'foldText',
+        'matchesQuery',
+        'queryWords',
     ],
     schemas: [
         'ID_PATTERN',
