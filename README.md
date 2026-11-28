@@ -20,7 +20,6 @@ Viewer search finds historical map entries and present-day streets and places wi
 
 Automatic point suggestions use the city bounds and a margin. [Archive placement](docs/research/M20-import-local.md) describes how the matcher handles distant points.
 
-
 ### Start your own map (no install)
 
 **[Start the setup wizard for a new place →](https://start-historic-city.web.app/)**
