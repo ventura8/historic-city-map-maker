@@ -5,6 +5,7 @@ import type { AdminGeorefKey } from './ro.js';
  * Partial while the translation goes on: a key not here shows in English.
  */
 export const ja: Readonly<Partial<Record<AdminGeorefKey, string>>> = {
+    'adminContent.georef.osmStreets': 'OSM の道路',
     'adminContent.georef.transform.affine': 'アフィン変換（少なくとも3つのペア）',
     'adminContent.georef.transform.poly2': '2次多項式（ペアは6つ以上）',
     'adminContent.georef.transform.tps': '薄板スプライン（ペアは10組以上）',

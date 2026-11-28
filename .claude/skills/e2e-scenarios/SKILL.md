@@ -71,3 +71,5 @@ Specs import `test` and `expect` from `e2e/support/test.ts` (`../../support/test
 After dragging a map to turn it, wait for two consecutive bearing readings to agree before comparing the compass or saving a shot direction.
 
 For the focused year pill, exercise wrapping from the active layer, retained slider focus, the live announcement and controller input after blur in `e2e/specs/viewer/year-pill-input.spec.ts`.
+
+The georeferencer’s OSM streets scenario serves a synthetic Streets v8 vector tile and checks the rendered roads, waterways and churches over a published layer.

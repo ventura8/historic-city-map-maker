@@ -54,7 +54,7 @@ describe('<hcm-georef-page>', () => {
         click(button(element, 'Discard changes'));
         click(button(element, 'Undo'));
         deepAll(element, 'button.pair')[1]?.click();
-        (deepAll(element, '.use input')[0] as HTMLInputElement).click();
+        (deep(element, 'tr[data-pair="g1"] input[type="checkbox"]') as HTMLInputElement).click();
         click(nth(element, 'table.residuals hcm-icon-button', 2));
         const shows = deep(element, 'select#map-shows') as HTMLSelectElement;
         shows.value = 'reference:s2';

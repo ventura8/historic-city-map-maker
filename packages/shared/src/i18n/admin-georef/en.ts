@@ -55,6 +55,7 @@ export const en: Readonly<Record<AdminGeorefKey, string>> = {
     'adminContent.georef.noScanSeries': 'Placed sheet by sheet, so no single picture. Choose Fix the tiles on the series.',
     'adminContent.georef.openSeries': 'Open the series',
     'adminContent.georef.stitchedOnly': 'Joined sheets, to check only: no points here. Choose Fix the tiles on the series.',
+    'adminContent.georef.osmStreets': 'OSM streets',
     'adminContent.georef.shows.map': 'The map shows',
     'adminContent.georef.shows.layer': '{name} ({year})',
     'adminContent.georef.shows.layerNote': 'Under the pairs: the published layer {name} ({year}). Automatic steps still use Sentinel-2.',

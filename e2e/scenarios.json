@@ -8140,6 +8140,26 @@
             "notes": "The owner's requests for beta.1, 2026-11-12 (DECISIONS-for-review.md §173). Tests: e2e/admin/specs/imagery/georef-ghost.spec.ts, packages/admin/test/georef/removing.test.ts, packages/ui/test/admin/georef/georef-remove-page.test.ts."
         },
         {
+            "id": "S-A16-HAPPY-OSM-STREETS",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "happy",
+            "title": "Show current OSM landmarks on the reference map",
+            "asserts": "The toggle draws a street, river and church over a published layer and removes them when cleared.",
+            "tier": "e2e-admin",
+            "status": "exists"
+        },
+        {
+            "id": "S-A16-BAD-OSM-UNRELATED-POI",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "bad",
+            "title": "Unrelated places are excluded from the reference overlay",
+            "asserts": "A shop in the mocked vector tile stays hidden when the editor shows OSM streets.",
+            "tier": "e2e-admin",
+            "status": "exists"
+        },
+        {
             "id": "S-A16-HAPPY-GEOREF-MAP-SHOWS",
             "behaviour": "A16",
             "area": "admin",

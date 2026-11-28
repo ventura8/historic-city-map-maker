@@ -225,12 +225,10 @@ function mapShows(context: GeorefContext): TemplateResult {
     return when(
         choices.length > 1,
         () =>
-            html`<div class="field shows">
-                <label for="map-shows">${contentText(locale, 'adminContent.georef.shows.map')}</label>
+            html`<label for="map-shows">${contentText(locale, 'adminContent.georef.shows.map')}</label>
                 <select id="map-shows" @change=${change}>
                     ${choices.map((choice) => html`<option value=${choice.value} ?selected=${choice.value === shown}>${choice.label}</option>`)}
-                </select>
-            </div>`,
+                </select>`,
     );
 }
 
@@ -257,7 +255,18 @@ function attribution(locale: UiLocale, view: GeorefViewState): string {
 
 function mapPane(context: GeorefContext): TemplateResult {
     const { locale, view, intents } = context;
-    return html`${mapShows(context)}
+    return html`<div class="field shows">
+            ${mapShows(context)}
+            <label class="use">
+                <input
+                    type="checkbox"
+                    .checked=${view.osmStreets}
+                    ?disabled=${view.map !== 'ready'}
+                    @change=${(event: Event) => intents?.setOsmStreets((event.currentTarget as HTMLInputElement).checked)}
+                />
+                ${contentText(locale, 'adminContent.georef.osmStreets')}
+            </label>
+        </div>
         <hcm-admin-map
             .status=${view.map}
             .locale=${locale}
@@ -279,6 +288,7 @@ function mapPane(context: GeorefContext): TemplateResult {
             }}
         ></hcm-admin-map>
         ${turnButtons(context, 'map')}
+
         <p class="note">${attribution(locale, view)}</p>`;
 }
 

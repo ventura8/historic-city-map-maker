@@ -56,6 +56,7 @@ export const ro = {
     'adminContent.georef.noScanSeries': 'Pusă foaie cu foaie, deci fără o singură imagine. Alege Repară foile pe serie.',
     'adminContent.georef.openSeries': 'Deschide seria',
     'adminContent.georef.stitchedOnly': 'Foi îmbinate, doar de verificat: fără puncte aici. Alege Repară foile pe serie.',
+    'adminContent.georef.osmStreets': 'Străzi OSM',
     'adminContent.georef.shows.map': 'Harta arată',
     'adminContent.georef.shows.layer': '{name} ({year})',
     'adminContent.georef.shows.layerNote': 'Sub perechi: stratul publicat {name} ({year}). Pașii automați folosesc tot Sentinel-2.',

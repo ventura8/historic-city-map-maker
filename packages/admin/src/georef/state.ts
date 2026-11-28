@@ -193,6 +193,7 @@ export interface GeorefState {
     /** The city's published layers, oldest first: what the map pane can show besides the reference. */
     readonly baseLayers: readonly BaseLayerItem[];
     /** The published layer the map pane shows under the pairs (null: the reference alone); kept while the admin is open. */
+    readonly osmStreets: boolean;
     readonly base: string | null;
 }
 
@@ -214,7 +215,7 @@ export const INITIAL_GEOREF: GeorefState = {
         refusal: null,
     },
     ...{ transform: 'affine', saved: null, showPreview: true, previewOpacity: 0.7, map: 'none', pane: 'scan', suggestions: NO_SUGGESTIONS },
-    ...{ linked: true, scanFollow: null, baseLayers: [], base: null, rotateLinked: true, scanAngle: 0 },
+    ...{ linked: true, scanFollow: null, baseLayers: [], osmStreets: false, base: null, rotateLinked: true, scanAngle: 0 },
 };
 
 export interface GeorefIntents {
@@ -250,6 +251,7 @@ export interface GeorefIntents {
     setTransform(kind: GeorefTransform): void;
     setReference(kind: ReferenceKind): void;
     /** The map pane shows a published layer under the pairs (null: the reference alone). */
+    setOsmStreets(visible: boolean): void;
     setBase(id: string | null): void;
     setPreviewOpacity(percent: number): void;
     togglePreview(show: boolean): void;

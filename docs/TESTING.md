@@ -4,6 +4,8 @@ How **Historic City Map Maker** is tested: the tiers, the fakes and seams, the e
 
 Every tier runs **inside the quality image** (`hcm-quality:local`), never on the host: Node 24, JDK 21 for the emulators, Chromium, Firefox and WebKit for Playwright, GDAL for the pipeline.
 
+The georeferencer’s OSM streets test serves a synthetic Mapbox Streets vector tile with a road, river, church and shop. Playwright checks which features render above a published layer and clears the overlay again.
+
 ## Tiers
 
 | Tier | Runner | What it proves | Status |

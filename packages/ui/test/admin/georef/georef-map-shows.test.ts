@@ -21,6 +21,20 @@ describe('the list of what the map pane shows', () => {
     beforeAll(defineImagery);
     afterEach(cleanup);
 
+    it('requests the OSM overlay on a ready map', async () => {
+        const { element, area } = await georefPage(georefState({ map: 'ready' }), { locale: 'ro' });
+        const toggle = deep(element, '.shows input') as HTMLInputElement;
+        expect(toggle.labels?.[0]?.textContent.trim()).toBe('Străzi OSM');
+        expect(toggle.checked).toBe(false);
+        toggle.click();
+        expect(area.calls).toContain('setOsmStreets true');
+    });
+
+    it('disables the OSM overlay while the map is unavailable', async () => {
+        const { element } = await georefPage(georefState({ map: 'no-token' }));
+        expect((deep(element, '.shows input') as HTMLInputElement).disabled).toBe(true);
+    });
+
     it('happyPath_theListOffersTheReferencesAndThePublishedLayersAndSaysWhichIsShown @S-A16-HAPPY-GEOREF-MAP-SHOWS', async () => {
         const { element, area } = await georefPage(georefState({ baseLayers: LAYERS, reference: 'osm' }));
         const select = deep(element, 'select#map-shows') as HTMLSelectElement;

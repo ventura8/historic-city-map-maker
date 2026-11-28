@@ -5,6 +5,7 @@ import type { AdminGeorefKey } from './ro.js';
  * Partial while the translation goes on: a key not here shows in English.
  */
 export const ar: Readonly<Partial<Record<AdminGeorefKey, string>>> = {
+    'adminContent.georef.osmStreets': 'شوارع OSM',
     'adminContent.georef.transform.poly2': 'دالة متعددة الحدود من الدرجة الثانية (على الأقل 6 أزواج)',
     'adminContent.georef.transform.tps': 'دالة التنعيم باستخدام ألواح رقيقة (على الأقل 10 أزواج)',
     'adminContent.georef.tooFew.one': 'أضف {missing} زوجًا إضافيًا لهذا التحويل.',

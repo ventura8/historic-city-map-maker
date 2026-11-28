@@ -14,6 +14,7 @@ import type { ImageryWorld } from '../../support/imagery.js';
 import { adminMapReady } from '../../support/map.js';
 import { ADMIN_LOCK, adminPath, expect, test } from '../../support/test.js';
 import { addPair, expectPanesAligned, georeferencerReady, georefText, landmark, showPane } from './georef.js';
+import { expectOsmOverlay } from './osm-streets.js';
 import {
     bringIntoView,
     cornerPoints,
@@ -238,7 +239,15 @@ test(
 
 test(
     'A published layer is re-georeferenced without losing its tiles',
-    { tag: ['@S-A16-HAPPY-REGEOREF-LAYER', '@S-A16-HAPPY-EDIT-POINTS-PUBLISHED', '@S-A16-HAPPY-GEOREF-MAP-SHOWS'] },
+    {
+        tag: [
+            '@S-A16-HAPPY-REGEOREF-LAYER',
+            '@S-A16-HAPPY-EDIT-POINTS-PUBLISHED',
+            '@S-A16-HAPPY-GEOREF-MAP-SHOWS',
+            '@S-A16-HAPPY-OSM-STREETS',
+            '@S-A16-BAD-OSM-UNRELATED-POI',
+        ],
+    },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
         test.setTimeout(480_000);
         const fixtures = { emulators: adminWorld.emulators, api: mockApiRequest, upstream };
@@ -262,6 +271,7 @@ test(
         await shows.selectOption(`layer:${layer.id}`);
         await expect(page.locator('.map-pane > p.note')).toContainText('(1966)');
         await expect.poll(async () => (await mapFacts(page)).layers.some((id) => id.includes(layer.id))).toBe(true);
+        await expectOsmOverlay(page, lang);
         await expectPanesAligned(page, lang);
         await expectStateSound(page, adminVisit('georef.map-shows', lang));
         await shows.selectOption('reference:osm');

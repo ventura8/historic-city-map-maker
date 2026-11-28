@@ -250,6 +250,10 @@ export const IMAGERY_STATES = {
         title: 'Georeferencer: Edit points on the version the map shows, the note on what saving does',
         visit: 'specs/imagery/layer-geometry.spec.ts',
     },
+    'georef.osm-streets': {
+        title: 'Georeferencer with OSM streets over a published layer',
+        visit: 'specs/imagery/layer-geometry.spec.ts',
+    },
     'georef.map-shows': {
         title: 'Georeferencer: the map pane showing a published layer under the pairs, chosen from The map shows',
         visit: 'specs/imagery/layer-geometry.spec.ts',

@@ -6,7 +6,7 @@ import { AREA_ELEMENTS as GEOREF } from '../../../src/admin/areas/georef.js';
 import { AREA_ELEMENTS as IMAGERY } from '../../../src/admin/areas/imagery.js';
 import type { AdminStatePort } from '../../../src/admin/admin-port.js';
 import type { ListStatePort } from '../../../src/admin/content-port.js';
-import type { GeorefIntentsPort, GeorefVersionPort, GeorefViewState } from '../../../src/admin/georef/georef-port.js';
+import type { GeorefIntentsPort, GeorefViewState } from '../../../src/admin/georef/georef-port.js';
 import type {
     ImageryIntentsPort,
     ImageryViewState,
@@ -24,6 +24,10 @@ import { SCENE_USE_CHUNK } from '../../../src/admin/imagery/scene-detail.js';
 import { APPROVAL_MAP_CHUNK } from '../../../src/admin/imagery/lazy-version.js';
 import { FakeArea } from '../editing/fake-area.js';
 import { adminState, deep, deepAll, defineAll, FakeAdminApp, mount, updated } from '../shell/fake-app.js';
+
+import { georefVersion } from '../georef/version-fixture.js';
+
+export { georefReference, georefVersion } from '../georef/version-fixture.js';
 
 export function ready<Item>(items: readonly Item[], more: Partial<ListStatePort<Item>> = {}): ListStatePort<Item> {
     return { status: 'ready', items, hasMore: false, reconnecting: false, failure: null, ...more };
@@ -230,29 +234,6 @@ export function blankImage(): string {
     return canvas.toDataURL('image/png');
 }
 
-export function georefReference(
-    overrides: Partial<NonNullable<GeorefVersionPort['reference']>> = {},
-): NonNullable<GeorefVersionPort['reference']> {
-    return {
-        bounds: [
-            [25.95, 44.33],
-            [26.25, 44.55],
-        ],
-        ...{ osmPath: 'x/reference-osm.png', s2Path: 'x/reference-s2.jpg', s2Date: '2025-08-03' },
-        ...overrides,
-    };
-}
-
-export function georefVersion(overrides: Partial<GeorefVersionPort> = {}): GeorefVersionPort {
-    return {
-        ...{ id: 'job-1966', layerId: 'kh-4a-1966', label: { ro: 'KH-4A Corona, 12 iulie 1966', en: 'KH-4A Corona, 12 July 1966' } },
-        ...{ state: 'needs_gcps', scan: { width: 2000, height: 1000, previewScale: 0.5, previewPath: 'x/scan-preview.jpg' } },
-        reference: georefReference(),
-        editable: true,
-        ...overrides,
-    };
-}
-
 export function georefState(overrides: Partial<GeorefViewState> = {}): GeorefViewState {
     return {
         ...{
@@ -274,6 +255,7 @@ export function georefState(overrides: Partial<GeorefViewState> = {}): GeorefVie
             scanFollow: null,
             scanDetail: null,
             baseLayers: [],
+            osmStreets: false,
             base: null,
             rotateLinked: true,
         },

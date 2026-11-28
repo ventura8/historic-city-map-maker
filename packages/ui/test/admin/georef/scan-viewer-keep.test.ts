@@ -116,22 +116,28 @@ describe('the scan pane opens where the city likely lies (admin sweep 2026-11-14
     });
 });
 
+/** Encode each distinct tile size once, including the scan's clipped right and bottom edges. */
+function jpegTile(width: number, height: number): Blob {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const url = canvas.toDataURL('image/jpeg');
+    const bytes = Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (char) => char.charCodeAt(0));
+    return new Blob([bytes], { type: 'image/jpeg' });
+}
+
 /** A `scan-tiles.bin` of a `width` × `height` picture in tiles of `tile` px, each a JPEG of its own size. */
-async function tilesFile(width: number, height: number, tile: number): Promise<Blob> {
+function tilesFile(width: number, height: number, tile: number): Blob {
     const pieces: Blob[] = [];
+    const sizes = new Map<string, Blob>();
     for (let top = 0; top < height; top += tile) {
         for (let left = 0; left < width; left += tile) {
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.min(tile, width - left);
-            canvas.height = Math.min(tile, height - top);
-            canvas.getContext('2d')?.fillRect(0, 0, canvas.width, canvas.height);
-            pieces.push(
-                await new Promise<Blob>((resolve) => {
-                    canvas.toBlob((blob) => {
-                        resolve(blob ?? new Blob());
-                    }, 'image/jpeg');
-                }),
-            );
+            const w = Math.min(tile, width - left);
+            const h = Math.min(tile, height - top);
+            const key = `${String(w)}x${String(h)}`;
+            const piece = sizes.get(key) ?? jpegTile(w, h);
+            sizes.set(key, piece);
+            pieces.push(piece);
         }
     }
     const first = 24 + 4 * (pieces.length + 1);
@@ -153,7 +159,7 @@ describe('the ghost and the sharper scan on the scan pane', () => {
         const element = await viewer();
         element.ghost = { x: 1000, y: 600 };
         // The 2000 × 1200 scan at its own pixels in tiles of 256 px: 8 columns by 5 rows.
-        element.detail = { file: await tilesFile(2000, 1200, 256), scale: 1 };
+        element.detail = { file: tilesFile(2000, 1200, 256), scale: 1 };
         await frames(element);
         expect(dashed).toHaveBeenCalled();
         // The whole scan fits the pane: the preview is enough, no tile is decoded.
@@ -203,7 +209,7 @@ describe('the ghost and the sharper scan on the scan pane', () => {
         element.detail = { file: new Blob(['not a tiles file, but long enough to hold a header']), scale: 1 };
         await frames(element);
         // A file still being read when the detail goes: dropped.
-        element.detail = { file: await tilesFile(2000, 1200, 256), scale: 1 };
+        element.detail = { file: tilesFile(2000, 1200, 256), scale: 1 };
         element.detail = null;
         await frames(element);
 

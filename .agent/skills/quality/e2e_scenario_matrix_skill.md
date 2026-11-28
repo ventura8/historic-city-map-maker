@@ -150,3 +150,5 @@ Pitfalls the M1 specs met:
 - Findings 48 and 49 of 2026-11-01 (lessons 320, 321): a request the network never answers is played with `page.route(url, (route) => route.abort('addressunreachable'))` (the network is an external boundary), with the page's clock moved past the admin transport's retries; each abort is a console error to claim. A card that can fail and then succeed is tested in that order, asserting the earlier failure is gone (a Setup card keeps empty `role="alert"` regions: filter by the message, or by `/\S/`). A Setup step that turns `ok` hands the detail pane over: show it again before reading its state.
 
 After dragging a map to turn it, wait for two consecutive bearing readings to agree before comparing the compass or saving a shot direction.
+
+For the georeferencer’s OSM streets control, serve the Streets v8 TileJSON and vector tile through page routes. Check rendered features over a published raster, including a non-church point that the filter excludes.

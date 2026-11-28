@@ -294,7 +294,7 @@ When an old scan or satellite frame needs your points in the georeferencer, a fe
   - **Poly2** (from 6 points): adds a gentle curve across the image. Use it for a wider scan, a slightly creased paper map or a satellite frame with mild lens bend.
   - **TPS** (thin-plate spline): bends the image locally to match each point. Use it for an older or hand-drawn map that stretches unevenly from one neighbourhood to another — only with plenty of well-spread points, or the outer edges can twist.
 - **Never use Mapbox Satellite to align**: Mapbox's terms do not allow using Mapbox Satellite as a reference for placing points. Always align against **OpenStreetMap**, **Sentinel-2**, or one of your city's already published layers (**The map shows** above the panes).
-- **Coming soon: OpenStreetMap streets overlay**: an OpenStreetMap streets overlay right over the old map is planned, so you will be able to see today's street lines directly on top of the scan while placing points and checking the fit.
+- **OSM streets**: the **OSM streets** switch on the reference map draws today's streets, rivers and churches from OpenStreetMap over it, so you can see where a street of the old map runs today while placing points and checking the fit.
 
 ### Landsat
 

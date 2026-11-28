@@ -86,6 +86,7 @@ export interface GeorefViewState {
     /** The sharper scan once the pane zoomed past the preview: its tiles' file and its pixels per scan pixel. */
     /** The city's published layers, oldest first, and the one the map pane shows under the pairs (null: the reference alone). */
     readonly baseLayers: readonly { readonly id: string; readonly label: GeorefVersionPort['label']; readonly year: number }[];
+    readonly osmStreets: boolean;
     readonly base: string | null;
     readonly scanDetail: { readonly file: Blob; readonly scale: number } | null;
     readonly reference: ReferenceKindPort | null;
@@ -130,6 +131,7 @@ export interface GeorefIntentsPort {
     select(id: string | null): void;
     remove(id: string): void;
     /** The map pane shows a published layer under the pairs (null: the reference alone). */
+    setOsmStreets(visible: boolean): void;
     setBase(id: string | null): void;
     /** The panes turn together, or each on its own. */
     setRotateLinked(linked: boolean): void;

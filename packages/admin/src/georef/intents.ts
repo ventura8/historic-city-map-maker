@@ -3,6 +3,8 @@
  */
 import { clamp, type Gcp, type GeorefTransform, type LayerVersionDoc } from '@hcm/shared';
 
+import { nativeMap } from '@hcm/ui/map';
+
 import type { LiveDoc } from '../content/doc.js';
 import type { BaseLayers } from './base-layers.js';
 import type { Store } from '../state/store.js';
@@ -10,6 +12,7 @@ import type { GeorefMap } from './georef-map.js';
 import type { GeorefPictures } from './georef-pictures.js';
 import type { PairHistory } from './history.js';
 import type { LinkedPanes } from './link.js';
+import { showOsmStreets } from './osm-streets.js';
 import { moveGeo, togglePair, type GeoPosition, type PixelPosition } from './pairs.js';
 import type { PersistBase } from './persist.js';
 import { removePair, type RemovingHost } from './removing.js';
@@ -182,8 +185,25 @@ function linkIntents(actions: GeorefIntentActions): Pick<GeorefIntents, 'setLink
     };
 }
 
+function referenceIntents(actions: GeorefIntentActions): Pick<GeorefIntents, 'setOsmStreets' | 'setBase'> {
+    return {
+        setOsmStreets: (visible) => {
+            const port = actions.map.port;
+            const map = port === null ? null : nativeMap(port);
+            if (map !== null) {
+                showOsmStreets(map, visible);
+                actions.cell.update({ osmStreets: visible });
+            }
+        },
+        setBase: (id) => {
+            actions.bases.choose(id);
+        },
+    };
+}
+
 function pageIntents(actions: GeorefIntentActions): Pick<GeorefIntents, PageIntent> {
     return {
+        ...referenceIntents(actions),
         retry: () => {
             actions.doc.retry();
         },
@@ -192,9 +212,6 @@ function pageIntents(actions: GeorefIntentActions): Pick<GeorefIntents, PageInte
         },
         setReference: (kind) => {
             actions.setReference(kind);
-        },
-        setBase: (id) => {
-            actions.bases.choose(id);
         },
         setPreviewOpacity: (percent) => {
             const previewOpacity = clamp(Math.round(percent), 0, 100) / 100;
@@ -224,6 +241,9 @@ function pageIntents(actions: GeorefIntentActions): Pick<GeorefIntents, PageInte
         compassMap: () => actions.map.port,
         attachMap: (container) => {
             actions.map.attach(container);
+            if (actions.cell.state.osmStreets && actions.map.port === null) {
+                actions.cell.update({ osmStreets: false });
+            }
         },
         zoomBy: (delta) => {
             actions.map.zoomBy(delta);
