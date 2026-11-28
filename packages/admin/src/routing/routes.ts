@@ -177,6 +177,12 @@ function routePath(hash: string): string {
     return at === -1 ? path : path.slice(0, at);
 }
 
+/** The list filter's part of a hash (`#/layers?q=1982` → `?q=1982`, '' for none): kept when the address is rewritten. */
+export function routeQuery(hash: string): string {
+    const at = hash.indexOf('?');
+    return at === -1 ? '' : hash.slice(at);
+}
+
 export function parseAdminRoute(hash: string): AdminRoute | null {
     const { segments, cityId } = withoutCity(routePath(hash).split('/'));
     const [first = '', ...params] = segments;

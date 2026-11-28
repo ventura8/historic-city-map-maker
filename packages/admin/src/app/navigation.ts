@@ -7,7 +7,7 @@
 import { showsShell } from '../auth/auth-state.js';
 import type { PageRegistry } from '../routing/pages.js';
 import { isBlankAddress, navigationDestinations, resolveAdminRoute, RETURN_TO_KEY, type RouteContext } from '../routing/router.js';
-import { ADMIN_ROUTE_SPECS, adminRouteHash, parseAdminRoute, type AdminRoute, type RouteStanding } from '../routing/routes.js';
+import { ADMIN_ROUTE_SPECS, adminRouteHash, parseAdminRoute, routeQuery, type AdminRoute, type RouteStanding } from '../routing/routes.js';
 import type { NoticeInput, ShellState, ShellStateAccess } from '../state/state.js';
 import { cityName } from './current-city.js';
 import type { HashLocation, KeyValueStore, Unsubscribe } from './ports.js';
@@ -274,7 +274,7 @@ export class Navigation {
         if (notice !== null) {
             return true;
         }
-        return isBlankAddress(hash) ? this.#prefixed(route) : address !== hash;
+        return isBlankAddress(hash) ? this.#prefixed(route) : `${address}${routeQuery(hash)}` !== hash;
     }
 
     #apply(hash: string): void {
@@ -306,7 +306,8 @@ export class Navigation {
         const context = this.#context();
         const address = this.#address(route);
         if (this.#rewrites(hash, route, address, notice)) {
-            this.#deps.location.setHash(address, true);
+            // The list filter's query (`?q=1982`) stays on its own page; a redirect elsewhere drops it.
+            this.#deps.location.setHash(notice === null ? `${address}${routeQuery(hash)}` : address, true);
         }
         if (notice !== null) {
             this.#deps.shell.update({ notice: this.#deps.shell.notice(notice) });

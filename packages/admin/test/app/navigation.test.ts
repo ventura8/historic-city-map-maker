@@ -56,6 +56,23 @@ describe('Navigation', () => {
         expect(n.location.writes.filter((write) => write.hash === '#/photos')).toHaveLength(1);
     });
 
+    it('happyPath_aListFiltersQueryInTheAddressIsKeptOnLoad', () => {
+        const n = navigation('#/admins?q=ana');
+
+        n.change({ auth: 'admin', mode: 'normal' });
+
+        expect(n.shell.get().route).toEqual({ id: 'admins', params: [] });
+        expect(n.location.writes).toEqual([]);
+    });
+
+    it('badPath_aRedirectWithAMessageDropsTheListFiltersQuery', () => {
+        const n = navigation('#/nowhere?q=ana');
+
+        n.change({ auth: 'admin', mode: 'normal' });
+
+        expect(n.location.writes.every((write) => !write.hash.includes('?'))).toBe(true);
+    });
+
     it('happyPath_aLinkOpensItsPageAndEachRouteIsOnePageView', () => {
         const n = navigation('');
         n.change({ auth: 'admin', mode: 'normal' });
