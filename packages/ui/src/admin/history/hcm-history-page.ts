@@ -11,6 +11,7 @@ import type { AdminRouteIdPort } from '../admin-port.js';
 import type { AreaPort, ContentPort } from '../content-port.js';
 import { AreaPage } from '../editing/area-page.js';
 import { editingStyles } from '../editing/editing-styles.js';
+import { ListQuery } from '../editing/list-query.js';
 import { listBody, reconnectingStatus } from '../editing/states.js';
 import { EMPTY } from '../shell/empty.js';
 import { contentText, noticeOf } from '../shell/text.js';
@@ -50,6 +51,13 @@ export class HcmHistoryPage extends AreaPage<HistoryViewState, HistoryIntentsPor
     static override readonly styles = [...editingStyles, historyStyles];
 
     protected readonly route: AdminRouteIdPort = 'history';
+    /** The list filter (owner, 2026-11-28): what changed, its id and the change's summary (who, how). */
+    readonly #query = new ListQuery<HistoryItemPort>(this, (item) => [
+        nameText(this.locale, item),
+        summaryText(this.locale, item, this.state?.user?.uid ?? null, this.view?.people ?? {}),
+        item.entity,
+        item.entityId,
+    ]);
     /** The entry whose revert (or restore) is being asked about. */
     declare confirming: HistoryItemPort | null;
 
@@ -98,6 +106,7 @@ export class HcmHistoryPage extends AreaPage<HistoryViewState, HistoryIntentsPor
         const list = html`<div class="list-head">
                 <div class="filters">${this.#entitySelect(locale, view)} ${this.#actionSelect(locale, view)}</div>
                 ${reconnectingStatus(locale, view.recent.reconnecting)} ${this.#refusal(locale, view)}
+                ${this.#query.box(locale, view.recent.items)}
             </div>
             ${listBody(
                 locale,
@@ -110,6 +119,7 @@ export class HcmHistoryPage extends AreaPage<HistoryViewState, HistoryIntentsPor
                         html`<ul class="rows">
                             ${items.map((item) => this.#recentRow(locale, view, item))}
                         </ul>`,
+                    shown: this.#query.keep,
                 },
             )}`;
         const body = html`<hcm-empty-state icon="history" .text=${contentText(locale, 'adminContent.history.choose')}></hcm-empty-state>`;

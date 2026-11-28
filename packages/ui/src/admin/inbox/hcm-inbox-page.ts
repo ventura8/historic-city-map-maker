@@ -14,6 +14,7 @@ import type { AdminRouteIdPort } from '../admin-port.js';
 import type { AreaPort, ContentPort } from '../content-port.js';
 import { AreaPage } from '../editing/area-page.js';
 import { editingStyles } from '../editing/editing-styles.js';
+import { ListQuery } from '../editing/list-query.js';
 import { formatWhen, listBody, reconnectingStatus } from '../editing/states.js';
 import { EMPTY } from '../shell/empty.js';
 import { contentText, noticeOf } from '../shell/text.js';
@@ -96,6 +97,8 @@ class HcmInboxPage extends AreaPage<InboxViewState, InboxIntentsPort> {
     static override readonly styles = [...editingStyles, visuallyHidden, inboxStyles];
 
     protected readonly route: AdminRouteIdPort = 'inbox';
+    /** The list filter (owner, 2026-11-28): the message in the admin's language and the kind. */
+    readonly #query = new ListQuery<InboxRowPort>(this, (row) => [notificationMessage(this.locale, row), row.kind, row.severity]);
 
     protected storeOf(content: ContentPort): AreaPort<InboxViewState, InboxIntentsPort> | null {
         return content.inbox;
@@ -127,6 +130,7 @@ class HcmInboxPage extends AreaPage<InboxViewState, InboxIntentsPort> {
                 html`<ul class="rows" data-inbox>
                     ${rows.map((row) => this.#row(locale, row))}
                 </ul>`,
+            shown: this.#query.keep,
         };
         return html`<section aria-labelledby="inbox-list">
             <div class="head">
@@ -135,7 +139,7 @@ class HcmInboxPage extends AreaPage<InboxViewState, InboxIntentsPort> {
                     >${contentText(locale, 'adminContent.notify.markAllRead')}</hcm-button
                 >
             </div>
-            ${reconnectingStatus(locale, view.list.reconnecting)}
+            ${reconnectingStatus(locale, view.list.reconnecting)} ${this.#query.box(locale, view.list.items)}
             ${listBody(locale, view.list, { empty: 'adminContent.notify.empty', icon: 'notifications' }, handlers)}
         </section>`;
     }

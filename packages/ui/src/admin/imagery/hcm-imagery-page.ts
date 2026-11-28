@@ -14,13 +14,14 @@ import { MAPBOX_GL_CSS_URL } from '../../map/mapbox-loader.js';
 import type { AdminRouteIdPort } from '../admin-port.js';
 import type { AreaPort, ContentPort } from '../content-port.js';
 import { AreaPage } from '../editing/area-page.js';
+import { ListQuery } from '../editing/list-query.js';
 import { cityRoleOfState } from '../shell/city-role.js';
 import { EMPTY } from '../shell/empty.js';
 import { contentText } from '../shell/text.js';
 import { trackAreaFunnels } from '../editing/area-funnel.js';
 import type { ImageryContext, ImageryQuestion } from './context.js';
 import { guardBanner } from './guard-banner.js';
-import type { ImageryIntentsPort, ImageryTabPort, ImageryViewState } from './imagery-port.js';
+import type { ImageryIntentsPort, ImageryTabPort, ImageryViewState, SceneItemPort } from './imagery-port.js';
 import { imageryStyles } from './imagery-styles.js';
 import { numberText } from './imagery-text.js';
 import { openOrderCount } from './orders/order-list.js';
@@ -208,9 +209,21 @@ class HcmImageryPage extends AreaPage<ImageryViewState, ImageryIntentsPort> {
         this.requestUpdate();
     });
 
+    /** The scene list's filter (owner, 2026-11-28): the frame's id, camera, dataset, date, year and status. */
+    readonly #sceneQuery = new ListQuery<SceneItemPort>(this, (scene) => [
+        scene.displayId,
+        scene.id,
+        scene.sensorName,
+        scene.dataset,
+        scene.date,
+        scene.year,
+        scene.status,
+    ]);
+
     #context(view: ImageryViewState): ImageryContext {
         return {
             ...{ locale: this.locale, view, intents: this.intents, readOnly: this.readOnly, app: this.app, hold: this.#hold },
+            sceneQuery: this.#sceneQuery,
             owner: cityRoleOfState(this.state) === 'owner',
             self: this.state?.user?.uid ?? '',
             href: (params) => this.href(params),

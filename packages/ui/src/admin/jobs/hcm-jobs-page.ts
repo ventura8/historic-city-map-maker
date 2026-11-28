@@ -15,6 +15,7 @@ import type { AdminRouteIdPort } from '../admin-port.js';
 import type { AreaPort, ContentPort } from '../content-port.js';
 import { AreaPage } from '../editing/area-page.js';
 import { editingStyles } from '../editing/editing-styles.js';
+import { ListQuery } from '../editing/list-query.js';
 import { current, errorTemplate, formatWhen, listBody, loadingTemplate, reconnectingStatus, whoText } from '../editing/states.js';
 import { guardBanner } from '../imagery/guard-banner.js';
 import { EMPTY } from '../shell/empty.js';
@@ -96,6 +97,15 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
     ];
 
     protected readonly route: AdminRouteIdPort = 'jobs';
+    /** The list filter (owner, 2026-11-28): the job's kind in the admin's language, its id, status, step and who started it. */
+    readonly #query = new ListQuery<JobItemPort>(this, (job) => [
+        jobTypeText(this.locale, job.type),
+        jobRowDetail(this.locale, job),
+        job.id,
+        job.type,
+        job.status,
+        job.createdBy,
+    ]);
     /** The Cancel question is open. */
     declare confirming: boolean;
     /** The Resume processing question is open. */
@@ -167,7 +177,7 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
                 <div class="chips" role="group" aria-label=${contentText(locale, 'adminContent.jobs.filterLabel')}>
                     ${FILTER_ORDER.map((filter) => this.#chip(locale, view.filter, filter))}
                 </div>
-                ${reconnectingStatus(locale, view.list.reconnecting)}
+                ${reconnectingStatus(locale, view.list.reconnecting)} ${this.#query.box(locale, view.list.items)}
             </div>
             ${pauseAllActions(locale, view.pausingAll || this.readOnly, (action) => void this.intents?.pauseAll(action))}
             ${guardBanner(locale, view.guard, {
@@ -187,6 +197,7 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
                         html`<ul class="rows">
                             ${items.map((job) => this.#row(locale, job, job.id === view.detail?.id))}
                         </ul>`,
+                    shown: this.#query.keep,
                 },
             )}`;
     }

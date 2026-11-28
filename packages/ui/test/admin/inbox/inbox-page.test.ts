@@ -7,6 +7,7 @@ import { DEFAULT_PUSH_KINDS, NOTIFICATION_KINDS } from '@hcm/shared';
 import { axeViolations } from '@hcm/test-support/axe';
 import { html } from 'lit';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import { AREA_ELEMENTS } from '../../../src/admin/areas/inbox.js';
 import { notificationMessage } from '../../../src/admin/inbox/hcm-inbox-page.js';
@@ -185,5 +186,34 @@ describe('<hcm-inbox-page>', () => {
 
         expect(deepAll(element, 'hcm-switch').every((control) => control.hasAttribute('disabled'))).toBe(true);
         expect(deep(deep(element, '[data-settings] .actions'), 'hcm-button').hasAttribute('disabled')).toBe(true);
+    });
+});
+
+// Owner, 2026-11-28: the notifications are filtered by their message in the admin's language.
+describe('<hcm-inbox-page> filter', () => {
+    beforeAll(() => {
+        defineAll();
+        AREA_ELEMENTS.define(customElements);
+    });
+    afterEach(() => {
+        cleanup();
+        history.replaceState(null, '', location.pathname);
+    });
+
+    it('happyPath_aWordOfTheMessageKeepsThatNotification', async () => {
+        const { element } = await inboxPage(inboxState());
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'corona');
+        await updated(element);
+        expect(deepAll(element, 'a.row').map((link) => link.getAttribute('href'))).toEqual(['#/imagery/version/job-1']);
+    });
+
+    it('badPath_noNotificationMatchesSaysSo', async () => {
+        const { element } = await inboxPage(inboxState());
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'nimic');
+        await updated(element);
+        expect(deepAll(element, 'a.row')).toEqual([]);
+        expect(deepText(element)).toContain('Nothing in the list matches “nimic”.');
     });
 });

@@ -341,9 +341,14 @@ function sceneRows(context: ImageryContext): TemplateResult {
     const more = (): void => {
         intents?.more();
     };
-    const shown = hold === undefined ? view.visible : hold.order(view.visible);
-    return html`${countLine(locale, shown.length, view.scenes.hasMore)} ${hold?.note(locale)}
+    const shown = filteredScenes(context, hold === undefined ? view.visible : hold.order(view.visible));
+    return html`${context.sceneQuery?.box(locale, view.visible)} ${countLine(locale, shown.length, view.scenes.hasMore)} ${hold?.note(locale)}
     ${listWindow(locale, shown, view.scenes.hasMore, { more, items: rows })}`;
+}
+
+/** The scenes the list filter keeps (all of them without one). */
+function filteredScenes(context: ImageryContext, scenes: readonly SceneItemPort[]): readonly SceneItemPort[] {
+    return context.sceneQuery === undefined ? scenes : context.sceneQuery.keep(scenes);
 }
 
 /** USGS is not set up (or its token was refused): nothing to search with. */

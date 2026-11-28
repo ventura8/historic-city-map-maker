@@ -13,6 +13,7 @@ import type { AdminRouteIdPort } from '../admin-port.js';
 import type { AreaPort, ContentPort } from '../content-port.js';
 import { AreaPage } from '../editing/area-page.js';
 import { editingStyles } from '../editing/editing-styles.js';
+import { ListQuery } from '../editing/list-query.js';
 import { countLine, listWindow, loadingTemplate } from '../editing/states.js';
 import { conflictBanner, field, issueAt, saveBar, saveStateOf } from '../layers/form-parts.js';
 import { EMPTY } from '../shell/empty.js';
@@ -72,6 +73,8 @@ class HcmStoriesPage extends AreaPage<StoriesViewState, StoriesIntentsPort> {
     declare newTitle: string;
 
     protected readonly route: AdminRouteIdPort = 'stories';
+    /** The list filter (owner, 2026-11-28): the title in both languages, the id and the years. */
+    readonly #query = new ListQuery<StoryItemPort>(this, (item) => [item.title.ro, item.title.en, item.id, item.yearStart, item.yearEnd]);
 
     constructor() {
         super();
@@ -160,8 +163,9 @@ class HcmStoriesPage extends AreaPage<StoriesViewState, StoriesIntentsPort> {
         const more = (): void => {
             this.intents?.more();
         };
-        return html`${countLine(locale, list.items.length, list.hasMore)}
-        ${listWindow(locale, list.items, list.hasMore, { more, items: rows })}`;
+        const shown = this.#query.keep(list.items);
+        return html`${this.#query.box(locale, list.items)} ${countLine(locale, shown.length, list.hasMore)}
+        ${listWindow(locale, shown, list.hasMore, { more, items: rows })}`;
     }
 
     /** No story yet, or none read yet. */

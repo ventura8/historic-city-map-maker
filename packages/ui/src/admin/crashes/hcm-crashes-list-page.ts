@@ -15,6 +15,7 @@ import type { AreaPort, ContentPort } from '../content-port.js';
 import { visuallyHidden } from '../../components/styles.js';
 import { AreaPage } from '../editing/area-page.js';
 import { editingStyles } from '../editing/editing-styles.js';
+import { ListQuery } from '../editing/list-query.js';
 import { formatWhen, listWindow, loadingTemplate } from '../editing/states.js';
 import { EMPTY } from '../shell/empty.js';
 import { contentText, noticeOf } from '../shell/text.js';
@@ -95,6 +96,16 @@ export class HcmCrashesListPage extends AreaPage<CrashesViewState, CrashesIntent
     static override readonly styles = [...editingStyles, crashStyles, statisticsStyles, visuallyHidden];
 
     protected readonly route: AdminRouteIdPort = 'crashes';
+    /** The list filter (owner, 2026-11-28): the message, service, version, page, browser and the first stack frames. */
+    readonly #query = new ListQuery<CrashGroupPort>(this, (group) => [
+        group.message,
+        group.service,
+        group.version,
+        group.page,
+        group.client,
+        group.groupId,
+        ...(group.frames ?? []),
+    ]);
 
     protected storeOf(content: ContentPort): AreaPort<CrashesViewState, CrashesIntentsPort> | null {
         return content.crashes;
@@ -189,7 +200,8 @@ export class HcmCrashesListPage extends AreaPage<CrashesViewState, CrashesIntent
                 void this.intents?.more();
             }
         };
-        return listWindow(locale, view.groups, view.nextPageToken !== null, { more, items: rows });
+        return html`${this.#query.box(locale, view.groups)}
+        ${listWindow(locale, this.#query.keep(view.groups), view.nextPageToken !== null, { more, items: rows })}`;
     }
 
     #failure(locale: UiLocale, view: CrashesViewState): TemplateResult {

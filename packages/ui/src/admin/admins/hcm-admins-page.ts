@@ -15,6 +15,7 @@ import type { AdminNoticeInputPort, AdminRouteIdPort } from '../admin-port.js';
 import type { AreaPort, ContentPort } from '../content-port.js';
 import { AreaPage } from '../editing/area-page.js';
 import { editingStyles } from '../editing/editing-styles.js';
+import { ListQuery } from '../editing/list-query.js';
 import { current, formatDay, loadingTemplate, whoText } from '../editing/states.js';
 import { EMPTY } from '../shell/empty.js';
 import { contentText, noticeOf, shellText } from '../shell/text.js';
@@ -78,6 +79,8 @@ export class HcmAdminsPage extends AreaPage<AdminsViewState, AdminsIntentsPort> 
     static override readonly styles = [...editingStyles, adminsStyles];
 
     protected readonly route: AdminRouteIdPort = 'admins';
+    /** The list filter (owner, 2026-11-28): an admin's name, role and id. */
+    readonly #query = new ListQuery<Admin>(this, (admin) => [nameOf(this.locale, admin), rowDetail(this.locale, admin), admin.uid]);
     /** The invitation dialog is open. */
     declare inviting: boolean;
     /** The dialog's message (an invalid address, a refusal). */
@@ -156,8 +159,9 @@ export class HcmAdminsPage extends AreaPage<AdminsViewState, AdminsIntentsPort> 
         const selected = view.selected;
         return html`<div class="pane">
             <h2>${shellText(locale, 'adminShell.nav.admins')}</h2>
+            ${this.#query.box(locale, view.list.admins)}
             <ul class="rows flush">
-                ${view.list.admins.map((admin) => this.#adminRow(locale, admin, selected?.kind === 'admin' && selected.uid === admin.uid))}
+                ${this.#query.keep(view.list.admins).map((admin) => this.#adminRow(locale, admin, selected?.kind === 'admin' && selected.uid === admin.uid))}
             </ul>
             <h2>${shellText(locale, 'adminShell.admins.pending')}</h2>
             ${

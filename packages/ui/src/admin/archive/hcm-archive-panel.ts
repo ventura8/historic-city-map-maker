@@ -11,6 +11,7 @@ import type { AdminArchiveKey } from '@hcm/shared/admin-archive';
 import { trackFunnel } from '@hcm/shared/funnels';
 import { html, type PropertyValues, type TemplateResult } from 'lit';
 
+import { ListQuery } from '../editing/list-query.js';
 import { errorTemplate } from '../editing/states.js';
 import { EMPTY } from '../shell/empty.js';
 import type { ArchiveRowPort, ArchiveViewPort, LocalFilePort, LocalImportPort } from './archive-port.js';
@@ -40,6 +41,8 @@ export function archiveName(path: string, source: 'folder' | 'zip'): string {
 export class HcmArchivePanel extends ArchiveElement {
     /** The archives listed when the card first read them (null before): any other one arrived since. */
     #known: ReadonlySet<string> | null = null;
+    /** The list filter (owner, 2026-11-28): an archive's folder name and id. */
+    readonly #query = new ListQuery<ArchiveRowPort>(this, (row) => [row.name, row.id]);
 
     protected override updated(changed: PropertyValues): void {
         super.updated(changed);
@@ -202,9 +205,10 @@ export class HcmArchivePanel extends ArchiveElement {
         const rows =
             view.archives.length === 0
                 ? html`<p class="note" data-state="no-archives">${this.t('adminArchive.none')}</p>`
-                : html`<ul class="rows">
-                      ${view.archives.map((row) => html`<li>${this.#row(row)}</li>`)}
-                  </ul>`;
+                : html`${this.#query.box(this.locale, view.archives)}
+                      <ul class="rows">
+                          ${this.#query.keep(view.archives).map((row) => html`<li>${this.#row(row)}</li>`)}
+                      </ul>`;
         return html`<h4>${this.t('adminArchive.archives')}</h4>
             ${rows}`;
     }
