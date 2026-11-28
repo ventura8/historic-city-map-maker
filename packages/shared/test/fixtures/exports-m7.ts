@@ -14,6 +14,7 @@ export const M7_EXPORTS: readonly string[] = [
     'PROPOSER_DEVICES',
     'calibrationProposerSchema',
     'workerDocSchema',
+    'deviceGrantSchema',
     // Pause (the owner's request of 2026-11-13): a job, every job, a computer.
     'PAUSED_BY_COMPUTER',
     'pausedSchema',

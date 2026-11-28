@@ -9,7 +9,7 @@ import type { ContentServices } from '../content/services.js';
 import { CallableFailure } from '../firebase/ports.js';
 import { codeOf } from './deletion.js';
 
-export interface RejoinRefusal {
+interface RejoinRefusal {
     readonly code: ApiErrorCode;
     readonly params?: Readonly<Record<string, string>>;
 }

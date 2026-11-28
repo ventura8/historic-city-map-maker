@@ -64,7 +64,8 @@ def choose_segment(pixels: UInt8Array, size: tuple[int, int], candidates: Sequen
         left, top, right, bottom = candidate.box
         x, y = math.floor(left * sx), math.floor(top * sy)
         u, v = min(sums.shape[1] - 1, math.ceil(right * sx)), min(sums.shape[0] - 1, math.ceil(bottom * sy))
-        return float(sums[v, u] - sums[y, u] - sums[v, x] + sums[y, x]) / max(1, (u - x) * (v - y))
+        total: float = float(sums[v, u] - sums[y, u] - sums[v, x] + sums[y, x])
+        return total / max(1, (u - x) * (v - y))
 
     best = max(candidates or _sliding(size), key=score)
     if score(best) <= 0:
