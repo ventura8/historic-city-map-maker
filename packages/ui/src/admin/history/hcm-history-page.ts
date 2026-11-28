@@ -54,7 +54,7 @@ export class HcmHistoryPage extends AreaPage<HistoryViewState, HistoryIntentsPor
     /** The list filter (owner, 2026-11-28): what changed, its id and the change's summary (who, how). */
     readonly #query = new ListQuery<HistoryItemPort>(this, (item) => [
         nameText(this.locale, item),
-        summaryText(this.locale, item, this.state?.user?.uid ?? null, this.view?.people ?? {}),
+        summaryText(this.locale, item, this.#self(), this.#people()),
         item.entity,
         item.entityId,
     ]);
@@ -148,6 +148,15 @@ export class HcmHistoryPage extends AreaPage<HistoryViewState, HistoryIntentsPor
                 ${ACTION_FILTERS.map((action) => html`<option value=${action} ?selected=${action === view.filter.action}>${actionFilterText(locale, action)}</option>`)}
             </select>
         </div>`;
+    }
+
+    /** The signed-in admin's uid (null before sign-in): their own changes read "you". */
+    #self(): string | null {
+        return this.state?.user?.uid ?? null;
+    }
+
+    #people(): Readonly<Record<string, string>> {
+        return this.view?.people ?? {};
     }
 
     #recentRow(locale: UiLocale, view: HistoryViewState, item: HistoryItemPort): TemplateResult {

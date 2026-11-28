@@ -10,6 +10,7 @@ import { html, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 
 import { countLine, current, errorTemplate, listWindow, loadingTemplate } from '../editing/states.js';
+import { EMPTY } from '../shell/empty.js';
 import { contentText, noticeOf } from '../shell/text.js';
 import type { ImageryContext } from './context.js';
 import type { SceneItemPort } from './imagery-port.js';
@@ -342,13 +343,18 @@ function sceneRows(context: ImageryContext): TemplateResult {
         intents?.more();
     };
     const shown = filteredScenes(context, hold === undefined ? view.visible : hold.order(view.visible));
-    return html`${context.sceneQuery?.box(locale, view.visible)} ${countLine(locale, shown.length, view.scenes.hasMore)} ${hold?.note(locale)}
+    return html`${sceneFilterBox(context)} ${countLine(locale, shown.length, view.scenes.hasMore)} ${hold?.note(locale)}
     ${listWindow(locale, shown, view.scenes.hasMore, { more, items: rows })}`;
 }
 
 /** The scenes the list filter keeps (all of them without one). */
 function filteredScenes(context: ImageryContext, scenes: readonly SceneItemPort[]): readonly SceneItemPort[] {
     return context.sceneQuery === undefined ? scenes : context.sceneQuery.keep(scenes);
+}
+
+/** The scene list's filter box (none without a filter). */
+function sceneFilterBox(context: ImageryContext): TemplateResult {
+    return context.sceneQuery === undefined ? EMPTY : context.sceneQuery.box(context.locale, context.view.visible);
 }
 
 /** USGS is not set up (or its token was refused): nothing to search with. */
