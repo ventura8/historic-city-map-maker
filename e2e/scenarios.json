@@ -26337,6 +26337,182 @@
             "tier": "e2e-admin",
             "status": "planned",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/layers/layers-page.test.ts, packages/ui/test/components/list-filter.test.ts."
+        },
+        {
+            "id": "S-A235-HAPPY-INBOX",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "happy",
+            "title": "Typing a word on the Inbox page keeps only the matching notifications",
+            "asserts": "type corona -> only the matching notification row is listed; the query is kept in the hash (?q=corona)",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/inbox/inbox-page.test.ts."
+        },
+        {
+            "id": "S-A235-BAD-INBOX-NO-MATCH",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "bad",
+            "title": "A filter that matches no notification says so and offers Clear filter",
+            "asserts": "type nimic -> no notification row, 'Nothing in the list matches' with Clear filter",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/inbox/inbox-page.test.ts."
+        },
+        {
+            "id": "S-A235-HAPPY-JOBS",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "happy",
+            "title": "Typing a word on the Jobs page keeps only the matching jobs",
+            "asserts": "type succeeded -> only matching job rows are listed; the query is kept in the hash (?q=succeeded)",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/jobs-page.test.ts."
+        },
+        {
+            "id": "S-A235-BAD-JOBS-NO-MATCH",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "bad",
+            "title": "A filter that matches no job says so and offers Clear filter",
+            "asserts": "type nimic -> no job row, 'Nothing in the list matches' with Clear filter",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/jobs-page.test.ts."
+        },
+        {
+            "id": "S-A235-HAPPY-IMAGERY-SCENES",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "happy",
+            "title": "Typing a collection or year in the Imagery scene list keeps only matching scenes",
+            "asserts": "type 1966 -> only matching scene rows are listed; the query is kept in the hash (?q=1966)",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/imagery/imagery-find.test.ts."
+        },
+        {
+            "id": "S-A235-BAD-IMAGERY-SCENES-NO-MATCH",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "bad",
+            "title": "A filter that matches no imagery scene says so and offers Clear filter",
+            "asserts": "type nimic -> no scene row, 'Nothing in the list matches' with Clear filter",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/imagery/imagery-find.test.ts."
+        },
+        {
+            "id": "S-A235-HAPPY-ARCHIVE",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "happy",
+            "title": "Typing an archive name in the Archive panel keeps only matching archives",
+            "asserts": "type planuri -> only matching archive rows are listed; the query is kept in the hash (?q=planuri)",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/archive/archive.test.ts."
+        },
+        {
+            "id": "S-A235-BAD-ARCHIVE-NO-MATCH",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "bad",
+            "title": "A filter that matches no archive says so and offers Clear filter",
+            "asserts": "type nimic -> no archive row, 'Nothing in the list matches' with Clear filter",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/archive/archive.test.ts."
+        },
+        {
+            "id": "S-A235-HAPPY-STORIES",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "happy",
+            "title": "Typing a title word on the Stories page keeps only matching stories",
+            "asserts": "type hanul -> only matching story rows are listed; the query is kept in the hash (?q=hanul)",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/stories/stories-page.test.ts."
+        },
+        {
+            "id": "S-A235-BAD-STORIES-NO-MATCH",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "bad",
+            "title": "A filter that matches no story says so and offers Clear filter",
+            "asserts": "type nimic -> no story row, 'Nothing in the list matches' with Clear filter",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/stories/stories-page.test.ts."
+        },
+        {
+            "id": "S-A235-HAPPY-ADMINS",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "happy",
+            "title": "Typing a name or email on the Admins page keeps only matching admins",
+            "asserts": "type ana -> only matching admin rows are listed; the query is kept in the hash (?q=ana)",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/admins-page.test.ts."
+        },
+        {
+            "id": "S-A235-BAD-ADMINS-NO-MATCH",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "bad",
+            "title": "A filter that matches no admin says so and offers Clear filter",
+            "asserts": "type nimic -> no admin row, 'Nothing in the list matches' with Clear filter",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/admins-page.test.ts."
+        },
+        {
+            "id": "S-A235-HAPPY-HISTORY",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "happy",
+            "title": "Typing a place or editor on the History page keeps only matching changes",
+            "asserts": "type station -> only matching change rows are listed; the query is kept in the hash (?q=station)",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/history-page.test.ts."
+        },
+        {
+            "id": "S-A235-BAD-HISTORY-NO-MATCH",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "bad",
+            "title": "A filter that matches no history entry says so and offers Clear filter",
+            "asserts": "type nimic -> no history row, 'Nothing in the list matches' with Clear filter",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/history-page.test.ts."
+        },
+        {
+            "id": "S-A235-HAPPY-CRASHES",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "happy",
+            "title": "Typing an error or service on the Crashes page keeps only matching crash groups",
+            "asserts": "type rangeerror -> only matching crash group rows are listed; the query is kept in the hash (?q=rangeerror)",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/crashes-home.test.ts."
+        },
+        {
+            "id": "S-A235-BAD-CRASHES-NO-MATCH",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "bad",
+            "title": "A filter that matches no crash group says so and offers Clear filter",
+            "asserts": "type nimic -> no crash group row, 'Nothing in the list matches' with Clear filter",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/crashes-home.test.ts."
         }
     ]
 }

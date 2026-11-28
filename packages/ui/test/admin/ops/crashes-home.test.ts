@@ -1,6 +1,7 @@
 import { axeViolations } from '@hcm/test-support/axe';
 import { html } from 'lit';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import type { CrashesIntentsPort, CrashesViewState } from '../../../src/admin/crashes/crashes-port.js';
 import {
@@ -316,5 +317,33 @@ describe('<hcm-home-page>: What needs you while a count is unknown', () => {
             '… Failed jobs',
         ]);
         expect(deepText(loading.element)).not.toContain('Nothing needs you now.');
+    });
+});
+
+describe('<hcm-crashes-list-page>: the list filter', () => {
+    beforeAll(defineAll);
+    afterEach(() => {
+        cleanup();
+        history.replaceState(null, '', location.pathname);
+    });
+
+    it('happyPath_typingAnErrorNameKeepsOnlyThatCrashGroup', async () => {
+        const crashes = new FakeArea<CrashesViewState, CrashesIntentsPort>(crashesState());
+        const { element } = await page('crashes', crashes);
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'rangeerror');
+        await updated(element);
+        expect(deepAll(element, 'button.row')).toHaveLength(1);
+        expect(deepAll(element, 'button.row')[0]?.textContent).toContain('RangeError');
+    });
+
+    it('badPath_noCrashGroupMatchesSaysSo', async () => {
+        const crashes = new FakeArea<CrashesViewState, CrashesIntentsPort>(crashesState());
+        const { element } = await page('crashes', crashes);
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'nimic');
+        await updated(element);
+        expect(deepAll(element, 'button.row')).toEqual([]);
+        expect(deepText(element)).toContain('Nothing in the list matches “nimic”.');
     });
 });

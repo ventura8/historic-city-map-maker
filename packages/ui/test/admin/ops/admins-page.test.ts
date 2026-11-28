@@ -1,5 +1,6 @@
 import { axeViolations } from '@hcm/test-support/axe';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import type { AdminsIntentsPort, AdminsViewState } from '../../../src/admin/admins/admins-port.js';
 import { FakeArea } from '../editing/fake-area.js';
@@ -331,5 +332,30 @@ describe('<hcm-admins-page>: invitations and failures', () => {
         await updated(element);
         expect(deep(element, 'h2[data-detail-heading]').textContent).toBe('This admin or invitation no longer exists.');
         expect(deepText(element)).toContain('No pending invitations.');
+    });
+});
+
+describe('<hcm-admins-page>: the list filter', () => {
+    beforeAll(defineAll);
+    afterEach(() => {
+        cleanup();
+        history.replaceState(null, '', location.pathname);
+    });
+
+    it('happyPath_typingAnEmailKeepsOnlyThatAdmin', async () => {
+        const { element } = await page('admins', area(adminsState()));
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'ana');
+        await updated(element);
+        expect(deepAll(deep(element, 'ul.rows.flush'), 'a.row').map((row) => row.getAttribute('href'))).toEqual(['#/admins/admin-uid']);
+    });
+
+    it('badPath_noAdminMatchesSaysSo', async () => {
+        const { element } = await page('admins', area(adminsState()));
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'nimic');
+        await updated(element);
+        expect(deepAll(deep(element, 'ul.rows.flush'), 'a.row')).toEqual([]);
+        expect(deepText(element)).toContain('Nothing in the list matches “nimic”.');
     });
 });

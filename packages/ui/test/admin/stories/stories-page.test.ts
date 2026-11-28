@@ -3,6 +3,7 @@ import type { StoryDoc } from '@hcm/shared';
 import { axeViolations } from '@hcm/test-support/axe';
 import { html } from 'lit';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import { AREA_ELEMENTS } from '../../../src/admin/areas/stories.js';
 import { withPart, yearOf } from '../../../src/admin/stories/stories-fields.js';
@@ -298,5 +299,30 @@ describe('<hcm-stories-page>: its edges', () => {
         deepAll(host, 'button.row')[1]?.click();
         expect(area.named('more').length).toBeGreaterThan(0);
         expect(app.calls.filter((call) => call.startsWith('navigate'))).toHaveLength(2);
+    });
+});
+
+describe('<hcm-stories-page>: the list filter', () => {
+    beforeAll(defineAll);
+    afterEach(() => {
+        cleanup();
+        history.replaceState(null, '', location.pathname);
+    });
+
+    it('happyPath_typingAWordOfTheTitleKeepsOnlyThatStory', async () => {
+        const { host } = await page(state());
+
+        await userEvent.type(deep(deep(host, 'hcm-list-filter'), 'input'), 'hanul');
+        await updated(host);
+        expect(deepAll(host, 'button.row').map((row) => deep(row, '.row-title').textContent)).toEqual(['Hanul']);
+    });
+
+    it('badPath_noStoryMatchesSaysSo', async () => {
+        const { host } = await page(state());
+
+        await userEvent.type(deep(deep(host, 'hcm-list-filter'), 'input'), 'nimic');
+        await updated(host);
+        expect(deepAll(host, 'button.row')).toEqual([]);
+        expect(deepText(host)).toContain('Nothing in the list matches “nimic”.');
     });
 });

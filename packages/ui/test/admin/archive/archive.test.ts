@@ -5,6 +5,7 @@ import { translateAdminArchive, type AdminArchiveKey } from '@hcm/shared/admin-a
 import { axeViolations } from '@hcm/test-support/axe';
 import { html, type LitElement } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import type {
     ArchiveFeedPort,
@@ -553,5 +554,35 @@ describe('the picked files', () => {
 
         expect(host.feed.calls.filter((call) => call.startsWith('importLocal'))).toEqual([]);
         expect(deep(element, '[data-local="failed"]').textContent).toBe(t('adminArchive.local.failed', { why: '' }));
+    });
+});
+
+describe('<hcm-archive-panel>: the list filter', () => {
+    afterEach(() => {
+        cleanup();
+        history.replaceState(null, '', location.pathname);
+    });
+
+    const TWO = [
+        { id: ARCHIVE, name: 'harti.zip', files: 5703, bytes: 9_000_000_000, series: 64, imported: false },
+        { id: 'ar-planuri-1911', name: 'planuri-1911', files: 12, bytes: 2_000_000, series: 1, imported: true },
+    ];
+
+    it('happyPath_typingAnArchiveNameKeepsOnlyThatArchive', async () => {
+        const element = await panel(new FakeHost(view({ archives: TWO, open: null })));
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'planuri');
+        await updated(element);
+        expect(deepAll(element, 'ul.rows > li')).toHaveLength(1);
+        expect(deep(element, 'ul.rows > li').textContent).toContain('planuri-1911');
+    });
+
+    it('badPath_noArchiveMatchesSaysSo', async () => {
+        const element = await panel(new FakeHost(view({ archives: TWO, open: null })));
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'nimic');
+        await updated(element);
+        expect(deepAll(element, 'ul.rows > li')).toEqual([]);
+        expect(deepText(element)).toContain('Nothing in the list matches “nimic”.');
     });
 });

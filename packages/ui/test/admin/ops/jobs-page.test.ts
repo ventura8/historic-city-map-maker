@@ -1,6 +1,7 @@
 import { JOB_TYPES } from '@hcm/shared';
 import { axeViolations } from '@hcm/test-support/axe';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import type { JobsIntentsPort, JobsViewState } from '../../../src/admin/jobs/jobs-port.js';
 import { jobStatusText, jobTypeText, percentOf, statusTone, stepNameText, stepStateText } from '../../../src/admin/jobs/job-text.js';
@@ -315,5 +316,30 @@ describe('<hcm-jobs-page>: its layout (batch 4)', () => {
         expect(split.hasAttribute('split')).toBe(false);
         expect(deep(split, '.pane.list').hidden).toBe(true);
         expect(deep(split, '.back hcm-button').textContent.trim()).toBe('Back to the list');
+    });
+});
+
+describe('<hcm-jobs-page>: the list filter', () => {
+    beforeAll(defineAll);
+    afterEach(() => {
+        cleanup();
+        history.replaceState(null, '', location.pathname);
+    });
+
+    it('happyPath_typingAWordOfTheJobKeepsOnlyThatJob', async () => {
+        const { element } = await page('jobs', area());
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'succeeded');
+        await updated(element);
+        expect(deepAll(element, 'a.row').map((row) => row.getAttribute('href'))).toEqual(['#/jobs/a']);
+    });
+
+    it('badPath_noJobMatchesSaysSo', async () => {
+        const { element } = await page('jobs', area());
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'nimic');
+        await updated(element);
+        expect(deepAll(element, 'a.row')).toEqual([]);
+        expect(deepText(element)).toContain('Nothing in the list matches “nimic”.');
     });
 });

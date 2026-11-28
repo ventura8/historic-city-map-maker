@@ -1,5 +1,6 @@
 import { axeViolations } from '@hcm/test-support/axe';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import type { ImageryIntentsPort, ImageryViewState } from '../../../src/admin/imagery/imagery-port.js';
 import { frameText, yearFilter } from '../../../src/admin/imagery/scene-list.js';
@@ -336,5 +337,31 @@ describe('<hcm-imagery-page>: Find, importing from the list and what to try', ()
         const expected = { link: { link: ['#/setup/usgs'], retry: 0 }, retry: { link: [], retry: 1 }, none: { link: [], retry: 0 } };
         expect(offered).toEqual(expected[cure]);
         expect(calls(area)).toEqual(cure === 'retry' ? ['search'] : []);
+    });
+});
+
+describe('<hcm-imagery-page>: the scene list filter', () => {
+    beforeAll(defineImagery);
+    afterEach(() => {
+        cleanup();
+        history.replaceState(null, '', location.pathname);
+    });
+
+    it('happyPath_typingACollectionOrYearKeepsOnlyMatchingScenes', async () => {
+        const scenes = ready([scene(), scene({ id: 'DS2', displayId: 'DS2', sensorName: 'KH-9 Hexagon', date: '1978-05-01', year: 1978 })]);
+        const { element } = await imageryPage(imageryState({ scenes }));
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), '1966');
+        await updated(element);
+        expect(deepAll(element, 'a.row.scene').map((row) => row.getAttribute('href'))).toEqual(['#/imagery/scene/DS1035-1057DA023']);
+    });
+
+    it('badPath_noSceneMatchesSaysSo', async () => {
+        const { element } = await imageryPage();
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'nimic');
+        await updated(element);
+        expect(deepAll(element, 'a.row.scene')).toEqual([]);
+        expect(deepText(element)).toContain('Nothing in the list matches “nimic”.');
     });
 });

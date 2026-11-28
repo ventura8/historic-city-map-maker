@@ -1,5 +1,6 @@
 import { axeViolations } from '@hcm/test-support/axe';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import { describeValue } from '../../../src/admin/history/describe.js';
 import type { HistoryDocumentPort, HistoryIntentsPort, HistoryViewState } from '../../../src/admin/history/history-port.js';
@@ -255,5 +256,30 @@ describe('<hcm-history-page>: its other states and the values as text', () => {
         expect(describeValue('en', 'blob', { text: 'x'.repeat(300) })).toHaveLength(201);
         expect(describeValue('en', 'theme', { other: 1 })).toBe('{"other":1}');
         expect(nameText('ro', historyItem({ name: { ro: 'Gara' } }))).toBe('Gara');
+    });
+});
+
+describe('<hcm-history-page>: the list filter', () => {
+    beforeAll(defineAll);
+    afterEach(() => {
+        cleanup();
+        history.replaceState(null, '', location.pathname);
+    });
+
+    it('happyPath_typingAPlaceNameKeepsOnlyThatChange', async () => {
+        const { element } = await page('history', area(historyState()));
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'station');
+        await updated(element);
+        expect(deepAll(element, 'a.row').map((row) => row.getAttribute('href'))).toEqual(['#/history/poi/gara']);
+    });
+
+    it('badPath_noChangeMatchesSaysSo', async () => {
+        const { element } = await page('history', area(historyState()));
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'nimic');
+        await updated(element);
+        expect(deepAll(element, 'a.row')).toEqual([]);
+        expect(deepText(element)).toContain('Nothing in the list matches “nimic”.');
     });
 });

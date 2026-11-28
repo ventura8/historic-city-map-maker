@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 221 | 2258 | 980 | 1278 | 2210 | 48 | 594 |
+| 221 | 2274 | 988 | 1286 | 2210 | 64 | 594 |
 
 ## Viewer
 
@@ -1174,8 +1174,24 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-A233-BAD-SHOT-VIEW` | A233 | bad | The preview map is unavailable | Set from view is disabled and explains that the preview map is not ready. | e2e-admin | planned | - |
 | `S-A234-HAPPY-ORDER-HELD` | A234 | happy | A list in use keeps its rows where they were, and takes the new order with a note once the pointer has left | pointer over the list; the server ranks the last scene first (its new reason shows on its card) -> the order is unchanged and the status line empty; the pointer leaves -> that scene is first and the status line says the list is in its new order | e2e-admin | exists | `e2e/admin/specs/imagery/order-hold.spec.ts` |
 | `S-A234-BAD-ORDER-LIVE` | A234 | bad | A list nobody is using takes each new order at once, with no note | pointer and focus outside the list; the server ranks the last scene first -> it is first at once and the status line stays empty | e2e-admin | exists | `e2e/admin/specs/imagery/order-hold.spec.ts` |
+| `S-A235-HAPPY-ADMINS` | A235 | happy | Typing a name or email on the Admins page keeps only matching admins | type ana -> only matching admin rows are listed; the query is kept in the hash (?q=ana) | e2e-admin | planned | - |
+| `S-A235-HAPPY-ARCHIVE` | A235 | happy | Typing an archive name in the Archive panel keeps only matching archives | type planuri -> only matching archive rows are listed; the query is kept in the hash (?q=planuri) | e2e-admin | planned | - |
+| `S-A235-HAPPY-CRASHES` | A235 | happy | Typing an error or service on the Crashes page keeps only matching crash groups | type rangeerror -> only matching crash group rows are listed; the query is kept in the hash (?q=rangeerror) | e2e-admin | planned | - |
+| `S-A235-HAPPY-HISTORY` | A235 | happy | Typing a place or editor on the History page keeps only matching changes | type station -> only matching change rows are listed; the query is kept in the hash (?q=station) | e2e-admin | planned | - |
+| `S-A235-HAPPY-IMAGERY-SCENES` | A235 | happy | Typing a collection or year in the Imagery scene list keeps only matching scenes | type 1966 -> only matching scene rows are listed; the query is kept in the hash (?q=1966) | e2e-admin | planned | - |
+| `S-A235-HAPPY-INBOX` | A235 | happy | Typing a word on the Inbox page keeps only the matching notifications | type corona -> only the matching notification row is listed; the query is kept in the hash (?q=corona) | e2e-admin | planned | - |
+| `S-A235-HAPPY-JOBS` | A235 | happy | Typing a word on the Jobs page keeps only the matching jobs | type succeeded -> only matching job rows are listed; the query is kept in the hash (?q=succeeded) | e2e-admin | planned | - |
 | `S-A235-HAPPY-LAYERS-YEAR` | A235 | happy | Typing a year on the Layers page keeps the layers of that year, and every layer is drawn past 200 | type 1982 -> only kh-9-hexagon-29-iunie-1982 is listed; 210 layers -> 210 rows with no Show more; the query is in the hash (?q=1982) | e2e-admin | planned | - |
+| `S-A235-HAPPY-STORIES` | A235 | happy | Typing a title word on the Stories page keeps only matching stories | type hanul -> only matching story rows are listed; the query is kept in the hash (?q=hanul) | e2e-admin | planned | - |
+| `S-A235-BAD-ADMINS-NO-MATCH` | A235 | bad | A filter that matches no admin says so and offers Clear filter | type nimic -> no admin row, 'Nothing in the list matches' with Clear filter | e2e-admin | planned | - |
+| `S-A235-BAD-ARCHIVE-NO-MATCH` | A235 | bad | A filter that matches no archive says so and offers Clear filter | type nimic -> no archive row, 'Nothing in the list matches' with Clear filter | e2e-admin | planned | - |
+| `S-A235-BAD-CRASHES-NO-MATCH` | A235 | bad | A filter that matches no crash group says so and offers Clear filter | type nimic -> no crash group row, 'Nothing in the list matches' with Clear filter | e2e-admin | planned | - |
+| `S-A235-BAD-HISTORY-NO-MATCH` | A235 | bad | A filter that matches no history entry says so and offers Clear filter | type nimic -> no history row, 'Nothing in the list matches' with Clear filter | e2e-admin | planned | - |
+| `S-A235-BAD-IMAGERY-SCENES-NO-MATCH` | A235 | bad | A filter that matches no imagery scene says so and offers Clear filter | type nimic -> no scene row, 'Nothing in the list matches' with Clear filter | e2e-admin | planned | - |
+| `S-A235-BAD-INBOX-NO-MATCH` | A235 | bad | A filter that matches no notification says so and offers Clear filter | type nimic -> no notification row, 'Nothing in the list matches' with Clear filter | e2e-admin | planned | - |
+| `S-A235-BAD-JOBS-NO-MATCH` | A235 | bad | A filter that matches no job says so and offers Clear filter | type nimic -> no job row, 'Nothing in the list matches' with Clear filter | e2e-admin | planned | - |
 | `S-A235-BAD-NO-MATCH` | A235 | bad | A filter that matches no layer says so and Clear filter brings every row back | type nimic -> no row, 'Nothing in the list matches' with Clear filter; Clear filter -> every row again; Escape clears too | e2e-admin | planned | - |
+| `S-A235-BAD-STORIES-NO-MATCH` | A235 | bad | A filter that matches no story says so and offers Clear filter | type nimic -> no story row, 'Nothing in the list matches' with Clear filter | e2e-admin | planned | - |
 | `S-A24-HAPPY` | A24 | happy | A crash report from the site reaches Cloud Error Reporting, redacted | POST text/plain from an allowed origin -> 204; one ERROR log entry of type ReportedErrorEvent with service viewer (admin for the admin origin), the release and a report location; no query, token or e-mail address in it | functions | exists | `functions/test/telemetry/report-error.test.ts` |
 | `S-A24-HAPPY-CLIENT-LABEL` | A24 | happy | A crash report names the browser and device class, never the User-Agent, and the route | a report from Firefox for iOS with route photo -> the logged event's httpRequest.userAgent is 'Firefox 145 mobile' and hcm.route is photo; the full User-Agent string is nowhere in it | functions | exists | `functions/test/telemetry/report-error.test.ts` |
 | `S-A24-HAPPY-SAME-ORIGIN` | A24 | happy | On one origin the page's path tells the admin's crash from the viewer's | a report from a page under /admin/ -> logged as the admin's; from / or a city path -> the viewer's | functions | exists | `functions/test/telemetry/report-error.test.ts` |
