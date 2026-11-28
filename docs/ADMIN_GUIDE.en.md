@@ -282,6 +282,20 @@ Declassified USGS satellite frames (Corona, Gambit, Hexagon; 1960–1984) become
 - Limits: 10 imports a day and 2 running at once, per project.
 - **Paused: the monthly budget was reached**: when the month's Google Cloud cost reaches the budget, imports, retries, the georeferencer's saves, crops and publishes stop (the public map never does). **Historical imagery** and **Jobs** say so with the cost and the budget, and **Resume processing** (asked first) starts them again for the rest of the month; next month's alert pauses them again.
 
+### Placing points on an old map
+
+When an old scan or satellite frame needs your points in the georeferencer, a few habits give a clean fit:
+
+- **Pick landmarks that have not moved**: choose sharp street crossings, old churches, railway junctions or bridges that still exist today. Avoid widened boulevards, rebuilt blocks, riverbanks that shifted, treetops or building roofs (aim for the ground corner, not the roof).
+- **Spread points to every edge**: place points across the whole image, reaching all four corners and every outer edge, not just the city centre. Points clustered in the middle leave the edges drifting.
+- **Watch the error in metres**: each pair shows its error in metres — how far that spot on the old map sits from the reference map. An overall error of **15 m or less** is good (and is the city's default threshold for automatic publishing). If one pair stands out with a much larger error than the rest, check whether it was clicked in the wrong place or on a street that moved, then move or delete it.
+- **Choosing the fit (affine, poly2, tps)**:
+  - **Affine** (from 3 points, better with 4 or more): shifts, turns and scales the whole image evenly without bending it. Use it for a flat, well-surveyed city plan or a small area.
+  - **Poly2** (from 6 points): adds a gentle curve across the image. Use it for a wider scan, a slightly creased paper map or a satellite frame with mild lens bend.
+  - **TPS** (thin-plate spline): bends the image locally to match each point. Use it for an older or hand-drawn map that stretches unevenly from one neighbourhood to another — only with plenty of well-spread points, or the outer edges can twist.
+- **Never use Mapbox Satellite to align**: Mapbox's terms do not allow using Mapbox Satellite as a reference for placing points. Always align against **OpenStreetMap**, **Sentinel-2**, or one of your city's already published layers (**The map shows** above the panes).
+- **Coming soon: OpenStreetMap streets overlay**: an OpenStreetMap streets overlay right over the old map is planned, so you will be able to see today's street lines directly on top of the scan while placing points and checking the fit.
+
 ### Landsat
 
 Landsat satellite images (Landsat 4 and 5 from 1982, Landsat 7 to May 2003, Landsat 8 and 9 from 2013; public domain) come through the same USGS account as the declassified frames, already placed on the map: no points, no calibration.
