@@ -4766,6 +4766,5 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Fix: `listBody` takes a `step`; the Layers page passes `MAX_LAYERS` (300), pinned by `packages/ui/test/admin/layers/layers-page.test.ts` (210 rows drawn).
     - **A list with a hard cap draws the whole cap at once; a window that grows on scroll needs a test past its first window.**
 
-**The c. 1905 Bucharest plan offered 100 medium-confidence junctions at 26.44–26.52° E.**
-
-A weak archive match could use one reference layer’s transform and another layer’s junctions. The footprint check also allowed individual targets beyond the city margin. Keep the reference with its transform and check every target before ranking. The exact transform from job `ar-mwrxvkb4-s-7803698234cd` was unavailable for replay.
+829. **The c. 1905 Bucharest plan offered 100 medium-confidence junctions at 26.44–26.52° E** (2026-11-28).
+    - A weak archive match could use one reference layer’s transform and another layer’s junctions. The footprint check also allowed individual targets beyond the city margin. Keep the reference with its transform and check every target before ranking. The exact transform from job `ar-mwrxvkb4-s-7803698234cd` was unavailable for replay.
