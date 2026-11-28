@@ -88,6 +88,7 @@ describe('<hcm-archive-join>', () => {
     });
 
     it('happyPath_aMapAFailedJoinStampedIsOfferedAgain @S-A65-HAPPY-ARCHIVE-OFFER', () => {
+        expect(archiveJoinOffered(null)).toBe(false);
         expect(archiveJoinOffered({ ...NORTH, partOf: 'jn-old' }, false)).toBe(true);
         expect(archiveJoinOffered({ ...NORTH, partOf: 'jn-old' }, true)).toBe(false);
     });
@@ -95,6 +96,21 @@ describe('<hcm-archive-join>', () => {
     it.each([
         ['a USGS frame', versionView({ archiveMap: false })],
         ['a map with no points', { ...NORTH, georef: null }],
+        [
+            'a map with embedded georeference',
+            {
+                ...NORTH,
+                georef: {
+                    method: 'embedded',
+                    transform: 'affine' as const,
+                    pairs: 0,
+                    fitRmseM: null,
+                    checkpointRmseM: null,
+                    checkpointCount: null,
+                    checkpointKind: null,
+                },
+            },
+        ],
         ['a map a join holds', { ...NORTH, partOf: 'jn-other' }],
         ['a map waiting for points', { ...NORTH, state: 'needs_gcps' as const }],
     ])('badPath_%sIsOfferedNothing @S-A65-BAD-ARCHIVE-OFFER', async (_name, version) => {
