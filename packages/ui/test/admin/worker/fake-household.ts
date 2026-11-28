@@ -40,6 +40,7 @@ export class FakeHousehold implements HouseholdPort {
         adding: null,
         code: null,
         expiresAt: null,
+        approval: null,
         codeFailed: false,
         line: null,
         link: 'https://demo-hcm.web.app/admin/#/jobs',
@@ -51,6 +52,10 @@ export class FakeHousehold implements HouseholdPort {
         add: (kind: AddKindPort | null): void => {
             this.calls.push(`add ${String(kind)}`);
             this.set({ adding: kind });
+        },
+        approve: (code: string): Promise<void> => {
+            this.calls.push(`approve ${code}`);
+            return Promise.resolve();
         },
         mint: (): Promise<void> => {
             this.calls.push('mint');

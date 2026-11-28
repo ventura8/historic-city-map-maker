@@ -104,14 +104,17 @@ class PageActions:
             self._state.failed(refused)
             return refused
         tokens, answer = refused
+        self._session.begin(tokens, keep)
+        self.accept_hello(answer)
+        LOG.info("signed in; the worker claims the city's local jobs")
+        return None
+
+    def accept_hello(self, answer: Mapping[str, object]) -> None:
         self._state.timing.poll_seconds = _seconds(answer, "pollSeconds") or self._state.timing.poll_seconds
         self._state.timing.idle_poll_seconds = _seconds(answer, "idlePollSeconds")
         self._state.timing.heartbeat_seconds = _seconds(answer, "heartbeatSeconds")
-        self._session.begin(tokens, keep)
         self._state.failed(None)
         self._state.outdated(answer.get("outdated") is True)
-        LOG.info("signed in; the worker claims the city's local jobs")
-        return None
 
     def _refusal(self, id_token: object, refresh_token: object) -> str | tuple[Tokens, Mapping[str, object]]:
         """The usable tokens and `worker.hello`'s answer, or the code of why not."""
@@ -122,12 +125,12 @@ class PageActions:
         if self.web_config() is None:
             return CONFIG_MISSING
         try:
-            return tokens, self._api.call(HELLO, self._introduction(), token=tokens.id_token)
+            return tokens, self._api.call(HELLO, self.introduction(), token=tokens.id_token)
         except (WorkerApiError, RevokedError) as error:
             LOG.warning("worker.hello refused the sign-in: %s", error.code)
             return str(error.code)
 
-    def _introduction(self) -> Mapping[str, object]:
+    def introduction(self) -> Mapping[str, object]:
         return {**self._hello, "ai": self._state.ai.as_record()}
 
     def announce_ai(self, ai: AiState) -> None:
@@ -137,7 +140,7 @@ class PageActions:
         if not self._session.active:
             return
         try:
-            self._api.call(HELLO, self._introduction())
+            self._api.call(HELLO, self.introduction())
         except (WorkerApiError, RevokedError, RefreshUnavailableError) as error:
             LOG.warning("worker.hello did not take the local AI's state: %s", error)
 

@@ -209,6 +209,8 @@ class Connector:
         self._actions = signer.actions
         self._code = code
         self._clock = clock
+        self.forget_device: Callable[[], None] = lambda: None
+        self.device_poll: Callable[[], bool] = lambda: True
         self._settled = False
         self._next_at = 0.0
 
@@ -231,13 +233,17 @@ class Connector:
     def forget(self) -> None:
         """Disconnected in the admin: the kept session is deleted, and nothing is tried again until a new command."""
         self._file.clear()
+        self.forget_device()
         self._settled = True
 
     def _connect(self) -> bool:
         kept = self._file.load()
         if self._code is not None and (kept is None or kept.code_hash != code_hash(self._code)):
             return self._pair(self._code, kept)
-        return self._resume(kept) if kept is not None else True
+        if kept is not None:
+            return self._resume(kept)
+        self._next_at = self._clock() + RETRY_SECONDS
+        return self.device_poll()
 
     def _pair(self, code: str, kept: Kept | None) -> bool:
         try:

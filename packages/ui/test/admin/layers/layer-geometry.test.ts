@@ -32,13 +32,13 @@ function crop(overrides: Partial<CropStatePort> = {}): CropStatePort {
     return { phase: 'drawing', vertices: 2, refusal: null, ...overrides };
 }
 
-describe('<hcm-layers-page>: the image and geometry tools', () => {
-    beforeAll(() => {
-        defineAll();
-        LAYER_GEOMETRY_ELEMENTS.define(customElements);
-    });
-    afterEach(cleanup);
+beforeAll(() => {
+    defineAll();
+    LAYER_GEOMETRY_ELEMENTS.define(customElements);
+});
+afterEach(cleanup);
 
+describe('<hcm-layers-page>: the image and geometry tools', () => {
     it('happyPath_replaceGeoreferenceAgainCropAndThePendingVersion', async () => {
         const layers = area(layersState({ editor: editorOf(PROCESSED) }));
         const { element } = await page('layers', layers, { params: ['corona'] });
@@ -62,16 +62,63 @@ describe('<hcm-layers-page>: the image and geometry tools', () => {
         expect(deepAll(group(element), 'hcm-button')).toHaveLength(0);
         expect(deepAll(group(element), 'a').map((link) => link.getAttribute('href'))).toEqual(['#/imagery/replace/corona']);
     });
+});
 
-    it('badPath_aJoinedLayerOffersNeitherGeoreferenceAgainNorCrop_andSaysWhatToDo', async () => {
+describe('<hcm-layers-page>: Join again', () => {
+    it('happyPath_aJoinedLayerOffersJoinAgainInsteadOfGeoreferenceOrCrop', async () => {
         const joined = layerDoc({ currentVersion: 'corona-v1', provenance: { usgsParts: ['F039', 'F040'] } });
-        const { element } = await page('layers', area(layersState({ editor: editorOf(joined) })), { params: ['corona'] });
+        const layers = area(layersState({ editor: editorOf(joined) }));
+        const { element } = await page('layers', layers, { params: ['corona'] });
 
-        expect(deep(group(element), '[data-state="joined-layer"]').textContent).toContain('delete it and join them again');
-        expect(deepAll(group(element), 'hcm-button')).toHaveLength(0);
+        expect(deep(group(element), '[data-state="joined-layer"]').textContent).toContain('the published one stays until approved');
+        press(group(element), 'Join again');
+        expect(calls(layers)).toEqual(['openRejoin']);
         expect(deepAll(group(element), 'a').map((link) => link.getAttribute('href'))).toEqual(['#/imagery/replace/corona']);
+        expect(await axeViolations(element)).toEqual([]);
     });
 
+    it('happyPath_rejoinPanelEditsFramesSubmitsAndCancels @S-A65-HAPPY-LAYER-JOIN-AGAIN', async () => {
+        const joined = layerDoc({ currentVersion: 'corona-v1', provenance: { usgsParts: ['F039', 'F040'] } });
+        const layers = area(
+            layersState({
+                editor: editorOf(joined),
+                rejoin: { layerId: 'corona', framesText: 'F039\nF040', sending: false, refusal: null },
+            }),
+        );
+        const { element } = await page('layers', layers, { params: ['corona'] });
+        const panel = deep(group(element), '[data-tool="rejoin"]');
+
+        deep(panel, '#layer-rejoin-frames').dispatchEvent(new CustomEvent('hcm-input', { detail: { value: 'F039 F041' } }));
+        press(panel, 'Start join');
+        press(panel, 'Cancel');
+
+        expect(calls(layers)).toEqual(['editRejoin "F039 F041"', 'submitRejoin', 'closeRejoin']);
+        expect(await axeViolations(element)).toEqual([]);
+    });
+
+    it('badPath_rejoinPanelDisablesSubmitWithTooFewFramesAndShowsRefusal @S-A65-BAD-LAYER-JOIN-AGAIN', async () => {
+        const joined = layerDoc({ currentVersion: 'corona-v1', provenance: { usgsParts: ['F039', 'F040'] } });
+        const layers = area(
+            layersState({
+                editor: editorOf(joined),
+                rejoin: {
+                    layerId: 'corona',
+                    framesText: 'F039',
+                    sending: false,
+                    refusal: { code: 'apiError.imagery.joinLayerBusy' },
+                },
+            }),
+        );
+        const { element } = await page('layers', layers, { params: ['corona'] });
+        const panel = deep(group(element), '[data-tool="rejoin"]');
+        const submit = deepAll(panel, 'hcm-button')[0] as HTMLElement & { disabled: boolean };
+
+        expect(submit.disabled).toBe(true);
+        expect(deep(panel, '[role="alert"]').textContent).toContain('busy processing or publishing');
+    });
+});
+
+describe('<hcm-layers-page>: retired layers', () => {
     it('happyPath_aLayerTheJoinOfItsDateReplacedSaysSoAndLinksTheJoin @S-A65-HAPPY-PUBLISHED-FRAMES', async () => {
         const retired = layerDoc({
             currentVersion: 'corona-v1',
@@ -91,7 +138,9 @@ describe('<hcm-layers-page>: the image and geometry tools', () => {
 
         expect(deepAll(group(element), '[data-state="retired-layer"]')).toEqual([]);
     });
+});
 
+describe('<hcm-layers-page>: crop', () => {
     it('happyPath_theCropSaysWhatToDoAndItsButtonsCallTheirIntents', async () => {
         const layers = area(layersState({ editor: editorOf(PROCESSED), crop: crop() }));
         const { element } = await page('layers', layers, { params: ['corona'] });

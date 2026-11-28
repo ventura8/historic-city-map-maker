@@ -22,7 +22,7 @@ export interface PartContext {
     copiedText(what: string): string;
 }
 
-const ADD_KINDS: readonly AddKindPort[] = ['windows', 'mac', 'linux', 'headless'];
+const ADD_KINDS: readonly AddKindPort[] = ['device', 'windows', 'mac', 'linux', 'headless'];
 
 /** The computer's name in the list: the owner's or its own, else "Unnamed computer (w-…)". */
 export function nameOf(t: Translate, computer: ComputerViewPort): string {
@@ -171,6 +171,32 @@ function kindButton(context: PartContext, value: AddKindPort, chosen: AddKindPor
     >`;
 }
 
+function devicePanel(context: PartContext, view: HouseholdViewPort): TemplateResult {
+    const submit = (event: SubmitEvent): void => {
+        event.preventDefault();
+        const form = event.currentTarget as HTMLFormElement;
+        const code = new FormData(form).get('code');
+        if (typeof code === 'string') {
+            void context.household.intents.approve(code.trim().toLowerCase());
+        }
+    };
+    return html`<form @submit=${submit}>
+        <label
+            >${context.t('adminWorkerHousehold.codeLabel')}
+            <input name="code" required maxlength="12" pattern="[a-fA-F0-9]{6}-[0-9]{5}" autocomplete="off" spellcheck="false" />
+        </label>
+        <button type="submit" ?disabled=${view.acting !== null}>${context.t('adminWorkerHousehold.connect')}</button>
+        <p role="status">${view.approval ? context.t(`adminWorkerHousehold.device.${view.approval}`) : ''}</p>
+    </form>`;
+}
+
+function choice(context: PartContext, view: HouseholdViewPort, kind: AddKindPort): TemplateResult {
+    if (kind === 'device') {
+        return devicePanel(context, view);
+    }
+    return kind === 'headless' ? headless(context, view) : screen(context, view, kind);
+}
+
 /** "Add another computer": the kind, then the address or the line. */
 export function addPanel(context: PartContext, view: HouseholdViewPort): TemplateResult {
     const { t, household } = context;
@@ -182,7 +208,7 @@ export function addPanel(context: PartContext, view: HouseholdViewPort): Templat
                 icon="add"
                 data-add
                 @click=${() => {
-                    household.intents.add('headless');
+                    household.intents.add('device');
                 }}
                 >${t('adminWorkerHousehold.add')}</hcm-button
             >
@@ -192,7 +218,7 @@ export function addPanel(context: PartContext, view: HouseholdViewPort): Templat
         <div class="actions" role="group" aria-label=${t('adminWorkerHousehold.addKind')}>
             ${ADD_KINDS.map((value) => kindButton(context, value, kind))}
         </div>
-        ${kind === 'headless' ? headless(context, view) : screen(context, view, kind)}
+        ${choice(context, view, kind)}
         <div class="actions">
             <hcm-button
                 variant="text"

@@ -2,6 +2,11 @@ import type { AdminWorkerHouseholdKey } from './ro.js';
 
 /** English texts of the city's computers (W5), typed against the Romanian source of truth (`ro.ts`). */
 export const en: Readonly<Record<AdminWorkerHouseholdKey, string>> = {
+    'adminWorkerHousehold.kind.device': 'Pairing code',
+    'adminWorkerHousehold.codeLabel': 'Code from the other computer’s worker page or log (xxxxxx-12345)',
+    'adminWorkerHousehold.connect': 'Connect computer',
+    'adminWorkerHousehold.device.approved': 'Approved. Keep the worker running until it appears in the list.',
+    'adminWorkerHousehold.device.failed': 'Check the code. After ten minutes or five tries, restart the worker for a new code.',
     'adminWorkerHousehold.title': "All of this map's computers",
     'adminWorkerHousehold.intro': 'Any computer in your household can work on the map.',
     'adminWorkerHousehold.intro2': 'Each keeps room for its user: a busy or hot one leaves the work to another.',

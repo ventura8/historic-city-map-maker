@@ -9,7 +9,8 @@ fails with `apiError.imagery.cityNotFound`; a panoramic camera's frame is read o
 is never read whole; the search reads `stitch`'s shrunk preview, and everything else is read window by window out of the segments, each
 staged, read and let go in turn. `version.calibration` records what happened; it is what the admin shows. The search is held to its
 camera's `search_seconds` (live 2026-11-12: a KH-5 Argon frame, 550 km across, searched an hour with no end): past it the windows left
-are not searched. **Not proved, and no guess to cut it by** (a strip none of whose windows was proved, a search out of time, a frame
+are not searched. Long Corona and KH-7 films use the city segment selected by footprint and texture (georef/strip_crop.py).
+For other frames, **not proved, and no guess to cut it by** (a strip none of whose windows was proved, a search out of time, a frame
 over `whole.WHOLE_MAX_PX`): the scan is the whole exposure shrunk, with no corner pairs, and waits for the owner's rough points, around
 which `steps/recrop.py` cuts the film at full resolution (`steps/whole.py`; live 2026-11-12: a Corona strip kept its first window,
 countryside).
@@ -48,10 +49,12 @@ from hcm_pipeline.georef.corners import (
     frame_corners,
     inside_world,
     on_exposure,
+    plausible,
     reaching,
 )
 from hcm_pipeline.georef.film_edge import exposed_area, trimmed
 from hcm_pipeline.georef.panoramic import PanoramicCamera
+from hcm_pipeline.georef.strip_crop import MIN_ASPECT, SENSORS, SegmentGuess, choose_segment, predicted
 from hcm_pipeline.georef.transforms import Gcp
 from hcm_pipeline.images import UInt8Array, as_uint8, resize, seeded
 from hcm_pipeline.jobs import Done, JobContext, StepFailedError, StepResult
@@ -76,10 +79,15 @@ FILM_EDGE_SENSORS: Final = frozenset({"KH-9-mapping"})
 CROP_BLOCK_ROWS: Final = 1024
 
 
-def _scene(ctx: JobContext, entity: UsgsImportParams) -> Scene:
+def _scene(ctx: JobContext, entity: UsgsImportParams) -> Scene | None:
     record = ctx.read(f"cities/{ctx.city}/usgsScenes/{entity.entity_id}")
     if record is None:
         raise StepFailedError(Errors.NOT_FOUND, f"the scene {entity.entity_id} is not harvested")
+    if entity.sensor in SENSORS and not record.get("footprint"):
+        corners = record.get("corners")
+        if not isinstance(corners, dict):
+            return None
+        record = {**record, "footprint": list(corners.values())}
     return Scene.of(entity.entity_id, record)
 
 
@@ -267,7 +275,7 @@ class SearchBudget:
                 return find_frame(search, self.tick, say)
             except SearchTimeUpError:
                 self.timed_out = True
-                say(f"the search ran out of its {round(self._seconds / 60)} min: the whole frame is offered, points are next")
+                say(f"the search ran out of its {round(self._seconds / 60)} min: the remaining windows were not searched")
         return Found(None, "none", None, (0, 0), None, ())
 
 
@@ -280,20 +288,62 @@ class LocateStep:
         window = city_window(ctx)
         layout = FrameLayout.from_json(ctx.stage(ctx.work_file(FRAME_JSON), FRAME_JSON).read_text(encoding="utf-8"))
         preview = ctx.stage(ctx.work_file(FRAME_PREVIEW), FRAME_PREVIEW)
+        strip = entity.sensor in SENSORS and layout.width >= MIN_ASPECT * layout.height
+        if scene is None:
+            return self._missing_geometry(ctx, layout, preview, (strip, window))
+        return self._located(ctx, layout, preview, (scene, entity.sensor, window, strip))
+
+    def _missing_geometry(self, ctx: JobContext, layout: FrameLayout, preview: Path, region: tuple[bool, MercatorBox]) -> StepResult:
+        strip, window = region
+        if strip:
+            return self._segment(ctx, layout, preview, (None, window, None))
+        raise StepFailedError(Errors.CITY_NOT_FOUND, "the scene has no geographic footprint")
+
+    def _located(self, ctx: JobContext, layout: FrameLayout, preview: Path, region: tuple[Scene, str, MercatorBox, bool]) -> StepResult:
+        scene, sensor, window, strip = region
         try:
-            windows = self._search(ctx, (scene, entity.sensor), window, preview, layout)
-            say = self._say(ctx)
-            budget = SearchBudget(ctx, SENSOR_SPECS[entity.sensor].search_seconds)
-            search, found = gdal_step(ctx, lambda: best_of(windows, lambda each: budget.find(each, say), say), "search the frame")
-            return self._cropped(ctx, search, found, layout, budget.timed_out)
+            windows = self._search(ctx, (scene, sensor), window, preview, layout)
         except CityNotFoundError as error:
+            if strip:
+                return self._segment(ctx, layout, preview, (scene, window, None))
             raise StepFailedError(Errors.CITY_NOT_FOUND, str(error)) from error
+        say = self._say(ctx)
+        budget = SearchBudget(ctx, SENSOR_SPECS[sensor].search_seconds)
+        search, found = gdal_step(ctx, lambda: best_of(windows, lambda each: budget.find(each, say), say), "search the frame")
+        if strip and found.proof is None:
+            return self._segment(ctx, layout, preview, (scene, window, found))
+        return self._cropped(ctx, search, found, layout, budget.timed_out)
+
+    def _segment(
+        self, ctx: JobContext, layout: FrameLayout, preview: Path, geography: tuple[Scene | None, MercatorBox, Found | None]
+    ) -> StepResult:
+        scene, window, found = geography
+        size = (layout.width, layout.height)
+        refusal = found or Found(None, "none", None, (0, 0), None, ())
+        candidates = _segment_candidates(scene, window, size, refusal)
+        pixels = to_uint8(read_band(preview, 1))
+        guess = choose_segment(pixels, size, candidates)
+        if guess is None:
+            return self._whole(ctx, refusal, layout, ((layout.width, layout.height, 0), []))
+        left, top, right, bottom = guess.box
+        crop = Crop(left, top, right - left, bottom - top, ())
+        if max(crop.width, crop.height) > MAX_SCAN_PIXELS:
+            ctx.log.warn(f"city segment {guess.box} exceeds the scan size limit; keeping the whole preview", self.name)
+            return self._whole(ctx, refusal, layout, ((layout.width, layout.height, 0), [guess.box]))
+        path = gdal_step(ctx, lambda: write_crop(ctx, layout, crop, ctx.local("scan.tif")), "cut the city segment")
+        scan = publish_scan(ctx, path)
+        ctx.update_version({"scan": scan.as_record(), "georef": DELETE, "calibration": _refusal_record(refusal, 0)})
+        ctx.log.info(f"city segment {guess.box} in film pixels: {guess.reason}; delivery kept for review", self.name)
+        return Done(ctx.services.objects.stat(scan.path), scan.sha256)
 
     def _cropped(self, ctx: JobContext, search: FrameSearch, found: Found, layout: FrameLayout, timed_out: bool = False) -> StepResult:
-        proof = found.proof
-        if proof is None or proof.mapping is None or proof.forward is None:
-            return self._unproved(ctx, search, found, layout, timed_out)
-        return self._proved(ctx, search, found, Proved(proof, proof.mapping, proof.forward.order), layout)
+        try:
+            proof = found.proof
+            if proof is None or proof.mapping is None or proof.forward is None:
+                return self._unproved(ctx, search, found, layout, timed_out)
+            return self._proved(ctx, search, found, Proved(proof, proof.mapping, proof.forward.order), layout)
+        except CityNotFoundError as error:
+            raise StepFailedError(Errors.CITY_NOT_FOUND, str(error)) from error
 
     def _unproved(self, ctx: JobContext, search: FrameSearch, found: Found, layout: FrameLayout, timed_out: bool) -> StepResult:
         """A guess cuts the frame only when it was searched whole, in time, and is no larger than a scan shown whole."""
@@ -384,6 +434,16 @@ class LocateStep:
 # The reach is measured at 60 m or so: a share, not a place.
 _REACH_FACTOR: Final = 6
 CALIBRATION_FILE: Final = "calibration.json"
+
+
+def _segment_candidates(scene: Scene | None, window: MercatorBox, size: tuple[int, int], found: Found) -> list[SegmentGuess]:
+    if scene is None:
+        return []
+    orientations = plausible(*size, around(scene.corner_quad(), window.middle_lng))
+    candidates = list(predicted(_by_votes(orientations, found), window, size))
+    if orientations and not candidates:
+        raise StepFailedError(Errors.CITY_NOT_FOUND, "the footprint misses the city under every orientation")
+    return candidates
 
 
 def _by_votes(orientations: Sequence[Assignment], found: Found) -> list[Assignment]:

@@ -320,7 +320,7 @@ A KH-9 frame often holds only part of the city. Frames of one date, from one cam
 - **Publishing**: without a click only when auto-publish is on and every limit holds: the worst frame's error and the largest shift within the city's threshold, at least 3 checkpoints, every seam measured, corrected and at most 15 m, and at least 90 % of the city covered. Otherwise **Approve and publish** or **Reject**, with the same compute-unit choices as any layer.
 - **While a join holds a frame**, that frame cannot be approved, rejected, re-georeferenced, cropped, deleted or cancelled: reject or cancel the join first. A frame a join ever named never publishes on its own, also once that join ended: it waits for your **Approve**, or for **Join frames**. A rejected, cancelled or failed join ends alone: its frames stay as they were, and joining them again downloads nothing.
 - **Frames already published** (batch 4, the owner, 2026-11-09): a frame serves a join whether it waits for approval, is approved, is publishing or is published as a layer of its own; only a frame with no usable version left refuses. Under **Whole-city dates** a note says it before you start: the join becomes a new version of the first published frame's layer, and when you approve and it publishes, the date's other frames' layers are retired: they leave the public map, keep their tiles and versions, and their editor says **Replaced by the joined layer of its date** with the way to the join. Nothing is deleted before the joined layer is live; delete a retired layer yourself when you no longer want it.
-- **Limits**: a join counts as one job plus one for each frame still to import, against the 10 a day. At most 8 frames, one date, one camera. A joined layer cannot be cropped or re-georeferenced, and a published join cannot take another frame: delete the layer and start again. To go on without a frame, cancel the join and join the rest.
+- **Limits**: a join counts as one job plus one for each frame still to import, against the 10 a day. At most 8 frames, one date, one camera. A joined layer cannot be cropped or re-georeferenced. To change its frames, open the layer editor, choose **Join again**, edit the frame list and choose **Start join**. The current version stays published while the new version awaits approval. To go on without a frame, cancel the join and join the rest.
 - **The computer it runs on**: a join reads each frame's whole scan, so it needs disk room and memory; **Run on my computer** may be the only practical place for a whole-city join. How long it takes on real frames has yet to be measured.
 
 ### Buying a scan, suggestions, assists and notifications
@@ -367,6 +367,8 @@ them**. Its page has **Arrange the tiles**, which opens a wizard in four steps (
   then the series' page offers no georeferencer: points on the doubtful preview would place a picture nobody checked.
 
 If the app wrote a newer layout while you worked, your changes are refused and the newer layout shows: look at it and arrange again.
+
+To connect a running worker on another computer, open **Jobs → Add another computer** on any device where you are signed in as the city owner. Enter the code shown on the other computer’s worker page or in its log. Keep that worker running until its name appears. After ten minutes or five failed attempts, restart it to get a fresh code.
 
 ### Run on my computer and the free tiers
 

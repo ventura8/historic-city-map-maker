@@ -5,6 +5,7 @@ import type { MapLabelsKey } from './ro.js';
  * extra key is a type error.
  */
 export const ko: Readonly<Record<MapLabelsKey, string>> = {
+    'mapLabels.todayStreets': '현재 도로',
     'mapLabels.group': '지도 라벨',
     'mapLabels.streets': '거리 이름',
     'mapLabels.pois': '관심 지점',

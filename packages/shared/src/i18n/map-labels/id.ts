@@ -7,4 +7,5 @@ export const id: Readonly<Record<MapLabelsKey, string>> = {
     'mapLabels.pois': 'Tempat menarik',
     'mapLabels.note': 'Label peta hari ini (toko, restoran).',
     'mapLabels.notePlaces': 'Tempat di bawah ini milik situs ini, dengan sakelar tersendiri.',
+    'mapLabels.todayStreets': 'Jalan masa kini',
 };

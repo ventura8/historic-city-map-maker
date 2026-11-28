@@ -222,6 +222,7 @@ interface HistoricCityMapController {
 | `op` | Per-overlay opacity (PLAN Addendum 3) in percent, clamped to `[0, 100]`; at most 50 entries (the encoder never writes more); wins over `opacity`. Overlays are the layer ids, `photos` and the POI category ids ([Overlays](#overlays)). An entry for an id the manifest does not have is dropped (`decodeHash` with `overlayIds`), and the viewer writes only the overlays whose opacity differs from the manifest default. |
 | `cmp` | M4: swipe compare is open with this historical layer on the compared side; empty (`cmp=`) means today, no historical layer. An id that is not a layer of the manifest opens nothing and the viewer rewrites the hash without `cmp` and `sw` (scenario V06). |
 | `sw` | M4: the divider in percent of the map's width, clamped to `[0, 100]`; 50 when absent, ignored without `cmp`; on a compact window 0 shows the compared side and anything else the main one. Either of `cmp` and `sw` may come first. |
+| `streets` | `1` enables today’s streets over historical imagery. Omitted when off. |
 | `labels` | The basemap's labels that are drawn: `streets`, `pois`, comma-separated, in any order; `labels=` (empty) means none. Absent is the city's default, and the encoder omits a default, so a link from before this parameter opens as it did. An unknown word is ignored (`labels=streets,transit` is `streets`), and a value with nothing but unknown words is ignored as a whole. A kind the city's basemap does not have is dropped and the next write omits it ([Map labels](#map-labels)). |
 | `near` | Only the photos within that many years of the selected year are drawn (design B, the owner 2026-11-15): `5`, `10` or `25`, chosen in the Layers panel's Photos popover. Absent shows every photo whatever the year (the default); any other value is ignored. Each photo's year stays in its details. |
 | `photo` | The open photo; an id that is not in the manifest shows a toast (scenario V09). |
@@ -248,6 +249,8 @@ Swipe compare (M4, scenario V06; the contract is [research/M4-interfaces.md](res
 - **The URL hash** carries `cmp=` and `sw=` ([URL hash v1](#url-hash-v1)); a shared link reopens compare where it was. Codec: `CompareState` in `packages/shared/src/url/hash.ts`.
 
 ## Map labels
+
+Today's streets (Străzile de azi) in Layers uses the loaded style's road lines and street names. Names appear from zoom 15. The switch defaults to off. A shared link with `streets=1` opens with the overlay on.
 
 Status (2026-11-07): the owner's request; scenario rows V31, `e2e/specs/viewer/map-labels.spec.ts`, the tour's states `layers-map-labels` and `layers-no-map-labels`. Additive within v1.
 

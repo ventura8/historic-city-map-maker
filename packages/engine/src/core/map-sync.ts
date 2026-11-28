@@ -47,6 +47,10 @@ function groupsChanged(previous: ViewerState, next: ViewerState): boolean {
     return previous.overlays !== next.overlays && key(previous) !== key(next);
 }
 
+function stackInputsChanged(previous: ViewerState, next: ViewerState): boolean {
+    return previous.front !== next.front || previous.year !== next.year || previous.overlays !== next.overlays;
+}
+
 export class MapSync {
     readonly #map: ViewerMapPort;
     readonly #assetBase: string | undefined;
@@ -63,12 +67,9 @@ export class MapSync {
         if (manifest === null) {
             return;
         }
-        const overlays = displayedOverlays(state);
-        const order = stackOf(state, manifest);
-        for (const layer of manifest.layers) {
-            const spec = rasterSpec(layer, findOverlay(overlays, layer.id), this.#assetBase, state.locale);
-            this.#map.addRasterLayer({ ...spec, order: order(layer) }, 'middle');
-            this.#map.setLayerPaint(layer.id, rasterAdjustmentPaint(layer.adjustments));
+        this.#rasters(state, manifest);
+        if (state.todayStreets) {
+            this.#map.setTodayStreets(true);
         }
         const photos = findOverlay(state.overlays, PHOTOS_OVERLAY_ID);
         if (photos !== undefined) {
@@ -92,12 +93,29 @@ export class MapSync {
         }
         this.#overlays(displayedOverlays(previous), displayedOverlays(next));
         this.#stack(previous, next, manifest);
+        this.#streets(previous, next);
         this.#yearAndLanguage(previous, next, manifest);
         if (next.mapLabels.shown !== previous.mapLabels.shown) {
             drawMapLabels(this.#map, next.mapLabels.shown, manifest.city.basemap.config);
         }
         this.#light(previous, next);
         this.#places(previous, next);
+    }
+
+    #rasters(state: ViewerState, manifest: Manifest): void {
+        const overlays = displayedOverlays(state);
+        const order = stackOf(state, manifest);
+        for (const layer of manifest.layers) {
+            const spec = rasterSpec(layer, findOverlay(overlays, layer.id), this.#assetBase, state.locale);
+            this.#map.addRasterLayer({ ...spec, order: order(layer) }, 'middle');
+            this.#map.setLayerPaint(layer.id, rasterAdjustmentPaint(layer.adjustments));
+        }
+    }
+
+    #streets(previous: ViewerState, next: ViewerState): void {
+        if (next.todayStreets !== previous.todayStreets || (next.todayStreets && stackInputsChanged(previous, next))) {
+            this.#map.setTodayStreets(next.todayStreets);
+        }
     }
 
     /** V15: a layer whose place in the stack changed (the timeline's layer to the front) moves there, its tiles kept. */

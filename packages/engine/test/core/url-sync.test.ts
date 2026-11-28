@@ -9,6 +9,15 @@ describe('url sync', () => {
     const city = manifest();
     const loaded = withManifest(initialState('ro', 'system', 'unknown'), city);
 
+    it('keeps modern streets in shared links and clears them on navigation to the default', () => {
+        const enabled = applyDecodedHash(loaded, decodeHash('#streets=1')).state;
+        expect(enabled.todayStreets).toBe(true);
+        expect(encodeViewerHash(enabled, 'ro')).toContain('&streets=1');
+        const cleared = applyDecodedHash(enabled, decodeHash('#streets=invalid')).state;
+        expect(cleared.todayStreets).toBe(false);
+        expect(encodeViewerHash(cleared, 'ro')).not.toContain('streets=');
+    });
+
     it('happyPath_theLimitsOfACity', () => {
         const limits = hashLimits(city);
 

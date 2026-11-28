@@ -112,6 +112,7 @@ export interface ViewerState {
     readonly compare: CompareView | null;
     /** The basemap's own labels, as the visitor chose them (`map-labels.ts`); the compared side draws the same. */
     readonly mapLabels: MapLabelsState;
+    readonly todayStreets: boolean;
     /** Design B (the owner, 2026-11-15): only the photos within this many years of the year are drawn; null: every photo. */
     readonly photosNear: number | null;
     /** The single-key shortcuts are on (the visitor's `shortcuts` preference, docs/research/viewer-input.md §2). */
@@ -162,6 +163,7 @@ export function initialState(locale: ViewerLocale, theme: ThemeMode, consent: Co
         toast: null,
         compare: null,
         mapLabels: NO_MAP_LABELS,
+        todayStreets: false,
         photosNear: null,
         shortcuts: true,
         systemDark: false,

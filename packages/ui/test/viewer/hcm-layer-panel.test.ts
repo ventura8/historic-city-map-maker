@@ -252,6 +252,14 @@ describe('<hcm-layer-panel> more', () => {
         expect(customElements.get(HCM_LAYER_PANEL_TAG)).toBe(HcmLayerPanel);
     });
 
+    it('forwards the modern street switch independently of basemap label settings', async () => {
+        const element = await panel({ mode: 'docked', todayStreets: false });
+        expect(switches(element)).toEqual([{ label: 'Străzile de azi', checked: false }]);
+        const events = recordEvents(element, 'hcm-today-streets');
+        fireKitEvent(shadowQuery(element, 'hcm-switch'), 'hcm-change', { checked: true });
+        expect(events.map((event) => (event as CustomEvent<unknown>).detail)).toEqual([{ checked: true }]);
+    });
+
     describe('Map labels (V31)', () => {
         const available = ['streets', 'pois'] as const;
         const shown = { streets: true, pois: false };

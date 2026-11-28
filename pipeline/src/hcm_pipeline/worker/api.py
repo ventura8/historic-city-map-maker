@@ -123,17 +123,33 @@ class WorkerApi:
         self, http: httpx.Client, address: Callable[[str], str], bearer: Callable[[], str], sleep: Callable[[float], None]
     ) -> None:
         self._http = http
+        self.device: Callable[[], str | None] = lambda: None
         self._address = address
         self._bearer = bearer
         self._sleep = sleep
 
-    def call(self, name: str, data: Mapping[str, object], token: str | None = None, anonymous: bool = False) -> dict[str, object]:
+    def call(
+        self, name: str, data: Mapping[str, object], token: str | None = None, anonymous: bool = False, *, device: str | None = None
+    ) -> dict[str, object]:
         """The callable's `result`; raises `WorkerApiError` (or `LeaseLostError` for notHolder) when it refuses."""
-        response = self._send(name, data, None if anonymous else (token or self._bearer))
+        data, bearer = self._authorize(data, token, anonymous, device)
+        response = self._send(name, data, bearer)
         body = _body(response)
         if response.is_success and "result" in body:
             return _record(body["result"])
         raise refusal(response.status_code, body)
+
+    def _authorize(
+        self, data: Mapping[str, object], token: str | None, anonymous: bool, device: str | None
+    ) -> tuple[Mapping[str, object], str | Callable[[], str] | None]:
+        if anonymous:
+            return data, None
+        if token is not None:
+            return data, token
+        proof = device or self.device()
+        if proof:
+            return {"deviceCredential": proof, "payload": dict(data)}, None
+        return data, self._bearer
 
     def _send(self, name: str, data: Mapping[str, object], token: str | Callable[[], str] | None) -> httpx.Response:
         for attempt in range(ATTEMPTS):

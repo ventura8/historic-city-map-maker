@@ -127,6 +127,8 @@ export const RUNTIME_ACCOUNTS: Readonly<Record<FunctionName, RuntimeAccount>> = 
     'worker.end': 'fn-admin',
     // Finding 67 (docs/research/M7-local-worker.md §2.6): pairing mints a custom token with fn-admin@'s own signBlob.
     'worker.pair': 'fn-admin',
+    'worker.device': 'fn-admin',
+    'worker.approveDevice': 'fn-admin',
     'worker.pairCode': 'fn-admin',
     'worker.revoke': 'fn-admin',
     'worker.manage': 'fn-admin',

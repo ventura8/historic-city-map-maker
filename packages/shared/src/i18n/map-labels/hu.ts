@@ -7,4 +7,5 @@ export const hu: Readonly<Record<MapLabelsKey, string>> = {
     'mapLabels.pois': 'Helyek',
     'mapLabels.note': 'A mai térkép feliratai (üzletek, éttermek).',
     'mapLabels.notePlaces': 'Az alábbi helyek ennek az oldalnak a részei, saját kapcsolókkal.',
+    'mapLabels.todayStreets': 'Mai utcák',
 };

@@ -46,6 +46,8 @@ export function basemapStyle(owner: string, styleId: string): Record<string, unk
         layers: [
             { id: 'background', type: 'background', paint: { 'background-color': rgb(BASEMAP_BACKGROUND) } },
             { id: 'e2e-basemap-areas', type: 'fill', source: 'e2e-basemap', paint: { 'fill-color': '#000000' } },
+            { id: 'road-local', type: 'line', source: 'e2e-basemap' },
+            { id: 'road-label', type: 'symbol', source: 'e2e-basemap', layout: { 'text-field': ['get', 'name'] } },
             { id: 'bottom', type: 'slot' },
             { id: 'middle', type: 'slot' },
             { id: 'top', type: 'slot' },

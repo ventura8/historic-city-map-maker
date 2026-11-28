@@ -24,6 +24,8 @@ The admin’s Jobs page shows why a local import worker is waiting and whether i
 
 ## Your city
 
+The viewer’s Layers panel can show today’s streets over historical imagery, with street names from zoom 15.
+
 Automatic point suggestions use the city bounds and a margin. [Archive placement](docs/research/M20-import-local.md) describes how the matcher handles distant points.
 
 ### Start your own map (no install)
@@ -39,6 +41,8 @@ A new city starts from the starter kit (from v1.0.0-beta.1, once it is published
 The layer editor and georeferencer use the viewer’s compass. Press it to return the preview or reference map to north. In the georeferencer, turn on **OSM streets** to match present-day roads, rivers and churches to the scan.
 
 Street View opens from the map menu and photo details. Use the link’s context menu to choose split view where the browser offers it. Activating the link opens a new tab.
+
+A second computer can process imagery for your city. Start its worker, then enter the code from its local page or log in **Jobs → Add another computer**. [Local worker setup](docs/research/M7-local-worker.md)
 
 ## Repository
 

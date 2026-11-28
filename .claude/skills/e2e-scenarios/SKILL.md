@@ -73,3 +73,5 @@ After dragging a map to turn it, wait for two consecutive bearing readings to ag
 For the focused year pill, exercise wrapping from the active layer, retained slider focus, the live announcement and controller input after blur in `e2e/specs/viewer/year-pill-input.spec.ts`.
 
 The georeferencer’s OSM streets scenario serves a synthetic Streets v8 vector tile and checks the rendered roads, waterways and churches over a published layer.
+
+The viewer’s modern streets scenario uses the local Mapbox style fixture. Its keyboard switch writes `streets=1`, survives a reload and removes its road copies when switched off. The custom-basemap tour visits the enabled switch.

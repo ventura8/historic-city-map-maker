@@ -2,6 +2,7 @@ import type { MapLabelsKey } from './ro.js';
 
 /** Japanese texts of the Layers panel's Map labels group. Typed against the Romanian source of truth (`ro.ts`): a missing or extra key is a type error. */
 export const ja: Readonly<Record<MapLabelsKey, string>> = {
+    'mapLabels.todayStreets': '現在の道路',
     'mapLabels.group': '地図のラベル',
     'mapLabels.streets': '通りの名前',
     'mapLabels.pois': '主なスポット',

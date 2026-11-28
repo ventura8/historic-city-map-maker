@@ -7,4 +7,5 @@ export const el: Readonly<Record<MapLabelsKey, string>> = {
     'mapLabels.pois': 'Σημεία ενδιαφέροντος',
     'mapLabels.note': 'Ετικέτες του σημερινού χάρτη (καταστήματα, εστιατόρια).',
     'mapLabels.notePlaces': 'Οι παρακάτω τοποθεσίες ανήκουν σε αυτόν τον ιστότοπο, με δικούς τους διακόπτες.',
+    'mapLabels.todayStreets': 'Σημερινοί δρόμοι',
 };

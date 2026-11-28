@@ -20,6 +20,7 @@ import type { LinkForm } from './link.js';
 import type { MapStatus } from './map-session.js';
 import type { LayerItem, MoveDirection } from './model.js';
 import type { PreviewSink } from './preview.js';
+import type { RejoinIntents, RejoinState } from './rejoin.js';
 
 /** The fields the layer editor changes (`CLIENT_WRITES.layer.update` without the order, which a reorder writes, and the stamp). */
 export const LAYER_EDITABLE = [
@@ -85,6 +86,8 @@ export interface LayersState {
     readonly map: MapStatus;
     /** M3 (CR-M3-7): the open layer's Crop, while it is open. */
     readonly crop: CropState | null;
+    /** The open joined layer's Join again panel, while it is open. */
+    readonly rejoin: RejoinState | null;
     /** M4 (CR-M4-4): the open layer's translation drafts. */
     readonly assist: AssistState;
     /** M17 §12: the city's places the editor's place picker offers; null until read. */
@@ -92,7 +95,7 @@ export interface LayersState {
 }
 
 /** M4 (CR-M4-4): the layer editor's draft buttons (`assist.translateDraft`) ride with the area's intents. */
-export interface LayersIntents extends AssistIntents {
+export interface LayersIntents extends AssistIntents, RejoinIntents {
     /** Try again after a listener's failure (the list and the open layer). */
     retry(): void;
     edit(patch: LayerPatch): void;
@@ -150,6 +153,7 @@ export const INITIAL: LayersState = {
     link: null,
     map: 'none',
     crop: null,
+    rejoin: null,
     assist: NO_ASSIST,
     places: null,
 };

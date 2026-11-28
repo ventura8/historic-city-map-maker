@@ -17,6 +17,7 @@ import type { CallableSpec, WorkerCallableName } from './registry.js';
 import {
     ARCHIVE_COPY_MAX_BYTES,
     ARCHIVE_SHARE_IDLE_WHYS,
+    deviceCodePattern,
     WORKER_PAIR_CODE_PATTERN,
     WORKER_PAIR_ID_PATTERN,
     WORKER_URLS_MAX,
@@ -355,6 +356,19 @@ export const WORKER_CALLABLES = {
     // M20 (2026-11-13): a series' sheets copied through the bucket for another worker; bound to a job the computer does not hold.
     'worker.archiveCopy': workerCallable(workerArchiveCopyRequestSchema, workerArchiveCopyResponseSchema),
     // Finding 67: no sign-in; the one-time code is the credential, the attempts are limited per city.
+    'worker.device': {
+        access: 'none',
+        appCheck: 'off',
+        maxInstances: 2,
+        request: z.strictObject({
+            cityId: cityIdSchema,
+            workerId: workerIdSchema,
+            version: versionSchema,
+            deviceCredential: z.string().regex(/^[0-9a-f]{64}$/),
+        }),
+        response: z.strictObject({ state: z.enum(['waiting', 'ready', 'expired']), code: z.string().regex(deviceCodePattern).optional() }),
+        owner: 'fn-worker',
+    },
     'worker.pair': {
         access: 'none',
         appCheck: 'off',

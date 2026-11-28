@@ -29,6 +29,7 @@ from hcm_pipeline.worker.api import ARCHIVE_REPORT, WorkerApi
 from hcm_pipeline.worker.app import PageActions
 from hcm_pipeline.worker.args import WorkerArgs
 from hcm_pipeline.worker.copying import copier
+from hcm_pipeline.worker.device import DevicePairing
 from hcm_pipeline.worker.household import host_on_hello, share_of
 from hcm_pipeline.worker.housekeeping import Housekeeping
 from hcm_pipeline.worker.imports import ImportRoutes
@@ -74,6 +75,52 @@ def new_worker_id() -> str:
     return WORKER_ID_PREFIX + secrets.token_hex(8)
 
 
+def describe_machine(state: WorkerState, args: WorkerArgs) -> None:
+    state.set_ai(initial_state(os.environ))
+    state.image = args.image
+    state.starter = starter_on_state(os.environ)
+    LOG.info("%s", starter_words(state.starter))
+
+
+def make_governor(work: Path, clock: Callable[[], float]) -> Governor:
+    # M26 (docs/research/M26-governor.md): how much of this computer the worker may use; `govern` starts it.
+    return Governor(
+        LinuxProbe(HOST_ROOT, work, clock),
+        work,
+        Actuators(gdal.SetConfigOption, set_threads=cv2.setNumThreads),
+        owner_threads(os.environ),
+    )
+
+
+def configure_governor(governor: Governor, loop: WorkerLoop, runtime: WorkerRuntime, actions: PageActions, state: WorkerState) -> None:
+    state.machine = governor.machine
+    state.pace.headroom = governor.headroom
+    runtime.matcher_budget = governor.matcher_budget
+    actions.choose_profile = governor.choose
+    # Pause this computer (`pausing.py`): the governor frees the computer; a command from the page ends the loop's wait.
+    loop.pausing.target = governor
+    loop.pausing.woken = loop.nudge
+    actions.pausing = loop.pausing
+    state.paused = loop.pausing.snapshot
+    # W5: each claim says the governor's share, so a computer whose person is at it leaves the job to a calm one.
+    loop.share = lambda: share_of(governor.machine())
+    actions.remove_here = loop.remove_here
+
+
+def configure_storage(args: WorkerArgs, loop: WorkerLoop, api: WorkerApi, worker_id: str, clock: Callable[[], float]) -> ArchiveStore:
+    # The worker's disk (`housekeeping.py`): said with each claim, swept with the server's job states after it.
+    housekeeping = Housekeeping(args.work, args.city, clock)
+    loop.claim_extra = housekeeping.claim_extra
+    loop.on_claim_answer = housekeeping.answered
+    loop.sweep = housekeeping.sweep
+    archives = ArchiveStore(args.work)
+    loop.archives = archives.held
+    loop.films = lambda: held_films(args.work, args.city)
+    loop.copier = copier(api, args.city, worker_id, archives, signed_client(args.emulators))
+    loop.supervised = args.supervised
+    return archives
+
+
 @dataclass(frozen=True)
 class Worker:
     session: Session
@@ -109,10 +156,7 @@ class Worker:
         )
         api = WorkerApi(client, args.endpoints.function, session.bearer, time.sleep)
         state = WorkerState(args.city, args.project, session, worker_id)
-        state.set_ai(initial_state(os.environ))
-        state.image = args.image
-        state.starter = starter_on_state(os.environ)
-        LOG.info("%s", starter_words(state.starter))
+        describe_machine(state, args)
         ids = {"cityId": args.city, "workerId": worker_id}
         # Finding 72: the image the starter's supervisor runs, which `worker.hello` compares with the installed one.
         host = host_on_hello(os.environ)
@@ -131,37 +175,17 @@ class Worker:
         pairing = Pairing(client, api, args.endpoints, web_config, args.city)
         loop = WorkerLoop(session, api, state, runtime, ids)
         connector = Connector(pairing, session_file, Signer(session, actions, state.failed, loop.stop), args.pair, clock)
+        api.device = lambda: session.device
+        device_path = args.work / f".hcm-session-device-{args.project}-{args.city}.proof"
+        device = DevicePairing(api, session, state, device_path, actions.introduction)
+        device.accept_hello = actions.accept_hello
+        connector.forget_device = device.forget
+        connector.device_poll = device.poll
         actions.accept_pairing(connector.offer)
-        # M26 (docs/research/M26-governor.md): how much of this computer the worker may use; `govern` starts it.
-        governor = Governor(
-            LinuxProbe(HOST_ROOT, args.work, clock),
-            args.work,
-            Actuators(gdal.SetConfigOption, set_threads=cv2.setNumThreads),
-            owner_threads(os.environ),
-        )
-        state.machine = governor.machine
-        state.pace.headroom = governor.headroom
-        runtime.matcher_budget = governor.matcher_budget
-        actions.choose_profile = governor.choose
-        # Pause this computer (`pausing.py`): the governor frees the computer; a command from the page ends the loop's wait.
-        loop.pausing.target = governor
-        loop.pausing.woken = loop.nudge
-        actions.pausing = loop.pausing
-        state.paused = loop.pausing.snapshot
         loop.connect_with(connector)
-        # The worker's disk (`housekeeping.py`): said with each claim, swept with the server's job states after it.
-        housekeeping = Housekeeping(args.work, args.city, clock)
-        loop.claim_extra = housekeeping.claim_extra
-        loop.on_claim_answer = housekeeping.answered
-        loop.sweep = housekeeping.sweep
-        archives = ArchiveStore(args.work)
-        loop.archives = archives.held
-        loop.films = lambda: held_films(args.work, args.city)
-        loop.copier = copier(api, args.city, worker_id, archives, signed_client(args.emulators))
-        loop.supervised = args.supervised
-        # W5: each claim says the governor's share, so a computer whose person is at it leaves the job to a calm one.
-        loop.share = lambda: share_of(governor.machine())
-        actions.remove_here = loop.remove_here
+        governor = make_governor(args.work, clock)
+        configure_governor(governor, loop, runtime, actions, state)
+        archives = configure_storage(args, loop, api, worker_id, clock)
         # M20 §22: the archives' series shared from a thread of their own (`sharing_thread`).
         return cls(
             *(session, api, state, actions, server, loop, runtime, client, worker_id, connector, governor, threading.Event()),

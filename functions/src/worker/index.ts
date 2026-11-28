@@ -8,6 +8,7 @@ import type { CallableDeps } from '../api/callable.js';
 import { archiveCopyFunction, type ArchiveCopyDeps } from './archive-copy.js';
 import { archiveReportFunction, type ArchiveReportDeps } from './archive-report.js';
 import { claimFunction, type ClaimDeps } from './claim.js';
+import { approveDeviceFunction, deviceFunction } from './device.js';
 import { endFunction, type EndDeps } from './end.js';
 import { helloFunction, type HelloDeps } from './hello.js';
 import { imageFunction, type ImageDeps } from './image.js';
@@ -42,6 +43,8 @@ export type WorkerFamilyDeps = CallableDeps &
  */
 export function workerFunctions(getDeps: () => WorkerFamilyDeps) {
     return {
+        device: deviceFunction(getDeps),
+        approveDevice: approveDeviceFunction(getDeps),
         hello: helloFunction(getDeps),
         claim: claimFunction(getDeps),
         step: stepFunction(getDeps),

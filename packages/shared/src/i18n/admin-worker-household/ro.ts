@@ -3,6 +3,11 @@
  * another computer and Remove this computer, in Romanian, the source of truth (`en.ts` is typed against it).
  */
 export const ro = {
+    'adminWorkerHousehold.kind.device': 'Cod de asociere',
+    'adminWorkerHousehold.codeLabel': 'Codul de pe pagina sau din jurnalul celuilalt calculator (xxxxxx-12345)',
+    'adminWorkerHousehold.connect': 'Conectează calculatorul',
+    'adminWorkerHousehold.device.approved': 'Aprobat. Lasă programul să ruleze până când calculatorul apare în listă.',
+    'adminWorkerHousehold.device.failed': 'Verifică codul. După zece minute sau cinci încercări, repornește programul pentru un cod nou.',
     'adminWorkerHousehold.title': 'Toate calculatoarele hărții',
     'adminWorkerHousehold.intro': 'Orice calculator din casă poate lucra la hartă.',
     'adminWorkerHousehold.intro2': 'Fiecare lasă loc celui care îl folosește: unul ocupat sau cald lasă lucrul altuia.',

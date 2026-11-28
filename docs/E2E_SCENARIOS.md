@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 221 | 2274 | 988 | 1286 | 2210 | 64 | 594 |
+| 221 | 2276 | 989 | 1287 | 2212 | 64 | 595 |
 
 ## Viewer
 
@@ -305,6 +305,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-V31-HAPPY-KEYBOARD` | V31 | happy | The switches work from the keyboard | a focused switch, named by its visible label, flips with Space and the map follows | e2e-viewer | exists | `e2e/specs/viewer/map-labels.spec.ts` |
 | `S-V31-HAPPY-OLD-LINK` | V31 | happy | A link from before map labels keeps working and gains nothing | an older hash without labels -> both drawn, the other parameters kept, no labels parameter added | e2e-viewer | exists | `e2e/specs/viewer/map-labels.spec.ts` |
 | `S-V31-HAPPY-STYLE-DEFAULT` | V31 | happy | A link turning on what the style's own default leaves off keeps its choice | a style whose schema defaults showRoadLabels off, no basemap.config, labels=streets,pois -> Mapbox GL reports it on after the mount, the switch shows on, the hash keeps labels, one map | e2e-viewer | exists | `e2e/specs/viewer/map-labels.spec.ts` |
+| `S-V31-HAPPY-TODAY-STREETS` | V31 | happy | Today’s streets over historical maps | Space adds road copies and a shareable hash. Switching off removes the copies on the same map. | e2e-viewer | exists | `e2e/specs/viewer/today-streets.spec.ts` |
 | `S-V31-HAPPY-TRANSIT` | V31 | happy | Points of interest off hide the tram and metro stations too, and a reload keeps them hidden | the points of interest switch off -> Mapbox GL reports showTransitLabels false on the basemap import and the hash names labels=streets; a reload mounts with them hidden; the switch on shows them again; one map | e2e-viewer | exists | `e2e/specs/viewer/map-labels.spec.ts` |
 | `S-V31-BAD-API` | V31 | bad | The controller ignores what is not a label choice | a value that is not a boolean, an unknown kind, null or no argument -> nothing changes and nothing fires, nothing is thrown at the host page, and calls queued after it before ready still run | e2e-viewer | exists | `e2e/specs/viewer/map-labels.spec.ts` |
 | `S-V31-BAD-CATEGORIES-UNTOUCHED` | V31 | bad | The place categories keep their own switches, apart from the labels | turning the basemap's labels off changes no overlay switch of the list and writes no overlay opacity into the hash | e2e-viewer | exists | `e2e/specs/viewer/map-labels.spec.ts` |
@@ -312,6 +313,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-V31-BAD-CUSTOM-BASEMAP` | V31 | bad | A custom basemap offers no switch, drops the link's choice and is never written to | a style without the basemap import and labels= in the link -> no Map labels group, Mapbox GL reports no such configuration, the hash loses labels, the controller's call changes nothing and fires nothing | e2e-viewer | exists | `e2e/specs/viewer/map-labels.spec.ts` |
 | `S-V31-BAD-HASH-INVALID` | V31 | bad | An invalid hash value is ignored and the viewer rewrites the hash without it | labels=nonsense,__proto__ -> both drawn, the switches on, the next write drops the parameter | e2e-viewer | exists | `e2e/specs/viewer/map-labels.spec.ts` |
 | `S-V31-BAD-STYLE-DEFAULT` | V31 | bad | A link over a style's own default loses nothing on the next reload | labels=pois over that style -> the map cannot tell the default beneath the choice, so turning streets on keeps labels=streets,pois in the hash and a reload shows them on | e2e-viewer | exists | `e2e/specs/viewer/map-labels.spec.ts` |
+| `S-V31-BAD-TODAY-STREETS` | V31 | bad | Malformed streets choice | An invalid streets value leaves the overlay off. | e2e-viewer | exists | `e2e/specs/viewer/today-streets.spec.ts` |
 | `S-V31-BAD-TRANSIT-CITY` | V31 | bad | A city's own transit choice stands when the points of interest come back | basemap.config showTransitLabels false and labels=streets -> the points of interest switch on draws them, and Mapbox GL still reports showTransitLabels false | e2e-viewer | exists | `e2e/specs/viewer/map-labels.spec.ts` |
 | `S-V31-BAD-TRANSIT-UNKNOWN` | V31 | bad | A custom basemap is sent no transit property | a custom style without the basemap import -> no points of interest switch; setMapLabels({pois: false}) writes nothing (Mapbox GL reports no showTransitLabels) and fires nothing | e2e-viewer | exists | `e2e/specs/viewer/map-labels.spec.ts` |
 | `S-V32-HAPPY-HOLE` | V32 | happy | A tile the archive leaves out is no request and no error | a view past the archive's tiles -> only the first read, the basemap, no toast | e2e-viewer | exists | `e2e/specs/viewer/own-tiles.spec.ts` |

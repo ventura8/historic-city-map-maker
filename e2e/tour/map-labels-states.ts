@@ -29,6 +29,14 @@ export const MAP_LABEL_STATES = {
             await expect(streets).toHaveAttribute('aria-checked', 'false');
         },
     },
+    'layers-today-streets': {
+        title: "Today's streets above the historical map",
+        enter: async ({ page, lang }) => {
+            const toggle = page.getByRole('switch', { name: translateMapLabels(lang, 'mapLabels.todayStreets'), exact: true });
+            await toggle.press('Space');
+            await expect(toggle).toHaveAttribute('aria-checked', 'true');
+        },
+    },
     'layers-photos-scope': {
         title: "The Photos switch's popover under Map labels (design B), Only near the selected year chosen from the keyboard",
         enter: async ({ page, lang }) => {
@@ -62,5 +70,5 @@ export const MAP_LABEL_JOURNEY = {
         await serveManifest(page, manifest);
         await openViewer(page, { lang, hash: '15/44.42700/26.08530' });
     },
-    states: ['layers-no-map-labels', 'layers-photos-scope'] as const,
+    states: ['layers-no-map-labels', 'layers-today-streets', 'layers-photos-scope'] as const,
 };

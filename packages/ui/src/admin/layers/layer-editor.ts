@@ -38,6 +38,7 @@ import {
     type LayersIntentsPort,
     type LayerTextFieldPort,
     type MapStatusPort,
+    type RejoinStatePort,
 } from './layers-port.js';
 import { licenceSelect } from './rights-group.js';
 
@@ -58,6 +59,8 @@ export interface EditorContext {
     readonly who: WhoPort;
     /** M3 (CR-M3-7): the open Crop, or null. */
     readonly crop: CropStatePort | null;
+    /** The open joined layer's Join again panel, or null. */
+    readonly rejoin: RejoinStatePort | null;
     /** M4 (CR-M4-4): the translation drafts of the open layer (null: no draft buttons). */
     readonly assist: AssistViewPort | null;
     /** M17 §12: the city's places the place picker offers; null while they load (absent: no picker). */

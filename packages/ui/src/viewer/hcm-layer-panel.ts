@@ -22,10 +22,12 @@
  */
 import { DEFAULT_LOCALE, translate, type ViewerLocale, type Manifest, type Overlay } from '@hcm/shared';
 import { translateMapLabels, type MapLabelKind, type MapLabels, type MapLabelsKey } from '@hcm/shared/map-labels';
-import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 
 import { tabbableElements } from '../components/focus.js';
 import { stateLayer } from '../components/styles.js';
+import { panelStyles } from './layer-panel-styles.js';
+import { todayStreetsControl } from './today-streets.js';
 import { EMPTY } from './empty.js';
 import type { OverlayListGroup } from '../components/overlay-list.js';
 import { labelsNote, listedOverlays, overlayItems, attributionLines } from './layer-panel-model.js';
@@ -66,110 +68,11 @@ export class HcmLayerPanel extends LitElement {
         comparing: { type: Boolean },
         labels: { attribute: false },
         year: { attribute: false },
+        todayStreets: { attribute: false },
         photosNear: { attribute: false },
     };
 
-    static override readonly styles = [
-        baseStyles,
-        sheetStyles,
-        stateLayer,
-        sectionStyles,
-        css`
-            :host {
-                display: contents;
-            }
-
-            .rail {
-                position: absolute;
-                inset-block-start: var(--hcm-gutter);
-                inset-inline-start: var(--hcm-gutter);
-                z-index: 20;
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                min-block-size: 48px;
-                padding-inline: 16px 20px;
-                border: 0;
-                border-radius: var(--md-sys-shape-corner-large);
-                background: var(--md-sys-color-secondary-container);
-                color: var(--md-sys-color-on-secondary-container);
-                box-shadow: var(--md-sys-elevation-level2);
-                font: inherit;
-                font-size: var(--md-sys-typescale-label-large-size);
-            }
-
-            .content {
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
-            }
-
-            .pinned {
-                display: flex;
-                flex-direction: column;
-                gap: 4px;
-
-                /* Compare's 48 px ring reaches 4 px above its 40 px button: inside the strip, not cut by the scroller's edge. */
-                padding-block: 4px;
-                background: var(--md-sys-color-surface-container-low);
-
-                /*
-                 * No shadow: the pinned section scrolls with the list everywhere (the owner, 2026-11-22). Sticky in the docked
-                 * pane, it grew with Map labels and the Photos switch into a collapsible section of 600 px: the rows scrolled
-                 * under it read as overlapping ones, and a year's revealed layer landed hidden behind it.
-                 */
-                box-shadow: none;
-            }
-
-            .empty {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                padding: 8px 12px;
-                border-radius: var(--md-sys-shape-corner-medium);
-                background: var(--md-sys-color-surface-container-high);
-                color: var(--md-sys-color-on-surface-variant);
-                font-size: var(--md-sys-typescale-body-medium-size);
-                line-height: var(--md-sys-typescale-body-medium-line-height);
-            }
-
-            .attribution {
-                font-size: var(--md-sys-typescale-body-small-size);
-                color: var(--md-sys-color-on-surface-variant);
-            }
-
-            /*
-             * Compare starts at the list rows' inline inset (0, the pane's padding) and keeps the pane's 12 px section gap below:
-             * the strip's 4 px row gap plus 8 px, the same space as between the strip and the historical layers (owner, 2026-11-14).
-             */
-            .compare {
-                align-self: flex-start;
-                margin-block-end: 8px;
-            }
-
-            /* The size, weight and margins are baseStyles' h3 (title small); a list and a paragraph have no margin there. */
-            .labels h3 {
-                color: var(--md-sys-color-primary);
-                line-height: var(--md-sys-typescale-title-small-line-height);
-            }
-
-            .labels li {
-                display: flex;
-                gap: 12px;
-                align-items: center;
-                justify-content: space-between;
-
-                /* 48 px rows: each switch's 48 px touch target stays its own, none reaches over its neighbour (docs/LESSONS.md 618). */
-                min-block-size: 48px;
-            }
-
-            .labels p {
-                color: var(--md-sys-color-on-surface-variant);
-                font-size: var(--md-sys-typescale-body-small-size);
-                line-height: var(--md-sys-typescale-body-small-line-height);
-            }
-        `,
-    ];
+    static override readonly styles = [baseStyles, sheetStyles, stateLayer, sectionStyles, panelStyles];
 
     declare overlays: readonly Overlay[];
     declare manifest: Manifest | null;
@@ -189,6 +92,7 @@ export class HcmLayerPanel extends LitElement {
     /** The timeline's year: a new one scrolls to its layers and marks them, now or (`#pendingYear`) when the panel shows. */
     declare year: number | null;
     /** Design B: the photos' scope (null: every photo), for the Photos switch's popover. */
+    declare todayStreets: boolean | null;
     declare photosNear: number | null;
     #pendingYear: number | null = null;
     /** Which sections are expanded: pinned and Places by default, Layers collapsed (remembered per viewer). */
@@ -207,6 +111,7 @@ export class HcmLayerPanel extends LitElement {
         this.comparing = false;
         this.labels = null;
         this.year = null;
+        this.todayStreets = null;
         this.photosNear = null;
     }
 
@@ -279,7 +184,7 @@ export class HcmLayerPanel extends LitElement {
     }
 
     #hasPinned(manifest: Manifest): boolean {
-        return this.canCompare || this.#hasLabels() || manifest.photos.length > 0;
+        return this.todayStreets !== null || this.canCompare || this.#hasLabels() || manifest.photos.length > 0;
     }
 
     #hasLabels(): boolean {
@@ -302,7 +207,8 @@ export class HcmLayerPanel extends LitElement {
     }
 
     #pinnedBody(manifest: Manifest, locale: ViewerLocale): TemplateResult {
-        return html`${this.#compareButton(locale)}${this.#mapLabels(manifest, locale)}${this.#photos(manifest, locale)}`;
+        return html`${this.#compareButton(locale)}
+        ${todayStreetsControl(this, this.todayStreets, locale)}${this.#mapLabels(manifest, locale)}${this.#photos(manifest, locale)}`;
     }
 
     /** Places, then the maps, then (a layer whose kind is not `map`) the aerial and satellite photos; empty ones are left out. */

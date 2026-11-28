@@ -583,6 +583,12 @@ rewrites (no USGS call, `S-P02-HAPPY`). `layer-join` runs `align`, `merge`, `exp
 
 ### 5.4 The corner guess (`locate`)
 
+For Corona and KH-7 scans at least three times as wide as high, a proved match still determines the crop. After an
+unproved search, project the city window through each plausible rotation and reflection of the scene corners. Choose
+the candidate with the highest mean preview gradient and pad it by 10% per side, clipped to the film. Without a
+footprint, score overlapping windows across the preview. A textureless preview leaves the whole film available for
+rough points. The job logs the selected full-resolution pixel bounds and reason and retains the raw delivery.
+
 **Replaced by M9** (`docs/research/M9-calibration.md`, 2026-11-06): the scoring, the search around the window (`MIN_CORRELATION`,
 `georef/surface.py`, `guess_corners`) and the weak crop are gone; `calibrate/` finds and proves the frame, and `bounded_crop` serves a frame
 nothing proved. The assignments, the panoramic model, `crop_box` and `CityNotFoundError` below still hold; a shorter sweep is new

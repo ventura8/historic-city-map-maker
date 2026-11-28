@@ -170,7 +170,7 @@ export interface ComputerViewPort {
     } | null;
 }
 
-export type AddKindPort = WorkerOsPort | 'headless';
+export type AddKindPort = WorkerOsPort | 'headless' | 'device';
 
 export interface HouseholdViewPort {
     readonly status: LoadStatusPort;
@@ -180,6 +180,7 @@ export interface HouseholdViewPort {
     readonly code: string | null;
     readonly expiresAt: string | null;
     readonly codeFailed: boolean;
+    readonly approval: 'approved' | 'failed' | null;
     readonly line: string | null;
     readonly link: string;
     readonly acting: string | null;
@@ -193,6 +194,7 @@ export interface HouseholdPort {
     subscribe(listener: (state: HouseholdViewPort) => void): () => void;
     readonly intents: {
         add(kind: AddKindPort | null): void;
+        approve(code: string): Promise<void>;
         mint(): Promise<void>;
         rename(id: string, name: string): Promise<boolean>;
         pause(id: string): Promise<boolean>;

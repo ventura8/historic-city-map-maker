@@ -925,6 +925,10 @@ service cloud.firestore {
             // M7 (docs/research/M7-local-worker.md §2.4, §3): the city's local workers (`w-…`) and its remembered choice of
             // where raster jobs run (`choice`), written by the worker callables, imagery.runOn and imagery.pause (a computer's
             // `paused`) only; the Jobs page, the pipeline card and the version page read them.
+            match /deviceGrants/{prefix} {
+                allow read, write: if false;
+            }
+
             match /workers/{doc} {
                 allow read: if isCityMember(city);
             }

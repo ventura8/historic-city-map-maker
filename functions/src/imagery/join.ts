@@ -4,10 +4,12 @@ import {
     FIRESTORE_PATHS,
     layerDocSchema,
     layerLabelFor,
+    layerVersionDocSchema,
     usgsSceneDocSchema,
     yearOfDate,
     type CallableRequest,
     type CallableResponse,
+    type JoinPart,
     type LayerJoinParams,
     type LayerVersionDoc,
     type UsgsSceneDoc,
@@ -21,7 +23,7 @@ import type { Ports } from '../ports/index.js';
 import { alreadyImported, confirmScanned, refuseWithoutDownloads, type ImportDeps } from './import.js';
 import { joinArchive } from './join-archive.js';
 import { asJoinLayerBusy } from './join-busy.js';
-import { ON_ITS_LAYER, usablePartIn, versionsOfLayer } from './join-parts.js';
+import { isUsablePart, ON_ITS_LAYER, usablePartIn, versionsOfLayer } from './join-parts.js';
 import { writeJoin, type JoinFrame, type JoinPlan } from './join-write.js';
 import { refuseBusyLayer, refuseRasterJobs } from './limits.js';
 import { requireCity } from './records.js';
@@ -80,22 +82,67 @@ async function requireScenes(deps: JoinDeps, request: FramesRequest): Promise<Sc
     return { head, all };
 }
 
-/** A scene's import: the version to take; one that ended is gone, and a published join is not extended (delete and start again). */
-async function importedFrame(deps: JoinDeps, cityId: string, scene: UsgsSceneDoc, layerId: string): Promise<Frame> {
+/** The target layer the frames join onto as its next version, when one is named: it must exist. */
+async function requireTargetLayer(deps: JoinDeps, cityId: string, targetLayerId: string | undefined): Promise<void> {
+    if (targetLayerId === undefined) {
+        return;
+    }
+    const layer = await deps.documents.get(FIRESTORE_PATHS.layer(cityId, targetLayerId), layerDocSchema);
+    if (layer === undefined) {
+        throw new ApiError('apiError.notFound');
+    }
+}
+
+/** A frame's own version from a published join it already belongs to, when re-joining onto a target layer. */
+async function rejoinPart(deps: JoinDeps, cityId: string, scene: UsgsSceneDoc, parts: readonly JoinPart[]): Promise<Frame | undefined> {
+    const ref = parts.find((item) => item.entityId === scene.entityId);
+    if (ref === undefined) {
+        return undefined;
+    }
+    const path = FIRESTORE_PATHS.layerVersion(cityId, ref.versionId);
+    const own = await deps.documents.get(path, layerVersionDocSchema);
+    if (own === undefined || !isUsablePart(own)) {
+        throw new ApiError('apiError.imagery.joinPartGone', { frame: scene.entityId });
+    }
+    return { scene, part: { id: ref.versionId, path, data: own }, onLayer: false };
+}
+
+interface ImportedFrameOptions {
+    readonly cityId: string;
+    readonly scene: UsgsSceneDoc;
+    readonly layerId: string;
+    readonly targetLayerId: string | undefined;
+}
+
+/** Reuse a published join's frame when joining onto a target layer. */
+async function publishedJoinFrame(deps: JoinDeps, options: ImportedFrameOptions, parts: readonly JoinPart[]): Promise<Frame> {
+    const { cityId, scene, layerId, targetLayerId } = options;
+    if (targetLayerId !== undefined) {
+        const reused = await rejoinPart(deps, cityId, scene, parts);
+        if (reused !== undefined) {
+            return reused;
+        }
+    }
+    throw await alreadyImported(deps, cityId, layerId);
+}
+
+/** Resolve an imported scene to the version that can supply its frame. */
+async function importedFrame(deps: JoinDeps, options: ImportedFrameOptions): Promise<Frame> {
+    const { cityId, scene, layerId } = options;
     const part = usablePartIn(await versionsOfLayer(deps.documents, cityId, layerId));
     if (part === undefined) {
         throw new ApiError('apiError.imagery.joinPartGone', { frame: scene.entityId });
     }
     if (part.data.source?.kind === 'join') {
-        throw await alreadyImported(deps, cityId, layerId);
+        return publishedJoinFrame(deps, options, part.data.source.parts);
     }
     const layer = await deps.documents.get(FIRESTORE_PATHS.layer(cityId, layerId), layerDocSchema);
     return { scene, part, onLayer: layer !== undefined || ON_ITS_LAYER.has(part.data.state) };
 }
 
-async function frameOf(deps: JoinDeps, cityId: string, scene: UsgsSceneDoc): Promise<Frame> {
+async function frameOf(deps: JoinDeps, cityId: string, scene: UsgsSceneDoc, targetLayerId: string | undefined): Promise<Frame> {
     return scene.status === 'imported' && scene.layerId !== undefined
-        ? importedFrame(deps, cityId, scene, scene.layerId)
+        ? importedFrame(deps, { cityId, scene, layerId: scene.layerId, targetLayerId })
         : { scene, onLayer: false };
 }
 
@@ -122,15 +169,26 @@ function publishedFrame(frames: readonly Frame[]): StoredDocument<LayerVersionDo
     return onLayers.find((part) => part.data.state === 'published') ?? onLayers[0];
 }
 
+function extendablePart(targetLayerId: string | undefined, published: StoredDocument<LayerVersionDoc> | undefined): string | undefined {
+    return targetLayerId === undefined ? published?.data.partOf : undefined;
+}
+
 /**
  * A busy layer refuses, the join its frame already belongs to aside: "add a frame" replaces that one (`join-write.ts`). M18
  * item 4: with its own words (`apiError.imagery.joinLayerBusy`), which the admin answers with Join when it ends.
  */
-async function requireFreeLayer(deps: JoinDeps, cityId: string, published: StoredDocument<LayerVersionDoc> | undefined): Promise<void> {
-    if (published === undefined) {
+async function requireFreeLayer(
+    deps: JoinDeps,
+    cityId: string,
+    targetLayerId: string | undefined,
+    published: StoredDocument<LayerVersionDoc> | undefined,
+): Promise<void> {
+    const layerId = targetLayerId ?? published?.data.layerId;
+    if (layerId === undefined) {
         return;
     }
-    await refuseBusyLayer(deps.documents, cityId, published.data.layerId, published.data.partOf).catch(asJoinLayerBusy);
+    const allowed = extendablePart(targetLayerId, published);
+    await refuseBusyLayer(deps.documents, cityId, layerId, allowed).catch(asJoinLayerBusy);
 }
 
 /** What the plan is made of. */
@@ -145,7 +203,7 @@ interface JoinSet {
 async function planOf(deps: JoinDeps, { request, by, head, frames }: JoinSet): Promise<JoinPlan> {
     const now = deps.clock.now();
     const label = layerLabelFor(head.sensor, head.acquisitionDate);
-    const published = publishedFrame(frames);
+    const existingLayerId = request.targetLayerId ?? publishedFrame(frames)?.data.layerId;
     const nextId = await reserveLayerIds(deps.documents, request.cityId);
     const planned = frames.map(({ scene, part }): JoinFrame => {
         return part === undefined
@@ -155,8 +213,8 @@ async function planOf(deps: JoinDeps, { request, by, head, frames }: JoinSet): P
     return {
         cityId: request.cityId,
         jobId: jobIdFor('jn', now, head.entityId),
-        layerId: published?.data.layerId ?? nextId(label.ro),
-        joinsLayer: published !== undefined,
+        layerId: existingLayerId ?? nextId(label.ro),
+        joinsLayer: existingLayerId !== undefined,
         frames: planned,
         label,
         year: yearOfDate(head.acquisitionDate),
@@ -177,12 +235,13 @@ async function imageryJoin(deps: JoinDeps, caller: VerifiedCaller, request: Requ
 
 async function joinFrames(deps: JoinDeps, caller: VerifiedCaller, request: FramesRequest): Promise<CallableResponse<'imagery.join'>> {
     await requireCity(deps.documents, request.cityId);
+    await requireTargetLayer(deps, request.cityId, request.targetLayerId);
     const { head, all } = await requireScenes(deps, request);
-    const frames = await Promise.all(all.map((scene) => frameOf(deps, request.cityId, scene)));
+    const frames = await Promise.all(all.map((scene) => frameOf(deps, request.cityId, scene, request.targetLayerId)));
     const missing = frames.filter((frame) => frame.part === undefined);
     const placement = await refuseRasterJobs(deps.documents, deps.clock.now(), request.cityId, missing.length + 1);
     await requireScanned(deps, request.cityId, missing);
-    await requireFreeLayer(deps, request.cityId, publishedFrame(frames));
+    await requireFreeLayer(deps, request.cityId, request.targetLayerId, publishedFrame(frames));
     const plan = { ...(await planOf(deps, { request, by: caller.uid, head, frames })), ...placement };
     const replaced = await deps.documents.transaction((transaction) => writeJoin(transaction, plan, paramsOf(plan)));
     await Promise.all(replaced.map((jobId) => deleteWorkFiles(deps, request.cityId, jobId)));

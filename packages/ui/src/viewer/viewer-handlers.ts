@@ -48,8 +48,14 @@ function actingOn(host: HandlerHost): On {
 /** The Layers panel's Map labels and its rail, the help panel's switch, and About's buttons to the help and licence panels. */
 function inputHandlers(
     on: On,
-): Pick<ViewerHandlers, 'onMapLabel' | 'onPhotosNear' | 'onLayersMinimize' | 'onShortcuts' | 'onHelpOpen' | 'onLicenceOpen'> {
+): Pick<
+    ViewerHandlers,
+    'onTodayStreets' | 'onMapLabel' | 'onPhotosNear' | 'onLayersMinimize' | 'onShortcuts' | 'onHelpOpen' | 'onLicenceOpen'
+> {
     return {
+        onTodayStreets: on((store, event) => {
+            store.setTodayStreets(event.detail.checked);
+        }),
         onMapLabel: on((store, event) => {
             store.setMapLabels({ [event.detail.kind]: event.detail.visible });
         }),

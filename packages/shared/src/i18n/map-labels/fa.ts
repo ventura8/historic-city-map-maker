@@ -7,4 +7,5 @@ export const fa: Readonly<Record<MapLabelsKey, string>> = {
     'mapLabels.pois': 'مکان‌های دیدنی',
     'mapLabels.note': 'برچسب‌های نقشه امروز (فروشگاه‌ها، رستوران‌ها).',
     'mapLabels.notePlaces': 'مکان‌های زیر متعلق به این سایت هستند و کلید جداگانه دارند.',
+    'mapLabels.todayStreets': 'خیابان‌های امروزی',
 };

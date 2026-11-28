@@ -135,6 +135,8 @@ describe('<hcm-worker-household>: Add another computer', () => {
         const element = await list(household);
         button(element, t('adminWorkerHousehold.add')).click();
         await updated(element);
+        deep(deep(element, '[data-kind="headless"]'), 'button').click();
+        await updated(element);
         expect(deepText(element)).toContain(t('adminWorkerHousehold.lineMaking'));
 
         const line =
@@ -143,7 +145,7 @@ describe('<hcm-worker-household>: Add another computer', () => {
         await updated(element);
         expect(deep(element, '[data-line="headless"]').textContent).toBe(line);
         button(element, t('adminWorkerHousehold.newLine')).click();
-        expect(household.calls).toEqual(['add headless', 'mint']);
+        expect(household.calls).toEqual(['add device', 'add headless', 'mint']);
         expect(await axeViolations(element)).toEqual([]);
     });
 

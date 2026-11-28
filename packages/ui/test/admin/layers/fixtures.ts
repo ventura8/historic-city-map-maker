@@ -98,6 +98,7 @@ export function layersState(overrides: Partial<LayersViewState> = {}): LayersVie
         link: null,
         map: 'none',
         crop: null,
+        rejoin: null,
         assist: { titles: { status: 'idle', suggestions: [], attribution: null, error: null }, drafts: {} },
         ...overrides,
     };

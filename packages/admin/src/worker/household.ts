@@ -47,7 +47,7 @@ const SHARING_FRESH_MS = 10 * 60 * 1000;
 const COMPUTERS_MAX = 20;
 
 /** The ways "Add another computer" offers: a computer with a screen (its system), or one without. */
-export type AddKind = WorkerOs | 'headless';
+export type AddKind = WorkerOs | 'headless' | 'device';
 
 interface ComputerView {
     readonly id: string;
@@ -88,6 +88,7 @@ export interface HouseholdState {
     readonly code: string | null;
     readonly expiresAt: string | null;
     readonly codeFailed: boolean;
+    readonly approval: 'approved' | 'failed' | null;
     /** The headless line with the code (`headlessLine`), or null. */
     readonly line: string | null;
     /** The address of this admin, to open on a computer with a screen. */
@@ -100,6 +101,7 @@ export interface HouseholdState {
 export interface HouseholdIntents {
     add(kind: AddKind | null): void;
     /** A new one-time code for the headless line. */
+    approve(code: string): Promise<void>;
     mint(): Promise<void>;
     rename(id: string, name: string): Promise<boolean>;
     pause(id: string): Promise<boolean>;
@@ -226,7 +228,7 @@ export class Household {
         this.#options = options;
         const initial = { status: 'loading' as const, failure: null, computers: [], adding: null, code: null, expiresAt: null };
         this.#cell = new Store<HouseholdState>(
-            { ...initial, codeFailed: false, line: null, link: options.adminUrl, acting: null, refusal: null },
+            { ...initial, approval: null, codeFailed: false, line: null, link: options.adminUrl, acting: null, refusal: null },
             services.log,
         );
         const { store, clock } = services;
@@ -244,6 +246,7 @@ export class Household {
             add: (kind) => {
                 this.#add(kind);
             },
+            approve: (code) => this.#approve(code),
             mint: () => this.#mint(),
             rename: (id, name) => this.#manage(id, { action: 'rename', name }),
             pause: (id) => this.#manage(id, { action: 'pause' }),
@@ -307,9 +310,25 @@ export class Household {
     }
 
     #add(kind: AddKind | null): void {
-        this.#cell.update({ adding: kind });
+        this.#cell.update({ adding: kind, approval: null });
         if (kind === 'headless' && this.#cell.state.code === null) {
             void this.#mint();
+        }
+    }
+
+    async #approve(code: string): Promise<void> {
+        if (this.#cell.state.acting !== null) {
+            return;
+        }
+        this.#cell.update({ acting: 'device', approval: null, refusal: null });
+        try {
+            await this.#services.callables.call('worker.approveDevice', { cityId: this.#services.cityId, code });
+            this.#cell.update({ approval: 'approved' });
+        } catch (error) {
+            const refusal = refusalOf(error);
+            this.#cell.update({ approval: 'failed', refusal: refusal.key === 'apiError.worker.pairCode' ? null : refusal });
+        } finally {
+            this.#cell.update({ acting: null });
         }
     }
 

@@ -67,6 +67,7 @@ export function idleState(): ViewerState {
             defaults: { streets: true, pois: true },
             available: null,
         },
+        todayStreets: false,
         photosNear: null,
         myLocation: null,
     };
@@ -301,6 +302,10 @@ export class FakeStore implements ViewerStorePort {
         if (compare !== null) {
             this.set({ compare: { ...compare, position } });
         }
+    }
+
+    setTodayStreets(visible: boolean): void {
+        this.set({ todayStreets: visible });
     }
 
     setPhotosNear(window: number | null): void {

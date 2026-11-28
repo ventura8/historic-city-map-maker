@@ -204,6 +204,7 @@ export class HcmLayersPage extends AreaPage<LayersViewState, LayersIntentsPort> 
             readOnly: this.readOnly,
             who: { self: this.self, people: this.people },
             crop: view.crop,
+            rejoin: view.rejoin,
             assist: view.assist,
             places: view.places,
         };

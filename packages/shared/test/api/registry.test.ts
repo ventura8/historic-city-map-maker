@@ -35,6 +35,7 @@ describe('the function registry', () => {
 
         expect(workers).toEqual([...WORKER_CALLABLE_NAMES]);
         expect(Object.keys(ADMIN_CALLABLES).filter((name) => name.startsWith('worker.'))).toEqual([
+            'worker.approveDevice',
             'worker.pairCode',
             'worker.revoke',
             'worker.manage',
@@ -76,7 +77,7 @@ describe('the function registry', () => {
         const paired = Object.entries(CALLABLES).filter(([, spec]) => 'workerToken' in spec);
 
         // Finding 72: `worker.image` too, which the starter file's supervisor asks (it reads one record, writes nothing).
-        expect(none.map(([name]) => name)).toEqual(['worker.pair', 'worker.image']);
+        expect(none.map(([name]) => name)).toEqual(['worker.device', 'worker.pair', 'worker.image']);
         // M20: the scan's report, which the paired worker sends for its archive.
         expect(paired.map(([name]) => name)).toEqual([
             'worker.hello',
@@ -103,6 +104,7 @@ describe('the function registry', () => {
             'layers.delete',
             'imagery.choose',
             'imagery.resumeGuard',
+            'worker.approveDevice',
         ]);
     });
 
@@ -162,6 +164,7 @@ describe('the M5 access of each callable (docs/research/M5-interfaces.md §1.3)'
             'admins.setRole',
             'export.start',
             'export.download',
+            'worker.approveDevice',
             'contribute.decide',
         ]);
     });

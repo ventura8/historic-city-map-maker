@@ -45,6 +45,7 @@ class WorkerState:
         self._job: str | None = None
         self._step: str | None = None
         self._error: str | None = None
+        self.device_code: str | None = None
         self._outdated = False
         self._ai = AiState()
         self.timing = Timing()
@@ -114,6 +115,7 @@ class WorkerState:
             last_error = self._error or self._session.ended_because
             return {
                 "workerId": self._worker_id,
+                **({"deviceCode": self.device_code} if self.device_code and not self._session.active else {}),
                 "signedIn": self._session.active,
                 "pairable": not self._session.active and last_error != REVOKED,
                 "email": self._session.email,

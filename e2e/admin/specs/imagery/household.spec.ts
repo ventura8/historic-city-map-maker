@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+
 import { PROVISION_ITEMS, PROVISION_SET_VERSION } from '@hcm/shared';
 import { translateAdminWorkerHousehold, type AdminWorkerHouseholdKey } from '@hcm/shared/admin-worker-household';
 import type { Locator, Page } from '@playwright/test';
@@ -108,6 +110,7 @@ test(
         await computers(page)
             .getByRole('button', { name: text(lang, 'adminWorkerHousehold.add') })
             .click();
+        await computers(page).locator('[data-kind="headless"]').click();
         const base = `http://127.0.0.1:5001/${E2E_PROJECT_ID}/us-central1/worker-starter?city=${imagery.city}&os=linux&action=install`;
         const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         await expect(line(page, 'headless')).toHaveText(
@@ -238,5 +241,39 @@ test(
         const stale = { ...sending, at: new Date(NOW.getTime() - 3_600_000) };
         await imagery.cityWorld.emulators.updateFields(path, { sharing: stale }, ['sharing']);
         await expect(nuc.locator('[data-sharing]')).toHaveCount(0, { timeout: FUNCTIONS_TIMEOUT_MS });
+    },
+);
+
+test(
+    'The owner approves the code from another computer and sees when it has already been used',
+    { tag: ['@S-A143-HAPPY-DEVICE-CODE', '@S-A143-BAD-DEVICE-REPLAY'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream, consoleErrors }) => {
+        const owner = adminWorld.accounts.owner.uid;
+        const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
+        await recordPipeline(imagery);
+        const url = `http://127.0.0.1:5001/${E2E_PROJECT_ID}/us-central1/worker-device`;
+        const data = {
+            cityId: imagery.city,
+            workerId: `w-${randomBytes(8).toString('hex')}`,
+            version: '1.0.0',
+            deviceCredential: randomBytes(32).toString('hex'),
+        };
+        const registration = await page.request.post(url, { data: { data } });
+        expect(registration.ok()).toBe(true);
+        const { result } = (await registration.json()) as { result: { code: string } };
+        await page.goto(adminPath(lang, 'jobs'));
+        const panel = computers(page);
+        await panel.getByRole('button', { name: text(lang, 'adminWorkerHousehold.add') }).click();
+        await panel.getByLabel(text(lang, 'adminWorkerHousehold.codeLabel')).fill(result.code);
+        await expectStateSound(page, adminVisit('worker.household-code', lang));
+        const connect = panel.getByRole('button', { name: text(lang, 'adminWorkerHousehold.connect') });
+        await connect.click();
+        await expect(panel.getByText(text(lang, 'adminWorkerHousehold.device.approved'))).toBeVisible();
+        const redeemed = await page.request.post(url, { data: { data } });
+        expect(await redeemed.json()).toEqual({ result: { state: 'ready' } });
+        await expect(panel.locator(`[data-computer="${data.workerId}"]`)).toBeVisible();
+        await connect.click();
+        await expect(panel.getByText(text(lang, 'adminWorkerHousehold.device.failed'))).toBeVisible();
+        expect(consoleErrors.takeMatching(/status of 403 .*worker-approveDevice/)).toHaveLength(1);
     },
 );

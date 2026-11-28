@@ -117,6 +117,7 @@ PAGE_HTML: Final = f"""<!doctype html>
 <p><button id="resume" type="button" data-text="resume" hidden>Resume</button></p>
 </section>
 <p>
+<span id="device-code" role="status"></span>
 <button id="sign-in" type="button" data-text="signIn">Sign in with Google</button>
 <button id="sign-out" type="button" data-text="signOut" hidden>Sign out</button>
 <button id="remove" type="button" data-text="remove">Stop using this computer</button>
@@ -160,6 +161,8 @@ const TEXTS = {
         workLabel: 'Work',
         signIn: 'Sign in with Google',
         signOut: 'Sign out',
+        deviceExpired: 'This code is closed. Restart the worker for a new code and enter it in Add another computer.',
+        deviceCode: 'Enter this code in Add another computer on the map admin:',
         notSignedIn: 'Not signed in',
         idle: 'Waiting for a job',
         busy: 'Working on job',
@@ -200,6 +203,8 @@ const TEXTS = {
         workLabel: 'Lucru',
         signIn: 'Conectează-te cu Google',
         signOut: 'Deconectează-te',
+        deviceExpired: 'Codul nu mai este valabil. Repornește programul și introdu codul nou în Adaugă alt calculator.',
+        deviceCode: 'Introdu acest cod în Adaugă alt calculator din administrarea hărții:',
         notSignedIn: 'Neconectat',
         idle: 'Așteaptă o lucrare',
         busy: 'Lucrează la lucrarea',
@@ -301,6 +306,7 @@ let pageError = null;
 
 function show(state) {
     byId('account').textContent = state.signedIn ? (state.email ?? '') : text('notSignedIn');
+    byId('device-code').textContent = state.deviceCode ? text('deviceCode') + ' ' + state.deviceCode : '';
     byId('city').textContent = state.city;
     const step = state.step ? ` · ${state.step}` : '';
     byId('work').textContent = state.state === 'busy' ? `${text('busy')} ${state.jobId}${step}` : text(state.state);

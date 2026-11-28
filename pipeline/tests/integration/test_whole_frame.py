@@ -13,7 +13,7 @@ from hcm_pipeline.contract import Errors
 from hcm_pipeline.geo import to_lnglat
 from hcm_pipeline.runner import JobRunner, RunOutcome, RunSettings
 from hcm_pipeline.services import default_steps
-from hcm_pipeline.steps import whole
+from hcm_pipeline.steps import locate, whole
 from hcm_pipeline.steps.recrop import FILM_GONE
 from hcm_pipeline.steps.whole import POINTS_NEXT, WholeFrame, marked
 
@@ -47,7 +47,9 @@ def parked(strip_scene: Scene, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         world.http.serve("/s2/visual.tif", write_sentinel2(other, tmp_path / "elsewhere.tif").read_bytes())
         world.http.route("POST", OVERPASS_PATH, lambda _request: Reply.json(json.dumps(overpass_answer(other))))
         world.seed_import()
-        assert world.run() is RunOutcome.WAITING
+        with monkeypatch.context() as initial_scan:
+            initial_scan.setattr(locate, "MAX_SCAN_PIXELS", BUDGET_PX // FACTOR)
+            assert world.run() is RunOutcome.WAITING
         yield world
 
 
@@ -194,7 +196,21 @@ def test_bad_path_on_a_worker_a_strip_offered_whole_keeps_its_delivery(
         world.http.route("POST", OVERPASS_PATH, lambda _request: Reply.json(json.dumps(overpass_answer(other))))
         world.seed_import()
 
+        monkeypatch.setattr(locate, "MAX_SCAN_PIXELS", BUDGET_PX // FACTOR)
         assert world.runner(replace(world.config, execution="worker")).run() is RunOutcome.WAITING
 
         assert world.gcs.names("usgs-raw/") != []
         assert not any("is deleted: the city crop is recorded" in line for line in world.log_lines())
+
+
+def test_unproved_city_segment_is_the_published_full_resolution_scan(strip_scene: Scene, tmp_path: Path) -> None:
+    other = render_world(99)
+    with PipelineWorld(strip_scene) as world:
+        world.http.serve("/s2/visual.tif", write_sentinel2(other, tmp_path / "elsewhere.tif").read_bytes())
+        world.seed_import()
+        assert world.run() is RunOutcome.WAITING
+        scan = _scan(world)
+        assert int(str(scan["width"])) < strip_scene.spec.width
+        assert marked(_stored_scan(world, tmp_path)) is None
+        assert any("city segment" in line and "USGS footprint" in line for line in world.log_lines())
+        assert world.gcs.names("usgs-raw/")

@@ -82,3 +82,5 @@ The display-only Mapbox forward geocoding adapter in `packages/engine/src/geocod
 ## Focused year pill
 
 When the year pill has focus, Left and Right move along the years and Home and End jump to either end. Up and Down bring the previous or next layer of the year to the front, wrapping in date order and keeping the panel open. Enter, Space or gamepad A toggles the dates. Tab enters the open panel. The D-pad and left stick use the same directions, with a delay before a held direction repeats. The timeline announces the year or layer in its polite live region.
+
+Today's streets (Străzile de azi) in Layers uses the loaded style's road lines and street names. Names appear from zoom 15. The switch defaults to off. A shared link with `streets=1` opens with the overlay on.

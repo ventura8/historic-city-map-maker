@@ -952,6 +952,23 @@ every `cities/{city}/workers/*` document, live, with the owner's name (`name`, `
 (`worker.manage` `pause`, `pausedAt`) makes `worker.claim` answer `{job: null, paused: true}` until Resume. A computer disconnected
 more than a day ago leaves the list.
 
+**Pair a running computer from any device.** Start the worker for the intended project and city without a sign-in argument.
+For a fresh installation, the city’s installer URL is
+`https://us-central1-<project>.cloudfunctions.net/worker-starter?city=<city>&os=<os>&action=install`.
+Use `linux` inside WSL or `windows` for the Windows starter. Transfer the installer to the computer and run it.
+Read the code at `http://localhost:8765/` or in the worker log. In Jobs, choose **Add another computer → Pairing code**, enter the code and
+leave the worker running until its name appears. This also works from WSL. The code lasts ten minutes. Five incorrect entries for
+its six-character prefix close the request. Restart the worker to request another code.
+
+The worker generates a private 256-bit credential and sends it over HTTPS to `worker.device`. The displayed code combines a
+public lookup prefix and five random digits. The server keeps a hash of the credential. Pending requests occupy a bounded set
+of slots per existing city. An occupied slot cannot be replaced before expiry. Only the verified city owner can call
+`worker.approveDevice`. The transaction records the approving account or increments the attempt count. On the original worker’s
+next poll, one transaction consumes the approval, reserves the worker ID and creates its revocable pairing. A repeated poll can
+recover the outcome. A worker with another credential cannot use the approval. The local work volume keeps the credential in a
+mode-0600 file so a restart can resume the binding. Worker-only callables verify the credential, city, worker ID, current owner
+role and revocation. Firestore denies client access to pending approvals and pairings.
+
 **Add another computer, with a screen**: the admin's own address (`…/admin/#/jobs`) with Copy; on that computer the owner signs in
 with Google and presses Use this computer, and the auto-pair of §2.7 does the rest (the browser there reaches its own loopback).
 Nothing new is trusted.

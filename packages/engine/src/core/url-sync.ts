@@ -149,9 +149,15 @@ function withHashMapLabels(state: ViewerState, labels: DecodedHash['labels']): V
     return mapLabels === state.mapLabels ? state : { ...state, mapLabels };
 }
 
+function withStreetChoice(state: ViewerState, hash: DecodedHash): ViewerState {
+    const todayStreets = hash.todayStreets === true;
+    return todayStreets === state.todayStreets ? state : { ...state, todayStreets };
+}
+
 /** `hash` applied to `state`: the view, the visible layers (and their year), the opacities, compare, the labels, the photo, the language. */
 export function applyDecodedHash(state: ViewerState, hash: DecodedHash): AppliedHash {
-    const withView = hash.view === undefined ? state : { ...state, view: hash.view, hashView: undefined };
+    const streets = withStreetChoice(state, hash);
+    const withView = hash.view === undefined ? streets : { ...streets, view: hash.view, hashView: undefined };
     const withLayers = withHashMapLabels(withHashCompare(withHashLayers(withView, hash.layers), hash.compare), hash.labels);
     const overlays = withVisibleOpaque(withHashOpacity(withLayers.overlays, hash));
     const withNear = hash.photosNear === undefined ? withLayers : { ...withLayers, photosNear: hash.photosNear };
@@ -182,12 +188,17 @@ function hashLayers(state: ViewerState): Pick<HashState, 'layers'> {
     return ids === null ? {} : { layers: ids };
 }
 
+function streetHash(state: ViewerState): Pick<HashState, 'todayStreets'> {
+    return state.todayStreets ? { todayStreets: true } : {};
+}
+
 /** What the hash carries for `state`; `defaultLocale` (the page's language) is left out. */
 export function hashStateOf(state: ViewerState, defaultLocale: ViewerLocale): HashState {
     const overlayOpacity = hashOverlayOpacity(state.overlays);
     return {
         view: hashViewOf(state),
         ...hashLayers(state),
+        ...streetHash(state),
         ...(overlayOpacity === undefined ? {} : { overlayOpacity }),
         ...(state.compare === null ? {} : { compare: { layer: state.compare.layerId, position: state.compare.position } }),
         ...hashMapLabels(state.mapLabels),

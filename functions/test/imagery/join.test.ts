@@ -42,8 +42,9 @@ import {
 
 const JOIN_ID_PREFIX = 'jn-';
 
-function join(world: ImageryWorld, entityIds: readonly string[]) {
-    return joinFunction(() => world.deps).run(adminCall({ cityId: CITY, entityIds }));
+function join(world: ImageryWorld, entityIds: readonly string[], targetLayerId?: string) {
+    const request = targetLayerId === undefined ? { cityId: CITY, entityIds } : { cityId: CITY, entityIds, targetLayerId };
+    return joinFunction(() => world.deps).run(adminCall(request));
 }
 
 /** Free scenes USGS confirms. */
@@ -585,5 +586,46 @@ describe('imagery.join: frames published as layers of their own (batch 4)', () =
         await seedLayer(world, second.layerId, { currentVersion: second.versionId });
 
         expect((await join(world, [F039, F040])).layerId).toBe(second.layerId);
+    });
+});
+
+describe('imagery.join: Join again onto a target layer', () => {
+    it('happyPath_rejoinsPublishedJoinAsNewVersionKeepingCurrentVersion @S-A65-HAPPY-LAYER-JOIN-AGAIN', async () => {
+        const world = await readyWorld();
+        const mapbox = { tilesetId: 'e2e-mapbox.x', origin: 'mts' as const, publishedAt: at(NOW) };
+        const f039 = await seedPart(world, F039, { state: 'joined', partOf: 'jn-pub' }, { status: 'succeeded' });
+        const f040 = await seedPart(world, F040, { state: 'joined', partOf: 'jn-pub' }, { status: 'succeeded' });
+        const layerId = 'kh-9-1980';
+        const parts = [
+            { ...f039, entityId: F039 },
+            { ...f040, entityId: F040 },
+        ];
+        await seedLayer(world, layerId, { currentVersion: 'jn-pub', provenance: { usgsParts: [F039, F040] } });
+        await seedVersion(
+            world,
+            'jn-pub',
+            joinVersion({ jobId: 'jn-pub', layerId, state: 'published', mapbox, source: joinSource(parts) }),
+        );
+        await seedScene(world, F039, frameFields({ status: 'imported', layerId }));
+        await seedScene(world, F040, frameFields({ status: 'imported', layerId }));
+        await seedFree(world, F041);
+
+        const answer = await join(world, [F039, F040, F041], layerId);
+
+        expect(answer.layerId).toBe(layerId);
+        expect(await readLayer(world, layerId)).toMatchObject({ currentVersion: 'jn-pub', pendingVersion: answer.jobId, published: true });
+        expect(await readVersion(world, f039.versionId)).toMatchObject({ partOf: answer.jobId });
+        expect(await readVersion(world, f040.versionId)).toMatchObject({ partOf: answer.jobId });
+        expect(await readJob(world, answer.jobId)).toMatchObject({ type: 'layer-join', layerId, waitReason: 'parts' });
+    });
+
+    it('badPath_refusesMissingOrBusyTargetLayer @S-A65-BAD-LAYER-JOIN-AGAIN', async () => {
+        const world = await readyWorld();
+        await seedFree(world, F039, F040);
+
+        expect(await codeOf(join(world, [F039, F040], 'missing-layer'))).toMatchObject({ code: 'apiError.notFound' });
+
+        await seedLayer(world, 'busy-layer', { currentVersion: 'jn-pub', pendingVersion: 'jn-running' });
+        expect(await codeOf(join(world, [F039, F040], 'busy-layer'))).toMatchObject({ code: 'apiError.imagery.joinLayerBusy' });
     });
 });

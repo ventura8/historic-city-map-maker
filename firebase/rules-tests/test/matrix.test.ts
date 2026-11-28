@@ -235,6 +235,16 @@ const ROWS: Readonly<Record<string, Row>> = {
     // M7 (docs/research/M7-local-worker.md §2.4, §3): the city's local workers and run choice, server-written.
     'cities/{city}/workers/{doc}': serverOwned(FIRESTORE_PATHS.workers(CITY_ID), 'w-0123456789abcdef', () => workerDoc(admin())),
     // Finding 67 of 2026-11-02: the worker pairings (a code's hash, its owner, its image) have no client rule at all.
+    'cities/{city}/deviceGrants/{prefix}': {
+        ...serverOwned(`cities/${CITY_ID}/deviceGrants`, 'abc', () => ({
+            pair: 'abc'.padEnd(40, '0'),
+            workerId: 'w-0123456789abcdef',
+            pin: '12345',
+            attempts: 0,
+            expires: 600000,
+        })),
+        allowed: {},
+    },
     'cities/{city}/pairings/{pair}': {
         ...serverOwned(FIRESTORE_PATHS.pairings(CITY_ID), 'a'.repeat(40), () => ({
             uid: 'u-owner',

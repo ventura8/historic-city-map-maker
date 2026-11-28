@@ -3,16 +3,16 @@
  * version under way (its page), **Replace the image** (the Imagery area's upload for this layer), **Edit points**
  * (the georeferencer on the current version; a linked layer has no scan, and says so), and **Crop**, whose tool comes in
  * the lazy `layer-geometry` chunk (`<hcm-layer-crop>`) on the first click. M8 (`docs/research/M8-join-interfaces.md` §9): a joined
- * layer has neither: it has no scan of its own, so it says to delete it and join again. Batch 4 (§5.1): a frame's layer a published join
+ * layer has neither: it has no scan of its own, so Join again edits its frame list. Batch 4 (§5.1): a frame's layer a published join
  * of its date replaced says so, with the way to that join.
  */
 import type { LayerDoc, UiLocale } from '@hcm/shared';
-import { html, type TemplateResult } from 'lit';
+import { html, nothing, type TemplateResult } from 'lit';
 
 import { when, withValue } from '../imagery/when.js';
 import { contentText, noticeText } from '../shell/text.js';
 import type { CropStatePort } from './geometry/crop-port.js';
-import type { LayersIntentsPort } from './layers-port.js';
+import type { LayersIntentsPort, RejoinStatePort } from './layers-port.js';
 
 export interface GeometryContext {
     readonly locale: UiLocale;
@@ -20,6 +20,8 @@ export interface GeometryContext {
     readonly readOnly: boolean;
     /** The open Crop, or null. */
     readonly crop: CropStatePort | null;
+    /** The open Join again panel, or null. */
+    readonly rejoin: RejoinStatePort | null;
 }
 
 function pendingChip(locale: UiLocale, layer: LayerDoc): TemplateResult {
@@ -96,6 +98,60 @@ function cropControls(context: GeometryContext, layer: LayerDoc): TemplateResult
     );
 }
 
+/** Distinct non-empty frame ids in the Join again textarea. */
+function frameCount(text: string): number {
+    return new Set(text.split(/[\s,]+/u).filter((part) => part !== '')).size;
+}
+
+function rejoinButton(context: GeometryContext): TemplateResult {
+    return html`<div class="actions">
+        <hcm-button variant="outlined" icon="layers" ?disabled=${context.readOnly} @click=${() => context.intents?.openRejoin()}
+            >${contentText(context.locale, 'adminContent.imagery.join.again')}</hcm-button
+        >
+    </div>`;
+}
+
+function rejoinAlert(locale: UiLocale, refusal: RejoinStatePort['refusal']): TemplateResult | typeof nothing {
+    return refusal === null
+        ? nothing
+        : html`<p class="alert" role="alert"><span>${noticeText(locale, refusal.code, refusal.params)}</span></p>`;
+}
+
+function rejoinPanel(context: GeometryContext, rejoin: RejoinStatePort): TemplateResult {
+    const { locale, intents } = context;
+    const disabled = context.readOnly || rejoin.sending;
+    const enough = frameCount(rejoin.framesText) >= 2;
+    const submitKey = rejoin.sending ? 'adminContent.imagery.layer.rejoinStarting' : 'adminContent.imagery.layer.rejoinStart';
+    return html`<div class="rejoin" data-tool="rejoin">
+        <hcm-text-field
+            multiline
+            id="layer-rejoin-frames"
+            .label=${contentText(locale, 'adminContent.imagery.layer.rejoinFrames')}
+            .value=${rejoin.framesText}
+            ?disabled=${disabled}
+            @hcm-input=${(event: Event) => {
+                intents?.editRejoin((event as CustomEvent<{ value: string }>).detail.value);
+            }}
+        ></hcm-text-field>
+        ${enough ? nothing : html`<p class="note">${contentText(locale, 'adminContent.imagery.layer.rejoinNeedTwo')}</p>`}
+        ${rejoinAlert(locale, rejoin.refusal)}
+        <div class="actions">
+            <hcm-button variant="filled" ?disabled=${disabled || !enough} @click=${() => void intents?.submitRejoin()}
+                >${contentText(locale, submitKey)}</hcm-button
+            >
+            <hcm-button variant="text" ?disabled=${rejoin.sending} @click=${() => intents?.closeRejoin()}
+                >${contentText(locale, 'adminContent.imagery.layer.rejoinCancel')}</hcm-button
+            >
+        </div>
+    </div>`;
+}
+
+/** Join again for a joined layer: the inline frame editor while open, else its button. */
+function rejoinControls(context: GeometryContext, layer: LayerDoc): TemplateResult {
+    const rejoin = context.rejoin;
+    return when(isJoined(layer), () => (rejoin === null ? rejoinButton(context) : rejoinPanel(context, rejoin)));
+}
+
 export function geometryGroup(context: GeometryContext, id: string, layer: LayerDoc): TemplateResult {
     const { locale } = context;
     return html`<section class="group" data-group="geometry">
@@ -110,6 +166,6 @@ export function geometryGroup(context: GeometryContext, id: string, layer: Layer
             </li>
             ${georefItem(locale, layer)}
         </ul>
-        ${cropControls(context, layer)}
+        ${cropControls(context, layer)} ${rejoinControls(context, layer)}
     </section>`;
 }

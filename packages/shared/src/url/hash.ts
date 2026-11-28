@@ -64,6 +64,7 @@ export interface HashState {
     readonly compare?: CompareState;
     /** The basemap's labels that are drawn; absent means the city's default. */
     readonly labels?: MapLabels;
+    readonly todayStreets?: boolean;
     /** Only the photos within this many years of the selected year are drawn; absent: every photo. */
     readonly photosNear?: number;
     readonly photo?: string;
@@ -142,6 +143,7 @@ const ENCODERS: readonly Encoder[] = [
     (state) => (state.overlayOpacity === undefined ? null : encodeOverlays(state.overlayOpacity)),
     (state) => (state.compare === undefined ? null : encodeCompare(state.compare)),
     (state) => (state.labels === undefined ? null : encodeLabels(state.labels)),
+    (state) => (state.todayStreets === true ? 'streets=1' : null),
     (state) => (state.photosNear === undefined ? null : `near=${String(state.photosNear)}`),
     (state) => (state.photo !== undefined && isId(state.photo) ? `photo=${state.photo}` : null),
     (state) => (state.photo === undefined || state.photoVersion === undefined ? null : `pv=${state.photoVersion}`),
@@ -270,6 +272,7 @@ const PARAM_DECODERS: ReadonlyMap<string, ParamDecoder> = new Map<string, ParamD
     ['cmp', decodeCompareLayer],
     ['sw', decodeComparePosition],
     ['labels', decodeLabels],
+    ['streets', (value) => (value === '1' ? { todayStreets: true } : {})],
     ['near', decodePhotosNear],
     ['photo', (value) => (isId(value) ? { photo: value } : {})],
     ['pv', (value) => ({ photoVersion: PHOTO_VIEWS.find((view) => view === value) ?? 'original' })],

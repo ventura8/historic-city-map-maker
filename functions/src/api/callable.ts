@@ -1,6 +1,8 @@
 import { CALLABLES, validate, type CallableName, type CallableRequest, type CallableResponse, type Logger } from '@hcm/shared';
 import { onCall, type CallableFunction, type CallableOptions } from 'firebase-functions/https';
 
+import { deviceCaller } from '../worker/device-auth.js';
+import type { DocumentReader } from '../ports/documents.js';
 import { runAs } from '../global-options.js';
 import type { AdminDirectory } from '../ports/admin-directory.js';
 import { noWorkerClaims, requireAccess, requireCityRole, workerClaims, type Caller, type VerifiedCaller } from './access.js';
@@ -10,6 +12,7 @@ import { ApiError, toHttpsError } from './api-error.js';
 export interface CallableDeps {
     readonly log: Logger;
     readonly admins: AdminDirectory;
+    readonly documents?: DocumentReader;
 }
 
 /** A pure handler: validated input in, a response that `CALLABLES[name].response` accepts out; failures are `ApiError`s. */
@@ -18,6 +21,29 @@ export type CallableHandler<N extends CallableName, D> = (
     caller: VerifiedCaller,
     data: CallableRequest<N>,
 ) => Promise<CallableResponse<N>>;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isDeviceRequest(value: unknown): value is { deviceCredential: unknown; payload: Record<string, unknown> } {
+    return isRecord(value) && 'deviceCredential' in value && isRecord(value['payload']);
+}
+
+interface Invocation {
+    readonly auth: Caller | undefined;
+    readonly data: unknown;
+}
+
+async function authenticate(spec: (typeof CALLABLES)[CallableName], deps: CallableDeps, request: Invocation) {
+    const worker = 'workerToken' in spec;
+    if (worker && isDeviceRequest(request.data)) {
+        const { payload, deviceCredential } = request.data;
+        return { data: payload, caller: await deviceCaller(deps, payload, deviceCredential) };
+    }
+    const caller = await requireAccess(spec.access, request.auth, deps.admins, worker ? workerClaims : noWorkerClaims);
+    return { data: request.data, caller };
+}
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -81,11 +107,11 @@ export async function runCallable<N extends CallableName, D extends CallableDeps
     name: N,
     handler: CallableHandler<N, D>,
     deps: D,
-    request: { readonly auth: Caller | undefined; readonly data: unknown },
+    request: Invocation,
 ): Promise<CallableResponse<N>> {
     const spec = CALLABLES[name];
-    const caller = await requireAccess(spec.access, request.auth, deps.admins, 'workerToken' in spec ? workerClaims : noWorkerClaims);
-    const input = validate<unknown>(spec.request, request.data);
+    const { caller, data } = await authenticate(spec, deps, request);
+    const input = validate<unknown>(spec.request, data);
     if (!input.ok) {
         const fields = input.issues.slice(0, 5).map((issue) => `${issue.path || '(request)'}: ${issue.code}`);
         deps.log.warn('callable request refused: invalid fields', {

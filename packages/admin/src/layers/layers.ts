@@ -35,6 +35,7 @@ import { LayerLinker } from './linker.js';
 import { AreaMap, frameOf, rasterOf } from './map-session.js';
 import { layerItemOf, moved, moveTarget, opacityFromPercent, orderChanges, topFirst, type LayerItem } from './model.js';
 import { PreviewLayer } from './preview.js';
+import { LayerRejoin, rejoinTargetOf, type RejoinIntents } from './rejoin.js';
 import { ShotSuggestion } from './shot-suggestion.js';
 import {
     INITIAL,
@@ -60,6 +61,7 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
     readonly #deletion: LayerDeletion;
     readonly #linker: LayerLinker;
     readonly #crop: CropSlot;
+    readonly #rejoin: LayerRejoin;
     readonly #assists: EditorAssists;
     readonly #shot: ShotSuggestion;
     #draft: EditDraft<LayerDoc> | null = null;
@@ -74,6 +76,11 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
         const denied = (): void => {
             services.denied();
         };
+        const patch =
+            <K extends keyof LayersState>(key: K) =>
+            (value: LayersState[K]): void => {
+                this.#cell.update({ [key]: value });
+            };
         this.#list = new LiveList({
             ...{ store, clock, denied, collection: FIRESTORE_PATHS.layers(cityId), schema: layerDocSchema },
             ...{ map: layerItemOf, pageSize: MAX_LAYERS },
@@ -82,10 +89,7 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
             },
         });
         this.#doc = new LiveDoc({
-            store,
-            clock,
-            denied,
-            schema: layerDocSchema,
+            ...{ store, clock, denied, schema: layerDocSchema },
             changed: (state) => {
                 this.#docChanged(state);
             },
@@ -96,34 +100,15 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
                 this.#cityChanged(city);
             },
         });
-        this.#map = new AreaMap({
-            ...{ maps: services.maps ?? null, locale: services.locale, preview: this.#preview },
-            status: (map) => {
-                this.#cell.update({ map });
-            },
-        });
-        this.#deletion = new LayerDeletion(services, (deletion) => {
-            this.#cell.update({ deletion });
-        });
-        this.#linker = new LayerLinker(services, (link) => {
-            this.#cell.update({ link });
-        });
-        this.#crop = new CropSlot({
-            ...{ services, map: this.#map },
-            changed: (crop) => {
-                this.#cell.update({ crop });
-            },
-        });
-        this.#assists = layerAssists({
-            services,
-            value: () => this.#value(),
-            edit: (patch) => this.#draft?.edit(patch),
-            changed: (assist) => {
-                this.#cell.update({ assist });
-            },
-        });
+        this.#map = new AreaMap({ maps: services.maps ?? null, locale: services.locale, preview: this.#preview, status: patch('map') });
+        this.#deletion = new LayerDeletion(services, patch('deletion'));
+        this.#linker = new LayerLinker(services, patch('link'));
+        this.#rejoin = new LayerRejoin(services, patch('rejoin'));
+        this.#crop = new CropSlot({ services, map: this.#map, changed: patch('crop') });
+        this.#assists = layerAssists({ services, value: () => this.#value(), edit: (p) => this.#draft?.edit(p), changed: patch('assist') });
         this.#shot = this.#shotSuggestion(services);
-        this.intents = { ...this.#intents(), ...this.#cropIntents(), ...this.#assists.intents };
+        const rejoin = this.#rejoin.intents(() => rejoinTargetOf(this.#cell.state.editor));
+        this.intents = { ...this.#intents(), ...this.#cropIntents(), ...rejoin, ...this.#assists.intents };
     }
 
     get state(): LayersState {
@@ -171,7 +156,10 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
         this.#preview.attach(null);
     }
 
-    #intents(): Omit<LayersIntents, 'crop' | 'redrawCrop' | 'addCropCorner' | 'saveCrop' | 'closeCrop' | keyof EditorAssists['intents']> {
+    #intents(): Omit<
+        LayersIntents,
+        'crop' | 'redrawCrop' | 'addCropCorner' | 'saveCrop' | 'closeCrop' | keyof RejoinIntents | keyof EditorAssists['intents']
+    > {
         return {
             retry: this.#retry.bind(this),
             edit: (patch: LayerPatch) => this.#draft?.edit(patch),
@@ -297,6 +285,7 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
         this.#preview.clear();
         this.#deletion.cancel();
         this.#crop.close();
+        this.#rejoin.close();
         this.#assists.reset();
         this.#shot.stop();
         this.#draft = null;

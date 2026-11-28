@@ -20,6 +20,7 @@ function context(overrides: Partial<EditorContext>): EditorContext {
         who: { self: 'u1', people: {} },
         crop: null,
         assist: null,
+        rejoin: null,
         ...overrides,
     };
 }

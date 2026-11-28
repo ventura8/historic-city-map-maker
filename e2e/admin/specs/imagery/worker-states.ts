@@ -102,6 +102,10 @@ export const WORKER_STATES = {
         title: 'Jobs: your computers, each with its name, on or off, what it does, its share and why, Rename, Pause and Remove',
         visit: 'specs/imagery/household.spec.ts',
     },
+    'worker.household-code': {
+        title: 'Jobs: enter the pairing code displayed by a second computer',
+        visit: 'specs/imagery/household.spec.ts',
+    },
     'worker.household-add': {
         title: 'Jobs: Add another computer, without a screen: the one line with its one-time code, Copy and when it ends',
         visit: 'specs/imagery/household.spec.ts',

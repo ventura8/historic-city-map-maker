@@ -228,6 +228,12 @@ export class FakeMap implements ViewerMapPort {
         this.#record('setLocale', locale);
     }
 
+    todayStreets = false;
+
+    setTodayStreets(visible: boolean): void {
+        this.todayStreets = visible;
+    }
+
     getBasemapFlag(name: string): boolean | null {
         return this.#flags.get(name) ?? null;
     }

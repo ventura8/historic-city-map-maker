@@ -6,7 +6,7 @@
 import { z } from 'zod';
 
 import { stamp, timestampSchema, uidSchema } from './firestore-common.js';
-import { RUN_CHOICES } from './firestore-ops.js';
+import { RUN_CHOICES, WORKER_ID_PATTERN } from './firestore-ops.js';
 import { idSchema } from './primitives.js';
 
 const PAIR_ID = /^[0-9a-f]{40}$/;
@@ -164,6 +164,7 @@ export const workerDocSchema = z.strictObject({
  */
 export const workerPairingDocSchema = z.strictObject({
     uid: uidSchema,
+    deviceWorker: z.string().regex(WORKER_ID_PATTERN).optional(),
     /** The pipeline image the command named (absent: no image was recorded yet). */
     image: digestSchema.optional(),
     expiresAt: timestampSchema,
@@ -201,3 +202,13 @@ export type RunChoiceDoc = z.infer<typeof runChoiceDocSchema>;
 export type CloudRunUsageDoc = z.infer<typeof cloudRunUsageDocSchema>;
 export type WorkerPairingDoc = z.infer<typeof workerPairingDocSchema>;
 export type WorkerPairLimitDoc = z.infer<typeof workerPairLimitDocSchema>;
+
+/** Server-only pending approval, scoped to one city's worker installation. */
+export const deviceGrantSchema = z.strictObject({
+    pair: z.string().regex(PAIR_ID),
+    workerId: z.string().regex(WORKER_ID_PATTERN),
+    pin: z.string().regex(/^\d{5}$/),
+    expires: z.number().int(),
+    attempts: z.number().int().min(0).max(5),
+    owner: uidSchema.optional(),
+});

@@ -241,8 +241,16 @@ export const imageryCropResponseSchema = z.strictObject({ jobId: idSchema, versi
  * layer as its next version, replacing its parts; a join of it still waiting for approval is rejected first.
  */
 export const imageryJoinRequestSchema = z.union([
-    z.strictObject({ cityId: cityIdSchema, entityIds: z.array(idSchema).min(2).max(JOIN_MAX_FRAMES) }),
-    z.strictObject({ cityId: cityIdSchema, versionIds: z.array(idSchema).min(2).max(JOIN_MAX_PARTS), targetLayerId: idSchema.optional() }),
+    z.strictObject({
+        cityId: cityIdSchema,
+        entityIds: z.array(idSchema).min(2).max(JOIN_MAX_FRAMES),
+        targetLayerId: idSchema.optional(),
+    }),
+    z.strictObject({
+        cityId: cityIdSchema,
+        versionIds: z.array(idSchema).min(2).max(JOIN_MAX_PARTS),
+        targetLayerId: idSchema.optional(),
+    }),
 ]);
 export const imageryJoinResponseSchema = z.strictObject({ jobId: idSchema, versionId: idSchema, layerId: idSchema });
 

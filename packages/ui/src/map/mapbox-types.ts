@@ -6,6 +6,8 @@
  */
 import type { LngLat } from '@hcm/shared';
 
+import type { StreetStyle } from './today-streets.js';
+
 /** A raster image for `addImage`: RGBA bytes, `width * height * 4` long. */
 export interface MapImage {
     readonly width: number;
@@ -82,6 +84,8 @@ export interface MapboxMapOptions {
 }
 
 export interface MapboxMap {
+    _update?(styleDirty: boolean): unknown;
+    readonly style?: StreetStyle;
     on(type: string, listener: MapboxListener): unknown;
     off(type: string, listener: MapboxListener): unknown;
     addSource(id: string, source: Readonly<Record<string, unknown>>): unknown;

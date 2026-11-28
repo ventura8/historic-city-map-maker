@@ -265,6 +265,8 @@ function layerPanel(view: ViewerView, ready: Ready, placement: Placement, handle
         .comparing=${ready.state.compare !== null}
         .labels=${ready.state.webgl ? ready.state.mapLabels : null}
         .year=${ready.state.year}
+        .todayStreets=${ready.state.webgl ? ready.state.todayStreets : null}
+        @hcm-today-streets=${handlers.onTodayStreets}
         .photosNear=${ready.state.photosNear}
         ?inert=${placement.inert === true}
         @hcm-close=${handlers.onSheetClose}

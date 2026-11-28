@@ -7,4 +7,5 @@ export const bg: Readonly<Record<MapLabelsKey, string>> = {
     'mapLabels.pois': 'Обекти',
     'mapLabels.note': 'Етикети на днешната карта (магазини, ресторанти).',
     'mapLabels.notePlaces': 'Местата по-долу са на този сайт, със собствени превключватели.',
+    'mapLabels.todayStreets': 'Днешните улици',
 };

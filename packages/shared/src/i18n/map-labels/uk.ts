@@ -5,6 +5,7 @@ import type { MapLabelsKey } from './ro.js';
  * a missing or extra key is a type error.
  */
 export const uk: Readonly<Record<MapLabelsKey, string>> = {
+    'mapLabels.todayStreets': 'Сучасні вулиці',
     'mapLabels.group': 'Підписи мапи',
     'mapLabels.streets': 'Назви вулиць',
     'mapLabels.pois': 'Цікаві місця',

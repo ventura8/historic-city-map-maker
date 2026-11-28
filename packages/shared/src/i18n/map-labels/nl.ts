@@ -7,4 +7,5 @@ export const nl: Readonly<Record<MapLabelsKey, string>> = {
     'mapLabels.pois': 'Nuttige plaatsen',
     'mapLabels.note': 'Labels op de kaart van vandaag (winkels, restaurants).',
     'mapLabels.notePlaces': 'De plaatsen hieronder zijn van deze site, met eigen schakelaars.',
+    'mapLabels.todayStreets': 'Huidige straten',
 };

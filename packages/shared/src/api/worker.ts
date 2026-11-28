@@ -197,6 +197,9 @@ export const imageryPauseResponseSchema = z.strictObject({ changed: z.number().i
  * `worker.pairCode` (admin): a one-time pairing code for the city's worker command, and when it stops working; `household`
  * (W5): for "Add another computer"'s command, which lasts `WORKER_HOUSEHOLD_PAIR_SECONDS`.
  */
+export const deviceCodePattern = /^[0-9a-f]{6}-\d{5}$/;
+export const approveDeviceRequest = z.strictObject({ cityId: cityIdSchema, code: z.string().regex(deviceCodePattern) });
+export const approveDeviceResponse = z.strictObject({ approved: z.literal(true) });
 export const workerPairCodeRequestSchema = z.strictObject({ cityId: cityIdSchema, household: z.boolean().optional() });
 export const workerPairCodeResponseSchema = z.strictObject({ code: z.string().regex(WORKER_PAIR_CODE_PATTERN), expiresAt: isoTimeSchema });
 /** `worker.revoke` (admin): Disconnect this computer: its pairing and its worker refused from now on. */

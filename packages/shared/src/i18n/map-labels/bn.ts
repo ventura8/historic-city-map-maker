@@ -7,4 +7,5 @@ export const bn: Readonly<Record<MapLabelsKey, string>> = {
     'mapLabels.pois': 'দর্শনীয় স্থান',
     'mapLabels.note': 'আজকের মানচিত্রের লেবেল (দোকান, রেস্তোরাঁ)।',
     'mapLabels.notePlaces': 'নিচের স্থানগুলি এই সাইটের, তাদের নিজস্ব সুইচসহ।',
+    'mapLabels.todayStreets': 'আজকের রাস্তা',
 };

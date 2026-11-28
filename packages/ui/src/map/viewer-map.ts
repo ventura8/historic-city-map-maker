@@ -11,9 +11,12 @@ import { createMapboxPort, nativeMap } from './mapbox-adapter.js';
 import type { MapboxGl, MapboxMap } from './mapbox-types.js';
 import { drawMyLocation, drawPhotoMark, type MyLocationFix } from './my-location.js';
 
+import { drawTodayStreets } from './today-streets.js';
+
 const IMPORT_ID = 'basemap';
 
 export interface ViewerMapPort extends MapPort {
+    setTodayStreets(visible: boolean): void;
     /**
      * A boolean Standard configuration property of the `basemap` import (`showRoadLabels`, ...); null when the style has no
      * such property (a custom style, the base without the import) or there is no map. Ask once `mount` has resolved.
@@ -68,6 +71,7 @@ export function createViewerMapPort(gl: MapboxGl | Promise<MapboxGl>, env?: Adap
             }
         };
     return Object.assign(port, {
+        setTodayStreets: onMap(drawTodayStreets),
         getBasemapFlag: (name: string) => readFlag(nativeMap(port), name),
         setBasemapFlag: write,
         getBasemapOption: (name: string) => readOption(nativeMap(port), name),

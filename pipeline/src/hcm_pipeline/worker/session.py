@@ -105,6 +105,7 @@ class Session:
         self._clock = clock
         self._headers = dict(headers)
         self._lock = threading.RLock()
+        self.device: str | None = None
         self._tokens: Tokens | None = None
         self._keep: Callable[[Tokens], None] | None = None
         self.ended_because: str | None = None
@@ -112,7 +113,12 @@ class Session:
     @property
     def active(self) -> bool:
         with self._lock:
-            return self._tokens is not None
+            return self.device is not None or self._tokens is not None
+
+    def begin_device(self, proof: str) -> None:
+        with self._lock:
+            self.device = proof
+            self.ended_because = None
 
     @property
     def email(self) -> str | None:
@@ -122,6 +128,7 @@ class Session:
     def begin(self, tokens: Tokens, keep: Callable[[Tokens], None] | None = None) -> None:
         """The session's tokens; `keep` (a paired session) hears them now and after every refresh."""
         with self._lock:
+            self.device = None
             self._tokens, self._keep, self.ended_because = tokens, keep, None
             if keep is not None:
                 keep(tokens)
@@ -129,6 +136,7 @@ class Session:
     def end(self, why: str) -> None:
         """The tokens forgotten; `why` is what the page tells the owner."""
         with self._lock:
+            self.device = None
             self._tokens, self._keep, self.ended_because = None, None, why
 
     def renew(self, refresh_token: str) -> Tokens:

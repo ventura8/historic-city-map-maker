@@ -118,6 +118,13 @@ export interface LinkStatePort {
           };
 }
 
+export interface RejoinStatePort {
+    readonly layerId: string;
+    readonly framesText: string;
+    readonly sending: boolean;
+    readonly refusal: { readonly code: ApiErrorCode; readonly params?: Readonly<Record<string, string>> } | null;
+}
+
 /** The page's map: none yet, loading, ready, or why there is none (as `hcm-admin-map` shows it). */
 export type MapStatusPort = 'none' | 'loading' | 'ready' | 'no-token' | 'no-webgl' | 'failed';
 
@@ -130,6 +137,8 @@ export interface LayersViewState {
     readonly map: MapStatusPort;
     /** M3 (CR-M3-7): the open Crop, or null. */
     readonly crop: CropStatePort | null;
+    /** The open joined layer's Join again panel, or null. */
+    readonly rejoin: RejoinStatePort | null;
     /** M4 (CR-M4-4): the open layer's translation drafts. */
     readonly assist: AssistViewPort;
     /** M17 §12: the city's places the editor's place picker offers; null until read. */
@@ -173,6 +182,10 @@ export interface LayersIntentsPort extends AssistActionsPort {
     addCropCorner(): void;
     saveCrop(): Promise<boolean>;
     closeCrop(): void;
+    openRejoin(): void;
+    editRejoin(framesText: string): void;
+    submitRejoin(): Promise<string | null>;
+    closeRejoin(): void;
 }
 
 /** The text of a layer's label in the admin's language (English falls back to Romanian). */

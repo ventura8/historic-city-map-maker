@@ -4,6 +4,7 @@
  * truth for `MapLabelsKey`; `en.ts` is typed against it. One entry per line (scripts/ci/check_i18n.py).
  */
 export const ro = {
+    'mapLabels.todayStreets': 'Străzile de azi',
     'mapLabels.group': 'Etichete hartă',
     'mapLabels.streets': 'Străzi',
     'mapLabels.pois': 'POI',

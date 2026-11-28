@@ -4572,6 +4572,28 @@
             "notes": "Milestone M6 (docs/research/M6-interfaces.md §2.2, §2.4; owner: hosting). Finding 14 of docs/research/manual-test-2026-10-25.md. Test: e2e/specs/viewer/hosting.spec.ts (tour state site.not-found)."
         },
         {
+            "id": "S-V31-HAPPY-TODAY-STREETS",
+            "behaviour": "V31",
+            "area": "viewer",
+            "path": "happy",
+            "title": "Today’s streets over historical maps",
+            "asserts": "Space adds road copies and a shareable hash. Switching off removes the copies on the same map.",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/today-streets.spec.ts."
+        },
+        {
+            "id": "S-V31-BAD-TODAY-STREETS",
+            "behaviour": "V31",
+            "area": "viewer",
+            "path": "bad",
+            "title": "Malformed streets choice",
+            "asserts": "An invalid streets value leaves the overlay off.",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/today-streets.spec.ts."
+        },
+        {
             "id": "S-V31-HAPPY",
             "behaviour": "V31",
             "area": "viewer",
@@ -14778,6 +14800,28 @@
             "notes": "Live 2026-11-22, the 2017 orthophoto plan. Tests: functions/test/imagery/join-archive.test.ts, packages/ui/test/admin/imagery/archive-join.test.ts."
         },
         {
+            "id": "S-A65-HAPPY-LAYER-JOIN-AGAIN",
+            "behaviour": "A65",
+            "area": "admin",
+            "path": "happy",
+            "title": "A joined layer's editor queues Join again as a new version of the same layer",
+            "asserts": "Join again on a joined layer -> imagery.join with targetLayerId for the same or edited frames; layer keeps currentVersion while pendingVersion is the new join",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/join.test.ts, packages/admin/test/layers/rejoin.test.ts, packages/ui/test/admin/layers/layer-geometry.test.ts."
+        },
+        {
+            "id": "S-A65-BAD-LAYER-JOIN-AGAIN",
+            "behaviour": "A65",
+            "area": "admin",
+            "path": "bad",
+            "title": "Join again refuses too few frames, a missing target layer, or a busy layer",
+            "asserts": "fewer than 2 frames -> submit disabled; missing targetLayerId -> apiError.notFound; busy targetLayerId -> apiError.imagery.joinLayerBusy shown in alert",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/join.test.ts, packages/admin/test/layers/rejoin.test.ts, packages/ui/test/admin/layers/layer-geometry.test.ts."
+        },
+        {
             "id": "S-A65-HAPPY-DATA-BOUNDS",
             "behaviour": "A65",
             "area": "admin",
@@ -24170,6 +24214,28 @@
             "tier": "functions",
             "status": "exists",
             "notes": "docs/research/M7-local-worker.md, Household computers. Tests: functions/test/worker/household.test.ts, packages/admin/test/worker/household.test.ts."
+        },
+        {
+            "id": "S-A143-HAPPY-DEVICE-CODE",
+            "behaviour": "A143",
+            "area": "admin",
+            "path": "happy",
+            "title": "Approve a code displayed on a second computer",
+            "asserts": "The owner enters the displayed code and the original computer consumes its approval.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "docs/research/M7-local-worker.md. Tests: e2e/admin/specs/imagery/household.spec.ts."
+        },
+        {
+            "id": "S-A143-BAD-DEVICE-REPLAY",
+            "behaviour": "A143",
+            "area": "admin",
+            "path": "bad",
+            "title": "An approved code cannot be reused",
+            "asserts": "The dialog explains how to get a fresh code after a second submission.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "docs/research/M7-local-worker.md. Tests: e2e/admin/specs/imagery/household.spec.ts."
         },
         {
             "id": "S-A143-HAPPY-HEADLESS-PAIR",
