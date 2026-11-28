@@ -92,14 +92,14 @@ def _shrink_factor(resolution: float, scan_resolution: float) -> float:
     return max(1.0, resolution / scan_resolution / 2)
 
 
-def _shrunk(pixels: UInt8Array, factor: float) -> tuple[UInt8Array, float]:
-    """`pixels` downsampled `factor` times, or further when a side would be more than `cv2.remap` takes, and the factor applied."""
+def _shrunk(pixels: UInt8Array, factor: float) -> UInt8Array:
+    """`pixels` downsampled `factor` times, or further when a side would be more than `cv2.remap` takes."""
     height, width = pixels.shape
     applied = max(factor, max(width, height) / REMAP_MAX_PX)
     if applied <= 1.0:
-        return pixels, 1.0
+        return pixels
     shrunk_width = max(1, round(width / applied))
-    return resize(pixels, (shrunk_width, max(1, round(height / applied)))), width / shrunk_width
+    return resize(pixels, (shrunk_width, max(1, round(height / applied))))
 
 
 def _covered_box(px: FloatArray, py: FloatArray, shape: tuple[int, ...], pad: int) -> tuple[int, int, int, int]:
@@ -121,8 +121,9 @@ def prewarp(scan: Scan, to_pixel: PixelMap, grid: Grid) -> tuple[UInt8Array, Boo
         return as_uint8(numpy.zeros(px.shape)), inside
     factor = _shrink_factor(grid.resolution, scan.resolution)
     left, top, right, bottom = _covered_box(px[inside], py[inside], scan.pixels.shape, ceil(2 * factor))
-    pixels, applied = _shrunk(scan.pixels[top:bottom, left:right], factor)
-    map_x, map_y = ((px - left) / applied - 0.5).astype(numpy.float32), ((py - top) / applied - 0.5).astype(numpy.float32)
+    pixels = _shrunk(scan.pixels[top:bottom, left:right], factor)
+    map_x = ((px - left) * (pixels.shape[1] / (right - left)) - 0.5).astype(numpy.float32)
+    map_y = ((py - top) * (pixels.shape[0] / (bottom - top)) - 0.5).astype(numpy.float32)
     return as_uint8(cv2.remap(pixels, map_x, map_y, cv2.INTER_LINEAR, borderValue=0)), inside
 
 

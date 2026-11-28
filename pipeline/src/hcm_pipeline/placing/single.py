@@ -3,7 +3,7 @@
 1. Prepare: a working copy (long side `WORKING_PX`), its neat line found (`frame`) and everything outside it left out.
 2. Street network: the classical path (`streets`). The AI path (a `RoadSegmenter` with explicitly licensed weights) is not built: no
    candidate was verified (§3 c step 2, UNVERIFIED), so the classical path is the only one.
-3. Reference: the ladder's rungs, then OpenStreetMap, over the city's window grown by half (`reference`).
+3. Reference: the ladder's rungs, then OpenStreetMap, over the city's bounds plus the suggestion margin.
 4. Coarse placement (`coarse`): chamfer over scales and rotations, the best few placements far from each other. The scale comes from
    the map's stated scale and its scan's dpi when both are known.
 5. Fine fit and checks (`fine`) on each: the one agreeing with the most junction pairs wins, refused when the runner-up agrees with
@@ -26,7 +26,7 @@ from hcm_pipeline.geo import MercatorBox
 from hcm_pipeline.jobs import JobContext, StepResult
 from hcm_pipeline.placing import coarse, fine
 from hcm_pipeline.placing.checks import gross_m, in_quadrature
-from hcm_pipeline.placing.city_guard import lands_in_city
+from hcm_pipeline.placing.city_guard import CITY_CENTRE_MARGIN, lands_in_city
 from hcm_pipeline.placing.frame import find_frame
 from hcm_pipeline.placing.fullres import keep_for_version, warp_composite
 from hcm_pipeline.placing.geometry import FloatArray, apply, scale_of
@@ -203,28 +203,27 @@ def attempt(ctx: JobContext, series: SeriesJob, drawn: Drawn, window: MercatorBo
     rungs = references(ctx, series.reference_layers, window, window_resolution(window, COARSE_WINDOW_PX))
     if not rungs:
         return None
-    found = _placements([_coarse(coarse.loosened(rung), drawn, window, _known(series, drawn, window, search), search) for rung in rungs])
-    holding = _holding_placements(found)
-    if not holding:
-        return Attempt(_best(found), None, rungs[-1])
-    return _fine(ctx, series, drawn, holding[0], search)
+    best = Attempt(None, None, rungs[-1])
+    known = _known(series, drawn, window, search)
+    for rung in rungs:
+        found = _coarse(coarse.loosened(rung), drawn, window, known, search)
+        if found is None:
+            continue
+        if found.holds:
+            return _fine(ctx, series, drawn, found, search)
+        best = _better(best, found, rung)
+    return best
 
 
-def _holding_placements(found: list[coarse.Coarse]) -> list[coarse.Coarse]:
-    return [placed for placed in found if placed.holds]
+def _better(previous: Attempt, found: coarse.Coarse, reference: Reference) -> Attempt:
+    if previous.coarse is None or found.score > previous.coarse.score:
+        return Attempt(found, None, reference)
+    return previous
 
 
 def _known(series: SeriesJob, drawn: Drawn, window: MercatorBox, search: Search) -> float | None:
     """The map's Mercator metres per working pixel when the search or the map's stated scale says it."""
     return search.metres_per_px or known_metres_per_px(drawn, series.scale, fine.ground_of(window.bounds().middle_lat))
-
-
-def _best(found: list[coarse.Coarse]) -> coarse.Coarse | None:
-    return max(found, key=lambda placed: placed.score, default=None)
-
-
-def _placements(found: list[coarse.Coarse | None]) -> list[coarse.Coarse]:
-    return [placed for placed in found if placed is not None]
 
 
 def _pairs(source: FloatArray, target: FloatArray, scale: float) -> list[Pair]:
@@ -251,7 +250,7 @@ def in_city(ctx: JobContext, drawn: Drawn, found: Attempt) -> bool:
 
 def place_map(ctx: JobContext, series: SeriesJob, drawn: Drawn, method: str = "match", placed: int = 1) -> StepResult:
     """One map placed by its streets, or parked for a person with the closest pairs."""
-    window = city_window(ctx)
+    window = city_window(ctx, CITY_CENTRE_MARGIN)
     if window is None:
         return wait_for_help(ctx, "low-confidence", NO_WINDOW)
     found = attempt(ctx, series, drawn, window)

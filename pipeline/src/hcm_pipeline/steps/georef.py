@@ -21,7 +21,7 @@ those pairs. A scan without any georeference waits for points; an upload's own g
 
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Final, NoReturn
 
 import numpy
@@ -46,6 +46,7 @@ from hcm_pipeline.georef.transforms import Fit, FitRefusal, Gcp, Transform, enab
 from hcm_pipeline.images import UInt8Array, seeded
 from hcm_pipeline.jobs import Done, JobContext, Skipped, StepFailedError, StepResult, Waiting
 from hcm_pipeline.osm import draw
+from hcm_pipeline.placing.city_guard import bounded_pairs
 from hcm_pipeline.rasters import read_band, to_uint8
 from hcm_pipeline.steps.aligning import Joining, joined_to_held
 from hcm_pipeline.steps.common import Sentinel2, city_window, gdal_step, grey_reference, osm_features
@@ -371,7 +372,8 @@ class GeorefStep:
         return record
 
     def _matched(self, ctx: JobContext, corners: GeorefInfo, result: MatchResult) -> StepResult:
-        decision = decide(result.pairs)
+        kept, share = bounded_pairs(ctx, result.pairs, lambda pair: to_mercator(pair.gcp.lng, pair.gcp.lat))
+        decision = decide([replace(pair, gcp=replace(pair.gcp, score=(pair.gcp.score or 0.0) * share)) for pair in kept])
         matched, total = result.tiles.total
         ctx.log.info(
             f"{result.method} over {', '.join(result.channels)}: {decision.confident} confident pairs, "

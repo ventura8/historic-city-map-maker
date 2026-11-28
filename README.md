@@ -16,6 +16,9 @@ The project's landing page: <https://ventura8.github.io/historic-city-map-maker/
 
 ## Your city
 
+Automatic point suggestions use the city bounds and a margin. [Archive placement](docs/research/M20-import-local.md) describes how the matcher handles distant points.
+
+
 ### Start your own map (no install)
 
 **[Start the setup wizard for a new place →](https://start-historic-city.web.app/)**

@@ -20482,6 +20482,28 @@
             "notes": "M20 paths (docs/research/M20-import-local.md §3, §15). Tests: pipeline/tests/unit/test_placing_single.py."
         },
         {
+            "id": "S-P20-BAD-EASTERN-PAIRS",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "An eastern cluster cannot fill the suggestion list",
+            "asserts": "One hundred eastern targets are discarded before ranking and the remaining local target receives lower confidence",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Tests: pipeline/tests/unit/test_placing_embedded.py."
+        },
+        {
+            "id": "S-P20-HAPPY-CITY-PAIRS",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "Local targets retain their confidence",
+            "asserts": "Two targets inside the city keep their scores and matched count",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Tests: pipeline/tests/unit/test_placing_embedded.py."
+        },
+        {
             "id": "S-P20-BAD-OUTSIDE-CITY",
             "behaviour": "P20",
             "area": "pipeline",

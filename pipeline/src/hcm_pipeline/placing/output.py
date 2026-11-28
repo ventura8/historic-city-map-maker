@@ -17,7 +17,9 @@ from hcm_pipeline.georef.autogcp import MAX_SUGGESTIONS, GcpSuggestions
 from hcm_pipeline.georef.transforms import Gcp
 from hcm_pipeline.jobs import Done, JobContext, Waiting
 from hcm_pipeline.placing.checks import Checked
+from hcm_pipeline.placing.city_guard import bounded_pairs
 from hcm_pipeline.placing.raster_io import Pair
+from hcm_pipeline.store import DELETE
 
 DEFAULT_MAXZOOM: Final = 18
 ARCHIVE_MAX_ZOOM: Final = 21
@@ -105,7 +107,7 @@ def wait_for_help(
     answer = _layout_answer(ctx)
     if answer is not None:
         help_item[LAYOUT_ANSWER] = answer
-    ctx.update_version({"state": "needs_gcps", "help": help_item, **(fields or {})})
+    ctx.update_version({"state": "needs_gcps", "help": help_item, "suggestions": DELETE, **(fields or {})})
     ctx.log.info(f"waits for a person ({reason}): {note[:200]}", ctx.step)
     return Waiting("awaiting_gcps", "gcps", note)
 
@@ -124,7 +126,8 @@ def _gcp(index: int, pair: Pair, score: float) -> Gcp:
 
 def suggestions(ctx: JobContext, pairs: Sequence[Pair], scores: Sequence[float], tried: int) -> dict[str, object]:
     """The best pairs (at most 100) as the version's suggestions, for the georeferencer to open with."""
-    ranked = sorted(zip(pairs, scores, strict=True), key=lambda item: -item[1])[:MAX_SUGGESTIONS]
-    gcps = tuple(_gcp(index, pair, score) for index, (pair, score) in enumerate(ranked))
+    kept, share = bounded_pairs(ctx, list(zip(pairs, scores, strict=True)), lambda item: (item[0].mx, item[0].my))
+    ranked = sorted(kept, key=lambda item: -item[1])[:MAX_SUGGESTIONS]
+    gcps = tuple(_gcp(index, pair, score * share) for index, (pair, score) in enumerate(ranked))
     record = GcpSuggestions(JUNCTIONS, ("osm",), ctx.now(), (len(gcps), max(tried, len(gcps))), gcps, 0.0).as_record()
     return {"suggestions": record}

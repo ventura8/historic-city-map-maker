@@ -205,3 +205,11 @@ def test_bad_path_a_grid_off_the_scan_has_nothing_to_resample() -> None:
     assert not inside.any()
     assert warped.shape == (8, 16)
     assert warped.max() == 0
+
+
+def test_rectangular_crop_uses_its_actual_vertical_resize_ratio() -> None:
+    scan = Scan(numpy.full((5, 17), 100, numpy.uint8), 1.0)
+    grid = Grid(0.0, 0.0, 8.0, 2, 1)
+    warped, inside = prewarp(scan, lambda mx, my: (mx, -my * 0.625), grid)
+    assert inside.all()
+    assert numpy.all(warped == 100)

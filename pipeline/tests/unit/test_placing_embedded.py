@@ -210,6 +210,7 @@ def test_happy_path_a_box_away_from_the_city_is_asked_for_on_its_own(world: Pipe
 
 
 def test_happy_path_the_reports_parts_and_the_suggestions_are_well_formed(world: PipelineWorld, tmp_path: Path) -> None:
+    """Scenarios: S-P20-HAPPY-CITY-PAIRS"""
     ctx = series_context(world, tmp_path, ["a.tif"], {"class": "single", "encoding": "lineart", "paperTransparent": False})
     pairs = [Pair(1.0, 2.0, *to_mercator(*CENTRE))] * 2
 
@@ -219,6 +220,7 @@ def test_happy_path_the_reports_parts_and_the_suggestions_are_well_formed(world:
     made = record["suggestions"]
     assert isinstance(made, dict)
     assert made["tiles"] == {"matched": 2, "total": 7}
+    assert made["pairs"][0]["score"] == 1.0
     assert placed["paperTransparent"] is False
     assert placed["measuredPct"] == 100.0
     assert resolution_of({"maxzoom": 25}) == pytest.approx(156_543.03392804097 / 2**21)
@@ -284,3 +286,20 @@ def test_bad_path_a_world_file_that_is_not_six_numbers_is_no_georeference(tmp_pa
     path.with_suffix(".tfw").write_text(text, encoding="utf-8")
 
     assert embedded.world_file(path) is None
+
+
+def test_eastern_cluster_is_removed_before_ranking(world: PipelineWorld, tmp_path: Path) -> None:
+    """Scenarios: S-P20-BAD-EASTERN-PAIRS"""
+    ctx = series_context(world, tmp_path, ["1905-C.tif"], {"class": "single", "scaleDenominator": 20_000})
+    world.store.seed(f"cities/{CITY}", {"bounds": {"west": 25.93, "south": 44.33, "east": 26.25, "north": 44.55}})
+    east = [Pair(index, 4, *to_mercator(26.44 + index * 0.0008, 44.43)) for index in range(100)]
+    centre = Pair(100, 4, *to_mercator(*CENTRE))
+    record = suggestions(ctx, [*east, centre], [0.55] * 100 + [0.5], 101)["suggestions"]
+    assert isinstance(record, dict)
+    assert record["tiles"] == {"matched": 1, "total": 101}
+    assert len(record["pairs"]) == 1
+    assert record["pairs"][0]["geo"]["lng"] == pytest.approx(CENTRE[0])
+    assert record["pairs"][0]["score"] == round(0.5 / 101, 3)
+    log = world.store.get(f"{world.job_path()}/logs/000000")
+    assert log is not None
+    assert f"job {ctx.job.id}: dropped 100 of 101" in str(log["message"])

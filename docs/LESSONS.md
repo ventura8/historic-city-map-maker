@@ -4760,3 +4760,7 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Cause: `errorName` in `packages/ui/src/admin/crashes/statistics-format.ts` wrapped `noticeText` in `try/catch` assuming an unknown `adminSetup.*`/`adminContent.*`/`adminShell.*` key throws, whereas `catalogueTranslator` returns `''` for missing keys.
     - Fix: drop the unreachable `catch` block and return `code` whenever `words === ''`, pinned by `packages/ui/test/admin/ops/statistics-charts.test.ts`.
     - **Check what a translator returns for missing keys instead of wrapping it in a `try/catch` that can never run.**
+
+**The c. 1905 Bucharest plan offered 100 medium-confidence junctions at 26.44–26.52° E.**
+
+A weak archive match could use one reference layer’s transform and another layer’s junctions. The footprint check also allowed individual targets beyond the city margin. Keep the reference with its transform and check every target before ranking. The exact transform from job `ar-mwrxvkb4-s-7803698234cd` was unavailable for replay.

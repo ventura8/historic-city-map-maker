@@ -137,3 +137,5 @@ The Python + GDAL pipeline that turns declassified USGS film scans (Corona KH-4,
 The crop memory probe applies the simulated worker's GDAL cache budget before writing its input segments. The process peak includes fixture creation as well as the crop and preview.
 
 Landsat TM and ETM+ use Level-1 B3/B2/B1 with a clear-pixel 2–98 percentile stretch per channel. With no clear sample, use one white point across RGB to preserve the colour of cloudy pixels. Zero in any required image band means transparent fill.
+
+Check each automatic target against the city bounds plus 25% of the width and height on each side. Log the job ID and discarded count before ranking. If a majority falls outside, multiply the remaining scores by the fraction retained.

@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 220 | 2244 | 974 | 1270 | 2198 | 46 | 593 |
+| 220 | 2246 | 975 | 1271 | 2200 | 46 | 593 |
 
 ## Viewer
 
@@ -2101,6 +2101,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-P20-HAPPY-ARCHIVE-SHARE` | P20 | happy | The holder's sharing thread sends a series under the governor's budget, also while it runs a job | the thread asks wanted with the archives held whole, sends the named series' sheets and manifest with progress at the start and every 15 s, then done; the average rate is 1 MiB/s while quiet and 8 MiB/s at full; no series, alone or a refusal waits 2 minutes, dayLimit 30 minutes; the claim says shares | e2e-pipeline | exists | `pipeline/tests/unit/test_worker_sharing.py` |
 | `S-P20-HAPPY-ATLAS` | P20 | happy | An atlas's pages are laid out by their edges and placed as one map | strongest edge continuations first, a missing page a hole, shuffled pages placed | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_assemble.py` |
 | `S-P20-HAPPY-CHECKS` | P20 | happy | Checks are held out in spatial blocks and measured on the map's own extent | one block in five held out; a gross check dropped and counted; span on the map's extent; a rung's error added in quadrature | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_parts.py` |
+| `S-P20-HAPPY-CITY-PAIRS` | P20 | happy | Local targets retain their confidence | Two targets inside the city keep their scores and matched count | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_embedded.py` |
 | `S-P20-HAPPY-CLASSIFY` | P20 | happy | Every file lands in exactly one series or one skip reason | junk, duplicates, CAD, georeferenced, grids, atlases and singles of a synthetic archive -> each file once | e2e-pipeline | exists | `pipeline/tests/unit/test_archive_classify.py` |
 | `S-P20-HAPPY-EMBEDDED` | P20 | happy | A georeferenced file is warped and measured against OpenStreetMap | own tags, or a world file with no .prj read in the one system that lands in the city (Stereo 70) | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_embedded.py` |
 | `S-P20-HAPPY-EMBEDDED-GEOREFERENCER` | P20 | happy | A georeferenced file opens in the georeferencer with its own places as pairs | the file's pixels become the version's scan, a plain full-size copy the series' stitched.tif, and a 3 x 3 lattice from its own georeference its suggestions, so the owner's points refine or replace it | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_embedded.py` |
@@ -2162,6 +2163,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-P20-BAD-ARCHIVE-SHARE-STOPPED` | P20 | bad | A copy the worker's end or a refused progress cuts short is never said done | SIGTERM mid-copy stops it at the next sheet (ShareStoppedError) without done; a refused progress (the job claimed or cancelled) ends the copy quietly; the next start resends only the sheets not already in the bucket with the same MD5 | e2e-pipeline | exists | `pipeline/tests/unit/test_worker_sharing.py` |
 | `S-P20-BAD-CAD` | P20 | bad | A CAD drawing is reported as needing an export | a DWG -> needs-cad-export, no series | e2e-pipeline | exists | `pipeline/tests/unit/test_archive_classify.py` |
 | `S-P20-BAD-DUPLICATE` | P20 | bad | An exact duplicate is skipped for its shortest name | two files of one SHA-256 -> the shorter kept, the other duplicate-of it | e2e-pipeline | exists | `pipeline/tests/unit/test_archive_classify.py` |
+| `S-P20-BAD-EASTERN-PAIRS` | P20 | bad | An eastern cluster cannot fill the suggestion list | One hundred eastern targets are discarded before ranking and the remaining local target receives lower confidence | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_embedded.py` |
 | `S-P20-BAD-EMBEDDED-DISAGREES` | P20 | bad | A georeference that disagrees with OpenStreetMap waits for a look | a 60 m shift -> awaiting_gcps 'disagrees with OpenStreetMap by N m'; an unknown system -> waits | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_embedded.py` |
 | `S-P20-BAD-EMBEDDED-GEOREFERENCER` | P20 | bad | A georeferenced file whose system cannot be told still shows its picture | a world file with no .prj that lands in no single system waits with its picture as the scan and no suggested pairs | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_embedded.py` |
 | `S-P20-BAD-EMBEDDED-OFFSET` | P20 | bad | A coarse georeference (sheet-index corners) waits in Help calibrate with corrected points | a 200 m shift found by line tiles -> awaiting_gcps 'check the corrected points offered'; the lattice suggestions within 25 m of the truth, medium score; scattered tiles give no correction | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_linematch.py` |
