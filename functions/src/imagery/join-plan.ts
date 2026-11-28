@@ -13,6 +13,7 @@ import {
     isLandsatDataset,
     layerVersionDocSchema,
     planDates,
+    sceneExclusion,
     timestampFromDate,
     usgsSceneDocSchema,
     type DatePlanFrame,
@@ -21,6 +22,7 @@ import {
     type UsgsSceneDoc,
 } from '@hcm/shared';
 
+import { measuredScene } from './scene-record.js';
 import type { StoredDocument } from '../ports/documents.js';
 import type { Ports } from '../ports/index.js';
 import { isUsablePart, newestIn, usablePartIn } from './join-parts.js';
@@ -87,6 +89,7 @@ function versionsByLayer(versions: Versions): ReadonlyMap<string, Versions> {
 function framesOf(scenes: readonly UsgsSceneDoc[], versions: Versions): DatePlanFrame[] {
     const byLayer = versionsByLayer(versions);
     const standing = scenes
+        .filter((scene) => sceneExclusion(scene, scene.entityId) === null)
         .filter((scene) => scene.status !== 'rejected' && !isLandsatDataset(scene.dataset))
         .map((scene) => [scene, versionOfScene(scene, byLayer)] as const);
     const joined = new Set(standing.filter(([, version]) => isJoin(version)).map(([scene]) => scene.acquisitionDate));
@@ -104,7 +107,7 @@ async function writeDatePlan(deps: DatePlanDeps, cityId: string): Promise<void> 
         deps.documents.query(FIRESTORE_PATHS.layerVersions(cityId), layerVersionDocSchema),
     ]);
     const frames = framesOf(
-        scenes.documents.map((scene) => scene.data),
+        scenes.documents.map((scene) => measuredScene(scene.data, city.bounds)),
         versions.documents,
     );
     const rows = planDates(frames, city.bounds, imagerySettingsOf(city.imagery).targetYears);

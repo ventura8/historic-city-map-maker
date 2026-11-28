@@ -9,6 +9,7 @@ import {
     SENSOR_SPECS,
     frameLabel,
     tooCoarseForStreets,
+    sceneExclusion,
     type ApiErrorCode,
     type JobDoc,
     type JobStatus,
@@ -130,7 +131,7 @@ function shown(filters: SceneFilters, scene: SceneItem): boolean {
 /** The scenes the filters keep, newest first, with free scenes and the best scores first on a date. */
 export function visibleScenes(scenes: readonly SceneItem[], filters: SceneFilters): SceneItem[] {
     return scenes
-        .filter((scene) => shown(filters, scene))
+        .filter((scene) => sceneExclusion(scene, scene.id) === null && shown(filters, scene))
         .toSorted((a, b) => compareNewestFirst(a, b) || Number(b.free) - Number(a.free) || b.score - a.score);
 }
 

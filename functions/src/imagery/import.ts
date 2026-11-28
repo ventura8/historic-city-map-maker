@@ -3,6 +3,7 @@ import '../global-options.js';
 import {
     FIRESTORE_PATHS,
     layerDocSchema,
+    sceneExclusion,
     layerLabelFor,
     usgsSceneDocSchema,
     yearOfDate,
@@ -19,7 +20,7 @@ import type { Ports } from '../ports/index.js';
 import { refuseNewRasterJob } from './limits.js';
 import { pickDefined, requireCity, stampOf } from './records.js';
 import { markNotScanned } from './scene-rank.js';
-import { trueSensor } from './scene-record.js';
+import { measuredScene, trueSensor } from './scene-record.js';
 import { requireUsgs, usgsDownloads, withUsgs } from './usgs-session.js';
 import { createWork, jobIdFor, reserveLayerId, type NewWork } from './versions.js';
 
@@ -34,11 +35,21 @@ export type ImportDeps = Pick<Ports, 'documents' | 'clock' | 'log' | 'secrets' |
 
 type Request = CallableRequest<'imagery.import'>;
 
-async function requireScene(deps: ImportDeps, request: Request): Promise<UsgsSceneDoc> {
-    const scene = await deps.documents.get(FIRESTORE_PATHS.usgsScene(request.cityId, request.entityId), usgsSceneDocSchema);
-    if (scene === undefined) {
+function requireCityFrame(scene: UsgsSceneDoc): void {
+    const reason = sceneExclusion(scene, scene.entityId);
+    if (reason !== null) {
+        throw new ApiError(reason === 'coarse' ? 'apiError.imagery.frameCoarse' : 'apiError.imagery.frameCoverage');
+    }
+}
+
+async function requireScene(reader: Pick<DocumentTransaction, 'get'>, cityId: string, entityId: string): Promise<UsgsSceneDoc> {
+    const city = await requireCity(reader, cityId);
+    const stored = await reader.get(FIRESTORE_PATHS.usgsScene(cityId, entityId), usgsSceneDocSchema);
+    if (stored === undefined) {
         throw new ApiError('apiError.notFound');
     }
+    const scene = measuredScene(stored, city.bounds);
+    requireCityFrame(scene);
     return scene;
 }
 
@@ -67,10 +78,7 @@ function orderImporting(order: UsgsSceneDoc['order'], jobId: string): Pick<UsgsS
 
 /** The scene as a transaction reads it, still free (M8: a join reads all its scenes before its first write). */
 export async function readFreeScene(transaction: DocumentTransaction, cityId: string, entityId: string): Promise<UsgsSceneDoc> {
-    const current = await transaction.get(FIRESTORE_PATHS.usgsScene(cityId, entityId), usgsSceneDocSchema);
-    if (current === undefined) {
-        throw new ApiError('apiError.notFound');
-    }
+    const current = await requireScene(transaction, cityId, entityId);
     if (current.status === 'imported' && current.layerId !== undefined && !(await staleImport(transaction, cityId, current))) {
         throw new ApiError('apiError.imagery.alreadyImported', { layer: current.layerId });
     }
@@ -130,7 +138,7 @@ export function refuseWithoutDownloads(usgs: Awaited<ReturnType<typeof requireUs
 /** The scene, once it is known, not imported yet (or imported and asked `again`) and already scanned, with USGS downloads approved. */
 async function importableScene(deps: ImportDeps, request: Request): Promise<UsgsSceneDoc> {
     const usgs = await requireUsgs(deps.setup);
-    const scene = await requireScene(deps, request);
+    const scene = await requireScene(deps.documents, request.cityId, request.entityId);
     if (scene.status === 'imported' && scene.layerId !== undefined && request.again !== true) {
         throw await alreadyImported(deps, request.cityId, scene.layerId);
     }
@@ -177,8 +185,8 @@ async function startImportAgain(
 ): Promise<{ jobId: string; layerId: string }> {
     const work = importWork(start, layerId);
     await deps.documents.transaction(async (transaction) => {
-        const current = await transaction.get(FIRESTORE_PATHS.usgsScene(start.cityId, start.scene.entityId), usgsSceneDocSchema);
-        if (current?.layerId !== layerId) {
+        const current = await requireScene(transaction, start.cityId, start.scene.entityId);
+        if (current.layerId !== layerId) {
             throw new ApiError('apiError.conflict');
         }
         await writeImport(transaction, work, current);
@@ -201,7 +209,6 @@ export async function startImport(deps: Pick<Ports, 'documents'>, start: ImportS
 }
 
 async function imageryImport(deps: ImportDeps, caller: VerifiedCaller, request: Request): Promise<CallableResponse<'imagery.import'>> {
-    await requireCity(deps.documents, request.cityId);
     const scene = await importableScene(deps, request);
     const now = deps.clock.now();
     const placement = await refuseNewRasterJob(deps.documents, now, request.cityId);

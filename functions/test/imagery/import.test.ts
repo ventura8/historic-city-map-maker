@@ -390,17 +390,24 @@ describe('imagery.import: the city’s share', () => {
 });
 
 describe('imagery.import of a scene harvested before the id rules', () => {
-    it('happyPath_anArgonFrameHarvestedAsKh4aIsImportedAsKh5 @S-A12-HAPPY-STALE-CAMERA', async () => {
+    it('refuses a stored scene whose footprint misses the current bounds despite its old coverage score', async () => {
         const world = await readyWorld();
-        const argon = 'DS09065A073MC043';
-        await seedScene(world, argon, { sensor: 'KH-4A', acquisitionDate: '1964-06-18' });
-        world.scenes.options.set(argon, { entityId: argon, available: true, bytes: 1 });
+        const footprint = [
+            { lat: 43, lng: 26 },
+            { lat: 43.1, lng: 26.1 },
+            { lat: 43, lng: 26.1 },
+        ];
+        await seedScene(world, ENTITY, { footprint, coverage: 1 });
 
-        const { jobId, layerId } = await importScene(world, argon);
+        expect(await failureOf(importScene(world))).toMatchObject({ details: { code: 'apiError.imagery.frameCoverage' } });
+        expect(await readJob(world, JOB_ID)).toBeUndefined();
+    });
 
-        expect(layerId).toBe('kh-5-argon-18-iunie-1964');
-        expect((await readJob(world, jobId))?.params).toEqual({ entityId: argon, dataset: 'corona2', sensor: 'KH-5' });
-        expect(await readVersion(world, jobId)).toMatchObject({ sensor: 'KH-5', label: { en: 'KH-5 Argon, 18 June 1964' } });
-        expect(await readScene(world, argon)).toMatchObject({ sensor: 'KH-5', status: 'imported' });
+    it.each(['DS09065A073MC043', 'DS09065A073MC038'])('refuses stale Argon frame %s @S-A12-BAD-REGIONAL', async (argon) => {
+        const world = await readyWorld();
+        await seedScene(world, argon, { sensor: 'KH-4A' });
+
+        expect(await failureOf(importScene(world, argon))).toMatchObject({ details: { code: 'apiError.imagery.frameCoarse' } });
+        expect(await readScene(world, argon)).toMatchObject({ status: 'candidate' });
     });
 });

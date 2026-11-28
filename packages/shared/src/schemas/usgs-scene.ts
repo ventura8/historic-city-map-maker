@@ -125,9 +125,9 @@ export type RankReason = (typeof RANK_REASONS)[number];
  * reasons that explain a low rank come first, and a city without layers says so (CR-M3-47). 3 (M8): a frame of the same
  * date as one in progress is its join's neighbour, never "a year the city already has". 4 (M25): a Landsat scene's cloud part
  * counts its season. 5: a declassified frame without USGS's cloud cover counts the estimate from its browse image
- * (`cloudEstimate`), and one probably cloudy over the city loses that share of its score.
+ * (`cloudEstimate`), and one probably cloudy over the city loses that share of its score. 6: frames outside the city coverage or resolution limits score zero.
  */
-export const RANKING_VERSION = 5;
+export const RANKING_VERSION = 6;
 
 /**
  * Why the owner set a scene aside as not useful (`unusable.reason`, `adminContent.imagery.unusable.<reason>`): clouds over the

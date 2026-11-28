@@ -13,15 +13,17 @@ import {
     layerVersionDocSchema,
     orderExpired,
     reminderDue,
+    sceneExclusion,
     usgsSceneDocSchema,
     type LayerVersionState,
     type OrderState,
     type UsgsOrder,
 } from '@hcm/shared';
 
+import { measuredScene } from '../scene-record.js';
 import { startImport } from '../import.js';
 import { refuseNewRasterJob, type Placement } from '../limits.js';
-import { IMAGERY_WRITER, usgsRecord } from '../records.js';
+import { IMAGERY_WRITER, requireCity, usgsRecord } from '../records.js';
 import { usgsDownloads } from '../usgs-session.js';
 import { checkOrders, type CheckDeps } from './check.js';
 import { emitOrderEvent, type OrderEvent } from './events.js';
@@ -101,6 +103,17 @@ async function importAllowed(deps: OrderWatchDeps, now: Date, cityId: string): P
  * order becomes `importing` in the same transaction. Returns the import's job id, or undefined while it waits.
  */
 export async function importDelivered(deps: OrderWatchDeps, cityId: string, scene: OrderedScene, now: Date): Promise<string | undefined> {
+    const city = await requireCity(deps.documents, cityId);
+    const frame = measuredScene(scene, city.bounds);
+    if (sceneExclusion(frame, scene.entityId) !== null) {
+        deps.log.info('delivered frame excluded from import', {
+            cityId,
+            entityId: frame.entityId,
+            coveragePct: frame.coverage * 100,
+            groundSampleDistanceM: frame.resolutionM,
+        });
+        return undefined;
+    }
     const placement = await importAllowed(deps, now, cityId);
     if (placement === undefined) {
         return undefined;

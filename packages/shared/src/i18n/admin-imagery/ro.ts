@@ -8,6 +8,7 @@
  */
 export const ro = {
     // [section imagery] owner: admin-imagery; keys adminContent.imagery.*
+    'adminContent.imagery.excluded': 'Nu arată orașul',
     'adminContent.imagery.title': 'Imagini istorice',
     'adminContent.imagery.score': 'Scor {score} din 100',
     'adminContent.imagery.reason.free': 'Gratuit: cadrul este deja scanat',

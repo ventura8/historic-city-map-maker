@@ -7,6 +7,7 @@ from pathlib import Path
 
 import cv2
 import numpy
+import pytest
 from hcm_pipeline.contract import VERSION_FILES, Errors
 from hcm_pipeline.geo import to_lnglat
 from hcm_pipeline.model import Timestamp
@@ -238,3 +239,15 @@ def test_bad_path_a_second_execution_of_a_leased_job_does_nothing(world: Pipelin
     assert outcome is RunOutcome.UNTOUCHED
     assert world.store.writes == []
     assert world.m2m.calls == []
+
+
+@pytest.mark.parametrize(("fields", "code"), [({"coverage": 0.199}, Errors.FRAME_COVERAGE), ({"resolutionM": 140}, Errors.FRAME_COARSE)])
+def test_a_previously_queued_ineligible_frame_stops_before_the_download(world: PipelineWorld, fields: dict[str, float], code: str) -> None:
+    world.seed_import()
+    path = f"cities/{CITY}/usgsScenes/{ENTITY_ID}"
+    world.store.seed(path, {**world.store.documents[path], **fields})
+
+    assert world.run() is RunOutcome.FAILED
+    assert dig(world.job(), "error", "code") == code
+    assert step_statuses(world)["fetch"] == "failed"
+    assert world.gcs.names("usgs-raw/") == []

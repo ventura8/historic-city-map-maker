@@ -10,6 +10,8 @@ Focus the year pill to browse years with Left and Right or cycle through a year�
 
 The project's landing page: <https://ventura8.github.io/historic-city-map-maker/> (`sites/landing/`, built by `npm run build:landing`).
 
+Historical imagery imports require at least 20% coverage of the city bounds and a ground sample distance of 30 m or finer. Find lists excluded frames with their reason.
+
 **Example: [București dispărut](https://bucurestiul-disparut.web.app/)** ("Lost Bucharest"), the first map made with it: Bucharest's old photographs and historical imagery.
 
 > Status: **v1.0.0-beta.1**, the first beta of the engine rewrite ([docs/releases/v1.0.0-beta.1.md](docs/releases/v1.0.0-beta.1.md)). The viewer, the admin with its Setup Assistant and no-terminal install, the backend, the USGS imagery pipeline and the georeferencer, joins of one date's frames, the import of local archives, the start page, stories, roles and review, many cities in one project, the static export and the local worker are in it; the milestones' records are `docs/research/M3-status.md` to `docs/research/M6-status.md` and the later milestone documents. A beta can still change in a breaking way before v1.0.0.

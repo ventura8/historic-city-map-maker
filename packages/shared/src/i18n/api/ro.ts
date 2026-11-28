@@ -86,6 +86,8 @@ export const ro = {
     'apiError.imagery.archiveCorrupt': 'Arhiva primită de la USGS este deteriorată. Încearcă din nou: o descărcăm din nou.',
     'apiError.imagery.downloadIncomplete': 'Descărcarea de la USGS nu a ajuns întreagă. Reîncercăm automat.',
     'apiError.imagery.referenceUnavailable': 'Imaginile de referință (OpenStreetMap, Sentinel-2) nu sunt disponibile acum pentru zonă.',
+    'apiError.imagery.frameCoarse': 'Pixelii depășesc 30 de metri. Alege un cadru mai detaliat.',
+    'apiError.imagery.frameCoverage': 'Cadrul acoperă mai puțin de 20% din oraș. Alege alt cadru.',
     'apiError.imagery.cityNotFound': 'Acest cadru nu ajunge până la oraș: arată altă zonă. Alege alt cadru.',
     'apiError.imagery.noMatch': 'Puncte sigure găsite automat: {pairs}, prea puține. Așază câteva puncte în georeferențiator.',
     'apiError.imagery.noSpread': 'Puncte sigure găsite automat: {pairs}, dar aproape în linie. Așază câteva puncte pe toată imaginea.',

@@ -24,7 +24,7 @@ import type { Ports } from '../ports/index.js';
 import { copyBrowse } from './browse.js';
 import { inBatches } from './harvest-target.js';
 import { IMAGERY_WRITER, pickDefined, stampOf } from './records.js';
-import { browseSourceOf, sceneFields, type SceneFields, type SceneRecord } from './scene-record.js';
+import { browseSourceOf, measuredScene, sceneFields, type SceneFields, type SceneRecord } from './scene-record.js';
 import { rankContextOf, type ShownYear } from './versions.js';
 
 type StoreDeps = Pick<Ports, 'documents' | 'clock' | 'log' | 'remote' | 'blobs' | 'images'>;
@@ -154,6 +154,12 @@ export async function storeDataset(
             deps.log.warn('usgs scene skipped', { cityId, dataset: found.dataset, entityId: record.entityId });
             continue;
         }
+        deps.log.info('usgs frame measured', {
+            cityId,
+            entityId: doc.entityId,
+            coveragePct: doc.coverage * 100,
+            groundSampleDistanceM: doc.resolutionM,
+        });
         docs.set(doc.entityId, doc);
     }
     const written = [...docs.values()];
@@ -171,8 +177,16 @@ export async function storeDataset(
 export async function rerankUnseen(deps: StoreDeps, cityId: string, world: RankWorld, tally: StoreTally): Promise<void> {
     const changed = [...world.known]
         .filter(([id]) => !tally.written.has(id))
-        .map(([id, scene]) => ({ id, scene, rank: rankOf(scene, scene.layerId, world) }))
-        .filter(({ scene, rank }) => JSON.stringify(rank) !== JSON.stringify(scene.rank));
+        .map(([id, stored]) => {
+            const scene = measuredScene(stored, world.bounds);
+            return { id, stored, scene, rank: rankOf(scene, scene.layerId, world) };
+        })
+        .filter(
+            ({ scene, stored, rank }) =>
+                scene.coverage !== stored.coverage ||
+                scene.sensor !== stored.sensor ||
+                JSON.stringify(rank) !== JSON.stringify(stored.rank),
+        );
     await inBatches(changed, WRITE_CONCURRENCY, ({ id, scene, rank }) =>
         deps.documents.set(FIRESTORE_PATHS.usgsScene(cityId, id), usgsSceneDocSchema, {
             ...scene,

@@ -76,11 +76,13 @@ function clipRing(ring: readonly FootprintVertex[], edge: ClipEdge): FootprintVe
 
 /** The area of an open ring in square degrees, longitudes scaled by `scale` (the shoelace formula). */
 function ringArea(ring: readonly FootprintVertex[], scale: number): number {
+    // Translate to city-scale coordinates before taking products near the coverage cutoff.
+    const originLat = ring[0]?.lat ?? 0;
     const twice = successors(ring).reduce(
-        (sum, [current, next]) => sum + current.lng * scale * next.lat - next.lng * scale * current.lat,
+        (sum, [current, next]) => sum + (current.lng - next.lng) * (current.lat + next.lat - 2 * originLat),
         0,
     );
-    return Math.abs(twice) / 2;
+    return (Math.abs(twice) * scale) / 2;
 }
 
 /** The scene fields that tell which outline a frame's coverage uses. */
@@ -155,21 +157,20 @@ function aroundLng(ring: readonly FootprintVertex[], middleLng: number): Footpri
 }
 
 /**
- * The outline a frame's coverage uses, around `middleLng` (the city's): only the KH-9 panoramic camera's differs from the stored
- * footprint.
+ * Use the complete metadata corners when present. For KH-9 panoramic imagery, narrow the ring to the film outline.
  */
 export function coverageRing(
     footprint: readonly FootprintVertex[],
     camera: FrameCamera | undefined,
     middleLng: number,
 ): readonly FootprintVertex[] {
-    const plain = aroundLng(footprint, middleLng);
-    if (camera?.sensor !== 'KH-9-pan') {
+    const { corners, sensor } = camera ?? {};
+    const polygon = corners === undefined ? footprint : [corners.nw, corners.ne, corners.se, corners.sw];
+    const plain = aroundLng(polygon, middleLng);
+    if (sensor !== 'KH-9-pan') {
         return plain;
     }
-    const { corners } = camera;
-    const ring = corners === undefined ? plain : aroundLng([corners.nw, corners.ne, corners.se, corners.sw], middleLng);
-    return isQuad(ring) ? panoramicRing(ring) : plain;
+    return isQuad(plain) ? panoramicRing(plain) : plain;
 }
 
 /** The share of `bounds` that `footprint` (an open ring) of a frame of `camera` covers, 0 to 1. */

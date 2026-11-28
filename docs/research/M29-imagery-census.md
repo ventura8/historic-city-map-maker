@@ -36,3 +36,7 @@ No cost to the owner or the project: the catalogue is public and free, called fr
 
 - Unit: `packages/shared/test/schemas/imagery-census.test.ts`, `packages/ui/test/census/hcm-imagery-census.test.ts`, the start form's and page's tests.
 - e2e: `S-A189-HAPPY` and `S-A189-BAD-CENSUS` (`e2e/admin/specs/start/census.spec.ts`), tour states `start.census` and `start.census-failed`; the e2e world answers the catalogue host (`e2e/mock-apis/catalogue.ts`, host kind `catalogue`).
+
+## City-scale import eligibility
+
+Find lists a frame under **Does not show the city** if its polygon covers less than 20% of the city bounds or its ground sample distance exceeds 30 m per pixel. The limit includes Landsat TM and excludes KH-5 Argon (140 m). Coverage uses the four USGS metadata corners when available and the spatial coverage ring otherwise. Metadata can disagree with what the scan shows. A catalogue match alone cannot confirm that streets are visible.

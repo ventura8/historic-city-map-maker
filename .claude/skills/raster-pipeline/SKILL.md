@@ -7,6 +7,8 @@ description: Build, test or debug the Historic City Map Maker raster pipeline (p
 
 The Python + GDAL pipeline that turns declassified USGS film scans (Corona KH-4, Argon KH-5, KH-7, KH-9) into georeferenced historical layers. Package `pipeline/src/hcm_pipeline`, run as a Cloud Run Job: scaffolded in M0 (configuration, logging, the M2M client, the doctor step, the fakes and the synthetic world in `pipeline/tests`), every processing step built in M3 under `docs/research/M3-interfaces.md` (§2.3 who writes which job field, §4 the job model, §5 the steps and CR-M3-19 as built, §6 the georeferencing conventions); the golden documents it writes are in `pipeline/tests/contracts/`, and `written-documents.json` holds one document of each shape its real writers produce (`tests/integration/test_written_documents.py`, finding 62). What waits for the real cloud: `docs/research/M3-status.md`. Plan: `docs/research/PLAN.md` → *Raster pipeline*; tests: `docs/research/design-review-testability.md` §3.6; reliability: `docs/research/design-review-security-cost.md` §4.
 
+For USGS imports, use the harvest's city coverage and nominal ground sample distance before fetching a delivery. Declass 1 spells its northwest latitude field `NW Cormer Lat dec`. A frame whose metadata passes the 20% overlap check can still show the wrong place. The six Bucharest examples and their verified corners are in `functions/test/imagery/scene-record.test.ts`.
+
 ## Toolchain
 
 - `osgeo.gdal` from the pinned `ghcr.io/osgeo/gdal:ubuntu-small-3.13.3` image (by digest). That image ships **Python 3.14**, so `requires-python = ">=3.14,<3.15"`. Never pip-install GDAL and never use rasterio wheels (they bundle a second GDAL into the same process).

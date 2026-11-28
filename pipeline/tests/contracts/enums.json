@@ -291,6 +291,8 @@
         "apiError.imagery.cityNotFound",
         "apiError.imagery.degenerateGcps",
         "apiError.imagery.downloadIncomplete",
+        "apiError.imagery.frameCoarse",
+        "apiError.imagery.frameCoverage",
         "apiError.imagery.gcpOutside",
         "apiError.imagery.joinMapsApart",
         "apiError.imagery.joinNoFrames",

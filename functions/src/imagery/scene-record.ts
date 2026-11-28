@@ -1,8 +1,7 @@
 /**
  * What the harvest keeps of an M2M `scene-search` record (`docs/research/M3-interfaces.md` §3.2): the frame's dates, its
  * footprint and corners, its camera, its coverage of the city (a KH-9 panoramic frame's by its camera's outline, the stored
- * footprint staying what USGS says), whether it is already scanned and its browse address on USGS's own host. The metadata field names of the camera and the corners are **UNVERIFIED** (the fixtures define them;
- * the first real search over Bucharest proves them, §14).
+ * footprint staying what USGS says), whether it is already scanned and its browse address on USGS's own host.
  */
 import {
     ARGON_FRAME_ID,
@@ -122,16 +121,26 @@ export function trueSensor(scene: Pick<UsgsSceneDoc, 'dataset' | 'entityId' | 's
     return cameras.ids.find(([pattern]) => pattern.test(scene.entityId))?.[1] ?? scene.sensor;
 }
 
+/** Measure a previously harvested document against the city's current bounds before queuing work. */
+export function measuredScene(scene: UsgsSceneDoc, bounds: BoundsRecord): UsgsSceneDoc {
+    const sensor = trueSensor(scene);
+    const resolutionM = sensor === scene.sensor ? scene.resolutionM : SENSOR_SPECS[sensor].resolutionM;
+    const coverage = footprintCoverage(scene.footprint, bounds, { sensor, corners: scene.corners });
+    return { ...scene, sensor, resolutionM, coverage };
+}
+
 /** A metadata number, or undefined when the field is missing or not a number in range. */
 function coordinate(metadata: Readonly<Record<string, string>>, field: string, limit: number): number | undefined {
     const value = Number.parseFloat(metadata[field] ?? '');
     return Number.isFinite(value) && Math.abs(value) <= limit ? value : undefined;
 }
 
-/** `NW Corner Lat dec` and `NW Corner Long dec` (UNVERIFIED names) as a vertex, or undefined. */
+/** `NW Corner Lat dec` and `NW Corner Long dec` as a vertex, or undefined. */
 function corner(metadata: Readonly<Record<string, string>>, name: (typeof CORNERS)[number]) {
     const prefix = `${name.toUpperCase()} Corner`;
-    const lat = coordinate(metadata, `${prefix} Lat dec`, 90);
+    // Declass 1 on EarthExplorer spells the northwest decimal latitude "NW Cormer Lat dec".
+    const lat =
+        coordinate(metadata, `${prefix} Lat dec`, 90) ?? (name === 'nw' ? coordinate(metadata, 'NW Cormer Lat dec', 90) : undefined);
     const lng = coordinate(metadata, `${prefix} Long dec`, 180);
     return lat === undefined || lng === undefined ? undefined : { lat, lng };
 }
@@ -158,12 +167,12 @@ function displayIdOf(record: SceneRecord): string | undefined {
 
 /** The scene fields of `record` over a city of `bounds`, or undefined for a record the harvest skips (logged). */
 export function sceneFields(record: SceneRecord, dataset: UsgsDataset, bounds: BoundsRecord): SceneFields | undefined {
-    const footprint = footprintOf(record.footprint);
+    const corners = cornersOf(record.metadata);
+    const footprint = corners === undefined ? footprintOf(record.footprint) : CORNERS.map((name) => corners[name]);
     if (!isId(record.entityId) || footprint === undefined) {
         return undefined;
     }
     const sensor = sensorOf(dataset, record);
-    const corners = cornersOf(record.metadata);
     const optional = { displayId: displayIdOf(record), corners, cloudCover: cloudOf(record.cloudCover) };
     return {
         entityId: record.entityId,

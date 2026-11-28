@@ -40,6 +40,7 @@ import { ACTIVE_JOB_STATUSES } from '../jobs/job-items.js';
 import { frameOf, type CityFrame } from '../layers/map-session.js';
 import { GuardFeed, type GuardView } from './guard.js';
 import { footprintColorsOf, type FootprintColors } from './imagery-map.js';
+import { measuredFeed } from './scene-measure.js';
 import { ORDERS_QUERY, ordersList } from './orders/feed.js';
 import {
     jobProgressOf,
@@ -181,7 +182,8 @@ export class ImageryFeeds {
     readonly #guard: GuardFeed;
     readonly #plan: LiveDoc<DatePlanDoc>;
 
-    constructor(services: ContentServices, changed: (patch: FeedsPatch) => void) {
+    constructor(services: ContentServices, notify: (patch: FeedsPatch) => void) {
+        const changed = measuredFeed(notify);
         this.#services = services;
         this.#changed = changed;
         const { store, clock, cityId } = services;

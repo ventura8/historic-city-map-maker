@@ -8,10 +8,11 @@
  * The owner's report of 2026-11-13: a frame probably cloudy over the city says so before Import or Buy, and Not useful sets a
  * scene aside (`scene-unusable.ts`).
  */
+import { sceneExclusion } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { errorTemplate, loadingTemplate } from '../editing/states.js';
-import { contentText } from '../shell/text.js';
+import { contentText, noticeOf } from '../shell/text.js';
 import type { ImageryContext } from './context.js';
 import type { SceneItemPort } from './imagery-port.js';
 import { dayText, reasonText } from './imagery-text.js';
@@ -82,6 +83,15 @@ function notFound(context: ImageryContext): TemplateResult {
 
 function sceneBody(context: ImageryContext, scene: SceneItemPort): TemplateResult {
     const { locale } = context;
+    const excluded = sceneExclusion(scene, scene.id);
+    if (excluded !== null) {
+        return html`<h2>${scene.displayId}</h2>
+            <p>
+                ${noticeOf(locale, {
+                    key: excluded === 'coarse' ? 'apiError.imagery.frameCoarse' : 'apiError.imagery.frameCoverage',
+                })}
+            </p>`;
+    }
     return html`<div class="pane" data-scene=${scene.id}>
         <h2 tabindex="-1" data-detail-heading>${scene.sensorName} · ${dayText(locale, scene.date)}</h2>
         <p>${contentText(locale, 'adminContent.imagery.score', { score: String(scene.score) })}</p>

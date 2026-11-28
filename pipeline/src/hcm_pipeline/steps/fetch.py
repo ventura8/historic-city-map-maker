@@ -32,7 +32,7 @@ from typing import Final, NoReturn
 import httpx
 
 from hcm_pipeline import paths
-from hcm_pipeline.contract import USGS_BACKOFF_MINUTES, USGS_PREPARING_MINUTES, Errors
+from hcm_pipeline.contract import SENSOR_SPECS, USGS_BACKOFF_MINUTES, USGS_PREPARING_MINUTES, Errors
 from hcm_pipeline.durable import write_json_atomic
 from hcm_pipeline.jobs import Done, JobContext, StepFailedError, StepResult, Waiting
 from hcm_pipeline.log import get_logger
@@ -44,6 +44,8 @@ from hcm_pipeline.usgs import DownloadOption, M2MSession, download_option, label
 
 CHECKPOINT: Final = "fetch.checkpoint.json"
 DELIVERY_TYPE: Final = "application/octet-stream"
+MAX_CITY_GSD_M: Final = 30
+MIN_CITY_SHARE: Final = 0.2
 URL_ATTEMPTS: Final = 3
 # Dropped connections resumed per signed address before the step gives up (the session and its bytes are kept).
 DROP_ATTEMPTS: Final = 5
@@ -228,6 +230,21 @@ def _delivered(ctx: JobContext, entity: UsgsImportParams, size: int) -> ObjectIn
     return next((info for info in ctx.services.objects.list(prefix) if info.size >= size), None)
 
 
+def _require_city_frame(ctx: JobContext, entity: UsgsImportParams) -> None:
+    record = ctx.read(f"cities/{ctx.city}/usgsScenes/{entity.entity_id}") or {}
+    resolution = record.get("resolutionM", SENSOR_SPECS[entity.sensor].resolution_m)
+    if re.fullmatch(r"DS0*9\d{3}A\d+MC\d+", entity.entity_id, re.IGNORECASE):
+        resolution = SENSOR_SPECS["KH-5"].resolution_m
+    coverage = record.get("coverage")
+    if not isinstance(coverage, (float, int)):
+        raise StepFailedError(Errors.FRAME_COVERAGE, f"{entity.entity_id} has no harvested city coverage")
+    LOG.info("USGS frame %s covers %.3f percent of the city at %s m per pixel", entity.entity_id, coverage * 100, resolution)
+    if not isinstance(resolution, (float, int)) or resolution > MAX_CITY_GSD_M:
+        raise StepFailedError(Errors.FRAME_COARSE, f"{entity.entity_id} has {resolution} m pixels")
+    if coverage + 1e-12 < MIN_CITY_SHARE:
+        raise StepFailedError(Errors.FRAME_COVERAGE, f"{entity.entity_id} covers {coverage:.1%} of the city")
+
+
 class FetchStep:
     name = "fetch"
 
@@ -236,6 +253,7 @@ class FetchStep:
 
     def run(self, ctx: JobContext) -> StepResult:
         entity = UsgsImportParams.of(ctx.job.params)
+        _require_city_frame(ctx, entity)
         checkpoint = Checkpoint.load(ctx)
         try:
             with ctx.services.m2m() as m2m:

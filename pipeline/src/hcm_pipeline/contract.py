@@ -275,6 +275,8 @@ class Errors:
     ARCHIVE_CORRUPT: Final = "apiError.imagery.archiveCorrupt"
     DOWNLOAD_INCOMPLETE: Final = "apiError.imagery.downloadIncomplete"
     REFERENCE_UNAVAILABLE: Final = "apiError.imagery.referenceUnavailable"
+    FRAME_COARSE: Final = "apiError.imagery.frameCoarse"
+    FRAME_COVERAGE: Final = "apiError.imagery.frameCoverage"
     CITY_NOT_FOUND: Final = "apiError.imagery.cityNotFound"
     NO_MATCH: Final = "apiError.imagery.noMatch"
     NO_SPREAD: Final = "apiError.imagery.noSpread"

@@ -64,10 +64,10 @@ describe('rankScene', () => {
 
     it('happyPath_resolutionIsBoundedBetweenAFifthAndOne', () => {
         const sharp = rankScene(scene({ resolutionM: 0.6 }), NO_CONTEXT);
-        const coarse = rankScene(scene({ resolutionM: 60 }), NO_CONTEXT);
+        const coarse = rankScene(scene({ resolutionM: 30 }), NO_CONTEXT);
 
         expect(sharp.score - coarse.score).toBe(8);
-        expect(coarse.reasons).toContainEqual({ code: 'resolution', params: { metres: '60.0' } });
+        expect(coarse.reasons).toContainEqual({ code: 'resolution', params: { metres: '30.0' } });
     });
 
     it('badPath_aFrameToOrderIsExplainedAndRanksLower', () => {
@@ -104,8 +104,8 @@ describe('rankScene', () => {
             layerYears: [1966],
         });
 
-        expect(rank.score).toBe(2);
-        expect(rank.reasons.map((entry) => entry.code)).toEqual(['needsOrder', 'coverage', 'sameYear', 'resolution']);
+        expect(rank.score).toBe(0);
+        expect(rank.reasons.map((entry) => entry.code)).toEqual(['resolution']);
     });
 
     it('happyPath_aFrameOfTheDateInProgressKeepsItsNewYearPointsAndSaysWhy', () => {
@@ -125,8 +125,8 @@ describe('rankScene', () => {
         expect(codes(context)).not.toContain('sameDate');
     });
 
-    it('happyPath_theRankingVersionMovedWithTheCloudEstimate', () => {
-        expect(RANKING_VERSION).toBe(5);
+    it('happyPath_theRankingVersionMovedWithCityEligibility', () => {
+        expect(RANKING_VERSION).toBe(6);
     });
 
     it('happyPath_aClearEstimateCountsAsCloudAndSaysSo', () => {

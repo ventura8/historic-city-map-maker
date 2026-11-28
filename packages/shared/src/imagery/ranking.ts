@@ -5,6 +5,7 @@
  * largest contributions. Shared, so the
  * harvest (functions) stores it and the admin re-ranks live when a filter or a layer changes.
  */
+import { ARGON_FRAME_ID } from './labels.js';
 import { isLandsatDataset, LANDSAT_AUTO_MAX_CLOUD, LEAF_ON_MONTHS } from '../schemas/landsat.js';
 import {
     CLOUDY_CITY_PERCENT,
@@ -18,6 +19,14 @@ import {
 /** What a rank reads of a scene (M25: its dataset, when known, says whether the season counts). */
 export type RankedScene = Pick<UsgsSceneDoc, 'downloadAvailable' | 'coverage' | 'acquisitionDate' | 'cloudCover' | 'resolutionM'> &
     Partial<Pick<UsgsSceneDoc, 'dataset' | 'cloudEstimate'>>;
+
+/** City imports include Landsat TM (30 m), but exclude regional mapping imagery. */
+export function sceneExclusion(scene: Pick<RankedScene, 'coverage' | 'resolutionM'>, entityId = ''): 'coarse' | 'outside' | null {
+    if (ARGON_FRAME_ID.test(entityId) || scene.resolutionM > 30) {
+        return 'coarse';
+    }
+    return scene.coverage + 1e-12 < 0.2 ? 'outside' : null;
+}
 
 export interface RankContext {
     /** The city's target years (`cities/{city}.imagery.targetYears`). */
@@ -172,6 +181,11 @@ function reasonsOf(parts: readonly Scored[]): RankReasonEntry[] {
 
 /** The scene's rank: the rounded weighted score, the reasons in order, and the ranking's version. */
 export function rankScene(scene: RankedScene, context: RankContext): UsgsSceneDoc['rank'] {
+    const excluded = sceneExclusion(scene);
+    if (excluded !== null) {
+        const why = excluded === 'outside' ? coverage(scene) : resolution(scene);
+        return { score: 0, reasons: reasonsOf([{ ...why, always: true }]), version: RANKING_VERSION };
+    }
     const parts = [free(scene), coverage(scene), targetYear(scene, context), newYear(scene, context), cloud(scene), resolution(scene)];
     const clouded = scene.cloudCover === undefined ? (cloudyCityShare(scene) ?? 0) : 0;
     const score = Math.round((parts.reduce((sum, scored) => sum + contribution(scored), 0) * (100 - clouded)) / 100);

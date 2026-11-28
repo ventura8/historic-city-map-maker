@@ -54,6 +54,12 @@ function landsat(overrides: Partial<UsgsSceneDoc> = {}): Partial<UsgsSceneDoc> {
         sensor: 'L5-TM',
         acquisitionDate: '1989-07-12',
         resolutionM: 30,
+        footprint: [
+            { lat: 45, lng: 25 },
+            { lat: 45, lng: 27 },
+            { lat: 44, lng: 27 },
+            { lat: 44, lng: 25 },
+        ],
         coverage: 1,
         cloudCover: 2,
         rank: { score: 70, reasons: [{ code: 'free' }], version: 4 },

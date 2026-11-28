@@ -316,7 +316,14 @@ describe('the version page reads its frame scene', () => {
         const version = versionDoc();
         const entityId = (version['source'] as { entityId: string }).entityId;
         world.store.docs.set(VERSIONS('job-1966-0712'), version);
-        world.store.docs.set(SCENES(entityId), sceneDoc(entityId, { coverage: 0.51 }));
+        // The metadata corners span the western 51% of the city. The stored coverage still says 100%.
+        const corners = {
+            nw: { lat: 44.6, lng: 25.9 },
+            ne: { lat: 44.6, lng: 26.104 },
+            se: { lat: 44.3, lng: 26.104 },
+            sw: { lat: 44.3, lng: 25.9 },
+        };
+        world.store.docs.set(SCENES(entityId), sceneDoc(entityId, { corners }));
         const imagery = IMAGERY_MODULE.create(world.services);
 
         imagery.open(['version', 'job-1966-0712']);

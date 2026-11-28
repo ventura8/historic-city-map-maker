@@ -6805,12 +6805,45 @@
             "notes": "docs/research/M9-calibration.md §14. In functions/test/imagery/scene-record.test.ts."
         },
         {
+            "id": "S-A11-HAPPY-CITY-FRAME",
+            "behaviour": "A11",
+            "area": "admin",
+            "path": "happy",
+            "title": "Find offers a frame covering 20% of the city",
+            "asserts": "Find offers a frame covering 20% of the city",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "City-scale USGS imagery."
+        },
+        {
+            "id": "S-A11-BAD-CITY-FRAME",
+            "behaviour": "A11",
+            "area": "admin",
+            "path": "bad",
+            "title": "Find separates frames covering less than 20% with a reason",
+            "asserts": "Find separates frames covering less than 20% with a reason",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "City-scale USGS imagery."
+        },
+        {
+            "id": "S-A12-BAD-REGIONAL",
+            "behaviour": "A12",
+            "area": "admin",
+            "path": "bad",
+            "title": "Import refuses Argon even with a stale camera label",
+            "asserts": "Import refuses Argon even with a stale camera label",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "City-scale USGS imagery."
+        },
+        {
             "id": "S-A12-HAPPY-STALE-CAMERA",
             "behaviour": "A12",
             "area": "admin",
             "path": "happy",
-            "title": "A scene harvested before the id rules is imported as the camera its id names",
-            "asserts": "DS09065A073MC043 stored as KH-4A (the corona2 fallback) imports as KH-5: the job's params, the version's sensor and label, the reserved layer id and the scene say KH-5 Argon; DS1103 reads KH-4B",
+            "title": "A stored scene is identified by its camera id",
+            "asserts": "DS09065A073MC043 stored as KH-4A reads KH-5 Argon and DS1103 reads KH-4B",
             "tier": "functions",
             "status": "exists",
             "notes": "DECISIONS §209, LESSONS 667. In functions/test/imagery/{scene-record,import}.test.ts."

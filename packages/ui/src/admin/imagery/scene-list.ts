@@ -2,8 +2,7 @@
  * Find, the Imagery area's first view (`docs/research/M3-interfaces.md` §3, §10.2; behaviour A11): the USGS search and
  * how it went, the filters (free only by default, datasets, years, hide rejected), and the scenes ranked for the city,
  * each with its browse thumbnail (or that it is unavailable), what tells it from its twins of the same day (its USGS id,
- * camera and frame: finding 53 of 2026-11-01), its score and first reasons in plain words, and its
- * chips (Free or Needs ordering, Imported). Without USGS set up the view says so with the way to Setup's USGS card.
+ * camera and frame: finding 53 of 2026-11-01), its score and first reasons in plain words.
  */
 import { USGS_DATASETS, type UiLocale, type UsgsDataset } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
@@ -22,9 +21,9 @@ import { cardRunAgain, importedTag } from './run-again.js';
 import { importable, importButton, importRefusal } from './scene-detail.js';
 import { usgsSetupLink } from './scene-refusal.js';
 import { usefulnessTags } from './scene-tags.js';
+import { excludedRows } from './excluded-frames.js';
 import { when } from './when.js';
 
-/** The reasons a row shows (the rest on its page). */
 const ROW_REASONS = 3;
 
 function chip(label: string, selected: boolean, change: (selected: boolean) => void): TemplateResult {
@@ -317,13 +316,16 @@ function sceneRows(context: ImageryContext): TemplateResult {
     if (view.scenes.status === 'error') {
         return errorTemplate(locale, view.scenes.failure, () => intents?.retry());
     }
-    if (view.visible.length === 0) {
+    if (view.visible.length === 0 && !view.scenes.hasMore) {
         return noScenes(context);
     }
+    return rankedRows(context);
+}
+function rankedRows(context: ImageryContext): TemplateResult {
+    const { locale, view, intents, hold } = context;
     // Keyed by scene: a card keeps its own elements when the ranking moves it (a measured preview re-ranks the list), so a
     // press lands on the scene it was aimed at, never on the one that took its place (lesson 812); while the list is in use
     // its order holds (`scene-order-hold.ts`, DECISIONS §251).
-    const { hold } = context;
     const rows = (scenes: readonly SceneItemPort[]): TemplateResult =>
         html`<ul
             class="rows"
@@ -391,10 +393,6 @@ function downloadsPending(context: ImageryContext): TemplateResult {
     );
 }
 
-/**
- * Batch 4 (`docs/research/M8-join-interfaces.md` §5.1): under Whole-city dates, before a join starts, that a join replaces its date's
- * frames published as layers of their own once approved, deleting nothing (here, not in the `join-card` chunk, which has no bytes left).
- */
 function replacesNote(context: ImageryContext): TemplateResult {
     const published = context.view.dates.some((row) => row.frames.some((frame) => frame.state === 'published'));
     return when(
@@ -411,5 +409,6 @@ export function findView(context: ImageryContext): TemplateResult {
     return html`<div class="pane" data-view="find">
             ${searchButton(context)} ${searchStatus(context)} ${downloadsPending(context)} ${filters(context)}
         </div>
-        ${lazyJoin(context, null, (chunk) => chunk.dateRows(context))} ${replacesNote(context)} ${sceneRows(context)}`;
+        ${lazyJoin(context, null, (chunk) => chunk.dateRows(context))} ${replacesNote(context)} ${sceneRows(context)}
+        ${excludedRows(context)}`;
 }

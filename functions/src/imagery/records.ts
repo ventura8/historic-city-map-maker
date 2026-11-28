@@ -63,7 +63,7 @@ export function countersOf(usage: UsageDoc): UsageCounters {
 }
 
 /** The city, or `apiError.notFound`. */
-export async function requireCity(documents: DocumentStore, cityId: string): Promise<CityDoc> {
+export async function requireCity(documents: Pick<DocumentStore, 'get'>, cityId: string): Promise<CityDoc> {
     const city = await documents.get(FIRESTORE_PATHS.city(cityId), cityDocSchema);
     if (city === undefined) {
         throw new ApiError('apiError.notFound');

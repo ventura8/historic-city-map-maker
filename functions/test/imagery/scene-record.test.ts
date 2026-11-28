@@ -1,5 +1,5 @@
 /** The camera of a scene: what the metadata says, else what the frame's id says (a real Argon frame was read as KH-4A: M9 §14). */
-import type { BoundsRecord, UsgsDataset } from '@hcm/shared';
+import { sceneExclusion, type BoundsRecord, type UsgsDataset } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import { sceneFields, trueSensor } from '../../src/imagery/scene-record.js';
@@ -49,4 +49,33 @@ describe('the camera of a stored scene', () => {
         expect(trueSensor({ dataset: 'corona2', entityId: 'DS09065A073MC043', sensor: 'KH-4B' })).toBe('KH-5');
         expect(sensorOf('corona2', 'DS09059A041MC015', { 'Camera Type': 'KH-4A' })).toBe('KH-5');
     });
+});
+
+// EarthExplorer, dataset 5e839febdccb64b3, scene/metadata/full/{dataset}/{entityId}/.
+// NW, NE, SE, SW in decimal degrees, then the independently clipped fraction of BOUNDS.
+const BUCHAREST_FRAMES = [
+    ['DS1011-1025DF084', [44.283, 23.983, 44.816, 27.416, 44.65, 27.5, 44.116, 24], 0.53526, null],
+    ['DS1011-1025DF085', [44.133, 24.033, 44.65, 27.45, 44.483, 27.533, 43.966, 24.05], 0.48581, null],
+    ['DS1111-1020AF035', [45.963, 23.947, 43.882, 26.923, 43.748, 26.645, 45.751, 23.762], 0.52497, null],
+    ['DS1026-2088DF094', [43.833, 22.95, 44.616, 26.15, 44.466, 26.266, 43.666, 22.983], 0.4521, null],
+    ['DS09065A073MC043', [44.015, 22.639, 49.177, 27.466, 46.211, 33.366, 41.297, 28.276], 1, 'coarse'],
+    ['DS09065A073MC038', [51.435, 31.03, 56.196, 37.665, 52.691, 43.76, 48.271, 37.004], 0, 'coarse'],
+] as const;
+
+const FIELDS = [
+    'NW Cormer Lat dec',
+    'NW Corner Long dec',
+    'NE Corner Lat dec',
+    'NE Corner Long dec',
+    'SE Corner Lat dec',
+    'SE Corner Long dec',
+    'SW Corner Lat dec',
+    'SW Corner Long dec',
+];
+
+it.each(BUCHAREST_FRAMES)('clips the USGS metadata corners of %s', (id, coordinates, coverage, reason) => {
+    const metadata = Object.fromEntries(FIELDS.map((name, index) => [name, String(coordinates[index])]));
+    const fields = sceneFields(sceneRecord(id, { metadata }), 'corona2', BOUNDS);
+    expect(fields?.coverage).toBeCloseTo(coverage, 4);
+    expect(fields && sceneExclusion(fields, id)).toBe(reason);
 });

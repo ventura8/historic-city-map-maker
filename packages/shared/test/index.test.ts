@@ -501,6 +501,7 @@ const EXPORTS = {
         'frameLabel',
         'layerLabelFor',
         'rankScene',
+        'sceneExclusion',
         'tooCoarseForStreets',
         'uploadLabelFor',
         'uploadYearOf',

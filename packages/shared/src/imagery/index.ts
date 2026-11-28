@@ -5,5 +5,5 @@ export { planDate, planDates } from './join.js';
 export type { DatePlanFrame } from './join.js';
 export { ARGON_FRAME_ID, frameLabel, layerLabelFor, tooCoarseForStreets, uploadLabelFor, uploadYearOf, yearOfDate } from './labels.js';
 export type { LayerLabel } from './labels.js';
-export { rankScene } from './ranking.js';
+export { rankScene, sceneExclusion } from './ranking.js';
 export type { RankContext, RankedScene } from './ranking.js';

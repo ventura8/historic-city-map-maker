@@ -6,6 +6,7 @@ import type { AdminImageryKey } from './ro.js';
  */
 export const en: Readonly<Record<AdminImageryKey, string>> = {
     // [section imagery] owner: admin-imagery; keys adminContent.imagery.*
+    'adminContent.imagery.excluded': 'Does not show the city',
     'adminContent.imagery.title': 'Historical imagery',
     'adminContent.imagery.score': 'Score {score} of 100',
     'adminContent.imagery.reason.free': 'Free: the frame is already scanned',

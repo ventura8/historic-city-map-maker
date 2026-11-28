@@ -270,8 +270,8 @@ each wanted year on its own (§4 of M25).
 | --- | --- |
 | `entityId`, `displayId` | `entityId`, `displayId` (an entity id outside `ID_PATTERN` is skipped and logged) |
 | `acquisitionDate` | `temporalCoverage.startDate`'s date |
-| `footprint` | `spatialCoverage`'s outer ring, `[lng, lat]` turned into `{lat, lng}`, open, at most 64 vertices (simplified) |
-| `corners` | the full metadata's corner fields when present (**UNVERIFIED** names: `NW Corner Lat dec`, `NW Corner Long dec`, …; the fixtures define them), else absent (the pipeline then uses the footprint) |
+| `footprint` | NW, NE, SE and SW metadata corners when complete, else `spatialCoverage`'s outer ring, `[lng, lat]` turned into `{lat, lng}`, open, at most 64 vertices (simplified) |
+| `corners` | the full metadata's corner fields when present (including Declass 1’s `NW Cormer Lat dec` spelling), else absent (the pipeline then uses the footprint) |
 | `cloudCover` | `cloudCover`, absent when `-1` |
 | `downloadAvailable` | `options.download` (already scanned); `imagery.import` confirms it with `download-options` |
 | `sensor` | the camera field of the full metadata (**UNVERIFIED** name, `Camera Type`): `KH-4B`, `KH-4A`, `KH-4`, `KH-5` for `corona2`; `KH-7` or `KH-9-mapping` for `declassii`, else what the entity id says (M9 §14); `KH-9-pan` for `declassiii`; without it, the dataset's default (`KH-4A`, `KH-9-mapping`, `KH-9-pan`) |
@@ -1511,3 +1511,7 @@ The owner's requests for beta.1 (DECISIONS-for-review.md §173):
 
 Budgets: `georef` 18.8 KB of 19 (19.5 KB before the warp moved out), `georef-warp` 1.0 of 2 (new), `georef-extras` 1.9 of 2,
 `georef-badges` 2.9 of 3 (DECISIONS-for-review.md, *The georeferencer's kept zoom, ghost and sharper scan*).
+
+## City-scale import eligibility
+
+Find lists a frame under **Does not show the city** if its polygon covers less than 20% of the city bounds or its ground sample distance exceeds 30 m per pixel. The limit includes Landsat TM and excludes KH-5 Argon (140 m). Coverage uses the four USGS metadata corners when available and the spatial coverage ring otherwise. For Bucharest (25.9–26.3° E, 44.3–44.6° N), DS1011-1025DF084, DF085, DS1111-1020AF035 and DS1026-2088DF094 have catalogue overlaps of 53.5%, 48.6%, 52.5% and 45.2%, respectively. Metadata can disagree with what the scan shows. A catalogue match alone cannot confirm that streets are visible.

@@ -141,6 +141,8 @@ export const API_ERRORS: Readonly<Record<ApiErrorCode, ApiErrorSpec>> = {
     'apiError.imagery.archiveCorrupt': spec('failed-precondition'),
     'apiError.imagery.downloadIncomplete': spec('unavailable'),
     'apiError.imagery.referenceUnavailable': spec('unavailable'),
+    'apiError.imagery.frameCoarse': spec('failed-precondition'),
+    'apiError.imagery.frameCoverage': spec('failed-precondition'),
     'apiError.imagery.cityNotFound': spec('failed-precondition'),
     'apiError.imagery.noMatch': spec('failed-precondition'),
     'apiError.imagery.noSpread': spec('failed-precondition'),

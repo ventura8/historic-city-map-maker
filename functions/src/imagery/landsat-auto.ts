@@ -12,6 +12,7 @@
 import {
     CITY_MIN_COVERAGE_PCT,
     FIRESTORE_PATHS,
+    sceneExclusion,
     LANDSAT_AUTO_MAX_CLOUD,
     LANDSAT_AUTO_MAX_PER_TICK,
     LANDSAT_AUTO_PER_TICK,
@@ -30,6 +31,7 @@ import {
 import { sourcesOf } from '@hcm/shared/sources';
 
 import type { Ports } from '../ports/index.js';
+import { measuredScene } from './scene-record.js';
 import { startImport } from './import.js';
 import { refuseNewRasterJob, refuseWhileGuardRed, type Placement } from './limits.js';
 import { IMAGERY_WRITER, usgsRecord } from './records.js';
@@ -39,7 +41,11 @@ export type LandsatAutoDeps = Pick<Ports, 'documents' | 'clock' | 'log' | 'setup
 
 /** A scene that holds the city under few enough clouds (an unrecorded cover is never clear enough). */
 function clearOverCity(scene: UsgsSceneDoc): boolean {
-    return scene.coverage * 100 >= CITY_MIN_COVERAGE_PCT && (scene.cloudCover ?? Number.POSITIVE_INFINITY) <= LANDSAT_AUTO_MAX_CLOUD;
+    return (
+        sceneExclusion(scene, scene.entityId) === null &&
+        scene.coverage * 100 >= CITY_MIN_COVERAGE_PCT &&
+        (scene.cloudCover ?? Number.POSITIVE_INFINITY) <= LANDSAT_AUTO_MAX_CLOUD
+    );
 }
 
 /** True for a Landsat scene the tick may import: free, over the city, clear enough, never rejected or imported. */
@@ -111,7 +117,7 @@ async function picksFor(deps: LandsatAutoDeps, cityId: string, perTick: number):
     }
     const scenes = await deps.documents.query(FIRESTORE_PATHS.usgsScenes(cityId), usgsSceneDocSchema);
     return landsatPicks(
-        scenes.documents.map((scene) => scene.data),
+        scenes.documents.map((scene) => measuredScene(scene.data, city.bounds)),
         landsatYearsOf(settings, deps.clock.now().getUTCFullYear()),
     ).slice(0, perTick);
 }
