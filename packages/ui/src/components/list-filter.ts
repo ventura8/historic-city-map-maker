@@ -75,6 +75,11 @@ export class HcmListFilter extends LitElement {
                 font: var(--md-sys-typescale-body-medium-font, inherit);
             }
 
+            /* The box has its own Clear button: the browser's search cancel mark would be a second one. */
+            input::-webkit-search-cancel-button {
+                appearance: none;
+            }
+
             input {
                 flex: 1;
                 min-inline-size: 0;
