@@ -57,7 +57,8 @@ def needed_bands(sensor: str) -> tuple[str, ...]:
 
 def true_colour(sensor: str) -> tuple[str, str, str]:
     """`sensor`'s red, green and blue bands (B3, B2, B1; Landsat 8 and 9 OLI's B4, B3, B2)."""
-    return OLI_TRUE_COLOUR if BANDS_OF.get(sensor) == OLI_BANDS else TRUE_COLOUR
+    red, green, blue, *_ = needed_bands(sensor)
+    return red, green, blue
 
 
 def _keep(ctx: JobContext, band: str, data: IO[bytes]) -> ObjectInfo:
