@@ -6,6 +6,6 @@ export const ur: Readonly<Record<MapLabelsKey, string>> = {
     'mapLabels.streets': 'سڑکیں',
     'mapLabels.pois': 'نمایاں مقامات',
     'mapLabels.note': 'آج کے نقشے کے لیبل (دکانیں، ریستوران)۔',
-    'mapLabels.notePlaces': 'نیچے دیے گئے مقامات اس سائٹ کے ہیں، اپنے علیحدہ بٹنوں کے ساتھ۔',
+    'mapLabels.notePlaces': 'نیچے دیے گئے مقامات اس سائٹ کے ہیں، اپنے علیحدہ سوئچوں کے ساتھ۔',
     'mapLabels.todayStreets': 'آج کی سڑکیں',
 };

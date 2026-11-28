@@ -4,7 +4,7 @@ import type { MapLabelsKey } from './ro.js';
 export const fa: Readonly<Record<MapLabelsKey, string>> = {
     'mapLabels.group': 'برچسب‌های نقشه',
     'mapLabels.streets': 'خیابان‌ها',
-    'mapLabels.pois': 'مکان‌های دیدنی',
+    'mapLabels.pois': 'نقاط مورد علاقه',
     'mapLabels.note': 'برچسب‌های نقشه امروز (فروشگاه‌ها، رستوران‌ها).',
     'mapLabels.notePlaces': 'مکان‌های زیر متعلق به این سایت هستند و کلید جداگانه دارند.',
     'mapLabels.todayStreets': 'خیابان‌های امروزی',

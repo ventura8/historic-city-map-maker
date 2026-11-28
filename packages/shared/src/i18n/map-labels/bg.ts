@@ -4,7 +4,7 @@ import type { MapLabelsKey } from './ro.js';
 export const bg: Readonly<Record<MapLabelsKey, string>> = {
     'mapLabels.group': 'Етикети на картата',
     'mapLabels.streets': 'Улици',
-    'mapLabels.pois': 'Обекти',
+    'mapLabels.pois': 'Обекти от интерес',
     'mapLabels.note': 'Етикети на днешната карта (магазини, ресторанти).',
     'mapLabels.notePlaces': 'Местата по-долу са на този сайт, със собствени превключватели.',
     'mapLabels.todayStreets': 'Днешните улици',

@@ -4,8 +4,8 @@ import type { MapLabelsKey } from './ro.js';
 export const nl: Readonly<Record<MapLabelsKey, string>> = {
     'mapLabels.group': 'Kaartlabels',
     'mapLabels.streets': 'Straten',
-    'mapLabels.pois': 'Nuttige plaatsen',
-    'mapLabels.note': 'Labels op de kaart van vandaag (winkels, restaurants).',
-    'mapLabels.notePlaces': 'De plaatsen hieronder zijn van deze site, met eigen schakelaars.',
+    'mapLabels.pois': 'Interessante plaatsen',
+    'mapLabels.note': 'Labels op de huidige kaart (winkels, restaurants).',
+    'mapLabels.notePlaces': 'De plaatsen hieronder behoren tot deze site en hebben hun eigen schakelaars.',
     'mapLabels.todayStreets': 'Huidige straten',
 };

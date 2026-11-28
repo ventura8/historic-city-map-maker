@@ -4,8 +4,8 @@ import type { MapLabelsKey } from './ro.js';
 export const hu: Readonly<Record<MapLabelsKey, string>> = {
     'mapLabels.group': 'Térképfeliratok',
     'mapLabels.streets': 'Utcák',
-    'mapLabels.pois': 'Helyek',
+    'mapLabels.pois': 'Érdekes helyek',
     'mapLabels.note': 'A mai térkép feliratai (üzletek, éttermek).',
-    'mapLabels.notePlaces': 'Az alábbi helyek ennek az oldalnak a részei, saját kapcsolókkal.',
+    'mapLabels.notePlaces': 'Az alábbi helyek ehhez az oldalhoz tartoznak, saját kapcsolókkal.',
     'mapLabels.todayStreets': 'Mai utcák',
 };
