@@ -242,3 +242,49 @@ describe('the decoded tiles', () => {
         expect([late.size, changes, counts.closed]).toEqual([0, 0, 2]);
     });
 });
+
+describe('the decoded tiles past the budget', () => {
+    it('badPath_aTileArrivingAfterTheViewMovedOnIsClosedPastTheBudgetAndTheTilesInViewStay @S-A16-BAD-GEOREF-FULL-RES-NONE', async () => {
+        counts.closed = 0;
+        const tiles = largest();
+        const pending = new Map<Blob, (bitmap: ImageBitmap) => void>();
+        let changes = 0;
+        const cache = new TileCache(
+            tiles,
+            () => {
+                changes += 1;
+            },
+            (piece) =>
+                new Promise((resolve) => {
+                    pending.set(piece, resolve);
+                }),
+        );
+        const arrive = (index: number): void => {
+            pending.get(tiles.pieces[index] ?? new Blob())?.(new FakeBitmap());
+        };
+        const inView = Array.from({ length: SCAN_TILES_KEPT }, (_, index) => index);
+        const late = SCAN_TILES_KEPT + 8;
+
+        // A tile asked for, then the view moves on to a full budget of others, which all arrive first.
+        cache.show([late]);
+        cache.show(inView);
+        for (const index of inView) {
+            arrive(index);
+        }
+        await settle();
+        expect([cache.size, counts.closed]).toEqual([SCAN_TILES_KEPT, 0]);
+
+        // The late one arrives: one over the budget, and the tiles in view (the oldest) stay; the late one, out of view, is closed.
+        arrive(late);
+        await settle();
+        expect([cache.size, counts.closed, changes]).toEqual([SCAN_TILES_KEPT, 1, SCAN_TILES_KEPT + 1]);
+        expect(cache.show(inView)).toHaveLength(SCAN_TILES_KEPT);
+        expect(pending.size).toBe(SCAN_TILES_KEPT + 1);
+
+        // Shown again, the closed tile is asked for again.
+        pending.clear();
+        expect(cache.show([late])).toEqual([]);
+        expect([...pending.keys()]).toEqual([tiles.pieces[late]]);
+        cache.dispose();
+    });
+});

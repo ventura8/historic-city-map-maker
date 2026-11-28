@@ -8,9 +8,18 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { defineHcmScanViewer, type HcmScanViewer } from '../../../src/admin/georef/hcm-scan-viewer.js';
 import { drawScan } from '../../../src/admin/georef/scan-draw.js';
-import { draggedView, TURN_STEP, type Gesture } from '../../../src/admin/georef/scan-input.js';
+import { draggedView, followed, TURN_STEP, type Gesture } from '../../../src/admin/georef/scan-input.js';
 import { detailScene, TileCache, type ScanTiles } from '../../../src/admin/georef/scan-tiles.js';
-import { centredView, fitView, paneToScan, panView, rotateView, scanToPane, zoomView } from '../../../src/admin/georef/scan-view.js';
+import {
+    centredView,
+    fitView,
+    paneToScan,
+    panView,
+    rotateView,
+    scanToPane,
+    zoomView,
+    type Point,
+} from '../../../src/admin/georef/scan-view.js';
 import { blankImage, defineImagery, georefPage, georefState } from '../imagery/fixtures.js';
 import { cleanup, deep, deepAll, mount, updated } from '../shell/fake-app.js';
 
@@ -86,6 +95,19 @@ describe('the scan view under a turn', () => {
         const turned = draggedView({ ...gesture, turning: true }, { x: 200, y: 220 }, PANE);
         expect(turned.angle).toBeCloseTo(Math.PI / 2, 9);
         expect(TURN_STEP).toBeCloseTo(Math.PI / 12, 12);
+    });
+
+    it('happyPath_theMapsPlaceWithAnAngleTurnsThePaneOneWithoutKeepsItsTurnOrNoneYet @S-A16-HAPPY-GEOREF-ROTATE', () => {
+        // The camera the map hands over: its angle is optional, so a place without one keeps the pane's turn.
+        const place: { readonly centre: Point; readonly scale: number; readonly angle?: number } = { centre: { x: 800, y: 300 }, scale: 1 };
+        const current = { scale: 2, offset: { x: 0, y: 0 }, angle: 0.4 };
+
+        expect(followed({ ...place, angle: 1 }, current)).toEqual({ ...place, angle: 1 });
+        expect(followed(place, current)).toEqual({ ...place, angle: 0.4 });
+        // No view yet: no turn to keep, and the centred view stays upright.
+        const first = followed(place, null);
+        expect(first.angle).toBeUndefined();
+        expect('angle' in centredView(PANE, first, 0.5, fitView(PANE, { width: 1000, height: 600 }))).toBe(false);
     });
 
     it('happyPath_aTurnedPaneAsksForTheTilesUnderItsCornersAndIsDrawnTurned @S-A16-HAPPY-GEOREF-ROTATE', () => {
