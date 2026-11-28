@@ -261,7 +261,14 @@ describe('imagery.search: a harvest past the 540s limit', () => {
     });
 });
 
-const TM = { dataset: 'landsat_tm_c2_l1', sensor: 'L5-TM', resolutionM: 30, coverage: 1, cloudCover: 2 } as const;
+/** A footprint over the whole city: the tick re-measures each scene's coverage from it. */
+const OVER_CITY = [
+    { lat: 45, lng: 25 },
+    { lat: 45, lng: 27 },
+    { lat: 44, lng: 27 },
+    { lat: 44, lng: 25 },
+];
+const TM = { dataset: 'landsat_tm_c2_l1', sensor: 'L5-TM', resolutionM: 30, coverage: 1, cloudCover: 2, footprint: OVER_CITY } as const;
 
 async function seedYears(world: ImageryWorld, years: readonly number[]): Promise<void> {
     for (const year of years) {

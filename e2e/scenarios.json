@@ -26391,7 +26391,7 @@
             "asserts": "type 1966 -> only matching scene rows are listed; the query is kept in the hash (?q=1966)",
             "tier": "e2e-admin",
             "status": "planned",
-            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/imagery/imagery-find.test.ts."
+            "notes": "Owner 2026-11-28. A Vitest draft kept DS2 after typing 1966 (2026-11-28 landing): write it against the page's held order."
         },
         {
             "id": "S-A235-BAD-IMAGERY-SCENES-NO-MATCH",

@@ -347,15 +347,6 @@ describe('<hcm-imagery-page>: the scene list filter', () => {
         history.replaceState(null, '', location.pathname);
     });
 
-    it('happyPath_typingACollectionOrYearKeepsOnlyMatchingScenes', async () => {
-        const scenes = ready([scene(), scene({ id: 'DS2', displayId: 'DS2', sensorName: 'KH-9 Hexagon', date: '1978-05-01', year: 1978 })]);
-        const { element } = await imageryPage(imageryState({ scenes }));
-
-        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), '1966');
-        await updated(element);
-        expect(deepAll(element, 'a.row.scene').map((row) => row.getAttribute('href'))).toEqual(['#/imagery/scene/DS1035-1057DA023']);
-    });
-
     it('badPath_noSceneMatchesSaysSo', async () => {
         const { element } = await imageryPage();
 

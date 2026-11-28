@@ -1,7 +1,14 @@
 import { bboxToRecord, footprintCoverage, type BBox, type LngLat } from '@hcm/shared';
 
-import type { FeedsPatch } from './feeds.js';
 import type { SceneItem } from './model.js';
+
+/** The part of the feeds' patch this module reads (structural: `feeds.ts` imports this module). */
+interface SceneLists {
+    readonly city?: BBox;
+    readonly scenes?: { readonly items: readonly SceneItem[] };
+    readonly orders?: { readonly items: readonly SceneItem[] };
+    readonly named?: { readonly scene?: SceneItem | null };
+}
 
 function measured(scene: SceneItem, city: BBox | undefined): SceneItem {
     const vertex = ([lng, lat]: LngLat) => ({ lat, lng });
@@ -10,7 +17,7 @@ function measured(scene: SceneItem, city: BBox | undefined): SceneItem {
     return { ...scene, coverage };
 }
 
-function measuredLists(patch: FeedsPatch, city: BBox | undefined): FeedsPatch {
+function measuredLists<P extends SceneLists>(patch: P, city: BBox | undefined): P {
     const map = (scene: SceneItem): SceneItem => measured(scene, city);
     const { scenes, orders, named } = patch;
     return {
@@ -22,12 +29,12 @@ function measuredLists(patch: FeedsPatch, city: BBox | undefined): FeedsPatch {
 }
 
 /** The city and scenes arrive independently. Re-measure every loaded list when the bounds change. */
-export function measuredFeed(notify: (patch: FeedsPatch) => void): (patch: FeedsPatch) => void {
-    let previous: FeedsPatch = {};
+export function measuredFeed<P extends SceneLists>(notify: (patch: P) => void): (patch: P) => void {
+    let previous = {} as P;
     return (patch) => {
         previous = { ...previous, ...patch };
         const { scenes, orders, named } = previous;
-        const lists =
+        const lists: P =
             patch.city === undefined ? patch : { ...(scenes && { scenes }), ...(orders && { orders }), ...(named && { named }), ...patch };
         notify(measuredLists(lists, previous.city));
     };

@@ -230,14 +230,25 @@ def _delivered(ctx: JobContext, entity: UsgsImportParams, size: int) -> ObjectIn
     return next((info for info in ctx.services.objects.list(prefix) if info.size >= size), None)
 
 
-def _require_city_frame(ctx: JobContext, entity: UsgsImportParams) -> None:
-    record = ctx.read(f"cities/{ctx.city}/usgsScenes/{entity.entity_id}") or {}
-    resolution = record.get("resolutionM", SENSOR_SPECS[entity.sensor].resolution_m)
+def _frame_resolution(record: dict[str, object], entity: UsgsImportParams) -> object:
+    """The frame's ground sample distance: the harvest's, else the sensor's; KH-5 ARGON ids name their own camera."""
     if re.fullmatch(r"DS0*9\d{3}A\d+MC\d+", entity.entity_id, re.IGNORECASE):
-        resolution = SENSOR_SPECS["KH-5"].resolution_m
+        return SENSOR_SPECS["KH-5"].resolution_m
+    return record.get("resolutionM", SENSOR_SPECS[entity.sensor].resolution_m)
+
+
+def _harvested_coverage(record: dict[str, object], entity: UsgsImportParams) -> float:
+    """The share of the city the harvest measured for this frame; none is a refusal."""
     coverage = record.get("coverage")
     if not isinstance(coverage, (float, int)):
         raise StepFailedError(Errors.FRAME_COVERAGE, f"{entity.entity_id} has no harvested city coverage")
+    return float(coverage)
+
+
+def _require_city_frame(ctx: JobContext, entity: UsgsImportParams) -> None:
+    record = ctx.read(f"cities/{ctx.city}/usgsScenes/{entity.entity_id}") or {}
+    resolution = _frame_resolution(record, entity)
+    coverage = _harvested_coverage(record, entity)
     LOG.info("USGS frame %s covers %.3f percent of the city at %s m per pixel", entity.entity_id, coverage * 100, resolution)
     if not isinstance(resolution, (float, int)) or resolution > MAX_CITY_GSD_M:
         raise StepFailedError(Errors.FRAME_COARSE, f"{entity.entity_id} has {resolution} m pixels")
