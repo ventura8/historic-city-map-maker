@@ -3,7 +3,16 @@
  * Unpublished), what the filter shows of a loaded page (Unpublished within a category, the title search), the map's
  * overlays of the shown places and of an import's preview, the photos the picker offers, and every place read once.
  */
-import { DEFAULT_POI_ICON, FIRESTORE_PATHS, isHttpsUrl, matchesQuery, MAX_POIS, poiDocSchema, type AdminContentKey, type PhotoDoc } from '@hcm/shared';
+import {
+    DEFAULT_POI_ICON,
+    FIRESTORE_PATHS,
+    isHttpsUrl,
+    matchesQuery,
+    MAX_POIS,
+    poiDocSchema,
+    type AdminContentKey,
+    type PhotoDoc,
+} from '@hcm/shared';
 import type { VectorOverlaySpec } from '@hcm/ui/map';
 
 import { readOnce } from '../content/read-once.js';
@@ -59,9 +68,8 @@ function hasNoYears(item: Pick<PoiItem, 'yearStart' | 'yearEnd' | 'yearSeen'>): 
 
 /** The places of a page that the filter shows (Unpublished within a category, No years, and the search, apply here). */
 export function shownPlaces(items: readonly PoiItem[], filter: PoisFilter): readonly PoiItem[] {
-    const search = filter.search;
     return items.filter(
-        (item) => (!filter.unpublished || !item.published) && (filter.noYears !== true || hasNoYears(item)) && matches(item, search),
+        (item) => (!filter.unpublished || !item.published) && (filter.noYears !== true || hasNoYears(item)) && matches(item, filter.search),
     );
 }
 
