@@ -8,7 +8,7 @@
  * the spec's own check, before anything is sent. The editing kit's generic `DraftEditor` (ops-screens) may replace this
  * class once it lands; the behaviour is the contract's.
  */
-import { validate, type Schema, type ValidationIssue } from '@hcm/shared';
+import { validate, type Schema, type ValidationIssue, type ValidationResult } from '@hcm/shared';
 
 import type { ContentStore, Stored, WriteOutcome } from '../content/services.js';
 
@@ -172,14 +172,20 @@ export class EditDraft<T extends object> {
         );
     }
 
-    /** Validates the whole document, then writes the changed fields guarded by the version read. */
+    /** Validates the whole document, then writes the changed fields (as parsed by the schema) guarded by the version read. */
     async save(): Promise<WriteOutcome | null> {
         const { base, value } = this.#state;
         if (base === null || value === null || this.#blocked()) {
             return null;
         }
-        const issues = this.#state.issues;
-        return issues.length > 0 ? { ok: false, reason: 'invalid', issues } : this.#write(base, value);
+        return this.#saveValidated(base, value, validate(this.#spec.schema, value));
+    }
+
+    async #saveValidated(base: Stored<T>, value: T, parsed: ValidationResult<T>): Promise<WriteOutcome> {
+        if (!parsed.ok || this.#state.issues.length > 0) {
+            return { ok: false, reason: 'invalid', issues: this.#state.issues };
+        }
+        return this.#write(base, value, parsed.value);
     }
 
     /** Nothing to save, a conflict to resolve first, a deleted document, or a save under way. */
@@ -188,9 +194,9 @@ export class EditDraft<T extends object> {
         return dirty.length === 0 || conflict !== null || gone || saving;
     }
 
-    async #write(base: Stored<T>, value: T): Promise<WriteOutcome> {
+    async #write(base: Stored<T>, value: T, parsed: T): Promise<WriteOutcome> {
         this.#set({ ...this.#state, saving: true });
-        const outcome = await this.#deps.store.update(this.#spec.path, this.#fieldsOf(value, this.#state.dirty), base.version);
+        const outcome = await this.#deps.store.update(this.#spec.path, this.#fieldsOf(parsed, this.#state.dirty), base.version);
         this.#written = outcome.ok ? value : this.#written;
         this.#set({ ...this.#state, saving: false });
         return outcome;

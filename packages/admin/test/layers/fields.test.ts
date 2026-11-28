@@ -32,9 +32,14 @@ describe('layerFieldPatch rights', () => {
         expect(layerFieldPatch(layerDoc(), 'rights.licence', 'CC0')).toEqual({ rights: { licence: 'CC0' }, attribution: undefined });
     });
 
-    it('happyPath_theAuthorIsTrimmedAndAnEmptyOneRemoved', () => {
+    it('happyPath_typedSpacesStayInTheCreditAndAuthorAndAnEmptyOneIsRemoved', () => {
+        let doc = layerDoc();
+        for (const ch of 'a b c') {
+            doc = { ...doc, ...layerFieldPatch(doc, 'attribution', `${doc.attribution ?? ''}${ch}`) };
+        }
+        expect(doc.attribution).toBe('a b c');
         expect(layerFieldPatch(DRAWN, 'rights.author', '  IGA ')).toEqual({
-            rights: { licence: 'permission', author: 'IGA', source: { label: 'Biblioteca Națională' } },
+            rights: { licence: 'permission', author: '  IGA ', source: { label: 'Biblioteca Națională' } },
         });
         expect(layerFieldPatch(layerDoc({ rights: { licence: 'PD', author: 'IGA' } }), 'rights.author', ' ')).toEqual({
             rights: { licence: 'PD' },

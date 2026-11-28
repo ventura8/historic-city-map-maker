@@ -268,6 +268,22 @@ describe('<hcm-layers-page> editor', () => {
     });
 });
 
+describe('<hcm-layers-page> editor keyboard input', () => {
+    beforeAll(defineAll);
+    afterEach(cleanup);
+
+    it('happyPath_typingSpacesIntoTheCreditFieldKeepsThem', async () => {
+        const layers = area(layersState({ editor: editorOf(layerDoc({ attribution: undefined })) }));
+        const { element } = await page('layers', layers, { params: ['corona'] });
+
+        const credit = deep(element, '#layer-attribution') as HTMLInputElement;
+        await userEvent.type(credit, 'a b c');
+
+        expect(credit.value).toBe('a b c');
+        expect(layers.named('setField').at(-1)).toBe('setField "attribution" "a b c"');
+    });
+});
+
 describe('<hcm-layers-page> deleting a layer on its own tiles (M12)', () => {
     beforeAll(defineAll);
     afterEach(cleanup);

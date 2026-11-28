@@ -75,10 +75,9 @@ function authorPatch(layer: LayerDoc, text: string): LayerFieldPatch {
     return { rights: { licence, ...(author === undefined ? {} : { author }), ...(source === undefined ? {} : { source }) } };
 }
 
-/** Text that is empty once trimmed is no value. */
+/** Text that is empty once trimmed is no value; spaces stay as typed until saved (`plainText` trims on save). */
 function optional(text: string): string | undefined {
-    const trimmed = text.trim();
-    return trimmed === '' ? undefined : trimmed;
+    return text.trim() === '' ? undefined : text;
 }
 
 /** A year as typed: four digits at most, else NaN (the schema names the field). */
