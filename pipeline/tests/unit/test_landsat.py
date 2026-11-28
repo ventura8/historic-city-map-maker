@@ -236,3 +236,21 @@ def test_bad_path_no_sentinel_2_leaves_the_shift_unmeasured_and_says_why(monkeyp
 
     assert grey is None
     assert ctx.log.lines == ["warp: no Sentinel-2 to check the Landsat scene against: no clear Sentinel-2 date"]
+
+
+@pytest.mark.parametrize("sensor", ["L5-TM", "L7-ETM"])
+def test_natural_colour_stretch_and_fill(sensor: str) -> None:
+    """Scenarios: S-P30-HAPPY, S-P30-HAPPY-ETM, S-P30-BAD-SATURATED"""
+    raw = numpy.array([[[90, 60, 30, 0]], [[20, 40, 60, 0]], [[30, 90, 60, 0]]], numpy.float64)
+    named = dict(zip(("B1", "B2", "B3"), raw, strict=True))
+    red, green, blue = (named[name] for name in true_colour(sensor))
+    pan = raw.mean(axis=0) if sensor == "L7-ETM" else None
+    quality = numpy.zeros(red.shape, numpy.uint16)
+    bands = Bands(red, green, blue, quality, pan)
+    rgb = numpy.stack(compose(bands).rgba)[:, 0]
+    numpy.testing.assert_allclose(rgb, [[1, 255, 128, 0], [1, 128, 255, 0], [255, 128, 1, 0], [255, 255, 255, 0]], atol=1)
+
+    quality[:] = CLOUD_BITS
+    cloudy = numpy.stack(compose(bands).rgba)[:, 0]
+    numpy.testing.assert_array_equal(cloudy[:, 0], [85, 56, 255, 255])
+    numpy.testing.assert_array_equal(cloudy[:, -1], [0, 0, 0, 0])

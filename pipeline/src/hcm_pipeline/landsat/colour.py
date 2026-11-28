@@ -5,7 +5,7 @@ marks fill (bit 0), dilated cloud (1), cloud (3) and cloud shadow (4); a pixel i
 value (0 is no data in a Level-1 product; OLI's are 16 bits, which the per-band stretch takes as they come). An ETM+ or OLI scene is
 pan-sharpened by the Brovey ratio: each colour band scaled by the panchromatic band over the mean of the three, so the 15 m band brings
 its detail and the colour stays the 30 m bands'. The stretch is per band, between robust percentiles of the clear pixels only (haze and
-clouds do not set the white point; a scene with no clear pixel falls back to every valid one), to
+clouds do not set the white point), to
 1..255, so the alpha band alone says where the image is.
 
 Lesson 726 (2026-11-14): a systematic (L1GS) scene's quality band may call nothing cloud: USGS's 30 June 1991 scene over Bucharest
@@ -61,6 +61,8 @@ def masks(bands: Bands) -> tuple[BoolArray, BoolArray]:
     """Where the scene has data, and where its quality band says cloud or its shadow (within the valid pixels)."""
     quality = bands.quality.astype(numpy.uint16)
     filled = (bands.red > 0) & (bands.green > 0) & (bands.blue > 0)
+    if bands.pan is not None:
+        filled &= bands.pan > 0
     valid = numpy.asarray(((quality & FILL_BIT) == 0) & filled, numpy.bool_)
     flagged = (quality & CLOUD_BITS) != 0
     if bands.saturated is not None:
@@ -91,11 +93,22 @@ def stretch(band: FloatArray, clear: BoolArray, valid: BoolArray) -> UInt8Array:
     return numpy.asarray(numpy.where(valid, numpy.clip(scaled, 1, OPAQUE), 0), numpy.uint8)
 
 
+def cloud_channel(band: FloatArray, valid: BoolArray, white: float) -> UInt8Array:
+    """A cloudy window has no clear stretch sample. Preserve channel ratios using a common white point."""
+    scaled = numpy.clip(band / white * OPAQUE, 1, OPAQUE)
+    return numpy.asarray(numpy.where(valid, scaled, 0), numpy.uint8)
+
+
 def compose(bands: Bands) -> Composite:
     """The scene's stretched colour and alpha, and its grey (the mean of the three stretched bands) for the offset check."""
     valid, cloudy = masks(bands)
     clear = numpy.asarray(valid & ~cloudy, numpy.bool_)
-    red, green, blue = (stretch(band, clear, valid) for band in brovey(bands))
+    channels = brovey(bands)
+    if clear.any():
+        red, green, blue = (stretch(band, clear, valid) for band in channels)
+    else:
+        white = max(float(numpy.max(band, where=valid, initial=1.0)) for band in channels)
+        red, green, blue = (cloud_channel(band, valid, white) for band in channels)
     alpha = numpy.asarray(numpy.where(valid, OPAQUE, 0), numpy.uint8)
     grey = numpy.asarray((red.astype(numpy.float64) + green + blue) / 3.0, numpy.float64)
     return Composite((red, green, blue, alpha), grey, valid, cloudy)
