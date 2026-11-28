@@ -4,7 +4,7 @@
  * year; the open place's `sourceLayer` puts that layer under the drawing on the places map, at the opacity the admin chose
  * (100 % by default, faded to compare with today's streets). Nothing here writes: the choice is the draft's `sourceLayer`.
  */
-import { FIRESTORE_PATHS, layerDocSchema, MAX_LAYERS, type LayerDoc } from '@hcm/shared';
+import { compareNewestFirst, FIRESTORE_PATHS, layerDocSchema, MAX_LAYERS, type LayerDoc } from '@hcm/shared';
 import type { RasterLayerSpec } from '@hcm/ui/map';
 
 import { LiveList, type ListState } from '../content/list.js';
@@ -17,6 +17,7 @@ export interface TraceLayerItem {
     readonly id: string;
     readonly label: PoiText;
     readonly year: number;
+    readonly date?: string | undefined;
 }
 
 /** The old map's opacity the select starts with, in percent. */
@@ -38,7 +39,9 @@ export interface TraceHost {
 export function traceEntryOf(doc: Stored<LayerDoc>): Entry | null {
     const { label, year, retired } = doc.data;
     const text = label.en === undefined ? { ro: label.ro } : { ro: label.ro, en: label.en };
-    return retired === undefined ? { item: { id: doc.id, label: text, year }, spec: rasterOf(doc.id, doc.data) } : null;
+    return retired === undefined
+        ? { item: { id: doc.id, label: text, year, date: doc.data.date }, spec: rasterOf(doc.id, doc.data) }
+        : null;
 }
 
 /** A percent between 0 and 100 (a stray value is clamped, a non-number is the default). */
@@ -99,7 +102,9 @@ export class TraceLayers {
     };
 
     #changed(list: ListState<Entry | null>): void {
-        this.#entries = list.items.flatMap((entry) => (entry === null ? [] : [entry])).toSorted((a, b) => a.item.year - b.item.year);
+        this.#entries = list.items
+            .flatMap((entry) => (entry === null ? [] : [entry]))
+            .toSorted((a, b) => compareNewestFirst(a.item, b.item));
         this.#host.cell.update({ traceLayers: this.#entries.map((entry) => entry.item) });
         this.#show();
     }

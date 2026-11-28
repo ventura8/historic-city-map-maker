@@ -140,6 +140,7 @@ export interface BaseLayerItem {
     readonly id: string;
     readonly label: LayerVersionDoc['label'];
     readonly year: number;
+    readonly date?: string | undefined;
 }
 
 export interface GeorefState {

@@ -34,7 +34,7 @@ describe('Join with… on an archive map', () => {
         await settle();
 
         await expect(found).resolves.toEqual([
-            { id: 'rg-south', layerId: 's', label: { ro: 'S' }, year: 1978, state: 'awaiting_approval' },
+            { id: 'rg-south', layerId: 's', label: { ro: 'S' }, year: 1978, date: '1966-07-12', state: 'awaiting_approval' },
         ]);
     });
 

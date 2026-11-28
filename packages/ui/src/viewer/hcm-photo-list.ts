@@ -4,7 +4,7 @@
  * items: the title in body-large, the date as supporting text in body-medium (14 px; the M1 UX review found the
  * 12 px body-small too small to read on a phone).
  */
-import { DEFAULT_LOCALE, photoKindOf, translate, type ViewerLocale, type Photo, type PhotoKind } from '@hcm/shared';
+import { compareNewestFirst, DEFAULT_LOCALE, photoKindOf, translate, type ViewerLocale, type Photo, type PhotoKind } from '@hcm/shared';
 import { LitElement, css, html, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 
@@ -22,7 +22,8 @@ const KIND_FILTERS: readonly PhotoKindFilter[] = ['all', 'ground', 'aerial', 'in
 
 /** The photos of `photos` that `filter` keeps. */
 function photosOfKind(photos: readonly Photo[], filter: PhotoKindFilter): readonly Photo[] {
-    return filter === 'all' ? photos : photos.filter((photo) => photoKindOf(photo) === filter);
+    const shown = filter === 'all' ? photos : photos.filter((photo) => photoKindOf(photo) === filter);
+    return shown.toSorted(compareNewestFirst);
 }
 
 /** The rows whose thumbnails load at once. */

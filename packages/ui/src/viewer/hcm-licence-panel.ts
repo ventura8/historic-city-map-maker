@@ -4,7 +4,16 @@
  * photos, and offers the citation of the current view and of each layer, copied with one press; when the clipboard
  * refuses, the citation shows as text to select by hand. Rules: `licence.ts`.
  */
-import { DEFAULT_LOCALE, LICENSE_URLS, localized, translate, type Layer, type Manifest, type ViewerLocale } from '@hcm/shared';
+import {
+    compareNewestFirst,
+    DEFAULT_LOCALE,
+    LICENSE_URLS,
+    localized,
+    translate,
+    type Layer,
+    type Manifest,
+    type ViewerLocale,
+} from '@hcm/shared';
 import { localizedCredit } from '@hcm/shared/credits';
 import { LitElement, css, html, type TemplateResult } from 'lit';
 
@@ -99,7 +108,7 @@ export class HcmLicencePanel extends LitElement {
             return EMPTY;
         }
         const locale = this.locale;
-        const layers = [...manifest.layers].sort((a, b) => a.year - b.year);
+        const layers = [...manifest.layers].sort(compareNewestFirst);
         const viewText = this.#cite(localized(manifest.city.name, locale), translate(locale, 'cite.mapKind'), this.#href());
         return html`<section>
                 <h3>${translate(locale, 'licence.ours.title')}</h3>

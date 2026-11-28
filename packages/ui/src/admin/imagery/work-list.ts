@@ -4,6 +4,7 @@
  * job's progress or wait in words. M4: the scans bought and not imported yet come first (`orders/order-list.ts`). M12: a waiting row
  * shows the version's small picture, so the owner knows it at a glance, with no map.
  */
+import { compareNewestFirst } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { cancelledGroup } from './cancelled-list.js';
@@ -69,7 +70,7 @@ function group(context: ImageryContext, heading: Heading, versions: readonly Ver
     return html`<section class="section" aria-labelledby=${id}>
         <h3 id=${id}>${contentText(context.locale, heading)}</h3>
         ${coarseNote(context, heading)}
-        ${listWindow(context.locale, versions, false, {
+        ${listWindow(context.locale, versions.toSorted(compareNewestFirst), false, {
             items: (shown) =>
                 html`<ul class="rows">
                     ${shown.map((version) => versionRow(context, version))}

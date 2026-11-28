@@ -61,16 +61,16 @@ describe('<hcm-stories> @S-V50-HAPPY-OPEN', () => {
         document.body.replaceChildren();
     });
 
-    it('happyPath_theListOldestFirstEachOpensItsStory', async () => {
+    it('happyPath_theListNewestFirstEachOpensItsStory', async () => {
         const element = await mount({ storyId: null });
         const events = recordEvents(element, 'hcm-story-select');
         const rows = shadowQueryAll(element, '.row');
         expect(rows.map((row) => row.textContent.replace(/\s+/g, ' ').trim())).toEqual([
-            'Hanul From 1800',
             'The theatre From 1852 to 1944',
+            'Hanul From 1800',
             'Fără an',
         ]);
-        rows[1]?.click();
+        rows[0]?.click();
         expect(events).toEqual([{ type: 'hcm-story-select', detail: { storyId: 'teatrul' } }]);
         expect(shadowQueryAll(element, '.row img')).toHaveLength(2);
     });

@@ -34,7 +34,7 @@ export function frameOf(city: CityDoc): CityFrame {
 }
 
 /** The open layer as the map draws it (shown, whatever its "shown at start"; the draft's look comes as a preview). */
-export function rasterOf(id: string, layer: LayerDoc): RasterLayerSpec {
+export function rasterOf(id: string, layer: Omit<LayerDoc, 'year'>): RasterLayerSpec {
     return {
         id,
         source: layer.source,

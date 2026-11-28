@@ -33,14 +33,14 @@ describe('<hcm-layers-page> list', () => {
     beforeAll(defineAll);
     afterEach(cleanup);
 
-    it('happyPath_theLayersTopFirstWithTheirStateAndMoveButtons', async () => {
+    it('happyPath_theLayersNewestFirstWithTheirStateAndMoveButtons', async () => {
         const layers = area();
         const { element } = await page('layers', layers);
 
         const rows = deepAll(element, 'a.row');
-        expect(rows.map((row) => row.getAttribute('href'))).toEqual(['#/layers/plan', '#/layers/corona']);
-        expect(rows[0]?.textContent).toContain('1911 · Processing · Not published · Linked');
-        expect(rows[1]?.textContent).toContain('Corona 1968 (EN)');
+        expect(rows.map((row) => row.getAttribute('href'))).toEqual(['#/layers/corona', '#/layers/plan']);
+        expect(rows[1]?.textContent).toContain('1911 · Processing · Not published · Linked');
+        expect(rows[0]?.textContent).toContain('Corona 1968 (EN)');
         expect(deepText(element)).toContain('Choose a layer to edit it.');
         expect(layers.named('open')).toEqual(['open []']);
         expect(await axeViolations(element)).toEqual([]);
@@ -55,11 +55,11 @@ describe('<hcm-layers-page> list', () => {
         expect(link.textContent).toBe('Place categories');
     });
 
-    it('happyPath_equalOrdersFallBackToTheNewestYearThenTheId', async () => {
+    it('happyPath_equalDatesAndLabelsKeepTheirRelativeOrder', async () => {
         const items = [layerItem({ id: 'b' }), layerItem({ id: 'a' }), layerItem({ id: 'c', year: 1970 })];
         const { element } = await page('layers', area(layersState({ list: ready(items) })));
 
-        expect(deepAll(element, 'a.row').map((row) => row.getAttribute('href'))).toEqual(['#/layers/c', '#/layers/a', '#/layers/b']);
+        expect(deepAll(element, 'a.row').map((row) => row.getAttribute('href'))).toEqual(['#/layers/c', '#/layers/b', '#/layers/a']);
     });
 
     it('happyPath_moveUpDownAndLinkCallTheirIntents', async () => {
@@ -70,7 +70,7 @@ describe('<hcm-layers-page> list', () => {
         nth(deepAll(nth(deepAll(element, '.reorder-row'), 0), 'hcm-icon-button'), 1).click();
         deep(deep(deep(element, '.list-head'), 'hcm-button'), 'button').click();
 
-        expect(calls(layers)).toEqual(['move "corona" "up"', 'move "plan" "down"', 'openLink']);
+        expect(calls(layers)).toEqual(['move "plan" "up"', 'move "corona" "down"', 'openLink']);
     });
 
     it('happyPath_aDragByTheHandleMovesTheRow', async () => {
@@ -87,7 +87,7 @@ describe('<hcm-layers-page> list', () => {
         expect(nth(rows, 1).hasAttribute('data-dragging')).toBe(true);
         handle.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, clientY: top.top + 2 }));
 
-        expect(calls(layers)).toEqual(['moveTo "corona" 0']);
+        expect(calls(layers)).toEqual(['moveTo "plan" 0']);
         expect(deepAll(element, '[data-drop], [data-dragging]')).toHaveLength(0);
     });
 

@@ -7,7 +7,7 @@
  * (`apiError.imagery.joinLayerBusy`) says so in plain words, and the snackbar offers **Join when it ends**: the admin then asks
  * again every `JOIN_WAIT_MS` while it is open, and starts the join by itself once that work ended (at most `JOIN_WAIT_TRIES`).
  */
-import { FIRESTORE_PATHS, type CityImagery, type ImagerySettings } from '@hcm/shared';
+import { compareNewestFirst, FIRESTORE_PATHS, type CityImagery, type ImagerySettings } from '@hcm/shared';
 
 import type { ContentServices, WriteOutcome } from '../content/services.js';
 import type { NoticeInput } from '../state/state.js';
@@ -131,7 +131,7 @@ export class JoinActions {
         const { settings, version, search } = target;
         // The stored fields and the new years, as Settings saves them: the defaults spread in carried `landsatTo: undefined`,
         // which Firestore refuses, so the year was never saved (S-A66-HAPPY-ADD-YEAR, docs/LESSONS.md 796).
-        const imagery = { ...target.imagery, targetYears: [...settings.targetYears, year].toSorted((a, b) => a - b) };
+        const imagery = { ...target.imagery, targetYears: [...settings.targetYears, year].toSorted(compareNewestFirst) };
         const outcome = await this.#services.store.update(FIRESTORE_PATHS.city(this.#services.cityId), { imagery }, version);
         this.#report(outcome);
         this.#changed({ addingYear: null });

@@ -6,7 +6,7 @@
  * after a confirmation, and the link to its versions, where Revert is; New story, Delete and Versions follow the city role as the
  * rules do (M17 §6). Text only: every value is bound as a property or text.
  */
-import type { UiLocale, StoryDoc } from '@hcm/shared';
+import { compareNewestFirst, type UiLocale, type StoryDoc } from '@hcm/shared';
 import { css, html, type TemplateResult } from 'lit';
 
 import type { AdminRouteIdPort } from '../admin-port.js';
@@ -163,7 +163,7 @@ class HcmStoriesPage extends AreaPage<StoriesViewState, StoriesIntentsPort> {
         const more = (): void => {
             this.intents?.more();
         };
-        const shown = this.#query.keep(list.items);
+        const shown = this.#query.keep(list.items).toSorted(compareNewestFirst);
         return html`${this.#query.box(locale, list.items)} ${countLine(locale, shown.length, list.hasMore)}
         ${listWindow(locale, shown, list.hasMore, { more, items: rows })}`;
     }

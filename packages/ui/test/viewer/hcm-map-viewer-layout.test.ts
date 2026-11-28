@@ -218,7 +218,7 @@ describe('<hcm-map-viewer>: overlays and timeline', () => {
         const mounted = await mountViewer(readyState(), COMPACT);
         const slider = shadowQuery(part(mounted, 'hcm-timeline'), '[role="slider"]');
 
-        slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, composed: true }));
+        slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, composed: true }));
         await mounted.element.updateComplete;
         expect(mounted.store.callsOf('setYear')).toEqual([[1977]]);
 

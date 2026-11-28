@@ -3,13 +3,13 @@
  * layer, plus `null` for "today" (no historical layer) at the end; a year without a layer snaps to the nearest stop
  * (scenario S-V04-BAD-YEAR-WITHOUT-LAYER).
  */
-import { isPhotoNearYear, PHOTO_YEAR_WINDOW, type Layer, type Photo } from '@hcm/shared';
+import { compareNewestFirst, isPhotoNearYear, PHOTO_YEAR_WINDOW, type Layer, type Photo } from '@hcm/shared';
 
 export type TimelineStop = number | null;
 
-/** The layer years in ascending order without duplicates, then `null` ("today"). */
+/** The layer years in descending order without duplicates, then `null` ("today"). */
 export function timelineStops(layers: readonly Pick<Layer, 'year'>[]): readonly TimelineStop[] {
-    const years = [...new Set(layers.map((layer) => layer.year))].sort((a, b) => a - b);
+    const years = [...new Set(layers.map((layer) => layer.year))].sort(compareNewestFirst);
     return [...years, null];
 }
 
@@ -22,7 +22,7 @@ export function stopIndex(stops: readonly TimelineStop[], year: TimelineStop): n
     let bestDistance = Number.POSITIVE_INFINITY;
     stops.forEach((stop, index) => {
         const distance = stop === null ? Number.POSITIVE_INFINITY : Math.abs(stop - year);
-        if (distance < bestDistance) {
+        if (distance < bestDistance || (distance === bestDistance && Number(stop) < Number(stops[best]))) {
             best = index;
             bestDistance = distance;
         }

@@ -5,7 +5,7 @@
  * layers by date (`<hcm-date-menu>`); picking one brings it to the front (the store's `pickLayer`, V15's mechanism). The
  * stops, the badge's template and the picker's items are here; the timeline and the viewer only call them.
  */
-import { localized, translate, type Layer, type ViewerLocale } from '@hcm/shared';
+import { compareNewestFirst, localized, translate, type Layer, type ViewerLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { EMPTY } from './empty.js';
@@ -98,9 +98,8 @@ export function dateItems(
 ): readonly DateItem[] {
     return layers
         .filter((layer) => layer.year === year)
-        .map((layer, at) => ({ layer, at, key: layer.date ?? '￿' }))
-        .sort((a, b) => a.key.localeCompare(b.key) || a.at - b.at)
-        .map(({ layer }) => ({ id: layer.id, date: dateText(layer, locale), label: localized(layer.label, locale) }));
+        .sort(compareNewestFirst)
+        .map((layer) => ({ id: layer.id, date: dateText(layer, locale), label: localized(layer.label, locale) }));
 }
 
 /**

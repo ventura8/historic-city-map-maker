@@ -4,6 +4,7 @@
  * t131: each row's Remove opens a warning that it goes for good, and Remove for good deletes it through the same
  * `imagery.deleteVersion` as the version page's Delete.
  */
+import { compareNewestFirst } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { EMPTY } from '../shell/empty.js';
@@ -44,7 +45,7 @@ export function cancelledGroup(
             </summary>
             <p class="note">${contentText(locale, 'adminContent.imagery.cancelledNote')}</p>
             <ul class="rows">
-                ${items.map((version) => row(version, removeControl(context, version)))}
+                ${items.toSorted(compareNewestFirst).map((version) => row(version, removeControl(context, version)))}
             </ul>
         </details>
     </section>`;

@@ -57,13 +57,13 @@ describe('<hcm-settings-page> imagery', () => {
         await userEvent.type(deep(element, '#imagery-new-year'), '1977');
         deep(deep(element, '.actions hcm-button[icon="add"]'), 'button').click();
 
-        expect(shown).toEqual(['15', ['1966', '1980']]);
+        expect(shown).toEqual(['15', ['1980', '1966']]);
         expect(calls(settings)).toEqual([
             'editCity {"imagery":{"autoPublish":false,"rmseThresholdM":15,"targetYears":[1966,1980]}}',
             'editCity {"imagery":{"autoPublish":true,"rmseThresholdM":9,"targetYears":[1966,1980]}}',
             'editCity {"imagery":{"autoPublish":true,"rmseThresholdM":null,"targetYears":[1966,1980]}}',
-            'editCity {"imagery":{"autoPublish":true,"rmseThresholdM":15,"targetYears":[1980]}}',
-            'editCity {"imagery":{"autoPublish":true,"rmseThresholdM":15,"targetYears":[1966,1977,1980]}}',
+            'editCity {"imagery":{"autoPublish":true,"rmseThresholdM":15,"targetYears":[1966]}}',
+            'editCity {"imagery":{"autoPublish":true,"rmseThresholdM":15,"targetYears":[1980,1977,1966]}}',
         ]);
         expect((deep(element, '#imagery-new-year') as HTMLInputElement).value).toBe('');
         expect(deepText(element)).toContain('15 m is about the width of a street.');

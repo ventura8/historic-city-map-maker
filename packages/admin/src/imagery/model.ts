@@ -5,6 +5,7 @@
  * progress and wait.
  */
 import {
+    compareNewestFirst,
     SENSOR_SPECS,
     frameLabel,
     tooCoarseForStreets,
@@ -126,11 +127,11 @@ function shown(filters: SceneFilters, scene: SceneItem): boolean {
     return allowed(filters, scene) && inDataset(filters, scene) && inYears(filters, scene);
 }
 
-/** The scenes the filters keep, free first, then the best score, then the oldest. */
+/** The scenes the filters keep, newest first, with free scenes and the best scores first on a date. */
 export function visibleScenes(scenes: readonly SceneItem[], filters: SceneFilters): SceneItem[] {
     return scenes
         .filter((scene) => shown(filters, scene))
-        .toSorted((a, b) => Number(b.free) - Number(a.free) || b.score - a.score || a.date.localeCompare(b.date));
+        .toSorted((a, b) => compareNewestFirst(a, b) || Number(b.free) - Number(a.free) || b.score - a.score);
 }
 
 /** Lesson 728: below this many kept scenes, a narrowing filter reads the next page by itself. */
@@ -172,6 +173,7 @@ export interface VersionItem {
     readonly layerId: string;
     readonly label: LayerVersionDoc['label'];
     readonly year: number;
+    readonly date?: string | undefined;
     readonly origin: LayerVersionDoc['origin'];
     readonly state: LayerVersionState;
     readonly updatedAt: string;
@@ -226,7 +228,15 @@ export function versionItemOf(doc: Stored<LayerVersionDoc>): VersionItem {
     const entityIds = entityIdsOf(version.source);
     const { label, tooCoarse } = frameOf(version, entityIds);
     return {
-        ...{ id: doc.id, layerId: version.layerId, label, year: version.year, origin: version.origin, state: version.state },
+        ...{
+            id: doc.id,
+            layerId: version.layerId,
+            label,
+            year: version.year,
+            date: version.date,
+            origin: version.origin,
+            state: version.state,
+        },
         updatedAt: isoOf(version.updatedAt),
         needsYou: !tooCoarse && waitsForAdmin(version),
         checkpointRmseM: orNull(version.georef?.checkpointRmseM),

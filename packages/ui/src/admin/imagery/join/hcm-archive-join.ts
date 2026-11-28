@@ -5,7 +5,7 @@
  * part keeps its own points; the join checks where they meet, and says so in plain words when they do not. Nothing shows for a map
  * that is no archive map, has no points of its own, is part of a join already, or has no other map of its year to join.
  */
-import type { LayerVersionState, UiLocale } from '@hcm/shared';
+import { compareNewestFirst, type LayerVersionState, type UiLocale } from '@hcm/shared';
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 
 import { editingStyles } from '../../editing/editing-styles.js';
@@ -137,7 +137,7 @@ export class HcmArchiveJoin extends LitElement {
     #load(key: string, version: VersionViewPort): void {
         void this.intents?.archiveJoinCandidates({ id: version.id, layerId: version.layerId, year: version.year }).then((found) => {
             if (this.#askedFor === key) {
-                this.candidates = found;
+                this.candidates = found.toSorted(compareNewestFirst);
             }
         });
     }

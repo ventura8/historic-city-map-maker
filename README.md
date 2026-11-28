@@ -16,6 +16,8 @@ The project's landing page: <https://ventura8.github.io/historic-city-map-maker/
 
 Viewer search finds historical map entries and present-day streets and places within the city.
 
+Dated lists in the admin and viewer use the capture date, then the year, then the range end. They show the newest first and place undated entries last, alphabetically. The photo editor pins Mapbox Standard and Current satellite imagery above saved layers.
+
 ## Your city
 
 Automatic point suggestions use the city bounds and a margin. [Archive placement](docs/research/M20-import-local.md) describes how the matcher handles distant points.

@@ -8172,7 +8172,7 @@
             "area": "admin",
             "path": "happy",
             "title": "The map pane shows OpenStreetMap, Sentinel-2 or one of the city's published layers under the pairs",
-            "asserts": "The map shows, a labelled native list above the map, offers the version's references and the city's published layers by name and year, oldest first; choosing a layer draws it opaque under the pairs and the warped preview on the page's one map and credits it below; choosing a reference takes it off; the choice is kept for the next version opened while the admin is open; Mapbox Satellite is never offered",
+            "asserts": "The map shows, a labelled native list above the map, offers the version's references and the city's published layers by name and year, newest first; choosing a layer draws it opaque under the pairs and the warped preview on the page's one map and credits it below; choosing a reference takes it off; the choice is kept for the next version opened while the admin is open; Mapbox Satellite is never offered",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "The owner's requests for beta.1, 2026-11-12 (DECISIONS-for-review.md §173). Tests: e2e/admin/specs/imagery/layer-geometry.spec.ts (state georef.map-shows), packages/admin/test/georef/base-layers.test.ts, packages/ui/test/admin/georef/georef-map-shows.test.ts."
@@ -26234,7 +26234,7 @@
             "area": "admin",
             "path": "happy",
             "title": "A satellite layer helps place a photo on the same map",
-            "asserts": "Choose the city satellite layer, see its raster under the same photo pin, then switch back to the standard map.",
+            "asserts": "Standard and current satellite lead saved backgrounds ordered by capture date, newest first. Choose the city satellite layer, see its raster under the same photo pin, then switch back to the standard map.",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Test: e2e/admin/specs/photos/viewed-area.spec.ts."
@@ -26245,7 +26245,7 @@
             "area": "admin",
             "path": "bad",
             "title": "Without saved layers the editor places a photo against current satellite imagery",
-            "asserts": "Start on the street map, choose current satellite imagery, see the provider credits and the photo pin, then return to streets.",
+            "asserts": "Only the two pinned backgrounds appear. Start on the street map, choose current satellite imagery, see the provider credits and the photo pin, then return to streets.",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Test: e2e/admin/specs/photos/viewed-area.spec.ts."

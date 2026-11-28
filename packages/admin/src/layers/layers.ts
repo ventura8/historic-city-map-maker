@@ -10,6 +10,7 @@ import {
     FIRESTORE_PATHS,
     MAX_LAYERS,
     cityDocSchema,
+    compareNewestFirst,
     layerDocSchema,
     normalizeAdjustments,
     withAdjustment,
@@ -77,7 +78,7 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
             ...{ store, clock, denied, collection: FIRESTORE_PATHS.layers(cityId), schema: layerDocSchema },
             ...{ map: layerItemOf, pageSize: MAX_LAYERS },
             changed: (list) => {
-                this.#cell.update({ list });
+                this.#cell.update({ list: { ...list, items: list.items.toSorted(compareNewestFirst) } });
             },
         });
         this.#doc = new LiveDoc({
@@ -264,8 +265,17 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
     }
 
     async #reorder(id: string, target: (items: readonly LayerItem[]) => number): Promise<WriteOutcome | null> {
-        const before = topFirst(this.#cell.state.list.items);
-        const changes = orderChanges(before, moved(before, id, target(before)));
+        const displayed = this.#cell.state.list.items;
+        const before = topFirst(displayed);
+        const position = target(displayed);
+        const neighbour = displayed[position];
+        if (neighbour === undefined || neighbour.id === id) {
+            return null;
+        }
+        const remaining = before.filter((item) => item.id !== id);
+        const below = position > displayed.findIndex((item) => item.id === id);
+        const stackIndex = remaining.findIndex((item) => item.id === neighbour.id) + Number(below);
+        const changes = orderChanges(before, moved(before, id, stackIndex));
         if (changes.length === 0 || this.#cell.state.reordering) {
             return null;
         }

@@ -4,7 +4,7 @@
  * order never delivered, until it is ordered again or its mark taken back); every open order counts in Work's tab
  * (finding 54 of 2026-11-01). A reminder to pay is no longer the admin's to clear once it was sent: it waits like any order.
  */
-import type { AdminContentKey, UiLocale, OrderState } from '@hcm/shared';
+import { compareNewestFirst, type AdminContentKey, type UiLocale, type OrderState } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { current } from '../../editing/states.js';
@@ -72,10 +72,11 @@ export function ordersGroup(context: ImageryContext): TemplateResult {
     if (orders.length === 0) {
         return EMPTY;
     }
+    orders.sort((a, b) => compareNewestFirst(a, b) || Number(needsYou(b)) - Number(needsYou(a)));
     return html`<section class="section" aria-labelledby="imagery-orders">
         <h3 id="imagery-orders">${contentText(context.locale, 'adminContent.orders.group')}</h3>
         <ul class="rows">
-            ${orders.toSorted((a, b) => Number(needsYou(b)) - Number(needsYou(a))).map((scene) => orderRow(context, scene))}
+            ${orders.map((scene) => orderRow(context, scene))}
         </ul>
     </section>`;
 }

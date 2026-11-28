@@ -5,7 +5,7 @@
  * side compared now), and the compared layer's source, which the bar credits because the second map's own attribution is
  * hidden (one Mapbox logo and attribution on the map, the viewer map's). Pure; texts in the state's language.
  */
-import { overlayLabel, translate, type Manifest } from '@hcm/shared';
+import { compareNewestFirst, overlayLabel, translate, type Manifest } from '@hcm/shared';
 import { localizedCredit } from '@hcm/shared/credits';
 import type { CompareChoice, CompareUiProps } from '@hcm/ui/viewer/compare';
 
@@ -31,11 +31,11 @@ function mainSides(state: ViewerState): ReadonlySet<string | null> {
 }
 
 /**
- * The sides to compare with: the historical layers oldest first (the timeline's order), then today, leaving out what the
+ * The sides to compare with: the historical layers newest first (the timeline's order), then today, leaving out what the
  * main side shows (a side compared with itself) but never the side compared now.
  */
 export function compareChoices(state: ViewerState, manifest: Manifest): readonly CompareChoice[] {
-    const layers = [...manifest.layers].sort((a, b) => a.year - b.year);
+    const layers = [...manifest.layers].sort(compareNewestFirst);
     const shown = mainSides(state);
     const compared = state.compare?.layerId;
     const all: readonly CompareChoice[] = [

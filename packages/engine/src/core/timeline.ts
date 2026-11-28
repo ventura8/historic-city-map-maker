@@ -3,14 +3,14 @@
  * layer). A year without a layer snaps to the nearest stop; photos are "near" a stop within `PHOTO_YEAR_WINDOW`
  * years; POIs are not filtered by the stop (every POI of a category shows, since 2026-11-22).
  */
-import { isPhotoNearYear, type Layer, type Photo } from '@hcm/shared';
+import { compareNewestFirst, isPhotoNearYear, type Layer, type Photo } from '@hcm/shared';
 
 /** Photos within this many years of the selected stop are "near this year" (defined once, in @hcm/shared). */
 export { PHOTO_YEAR_WINDOW } from '@hcm/shared';
 
-/** The distinct layer years, oldest first. */
+/** The distinct layer years, newest first. */
 export function timelineYears(layers: readonly Pick<Layer, 'year'>[]): readonly number[] {
-    return [...new Set(layers.map((layer) => layer.year))].sort((a, b) => a - b);
+    return [...new Set(layers.map((layer) => layer.year))].sort(compareNewestFirst);
 }
 
 /**
@@ -21,10 +21,12 @@ export function snapYear(year: number | null, years: readonly number[]): number 
     if (year === null || !Number.isFinite(year)) {
         return null;
     }
-    return years.reduce<number | null>(
-        (best, candidate) => (best === null || Math.abs(candidate - year) < Math.abs(best - year) ? candidate : best),
-        null,
-    );
+    return [...years]
+        .sort(compareNewestFirst)
+        .reduce<number | null>(
+            (best, candidate) => (best === null || Math.abs(candidate - year) <= Math.abs(best - year) ? candidate : best),
+            null,
+        );
 }
 
 /** The ids of the layers of a stop (none for "today"). */

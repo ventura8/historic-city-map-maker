@@ -484,7 +484,7 @@ describe('compare labels and the camera link', () => {
 
         expect(mainSideLabel(state)).toBe('Today');
         expect(mainSideLabel(shown)).toBe('Corona 1966 (EN), Corona 1966 (EN)');
-        expect(compareChoices(state, city).map((choice) => choice.layerId)).toEqual(['kh4-1966', 'kh9-1980']);
+        expect(compareChoices(state, city).map((choice) => choice.layerId)).toEqual(['kh9-1980', 'kh4-1966']);
         expect(compareCredit(state, city, 'kh4-1966')).toBe('Source: USGS EROS');
         expect(compareCredit(state, city, null)).toBe('');
     });
@@ -500,9 +500,9 @@ describe('compare labels and the camera link', () => {
         // The main side shows 1966: comparing it with itself is no choice; today is.
         expect(ids(mainShows(['kh4-1966']), 'kh9-1980')).toEqual(['kh9-1980', null]);
         // Today on the main side: today is no choice, unless it is the side compared now (the chooser keeps it).
-        expect(ids(state, 'kh4-1966')).toEqual(['kh4-1966', 'kh9-1980']);
-        expect(ids(state, null)).toEqual(['kh4-1966', 'kh9-1980', null]);
-        expect(ids(mainShows(['kh4-1966']), 'kh4-1966')).toEqual(['kh4-1966', 'kh9-1980', null]);
+        expect(ids(state, 'kh4-1966')).toEqual(['kh9-1980', 'kh4-1966']);
+        expect(ids(state, null)).toEqual(['kh9-1980', 'kh4-1966', null]);
+        expect(ids(mainShows(['kh4-1966']), 'kh4-1966')).toEqual(['kh9-1980', 'kh4-1966', null]);
     });
 
     it('happyPath_theComparedStateShowsOnlyItsLayerAndNoToggle', () => {

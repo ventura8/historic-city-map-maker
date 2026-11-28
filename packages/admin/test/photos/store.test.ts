@@ -23,11 +23,12 @@ describe('the photo placement background', () => {
         seedPhoto(world, 'p1');
         world.store.docs.set(FIRESTORE_PATHS.layer(CITY, 'corona'), layerDoc({ year: 1968, defaultVisible: false }));
         world.store.docs.set(FIRESTORE_PATHS.layer(CITY, 'plan'), layerDoc({ year: 1980, defaultVisible: false }));
+        world.store.docs.set(FIRESTORE_PATHS.layer(CITY, 'later'), layerDoc({ year: 1980, date: '1980-11-04' }));
         store.open(['p1']);
         store.intents.attachMap(CONTAINER, () => undefined);
         await settle();
         const draft = store.state.editor?.value;
-        expect(store.state.backgrounds.map(({ id }) => id)).toEqual(['mapbox.satellite', 'plan', 'corona']);
+        expect(store.state.backgrounds.map(({ id }) => id)).toEqual(['mapbox.satellite', 'later', 'plan', 'corona']);
         store.intents.selectBackground('mapbox.satellite');
         expect([...world.maps.port.backgrounds]).toEqual(['mapbox.satellite']);
         store.intents.selectBackground('plan');
@@ -38,6 +39,23 @@ describe('the photo placement background', () => {
         expect([...world.maps.port.backgrounds]).toEqual([]);
         expect(world.maps.created).toHaveLength(1);
         expect(store.state.editor?.value).toEqual(draft);
+        store.destroy();
+    });
+
+    it('orders saved backgrounds without a year by range end and then undated title', async () => {
+        const { world, store } = area();
+        const { year, ...undated } = layerDoc();
+        const layers = [
+            { id: 'a', label: 'Zulu' },
+            { id: 'z', label: 'Atlas' },
+            { id: 'survey', label: 'Survey', yearEnd: year },
+        ];
+        for (const { id, label, ...dates } of layers) {
+            world.store.docs.set(FIRESTORE_PATHS.layer(CITY, id), { ...undated, ...dates, label: { ro: label } });
+        }
+        store.open([]);
+        await settle();
+        expect(store.state.backgrounds.map(({ id }) => id)).toEqual(['mapbox.satellite', 'survey', 'z', 'a']);
         store.destroy();
     });
 

@@ -48,6 +48,8 @@ export interface PhotoRowPort {
     readonly id: string;
     readonly title: { readonly ro: string; readonly en?: string | undefined };
     readonly year: number | null;
+    readonly month?: number | undefined;
+    readonly day?: number | undefined;
     readonly yearEnd: number | null;
     readonly author: string | null;
     readonly thumb: string | null;

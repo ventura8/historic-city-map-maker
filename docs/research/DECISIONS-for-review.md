@@ -7386,6 +7386,3 @@ A tool configuration change that keeps the runners working within a machine CPU 
 
 The admin's photo editor may show today's Mapbox Satellite (`mapbox.satellite`, `packages/admin/src/photos/backgrounds.ts`, added in t864) behind the map where an editor places a photo's viewpoint and view cone. The owner kept it after this question: the point is placed by eye, nothing is traced or extracted from the imagery, and the photo is shown again on a Mapbox map. The hard rule stays as written for imagery: Mapbox Satellite is never used to align imagery, so the georeferencer, the pipeline and every calibration step keep OSM and Sentinel-2 as their only references, and the georeferencer's firewall keeps blocking it. Rejected: replacing it with Sentinel-2 cloudless in the photo editor (10 m is coarse for a street-level viewpoint).
 
-## 258. Refresh shared and UI declarations for viewer search (2026-11-28)
-
-The shared and UI source projects now store their incremental compiler records in their respective `.tsbuild/src.tsbuildinfo` files. This makes the next solution build regenerate both declaration sets before checking the viewer search consumers.

@@ -131,7 +131,7 @@ describe('<hcm-map-viewer> the timeline per size class (the owner, 2026-11-08)',
         { width: 915, height: 412 },
         { width: 768, height: 1024 },
     ])('badPath_at $width x $height: theSelectedYearsPillHidesNoOtherYearsLabel', async (size) => {
-        const stops = [...YEARS, null];
+        const stops = [...YEARS.toReversed(), null];
         const { element, store } = await viewerAt(size, YEARS[0]);
         for (const [selected, year] of stops.entries()) {
             store.set({ year });

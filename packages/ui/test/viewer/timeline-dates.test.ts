@@ -20,13 +20,13 @@ describe('timeline dates', () => {
         expect(countOf(counts, null)).toBe(0);
     });
 
-    it('happyPath_theDatesInTheVisitorsLanguageOldestFirstUndatedLast', () => {
+    it('happyPath_theDatesInTheVisitorsLanguageNewestFirstUndatedLast', () => {
         expect(dateItems(LAYERS, 1966, 'en')).toEqual([
-            { id: 'b', date: 'April 12, 1966', label: 'Corona A (EN)' },
             { id: 'a', date: 'September 3, 1966', label: 'Corona B (EN)' },
+            { id: 'b', date: 'April 12, 1966', label: 'Corona A (EN)' },
             { id: 'c', date: '1966', label: 'Map 1966' },
         ]);
-        expect(dateItems(LAYERS, 1966, 'ro')[0]?.date).toBe('12 aprilie 1966');
+        expect(dateItems(LAYERS, 1966, 'ro')[0]?.date).toBe('3 septembrie 1966');
     });
 
     it('badPath_aMonthAloneOrNoDateShowsWhatIsKnown', () => {

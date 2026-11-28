@@ -37,8 +37,8 @@ describe('places: the old maps a street is traced on', () => {
         const store = opened(withLayers());
 
         expect(store.state.traceLayers).toEqual([
-            { id: 'plan-1911', label: { ro: 'Planul 1911', en: 'The 1911 plan' }, year: 1911 },
             { id: 'corona-1968', label: { ro: 'Corona 1968' }, year: 1968 },
+            { id: 'plan-1911', label: { ro: 'Planul 1911', en: 'The 1911 plan' }, year: 1911 },
         ]);
         expect(store.state.traceOpacity).toBe(DEFAULT_TRACE_OPACITY);
     });
@@ -99,7 +99,7 @@ describe('places: the old maps a street is traced on', () => {
         const store = opened(world);
         world.store.fail(FIRESTORE_PATHS.layers(CITY), { kind: 'denied', code: 'permission-denied' });
         store.intents.retry();
-        expect(store.state.traceLayers.map((layer) => layer.id)).toEqual(['plan-1911', 'corona-1968']);
+        expect(store.state.traceLayers.map((layer) => layer.id)).toEqual(['corona-1968', 'plan-1911']);
         store.close();
     });
 

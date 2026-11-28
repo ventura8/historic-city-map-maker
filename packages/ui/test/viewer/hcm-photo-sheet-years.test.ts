@@ -41,8 +41,8 @@ describe('photoMapYears', () => {
     });
 
     it('happyPath_upToThreeNearYearsNearestFirst', () => {
-        expect(photoMapYears({ year: 1970 }, [1960, 1962, 1966, 1975, 1979, 1981, null])).toEqual({ near: [1966, 1975, 1962] });
-        expect(photoMapYears({ year: 1971 }, [1961, 1981, null])).toEqual({ near: [1961, 1981] });
+        expect(photoMapYears({ year: 1970 }, [1960, 1962, 1966, 1975, 1979, 1981, null])).toEqual({ near: [1975, 1966, 1962] });
+        expect(photoMapYears({ year: 1971 }, [1961, 1981, null])).toEqual({ near: [1981, 1961] });
     });
 
     it('badPath_nothingBeyondTenYearsOrWithoutADate', () => {

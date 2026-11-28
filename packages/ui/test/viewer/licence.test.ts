@@ -99,7 +99,7 @@ describe('<hcm-licence-panel> @S-V92-HAPPY-PANEL', () => {
 
     it('happyPath_statesEachLayersRightsAndItsDownload', async () => {
         const panel = await mount();
-        expect(shadowQueryAll(panel, 'li[data-layer]').map((row) => row.dataset['layer'])).toEqual(['scan-1900', 'kh4-1966', 'kh9-1977']);
+        expect(shadowQueryAll(panel, 'li[data-layer]').map((row) => row.dataset['layer'])).toEqual(['kh9-1977', 'kh4-1966', 'scan-1900']);
         expect(shadowQuery(panel, 'li[data-layer="kh9-1977"] a[data-download="pmtiles"]').getAttribute('href')).toMatch(
             /tiles\/kh9\.pmtiles$/,
         );

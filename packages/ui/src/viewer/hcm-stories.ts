@@ -5,6 +5,7 @@
  * and its places and photos as buttons that open them. A figure whose photo the manifest does not list is left out.
  */
 import {
+    compareNewestFirst,
     DEFAULT_LOCALE,
     parseStory,
     storyFigureIds,
@@ -42,7 +43,7 @@ function poiSelectEvent(poiId: string): CustomEvent<{ readonly poiId: string }> 
 
 /** The stories that name `id` among their photos (`photoIds`) or places (`poiIds`), as buttons that open them. */
 export function relatedStories(stories: readonly Story[], key: 'photoIds' | 'poiIds', id: string, locale: ViewerLocale): TemplateResult {
-    const related = stories.filter((story) => story[key]?.includes(id) === true);
+    const related = stories.filter((story) => story[key]?.includes(id) === true).sort(compareNewestFirst);
     if (related.length === 0) {
         return EMPTY;
     }
@@ -208,7 +209,7 @@ export class HcmStories extends LitElement {
 
     /** Oldest first; a story without a year after every dated one. */
     #list(): TemplateResult {
-        const sorted = this.stories.toSorted((a, b) => (a.yearStart ?? 9999) - (b.yearStart ?? 9999));
+        const sorted = this.stories.toSorted(compareNewestFirst);
         return html`<ul class="stories" aria-label=${translate(this.locale, 'stories.title')}>
             ${sorted.map((story) => this.#item(story))}
         </ul>`;

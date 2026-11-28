@@ -18,6 +18,7 @@ export interface ArchiveJoinCandidate {
     readonly layerId: string;
     readonly label: LayerVersionDoc['label'];
     readonly year: number;
+    readonly date?: string | undefined;
     readonly state: LayerVersionState;
 }
 
@@ -80,7 +81,14 @@ function candidatesOf(base: ArchiveJoinBase, docs: readonly Stored<LayerVersionD
             best.set(doc.data.layerId, doc);
         }
     }
-    return [...best.values()].map(({ id, data }) => ({ id, layerId: data.layerId, label: data.label, year: data.year, state: data.state }));
+    return [...best.values()].map(({ id, data }) => ({
+        id,
+        layerId: data.layerId,
+        label: data.label,
+        year: data.year,
+        date: data.date,
+        state: data.state,
+    }));
 }
 
 /** The year's maps the open one may be joined with (none when the read fails: the card then shows nothing). */

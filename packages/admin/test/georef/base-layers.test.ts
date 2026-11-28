@@ -51,10 +51,10 @@ describe('what the map pane shows', () => {
         georef.intents.attachMap(host());
         await settle();
 
-        // The published layers, oldest first; the draft is not offered; nothing is drawn until one is chosen.
+        // The published layers, newest first; the draft is not offered; nothing is drawn until one is chosen.
         expect(georef.state.baseLayers).toEqual([
-            { id: 'plan-1911', label: { ro: 'Planul 1911' }, year: 1911 },
             { id: 'corona-1968', label: { ro: 'Corona 1968' }, year: 1968 },
+            { id: 'plan-1911', label: { ro: 'Planul 1911' }, year: 1911 },
         ]);
         expect([georef.state.base, drawn(map)]).toEqual([null, []]);
 

@@ -3,6 +3,7 @@
  * labels note and (M27, `docs/research/M27-lost-streets.md`) the split of the pinned POI categories from the list below.
  */
 import {
+    compareNewestFirst,
     categoryGroups,
     overlayLabel,
     poiIcon,
@@ -85,11 +86,9 @@ function subgroupsOf(overlay: Overlay, manifest: Manifest, locale: ViewerLocale)
  * their order. The other rows (photos, places) keep their places. Only the rows: the drawing order is the overlays' own.
  */
 function newestFirst(overlays: readonly Overlay[], layers: ReadonlyMap<string, Manifest['layers'][number]>): readonly Overlay[] {
-    const when = (overlay: Overlay): number => {
-        const layer = layers.get(overlay.id);
-        return layer === undefined ? 0 : Number((layer.date ?? `${String(layer.year)}-01-01`).replaceAll('-', ''));
-    };
-    const sorted = overlays.filter((overlay) => overlay.kind === 'raster').sort((a, b) => when(b) - when(a));
+    const sorted = overlays
+        .filter((overlay) => overlay.kind === 'raster')
+        .sort((a, b) => compareNewestFirst(layers.get(a.id) ?? {}, layers.get(b.id) ?? {}));
     return overlays.map((overlay) => (overlay.kind === 'raster' ? (sorted.shift() ?? overlay) : overlay));
 }
 

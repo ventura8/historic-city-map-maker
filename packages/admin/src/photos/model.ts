@@ -50,6 +50,8 @@ export interface PhotoRow {
     readonly id: string;
     readonly title: { readonly ro: string; readonly en?: string | undefined };
     readonly year: number | null;
+    readonly month?: number | undefined;
+    readonly day?: number | undefined;
     readonly yearEnd: number | null;
     readonly author: string | null;
     /** The thumbnail's https URL; null while processing or after a failure. */
@@ -76,6 +78,8 @@ export function photoRow(stored: Stored<PhotoDoc>, checkPlace: boolean): PhotoRo
         id: stored.id,
         title: photo.title,
         year: nullable(photo.year),
+        month: photo.month,
+        day: photo.day,
         yearEnd: nullable(photo.yearEnd),
         author: nullable(photo.author),
         thumb: nullable(photo.image?.thumb),

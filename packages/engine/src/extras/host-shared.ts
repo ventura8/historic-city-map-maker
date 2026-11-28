@@ -7,6 +7,7 @@
 export {
     DEFAULT_FOV,
     PHOTOS_OVERLAY_ID,
+    compareNewestFirst,
     conePolygon,
     createViewerGuard,
     findOverlay,

@@ -13,6 +13,7 @@
  * bearing (V62).
  */
 import {
+    compareNewestFirst,
     DEFAULT_LOCALE,
     isPhotoNearYear,
     shownLanguage,
@@ -64,18 +65,24 @@ export function locateOffset(mode: SheetMode, sheet: DOMRect | undefined, map: D
 
 /**
  * The layer years a photo's date names (the owner 2026-11-09): the first of `stops` its span holds (`match`), else up to three
- * within ten years of it, nearest first (the older on a tie). An undated photo names none.
+ * within ten years of it, newest first (the older on a tie). An undated photo names none.
  */
 export function photoMapYears(
     photo: Pick<Photo, 'year' | 'yearEnd'>,
     stops: readonly TimelineStop[],
 ): { readonly match: number | undefined; readonly near: readonly number[] } {
-    const years = stops.filter((stop) => stop !== null);
+    const years = stops.filter((stop) => stop !== null).sort(compareNewestFirst);
     const match = years.find((year) => isPhotoNearYear(photo, year, 0));
     // The distance to the span [year, yearEnd] orders as |2y - year - yearEnd| does: the span's length is the same for all.
     const { year: start = 0, yearEnd: end = start } = photo;
     const near = years.filter((year) => match === undefined && isPhotoNearYear(photo, year));
-    return { match, near: near.toSorted((a, b) => Math.abs(2 * a - start - end) - Math.abs(2 * b - start - end)).slice(0, 3) };
+    return {
+        match,
+        near: near
+            .toSorted((a, b) => Math.abs(2 * a - start - end) - Math.abs(2 * b - start - end))
+            .slice(0, 3)
+            .sort(compareNewestFirst),
+    };
 }
 
 export class HcmPhotoSheet extends LitElement {
@@ -297,7 +304,7 @@ export class HcmPhotoSheet extends LitElement {
             ${this.#nearYears(near)}`;
     }
 
-    /** Up to three chips of the layer years near the photo's, nearest first, one under another (48 px targets); none: nothing. */
+    /** Up to three chips of the layer years near the photo's, newest first, one under another (48 px targets); none: nothing. */
     #nearYears(near: readonly number[]): TemplateResult | typeof nothing {
         return near.length === 0 ? nothing : html`<section>${near.map((year) => this.#mapYear(year, this.#mapOf(year)))}</section>`;
     }

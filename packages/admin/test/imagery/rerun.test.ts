@@ -59,9 +59,9 @@ describe('Find: a narrowing filter reads past the first page', () => {
 
         expect(firstPage).toBe(123);
         expect(imagery.state.visible.map((scene) => [scene.year, scene.status])).toEqual([
-            [1984, 'imported'],
-            [1991, 'imported'],
             [2008, 'imported'],
+            [1991, 'imported'],
+            [1984, 'imported'],
         ]);
     });
 

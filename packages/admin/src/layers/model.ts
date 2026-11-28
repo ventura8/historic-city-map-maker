@@ -12,6 +12,7 @@ export interface LayerItem {
     readonly id: string;
     readonly label: LayerDoc['label'];
     readonly year: number;
+    readonly date?: string | undefined;
     readonly status: LayerDoc['status'];
     readonly published: boolean;
     readonly order: number;
@@ -34,7 +35,15 @@ export interface LayerItem {
 export function layerItemOf(doc: Stored<LayerDoc>): LayerItem {
     const layer = doc.data;
     return {
-        ...{ id: doc.id, label: layer.label, year: layer.year, status: layer.status, published: layer.published, order: layer.order },
+        ...{
+            id: doc.id,
+            label: layer.label,
+            year: layer.year,
+            date: layer.date,
+            status: layer.status,
+            published: layer.published,
+            order: layer.order,
+        },
         ...{
             opacity: layer.opacity,
             defaultVisible: layer.defaultVisible,

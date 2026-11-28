@@ -87,14 +87,14 @@ describe('the filters', () => {
         scene('free-tie', { acquisitionDate: '1965-01-01', rank: { score: 60, reasons: [], version: 1 } }),
     ];
 
-    it('happyPath_freeFirstThenTheScoreThenTheOldestRejectedHidden', () => {
-        expect(visibleScenes(scenes, DEFAULT_FILTERS).map((item) => item.id)).toEqual(['free-best', 'free-tie', 'free-old']);
+    it('happyPath_newestFirstWithFreeAndRankedScenesFirstOnEqualDates', () => {
+        expect(visibleScenes(scenes, DEFAULT_FILTERS).map((item) => item.id)).toEqual(['free-best', 'free-old', 'free-tie']);
         expect(visibleScenes(scenes, { ...DEFAULT_FILTERS, freeOnly: false, hideRejected: false }).map((item) => item.id)).toEqual([
             'free-best',
             'rejected',
-            'free-tie',
             'free-old',
             'paid',
+            'free-tie',
         ]);
     });
 

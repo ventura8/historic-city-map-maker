@@ -6,7 +6,7 @@
  * batch: the layers' `opacity` and `defaultVisible`, `photosOverlay.defaultOpacity` of the city, the categories'
  * `defaultOpacity`. A visitor's own `op=` in a link still wins in the viewer (S-A36-BAD-LINK-STILL-WINS).
  */
-import { DEFAULT_PHOTOS_OPACITY, FIRESTORE_PATHS, PHOTOS_OVERLAY_ID, translate, type OverlayKind } from '@hcm/shared';
+import { compareNewestFirst, DEFAULT_PHOTOS_OPACITY, FIRESTORE_PATHS, PHOTOS_OVERLAY_ID, translate, type OverlayKind } from '@hcm/shared';
 
 import type { BatchWrite } from '../content/services.js';
 import type { LayerItem } from '../layers/model.js';
@@ -66,7 +66,7 @@ function categoryRow(category: CategoryItem, edit: number | undefined): OverlayR
 
 /** The rows in the viewer's order: layers by year (top first within a year), the photos, the categories. */
 export function overlayRows(base: OverlayBase, edits: OverlayEdits): OverlayRow[] {
-    const layers = base.layers.toSorted((a, b) => a.year - b.year || b.order - a.order);
+    const layers = base.layers.toSorted(compareNewestFirst);
     const categories = base.categories.toSorted((a, b) => a.order - b.order || a.id.localeCompare(b.id));
     const photos: OverlayRow = {
         ...{ id: PHOTOS_OVERLAY_ID, kind: 'photos', label: PHOTOS_LABEL, visible: true },

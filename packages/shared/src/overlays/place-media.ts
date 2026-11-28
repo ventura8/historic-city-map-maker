@@ -5,6 +5,7 @@
  * in `photoIds` (in that order, which the place editor sets) or when the photo names the place in `placeIds` (after them,
  * by year, then id). Unknown ids are skipped; nothing here reads more than the manifest.
  */
+import { compareNewestFirst } from '../newest-first.js';
 import { photoKindOf, type Layer, type Manifest, type Photo, type PhotoKind, type UnplacedPhoto } from '../schemas/manifest.js';
 import { localized, translate, type ViewerLocale } from '../i18n/index.js';
 import type { Poi, PoiCategory } from '../schemas/poi.js';
@@ -40,17 +41,13 @@ interface MediaSource {
 const names = (item: { readonly placeIds?: readonly string[] | undefined }, placeId: string): boolean =>
     item.placeIds?.includes(placeId) === true;
 
-function byYear(a: { readonly id: string; readonly year?: number | undefined }, b: typeof a): number {
-    return (a.year ?? Number.MAX_SAFE_INTEGER) - (b.year ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id);
-}
-
 /** The photos of `poi`: its own `photoIds` first, in order, then the photos naming it, each once. */
 function placePhotos(poi: Pick<Poi, 'id' | 'photoIds'>, photos: MediaSource['photos']): (Photo | UnplacedPhoto)[] {
     const byId = new Map(photos.map((photo) => [photo.id, photo]));
     const listed = (poi.photoIds ?? []).flatMap((id) => byId.get(id) ?? []);
     const seen = new Set(listed.map((photo) => photo.id));
-    const naming = photos.filter((photo) => !seen.has(photo.id) && names(photo, poi.id)).toSorted(byYear);
-    return [...listed, ...naming];
+    const naming = photos.filter((photo) => !seen.has(photo.id) && names(photo, poi.id));
+    return [...listed, ...naming].sort(compareNewestFirst);
 }
 
 /** `levels` with `layer` added to its level (the first label of an order names it). */
@@ -77,7 +74,7 @@ function planLevels(layers: readonly Layer[], interior: readonly (Photo | Unplac
 export function placeMedia(poi: Pick<Poi, 'id' | 'photoIds'>, source: MediaSource): PlaceMedia {
     const photos = placePhotos(poi, source.photos);
     const ofKind = (kind: PhotoKind) => photos.filter((photo) => photoKindOf(photo) === kind);
-    const layers = source.layers.filter((layer) => names(layer, poi.id)).toSorted(byYear);
+    const layers = source.layers.filter((layer) => names(layer, poi.id)).toSorted(compareNewestFirst);
     return {
         maps: layers.filter((layer) => layer.level === undefined),
         plans: planLevels(layers, ofKind('interior')),

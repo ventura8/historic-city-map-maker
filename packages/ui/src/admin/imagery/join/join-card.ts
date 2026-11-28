@@ -5,6 +5,7 @@
  * estimates, worded "about"; the report's are measured. A join closes the gap between frames and does not improve their
  * absolute error, and the card says so.
  */
+import { compareNewestFirst } from '@hcm/shared';
 import {
     CITY_MIN_COVERAGE_PCT,
     MAX_TARGET_YEARS,
@@ -144,12 +145,12 @@ function dateRow(context: ImageryContext, row: DatePlanRow): TemplateResult {
     </li>`;
 }
 
-/** Whole-city dates: the plan's rows, the best first (the server's order). */
+/** Whole-city dates: the plan's rows, newest first. */
 export function dateRows(context: ImageryContext): TemplateResult {
     return html`<section class="section" aria-labelledby="jd" data-join-dates>
         <h3 id="jd">${contentText(context.locale, 'adminContent.imagery.join.datesTitle')}</h3>
         <ul class="rows">
-            ${context.view.dates.map((row) => dateRow(context, row))}
+            ${context.view.dates.toSorted(compareNewestFirst).map((row) => dateRow(context, row))}
         </ul>
     </section>`;
 }

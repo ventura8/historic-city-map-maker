@@ -7,6 +7,7 @@
  * worker with its progress and Cancel (`local-import.ts`).
  */
 import {
+    compareNewestFirst,
     archiveDocSchema,
     cityDocSchema,
     FIRESTORE_PATHS,
@@ -60,12 +61,16 @@ interface OpenArchive {
 }
 
 /** The routed archive's report as the page reads it. */
+function archiveDate(series: ArchiveDoc['series'][number]) {
+    return { year: series.yearLabel === '?' ? undefined : series.year, title: series.title };
+}
+
 function reportOf(archive: ArchiveDoc): NonNullable<OpenArchive['report']> {
     return {
         name: archive.name,
         files: archive.fileCount,
         bytes: archive.bytes,
-        series: archive.series,
+        series: archive.series.toSorted((a, b) => compareNewestFirst(archiveDate(a), archiveDate(b))),
         skipped: skippedOf(archive),
         imported: archive.jobs !== undefined,
         importedSeries: Object.keys(archive.jobs ?? {}),

@@ -93,7 +93,7 @@ is dragged; a fifth corner or a crossing is refused with `adminContent.photos.ar
 area translucent and dashed-outlined (`hcm-photos-area-fill` / `-line`, `packages/ui/src/map/photos.ts`) only while the
 photo is selected (the engine's `focus`) or hovered (the adapter's), at every zoom. Scenarios A195, V77.
 
-- **Where a story is found**: a Stories item in the map's menu (when the city has any) opens the list, newest year last; a
+- **Where a story is found**: a Stories item in the map's menu (when the city has any) opens the list, newest year first; a
   photo's sheet and a place's sheet list the stories that name them; a story's own link is the hash `#story=<id>` (and
   `&story=<id>` after the view), which the Share button copies while a story is open.
 - **The list** (`<hcm-story-list>`): the cover thumbnail (the first linked photo, else the first figure), the title and the years.

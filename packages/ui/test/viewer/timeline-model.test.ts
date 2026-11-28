@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { photosNearYear, stopIndex, timelineDensity, timelineStops, YEAR_GAP_PX } from '../../src/viewer/timeline-model.js';
 
 describe('timelineStops', () => {
-    it('happyPath_layerYearsAscendingWithoutDuplicatesThenToday', () => {
-        expect(timelineStops([{ year: 1977 }, { year: 1966 }, { year: 1977 }])).toEqual([1966, 1977, null]);
+    it('happyPath_layerYearsDescendingWithoutDuplicatesThenToday', () => {
+        expect(timelineStops([{ year: 1977 }, { year: 1966 }, { year: 1977 }])).toEqual([1977, 1966, null]);
     });
 
     it('badPath_noLayersLeavesOnlyToday', () => {
@@ -75,11 +75,11 @@ describe('an early first year (a plan of 1770, 2026-11-22)', () => {
     it('happyPath_theTimelineStartsAtTheEarliestLayerAndAddsOneStopNotAnEmptySpan', () => {
         const stops = timelineStops([{ year: 1977 }, { year: 1770 }, { year: 1912 }]);
 
-        expect(stops).toEqual([1770, 1912, 1977, null]);
+        expect(stops).toEqual([1977, 1912, 1770, null]);
         expect(timelineDensity(4 * YEAR_GAP_PX, stops.length - 1)).toBe('roomy');
     });
 
     it('badPath_aYearBeforeTheFirstLayerSnapsToIt', () => {
-        expect(stopIndex(timelineStops([{ year: 1770 }, { year: 1912 }]), 1500)).toBe(0);
+        expect(stopIndex(timelineStops([{ year: 1770 }, { year: 1912 }]), 1500)).toBe(1);
     });
 });

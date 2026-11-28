@@ -14,8 +14,8 @@ import { layer } from './fixtures.js';
 describe('timeline', () => {
     const layers = [layer({ id: 'a', year: 1980 }), layer({ id: 'b', year: 1966 }), layer({ id: 'c', year: 1980 })];
 
-    it('happyPath_yearsAreDistinctAndOldestFirst', () => {
-        expect(timelineYears(layers)).toEqual([1966, 1980]);
+    it('happyPath_yearsAreDistinctAndNewestFirst', () => {
+        expect(timelineYears(layers)).toEqual([1980, 1966]);
     });
 
     it('happyPath_aYearWithoutALayerSnapsToTheNearestStop', () => {

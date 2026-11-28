@@ -6,6 +6,7 @@
  * tick's own imports and its years).
  */
 import {
+    compareNewestFirst,
     imagerySettingsOf,
     MAP_THRESHOLD_MAX_RANGE,
     MAX_TARGET_YEARS,
@@ -197,7 +198,7 @@ function addYear(context: SectionContext, city: CityDoc, input: HTMLInputElement
         context.announce(contentText(context.locale, 'adminContent.imagery.settings.yearRefused', { max: String(MAX_TARGET_YEARS) }));
         return;
     }
-    edit(context, city.imagery, { targetYears: [...years, year].sort((a, b) => a - b) });
+    edit(context, city.imagery, { targetYears: [...years, year].sort(compareNewestFirst) });
     input.value = '';
 }
 
@@ -235,7 +236,7 @@ function yearsGroup(context: SectionContext, city: CityDoc, issues: readonly Val
             () => html`<p class="note" data-state="no-years">${contentText(locale, 'adminContent.imagery.settings.noYears')}</p>`,
         )}
         <ul class="rows years">
-            ${years.map((year) => yearRow(context, city, year))}
+            ${years.toSorted(compareNewestFirst).map((year) => yearRow(context, city, year))}
         </ul>
         ${when(issue !== null, () => html`<p class="error" role="alert">${contentText(locale, 'adminContent.imagery.settings.yearsInvalid')}</p>`)}
         <div class="field">

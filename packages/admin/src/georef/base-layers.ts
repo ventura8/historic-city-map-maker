@@ -4,7 +4,7 @@
  * layers are the same `cities/{city}/layers` documents the layer editor draws, on the page's one map (no second map, never Mapbox
  * Satellite), at full opacity; the warped preview is raised above the layer chosen. The choice is kept while the admin is open.
  */
-import { FIRESTORE_PATHS, layerDocSchema, MAX_LAYERS, type LayerDoc } from '@hcm/shared';
+import { compareNewestFirst, FIRESTORE_PATHS, layerDocSchema, MAX_LAYERS, type LayerDoc } from '@hcm/shared';
 import type { RasterLayerSpec } from '@hcm/ui/map';
 
 import { LiveList, type ListState } from '../content/list.js';
@@ -29,7 +29,9 @@ export interface BaseHost {
 /** A published layer as the pane's choice and as the map draws it (opaque: it is the ground the pairs are placed on). */
 function entryOf(doc: Stored<LayerDoc>): Entry | null {
     const { published, label, year } = doc.data;
-    return published ? { item: { id: doc.id, label, year }, spec: { ...rasterOf(doc.id, doc.data), opacity: 1 } } : null;
+    return published
+        ? { item: { id: doc.id, label, year, date: doc.data.date }, spec: { ...rasterOf(doc.id, doc.data), opacity: 1 } }
+        : null;
 }
 
 export class BaseLayers {
@@ -65,7 +67,9 @@ export class BaseLayers {
     }
 
     #changed(list: ListState<Entry | null>): void {
-        this.#entries = list.items.flatMap((entry) => (entry === null ? [] : [entry])).toSorted((a, b) => a.item.year - b.item.year);
+        this.#entries = list.items
+            .flatMap((entry) => (entry === null ? [] : [entry]))
+            .toSorted((a, b) => compareNewestFirst(a.item, b.item));
         const base = this.#host.cell.state.base;
         // A layer chosen before that is no longer published: back to the reference.
         const gone = list.status === 'ready' && base !== null && this.#specOf(base) === null;

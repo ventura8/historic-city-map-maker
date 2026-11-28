@@ -1,4 +1,4 @@
-import { FIRESTORE_PATHS, layerDocSchema, MAX_LAYERS, type CityRole } from '@hcm/shared';
+import { compareNewestFirst, FIRESTORE_PATHS, layerDocSchema, MAX_LAYERS, yearSchema, type CityRole } from '@hcm/shared';
 
 import type { RasterLayerSpec } from '@hcm/ui/map';
 
@@ -19,6 +19,8 @@ const CURRENT_SATELLITE: RasterLayerSpec = {
     attribution: null,
 };
 
+const backgroundSchema = layerDocSchema.partial({ year: true }).extend({ yearEnd: yearSchema.optional() });
+
 /** The city's saved map and imagery layers, including those hidden at startup in the public viewer. */
 export function photoBackgrounds(services: PhotosServices, changed: (items: PhotosState['backgrounds']) => void) {
     const { store, clock, denied, cityId } = services;
@@ -27,11 +29,18 @@ export function photoBackgrounds(services: PhotosServices, changed: (items: Phot
         clock,
         denied,
         collection: FIRESTORE_PATHS.layers(cityId),
-        schema: layerDocSchema,
+        schema: backgroundSchema,
         pageSize: MAX_LAYERS,
-        map: ({ id, data }) => ({ id, label: data.label, raster: { ...rasterOf(id, data), opacity: 1 } }),
+        map: ({ id, data }) => ({
+            id,
+            label: data.label,
+            date: data.date,
+            year: data.year,
+            yearEnd: data.yearEnd,
+            raster: { ...rasterOf(id, data), opacity: 1 },
+        }),
         changed: ({ items }) => {
-            changed([{ id: CURRENT_SATELLITE.id, label: null }, ...items]);
+            changed([{ id: CURRENT_SATELLITE.id, label: null }, ...items.toSorted(compareNewestFirst)]);
         },
     });
 }

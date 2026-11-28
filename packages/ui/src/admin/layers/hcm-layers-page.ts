@@ -4,7 +4,7 @@
  * **Link a layer**; the open layer's editor beside the list from 840 px, in its place below. Every slider previews live
  * on the page's map once one is attached (`attachPreview`); nothing is written before Save.
  */
-import { filterByQuery, MAX_LAYERS, type UiLocale } from '@hcm/shared';
+import { compareNewestFirst, filterByQuery, MAX_LAYERS, type UiLocale } from '@hcm/shared';
 import { css, html, type TemplateResult } from 'lit';
 
 import { MAPBOX_GL_CSS_URL } from '../../map/mapbox-loader.js';
@@ -156,7 +156,7 @@ export class HcmLayersPage extends AreaPage<LayersViewState, LayersIntentsPort> 
     }
 
     #rows(locale: UiLocale, view: LayersViewState, items: readonly LayerItemPort[]): TemplateResult {
-        const topFirst = items.toSorted((a, b) => b.order - a.order || b.year - a.year || a.id.localeCompare(b.id));
+        const topFirst = items.toSorted(compareNewestFirst);
         const rows = topFirst.map((layer) => ({
             id: layer.id,
             title: labelOf(layer.label, locale),

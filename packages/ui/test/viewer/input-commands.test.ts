@@ -68,8 +68,7 @@ describe('commandAllowed', () => {
 describe('runInputCommand', () => {
     it('happyPath_yearsStepAndSayTheirValue', () => {
         const store = storeWith();
-        const stops = [...new Set(layered().layers.map((layer) => layer.year))].sort((a, b) => a - b);
-        const last = stops.at(-1) ?? 0;
+        const last = Math.min(...layered().layers.map((layer) => layer.year));
 
         runInputCommand(store, 'year-previous');
         expect(store.getState().year).toBe(last);

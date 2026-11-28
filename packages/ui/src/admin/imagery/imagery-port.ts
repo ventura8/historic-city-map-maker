@@ -99,6 +99,7 @@ export interface VersionItemPort {
     readonly layerId: string;
     readonly label: { readonly ro: string; readonly en?: string | undefined };
     readonly year: number;
+    readonly date?: string | undefined;
     readonly origin: 'usgs' | 'upload' | 'regeoref' | 'crop' | 'join' | 'archive';
     readonly state: LayerVersionState;
     readonly updatedAt: string;
@@ -162,6 +163,7 @@ export interface ArchiveJoinCandidatePort {
     readonly layerId: string;
     readonly label: { readonly ro: string; readonly en?: string | undefined };
     readonly year: number;
+    readonly date?: string | undefined;
     readonly state: LayerVersionState;
 }
 

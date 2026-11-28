@@ -7,7 +7,7 @@
  * reason, rights to check, check the place) and its one-click actions (Confirm place, Confirm rights, the photo a
  * duplicate repeats). Rows far from the visible part of the pane are not rendered (`content-visibility`).
  */
-import type { UiLocale } from '@hcm/shared';
+import { compareNewestFirst, type UiLocale } from '@hcm/shared';
 import { LitElement, html, type TemplateResult } from 'lit';
 
 import { emit } from '../../components/internal.js';
@@ -239,7 +239,7 @@ export class HcmAdminPhotoList extends LitElement {
         return html`<p class="note list-count" role="status">
                 ${photoText(locale, 'adminContent.photos.count', { count: list.hasMore ? `${String(list.rows.length)}+` : String(list.rows.length) })}
             </p>
-            ${listWindow(locale, list.rows, list.hasMore, { more, items: rows })}`;
+            ${listWindow(locale, list.rows.toSorted(compareNewestFirst), list.hasMore, { more, items: rows })}`;
     }
 
     /** Loading, no photo at all (the drop zone is the action), or no loaded photo matching the search. */

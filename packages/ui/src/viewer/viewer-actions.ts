@@ -3,7 +3,7 @@
  * Show my location, `my-location.ts`) and Settings. Plain functions over `ViewerStorePort` and `ViewerServices`, so each is tested without
  * the element.
  */
-import { localized, type Layer, type Manifest, type ViewerLocale } from '@hcm/shared';
+import { compareNewestFirst, localized, type Layer, type Manifest, type ViewerLocale } from '@hcm/shared';
 
 import { layoutFor } from './layout.js';
 import { toggleMyLocation } from './my-location.js';
@@ -89,7 +89,7 @@ export async function shareViewer(store: ViewerStorePort, services: ViewerServic
 
 /** The newest of `layers`, or null without any. */
 function newestLayer(layers: readonly Pick<Layer, 'id' | 'year'>[]): string | null {
-    const [newest] = [...layers].sort((a, b) => b.year - a.year);
+    const [newest] = [...layers].sort(compareNewestFirst);
     return newest === undefined ? null : newest.id;
 }
 

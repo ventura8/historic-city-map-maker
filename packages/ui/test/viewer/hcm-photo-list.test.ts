@@ -25,12 +25,12 @@ describe('<hcm-photo-list>', () => {
         await expect.element(page.getByRole('status')).toHaveTextContent('3 fotografii');
         await expect.element(page.getByRole('list', { name: 'Lista fotografiilor' })).toBeVisible();
         expect(shadowQueryAll(element, 'button').map((button) => button.textContent.replace(/\s+/g, ' ').trim())).toEqual([
-            'Mihai Vodă Anii 1978–1979',
             'Strada Uranus Iulie 1984',
+            'Mihai Vodă Anii 1978–1979',
             'Fără an An necunoscut',
         ]);
         expect(shadowQueryAll(element, 'img')[0]?.getAttribute('src')).toBe(
-            `${location.origin}/seed/bucharest/derived/mihai-voda-1978/thumb.webp`,
+            `${location.origin}/seed/bucharest/derived/uranus-colt-mihai-voda/thumb.webp`,
         );
     });
 
@@ -43,7 +43,7 @@ describe('<hcm-photo-list>', () => {
         const element = await mountElement<HcmPhotoList>(HCM_PHOTO_LIST_TAG, { photos, locale: 'en', manifestUrl: TEST_MANIFEST_URL });
 
         await expect.element(page.getByRole('radiogroup', { name: 'Kind of photo' })).toBeVisible();
-        expect(shadowQueryAll(element, '.date')[0]?.textContent).toBe('Aerial photo · Years 1978–1979');
+        expect(shadowQueryAll(element, '.date')[1]?.textContent).toBe('Aerial photo · Years 1978–1979');
 
         await page.getByRole('radio', { name: 'Aerial' }).click();
         await expect.element(page.getByRole('status')).toHaveTextContent('1 photo');
@@ -103,7 +103,7 @@ describe('<hcm-photo-list>', () => {
 
         shadowQueryAll(element, 'button')[0]?.click();
 
-        expect(events).toEqual([{ type: 'hcm-photo-select', detail: { photoId: 'mihai-voda-1978', scroll: 0 } }]);
+        expect(events).toEqual([{ type: 'hcm-photo-select', detail: { photoId: 'uranus-1984', scroll: 0 } }]);
     });
 
     // M18 item 8: without a map this list is the page; its first rows load their thumbnails at once, the rest lazily.

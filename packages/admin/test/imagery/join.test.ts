@@ -193,7 +193,7 @@ describe('Add {year} to target years', () => {
         // The stored fields only, never a default: Firestore refuses a field written as undefined (`landsatTo`, lesson 796).
         expect(store.docs.get(FIRESTORE_PATHS.city(CITY))?.['imagery']).toStrictEqual({
             rmseThresholdM: 9,
-            targetYears: [1966, 1972, 1978],
+            targetYears: [1978, 1972, 1966],
         });
         expect(callsOf(callables, 'imagery.search')).toEqual([{ cityId: CITY }]);
         expect(imagery.state.addingYear).toBeNull();

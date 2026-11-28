@@ -24,8 +24,8 @@ describe('placeMedia', () => {
                 ],
             },
         );
-        expect(media.maps.map((item) => item.id)).toEqual(['plan-1900', 'plan-1906']);
-        expect(media.ground.map((item) => item.id)).toEqual(['listed', 'early', 'late']);
+        expect(media.maps.map((item) => item.id)).toEqual(['plan-1906', 'plan-1900']);
+        expect(media.ground.map((item) => item.id)).toEqual(['listed', 'late', 'early']);
         expect(media.aerial.map((item) => item.id)).toEqual(['sky']);
         expect(media.interior.map((item) => item.id)).toEqual(['hall']);
         expect(placeMediaKinds(media)).toEqual(['maps', 'aerial', 'ground', 'interior']);
