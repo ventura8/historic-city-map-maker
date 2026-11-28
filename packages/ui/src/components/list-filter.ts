@@ -22,9 +22,8 @@ export function hashQuery(hash: string, key = 'q'): string {
 
 /** The hash with the query under `key` set (or removed for a blank one), the rest of its parameters kept. */
 export function withHashQuery(hash: string, query: string, key = 'q'): string {
-    const at = hash.indexOf('?');
-    const path = at === -1 ? hash : hash.slice(0, at);
-    const params = new URLSearchParams(at === -1 ? '' : hash.slice(at + 1));
+    const [path = '', search = ''] = hash.split(/\?(.*)/su);
+    const params = new URLSearchParams(search);
     if (query.trim() === '') {
         params.delete(key);
     } else {
@@ -53,20 +52,23 @@ export class HcmListFilter extends LitElement {
             :host {
                 display: block;
             }
+
             .box {
                 display: flex;
                 align-items: center;
                 gap: 4px;
-                border: 1px solid var(--md-sys-color-outline, #79747e);
+                border: 1px solid var(--md-sys-color-outline);
                 border-radius: 4px;
                 padding-inline-start: 12px;
                 min-block-size: 48px;
             }
+
             label {
                 display: block;
                 margin-block-end: 4px;
                 font: var(--md-sys-typescale-body-medium-font, inherit);
             }
+
             input {
                 flex: 1;
                 min-inline-size: 0;
@@ -76,13 +78,16 @@ export class HcmListFilter extends LitElement {
                 color: inherit;
                 font: inherit;
             }
+
             input:focus-visible {
                 outline: none;
             }
+
             .box:focus-within {
-                outline: 2px solid var(--md-sys-color-primary, #6750a4);
+                outline: 2px solid var(--md-sys-color-primary);
                 outline-offset: 1px;
             }
+
             .none {
                 margin-block: 12px;
             }
@@ -151,9 +156,9 @@ export class HcmListFilter extends LitElement {
         this.renderRoot.querySelector('input')?.focus();
     };
 
-    #none(): TemplateResult | typeof nothing {
+    #none(): TemplateResult {
         if (!this.empty || this.value.trim() === '') {
-            return nothing;
+            return html``;
         }
         return html`<div class="none" role="status">
             <p>${this.emptyText}</p>

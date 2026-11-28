@@ -6,6 +6,9 @@
 
 const MARKS = /\p{M}/gu;
 
+/** A row's searchable value: a text, a number, or a field the row lacks. */
+export type FilterField = string | number | null | undefined;
+
 /** A text folded for matching: decomposed, without its combining marks, lower case, trimmed. */
 export function foldText(text: string): string {
     return text.normalize('NFD').replaceAll(MARKS, '').toLowerCase().trim();
@@ -19,7 +22,7 @@ export function queryWords(query: string): readonly string[] {
 }
 
 /** A row's searchable values (texts, numbers, missing fields) as one folded haystack. */
-function haystack(fields: readonly (string | number | null | undefined)[]): string {
+function haystack(fields: readonly FilterField[]): string {
     return fields
         .filter((field) => field !== null && field !== undefined)
         .map((field) => foldText(String(field)))
@@ -27,7 +30,7 @@ function haystack(fields: readonly (string | number | null | undefined)[]): stri
 }
 
 /** True when every word of the query appears in the fields (a blank query matches every row). */
-export function matchesQuery(query: string, fields: readonly (string | number | null | undefined)[]): boolean {
+export function matchesQuery(query: string, fields: readonly FilterField[]): boolean {
     const words = queryWords(query);
     if (words.length === 0) {
         return true;
@@ -37,7 +40,7 @@ export function matchesQuery(query: string, fields: readonly (string | number | 
 }
 
 /** The items whose fields match the query, in their order. */
-export function filterByQuery<T>(items: readonly T[], query: string, fields: (item: T) => readonly (string | number | null | undefined)[]): T[] {
+export function filterByQuery<T>(items: readonly T[], query: string, fields: (item: T) => readonly FilterField[]): T[] {
     if (queryWords(query).length === 0) {
         return [...items];
     }
