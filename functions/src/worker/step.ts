@@ -196,11 +196,18 @@ async function workerStep(deps: StepDeps, caller: VerifiedCaller, request: Reque
             return listIds(deps, call, request.jobId, op.collection);
         case 'create':
             return createLine(deps, call, request.jobId, op);
-        case 'update': {
-            const context = { call, jobId: request.jobId, now: deps.clock.now(), red: await guardIsRed(deps.documents) };
-            return updateDocument(deps.documents, context, op);
-        }
+        case 'update':
+            return update(deps, call, request.jobId, op);
     }
+}
+
+async function update(deps: StepDeps, call: WorkerCall, jobId: string, op: Extract<Op, { op: 'update' }>): Promise<Response> {
+    const context = { call, jobId, now: deps.clock.now(), red: await guardIsRed(deps.documents), share: op.share };
+    const answer = await updateDocument(deps.documents, context, op);
+    if (answer.ok && op.share?.profile === 'paused') {
+        deps.log.info('worker heartbeat reports a pause', { workerId: call.workerId, cityId: call.cityId, jobId, reason: op.share.why });
+    }
+    return answer;
 }
 
 /** The `worker-step` callable. */

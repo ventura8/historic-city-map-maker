@@ -199,7 +199,13 @@ export const workerImageResponseSchema = z.strictObject({
 /** `worker.step`: one document operation of the claimed job's run (the pipeline's `DocumentStore`). */
 export const workerStepOpSchema = z.discriminatedUnion('op', [
     z.strictObject({ op: z.literal('get'), path: documentPathSchema }),
-    z.strictObject({ op: z.literal('update'), path: documentPathSchema, fields: fieldsSchema, ifUpdateTime: updateTimeSchema.optional() }),
+    z.strictObject({
+        op: z.literal('update'),
+        path: documentPathSchema,
+        fields: fieldsSchema,
+        ifUpdateTime: updateTimeSchema.optional(),
+        share: workerShareSchema.optional(),
+    }),
     z.strictObject({ op: z.literal('create'), path: documentPathSchema, data: fieldsSchema }),
     z.strictObject({ op: z.literal('list'), collection: documentPathSchema }),
 ]);

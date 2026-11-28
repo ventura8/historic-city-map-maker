@@ -10,6 +10,7 @@ import type {
     RunChoice,
     RunPlace,
     WorkerAi,
+    WorkerDoc,
     WorkerMachine,
     WorkerProfileChoice,
     WorkerRemoval,
@@ -27,7 +28,7 @@ export interface CloudRunUsePort {
 
 /** Pause (2026-11-13): who paused a job or a computer (an account, or `computer`), when, and until when (ISO, or null). */
 interface PausedPort {
-    readonly by: string;
+    readonly by: string | null;
     readonly at: string;
     readonly until: string | null;
 }
@@ -48,6 +49,7 @@ export interface WorkerSeenPort {
     /** Its local AI (`docs/research/M10-local-ai.md`), or null for a worker older than it. */
     readonly ai: WorkerAi | null;
     /** Pause this computer: who, when, until when; null while it works. */
+    readonly autoHold?: WorkerDoc['autoHold'];
     readonly paused: PausedPort | null;
 }
 

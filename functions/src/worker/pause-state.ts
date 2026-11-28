@@ -9,18 +9,18 @@ import { PAUSED_BY_COMPUTER, timestampToDate, type JobDoc, type TimestampLike, t
 import { omit } from '../api/objects.js';
 import { at } from './holder.js';
 
-/** The worker's pause as recorded; W5's list (household) recorded only when, and the account that owns the worker stands for who. */
-function pauseOf(worker: WorkerDoc): WorkerDoc['paused'] {
-    return worker.paused ?? (worker.pausedAt === undefined ? undefined : { by: worker.uid, at: worker.pausedAt });
-}
-
 /** The worker's pause while it lasts; undefined when it has none or its `until` passed. */
 export function activePause(worker: WorkerDoc, now: Date): WorkerDoc['paused'] {
-    const paused = pauseOf(worker);
+    const paused = worker.paused;
     if (paused?.until !== undefined && timestampToDate(paused.until) <= now) {
         return undefined;
     }
     return paused;
+}
+
+/** Older household pauses carry only a timestamp. Keep the hold without inventing an actor. */
+export function isWorkerPaused(worker: WorkerDoc, now: Date): boolean {
+    return worker.paused === undefined ? worker.pausedAt !== undefined : activePause(worker, now) !== undefined;
 }
 
 /** The worker paused by `by` (an account, or the computer itself), until `until` when given. */
@@ -37,7 +37,7 @@ export function resumedWorker(worker: WorkerDoc): WorkerDoc {
 
 /** The worker after the computer's own page's command (none: as it was), with an expired pause dropped either way. */
 export function afterCommand(worker: WorkerDoc, command: WorkerPauseCommand | undefined, now: Date): WorkerDoc {
-    const current = activePause(worker, now) === undefined ? resumedWorker(worker) : worker;
+    const current = isWorkerPaused(worker, now) ? worker : resumedWorker(worker);
     if (command === undefined) {
         return current;
     }

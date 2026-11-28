@@ -89,6 +89,10 @@ export const WORKER_STATES = {
         title: 'Jobs: your computer paused for an hour by you, until when, what that means, Resume',
         visit: 'specs/imagery/pause.spec.ts',
     },
+    'worker.computer-hot': {
+        title: 'Jobs shows a heat pause and explains that work resumes automatically',
+        visit: 'specs/imagery/pause.spec.ts',
+    },
     'worker.place-worker': {
         title: 'Historical imagery: a version waiting for your computer, the Jobs link and Run in Google Cloud',
         visit: 'specs/imagery/worker.spec.ts',

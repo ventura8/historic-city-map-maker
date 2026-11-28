@@ -29,11 +29,12 @@ function text(lang: 'ro' | 'en', key: AdminWorkerKey): string {
 }
 
 /** The city's computer, seen a minute ago, idle. */
-async function seedWorker(imagery: ImageryWorld, uid: string): Promise<void> {
-    const seen = new Date(NOW.getTime() - 60_000);
+async function seedWorker(imagery: ImageryWorld, uid: string, fields: Record<string, unknown> = {}): Promise<void> {
+    const seen = new Date(Date.now() - 60_000);
     await imagery.cityWorld.emulators.setDocument(`cities/${imagery.city}/workers/${WORKER}`, {
         ...{ uid, version: '1.0.0', startedAt: seen, lastSeenAt: seen, state: 'idle' },
         ...{ updatedBy: 'system:worker', updatedAt: seen },
+        ...fields,
     });
 }
 
@@ -123,5 +124,23 @@ test(
         // The snackbar's own line, not the copy its live region announces a moment later (lesson 821).
         const nothing = page.getByText(contentText(lang, 'adminContent.jobs.nothingToResume')).and(page.locator(':not([aria-live])'));
         await expect(nothing).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+    },
+);
+
+test(
+    'A hot computer explains its pause and clears it when it cools',
+    { tag: ['@S-A171-HAPPY-COOLED', '@S-A171-BAD-HOT'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const owner = adminWorld.accounts.owner.uid;
+        const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
+        await seedWorker(imagery, owner, { autoHold: 'thermal' });
+        await page.goto(adminPath(lang, 'jobs'));
+        const card = page.locator('hcm-worker-panel');
+        await expect(card.locator('[data-auto-hold]')).toHaveText(text(lang, 'adminWorker.pause.thermal'));
+        await expect(card.getByText(text(lang, 'adminWorker.pause.byYou'))).toHaveCount(0);
+        await expectStateSound(page, adminVisit('worker.computer-hot', lang));
+        await seedWorker(imagery, owner);
+        await expect(card.locator('[data-auto-hold]')).toHaveCount(0);
+        await expect(card.locator('[data-computer-pause]')).toBeVisible();
     },
 );

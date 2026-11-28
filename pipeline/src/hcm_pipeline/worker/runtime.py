@@ -29,6 +29,7 @@ from hcm_pipeline.worker.ai_state import AiState
 from hcm_pipeline.worker.api import WorkerApi
 from hcm_pipeline.worker.args import WorkerArgs
 from hcm_pipeline.worker.documents import ApiDocumentStore, JobIds
+from hcm_pipeline.worker.household import share_of
 from hcm_pipeline.worker.local_matcher import LocalMatcher, Patience, Ports
 from hcm_pipeline.worker.local_store import LocalObjectStore
 from hcm_pipeline.worker.m2m_proxy import ProxyM2MSession
@@ -101,8 +102,10 @@ class WorkerRuntime:
         def m2m() -> M2MConnection:
             return ProxyM2MSession(self._api, ids)
 
+        documents = ApiDocumentStore(self._api, ids, self._state.observe)
+        documents.share = lambda: share_of(self._state.machine())
         return Services(
-            store=ApiDocumentStore(self._api, ids, self._state.observe),
+            store=documents,
             objects=RoutedObjectStore(LocalObjectStore(self._args.work), SignedObjectStore(self._api, ids, self._signed)),
             secrets=NoSecrets(),
             m2m=m2m,

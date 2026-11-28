@@ -65,6 +65,7 @@ class ApiDocumentStore:
     """The claimed job's documents through the server; `observer` sees each write (the page's step line)."""
 
     def __init__(self, api: WorkerApi, ids: JobIds, observer: Observer | None = None) -> None:
+        self.share: Callable[[], Mapping[str, object] | None] = lambda: None
         self._api = api
         self._ids = ids
         self._observer = observer
@@ -83,12 +84,18 @@ class ApiDocumentStore:
 
     def _write(self, path: str, fields: Mapping[str, object], update_time: str | None) -> bool:
         request: dict[str, object] = {"op": "update", "path": path, "fields": to_api(fields)}
+        if "lease.until" in fields:
+            request.update(self._heartbeat_share())
         if update_time is not None:
             request["ifUpdateTime"] = update_time
         written = self._step(request).get("ok") is not False
         if written and self._observer is not None:
             self._observer(path, fields)
         return written
+
+    def _heartbeat_share(self) -> dict[str, object]:
+        share = self.share()
+        return {} if share is None else {"share": share}
 
     def update(self, path: str, fields: Mapping[str, object]) -> None:
         self._write(path, fields, None)

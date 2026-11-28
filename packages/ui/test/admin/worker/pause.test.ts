@@ -208,8 +208,23 @@ describe('<hcm-worker-panel>: Pause this computer', () => {
         await updated(element);
         expect(deepText(element)).toContain(t('adminWorker.pause.byOther'));
 
+        host.feed.set({ worker: worker({ paused: { by: null, at: AT, until: null } }) });
+        await updated(element);
+        expect(deepText(element)).toContain(t('adminWorker.pause.unknown'));
+
         host.feed.set({ worker: worker({ revoked: true }) });
         await updated(element);
         expect(deepAll(element, '[data-computer-pause]')).toHaveLength(0);
+    });
+});
+
+describe('automatic computer pauses', () => {
+    afterEach(cleanup);
+
+    it.each(['thermal', 'others-busy', 'user-active', 'battery', 'gpu-busy'] as const)('names %s on the Jobs panel', async (why) => {
+        const host = new FakeHost(view({ worker: worker({ autoHold: why }) }));
+        const element = await panel(host);
+        expect(deepText(element)).toContain(t(`adminWorker.pause.${why}`));
+        expect(deepText(element)).not.toContain(t('adminWorker.pause.byYou'));
     });
 });

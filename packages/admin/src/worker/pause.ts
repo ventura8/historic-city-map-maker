@@ -10,7 +10,7 @@ export type PauseLength = 'forever' | 'hour' | 'tomorrow';
 
 /** A pause as the panel and the job's card show it: who (an account, or `computer`), when, and until when (ISO). */
 export interface PausedView {
-    readonly by: string;
+    readonly by: string | null;
     readonly at: string;
     readonly until: string | null;
 }
@@ -45,4 +45,15 @@ export function pausedOf(
         return null;
     }
     return { by: paused.by, at: isoOf(paused.at), until: paused.until === undefined ? null : isoOf(paused.until) };
+}
+
+/** Household pauses written before actor tracking contain only a timestamp. */
+export function legacyPause(at?: TimestampLike): PausedView | null {
+    return at === undefined ? null : { by: null, at: isoOf(at), until: null };
+}
+
+/** True when a timed pause's end has passed. */
+export function pauseEnded(paused: PausedView | null, now: number): boolean {
+    const until = paused?.until ?? null;
+    return until !== null && Date.parse(until) <= now;
 }

@@ -159,14 +159,18 @@ async function oneWorker(deps: PauseDeps, request: Request, workerId: string, st
     const now = deps.clock.now();
     const until = untilOf(request.until, now);
     const path = FIRESTORE_PATHS.worker(request.cityId, workerId);
-    const worker = await deps.documents.get(path, workerDocSchema);
-    if (worker === undefined) {
-        throw new ApiError('apiError.notFound');
-    }
-    const next = request.action === 'pause' ? pausedWorker(worker, stamp.updatedBy, now, until) : resumedWorker(worker);
-    await deps.documents.set(path, workerDocSchema, { ...next, ...stamp });
+    const worker = await deps.documents.transaction(async (transaction) => {
+        const current = await transaction.get(path, workerDocSchema);
+        if (current === undefined) {
+            throw new ApiError('apiError.notFound');
+        }
+        const next = request.action === 'pause' ? pausedWorker(current, stamp.updatedBy, now, until) : resumedWorker(current);
+        await transaction.set(path, workerDocSchema, { ...next, ...stamp });
+        return current;
+    });
     await askBack(deps, { cityId: request.cityId, action: request.action, stamp }, worker.state === 'busy' ? worker.jobId : undefined);
-    deps.log.info(`computer ${request.action}d`, { uid: stamp.updatedBy, cityId: request.cityId, workerId, until: request.until });
+    const source = { reason: 'admin-control', action: request.action, until: request.until };
+    deps.log.info(`computer ${request.action}d`, { uid: stamp.updatedBy, cityId: request.cityId, workerId, ...source });
     return { changed: 1 };
 }
 

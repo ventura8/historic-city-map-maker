@@ -183,6 +183,8 @@ const TEXTS = {
         resume: 'Resume',
         pausedByYou: 'Paused by you',
         pausedUntil: 'Paused by you until {time}',
+        pausedInAdmin: 'Paused from the admin Jobs page.',
+        adminUntil: 'Paused from the admin Jobs page until {time}.',
         pauseNote: 'It takes no new work and gave its job back to the queue; nothing is lost.',
         pauseFailed: 'The pause did not reach the worker: try again',
         remove: 'Stop using this computer',
@@ -221,6 +223,8 @@ const TEXTS = {
         resume: 'Reia',
         pausedByYou: 'Pus pe pauză de tine',
         pausedUntil: 'Pus pe pauză de tine până la {time}',
+        pausedInAdmin: 'Pus pe pauză din pagina Lucrări a panoului de administrare.',
+        adminUntil: 'Pus pe pauză din pagina Lucrări până la {time}.',
         pauseNote: 'Nu mai ia lucrări noi și și-a dat lucrarea înapoi la coadă; nu se pierde nimic.',
         pauseFailed: 'Pauza nu a ajuns la lucrător: încearcă din nou',
         remove: 'Nu mai folosi acest calculator',
@@ -275,11 +279,12 @@ async function pause(body) {
 }
 
 function pausedText(paused) {
+    const local = paused.by === 'computer';
     if (!paused.until) {
-        return text('pausedByYou');
+        return text(local ? 'pausedByYou' : 'pausedInAdmin');
     }
     const time = new Date(paused.until).toLocaleString(lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
-    return text('pausedUntil').replace('{time}', time);
+    return text(local ? 'pausedUntil' : 'adminUntil').replace('{time}', time);
 }
 
 function showPause(state) {

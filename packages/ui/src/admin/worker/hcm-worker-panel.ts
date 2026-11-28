@@ -217,7 +217,8 @@ export class HcmWorkerPanel extends WorkerElement {
         const paused = worker.paused;
         if (paused === null) {
             const lengths: readonly PauseLengthPort[] = ['forever', 'hour', 'tomorrow'];
-            return html`<p id="pause-title">${this.t('adminWorker.pause.computer')}</p>
+            return html`${this.#automatic(view, worker)}
+                <p id="pause-title">${this.t('adminWorker.pause.computer')}</p>
                 <div class="actions" role="group" aria-labelledby="pause-title" data-computer-pause>
                     ${lengths.map(
                         (length) =>
@@ -246,8 +247,20 @@ export class HcmWorkerPanel extends WorkerElement {
             </div>`;
     }
 
+    #automatic(view: WorkerViewPort, worker: WorkerSeenPort): TemplateResult {
+        const why = worker.autoHold;
+        if (!view.connected || why === undefined) {
+            return html``;
+        }
+        const message = this.t(`adminWorker.pause.${why}`);
+        return html`<p role="status" data-auto-hold=${why}>${message}</p>`;
+    }
+
     /** Who paused it: the person at the computer, the signed-in admin, or another admin. */
-    #pausedBy(by: string): string {
+    #pausedBy(by: string | null): string {
+        if (by === null) {
+            return this.t('adminWorker.pause.unknown');
+        }
         if (by === 'computer') {
             return this.t('adminWorker.pause.byComputer');
         }

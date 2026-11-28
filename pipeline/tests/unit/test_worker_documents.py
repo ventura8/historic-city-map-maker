@@ -59,6 +59,16 @@ def store(server: StepServer, seen: list[tuple[str, Mapping[str, object]]] | Non
     return ApiDocumentStore(api, IDS, None if seen is None else lambda path, fields: seen.append((path, fields)))
 
 
+def test_heartbeat_reports_thermal_hold_and_recovery() -> None:
+    server = StepServer({"status": "running"})
+    documents = store(server)
+    for profile, why in (("paused", "thermal"), ("full", "owner")):
+        share = {"profile": profile, "why": why, "threads": 2, "cores": 8, "memoryMb": 4096}
+        documents.share = share.copy
+        documents.update(JOB, {"lease.until": Timestamp(10, 0)})
+        assert server.requests[-1]["share"] == share
+
+
 def test_happy_path_timestamps_and_deletes_travel_as_json() -> None:
     value = {"lease": {"owner": "worker:w-1", "until": Timestamp(1_800_000_000, 5)}, "retryAt": DELETE, "list": [Timestamp(1, 2)]}
 

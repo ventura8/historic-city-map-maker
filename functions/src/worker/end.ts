@@ -24,7 +24,7 @@ import { IN_RUN, PIPELINE_WRITER, at, holds, requireWorker, type WorkerCall } fr
 import { archiveOf, handedBack, returnsExhausted } from './archive-host.js';
 import { filmHeldElsewhere } from './film-host.js';
 import { paired } from './pairing.js';
-import { activePause, afterCommand, releasedJob } from './pause-state.js';
+import { afterCommand, isWorkerPaused, releasedJob } from './pause-state.js';
 
 export type EndDeps = Pick<Ports, 'documents' | 'clock' | 'log'>;
 
@@ -127,7 +127,7 @@ interface Ended {
 
 /** True when the computer was asked to give the job back: it is paused, or its job was asked back (`releaseRequested`). */
 function askedBack(job: JobDoc, worker: WorkerDoc, now: Date): boolean {
-    return job.releaseRequested === true || activePause(worker, now) !== undefined;
+    return job.releaseRequested === true || isWorkerPaused(worker, now);
 }
 
 /**
@@ -192,13 +192,16 @@ async function workerEnd(deps: EndDeps, caller: VerifiedCaller, request: Request
     const worker = afterCommand(await requireWorker(deps.documents, call), request.pause, now);
     const path = FIRESTORE_PATHS.job(call.cityId, request.jobId);
     await settle(deps, { call, worker, now }, request);
-    await deps.documents.set(FIRESTORE_PATHS.worker(call.cityId, call.workerId), workerDocSchema, {
-        ...omit(worker, ['jobId', 'lastJob']),
-        state: 'idle',
-        ...lastJobOf(worker, request, now),
-        lastSeenAt: at(now),
-        updatedBy: caller.uid,
-        updatedAt: at(now),
+    await deps.documents.transaction(async (transaction) => {
+        const current = afterCommand(await requireWorker(transaction, call), request.pause, now);
+        await transaction.set(FIRESTORE_PATHS.worker(call.cityId, call.workerId), workerDocSchema, {
+            ...omit(current, ['jobId', 'lastJob', 'autoHold']),
+            state: 'idle',
+            ...lastJobOf(current, request, now),
+            lastSeenAt: at(now),
+            updatedBy: caller.uid,
+            updatedAt: at(now),
+        });
     });
     const job = await deps.documents.get(path, jobDocSchema);
     if (job === undefined) {

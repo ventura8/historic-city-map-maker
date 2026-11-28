@@ -158,6 +158,31 @@ describe('the governor across computers', () => {
         return world;
     }
 
+    it.each(['thermal', 'others-busy', 'user-active', 'battery', 'gpu-busy'] as const)(
+        'automatic hold %s clears when the computer is ready',
+        async (why) => {
+            const world = await twoComputers({});
+            const share = { ...BUSY, why };
+            await expect(callAs(world, claimFunction, { workerId: WORKER, share })).resolves.toEqual({ job: null, yielded: true });
+            const held = await readWorker(world);
+            expect(held?.autoHold).toBe(why);
+            expect(held?.paused).toBeUndefined();
+            await expect(callAs(world, claimFunction, { workerId: WORKER, share: CALM })).resolves.toEqual({ job: { jobId: 'j-next' } });
+            expect((await readWorker(world))?.autoHold).toBeUndefined();
+        },
+    );
+
+    it('a lone hot computer waits until it cools and an explicit pause survives cooling', async () => {
+        const world = await twoComputers({ lastSeenAt: minutes(-10) });
+        const share = { ...BUSY, profile: 'paused', why: 'thermal' };
+        await expect(callAs(world, claimFunction, { workerId: WORKER, share })).resolves.toEqual({ job: null, yielded: true });
+        await callAs(world, manageFunction, { workerId: WORKER, action: 'pause' });
+        await expect(callAs(world, claimFunction, { workerId: WORKER, share: CALM })).resolves.toMatchObject({ paused: true });
+        expect((await readWorker(world))?.autoHold).toBeUndefined();
+        await callAs(world, manageFunction, { workerId: WORKER, action: 'resume' });
+        await expect(callAs(world, claimFunction, { workerId: WORKER, share: CALM })).resolves.toEqual({ job: { jobId: 'j-next' } });
+    });
+
     it('happyPath_aBusyComputerLeavesTheJobToACalmOne @S-A143-HAPPY-GOVERNOR', async () => {
         const world = await twoComputers({});
 
@@ -183,7 +208,7 @@ describe('the governor across computers', () => {
         const world = await twoComputers({});
         await seedWorker(world, WORKER, { pausedAt: minutes(-1) });
 
-        await expect(callAs(world, claimFunction, { workerId: WORKER, share: CALM })).resolves.toMatchObject({ job: null, paused: true });
+        await expect(callAs(world, claimFunction, { workerId: WORKER, share: CALM })).resolves.toEqual({ job: null, paused: true });
     });
 
     it('happyPath_theOwnersQuietChoiceIsNotPressure', async () => {

@@ -39,6 +39,17 @@ function pressed(share: WorkerShare | undefined): boolean {
     return share !== undefined && share.profile !== 'full' && PRESSED_WHYS.has(share.why);
 }
 
+export function automaticHold(held: boolean, share?: WorkerShare): Pick<WorkerDoc, 'autoHold'> {
+    if (!held || share === undefined) {
+        return {};
+    }
+    const { why } = share;
+    if (why === 'owner' || why === 'idle') {
+        return {};
+    }
+    return { autoHold: why };
+}
+
 /** A computer that could take the job at once: seen lately, not paused or removed, idle, at full share. */
 function calm(worker: WorkerDoc, now: Date): boolean {
     const fresh = timestampToDate(worker.lastSeenAt).getTime() + WORKER_FRESH_SECONDS * 1000 > now.getTime();
@@ -66,14 +77,26 @@ export async function holdBack(
     worker: WorkerDoc,
     now: Date,
 ): Promise<HoldBack | null> {
-    if (worker.pausedAt !== undefined) {
+    if (worker.paused !== undefined || worker.pausedAt !== undefined) {
         return 'paused';
     }
     if (diskLow(call.disk)) {
         return 'lowDisk';
     }
-    if (!pressed(worker.share)) {
+    return governorHold(documents, call, worker.share, now);
+}
+
+async function governorHold(
+    documents: Ports['documents'],
+    call: { readonly cityId: string; readonly workerId: string },
+    share: WorkerShare | undefined,
+    now: Date,
+): Promise<HoldBack | null> {
+    if (!pressed(share)) {
         return null;
+    }
+    if (share?.profile === 'paused') {
+        return 'yielded';
     }
     return (await calmPeer(documents, call.cityId, call.workerId, now)) ? 'yielded' : null;
 }

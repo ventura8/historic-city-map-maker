@@ -1125,3 +1125,13 @@ held 113 GB, `work/` 81 GB of 100 jobs mostly published, `usgs-raw/` 24 GB, and 
 
 Tests: `pipeline/tests/unit/test_durable.py`, `test_runner_resilience.py`, `test_worker_cleanup.py`, `test_worker_objects.py`;
 `functions/test/imagery/tick-local.test.ts`, `functions/test/worker/{claim,cleanup,pause,starter}.test.ts`; scenarios S-P04 and S-A62.
+
+### Automatic holds on Jobs
+
+An explicit pause from Jobs or the household list records the caller in `paused.by`. A click on the computer's own page records `computer`.
+A claim or a running job’s lease heartbeat records an automatic hold separately in `autoHold`. Its value is the governor's reason for waiting. The next eligible claim clears it
+and can take a job immediately. A quiet worker may still work when it has no calm peer. A governor-paused worker waits even when alone.
+`full (owner)` means the owner chose Full. Owner presence is reported as `user-active`.
+
+Claims and run completion read the worker inside the transaction that updates it. Otherwise a claim or completion begun before Resume
+could write its earlier copy of the owner's pause back afterward.

@@ -130,6 +130,7 @@ export const workerDocSchema = z.strictObject({
         .optional(),
     share: workerShareSchema.optional(),
     /** W5: Pause in the computers' list: the worker is given no job until Resume. */
+    autoHold: z.enum(['user-active', 'others-busy', 'battery', 'thermal', 'gpu-busy']).optional(),
     pausedAt: timestampSchema.optional(),
     /** W5: Remove this computer, and how far it got. */
     removal: workerRemovalSchema.optional(),

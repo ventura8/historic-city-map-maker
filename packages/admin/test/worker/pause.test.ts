@@ -87,6 +87,15 @@ describe('the worker feed: Pause', () => {
         ]);
     });
 
+    it('a legacy household pause has no recorded actor', () => {
+        const world = contentWorld();
+        const when = '2026-11-13T09:00:00.000Z';
+        world.store.docs.set(FIRESTORE_PATHS.worker(CITY, WORKER), seenNow(world, { pausedAt: at(when) }));
+        const feed = createWorkerFeed(world.services);
+        feed.start(null);
+        expect(feed.state.worker?.paused).toEqual({ by: null, at: when, until: null });
+    });
+
     it('badPath_aPauseWhoseEndPassedReadsAsOverAndNoComputerOrJobAsksNothing', async () => {
         const world = contentWorld();
         const ended = new Date(world.clock.now() - 1000).toISOString();

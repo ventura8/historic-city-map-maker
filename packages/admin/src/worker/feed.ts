@@ -41,7 +41,7 @@ import type { NoticeInput } from '../state/state.js';
 import { estimateCloudRun, type CloudRunUse } from './estimate.js';
 import type { Household } from './household.js';
 import type { LocalComputer } from './local.js';
-import { pausedOf, pauseUntil, type PausedView, type PauseLength } from './pause.js';
+import { legacyPause, pauseEnded, pausedOf, pauseUntil, type PausedView, type PauseLength } from './pause.js';
 
 export interface WorkerSeen {
     readonly id: string;
@@ -58,6 +58,7 @@ export interface WorkerSeen {
     /** Its local AI (M10), or null for a worker older than it. */
     readonly ai: WorkerAi | null;
     /** Pause this computer (2026-11-13): who paused it, when and until when, or null while it works. */
+    readonly autoHold?: WorkerDoc['autoHold'];
     readonly paused: PausedView | null;
 }
 
@@ -128,8 +129,9 @@ const INITIAL: Omit<WorkerState, 'city'> = {
 function seenOf(doc: Stored<WorkerDoc>): WorkerSeen {
     const { state, jobId, lastJob, lastSeenAt } = doc.data;
     const last = lastJob === undefined ? null : { id: lastJob.id, outcome: lastJob.outcome, at: isoOf(lastJob.at) };
-    const flags = { outdated: doc.data.outdated === true, revoked: doc.data.revokedAt !== undefined };
-    const said = { version: doc.data.version, ai: doc.data.ai ?? null, paused: pausedOf(doc.data.paused) };
+    const flags = { autoHold: doc.data.autoHold, outdated: doc.data.outdated === true, revoked: doc.data.revokedAt !== undefined };
+    const paused = pausedOf(doc.data.paused) ?? legacyPause(doc.data.pausedAt);
+    const said = { version: doc.data.version, ai: doc.data.ai ?? null, paused };
     return { id: doc.id, state, seenAt: isoOf(lastSeenAt), jobId: jobId ?? null, lastJob: last, ...said, ...flags };
 }
 
@@ -169,12 +171,6 @@ function runOf(job: JobDoc): Pick<WorkerJob, 'step' | 'progress' | 'overdue' | '
 /** The worker as shown: a pause whose end passed is over (the worker's next claim drops it). */
 function withoutEnded(worker: WorkerSeen | null, now: number): WorkerSeen | null {
     return worker !== null && pauseEnded(worker.paused, now) ? { ...worker, paused: null } : worker;
-}
-
-/** True when a timed pause's end has passed. */
-function pauseEnded(paused: PausedView | null, now: number): boolean {
-    const until = paused?.until ?? null;
-    return until !== null && Date.parse(until) <= now;
 }
 
 /** The pipeline image's digest `setup.status` names, or null. */

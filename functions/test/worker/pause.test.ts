@@ -4,12 +4,15 @@
  * takes nothing; a pause past its `until` ends on its own; `worker.end` `released` queues the job again where it stopped, with the
  * attempt given back only while the computer was paused or its job asked back.
  */
+import { FIRESTORE_PATHS } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import { claimFunction } from '../../src/worker/claim.js';
+import { manageFunction } from '../../src/worker/manage.js';
 import { endFunction } from '../../src/worker/end.js';
 import { readJob, seedJob } from '../imagery/world.js';
 import {
+    CITY,
     JOB,
     NOW,
     WORKER,
@@ -51,6 +54,25 @@ describe('worker.claim: Pause this computer', () => {
         expect((await readWorker(world))?.paused).toMatchObject({ by: 'computer', at: at(NOW), until: at(LATER) });
 
         await expect(claim(world, { pause: { action: 'resume' } })).resolves.toEqual({ job: { jobId: JOB } });
+        expect((await readWorker(world))?.paused).toBeUndefined();
+    });
+
+    it('a claim already in flight cannot restore the pause after Resume', async () => {
+        const world = await workerWorld();
+        await seedWorker(world);
+        await callAs(world, manageFunction, { workerId: WORKER, action: 'pause' });
+        const documents = world.deps.documents;
+        const original = documents.get.bind(documents);
+        documents.get = async (path, schema) => {
+            const snapshot = await original(path, schema);
+            if (path === FIRESTORE_PATHS.worker(CITY, WORKER)) {
+                documents.get = original;
+                await callAs(world, manageFunction, { workerId: WORKER, action: 'resume' });
+            }
+            return snapshot;
+        };
+
+        await expect(claim(world)).resolves.toEqual({ job: null });
         expect((await readWorker(world))?.paused).toBeUndefined();
     });
 

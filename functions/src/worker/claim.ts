@@ -23,10 +23,10 @@ import { IMAGERY_WRITER } from '../imagery/records.js';
 import type { Ports } from '../ports/index.js';
 import { archiveHere, copyFor } from './archive-host.js';
 import { diskWordOf, freeSpaceOf, jobStatesOf, releaseOrphan, withDisk, type DiskWord } from './cleanup.js';
-import { activePause, afterCommand, pauseAnswer } from './pause-state.js';
+import { activePause, afterCommand, isWorkerPaused, pauseAnswer } from './pause-state.js';
 import { filmHere } from './film-host.js';
 import { at, leaseOwnerOf, requireGreen, requireWorker, type WorkerCall } from './holder.js';
-import { holdBack, type HoldBack } from './household.js';
+import { automaticHold, holdBack, type HoldBack } from './household.js';
 import { imageState, paired } from './pairing.js';
 import { removalOrder, reportRemoval } from './removal.js';
 
@@ -122,7 +122,8 @@ function claimed(job: JobDoc, call: WorkerCall, now: Date): JobDoc {
 function seen(worker: WorkerDoc, call: WorkerCall & DiskWord & { readonly share?: WorkerShare }, now: Date, jobId?: string): WorkerDoc {
     const state = jobId === undefined ? { state: 'idle' as const } : { state: 'busy' as const, jobId };
     const share = call.share === undefined ? {} : { share: call.share };
-    const base = { ...omit(worker, ['jobId']), ...share, ...state, lastSeenAt: at(now), updatedBy: call.uid, updatedAt: at(now) };
+    const previous = omit(worker, ['jobId', 'autoHold', 'share']);
+    const base = { ...previous, ...share, ...state, lastSeenAt: at(now), updatedBy: call.uid, updatedAt: at(now) };
     return withDisk(base, call, now);
 }
 
@@ -146,8 +147,8 @@ function take(deps: ClaimDeps, call: Claim, jobId: string, now: Date): Promise<b
     const path = FIRESTORE_PATHS.job(call.cityId, jobId);
     return deps.documents.transaction(async (transaction) => {
         const job = await transaction.get(path, jobDocSchema);
-        const worker = afterCommand(await requireWorker(transaction, call), call.pause, now);
-        if (!claimable(job, now, call, jobId)) {
+        const worker = await requireWorker(transaction, call);
+        if (isWorkerPaused(worker, now) || !claimable(job, now, call, jobId)) {
             return false;
         }
         await transaction.set(path, jobDocSchema, claimed(job, call, now));
@@ -226,7 +227,7 @@ async function claimFor(
 ): Promise<CallableResponse<'worker.claim'>> {
     const now = deps.clock.now();
     // Pause: the computer's own page's command first, an expired pause dropped (`pause-state.ts`).
-    const worker = afterCommand(await requireWorker(deps.documents, claim), claim.pause, now);
+    const worker = await requireWorker(deps.documents, claim);
     await releaseOrphan(deps, claim, worker, now);
     // M20 §22: a worker that shares from its own thread (`shares`) is never asked for a copy with its claim.
     const answer = await answerFor(deps, caller, { claim, worker, now }, said.shares === true ? undefined : said.archives);
@@ -240,19 +241,29 @@ async function answerFor(
     { claim, worker, now }: { readonly claim: Claim; readonly worker: WorkerDoc; readonly now: Date },
     archives: readonly string[] | undefined,
 ): Promise<CallableResponse<'worker.claim'>> {
-    const path = FIRESTORE_PATHS.worker(claim.cityId, claim.workerId);
-    const order = removalOrder(worker);
+    const { outdated } = await imageState(deps, caller, claim.cityId, worker.image);
+    const decision = await recordClaim(deps, claim, now, outdated);
+    const order = removalOrder(decision.worker);
     if (order !== undefined) {
-        await deps.documents.set(path, workerDocSchema, seen(worker, claim, now));
         return order;
     }
-    const { outdated, held } = await whyNot(deps, caller, { claim, worker: seen(worker, claim, now), now });
-    if (outdated || held !== null) {
-        await deps.documents.set(path, workerDocSchema, { ...seen(worker, claim, now), outdated });
-        return withPause(noJob(deps, claim, outdated, held), worker, now);
+    if (outdated || decision.held !== null) {
+        return withPause(noJob(deps, claim, outdated, decision.held), decision.worker, now);
     }
-    const seenNow = { ...seen(worker, claim, now), outdated: false, ...filmsOf(claim.films) };
-    return (await offerCopy(deps, claim, archives, seenNow)) ?? (await claimJob(deps, claim, seenNow, now));
+    return (await offerCopy(deps, claim, archives)) ?? (await claimJob(deps, claim, now));
+}
+
+/** Decide and record the heartbeat against the current pause so a concurrent Resume survives. */
+function recordClaim(deps: ClaimDeps, claim: Claim, now: Date, outdated: boolean): Promise<{ worker: WorkerDoc; held: HoldBack | null }> {
+    return deps.documents.transaction(async (transaction) => {
+        const current = afterCommand(await requireWorker(transaction, claim), claim.pause, now);
+        const worker = seen(current, claim, now);
+        const held = outdated ? null : await holdBack(deps.documents, claim, worker, now);
+        const films = held === null && !outdated ? filmsOf(claim.films) : {};
+        const next = { ...worker, outdated, ...films, ...automaticHold(held === 'yielded', claim.share) };
+        await transaction.set(FIRESTORE_PATHS.worker(claim.cityId, claim.workerId), workerDocSchema, next);
+        return { worker: next, held };
+    });
 }
 
 /** The computer's own page paused or resumed it: said in the log with the worker's ids. */
@@ -272,43 +283,30 @@ async function offerCopy(
     deps: ClaimDeps,
     call: WorkerCall,
     archives: readonly string[] | undefined,
-    seenNow: WorkerDoc,
 ): Promise<CallableResponse<'worker.claim'> | undefined> {
     const copy = await copyFor(deps, call.cityId, archives);
     if (copy === undefined) {
         return undefined;
     }
     deps.log.info('worker asked to copy an archive series', { cityId: call.cityId, workerId: call.workerId, ...copy });
-    await deps.documents.set(FIRESTORE_PATHS.worker(call.cityId, call.workerId), workerDocSchema, seenNow);
     return { job: null, copy };
 }
 
 /** The first claimable job taken, or none; the worker is seen now either way. */
-async function claimJob(deps: ClaimDeps, call: Claim, seenNow: WorkerDoc, now: Date): Promise<CallableResponse<'worker.claim'>> {
+async function claimJob(deps: ClaimDeps, call: Claim, now: Date): Promise<CallableResponse<'worker.claim'>> {
     const jobId = await takeFirst(deps, call, now);
     if (jobId !== null) {
         deps.log.info('worker claimed a job', { cityId: call.cityId, workerId: call.workerId, jobId });
         return { job: { jobId } };
     }
-    await deps.documents.set(FIRESTORE_PATHS.worker(call.cityId, call.workerId), workerDocSchema, seenNow);
     return { job: null };
-}
-
-/** Why the worker takes no job now: its image is outdated, or it is held back (paused, yielded); neither when it may. */
-async function whyNot(
-    deps: ClaimDeps,
-    caller: VerifiedCaller,
-    { claim, worker, now }: { readonly claim: Claim; readonly worker: WorkerDoc; readonly now: Date },
-): Promise<{ readonly outdated: boolean; readonly held: HoldBack | null }> {
-    // Finding 72: the image `worker.hello` recorded (the supervisor's), else the pairing's.
-    const { outdated } = await imageState(deps, caller, claim.cityId, worker.image);
-    return { outdated, held: outdated ? null : await holdBack(deps.documents, claim, worker, now) };
 }
 
 /** The answer of a claim that took no job: held back (paused, yielded), outdated, or nothing to do. */
 function noJob(deps: ClaimDeps, claim: Claim, outdated: boolean, held: HoldBack | null): CallableResponse<'worker.claim'> {
     if (held !== null) {
-        deps.log.info('worker holds back', { cityId: claim.cityId, workerId: claim.workerId, why: held, ...claim.disk });
+        const reason = automaticHold(held === 'yielded', claim.share).autoHold ?? held;
+        deps.log.info('worker holds back', { cityId: claim.cityId, workerId: claim.workerId, why: held, reason, ...claim.disk });
         return { job: null, [held]: true };
     }
     return outdated ? { job: null, outdated } : { job: null };

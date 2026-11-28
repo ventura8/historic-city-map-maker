@@ -18,6 +18,8 @@ Viewer search finds historical map entries and present-day streets and places wi
 
 Dated lists in the admin and viewer use the capture date, then the year, then the range end. They show the newest first and place undated entries last, alphabetically. The photo editor pins Mapbox Standard and Current satellite imagery above saved layers.
 
+The admin’s Jobs page shows why a local import worker is waiting and whether it resumes automatically. See [local worker pauses](docs/research/M7-local-worker.md#automatic-holds-on-jobs).
+
 ## Your city
 
 Automatic point suggestions use the city bounds and a margin. [Archive placement](docs/research/M20-import-local.md) describes how the matcher handles distant points.

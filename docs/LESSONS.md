@@ -4768,3 +4768,5 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 
 829. **The c. 1905 Bucharest plan offered 100 medium-confidence junctions at 26.44–26.52° E** (2026-11-28).
     - A weak archive match could use one reference layer’s transform and another layer’s junctions. The footprint check also allowed individual targets beyond the city margin. Keep the reference with its transform and check every target before ranking. The exact transform from job `ar-mwrxvkb4-s-7803698234cd` was unavailable for replay.
+
+830. A claim that read a worker before Resume could later restore the old pause with a whole-document write. Read the worker inside the transaction that records a claim or run completion. A timestamp-only pause has no recorded actor.

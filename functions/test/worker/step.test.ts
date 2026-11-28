@@ -234,6 +234,17 @@ describe('worker.step update', () => {
         expect(await readWorker(world)).toMatchObject({ state: 'busy', jobId: JOB, lastSeenAt: at(NOW) });
     });
 
+    it('a running import reports a heat pause and the following heartbeat clears it', async () => {
+        const world = await held();
+        const beat = { op: 'update', path: JOB_PATH, fields: { 'lease.until': minutes(1) } };
+        const share = { profile: 'paused', why: 'thermal', threads: 0, cores: 8, memoryMb: 512 };
+        await expect(step(world, { ...beat, share })).resolves.toEqual({ ok: true });
+        expect((await readWorker(world))?.autoHold).toBe('thermal');
+
+        await expect(step(world, { ...beat, share: { ...share, profile: 'full', why: 'owner' } })).resolves.toEqual({ ok: true });
+        expect((await readWorker(world))?.autoHold).toBeUndefined();
+    });
+
     it('badPath_aWriteWithoutTheLeaseLeavesTheWorkersLastSeenAsItWas @S-A62-HAPPY-BUSY-SEEN', async () => {
         const world = await held();
 

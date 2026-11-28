@@ -24,6 +24,8 @@ import {
     type LayerVersionDoc,
     type LayerVersionState,
     type Schema,
+    type WorkerDoc,
+    type WorkerShare,
 } from '@hcm/shared';
 
 import { ApiError } from '../api/api-error.js';
@@ -40,6 +42,7 @@ import {
 } from './allow-list.js';
 import { applyFields, changesOf, storableChange, toWire, type FieldChange } from './fields.js';
 import { IN_RUN, PIPELINE_WRITER, at, leaseOwnerOf, requireHeld, type WorkerCall } from './holder.js';
+import { automaticHold } from './household.js';
 
 const ENDED: ReadonlySet<LayerVersionState> = new Set(ENDED_VERSION_STATES);
 /** The version states a run's ending writes after its job's (`runner.py`: failed, cancelled). */
@@ -57,6 +60,7 @@ export interface UpdateContext {
     readonly jobId: string;
     readonly now: Date;
     readonly red: boolean;
+    readonly share?: WorkerShare | undefined;
 }
 
 /** How one document may be written: its schema, its fields, the rule its merged form must pass, whether it ends the run. */
@@ -260,19 +264,25 @@ function changesFor(request: UpdateRequest): FieldChange[] {
     return changes;
 }
 
+function heartbeatWorker(worker: WorkerDoc, context: UpdateContext): WorkerDoc {
+    const { now, share } = context;
+    const seen = { ...worker, lastSeenAt: at(now) };
+    return share === undefined ? seen : { ...omit(seen, ['autoHold']), share, ...automaticHold(share.profile === 'paused', share) };
+}
+
 /**
  * A heartbeat (`lease.until`) also says the worker is alive: its `lastSeenAt` follows, or the admin showed "No computer connected"
  * and sent new jobs to the cloud while a long step ran (live 2026-11-12: an hour in `locate`, then a 60-sheet `place`). The worker
  * document is read before any write of the transaction (Firestore's rule) and written only once the job's update was.
  */
 async function jobUpdate(context: UpdateContext, write: Write<JobDoc>, ifUpdateTime: string | undefined): Promise<boolean> {
-    const { call, now } = context;
+    const { call } = context;
     const beat = write.changes.some(([[head]]) => head === 'lease');
     const path = FIRESTORE_PATHS.worker(call.cityId, call.workerId);
     const worker = beat ? await write.transaction.get(path, workerDocSchema) : undefined;
     const ok = await writeChecked(context, write, ifUpdateTime);
     if (ok && worker !== undefined) {
-        await write.transaction.set(path, workerDocSchema, { ...worker, lastSeenAt: at(now) });
+        await write.transaction.set(path, workerDocSchema, heartbeatWorker(worker, context));
     }
     return ok;
 }
