@@ -14,6 +14,8 @@ The project's landing page: <https://ventura8.github.io/historic-city-map-maker/
 
 > Status: **v1.0.0-beta.1**, the first beta of the engine rewrite ([docs/releases/v1.0.0-beta.1.md](docs/releases/v1.0.0-beta.1.md)). The viewer, the admin with its Setup Assistant and no-terminal install, the backend, the USGS imagery pipeline and the georeferencer, joins of one date's frames, the import of local archives, the start page, stories, roles and review, many cities in one project, the static export and the local worker are in it; the milestones' records are `docs/research/M3-status.md` to `docs/research/M6-status.md` and the later milestone documents. A beta can still change in a breaking way before v1.0.0.
 
+Viewer search finds historical map entries and present-day streets and places within the city.
+
 ## Your city
 
 Automatic point suggestions use the city bounds and a margin. [Archive placement](docs/research/M20-import-local.md) describes how the matcher handles distant points.

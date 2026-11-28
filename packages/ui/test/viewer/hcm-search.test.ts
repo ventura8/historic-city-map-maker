@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Manifest, Photo } from '@hcm/shared';
 
 import { defineHcmSearch, type HcmSearch } from '../../src/viewer/hcm-search.js';
@@ -39,6 +39,31 @@ async function typeQuery(el: HcmSearch, value: string): Promise<HTMLInputElement
 describe('<hcm-search>', () => {
     afterEach(() => {
         document.body.replaceChildren();
+    });
+
+    it('waits for three characters and a 300 ms pause, then cancels a superseded lookup', async () => {
+        const el = await mountSearch();
+        const search = vi.fn<NonNullable<HcmSearch['geocoder']>['search']>().mockResolvedValue([]);
+        el.geocoder = { search };
+        vi.useFakeTimers();
+        try {
+            await typeQuery(el, 'ab');
+            await vi.advanceTimersByTimeAsync(300);
+            expect(search).not.toHaveBeenCalled();
+            await typeQuery(el, 'abc');
+            await vi.advanceTimersByTimeAsync(299);
+            expect(search).not.toHaveBeenCalled();
+            await vi.advanceTimersByTimeAsync(1);
+            const first = search.mock.calls[0]?.[0];
+            expect(first?.signal.aborted).toBe(false);
+            await typeQuery(el, 'abcd');
+            expect(first?.signal.aborted).toBe(true);
+            await typeQuery(el, '');
+            await vi.advanceTimersByTimeAsync(300);
+            expect(search).toHaveBeenCalledTimes(1);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('happyPath_typingShowsResultsAndClickingSelectsOne', async () => {

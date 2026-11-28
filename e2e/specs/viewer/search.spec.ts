@@ -1,7 +1,7 @@
-import type { Locator, Page, Request } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import type { Locale } from '@hcm/shared';
 
-import { mapFacts, type LngLat } from '../../support/map.js';
+import { mapFacts, renderedPoints, type LngLat } from '../../support/map.js';
 import { expect, test } from '../../support/test.js';
 import { engineEvents, openViewer, serveManifest, t, viewer } from '../../support/viewer.js';
 import { STORY_ID, storyManifest } from '../../tour/story-states.js';
@@ -58,25 +58,11 @@ function searchClear(page: Page, lang: Locale): Locator {
     return searchBox(page).getByRole('button', { name: t(lang, 'search.clear'), exact: true });
 }
 
-/**
- * Records every network request started while `action` runs (a manifest search must send none). Fonts are left out:
- * typing a diacritic can pull the latin-ext subset of the engine's own font, which is not a search request.
- */
-async function requestsDuring(page: Page, action: () => Promise<void>): Promise<string[]> {
-    const urls: string[] = [];
-    const record = (request: Request): void => {
-        if (request.resourceType() !== 'font') {
-            urls.push(request.url());
-        }
-    };
-    page.on('request', record);
-    try {
-        await action();
-    } finally {
-        page.off('request', record);
-    }
-    return urls;
-}
+const GEOCODER = '**/search/geocode/v6/forward?**';
+
+test.beforeEach(async ({ page }) => {
+    await page.route(GEOCODER, (route) => route.fulfill({ json: { features: [] } }));
+});
 
 /** Waits until the map finishes flying to `target` at search zoom. */
 async function expectCameraAt(page: Page, target: LngLat): Promise<void> {
@@ -91,18 +77,15 @@ async function expectCameraAt(page: Page, target: LngLat): Promise<void> {
 }
 
 test(
-    'Searching Bucharest finds places and photos by kind without network calls, and picking one flies and opens it',
+    'Searching Bucharest finds places and photos by kind, and picking one flies and opens it',
     { tag: '@S-V78-HAPPY-SEARCH' },
     async ({ page, lang }) => {
         await openViewer(page, { lang });
         const input = searchInput(page, lang);
         const listbox = searchListbox(page, lang);
 
-        const requests = await requestsDuring(page, async () => {
-            await input.fill('strada');
-            await expect(listbox).toBeVisible();
-        });
-        expect(requests, 'searching the manifest makes no network requests').toEqual([]);
+        await input.fill('strada');
+        await expect(listbox).toBeVisible();
         await expect(input).toHaveAttribute(ARIA_EXPANDED, 'true');
 
         const options = listbox.getByRole('option');
@@ -178,11 +161,8 @@ test(
         await expect(options.filter({ hasText: BUILDING_TITLE[lang] })).toHaveCount(2);
         await expect(options.filter({ hasText: BLOCK_TITLE[lang] })).toHaveCount(1);
 
-        const requests = await requestsDuring(page, async () => {
-            await input.fill('national');
-            await expect(options).toHaveCount(1);
-        });
-        expect(requests, 'filtering to a story makes no network requests').toEqual([]);
+        await input.fill('national');
+        await expect(options).toHaveCount(1);
         await expect(options.first()).toContainText(STORY_TITLE[lang]);
         await expect(options.first()).toContainText(t(lang, 'search.kind.story'));
 
@@ -196,7 +176,7 @@ test(
 );
 
 test(
-    'An unmatched search shows the localized empty message without network requests, and Clear resets the box',
+    'An unmatched search shows the localized empty message, and Clear resets the box',
     { tag: '@S-V78-BAD-NO-RESULTS' },
     async ({ page, lang }) => {
         await openViewer(page, { lang });
@@ -204,11 +184,8 @@ test(
         const status = searchBox(page).getByRole('status');
         const clear = searchClear(page, lang);
 
-        const requests = await requestsDuring(page, async () => {
-            await input.fill('zzzz-nu-exista');
-            await expect(status).toBeVisible();
-        });
-        expect(requests, 'an unmatched search makes no network requests').toEqual([]);
+        await input.fill('zzzz-nu-exista');
+        await expect(status).toBeVisible();
         await expect(input).toHaveAttribute(ARIA_EXPANDED, 'true');
         await expect(status).toContainText(t(lang, 'search.empty'));
         await expect(searchListbox(page, lang)).toHaveCount(0);
@@ -222,3 +199,37 @@ test(
         await expect(input).toBeFocused();
     },
 );
+
+test('Current places appear below map matches and can be picked', { tag: '@S-V78-HAPPY-TODAY' }, async ({ page, lang }) => {
+    await page.route(GEOCODER, (route) => {
+        const params = new URL(route.request().url()).searchParams;
+        expect(params.get('language')).toBe(lang);
+        expect(params.get('q')).toBe('strada');
+        return route.fulfill({
+            json: {
+                features: [{ id: 'street', geometry: { coordinates: BUILDING_CENTER }, properties: { name: 'Strada Lalelelor' } }],
+            },
+        });
+    });
+    await openViewer(page, { lang });
+    await page.clock.install();
+    await searchInput(page, lang).fill('strada');
+    const list = searchListbox(page, lang);
+    await expect(list.getByRole('option').filter({ hasText: STREET_TITLE })).toContainText(STREET_TITLE);
+    const group = list.getByRole('group', { name: t(lang, 'search.today') });
+    await group.getByRole('button', { name: 'Strada Lalelelor' }).click();
+    await expect(list).toBeHidden();
+    await expect.poll(() => renderedPoints(page, 'hcm-search-mark')).toHaveLength(1);
+    await expectCameraAt(page, BUILDING_CENTER);
+    await page.clock.fastForward(5000);
+    await expect.poll(() => renderedPoints(page, 'hcm-search-mark')).toHaveLength(0);
+});
+
+test('Map results stay available after a failed lookup', { tag: '@S-V78-BAD-TODAY' }, async ({ page, lang }) => {
+    await page.route(GEOCODER, (route) => route.fulfill({ json: {} }));
+    await openViewer(page, { lang });
+    await searchInput(page, lang).fill('strada');
+    await expect(searchBox(page).getByRole('status')).toHaveText(t(lang, 'search.todayFailed'));
+    await searchListbox(page, lang).getByRole('button').filter({ hasText: STREET_TITLE }).click();
+    await expect(page.getByRole('heading', { name: STREET_TITLE, exact: true })).toBeVisible();
+});

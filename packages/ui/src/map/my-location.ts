@@ -109,10 +109,10 @@ export function drawMyLocation(map: MapboxMap, fix: MyLocationFix | null): void 
 export const PHOTO_MARK_SOURCE = 'hcm-photo-mark';
 
 /** Rings `center` (the photo sheet's Locate) on `map`; null takes the ring away. */
-export function drawPhotoMark(map: MapboxMap, center: LngLat | null): void {
-    drawSource(map, PHOTO_MARK_SOURCE, pointData(center), [
+export function drawPhotoMark(map: MapboxMap, center: LngLat | null, id = PHOTO_MARK_SOURCE): void {
+    drawSource(map, id, pointData(center), [
         {
-            id: PHOTO_MARK_SOURCE,
+            id,
             type: 'circle',
             paint: {
                 'circle-radius': 22,

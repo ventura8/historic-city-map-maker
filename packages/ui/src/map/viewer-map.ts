@@ -28,6 +28,7 @@ export interface ViewerMapPort extends MapPort {
     /** The visitor's position as a blue dot (`my-location.ts`), null removes it; nothing before `mount` has resolved. */
     setMyLocation(fix: MyLocationFix | null): void;
     /** A ring around a photo's place (the photo sheet's Locate), null takes it away; nothing before `mount` has resolved. */
+    markSearchPlace?(center: LngLat | null): void;
     markPhoto(center: LngLat | null): void;
     /** The camera's tilt in degrees (0 before `mount` has resolved): the compass draws it, swipe compare's second map follows it. */
     getPitch(): number;
@@ -73,6 +74,9 @@ export function createViewerMapPort(gl: MapboxGl | Promise<MapboxGl>, env?: Adap
         setBasemapOption: write,
         setMyLocation: onMap(drawMyLocation),
         markPhoto: onMap(drawPhotoMark),
+        markSearchPlace: onMap((map, center: LngLat | null) => {
+            drawPhotoMark(map, center, 'hcm-search-mark');
+        }),
         getPitch: () => nativeMap(port)?.getPitch() ?? 0,
     });
 }

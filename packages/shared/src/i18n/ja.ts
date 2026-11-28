@@ -321,6 +321,8 @@ export const ja: Messages = {
     'search.placeholder': '場所、写真、物語を検索…',
     'search.clear': '検索をクリア',
     'search.results': '検索結果',
+    'search.today': '現在の場所',
+    'search.todayFailed': '現在の場所を読み込めませんでした。接続を確認してもう一度検索してください。',
     'search.empty': '一致する結果が見つかりませんでした。別の名前や言葉をお試しください。',
     'search.kind.poi': '場所',
     'search.kind.photo': '写真',

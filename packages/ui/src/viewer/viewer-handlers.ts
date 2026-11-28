@@ -216,6 +216,16 @@ function zoomHandler(host: HandlerHost): Pick<ViewerHandlers, 'onZoom' | 'onComp
     };
 }
 
+function searchSelection(host: HandlerHost): typeof pickSearchResult {
+    return (store, event) => {
+        pickSearchResult(store, event);
+        const { kind, center } = event.detail.result;
+        if (kind === 'today' && center !== null) {
+            host.services().markPlace?.(center);
+        }
+    };
+}
+
 /** A new year, and the camera to its layers when none covers the view (the owner, 2026-11-22: an empty 1945). */
 function setYearInView(store: ViewerStorePort, year: number | null): void {
     store.setYear(year);
@@ -271,9 +281,7 @@ export function createHandlers(host: HandlerHost): ViewerHandlers {
         }),
         ...inputHandlers(on),
         ...storyHandlers(on),
-        onSkip: () => {
-            host.focusTimeline();
-        },
+        onSkip: host.focusTimeline.bind(host),
         onNearYear: () => {
             host.act(null, (store) => {
                 store.openSheet('photos');
@@ -283,6 +291,9 @@ export function createHandlers(host: HandlerHost): ViewerHandlers {
             // The menu stays open, as the opacity panel does: only a press outside, Esc or the pill closes it.
             store.pickLayer(event.detail.layerId);
         }),
-        onSearchSelect: on(pickSearchResult),
+        get geocoder() {
+            return host.services().geocoder;
+        },
+        onSearchSelect: on(searchSelection(host)),
     };
 }

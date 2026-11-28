@@ -9,13 +9,11 @@
 import {
     DEFAULT_CONTAINER_SELECTOR,
     resolveViewerLocale,
-    viewerLocaleOf,
     type EngineConfig,
     type Logger,
     type ViewerLocale,
     type WikipediaArticle,
 } from '@hcm/shared';
-import type { MapLabels } from '@hcm/shared/map-labels';
 import {
     installFonts,
     sideLoadExtras,
@@ -24,10 +22,9 @@ import {
     type ViewerBootstrap,
     type ViewerController,
     type ViewerError,
-    type ViewerReady,
     type ViewerStorePort,
 } from '@hcm/ui';
-import { createViewerMapPort, type Unsubscribe, type ViewerMapPort } from '@hcm/ui/map';
+import { createViewerMapPort, type ViewerMapPort } from '@hcm/ui/map';
 import type { GamepadSurface } from '@hcm/ui/viewer/gamepad';
 
 import { configFromAttributes, readConfig, type Result } from './config/load.js';
@@ -37,161 +34,22 @@ import type { CompareModule } from './core/compare-port.js';
 import type { ColorSchemeSource, ViewerDeps, ViewerLocation } from './core/deps.js';
 import type { PreferenceStorage } from './core/preferences.js';
 import { colorSchemeOf, locationOf, storageOf } from './core/page-sources.js';
-import { createViewerStore, type ViewerState, type ViewerStore } from './core/store.js';
+import { createViewerStore, type ViewerStore } from './core/store.js';
 import { extraImports } from './extras/imports.js';
+import { mapboxGeocoder, type GeocoderPort } from './geocoding/geocoder.js';
+import { Controller } from './mount-controller.js';
 import { mapboxOf } from './mapbox-global.js';
 import { bootLocale, failBoot, languageOf, unlessFailed, withoutMapbox } from './mount-fail.js';
 import { createTelemetry } from './telemetry/telemetry.js';
 import type { TelemetryPort } from './telemetry/telemetry-port.js';
+
+export { readyOutcome } from './mount-controller.js';
 
 /** The tag `mount` renders (registered by `defineElements`). */
 export const VIEWER_TAG = 'hcm-map-viewer';
 
 /** The controller of one mounted viewer (docs/ENGINE_API.md → JavaScript API). */
 export type HistoricCityMapController = ViewerController;
-
-function deferred<T>(): { readonly promise: Promise<T>; readonly resolve: (value: T) => void } {
-    let resolve: (value: T) => void = () => undefined;
-    const promise = new Promise<T>((done) => {
-        resolve = done;
-    });
-    return { promise, resolve };
-}
-
-/** How `ready` settles for a state: ok once the map is ready, not ok once boot failed, else still pending (null). */
-export function readyOutcome(state: Pick<ViewerState, 'status' | 'manifest' | 'error'>): ViewerReady | null {
-    if (state.status === 'ready' && state.manifest !== null) {
-        return { ok: true, cityId: state.manifest.city.id };
-    }
-    return state.status === 'error' && state.error !== null ? { ok: false, code: state.error.code } : null;
-}
-
-/**
- * The controller of a booted viewer: calls made before `ready` settles wait and run once the map is ready (they are
- * dropped when boot fails); after `destroy` every call does nothing.
- */
-class Controller implements HistoricCityMapController {
-    readonly ready: Promise<ViewerReady>;
-    readonly #store: ViewerStore;
-    readonly #teardown: () => void;
-    readonly #resolve: (ready: ViewerReady) => void;
-    readonly #queue: (() => void)[] = [];
-    readonly #unsubscribe: Unsubscribe;
-    #outcome: ViewerReady | null = null;
-    #destroyed = false;
-
-    constructor(store: ViewerStore, teardown: () => void) {
-        const { promise, resolve } = deferred<ViewerReady>();
-        this.ready = promise;
-        this.#resolve = resolve;
-        this.#store = store;
-        this.#teardown = teardown;
-        this.#unsubscribe = store.subscribe((state) => {
-            this.#settle(readyOutcome(state));
-        });
-        this.#settle(readyOutcome(store.getState()));
-    }
-
-    setYear(year: number | null): void {
-        this.#run(() => {
-            this.#store.setYear(year);
-        });
-    }
-
-    toggleLayer(layerId: string, visible?: boolean): void {
-        this.#run(() => {
-            this.#store.toggleOverlay(layerId, visible);
-        });
-    }
-
-    setOverlayOpacity(overlayId: string, opacity: number): void {
-        this.#run(() => {
-            this.#store.setOverlayOpacity(overlayId, opacity, true);
-        });
-    }
-
-    openPhoto(photoId: string | null): void {
-        this.#run(() => {
-            this.#store.openPhoto(photoId);
-        });
-    }
-
-    openPoi(poiId: string | null): void {
-        this.#run(() => {
-            this.#store.openPoi(poiId);
-        });
-    }
-
-    /** One of the viewer's languages by its code or a tag of it (`de`, `de-AT`); anything else is ignored. */
-    setLang(lang: ViewerLocale): void {
-        const locale = viewerLocaleOf(lang);
-        this.#run(() => {
-            if (locale !== undefined) {
-                this.#store.setLocale(locale);
-            }
-        });
-    }
-
-    openCompare(layerId: string | null, options?: { readonly position?: number }): void {
-        this.#run(() => {
-            this.#store.openCompare(layerId, options?.position);
-        });
-    }
-
-    setComparePosition(position: number): void {
-        this.#run(() => {
-            this.#store.setComparePosition(position);
-        });
-    }
-
-    closeCompare(): void {
-        this.#run(() => {
-            this.#store.closeCompare();
-        });
-    }
-
-    setMapLabels(labels: Partial<MapLabels>): void {
-        this.#run(() => {
-            this.#store.setMapLabels(labels);
-        });
-    }
-
-    destroy(): void {
-        if (this.#destroyed) {
-            return;
-        }
-        this.#settle({ ok: false, code: 'error.generic' });
-        this.#destroyed = true;
-        this.#unsubscribe();
-        this.#store.destroy();
-        this.#teardown();
-    }
-
-    #settle(outcome: ViewerReady | null): void {
-        if (this.#outcome !== null || outcome === null) {
-            return;
-        }
-        this.#outcome = outcome;
-        this.#resolve(outcome);
-        const queued = this.#queue.splice(0);
-        if (outcome.ok) {
-            queued.forEach((action) => {
-                action();
-            });
-        }
-    }
-
-    #run(action: () => void): void {
-        if (this.#destroyed) {
-            return;
-        }
-        if (this.#outcome === null) {
-            this.#queue.push(action);
-            return;
-        }
-        action();
-    }
-}
 
 /**
  * The two calls `mount` makes on the document, each with the one signature it uses: the viewer's element by its tag, a
@@ -206,6 +64,7 @@ interface MountDocument {
 /** Everything `mount` needs from the page; `index.ts` builds it from `window`. */
 export interface MountEnvironment {
     readonly document: MountDocument;
+    readonly geocoder?: GeocoderPort;
     /** The Mapbox MapPort (throws when Mapbox GL JS is missing from the page). */
     readonly createMap: () => ViewerMapPort;
     readonly createTelemetry: (cityId: string | undefined) => TelemetryPort;
@@ -269,6 +128,27 @@ function withLightbox(viewer: HcmMapViewer, load: MountEnvironment['loadExtras']
     }
 }
 
+function withGeocoder(viewer: HcmMapViewer, geocoder: GeocoderPort | undefined, map: ViewerMapPort): () => void {
+    if (geocoder === undefined) {
+        return () => undefined;
+    }
+    let markerTimer: ReturnType<typeof setTimeout> | undefined;
+    viewer.services = {
+        ...viewer.services,
+        geocoder,
+        markPlace(center) {
+            clearTimeout(markerTimer);
+            map.markSearchPlace?.(center);
+            markerTimer = setTimeout(() => {
+                map.markSearchPlace?.(null);
+            }, 5000);
+        },
+    };
+    return () => {
+        clearTimeout(markerTimer);
+    };
+}
+
 /** Boots `viewer` with a validated configuration: the store, the map, telemetry, then the load after the first render. */
 function start(viewer: HcmMapViewer, config: EngineConfig, env: MountEnvironment): HistoricCityMapController {
     const map = createMap(env);
@@ -279,6 +159,7 @@ function start(viewer: HcmMapViewer, config: EngineConfig, env: MountEnvironment
     viewer.engineVersion = env.engineVersion;
     viewer.mapboxCssUrl = env.mapboxCssUrl;
     env.installFonts(config.engineBase);
+    const stopMarker = withGeocoder(viewer, env.geocoder, map);
     withLightbox(viewer, env.loadExtras, config.engineBase);
     const store = env.createStore({
         config,
@@ -300,6 +181,7 @@ function start(viewer: HcmMapViewer, config: EngineConfig, env: MountEnvironment
         store.logInput('gamepad');
     });
     const controller = new Controller(store, () => {
+        stopMarker();
         stopGamepads?.();
         viewer.detach();
         viewer.remove();
@@ -465,6 +347,7 @@ export function browserEnvironment(
 ): MountEnvironment {
     return {
         document: win.document,
+        geocoder: mapboxGeocoder((url, init) => win.fetch(url, init)),
         createMap: () => createViewerMapPort(mapboxOf(win, release.mapboxGlVersion)),
         createTelemetry: telemetryFactory(win, log, release.engineVersion),
         createStore: createViewerStore,

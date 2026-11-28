@@ -31,7 +31,7 @@ describe('Mapbox geocoder', () => {
             access_token: 'test-public-token',
             bbox: '25,43,27,45',
             language: 'en',
-            types: 'address,street,place,poi,neighborhood',
+            types: 'address,street,place,neighborhood',
             limit: '5',
             permanent: 'false',
         });

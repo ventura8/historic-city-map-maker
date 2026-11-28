@@ -6,11 +6,14 @@
  * The visitor's position never leaves the page: it moves the camera once, draws the blue dot, and is neither stored nor
  * logged.
  */
-import type { MessageKey } from '@hcm/shared';
+import type { LngLat, MessageKey } from '@hcm/shared';
 
+import type { TodayGeocoder } from './today-search.js';
 import type { MyLocationFix } from './store-port.js';
 
 export interface ViewerServices {
+    readonly geocoder?: TodayGeocoder;
+    readonly markPlace?: (center: LngLat) => void;
     /** The Web Share API, when the browser has it. */
     readonly share: ((data: { readonly title: string; readonly url: string }) => Promise<void>) | null;
     /** Writes text to the clipboard. */

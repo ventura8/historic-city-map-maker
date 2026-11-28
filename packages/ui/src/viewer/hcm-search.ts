@@ -4,12 +4,15 @@
  * result so the viewer flies the map there and opens it.
  */
 import { DEFAULT_LOCALE, translate, type Manifest, type ViewerLocale } from '@hcm/shared';
-import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
+import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 
 import { defineOnce } from '../components/internal.js';
 import { focusRing, stateLayer } from '../components/styles.js';
+import { EMPTY } from './empty.js';
 import { baseStyles } from './shared-styles.js';
 import { searchManifest, type SearchResult } from './viewer-search.js';
+
+import { TodaySearch, type TodayGeocoder } from './today-search.js';
 
 export const HCM_SEARCH_TAG = 'hcm-search';
 
@@ -17,6 +20,7 @@ const LISTBOX_ID = 'hcm-search-results';
 
 export class HcmSearch extends LitElement {
     static override readonly properties = {
+        geocoder: { attribute: false },
         manifest: { attribute: false },
         locale: { type: String },
         query: { state: true },
@@ -162,6 +166,11 @@ export class HcmSearch extends LitElement {
         `,
     ];
 
+    declare geocoder?: TodayGeocoder;
+    readonly #lookup = new TodaySearch();
+    #places: readonly SearchResult[] = [];
+    #failed = false;
+
     declare manifest: Manifest | null;
     declare locale: ViewerLocale;
     declare query: string;
@@ -175,6 +184,34 @@ export class HcmSearch extends LitElement {
         this.query = '';
         this.open = false;
         this.activeIndex = -1;
+    }
+
+    override disconnectedCallback(): void {
+        this.#lookup.cancel();
+        this.open = false;
+        super.disconnectedCallback();
+    }
+
+    protected override willUpdate(changed: PropertyValues): void {
+        if (['query', 'open', 'locale', 'manifest', 'geocoder'].some((key) => changed.has(key))) {
+            this.#refreshPlaces();
+        }
+    }
+
+    #refreshPlaces(): void {
+        this.#lookup.cancel();
+        this.#places = [];
+        this.#failed = false;
+        const query = this.query.trim();
+        if (!this.open || query.length < 3 || !this.manifest || !this.geocoder) {
+            return;
+        }
+        const { bounds, mapbox } = this.manifest.city;
+        this.#lookup.schedule(this.geocoder, { query, bounds, token: mapbox.publicToken, locale: this.locale }, (places, failed) => {
+            this.#places = places.map((place) => ({ ...place, kind: 'today', icon: 'place' }));
+            this.#failed = failed;
+            this.requestUpdate();
+        });
     }
 
     #results(): readonly SearchResult[] {
@@ -213,7 +250,7 @@ export class HcmSearch extends LitElement {
             this.activeIndex = -1;
             return;
         }
-        const results = this.#results();
+        const results = [...this.#results(), ...this.#places];
         if (!this.open || results.length === 0) {
             return;
         }
@@ -246,7 +283,7 @@ export class HcmSearch extends LitElement {
 
     #renderResult(result: SearchResult, index: number): TemplateResult {
         const active = index === this.activeIndex;
-        return html`<li role="option" aria-selected=${active ? 'true' : 'false'}>
+        return html`<div role="option" aria-selected=${active ? 'true' : 'false'}>
             <button
                 type="button"
                 class="result"
@@ -261,18 +298,32 @@ export class HcmSearch extends LitElement {
                     <span class="subtitle">${result.subtitle}</span>
                 </span>
             </button>
-        </li>`;
+        </div>`;
     }
 
     #renderList(results: readonly SearchResult[]): TemplateResult {
-        if (results.length === 0) {
+        if (results.length === 0 && this.#places.length === 0) {
             return html`<div id=${LISTBOX_ID} class="results" role="status">
-                <p class="empty">${translate(this.locale, 'search.empty')}</p>
+                <p class="empty">${translate(this.locale, this.#failed ? 'search.todayFailed' : 'search.empty')}</p>
             </div>`;
         }
-        return html`<ul id=${LISTBOX_ID} class="results" role="listbox" aria-label=${translate(this.locale, 'search.results')}>
-            ${results.map((result, index) => this.#renderResult(result, index))}
-        </ul>`;
+        return html`<div class="results">
+            <div id=${LISTBOX_ID} role="listbox" aria-label=${translate(this.locale, 'search.results')}>
+                ${results.map((result, index) => this.#renderResult(result, index))} ${this.#renderPlaces(results.length)}
+            </div>
+            ${this.#failed ? html`<p role="status">${translate(this.locale, 'search.todayFailed')}</p>` : nothing}
+        </div>`;
+    }
+
+    #renderPlaces(offset: number): TemplateResult {
+        if (this.#places.length === 0) {
+            return EMPTY;
+        }
+        const title = translate(this.locale, 'search.today');
+        return html`<div role="group" aria-label=${title}>
+            <div>${title}</div>
+            ${this.#places.map((place, index) => this.#renderResult(place, offset + index))}
+        </div>`;
     }
 
     override render(): TemplateResult {

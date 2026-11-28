@@ -314,6 +314,8 @@ export const en: Messages = {
     'search.placeholder': 'Search places, photos, stories…',
     'search.clear': 'Clear search',
     'search.results': 'Search results',
+    'search.today': 'Places today',
+    'search.todayFailed': 'Current places could not load. Check your connection and try your search again.',
     'search.empty': 'No matches found for this search. Try another name or word.',
     'search.kind.poi': 'Place',
     'search.kind.photo': 'Photo',

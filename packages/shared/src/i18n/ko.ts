@@ -320,6 +320,8 @@ export const ko: Messages = {
     'search.placeholder': '장소, 사진, 이야기 검색…',
     'search.clear': '검색 지우기',
     'search.results': '검색 결과',
+    'search.today': '현재 장소',
+    'search.todayFailed': '현재 장소를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 검색하세요.',
     'search.empty': '일치하는 결과가 없습니다. 다른 이름이나 단어를 입력해 보세요.',
     'search.kind.poi': '장소',
     'search.kind.photo': '사진',

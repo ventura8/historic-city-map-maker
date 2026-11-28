@@ -314,6 +314,8 @@ export const hi: Messages = {
     'search.placeholder': 'स्थान, तस्वीरें, कहानियाँ खोजें…',
     'search.clear': 'खोज साफ़ करें',
     'search.results': 'खोज परिणाम',
+    'search.today': 'आज के स्थान',
+    'search.todayFailed': 'आज के स्थान लोड नहीं हो सके। अपना इंटरनेट कनेक्शन जाँचें और फिर खोजें।',
     'search.empty': 'इस खोज के लिए कोई परिणाम नहीं मिला। कोई अन्य नाम या शब्द आज़माएँ।',
     'search.kind.poi': 'स्थान',
     'search.kind.photo': 'तस्वीर',

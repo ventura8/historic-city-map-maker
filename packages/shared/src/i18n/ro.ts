@@ -319,6 +319,8 @@ export const ro = {
     'search.placeholder': 'Caută locuri, fotografii, povești…',
     'search.clear': 'Șterge căutarea',
     'search.results': 'Rezultatele căutării',
+    'search.today': 'Locuri de azi',
+    'search.todayFailed': 'Nu am putut încărca locurile de azi. Verifică legătura la internet și caută din nou.',
     'search.empty': 'Nu am găsit nimic pentru această căutare. Încearcă alt nume sau cuvânt.',
     'search.kind.poi': 'Loc',
     'search.kind.photo': 'Fotografie',

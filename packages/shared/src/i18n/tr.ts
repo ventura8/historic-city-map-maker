@@ -320,6 +320,8 @@ export const tr: Messages = {
     'search.placeholder': 'Yer, fotoğraf veya hikâye ara…',
     'search.clear': 'Aramayı temizle',
     'search.results': 'Arama sonuçları',
+    'search.today': 'Günümüzdeki yerler',
+    'search.todayFailed': 'Günümüzdeki yerler yüklenemedi. Bağlantınızı kontrol edip tekrar arayın.',
     'search.empty': 'Bu arama için sonuç bulunamadı. Başka bir ad veya sözcük deneyin.',
     'search.kind.poi': 'Yer',
     'search.kind.photo': 'Fotoğraf',

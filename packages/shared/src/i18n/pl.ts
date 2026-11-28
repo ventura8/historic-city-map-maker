@@ -323,6 +323,8 @@ export const pl: Messages = {
     'search.placeholder': 'Szukaj miejsc, zdjęć, historii…',
     'search.clear': 'Wyczyść wyszukiwanie',
     'search.results': 'Wyniki wyszukiwania',
+    'search.today': 'Współczesne miejsca',
+    'search.todayFailed': 'Nie udało się wczytać współczesnych miejsc. Sprawdź połączenie i wyszukaj ponownie.',
     'search.empty': 'Brak wyników dla tego zapytania. Spróbuj innej nazwy lub słowa.',
     'search.kind.poi': 'Miejsce',
     'search.kind.photo': 'Zdjęcie',

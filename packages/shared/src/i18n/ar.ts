@@ -316,6 +316,8 @@ export const ar: Messages = {
     'search.placeholder': 'ابحث عن أماكن أو صور أو قصص…',
     'search.clear': 'مسح البحث',
     'search.results': 'نتائج البحث',
+    'search.today': 'أماكن اليوم',
+    'search.todayFailed': 'تعذّر تحميل الأماكن الحالية. تحقق من اتصالك وأعد البحث.',
     'search.empty': 'لم يتم العثور على نتائج لهذا البحث. جرّب اسماً أو كلمة أخرى.',
     'search.kind.poi': 'مكان',
     'search.kind.photo': 'صورة',

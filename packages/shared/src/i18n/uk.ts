@@ -321,6 +321,8 @@ export const uk: Messages = {
     'search.placeholder': 'Шукати місця, фотографії, історії…',
     'search.clear': 'Очистити пошук',
     'search.results': 'Результати пошуку',
+    'search.today': 'Сучасні місця',
+    'search.todayFailed': 'Не вдалося завантажити сучасні місця. Перевірте з’єднання й повторіть пошук.',
     'search.empty': 'За цим запитом нічого не знайдено. Спробуйте іншу назву.',
     'search.kind.poi': 'Місце',
     'search.kind.photo': 'Фотографія',

@@ -27,7 +27,7 @@ interface Feature {
 }
 
 /** Mapbox Geocoding v6 adapter. Responses are temporary and must not be persisted. */
-export function mapboxGeocoder(fetcher: typeof fetch): GeocoderPort {
+export function mapboxGeocoder(fetcher: (url: URL, init: { signal: AbortSignal }) => Promise<Response>): GeocoderPort {
     return {
         async search(request) {
             const url = new URL('https://api.mapbox.com/search/geocode/v6/forward');
@@ -36,7 +36,7 @@ export function mapboxGeocoder(fetcher: typeof fetch): GeocoderPort {
                 access_token: request.token,
                 bbox: request.bounds.flat().join(','),
                 language: request.locale,
-                types: 'address,street,place,poi,neighborhood',
+                types: 'address,street,place,neighborhood',
                 limit: '5',
                 permanent: 'false',
             }).toString();

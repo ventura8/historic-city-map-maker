@@ -325,6 +325,8 @@ export const ru: Messages = {
     'search.placeholder': 'Искать места, фотографии, истории…',
     'search.clear': 'Очистить поиск',
     'search.results': 'Результаты поиска',
+    'search.today': 'Современные места',
+    'search.todayFailed': 'Не удалось загрузить современные места. Проверьте соединение и повторите поиск.',
     'search.empty': 'По этому запросу ничего не найдено. Попробуйте другое название.',
     'search.kind.poi': 'Место',
     'search.kind.photo': 'Фотография',

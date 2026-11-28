@@ -20,10 +20,11 @@ import {
 import { html, type TemplateResult } from 'lit';
 
 import { EMPTY } from './empty.js';
+import type { TodayGeocoder } from './today-search.js';
 import type { ViewerStorePort } from './store-port.js';
 import { localizedText, photoDateText, type DataText } from './text.js';
 
-type SearchResultKind = 'poi' | 'photo' | 'story';
+type SearchResultKind = 'poi' | 'photo' | 'story' | 'today';
 
 export interface SearchResult {
     readonly id: string;
@@ -214,13 +215,14 @@ export function selectSearchResult(store: ViewerStorePort, result: SearchResult)
         store.openPhoto(result.id);
     } else if (result.kind === 'poi') {
         openPoiResult(store, result);
-    } else {
+    } else if (result.kind === 'story') {
         store.openStory(result.id);
     }
 }
 
 /** The viewer handler `<hcm-search>` calls. */
 export interface SearchHandlers {
+    readonly geocoder?: TodayGeocoder | undefined;
     /** A search result picked from `<hcm-search>`. */
     readonly onSearchSelect: (event: CustomEvent<{ readonly result: SearchResult }>) => void;
 }
@@ -233,6 +235,7 @@ export function searchDock(webgl: boolean, manifest: Manifest, locale: ViewerLoc
     return html`<div class="dock search">
         <hcm-search
             data-layout-check="search"
+            .geocoder=${handlers.geocoder}
             .manifest=${manifest}
             .locale=${locale}
             @hcm-search-select=${handlers.onSearchSelect}

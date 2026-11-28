@@ -24,7 +24,7 @@ npm run dev:stack                                      # the same world for a pe
 
 The local stack (`e2e/stack/`) reuses the mock APIs, the admin and site servers and the admin specs' seed helpers: a change there keeps `bash scripts/dev/dev-stack.sh check` passing (`.agent/skills/quality/testing_strategy_skill.md` → *The local stack*).
 
-Street View scenarios exercise the native link context menu and the new-tab fallback without contacting Google.
+Street View scenarios exercise the native link context menu and the new-tab fallback without contacting Google. Viewer search specs intercept Mapbox Geocoding v6 at the network boundary and check that historical results remain selectable after a failed lookup.
 
 ## Adding or changing a scenario
 

@@ -321,6 +321,8 @@ export const pt: Messages = {
     'search.placeholder': 'Pesquisar lugares, fotos, histórias…',
     'search.clear': 'Limpar pesquisa',
     'search.results': 'Resultados da pesquisa',
+    'search.today': 'Locais atuais',
+    'search.todayFailed': 'Não foi possível carregar os locais atuais. Verifique a ligação e volte a pesquisar.',
     'search.empty': 'Nenhum resultado encontrado. Tente outro nome ou palavra.',
     'search.kind.poi': 'Lugar',
     'search.kind.photo': 'Foto',
