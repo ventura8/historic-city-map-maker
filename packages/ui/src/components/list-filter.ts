@@ -20,16 +20,22 @@ export function hashQuery(hash: string, key = 'q'): string {
     return at === -1 ? '' : (new URLSearchParams(hash.slice(at + 1)).get(key) ?? '');
 }
 
-/** The hash with the query under `key` set (or removed for a blank one), the rest of its parameters kept. */
-export function withHashQuery(hash: string, query: string, key = 'q'): string {
-    const [path = '', search = ''] = hash.split(/\?(.*)/su);
+/** The parameters with the query under `key` set, or removed for a blank one. */
+function withQuery(search: string, query: string, key: string): string {
     const params = new URLSearchParams(search);
     if (query.trim() === '') {
         params.delete(key);
     } else {
         params.set(key, query);
     }
-    const rest = params.toString();
+    return params.toString();
+}
+
+/** The hash with the query under `key` set (or removed for a blank one), the rest of its parameters kept. */
+export function withHashQuery(hash: string, query: string, key = 'q'): string {
+    const at = hash.indexOf('?');
+    const path = at === -1 ? hash : hash.slice(0, at);
+    const rest = withQuery(at === -1 ? '' : hash.slice(at + 1), query, key);
     return rest === '' ? path : `${path}?${rest}`;
 }
 
@@ -173,7 +179,15 @@ export class HcmListFilter extends LitElement {
                 : html`<hcm-icon-button icon="close" .label=${this.clearLabel} @click=${this.#clear}></hcm-icon-button>`;
         return html`<label for="q">${this.label}</label>
             <div class="box">
-                <input id="q" type="search" autocomplete="off" spellcheck="false" .value=${this.value} @input=${this.#input} @keydown=${this.#key} />
+                <input
+                    id="q"
+                    type="search"
+                    autocomplete="off"
+                    spellcheck="false"
+                    .value=${this.value}
+                    @input=${this.#input}
+                    @keydown=${this.#key}
+                />
                 ${clear}
             </div>
             ${this.#none()}`;

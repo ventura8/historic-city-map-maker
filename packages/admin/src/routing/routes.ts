@@ -172,7 +172,9 @@ function withoutCity(segments: readonly string[]): { readonly segments: readonly
  */
 /** The hash without its `#/` and the list filter's query after a `?` (`#/layers?q=1982` → `layers`): no part of the route. */
 function routePath(hash: string): string {
-    return hash.replace(/^#\/?/, '').replace(/\?.*$/su, '');
+    const path = hash.replace(/^#\/?/, '');
+    const at = path.indexOf('?');
+    return at === -1 ? path : path.slice(0, at);
 }
 
 export function parseAdminRoute(hash: string): AdminRoute | null {
