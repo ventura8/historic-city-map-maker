@@ -45,6 +45,7 @@ export class HcmWorkerPanel extends WorkerElement {
         self: { type: String },
         local: { state: true },
         household: { state: true },
+        pauseChoice: { state: true },
     };
 
     static override readonly styles = workerStyles;
@@ -59,6 +60,8 @@ export class HcmWorkerPanel extends WorkerElement {
     declare local: LocalPort | null;
     /** W5: the city's computers, once the lazy chunk answered. */
     declare household: HouseholdPort | null;
+    /** The pause length awaiting confirmation, or null when closed. */
+    declare pauseChoice: PauseLengthPort | null;
     protected readonly jobId = null;
     /** The computer's part was asked of this feed. */
     #localAsked = false;
@@ -70,6 +73,7 @@ export class HcmWorkerPanel extends WorkerElement {
         this.self = '';
         this.local = null;
         this.household = null;
+        this.pauseChoice = null;
     }
 
     protected override updated(changed: PropertyValues): void {
@@ -94,6 +98,7 @@ export class HcmWorkerPanel extends WorkerElement {
         this.local = null;
         this.household?.stop();
         this.household = null;
+        this.pauseChoice = null;
         this.#localAsked = false;
     }
 
@@ -130,17 +135,18 @@ export class HcmWorkerPanel extends WorkerElement {
             return html``;
         }
         return html`<section aria-labelledby="worker-title" data-worker=${view.connected ? 'connected' : 'none'}>
-            <div class="title" role="heading" aria-level=${this.level} id="worker-title">${this.t('adminWorker.title')}</div>
-            ${this.#status(view)} ${this.#command(view)}
-            <p id="choice">${this.t('adminWorker.choice')}</p>
-            <hcm-segmented-button
-                .label=${this.t('adminWorker.choice')}
-                .options=${RUN_CHOICES.map((value) => ({ value, label: this.t(CHOICE_TEXT[value]) }))}
-                .value=${view.choice}
-                @hcm-change=${(event: CustomEvent<{ value: RunChoice }>) => void this.feed?.intents.setChoice(event.detail.value)}
-            ></hcm-segmented-button>
-            ${this.refusal(view)} ${meter(this.locale, view.usage)}
-        </section>`;
+                <div class="title" role="heading" aria-level=${this.level} id="worker-title">${this.t('adminWorker.title')}</div>
+                ${this.#status(view)} ${this.#command(view)}
+                <p id="choice">${this.t('adminWorker.choice')}</p>
+                <hcm-segmented-button
+                    .label=${this.t('adminWorker.choice')}
+                    .options=${RUN_CHOICES.map((value) => ({ value, label: this.t(CHOICE_TEXT[value]) }))}
+                    .value=${view.choice}
+                    @hcm-change=${(event: CustomEvent<{ value: RunChoice }>) => void this.feed?.intents.setChoice(event.detail.value)}
+                ></hcm-segmented-button>
+                ${this.refusal(view)} ${meter(this.locale, view.usage)}
+            </section>
+            ${this.#pauseQuestion()}`;
     }
 
     #status(view: WorkerViewPort): TemplateResult {
@@ -226,7 +232,9 @@ export class HcmWorkerPanel extends WorkerElement {
                                 variant="tonal"
                                 icon="pause"
                                 ?disabled=${view.acting}
-                                @click=${() => void this.feed?.intents.pauseComputer(length)}
+                                @click=${() => {
+                                    this.pauseChoice = length;
+                                }}
                                 >${this.t(`adminWorker.pause.${length}`)}</hcm-button
                             >`,
                     )}
@@ -265,6 +273,31 @@ export class HcmWorkerPanel extends WorkerElement {
             return this.t('adminWorker.pause.byComputer');
         }
         return this.t(by === this.self ? 'adminWorker.pause.byYou' : 'adminWorker.pause.byOther');
+    }
+
+    /** Confirm before pausing the computer so a stray click never stops a running job. */
+    #pauseQuestion(): TemplateResult {
+        const chosen = this.pauseChoice;
+        const close = (): void => {
+            this.pauseChoice = null;
+        };
+        const confirm = (): void => {
+            const length = this.pauseChoice;
+            this.pauseChoice = null;
+            if (length !== null) {
+                void this.feed?.intents.pauseComputer(length);
+            }
+        };
+        return html`<hcm-confirm-dialog
+            .open=${chosen !== null}
+            .headline=${this.t(`adminWorker.pause.confirm.${chosen ?? 'forever'}`)}
+            .body=${this.t('adminWorker.pause.confirm.body')}
+            .confirmLabel=${this.t('adminWorker.pause.confirm.ok')}
+            .cancelLabel=${this.t('adminWorker.pause.confirm.cancel')}
+            .closeLabel=${this.t('adminWorker.pause.confirm.close')}
+            @hcm-confirm=${confirm}
+            @hcm-cancel=${close}
+        ></hcm-confirm-dialog>`;
     }
 
     /** Disconnect this computer (`worker.revoke`): for a worker not disconnected yet. */

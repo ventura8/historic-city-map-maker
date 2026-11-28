@@ -179,12 +179,18 @@ describe('<hcm-worker-panel>: Pause this computer', () => {
         const host = new FakeHost(view({ worker: worker() }));
         const element = await panel(host);
 
-        for (const [length, key] of [
-            ['forever', 'adminWorker.pause.forever'],
-            ['hour', 'adminWorker.pause.hour'],
-            ['tomorrow', 'adminWorker.pause.tomorrow'],
+        for (const [length, key, confirmKey] of [
+            ['forever', 'adminWorker.pause.forever', 'adminWorker.pause.confirm.forever'],
+            ['hour', 'adminWorker.pause.hour', 'adminWorker.pause.confirm.hour'],
+            ['tomorrow', 'adminWorker.pause.tomorrow', 'adminWorker.pause.confirm.tomorrow'],
         ] as const) {
             button(element, t(key)).click();
+            await updated(element);
+            expect(host.feed.calls).not.toContain(`pauseComputer ${length}`);
+            const dialog = deep(element, 'hcm-confirm-dialog');
+            expect(deepText(dialog)).toContain(t(confirmKey));
+            button(dialog, t('adminWorker.pause.confirm.ok')).click();
+            await updated(element);
             expect(host.feed.calls).toContain(`pauseComputer ${length}`);
         }
 
@@ -215,6 +221,19 @@ describe('<hcm-worker-panel>: Pause this computer', () => {
         host.feed.set({ worker: worker({ revoked: true }) });
         await updated(element);
         expect(deepAll(element, '[data-computer-pause]')).toHaveLength(0);
+    });
+
+    it('badPath_cancellingPauseConfirmationDoesNotPauseTheComputer @S-A171-BAD-CANCEL', async () => {
+        const host = new FakeHost(view({ worker: worker() }));
+        const element = await panel(host);
+
+        button(element, t('adminWorker.pause.forever')).click();
+        await updated(element);
+        const dialog = deep(element, 'hcm-confirm-dialog');
+        expect(deepText(dialog)).toContain(t('adminWorker.pause.confirm.forever'));
+        button(dialog, t('adminWorker.pause.confirm.cancel')).click();
+        await updated(element);
+        expect(host.feed.calls).not.toContain('pauseComputer forever');
     });
 });
 

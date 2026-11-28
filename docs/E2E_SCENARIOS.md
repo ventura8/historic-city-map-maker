@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 221 | 2254 | 979 | 1275 | 2206 | 48 | 593 |
+| 221 | 2255 | 979 | 1276 | 2207 | 48 | 593 |
 
 ## Viewer
 
@@ -1017,6 +1017,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-A170-BAD-NOTHING` | A170 | bad | Pause all or Resume all with nothing to change says so | Resume all with no paused job -> changed 0 and the notice Nothing to resume: no job is paused; Pause all with nothing queued or running -> Nothing to pause; pausing a paused job or resuming one not paused changes nothing | e2e-admin | exists | `e2e/admin/specs/imagery/pause.spec.ts`<br>`functions/test/imagery/pause.test.ts` |
 | `S-A171-HAPPY` | A171 | happy | The computer is paused for an hour from the computers card and resumed | Pause this computer: For 1 hour -> imagery.pause marks the worker paused {by, at, until}; the card says Paused by you, when it resumes by itself, that it takes no new work and gave its job back; its running job is asked back (releaseRequested); Resume drops both; Until I resume has no end and Until tomorrow ends at 08:00 tomorrow | e2e-admin | exists | `e2e/admin/specs/imagery/pause.spec.ts`<br>`functions/test/imagery/pause.test.ts` |
 | `S-A171-HAPPY-COOLED` | A171 | happy | The cooled computer resumes automatically | The cooled computer resumes automatically on the Jobs page without an owner action. | e2e-admin | exists | `e2e/admin/specs/imagery/pause.spec.ts` |
+| `S-A171-BAD-CANCEL` | A171 | bad | Cancelling the pause confirmation leaves the computer running | Clicking Pause this computer (Until I resume, For 1 hour or Until tomorrow) opens a confirmation dialog; cancelling it leaves the computer unpaused and sends no imagery.pause call; the Jobs page reserves space for the computer card and filters so nothing shifts while loading | e2e-admin | exists | `e2e/admin/specs/imagery/pause.spec.ts` |
 | `S-A171-BAD-HOT` | A171 | bad | The hot computer explains its automatic pause | The hot computer explains its automatic pause on the Jobs page without an owner action. | e2e-admin | exists | `e2e/admin/specs/imagery/pause.spec.ts` |
 | `S-A171-BAD-UNTIL` | A171 | bad | A pause that would end in the past or after two days is refused | imagery.pause with until past 48 hours or before now -> apiError.imagery.pauseUntil (choose For 1 hour, Until tomorrow or Until I resume), the computer unchanged; an unknown computer -> apiError.notFound | functions | exists | `functions/test/imagery/pause.test.ts` |
 | `S-A18-HAPPY` | A18 | happy | Jobs show live progress and logs, and a running job can be cancelled | the jobs list and a job's detail update from Firestore without a reload: seeded jobs arrive, the running job's progress and a new log line (as text) show; Cancel (asked first, Keep running focused) sets cancelRequested and the button says Stopping | e2e-admin | exists | `e2e/tour/admin-jobs.tour.ts` |

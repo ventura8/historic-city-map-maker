@@ -24491,6 +24491,17 @@
             "notes": "Pause, 2026-11-13. Tests: functions/test/imagery/pause.test.ts."
         },
         {
+            "id": "S-A171-BAD-CANCEL",
+            "behaviour": "A171",
+            "area": "admin",
+            "path": "bad",
+            "title": "Cancelling the pause confirmation leaves the computer running",
+            "asserts": "Clicking Pause this computer (Until I resume, For 1 hour or Until tomorrow) opens a confirmation dialog; cancelling it leaves the computer unpaused and sends no imagery.pause call; the Jobs page reserves space for the computer card and filters so nothing shifts while loading",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Pause confirmation and Jobs layout stability. Tests: e2e/admin/specs/imagery/pause.spec.ts, packages/ui/test/admin/worker/pause.test.ts."
+        },
+        {
             "id": "S-P32-HAPPY-PAUSE-PAGE",
             "behaviour": "P32",
             "area": "pipeline",

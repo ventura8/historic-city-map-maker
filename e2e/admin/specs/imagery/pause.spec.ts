@@ -59,7 +59,7 @@ function pauseCard(page: Page): Locator {
 
 test(
     'A job is paused and resumed from its page and from Jobs, and the computer is paused for an hour and resumed',
-    { tag: ['@S-A170-HAPPY', '@S-A170-HAPPY-ALL', '@S-A171-HAPPY'] },
+    { tag: ['@S-A170-HAPPY', '@S-A170-HAPPY-ALL', '@S-A171-HAPPY', '@S-A171-BAD-CANCEL'] },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
         test.setTimeout(180_000);
         const owner = adminWorld.accounts.owner.uid;
@@ -96,9 +96,17 @@ test(
         await page.getByRole('button', { name: contentText(lang, 'adminContent.jobs.resumeAll') }).click();
         await expect.poll(async () => (await imagery.job('pause-1'))?.['paused'], { timeout: FUNCTIONS_TIMEOUT_MS }).toBeUndefined();
 
-        // The computer: For 1 hour, then who paused it and until when, and Resume.
+        // The computer: cancelling the confirm step leaves it running; confirming For 1 hour pauses it, then Resume.
         const card = page.locator('hcm-worker-panel');
+        const dialog = card.locator('hcm-confirm-dialog');
+        await card.getByRole('button', { name: text(lang, 'adminWorker.pause.forever') }).click();
+        await expect(dialog.getByText(text(lang, 'adminWorker.pause.confirm.forever'))).toBeVisible();
+        await dialog.getByRole('button', { name: text(lang, 'adminWorker.pause.confirm.cancel') }).click();
+        await expect(card.locator('[data-computer-pause]')).toBeVisible();
+
         await card.getByRole('button', { name: text(lang, 'adminWorker.pause.hour') }).click();
+        await expect(dialog.getByText(text(lang, 'adminWorker.pause.confirm.hour'))).toBeVisible();
+        await dialog.getByRole('button', { name: text(lang, 'adminWorker.pause.confirm.ok') }).click();
         await expect(card.locator('[data-computer-paused]')).toContainText(text(lang, 'adminWorker.pause.byYou'), {
             timeout: FUNCTIONS_TIMEOUT_MS,
         });

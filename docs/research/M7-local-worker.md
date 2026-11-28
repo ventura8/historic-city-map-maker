@@ -903,8 +903,11 @@ queue, and that Resume puts it back to go on from the step where it stopped; a r
 
 **A computer.** The computers card (`<hcm-worker-panel>`, "Your computer": the city's most recently seen worker; the household list
 of track/household will put the same controls on each row) has **Pause this computer:** Until I resume, For 1 hour, Until tomorrow
-(08:00 tomorrow on the admin's clock), and on a paused computer who paused it (you, another admin, or the computer itself), until
-when, "It takes no new work and gave its job back to the queue; nothing is lost", and **Resume**. `imagery.pause {workerId, until?}`
+(08:00 tomorrow on the admin's clock), each behind a confirmation dialog ("Pause this computer until you resume?" / for 1 hour / until
+tomorrow) so a stray click never stops a running job, and on a paused computer who paused it (you, another admin, or the computer itself), until
+when, "It takes no new work and gave its job back to the queue; nothing is lost", and **Resume**. On the Jobs page, `<hcm-jobs-page>`
+reserves `min-block-size` for the computer card (`hcm-worker-panel`) and the filter bar (`.list-head`) so nothing shifts while the lazy
+worker chunk loads. `imagery.pause {workerId, until?}`
 sets the worker's `paused: {by, at, until?}` (an `until` in the past or more than `PAUSE_UNTIL_MAX_HOURS`, 48, ahead:
 `apiError.imagery.pauseUntil`) and, when the worker runs a job, asks it back (`releaseRequested: true`). Resume drops both.
 

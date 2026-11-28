@@ -89,8 +89,14 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
                 margin-block-start: 16px;
             }
 
+            /* Reserve space for the filter row and computer card so nothing shifts while the lazy worker chunk loads. */
+            .list-head {
+                min-block-size: 48px;
+            }
+
             hcm-worker-panel {
                 display: block;
+                min-block-size: 240px;
                 padding: 0 16px 16px;
             }
         `,
