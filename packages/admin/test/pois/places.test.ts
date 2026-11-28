@@ -41,6 +41,8 @@ describe('the places list: queries and filters', () => {
         expect(shownPlaces(ITEMS, { category: null, unpublished: true, search: '' }).map((place) => place.id)).toEqual(['b']);
         expect(shownPlaces(ITEMS, { category: null, unpublished: false, search: ' white ' }).map((place) => place.id)).toEqual(['a']);
         expect(shownPlaces(ITEMS, { category: null, unpublished: false, search: 'ALBĂ' }).map((place) => place.id)).toEqual(['a']);
+        expect(shownPlaces(ITEMS, { category: null, unpublished: false, search: 'alba' }).map((place) => place.id)).toEqual(['a']);
+        expect(shownPlaces(ITEMS, { category: null, unpublished: false, search: 'alba nimic' })).toEqual([]);
     });
 
     it('happyPath_noYearsShowsOnlyThePlacesWithoutAnyYear @S-A32-HAPPY-NO-YEARS-FILTER', () => {

@@ -6,7 +6,7 @@
  * Fires `hcm-add` with `{shape}`, `hcm-import` with `{file}`, `hcm-export` with
  * `{selection}` and `hcm-bulk` with `{action}`; filters and the selection go to the area's intents.
  */
-import type { UiLocale } from '@hcm/shared';
+import { matchesQuery, type UiLocale } from '@hcm/shared';
 import { LitElement, html, nothing, type TemplateResult } from 'lit';
 
 import { cssProperties } from '../../components/css-properties.js';
@@ -49,7 +49,7 @@ function previewOf(
 
 /** The places the filter shows of every place read (the store queries one filter; the search and the rest apply here). */
 function visiblePlaces(view: PoisViewState): readonly PoiItemPort[] {
-    const search = view.filter.search.trim().toLocaleLowerCase('ro');
+    const search = view.filter.search;
     return withDraft(view.list.items, view.editor).filter((item) => filtered(item, view.filter) && searched(item, search));
 }
 
@@ -59,7 +59,8 @@ function filtered(item: PoiItemPort, filter: PoisViewState['filter']): boolean {
 }
 
 function searched(item: PoiItemPort, search: string): boolean {
-    return search === '' || `${item.title.ro} ${item.title.en ?? ''}`.toLocaleLowerCase('ro').includes(search);
+    // The shared matcher (owner, 2026-11-28): every word, without diacritics, in the titles, id, category or years.
+    return matchesQuery(search, [item.title.ro, item.title.en, item.id, item.category, item.yearStart, item.yearEnd]);
 }
 
 export class HcmPoiList extends LitElement {
