@@ -76,7 +76,7 @@ describe('the registry', () => {
     });
 
     it('happyPath_aKeyALanguageBeingTranslatedLacksShowsInEnglish', () => {
-        registerCatalogue('ur', VIEWER_CATALOGUES.ur);
+        registerCatalogue('ur', {});
 
         expect(translate('ur', 'layers.title')).toBe(translate('en', 'layers.title'));
         expect(translate('ur', 'layers.toggle', { name: 'KH-9' })).toBe('Show ⁨KH-9⁩');

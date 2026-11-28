@@ -1,7 +1,10 @@
 import type { MapLabelsKey } from './ro.js';
 
-/**
- * The Map labels group's texts in Hungarian: none yet. scripts/i18n/import_translations.py adds them as they are translated
- * (docs/I18N.md → Importing translations); until then every key shows in English.
- */
-export const hu: Readonly<Partial<Record<MapLabelsKey, string>>> = {};
+/** Hungarian texts of the Layers panel's Map labels group. Typed against the Romanian source of truth (`ro.ts`). */
+export const hu: Readonly<Record<MapLabelsKey, string>> = {
+    'mapLabels.group': 'Térképfeliratok',
+    'mapLabels.streets': 'Utcák',
+    'mapLabels.pois': 'Helyek',
+    'mapLabels.note': 'A mai térkép feliratai (üzletek, éttermek).',
+    'mapLabels.notePlaces': 'Az alábbi helyek ennek az oldalnak a részei, saját kapcsolókkal.',
+};

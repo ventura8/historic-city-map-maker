@@ -1,7 +1,10 @@
 import type { MapLabelsKey } from './ro.js';
 
-/**
- * The Map labels group's texts in Dutch: none yet. scripts/i18n/import_translations.py adds them as they are translated
- * (docs/I18N.md → Importing translations); until then every key shows in English.
- */
-export const nl: Readonly<Partial<Record<MapLabelsKey, string>>> = {};
+/** Dutch texts of the Layers panel's Map labels group. Typed against the Romanian source of truth (`ro.ts`). */
+export const nl: Readonly<Record<MapLabelsKey, string>> = {
+    'mapLabels.group': 'Kaartlabels',
+    'mapLabels.streets': 'Straten',
+    'mapLabels.pois': 'Nuttige plaatsen',
+    'mapLabels.note': 'Labels op de kaart van vandaag (winkels, restaurants).',
+    'mapLabels.notePlaces': 'De plaatsen hieronder zijn van deze site, met eigen schakelaars.',
+};

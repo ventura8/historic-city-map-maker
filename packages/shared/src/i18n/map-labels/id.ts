@@ -1,7 +1,10 @@
 import type { MapLabelsKey } from './ro.js';
 
-/**
- * The Map labels group's texts in Indonesian: none yet. scripts/i18n/import_translations.py adds them as they are translated
- * (docs/I18N.md → Importing translations); until then every key shows in English.
- */
-export const id: Readonly<Partial<Record<MapLabelsKey, string>>> = {};
+/** Indonesian texts of the Layers panel's Map labels group. Typed against the Romanian source of truth (`ro.ts`). */
+export const id: Readonly<Record<MapLabelsKey, string>> = {
+    'mapLabels.group': 'Label peta',
+    'mapLabels.streets': 'Jalan',
+    'mapLabels.pois': 'Tempat menarik',
+    'mapLabels.note': 'Label peta hari ini (toko, restoran).',
+    'mapLabels.notePlaces': 'Tempat di bawah ini milik situs ini, dengan sakelar tersendiri.',
+};

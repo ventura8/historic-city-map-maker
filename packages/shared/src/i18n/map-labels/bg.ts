@@ -1,7 +1,10 @@
 import type { MapLabelsKey } from './ro.js';
 
-/**
- * The Map labels group's texts in Bulgarian: none yet. scripts/i18n/import_translations.py adds them as they are translated
- * (docs/I18N.md → Importing translations); until then every key shows in English.
- */
-export const bg: Readonly<Partial<Record<MapLabelsKey, string>>> = {};
+/** Bulgarian texts of the Layers panel's Map labels group. Typed against the Romanian source of truth (`ro.ts`). */
+export const bg: Readonly<Record<MapLabelsKey, string>> = {
+    'mapLabels.group': 'Етикети на картата',
+    'mapLabels.streets': 'Улици',
+    'mapLabels.pois': 'Обекти',
+    'mapLabels.note': 'Етикети на днешната карта (магазини, ресторанти).',
+    'mapLabels.notePlaces': 'Местата по-долу са на този сайт, със собствени превключватели.',
+};

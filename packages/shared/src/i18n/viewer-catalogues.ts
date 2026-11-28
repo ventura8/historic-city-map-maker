@@ -51,7 +51,7 @@ import { vi as viLabels } from './map-labels/vi.js';
 import { zh as zhLabels } from './map-labels/zh.js';
 
 /**
- * Every viewer language's texts (the nine newest partial while they are translated: a key not here shows in English), the main catalogue and the map labels' family in one object: what the engine's build
+ * Every viewer language's texts (all 25 languages, the main catalogue and the map labels' family in one object): what the engine's build
  * writes to `i18n/<locale>.json` (`scripts/site/src/i18n-catalogues.ts`) and what the tests register. Never imported by
  * the engine itself, which fetches each language when it is first shown (docs/ENGINE_API.md → Language).
  */
