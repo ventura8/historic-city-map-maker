@@ -4,7 +4,7 @@
  * **Link a layer**; the open layer's editor beside the list from 840 px, in its place below. Every slider previews live
  * on the page's map once one is attached (`attachPreview`); nothing is written before Save.
  */
-import type { UiLocale } from '@hcm/shared';
+import { filterByQuery, MAX_LAYERS, type UiLocale } from '@hcm/shared';
 import { css, html, type TemplateResult } from 'lit';
 
 import { MAPBOX_GL_CSS_URL } from '../../map/mapbox-loader.js';
@@ -12,7 +12,7 @@ import type { AdminRouteIdPort } from '../admin-port.js';
 import { assistStyles } from '../assist/assist-parts.js';
 import type { AreaPort, ContentPort } from '../content-port.js';
 import { AreaPage } from '../editing/area-page.js';
-import { listBody, reconnectingStatus } from '../editing/states.js';
+import { filterBox, listBody, reconnectingStatus } from '../editing/states.js';
 import { EMPTY } from '../shell/empty.js';
 import { contentText } from '../shell/text.js';
 import { keepFocus } from './focus-keeper.js';
@@ -26,7 +26,12 @@ import { reorderList, RowDrag } from './reorder.js';
 export const HCM_LAYERS_PAGE_TAG = 'hcm-layers-page';
 
 export class HcmLayersPage extends AreaPage<LayersViewState, LayersIntentsPort> {
-    static override readonly properties = { ...AreaPage.properties, announcement: { state: true }, mapCss: { attribute: false } };
+    static override readonly properties = {
+        ...AreaPage.properties,
+        announcement: { state: true },
+        mapCss: { attribute: false },
+        filter: { state: true },
+    };
 
     /** M18 item 6: the link to the place categories is a 48 px target in its sentence (the Layers page's own: not shared). */
     static override readonly styles = [
@@ -46,6 +51,8 @@ export class HcmLayersPage extends AreaPage<LayersViewState, LayersIntentsPort> 
     declare announcement: string;
     /** mapbox-gl.css of the pinned release for the page's map ('' in tests: no network). */
     declare mapCss: string;
+    /** The list filter's query (owner, 2026-11-28): label, id, year, kind and credit. */
+    declare filter: string;
     readonly #drag = new RowDrag((id, index) => {
         void this.intents?.moveTo(id, index);
     });
@@ -54,6 +61,7 @@ export class HcmLayersPage extends AreaPage<LayersViewState, LayersIntentsPort> 
         super();
         this.announcement = '';
         this.mapCss = MAPBOX_GL_CSS_URL;
+        this.filter = '';
         keepFocus(this);
     }
 
@@ -113,6 +121,7 @@ export class HcmLayersPage extends AreaPage<LayersViewState, LayersIntentsPort> 
                     >
                 </div>
                 ${reconnectingStatus(locale, view.list.reconnecting || view.reordering)}
+                ${filterBox(locale, { query: this.filter, empty: this.#matching(locale, view.list.items).length === 0, changed: this.#filtered })}
             </div>
             ${listBody(
                 locale,
@@ -122,8 +131,28 @@ export class HcmLayersPage extends AreaPage<LayersViewState, LayersIntentsPort> 
                     retry: () => intents?.retry(),
                     more: () => undefined,
                     items: (items) => this.#rows(locale, view, items),
+                    shown: (items) => this.#matching(locale, items),
+                    // Every layer at once (owner, 2026-11-28: 200 of 210 were drawn, with no Show more).
+                    step: MAX_LAYERS,
                 },
             )}`;
+    }
+
+    readonly #filtered = (query: string): void => {
+        this.filter = query;
+    };
+
+    /** The layers the filter keeps: their labels in both languages, id, year, kind and credit. */
+    #matching(locale: UiLocale, items: readonly LayerItemPort[]): readonly LayerItemPort[] {
+        return filterByQuery(items, this.filter, (layer) => [
+            labelOf(layer.label, locale),
+            layer.label.ro,
+            layer.label.en,
+            layer.id,
+            layer.year,
+            layer.kind,
+            layer.credit,
+        ]);
     }
 
     #rows(locale: UiLocale, view: LayersViewState, items: readonly LayerItemPort[]): TemplateResult {

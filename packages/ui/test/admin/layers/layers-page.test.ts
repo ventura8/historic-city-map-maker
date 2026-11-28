@@ -580,3 +580,43 @@ describe('<hcm-layers-page> kind', () => {
         expect(calls(layers)).toEqual(['edit {"kind":"map"}']);
     });
 });
+
+// Owner, 2026-11-28: the Layers list is filtered by label, id, year, kind and credit, and draws every layer.
+describe('<hcm-layers-page> filter', () => {
+    beforeAll(defineAll);
+    afterEach(() => {
+        cleanup();
+        history.replaceState(null, '', location.pathname);
+    });
+
+    it('happyPath_aYearKeepsTheLayersOfThatYear', async () => {
+        const items = [
+            layerItem({ id: 'kh-9-hexagon-29-iunie-1982', year: 1982, label: { ro: 'KH-9 29 iunie 1982' } }),
+            layerItem({ id: 'corona', kind: 'satellite', credit: 'USGS' }),
+        ];
+        const { element } = await page('layers', area(layersState({ list: ready(items) })));
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), '1982');
+        await updated(element);
+        expect(deepAll(element, 'a.row').map((row) => row.getAttribute('href'))).toEqual(['#/layers/kh-9-hexagon-29-iunie-1982']);
+    });
+
+    it('happyPath_everyLayerIsDrawnPastTwoHundred', async () => {
+        const items = Array.from({ length: 210 }, (_, index) => layerItem({ id: `l${String(index)}`, order: index }));
+        const { element } = await page('layers', area(layersState({ list: ready(items) })));
+
+        expect(deepAll(element, 'a.row')).toHaveLength(210);
+    });
+
+    it('badPath_noLayerMatchesSaysSoWithClearFilter', async () => {
+        const { element } = await page('layers', area());
+
+        await userEvent.type(deep(deep(element, 'hcm-list-filter'), 'input'), 'nimic');
+        await updated(element);
+        expect(deepAll(element, 'a.row')).toEqual([]);
+        expect(deepText(element)).toContain('Nothing in the list matches “nimic”.');
+        deep(deep(deep(element, 'hcm-list-filter'), 'hcm-button'), 'button').click();
+        await updated(element);
+        expect(deepAll(element, 'a.row')).toHaveLength(2);
+    });
+});

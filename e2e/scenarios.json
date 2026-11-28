@@ -1492,6 +1492,13 @@
             "name": "The imagery scene list keeps its order while it is in use, and says so when it takes its new order",
             "milestone": "M32",
             "source": "the owner, 2026-11-25: the list may not move under the pointer or the keyboard; a visible note and a polite announcement after (DECISIONS §251)"
+        },
+        {
+            "id": "A235",
+            "area": "admin",
+            "name": "An admin list is filtered by typed words, ignoring case and diacritics, the query kept in the address",
+            "milestone": "M32",
+            "source": "the owner, 2026-11-28: list filters, Layers first (typing 1982 shows kh-9-hexagon-29-iunie-1982); every layer drawn up to MAX_LAYERS"
         }
     ],
     "scenarios": [
@@ -26242,6 +26249,28 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Test: e2e/admin/specs/photos/viewed-area.spec.ts."
+        },
+        {
+            "id": "S-A235-HAPPY-LAYERS-YEAR",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "happy",
+            "title": "Typing a year on the Layers page keeps the layers of that year, and every layer is drawn past 200",
+            "asserts": "type 1982 -> only kh-9-hexagon-29-iunie-1982 is listed; 210 layers -> 210 rows with no Show more; the query is in the hash (?q=1982)",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/layers/layers-page.test.ts, packages/ui/test/components/list-filter.test.ts, packages/shared/test/text/filter.test.ts."
+        },
+        {
+            "id": "S-A235-BAD-NO-MATCH",
+            "behaviour": "A235",
+            "area": "admin",
+            "path": "bad",
+            "title": "A filter that matches no layer says so and Clear filter brings every row back",
+            "asserts": "type nimic -> no row, 'Nothing in the list matches' with Clear filter; Clear filter -> every row again; Escape clears too",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/layers/layers-page.test.ts, packages/ui/test/components/list-filter.test.ts."
         }
     ]
 }

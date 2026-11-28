@@ -6,6 +6,7 @@ import { defineHcmChip } from '../../components/chip.js';
 import { defineHcmIcon } from '../../components/icon.js';
 import { defineHcmLoadingIndicator } from '../../components/loading-indicator.js';
 import { defineHcmProgress } from '../../components/progress.js';
+import { defineHcmListFilter } from '../../components/list-filter.js';
 import { defineHcmSegmentedButton } from '../../components/segmented-button.js';
 import { defineHcmConfirmDialog, HCM_CONFIRM_DIALOG_TAG } from './hcm-confirm-dialog.js';
 import { defineHcmEmptyState, HCM_EMPTY_STATE_TAG } from './hcm-empty-state.js';
@@ -33,4 +34,5 @@ export function defineEditingElements(registry: CustomElementRegistry = customEl
     defineHcmEmptyState(registry);
     defineHcmOverflowMenu(registry);
     defineHcmListWindow(registry);
+    defineHcmListFilter(registry);
 }

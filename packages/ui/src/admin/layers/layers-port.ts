@@ -70,6 +70,9 @@ export interface LayerItemPort {
     readonly opacity: number;
     readonly defaultVisible: boolean;
     readonly sourceType: LayerSource['type'];
+    /** The list filter's kind and credit (absent in an older port: matched as nothing). */
+    readonly kind?: string;
+    readonly credit?: string;
     readonly linked: boolean;
     readonly version: string;
 }

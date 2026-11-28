@@ -9,6 +9,7 @@ import { html, nothing, type TemplateResult } from 'lit';
 
 import type { ListStatePort, StoreFailurePort } from '../content-port.js';
 import { contentText } from '../shell/text.js';
+import { LIST_WINDOW_STEP } from './hcm-list-window.js';
 
 /** A date and time in the admin's language (`17 oct. 2026, 14:02`). */
 export function formatWhen(locale: UiLocale, iso: string): string {
@@ -95,11 +96,13 @@ export function listWindow<Item>(
     locale: UiLocale,
     items: readonly Item[],
     hasMore: boolean,
-    handlers: { readonly more?: () => void; readonly items: (items: readonly Item[]) => TemplateResult },
+    handlers: { readonly more?: () => void; readonly items: (items: readonly Item[]) => TemplateResult; readonly step?: number },
 ): TemplateResult {
     const rows = handlers.items as (items: readonly unknown[]) => TemplateResult;
+    const step = handlers.step ?? LIST_WINDOW_STEP;
     return html`<hcm-list-window
         .items=${items}
+        .step=${step}
         .rows=${rows}
         .hasMore=${hasMore}
         .more=${handlers.more ?? null}
@@ -113,6 +116,33 @@ export interface ListHandlers<Item> {
     readonly items: (items: readonly Item[]) => TemplateResult;
     /** The items the search and filters keep, out of every item read (all of them when absent). */
     readonly shown?: (items: readonly Item[]) => readonly Item[];
+    /** How many rows a window draws at a time (`LIST_WINDOW_STEP` when absent; the Layers page: every layer). */
+    readonly step?: number;
+}
+
+/** The texts and state of a list's filter box (`<hcm-list-filter>`, owner 2026-11-28). */
+export interface FilterInput {
+    readonly query: string;
+    /** True when the query left no row. */
+    readonly empty: boolean;
+    readonly changed: (query: string) => void;
+}
+
+/** The filter box above a list: its query kept in the hash (`?q=`), "no matches" with Clear filter when none is left. */
+export function filterBox(locale: UiLocale, input: FilterInput): TemplateResult {
+    return html`<hcm-list-filter
+        class="list-filter"
+        hash-key="q"
+        .value=${input.query}
+        ?empty=${input.empty}
+        .label=${contentText(locale, 'adminContent.common.filterLabel')}
+        .clearLabel=${contentText(locale, 'adminContent.common.filterClear')}
+        .emptyText=${contentText(locale, 'adminContent.common.filterNone', { query: input.query.trim() })}
+        .clearFilterLabel=${contentText(locale, 'adminContent.common.filterReset')}
+        @hcm-filter=${(event: CustomEvent<{ query: string }>) => {
+            input.changed(event.detail.query);
+        }}
+    ></hcm-list-filter>`;
 }
 
 /**

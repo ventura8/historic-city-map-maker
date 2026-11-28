@@ -33,10 +33,15 @@ describe('parseAdminRoute', () => {
         ['three segments', '#/history/photo/a/b'],
         ['a segment with a dot', '#/photos/../setup'],
         ['an empty segment', '#/photos//'],
-        ['a query', '#/photos?id=1'],
     ])('badPath_%s_isNotARoute', (_name, hash) => {
         expect(parseAdminRoute(hash)).toBeNull();
     });
+});
+
+// Owner, 2026-11-28: a list filter keeps its query after a `?`; the route is what comes before it.
+it('happyPath_aFilterQueryIsNoPartOfTheRoute', () => {
+    expect(parseAdminRoute('#/layers?q=1982')).toEqual({ id: 'layers', params: [] });
+    expect(parseAdminRoute('#/nope?q=1')).toBeNull();
 });
 
 describe('adminRouteHash', () => {

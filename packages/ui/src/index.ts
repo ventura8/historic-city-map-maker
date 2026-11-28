@@ -24,6 +24,7 @@ export type { FabMenuItem } from './components/fab-menu.js';
 export { HCM_FAB_TAG, HcmFab, defineHcmFab } from './components/fab.js';
 export type { FabSize } from './components/fab.js';
 export { deepActiveElement, restoreFocus, tabbableElements, trapTab } from './components/focus.js';
+export { HCM_LIST_FILTER_TAG, HcmListFilter, defineHcmListFilter, hashQuery, withHashQuery } from './components/list-filter.js';
 export { HCM_ICON_BUTTON_TAG, HcmIconButton, defineHcmIconButton } from './components/icon-button.js';
 export type { IconButtonVariant } from './components/icon-button.js';
 export { HCM_ICON_TAG, HcmIcon, defineHcmIcon } from './components/icon.js';

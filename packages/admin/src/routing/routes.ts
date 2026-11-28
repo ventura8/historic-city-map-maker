@@ -171,7 +171,8 @@ function withoutCity(segments: readonly string[]): { readonly segments: readonly
  * cityId: 'cluj'}`; null for anything that is not exactly a known route (a malformed city among them).
  */
 export function parseAdminRoute(hash: string): AdminRoute | null {
-    const { segments, cityId } = withoutCity(hash.replace(/^#\/?/, '').split('/'));
+    // The list filters keep their query after a `?` (`#/layers?q=1982`): it is no part of the route.
+    const { segments, cityId } = withoutCity((hash.replace(/^#\/?/, '').split('?', 1)[0] ?? '').split('/'));
     const [first = '', ...params] = segments;
     if (cityId === undefined || !isRoute(first, params)) {
         return null;

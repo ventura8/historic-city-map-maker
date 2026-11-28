@@ -29,6 +29,7 @@ export { formatPhotoDate, monthNames } from './text/photo-date.js';
 export { MAX_URL_LENGTH, isCspOrigin, isHostOf, isHttpsUrl, isRelativeUrl, toHttpsUrl } from './text/urls.js';
 export { linkTargets, markdownToPlainText, parseMarkdown } from './text/markdown.js';
 export { redactText } from './text/redact.js';
+export { filterByQuery, foldText, matchesQuery, queryWords } from './text/filter.js';
 export type { InlineNode, MarkdownDocument, MarkdownParagraph } from './text/markdown.js';
 export { parseStory, storyFigureIds, type StoryBlock, type StoryFigure } from './text/story.js';
 

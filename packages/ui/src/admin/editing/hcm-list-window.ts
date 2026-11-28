@@ -92,6 +92,14 @@ export class HcmListWindow extends LitElement {
         return this.shown < this.items.length || this.hasMore;
     }
 
+    protected override willUpdate(changed: PropertyValues<this>): void {
+        super.willUpdate(changed);
+        // A page that draws more at a time (the Layers page: every layer up to MAX_LAYERS) starts with that window.
+        if (changed.has('step') && this.shown < this.step) {
+            this.shown = this.step;
+        }
+    }
+
     protected override updated(changed: PropertyValues<this>): void {
         super.updated(changed);
         // Observing again reports the end's visibility now: a window that still leaves it on screen grows once more.

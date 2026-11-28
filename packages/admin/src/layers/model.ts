@@ -19,6 +19,9 @@ export interface LayerItem {
     readonly opacity: number;
     readonly defaultVisible: boolean;
     readonly sourceType: LayerSource['type'];
+    /** The list filter's kind and credit (the attribution): typed words find the layer by them too. */
+    readonly kind: LayerDoc['kind'];
+    readonly credit: string;
     /**
      * Linked by an admin (nothing the raster pipeline made): deleting it leaves the tileset in the Mapbox account. A layer on its own tiles
      * (M12) has no `mapbox` block but has its version: it is the pipeline's, never linked (the rehearsal of 2026-11-07).
@@ -36,6 +39,8 @@ export function layerItemOf(doc: Stored<LayerDoc>): LayerItem {
             opacity: layer.opacity,
             defaultVisible: layer.defaultVisible,
             sourceType: layer.source.type,
+            kind: layer.kind,
+            credit: layer.attribution ?? '',
             linked: layer.mapbox === undefined && layer.currentVersion === undefined,
         },
         version: doc.version,

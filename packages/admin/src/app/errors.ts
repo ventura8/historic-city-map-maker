@@ -135,7 +135,7 @@ const ROUTE_ID = /^[a-z][a-z0-9-]*$/;
 
 /** The route id of an admin hash (`#/georef/im-1` → `georef`): the area only, never the record after it. */
 export function routeOfHash(hash: string): string | undefined {
-    const id = hash.replace(/^#\/?/, '').split('/', 1)[0] ?? '';
+    const id = hash.replace(/^#\/?/, '').split(/[/?]/u, 1)[0] ?? '';
     return ROUTE_ID.test(id) && id.length <= 40 ? id : undefined;
 }
 
