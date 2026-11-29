@@ -8,19 +8,19 @@
  * frame was found, or that it was not (`calibration-card.ts`). **Delete this version** for a version that never reached the map
  * (failed, cancelled or rejected) or an archive series waiting for points (`imagery.deleteVersion`, asked first; the page then returns to the list). M12: what the map shows of it, its share of the city, Actual pixels and See
  * the image (`image-view.ts`). M16: Calibrate again, and a recalibration's figures (`recalibrate/`). Lesson 728: Run again with the
- * latest pipeline (`run-again.ts`).
+ * latest pipeline (`run-again.ts`). 2026-11-29: **Keep as a map picture** for an archive version waiting for points.
  */
 import { JOB_MAX_ATTEMPTS, type AdminContentKey, type UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
-import { errorTemplate, formatWhen, loadingTemplate, reconnectingStatus } from '../editing/states.js';
+import { errorTemplate, loadingTemplate, reconnectingStatus } from '../editing/states.js';
 import { stepNameText, stepStateText } from '../jobs/job-text.js';
 import { contentText, noticeOf } from '../shell/text.js';
 import { approvalCard, guardStop } from './approval-card.js';
 import type { ImageryContext } from './context.js';
 import { imageView as imageControls } from './image-view.js';
 import type { AdminNoticeInputPort } from '../notice-port.js';
-import type { JobLogLinePort, JobViewPort, VersionPagePort, VersionViewPort } from './imagery-port.js';
+import type { JobViewPort, VersionPagePort, VersionViewPort } from './imagery-port.js';
 import { labelText, numberText, versionStateText, waitText, wordedWait } from './imagery-text.js';
 import { liveJoin, versionMark } from './join/live-join.js';
 import { makeLiveAction } from './make-live.js';
@@ -28,6 +28,7 @@ import { lazyJoin } from './join/lazy-card.js';
 import { notFoundPane } from './not-found.js';
 import { lazyRecalibrate } from './recalibrate/lazy-recalibrate.js';
 import { versionRunAgain } from './run-again.js';
+import { logs } from './version-logs.js';
 import { when, withValue } from './when.js';
 import { loadWorkerElements } from '../worker/load.js';
 
@@ -191,7 +192,7 @@ function parked(version: VersionViewPort, job: JobViewPort): boolean {
 
 function pictureButton(shown: Shown): TemplateResult {
     const offered = shown.version?.origin === 'archive' && shown.version.hasScan && shown.version.state === 'needs_gcps';
-    return action(shown, { offered, icon: 'photo', label: 'adminContent.imagery.keepMapPicture' }, () =>
+    return action(shown, { offered, icon: 'image', label: 'adminContent.imagery.keepMapPicture' }, () =>
         shown.context.intents?.keepMapPicture(),
     );
 }
@@ -362,20 +363,6 @@ function opacity({ context, version }: Shown): TemplateResult {
 /** M12: what the page says of the picture on the map, once the version has one (`image-view.ts`). */
 function imageView({ context, version }: Shown): TemplateResult {
     return withValue(version, (known) => withValue(known.output, (output) => imageControls(context, output, known.state)));
-}
-
-function line(locale: UiLocale, entry: JobLogLinePort): TemplateResult {
-    const step = entry.step === null ? '' : `${stepNameText(locale, entry.step)}: `;
-    return html`<li class="note" data-seq=${entry.seq}>${formatWhen(locale, entry.at)} · ${step}${entry.message}</li>`;
-}
-
-function logs(locale: UiLocale, lines: readonly JobLogLinePort[]): TemplateResult {
-    if (lines.length === 0) {
-        return html`<p class="note">${contentText(locale, 'adminContent.jobs.noLog')}</p>`;
-    }
-    return html`<ol class="rows log" aria-label=${contentText(locale, 'adminContent.jobs.log')}>
-        ${lines.map((entry) => line(locale, entry))}
-    </ol>`;
 }
 
 /** The job may be asked to stop: unfinished, and Mapbox not asked to publish yet (its processing cannot be stopped). */

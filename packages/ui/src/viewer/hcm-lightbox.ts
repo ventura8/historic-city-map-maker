@@ -55,6 +55,16 @@ interface Pinch {
     readonly startScale: number;
 }
 
+/** A map picture opens on its original scan, the sharpest copy; another photo on its default view. */
+function defaultView(photo: UnplacedPhoto): PhotoView | null {
+    return photo.kind === 'map' ? 'original' : null;
+}
+
+/** A map picture names its archive and licence under the title. */
+function mapCredit(photo: UnplacedPhoto): TemplateResult {
+    return photo.kind === 'map' ? html`<p>${photo.credit} · ${photo.license}</p>` : EMPTY;
+}
+
 export class HcmLightbox extends LitElement {
     static override readonly properties = {
         open: { type: Boolean, reflect: true },
@@ -124,7 +134,7 @@ export class HcmLightbox extends LitElement {
             return EMPTY;
         }
         const title = localizedText(photo.title, this.locale);
-        const view = shownView(photo, this.photoVersion ?? (photo.kind === 'map' ? 'original' : null));
+        const view = shownView(photo, this.photoVersion ?? defaultView(photo));
         const position = translate(this.locale, 'lightbox.position', { index: String(index + 1), total: String(this.photos.length) });
         return html`<div
             class="lightbox"
@@ -136,7 +146,7 @@ export class HcmLightbox extends LitElement {
         >
             <div class="header">
                 <p class="title">${title}</p>
-                ${photo.kind === 'map' ? html`<p>${photo.credit} · ${photo.license}</p>` : EMPTY}
+                ${mapCredit(photo)}
                 <p class="position" aria-live="polite">${position}</p>
                 <hcm-icon-button icon="close" .label=${translate(this.locale, 'action.close')} @click=${this.#close}></hcm-icon-button>
             </div>

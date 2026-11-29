@@ -48,7 +48,7 @@ describe('timeline dates', () => {
 
     it('happyPath_theSliderSaysHowManyDatesAndThatEnterListsThem', () => {
         expect(datesValueText('en', 'Year 1966', 3)).toBe('Year 1966, several dates (3), Enter lists them');
-        expect(datesValueText('ro', 'Anul 1980', 1)).toBe('Anul 1980');
+        expect(datesValueText('ro', 'Anul 1980', 0)).toBe('Anul 1980');
     });
 
     it('happyPath_theMenuOpensByTheSelectedYearNotWhereTheGlidingThumbStillIs', () => {

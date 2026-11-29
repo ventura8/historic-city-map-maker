@@ -11,12 +11,18 @@ import { html, type TemplateResult } from 'lit';
 import { EMPTY } from './empty.js';
 import type { TimelineStop } from './timeline-model.js';
 
-/** The years with two layers or more, and how many each has. */
-export function dateCounts(layers: readonly Pick<Layer, 'year'>[], pictures: readonly UnplacedPhoto[] = []): ReadonlyMap<number, number> {
+/** How many layers each year has. */
+function layerCounts(layers: readonly Pick<Layer, 'year'>[]): ReadonlyMap<number, number> {
     const counts = new Map<number, number>();
     for (const layer of layers) {
         counts.set(layer.year, (counts.get(layer.year) ?? 0) + 1);
     }
+    return counts;
+}
+
+/** The years with two layers or more, or with a map picture, and how many entries each year's panel lists. */
+export function dateCounts(layers: readonly Pick<Layer, 'year'>[], pictures: readonly UnplacedPhoto[] = []): ReadonlyMap<number, number> {
+    const counts = layerCounts(layers);
     const panels = new Map([...counts].filter(([, count]) => count > 1));
     for (const year of pictures.flatMap(pictureYears)) {
         panels.set(year, (panels.get(year) ?? counts.get(year) ?? 0) + 1);

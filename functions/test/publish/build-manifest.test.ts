@@ -50,7 +50,7 @@ const LAST_GOOD: ManifestStateDoc = {
     updatedAt: EARLIER,
 };
 
-describe('buildManifest: published', () => {
+describe('buildManifest: map pictures', () => {
     it('publishes a native-size map picture from its original with no marker', async () => {
         const deps = contentDeps(NOW);
         await seedCity(deps);
@@ -69,10 +69,14 @@ describe('buildManifest: published', () => {
         await deps.documents.set(FIRESTORE_PATHS.photo(CITY_ID, 'plan'), photoDocSchema, data);
         expect(await buildManifest(deps, TASK)).toBe('published');
         const parsed = validateManifest(JSON.parse(served(deps)));
-        expect(parsed.ok && parsed.value.unplaced?.[0]?.image).toMatchObject({ w: 2600, h: 120, web: expect.stringContaining('map.jpg') });
+        const image = parsed.ok ? parsed.value.unplaced?.[0]?.image : undefined;
+        expect(image).toMatchObject({ w: 2600, h: 120 });
+        expect(image?.web).toContain('map.jpg');
         expect(parsed.ok && parsed.value.photos.some((photo) => photo.id === 'plan')).toBe(false);
     });
+});
 
+describe('buildManifest: published', () => {
     it('happyPath_theManifestIsUploadedAndRecorded @S-A10-HAPPY-MANIFEST-BUILT', async () => {
         const deps = contentDeps(NOW);
         await seedCity(deps);

@@ -27,6 +27,7 @@ async function setup(overrides: Partial<LayerVersionDoc> = {}) {
         rights: RIGHTS,
         source: { kind: 'archive', archiveId: 'ar-0123456789abcdef', seriesId: 's-4054e55659a3', sheetCount: 1 },
         scan: { path, width: 2400, height: 100, sha256, previewPath: path + '.jpg', previewScale: 0.5 },
+        help: { reason: 'low-confidence', note: 'Awaiting points.', at: at(NOW) },
         ...overrides,
     });
     return world;
@@ -75,11 +76,12 @@ describe('keep archive scan as a map picture', () => {
         await world.deps.blobs.write('private', path, native, { contentType: 'image/jpeg' });
         const { photoId } = await keep(world);
         const photo = await world.deps.documents.get(FIRESTORE_PATHS.photo(CITY, photoId), photoDocSchema);
-        expect(photo?.image).toMatchObject({ w: 3200, h: 100, web: expect.stringContaining('/map.jpg') });
+        expect(photo?.image).toMatchObject({ w: 3200, h: 100 });
+        expect(photo?.image?.web).toContain('/map.jpg');
     });
 
     it.each([
-        [{ state: 'published' }, 'apiError.imagery.versionState'],
+        [{ origin: 'usgs' }, 'apiError.imagery.versionState'],
         [{ rights: { ...RIGHTS, state: 'do-not-publish' } }, 'apiError.imagery.rightsUnconfirmed'],
         [{ rights: { ...RIGHTS, author: undefined } }, 'apiError.imagery.rightsUnconfirmed'],
     ] as const)('refuses unavailable versions and incomplete rights @S-A120-BAD-MAP-PICTURE-RIGHTS', async (changes, code) => {

@@ -116,14 +116,22 @@ function withoutHashPhoto(state: ViewerState): ViewerState {
     };
 }
 
+/** A map picture opens straight in the lightbox: it has no marker or sheet. */
+function withHashMapPicture(state: ViewerState, photo: string): AppliedHash | null {
+    const isMap = mapPictures(state.manifest).some((candidate) => candidate.id === photo);
+    return isMap
+        ? { state: { ...state, selectedPhotoId: photo, selectedPoiId: null, lightbox: true, sheet: 'none' }, unknownPhoto: null }
+        : null;
+}
+
 function withHashPhoto(state: ViewerState, { photo, photoVersion }: DecodedHash): AppliedHash {
     if (photo === undefined) {
         return { state: withoutHashPhoto(state), unknownPhoto: null };
     }
-    const map = mapPictures(state.manifest).find((candidate) => candidate.id === photo);
-    if (map !== undefined) {
-        return { state: { ...state, selectedPhotoId: map.id, selectedPoiId: null, lightbox: true, sheet: 'none' }, unknownPhoto: null };
-    }
+    return withHashMapPicture(state, photo) ?? withHashPlacedPhoto(state, photo, photoVersion);
+}
+
+function withHashPlacedPhoto(state: ViewerState, photo: string, photoVersion: DecodedHash['photoVersion']): AppliedHash {
     const known = state.manifest?.photos.some((candidate) => candidate.id === photo) === true;
     return known
         ? {

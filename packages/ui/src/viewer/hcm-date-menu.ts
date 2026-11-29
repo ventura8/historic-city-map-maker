@@ -305,8 +305,7 @@ export class HcmDateMenu extends LitElement implements DateRowView {
 
     /** The arrows, Home and End: across a row, else to another date. */
     #move(event: KeyboardEvent): void {
-        const [target] = event.composedPath();
-        const active = target instanceof HTMLElement ? target : this.#active();
+        const active = this.#activeOf(event);
         const next = NEXT[event.key];
         if (across(event, active) || next === undefined) {
             return;
@@ -314,6 +313,12 @@ export class HcmDateMenu extends LitElement implements DateRowView {
         event.preventDefault();
         const items = this.#items();
         items[next(rowIndex(items, active), items.length)]?.focus();
+    }
+
+    /** The focused part: a slotted map picture's button (in the light DOM), else the shadow root's focus. */
+    #activeOf(event: KeyboardEvent): Element | null {
+        const [target] = event.composedPath();
+        return target instanceof HTMLElement && target.closest('[slot=pictures]') !== null ? target : this.#active();
     }
 
     #active(): Element | null {

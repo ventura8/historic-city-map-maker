@@ -41,45 +41,56 @@ export interface DockView {
 export interface DateMenuHandlers {
     readonly onDatePick: (event: CustomEvent<{ readonly layerId: string }>) => void;
     readonly onDateShow: (event: CustomEvent<{ readonly layerId: string; readonly visible: boolean }>) => void;
+    /** A map picture of the year picked in the panel: it opens in the lightbox. */
+    readonly onPhotoSelect?: (event: CustomEvent<{ readonly photoId: string }>) => void;
 }
+
+type DateMenuView = Pick<DockView, 'locale' | 'layers' | 'orientation'> & {
+    readonly front: string | null;
+    readonly shown?: ReadonlySet<string>;
+    /** The map pictures (`mapPictures`): those whose dates include the year are listed under its dates. */
+    readonly pictures?: readonly UnplacedPhoto[];
+};
 
 /** The historical layers that are on: each has its tick in the year panel. */
 export function shownLayers(overlays: readonly Overlay[]): ReadonlySet<string> {
     return new Set(overlays.filter((overlay) => overlay.kind === 'raster' && overlay.visible).map((overlay) => overlay.id));
 }
 
-function pictureSection(maps: readonly UnplacedPhoto[], locale: ViewerLocale, open: (id: string) => void): TemplateResult {
+function pictureSection(view: DateMenuView, dock: DateMenuDock, on: DateMenuHandlers, year: number): TemplateResult {
+    const maps = (view.pictures ?? []).filter((photo) => pictureYears(photo).includes(year));
     if (maps.length === 0) {
         return EMPTY;
     }
-    const label = translate(locale, 'photos.filter.map');
+    const open = (photoId: string): void => {
+        dock.closeDates();
+        on.onPhotoSelect?.(new CustomEvent('hcm-photo-select', { detail: { photoId } }));
+    };
+    const label = translate(view.locale, 'photos.filter.map');
     return html`<section slot="pictures" role="group" aria-label=${label}>
         <h3>${label}</h3>
         ${maps.map(
             (photo) =>
-                html`<button type="button" role="menuitem" @click=${() => open(photo.id)}>${localized(photo.title, locale)}</button>`,
+                html`<button
+                    type="button"
+                    role="menuitem"
+                    @click=${() => {
+                        open(photo.id);
+                    }}
+                >
+                    ${localized(photo.title, view.locale)}
+                </button>`,
         )}
     </section>`;
 }
 
 /** The date picker of the year the dock asked for, else the year's opacity sheet when it is open (`opacity-sheet.ts`). */
-export function dateMenu(
-    view: Pick<DockView, 'locale' | 'layers' | 'orientation'> & { readonly front: string | null; readonly shown?: ReadonlySet<string> },
-    dock: DateMenuDock,
-    on: DateMenuHandlers,
-    pictures: readonly UnplacedPhoto[] = [],
-    openPicture?: (id: string) => void,
-): TemplateResult {
+export function dateMenu(view: DateMenuView, dock: DateMenuDock, on: DateMenuHandlers): TemplateResult {
     const dates = dock.dates;
     if (dates === null) {
         return opacitySheet(dock.sheetModel());
     }
     const side = dock.sidePanel(dates.year);
-    const maps = pictures.filter((photo) => pictureYears(photo).includes(dates.year));
-    const open = (id: string): void => {
-        dock.closeDates();
-        openPicture?.(id);
-    };
     return html`<hcm-date-menu
         .items=${dateItems(view.layers, dates.year, view.locale)}
         .selected=${frontOfYear(view.layers, dates.year, view.front)}
@@ -98,7 +109,7 @@ export function dateMenu(
         @hcm-date-show=${on.onDateShow}
         @hcm-date-menu-pointer=${dock.onMenuPointer}
         @hcm-close=${dock.closeDates}
-        >${pictureSection(maps, view.locale, open)} ${side ?? EMPTY}</hcm-date-menu
+        >${pictureSection(view, dock, on, dates.year)} ${side ?? EMPTY}</hcm-date-menu
     >`;
 }
 

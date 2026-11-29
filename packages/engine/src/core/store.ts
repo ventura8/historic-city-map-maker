@@ -61,6 +61,15 @@ export type { ViewerDeps, ViewerLocation } from './deps.js';
 export { PHOTO_YEAR_WINDOW } from './timeline.js';
 export type { SheetName, ThemeMode, ViewerError, ViewerState, ViewerStatus } from './state.js';
 
+/** Closing a lightbox that has no sheet behind it: a map picture's, which closes the picture. */
+function closesMapPicture(state: ViewerState, open: boolean): boolean {
+    return !open && state.sheet === 'none' && state.lightbox;
+}
+
+function lightboxed(state: ViewerState, open: boolean): ViewerState {
+    return open === state.lightbox ? state : { ...state, lightbox: open };
+}
+
 class Store implements ViewerStore, BootHost, CompareDriverHost {
     readonly deps: ViewerDeps;
     readonly preferences: Preferences;
@@ -195,15 +204,25 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
             this.set({ ...state, selectedPhotoId: null, lightbox: false, sheet: sheetAfterClosing(state.sheet, 'photo') });
         } else if (mapPictures(state.manifest).some((photo) => photo.id === photoId)) {
             this.set({ ...state, selectedPhotoId: photoId, selectedPoiId: null, photoVersion: null, lightbox: true, sheet: 'none' });
-        } else if (state.manifest?.photos.some((photo) => photo.id === photoId) !== true) {
-            this.showToast('error.unknownPhoto');
+        } else if (!this.#openPlacedPhoto(photoId)) {
             return;
-        } else if (photoId !== state.selectedPhotoId) {
+        }
+        this.hash.schedule();
+    }
+
+    /** Opens a photo with a marker on its sheet; false (with a toast) when the manifest has none by that id. */
+    #openPlacedPhoto(photoId: string): boolean {
+        const state = this.#state;
+        if (state.manifest?.photos.some((photo) => photo.id === photoId) !== true) {
+            this.showToast('error.unknownPhoto');
+            return false;
+        }
+        if (photoId !== state.selectedPhotoId) {
             this.#measure({ kind: 'start', what: 'photo' });
             this.set({ ...state, selectedPhotoId: photoId, selectedPoiId: null, lightbox: false, sheet: 'photo' });
             this.deps.telemetry.logEvent({ name: 'photo_open', photoId });
         }
-        this.hash.schedule();
+        return true;
     }
 
     locatePhoto(photoId: string, offset: CameraOffset): void {
@@ -279,12 +298,14 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
     }
 
     setLightbox(open: boolean): void {
-        if (!open && this.#state.sheet === 'none' && this.#state.lightbox) {
+        const state = this.#state;
+        // A map picture shows only in the lightbox: closing it closes the picture.
+        if (closesMapPicture(state, open)) {
             this.openPhoto(null);
             return;
         }
-        if (!open || this.#state.selectedPhotoId !== null) {
-            this.set(open === this.#state.lightbox ? this.#state : { ...this.#state, lightbox: open });
+        if (!open || state.selectedPhotoId !== null) {
+            this.set(lightboxed(state, open));
         }
     }
 

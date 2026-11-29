@@ -26623,6 +26623,28 @@
             "tier": "functions",
             "status": "exists",
             "notes": "Test: functions/test/imagery/map-picture.test.ts."
+        },
+        {
+            "id": "S-A120-HAPPY-MAP-PICTURE-BUTTON",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "happy",
+            "title": "An archive version waiting for points offers Keep as a map picture",
+            "asserts": "The button on the version page calls imagery.keepMapPicture; the saved notice shows and the new Photos draft opens.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Owner 2026-11-29. Tests: packages/ui/test/admin/imagery/imagery-map-picture.test.ts, packages/admin/test/imagery/version-map-picture.test.ts."
+        },
+        {
+            "id": "S-A120-BAD-MAP-PICTURE-BUTTON",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "bad",
+            "title": "No map picture for a USGS frame, a version with no scan or one on the map; a refusal stays on the version",
+            "asserts": "The button is absent for those versions; a refused conversion shows its reason and stays on the version page.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Owner 2026-11-29. Tests: packages/ui/test/admin/imagery/imagery-map-picture.test.ts, packages/admin/test/imagery/version-map-picture.test.ts."
         }
     ]
 }

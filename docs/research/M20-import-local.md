@@ -1208,7 +1208,6 @@ The layer editor lists **Rights unclear** / **Drepturi neclare**. Replacing an e
 
 Check each automatic target against the city bounds plus 25% of the width and height on each side. Log the job ID and discarded count before ranking. If a majority falls outside, multiply the remaining scores by the fraction retained.
 
-
 ### Keep an unplaceable scan as a picture
 
 On an archive version waiting for control points, **Keep as a map picture** creates an unpublished Photos draft from the stored scan. The version needs clear rights, a known licence and an author, publisher or source credit. The editor can add a year range and places before publishing. Repeating the action opens the same draft.

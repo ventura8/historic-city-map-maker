@@ -20,6 +20,7 @@ const ACTIONS = [
     'studioDone',
     'download',
     'retry',
+    'keepMapPicture',
     'locateAgain',
     'fixTiles',
     'cancel',
@@ -53,6 +54,7 @@ describe('the version page intents', () => {
         await intents.studioDone();
         await intents.download();
         await intents.retryJob();
+        await intents.keepMapPicture();
         await intents.locateAgain();
         await intents.fixTiles();
         await intents.cancelJob();
@@ -70,6 +72,7 @@ describe('the version page intents', () => {
             'studioDone',
             'download',
             'retry',
+            'keepMapPicture',
             'locateAgain',
             'fixTiles',
             'cancel',

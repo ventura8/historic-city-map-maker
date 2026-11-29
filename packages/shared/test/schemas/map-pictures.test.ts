@@ -19,7 +19,7 @@ const picture = {
 describe('map pictures', () => {
     it('includes every dated year and keeps ordinary unplaced photos separate', () => {
         const map = unplacedPhotoSchema.parse(picture);
-        const ordinary = { ...map, kind: undefined, year: undefined, id: 'ordinary' };
+        const ordinary = { ...map, kind: undefined, year: undefined, yearEnd: undefined, id: 'ordinary' };
         const manifest = manifestSchema.parse({ ...validManifest(), layers: [], unplaced: [ordinary, map] });
         expect(mapPictures(manifest)).toEqual([map]);
         expect(timelineEntries(manifest)).toEqual([{ year: 1842 }, { year: 1843 }]);

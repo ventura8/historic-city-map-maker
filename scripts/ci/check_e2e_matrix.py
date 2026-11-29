@@ -66,6 +66,9 @@ TEST_GLOBS = (
     "packages/shared/test/schemas/*.test.ts",
     # The georeferencer page's layout pins (the refusal banner never moves the panes, LESSONS 765) live in the UI's Vitest.
     "packages/ui/test/admin/georef/*.test.ts",
+    # Keep as a map picture (A120, 2026-11-29): the version page's button and its call live in the admin's Vitest.
+    "packages/ui/test/admin/imagery/imagery-map-picture.test.ts",
+    "packages/admin/test/imagery/version-map-picture.test.ts",
     # The viewer's boot timings of a hidden page (V19, LESSONS 773) are timing logic, pinned in the engine's Vitest.
     "packages/engine/test/telemetry/*.test.ts",
     # A page chunk removed by a redeploy reloads the tab once (A29, LESSONS 794): the admin's and the shell's Vitest.

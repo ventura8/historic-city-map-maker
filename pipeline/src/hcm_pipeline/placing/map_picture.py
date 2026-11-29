@@ -9,7 +9,6 @@ from hcm_pipeline.placing.original import single_original
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.rasters import open_raster
 
-
 JPEG_MAX_EDGE: Final = 65_500
 
 

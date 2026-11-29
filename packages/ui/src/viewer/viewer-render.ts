@@ -356,13 +356,19 @@ function overlays(view: ViewerView, ready: Ready, handlers: ViewerHandlers): Tem
     const { state, manifest } = ready;
     const mode = view.layout.sheetMode;
     const modal = mode === 'docked' ? nothing : modalSheets(view, ready, mode, handlers);
-    return html`${modal} ${aboutDialog(view, ready, handlers)} ${lightbox(state, manifest.photos, view, handlers, mapPictures(manifest))}
+    return html`${modal} ${aboutDialog(view, ready, handlers)}
+    ${lightbox(state, manifest.photos, { ...view, pictures: mapPictures(manifest) }, handlers)}
     ${dateMenu(
-        { ...view, layers: manifest.layers, orientation: view.layout.timeline, front: state.front, shown: shownLayers(state.overlays) },
+        {
+            ...view,
+            layers: manifest.layers,
+            orientation: view.layout.timeline,
+            front: state.front,
+            shown: shownLayers(state.overlays),
+            pictures: mapPictures(manifest),
+        },
         view.dock,
         handlers,
-        mapPictures(manifest),
-        (photoId) => handlers.onPhotoSelect(new CustomEvent('hcm-photo-select', { detail: { photoId } })),
     )}`;
 }
 

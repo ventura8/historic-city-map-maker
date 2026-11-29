@@ -299,7 +299,7 @@ export class VersionPage {
         const request = (id: string) => ({ cityId: this.#services.cityId, versionId: id });
         const result = await this.#call('keepMapPicture', 'imagery.keepMapPicture', request, { key: 'adminContent.imagery.pictureSaved' });
         if (result !== null) {
-            window.location.hash = '/photos/' + result.photoId;
+            globalThis.location.hash = `#/photos/${encodeURIComponent(result.photoId)}`;
         }
         return result !== null;
     }

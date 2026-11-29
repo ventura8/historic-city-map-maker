@@ -59,11 +59,11 @@ export function lightboxPhotos<P extends Pick<Photo, 'id' | 'year' | 'yearEnd'>>
 export function lightbox(
     state: ViewerState,
     all: readonly Photo[],
-    view: { readonly locale: ViewerLocale; readonly manifestUrl: string },
+    view: { readonly locale: ViewerLocale; readonly manifestUrl: string; readonly pictures?: readonly UnplacedPhoto[] },
     handlers: LightboxHandlers,
-    pictures: readonly UnplacedPhoto[] = [],
 ): TemplateResult {
-    const selected = pictures.find((photo) => photo.id === state.selectedPhotoId);
+    // A map picture opens alone: it has no year neighbours among the placed photos.
+    const selected = view.pictures?.find((photo) => photo.id === state.selectedPhotoId);
     return html`<hcm-lightbox
         .open=${state.lightbox && state.selectedPhotoId !== null}
         .photos=${selected === undefined ? lightboxPhotos(all, state.year, state.selectedPhotoId) : [selected]}

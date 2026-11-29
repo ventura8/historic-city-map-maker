@@ -28,9 +28,7 @@ test(
         const pill = page.getByRole('slider', { name: t(lang, 'timeline.label'), exact: true });
         await pill.press('Home');
         const menu = page.locator('hcm-date-menu');
-        if (!(await menu.isVisible())) {
-            await pill.press('Enter');
-        }
+        await pill.press('Enter');
         await expect(menu.getByRole('heading', { name: t(lang, 'photos.filter.map') })).toBeVisible();
         await menu.getByRole('menuitem', { name: 'Blaremberg' }).click();
         const viewer = page.locator('hcm-lightbox');
@@ -39,9 +37,7 @@ test(
         await viewer.getByRole('button', { name: t(lang, 'action.close') }).click();
         await pill.press('End');
         await pill.press('ArrowLeft');
-        if (!(await menu.isVisible())) {
-            await pill.press('Enter');
-        }
+        await pill.press('Enter');
         await expect(menu.locator('.item').first()).toBeVisible();
         await expect(menu.getByText('Blaremberg')).toHaveCount(0);
     },

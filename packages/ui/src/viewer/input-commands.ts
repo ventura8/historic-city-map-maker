@@ -76,13 +76,15 @@ function stepOpacity(store: ViewerStorePort, step: number): void {
 /** The photos a step goes through: those near the year, all of them at "today"; in the lightbox, the list it counts. */
 function steppedPhotos(state: ViewerState): readonly Photo[] {
     const all = state.manifest?.photos ?? [];
-    if (state.lightbox && state.sheet === 'none') {
-        return [];
-    }
     if (state.lightbox) {
-        return lightboxPhotos(all, state.year, state.selectedPhotoId);
+        return lightboxStepped(state, all);
     }
     return state.year === null ? all : photosNearYear(all, state.year);
+}
+
+/** A map picture's lightbox (no sheet behind it) steps through nothing: the picture is alone. */
+function lightboxStepped(state: ViewerState, all: readonly Photo[]): readonly Photo[] {
+    return state.sheet === 'none' ? [] : lightboxPhotos(all, state.year, state.selectedPhotoId);
 }
 
 function stepPhoto(store: ViewerStorePort, step: number): void {

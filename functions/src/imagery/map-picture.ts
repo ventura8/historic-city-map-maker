@@ -25,30 +25,50 @@ import { stampOf } from './records.js';
 type Deps = Pick<Ports, 'documents' | 'images' | 'blobs' | 'clock' | 'config'>;
 type Request = CallableRequest<'imagery.keepMapPicture'>;
 
-function rightsOf(version: LayerVersionDoc) {
+type Rights = NonNullable<LayerVersionDoc['rights']>;
+type PublishableLicence = Exclude<Rights['licence'], 'unclear' | 'unknown'>;
+
+function publishable(licence: Rights['licence']): licence is PublishableLicence {
+    return licence !== 'unclear' && licence !== 'unknown';
+}
+
+/** The archive card's rights may go on the public map: cleared, with a licence that can be published. */
+function clearRights(version: LayerVersionDoc): Rights & { licence: PublishableLicence } {
     const rights = version.rights;
-    if (rights?.state !== 'clear' || rights.licence === 'unclear' || rights.licence === 'unknown') {
+    if (rights?.state !== 'clear' || !publishable(rights.licence)) {
         throw new ApiError('apiError.imagery.rightsUnconfirmed');
     }
-    const credit = rights.author ?? rights.publisher ?? rights.sourceLabel;
-    if (!credit) {
+    return { ...rights, licence: rights.licence };
+}
+
+function rightsOf(version: LayerVersionDoc) {
+    const rights = clearRights(version);
+    const credit = [rights.author, rights.publisher, rights.sourceLabel].find((name) => name !== undefined && name !== '');
+    if (credit === undefined) {
         throw new ApiError('apiError.imagery.rightsUnconfirmed');
     }
     return { license: rights.licence, credit: credit.slice(0, 100) };
 }
 
+/** The end of a range printed on the archive card (`1842–1843`) whose start is the catalogued year, else null. */
+function printedEnd(version: LayerVersionDoc): number | null {
+    const match = /^(\d{4})\s*[-–—]\s*(\d{4})$/u.exec(version.rights?.year ?? '');
+    return match !== null && Number(match[1]) === version.year ? Number(match[2]) : null;
+}
+
 /** The date range printed on the archive card, provided its start agrees with the catalogued year. */
 function endYearOf(version: LayerVersionDoc): { yearEnd?: number } {
-    const match = /^(\d{4})\s*[-–—]\s*(\d{4})$/u.exec(version.rights?.year ?? '');
-    if (!match || Number(match[1]) !== version.year) {
-        return {};
-    }
-    const end = Number(match[2]);
-    return end >= version.year && end <= 2100 ? { yearEnd: end } : {};
+    const end = printedEnd(version);
+    return end !== null && end >= version.year && end <= 2100 ? { yearEnd: end } : {};
+}
+
+/** An archive version waiting for points, with its scan stored. */
+function parkedScan(version: LayerVersionDoc | undefined): version is LayerVersionDoc & { scan: NonNullable<LayerVersionDoc['scan']> } {
+    return version?.origin === 'archive' && version.state === 'needs_gcps' && version.scan !== undefined;
 }
 
 function scanOf(version: LayerVersionDoc | undefined, request: Request) {
-    if (version?.origin !== 'archive' || version.state !== 'needs_gcps' || !version.scan) {
+    if (!parkedScan(version)) {
         throw new ApiError('apiError.imagery.versionState');
     }
     const path = RASTER_PATHS.version(request.cityId, version.layerId, request.versionId, 'scan.tif');

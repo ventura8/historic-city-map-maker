@@ -100,6 +100,21 @@ const AREA = [
     { lat: 44.431, lng: 26.101 },
 ];
 
+describe('create: map pictures', () => {
+    it('happyPath_adminCreatesAnUnplacedMapPicture', async () => {
+        expect(await create(unplacedMap)).toBe('allow');
+    });
+
+    it.each([
+        ['a map picture without a known licence', { ...unplacedMap, license: 'unknown' }],
+        ['a map picture without credit', { ...unplacedMap, credit: deleted() }],
+        ['a map picture without a year', { ...unplacedMap, ...YEARS_ONLY, year: deleted(), yearEnd: deleted() }],
+        ['a map picture with a marker', { kind: 'map', credit: 'Archive', license: 'PD' }],
+    ])('badPath_adminCannotCreate_%s', async (_label, changes) => {
+        expect(await create(changes)).toBe('deny');
+    });
+});
+
 describe('create', () => {
     it('happyPath_adminCreatesAPhotoWithOnlyTheRequiredFields', async () => {
         expect(await verdict(world.db('admin').doc(nextPath()).set(minimal()))).toBe('allow');
@@ -112,7 +127,6 @@ describe('create', () => {
         ['the same start and end year', { year: 1900, yearEnd: 1900 }],
         ['the oldest and newest years', { ...YEARS_ONLY, year: 1500, yearEnd: 2100 }],
         ['no links', { links: [] }],
-        ['an unplaced map picture', unplacedMap],
         ['an aerial photo @S-A193-HAPPY-KIND', { kind: 'aerial' }],
         ['an interior photo of two places @S-A198-HAPPY-PHOTO-PLACES', { kind: 'interior', placeIds: ['parcul-carol', 'palatul-artelor'] }],
         ['an interior photo on the mezzanine @S-A201-HAPPY-LEVEL', { kind: 'interior', level: 0.5 }],
@@ -134,10 +148,6 @@ describe('create', () => {
         ['another creator', { createdBy: 'someone-else' }],
         ['a client createdAt', { createdAt: past() }],
         ['no creator', { createdBy: deleted() }],
-        ['a map picture without a known licence', { ...unplacedMap, license: 'unknown' }],
-        ['a map picture without credit', { ...unplacedMap, credit: deleted() }],
-        ['a map picture without a year', { ...unplacedMap, ...YEARS_ONLY, year: deleted(), yearEnd: deleted() }],
-        ['a map picture with a marker', { kind: 'map', credit: 'Archive', license: 'PD' }],
         ['an unknown kind of photo @S-A193-BAD-UNKNOWN-KIND', { kind: 'underwater' }],
         ['the same place twice @S-A198-BAD-PLACE-IDS', { placeIds: ['parcul-carol', 'parcul-carol'] }],
         ['an empty list of places', { placeIds: [] }],
