@@ -4,10 +4,9 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from hcm_pipeline.raster import gdal
-
 from hcm_pipeline.jobs import JobContext
 from hcm_pipeline.native_resolution import publish_warped
+from hcm_pipeline.raster import gdal
 
 
 def test_bad_path_an_image_without_a_geotransform_is_refused(tmp_path: Path) -> None:

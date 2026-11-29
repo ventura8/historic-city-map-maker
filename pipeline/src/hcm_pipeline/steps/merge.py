@@ -14,7 +14,6 @@ from typing import Final
 import cv2
 import numpy
 
-from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.documents import JoinReport, city_bounds
 from hcm_pipeline.geo import Grid, MercatorBox, ground_scale, zoom_resolution
 from hcm_pipeline.images import UInt8Array, as_uint8
@@ -28,6 +27,7 @@ from hcm_pipeline.join.seams import pair_boundary
 from hcm_pipeline.join.tone import Tone, ToneSeam, owned_most, plan_tones
 from hcm_pipeline.join.warping import Warper
 from hcm_pipeline.model import JoinParams
+from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.rasters import read_band
 from hcm_pipeline.steps.common import gdal_step
 

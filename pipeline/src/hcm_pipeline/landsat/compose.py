@@ -22,7 +22,6 @@ from typing import Final
 import numpy
 from numpy.typing import NDArray
 
-from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.contract import SENSOR_SPECS, Errors, SensorSpec
 from hcm_pipeline.documents import city_bounds
 from hcm_pipeline.geo import FloatArray, Grid, MercatorBox, ground_scale
@@ -33,6 +32,7 @@ from hcm_pipeline.landsat.colour import FILL_BIT, Bands, BoolArray, Composite, c
 from hcm_pipeline.landsat.correct import PRECISE, Correction, moved_grid, verdict
 from hcm_pipeline.landsat.offset import Shift, shift_of
 from hcm_pipeline.model import UsgsImportParams
+from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.rasters import GeoTiff, write_geotiff
 from hcm_pipeline.steps.common import city_window, gdal_step, sentinel2

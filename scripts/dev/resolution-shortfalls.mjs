@@ -1,5 +1,6 @@
 /** node scripts/dev/resolution-shortfalls.mjs < city-snapshot.json (Node 24). */
 import { readFileSync } from 'node:fs';
+import process from 'node:process';
 
 import { maxzoomShortfall, rasterMaxZoom } from '../../packages/shared/src/native-resolution.ts';
 

@@ -11,12 +11,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.archive import model
 from hcm_pipeline.geo import to_lnglat, zoom_resolution
 from hcm_pipeline.georef.autogcp import MAX_SUGGESTIONS, GcpSuggestions
 from hcm_pipeline.georef.transforms import Gcp
 from hcm_pipeline.jobs import Done, JobContext, Waiting
+from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.placing.checks import Checked
 from hcm_pipeline.placing.city_guard import bounded_pairs
 from hcm_pipeline.placing.raster_io import Pair

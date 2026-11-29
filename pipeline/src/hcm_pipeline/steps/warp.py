@@ -26,7 +26,6 @@ from pathlib import Path
 from typing import Final
 
 from hcm_pipeline import paths
-from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.archive import encoding
 from hcm_pipeline.contract import SENSOR_SPECS, Errors
 from hcm_pipeline.documents import GeorefInfo, TerrainInfo, Version
@@ -35,6 +34,7 @@ from hcm_pipeline.georef.lattice import LatticeNode, sampled
 from hcm_pipeline.georef.transforms import enabled_gcps, fit_transform
 from hcm_pipeline.jobs import JobContext, StepFailedError, StepResult
 from hcm_pipeline.join.canvas import aligned_box
+from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.placing import fullres
 from hcm_pipeline.placing.original import based_original
 from hcm_pipeline.placing.raster_io import Pair, WarpPlan

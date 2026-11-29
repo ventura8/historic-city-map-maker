@@ -19,11 +19,15 @@ def publish_warped(ctx: JobContext, path: Path) -> Done:
     latitude = to_lnglat(0, centre_y)[1]
     pixel = math.hypot(dx, dy)
     result = ctx.publish(path, ctx.work_file("warped.tif"), "image/tiff")
-    ctx.update_version({"nativeResolution": {
-        "metresPerPixel": pixel * ground_scale(latitude),
-        "crsMetresPerPixel": pixel,
-        "width": info.width,
-        "height": info.height,
-        "measuredAt": ctx.now(),
-    }})
+    ctx.update_version(
+        {
+            "nativeResolution": {
+                "metresPerPixel": pixel * ground_scale(latitude),
+                "crsMetresPerPixel": pixel,
+                "width": info.width,
+                "height": info.height,
+                "measuredAt": ctx.now(),
+            }
+        }
+    )
     return Done(result)

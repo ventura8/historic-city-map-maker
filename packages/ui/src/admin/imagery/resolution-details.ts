@@ -11,7 +11,8 @@ import type { VersionViewPort } from './imagery-port.js';
 import { when } from './when.js';
 
 function replaceLink(locale: UiLocale, layerId: string): TemplateResult {
-    return html`<a href=${`#/imagery/replace/${encodeURIComponent(layerId)}`}>${contentText(locale, 'adminContent.imagery.resolutionFix')}</a>`;
+    const href = '#/imagery/replace/' + encodeURIComponent(layerId);
+    return html`<a href=${href}>${contentText(locale, 'adminContent.imagery.resolutionFix')}</a>`;
 }
 
 export function resolutionDetails(locale: UiLocale, version: VersionViewPort): TemplateResult {
@@ -34,8 +35,9 @@ export function resolutionDetails(locale: UiLocale, version: VersionViewPort): T
         <p>${contentText(locale, 'adminContent.imagery.resolution', params)}</p>
         ${when(
             short,
-            () => html`<p>${contentText(locale, 'adminContent.imagery.resolutionWarning')}</p>
-                ${replaceLink(locale, version.layerId)}`,
+            () =>
+                html`<p>${contentText(locale, 'adminContent.imagery.resolutionWarning')}</p>
+                    ${replaceLink(locale, version.layerId)}`,
         )}
     </div>`;
 }
