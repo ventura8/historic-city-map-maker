@@ -221,7 +221,6 @@ export class Household {
     readonly intents: HouseholdIntents;
     #docs: readonly Stored<WorkerDoc>[] = [];
     #tick: unknown = null;
-    #running = false;
 
     constructor(services: ContentServices, options: HouseholdOptions) {
         this.#services = services;
@@ -275,13 +274,11 @@ export class Household {
     }
 
     start(): void {
-        this.#running = true;
         this.#workers.show({ orderBy: [['lastSeenAt', 'desc']] });
         this.#schedule();
     }
 
     stop(): void {
-        this.#running = false;
         this.#workers.stop();
         this.#services.clock.clearTimeout(this.#tick);
     }
@@ -289,12 +286,11 @@ export class Household {
     #schedule(): void {
         const { clock } = this.#services;
         clock.clearTimeout(this.#tick);
-        this.#tick = this.#running
-            ? clock.setTimeout(() => {
-                  this.#show();
-                  this.#schedule();
-              }, TICK_MS)
-            : null;
+        // Only start and the tick itself schedule; stop clears the pending tick.
+        this.#tick = clock.setTimeout(() => {
+            this.#show();
+            this.#schedule();
+        }, TICK_MS);
     }
 
     #listed(list: ListState<Stored<WorkerDoc>>): void {

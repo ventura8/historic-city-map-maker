@@ -4,10 +4,10 @@
  * Resume and Remove through `worker.manage`, Disconnect now anyway through `worker.revoke`, and Add another computer's line.
  */
 import { FIRESTORE_PATHS, WORKER_STARTER_VERSION } from '@hcm/shared';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createWorkerFeed } from '../../src/worker/feed.js';
-import { cleanupLine, functionsBaseOf, headlessLine, Household, starterUrl } from '../../src/worker/household.js';
+import { cleanupLine, createHousehold, functionsBaseOf, headlessLine, Household, starterUrl } from '../../src/worker/household.js';
 import { failure } from '../app/fakes.js';
 import { at, CITY, contentWorld, type ContentWorld } from '../content/world.js';
 
@@ -295,6 +295,71 @@ describe('the actions', () => {
         household.stop();
 
         expect(household.state.status).toBe('ready');
+    });
+});
+
+describe('connecting a computer by the code it shows', () => {
+    it('happyPath_theCodeIsApprovedOnceAndTheListenersHearIt', async () => {
+        const world = contentWorld();
+        world.callables.answer('worker.approveDevice', () => ({ approved: true }));
+        const household = householdOf(world);
+        await settle();
+        const heard: (string | null)[] = [];
+        const stop = household.subscribe((state) => {
+            heard.push(state.acting);
+        });
+
+        const first = household.intents.approve('abcdef-12345');
+        await household.intents.approve('abcdef-12345');
+        await first;
+        stop();
+        household.intents.add('linux');
+
+        expect(world.callables.calls.map((call) => [call.name, call.request])).toEqual([
+            ['worker.approveDevice', { cityId: CITY, code: 'abcdef-12345' }],
+        ]);
+        expect(heard).toEqual(['device', 'device', null]);
+        expect(household.state).toMatchObject({ approval: null, acting: null, refusal: null, adding: 'linux' });
+    });
+
+    it('badPath_aWrongCodeIsSaidByTheFieldAndAnyOtherRefusalByItsNotice', async () => {
+        const world = contentWorld();
+        world.callables.fail('worker.approveDevice', failure('invalid-argument', 'apiError.worker.pairCode'));
+        const household = householdOf(world);
+
+        await household.intents.approve('abcdef-00000');
+        const wrong = household.state;
+        world.callables.fail('worker.approveDevice', failure('permission-denied', 'apiError.notAdmin'));
+        await household.intents.approve('abcdef-00000');
+
+        expect([wrong.approval, wrong.refusal, wrong.acting]).toEqual(['failed', null, null]);
+        expect(household.state.approval).toBe('failed');
+        expect(household.state.refusal).toMatchObject({ key: 'apiError.notAdmin' });
+    });
+
+    it('badPath_aListTheAdminMayNotReadSaysSo', async () => {
+        const world = contentWorld();
+        householdOf(world);
+        await settle();
+
+        world.store.fail(FIRESTORE_PATHS.workers(CITY), { kind: 'denied', code: 'permission-denied' });
+
+        expect(world.denials.count).toBe(1);
+    });
+});
+
+describe('createHousehold', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('happyPath_inAPageTheAddressIsThisAdminsJobsPage', () => {
+        vi.stubGlobal('location', { origin: 'https://demo-hcm.web.app', pathname: '/admin/' });
+
+        const household = createHousehold(contentWorld().services, 'demo-hcm');
+
+        expect(household.state.link).toBe('https://demo-hcm.web.app/admin/#/jobs');
+        expect(household.cleanup('linux')).toContain(BASE);
     });
 });
 

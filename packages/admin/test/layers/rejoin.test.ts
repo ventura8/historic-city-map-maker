@@ -16,6 +16,20 @@ function services(overrides: { readonly readOnly?: boolean; readonly call?: Retu
     return { services: value, notify, call };
 }
 
+/** A callable answer the test settles when it chooses. */
+function deferred(): { readonly promise: Promise<unknown>; resolve(value: unknown): void; reject(error: unknown): void } {
+    const handles: { resolve?: (value: unknown) => void; reject?: (error: unknown) => void } = {};
+    const promise = new Promise<unknown>((resolve, reject) => {
+        handles.resolve = resolve;
+        handles.reject = reject;
+    });
+    return {
+        promise,
+        resolve: (value) => handles.resolve?.(value),
+        reject: (error) => handles.reject?.(error),
+    };
+}
+
 describe('LayerRejoin', () => {
     it('happyPath_parsesFrameIdsAndQueuesNewVersionOfSameLayer', async () => {
         const { services: svc, notify, call } = services();
@@ -75,5 +89,84 @@ describe('LayerRejoin', () => {
                 draft: { base: { data: { provenance: { usgsParts: ['F039', 'F040'] } } as never } },
             }),
         ).toEqual({ id: 'corona', parts: ['F039', 'F040'] });
+    });
+});
+
+describe('LayerRejoin: the dialog', () => {
+    it('happyPath_theIntentsOpenEditSubmitAndCloseTheTargetLayer', async () => {
+        const { services: svc, call } = services();
+        const states: (RejoinState | null)[] = [];
+        const rejoin = new LayerRejoin(svc, (state) => {
+            states.push(state);
+        });
+        let target: { id: string; parts: string[] } | null = null;
+        const intents = rejoin.intents(() => target);
+
+        intents.openRejoin();
+        expect(states).toEqual([]);
+        target = { id: 'corona', parts: ['F039', 'F040'] };
+        intents.openRejoin();
+        intents.editRejoin('F039 F041');
+        expect(await intents.submitRejoin()).toBe('jn-2');
+        intents.openRejoin();
+        intents.closeRejoin();
+        intents.closeRejoin();
+
+        expect(call).toHaveBeenCalledWith('imagery.join', { cityId: 'bucharest', entityIds: ['F039', 'F041'], targetLayerId: 'corona' });
+        expect(states.map((state) => state?.framesText ?? null)).toEqual([
+            'F039\nF040',
+            'F039 F041',
+            'F039 F041',
+            null,
+            'F039\nF040',
+            null,
+        ]);
+    });
+
+    it('badPath_aRefusalKeepsItsParamsAndAnEditWithoutTheDialogIsIgnored', async () => {
+        const refusal = new CallableFailure('failed-precondition', {
+            code: 'apiError.imagery.joinPartMissing',
+            params: { frame: 'F040' },
+        });
+        const { services: svc } = services({ call: vi.fn().mockRejectedValue(refusal) });
+        const states: (RejoinState | null)[] = [];
+        const rejoin = new LayerRejoin(svc, (state) => {
+            states.push(state);
+        });
+
+        rejoin.edit('F039');
+        expect(states).toEqual([]);
+        rejoin.open('corona', ['F039', 'F040']);
+        expect(await rejoin.submit()).toBeNull();
+
+        expect(states.at(-1)).toMatchObject({ refusal: { code: 'apiError.imagery.joinPartMissing', params: { frame: 'F040' } } });
+    });
+
+    it('badPath_whileSendingEditsWaitAndAClosedDialogIgnoresTheAnswer', async () => {
+        const answer = deferred();
+        const refuse = deferred();
+        const call = vi.fn().mockReturnValueOnce(answer.promise).mockReturnValueOnce(refuse.promise);
+        const { services: svc, notify } = services({ call });
+        const states: (RejoinState | null)[] = [];
+        const rejoin = new LayerRejoin(svc, (state) => {
+            states.push(state);
+        });
+
+        rejoin.open('corona', ['F039', 'F040']);
+        const sent = rejoin.submit();
+        rejoin.edit('F041');
+        expect(await rejoin.submit()).toBeNull();
+        rejoin.close();
+        answer.resolve({ jobId: 'jn-3', versionId: 'jn-3', layerId: 'corona' });
+        expect(await sent).toBeNull();
+
+        rejoin.open('corona', ['F039', 'F040']);
+        const refused = rejoin.submit();
+        rejoin.close();
+        refuse.reject(new CallableFailure('unavailable', { code: 'apiError.unavailable' }));
+        expect(await refused).toBeNull();
+
+        expect(notify).not.toHaveBeenCalled();
+        expect(states.map((state) => state?.sending ?? null)).toEqual([false, true, null, false, true, null]);
     });
 });
