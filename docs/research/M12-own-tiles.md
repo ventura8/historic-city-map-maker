@@ -198,3 +198,13 @@ Refusals: a version that is not superseded (`apiError.imagery.versionState`); on
 publish) or whose output is missing (`apiError.imagery.liveTilesGone`, whose text names Calibrate again); a layer gone
 (`apiError.notFound`); a moderator or uploader (`apiError.city.notEditor`). When the tiles are gone the page shows no button and
 says so, with Calibrate again as the fix.
+
+## Checking rendered image resolution
+
+Each new layer version records the rendered GeoTIFF dimensions, projected metres per pixel,
+ground metres per pixel at its centre, and the measurement time in `nativeResolution`.
+The admin version page flags a maximum zoom more than one level below what that raster supports.
+Older versions may have no measurement. To audit an offline city snapshot with Node 24, run
+`node scripts/dev/resolution-shortfalls.mjs < city-snapshot.json`. Supply a `layers` array
+with each layer's id, currentVersion and maxzoom, and a `versions` object keyed by version id.
+Each output row gives the layer, version, published zoom and supported zoom.

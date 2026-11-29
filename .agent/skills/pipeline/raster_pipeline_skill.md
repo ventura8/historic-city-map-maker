@@ -94,3 +94,5 @@ The Python + GDAL pipeline that turns declassified USGS film scans (Corona KH-4,
 Check each automatic target against the city bounds plus 25% of the width and height on each side. Log the job ID and discarded count before ranking. If a majority falls outside, multiply the remaining scores by the fraction retained.
 
 For a second household computer, use the worker display code and the owner approval in Jobs. Exercise expiry, failed attempts, redemption and revocation against the city-scoped pairing in `docs/research/M7-local-worker.md`.
+
+Measure the EPSG:3857 output with `publish_warped` before generating previews and tiles. See `docs/research/M3-interfaces.md` for the version record and offline zoom audit.

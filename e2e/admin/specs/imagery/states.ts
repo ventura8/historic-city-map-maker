@@ -6,6 +6,18 @@
  * `visit` at the admin tier's five projects (the Jobs page's in a city of its own, the others behind the tier's lock).
  */
 export const IMAGERY_STATES = {
+    'imagery.resolution-legacy': {
+        title: 'A legacy version reports that its resolution has not been measured',
+        visit: 'specs/imagery/fix-tiles.spec.ts',
+    },
+    'imagery.resolution-shortfall': {
+        title: 'The version explains why the map hides detail and links to replacement',
+        visit: 'specs/imagery/fix-tiles.spec.ts',
+    },
+    'imagery.resolution-measured': {
+        title: 'The version shows measured pixel size, dimensions and supported zoom',
+        visit: 'specs/imagery/fix-tiles.spec.ts',
+    },
     'imagery.results': {
         title: "Historical imagery: the ranked scenes, free first, their reasons, the filters and the city's boundary on the map",
         visit: 'specs/imagery/search.spec.ts',

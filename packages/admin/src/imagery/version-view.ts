@@ -61,6 +61,8 @@ export interface VersionView {
     } | null;
     /** M9: how `locate` found the frame and what proved it (`docs/research/M9-calibration.md` §8). */
     readonly calibration: Calibration | null;
+    /** The final EPSG:3857 image's pixel size, width and height, measured when it was published; absent on a legacy version. */
+    readonly nativeResolution?: LayerVersionDoc['nativeResolution'];
     /** M25: what `warp` measured of a Landsat scene (its shift from Sentinel-2, the city's cloud); null for every other version. */
     readonly landsat: LandsatReport | null;
     readonly output: {
@@ -224,6 +226,7 @@ export function versionViewOf(doc: Stored<LayerVersionDoc>): VersionView {
         ...{ id: doc.id, layerId: version.layerId, label: version.label, year: version.year, date: orNull(version.date) },
         ...{ sensor: orNull(version.sensor), origin: version.origin, state: version.state, georef: georefOf(version.georef) },
         calibration: orNull(version.calibration),
+        nativeResolution: version.nativeResolution,
         landsat: orNull(version.landsat),
         ...{ output: outputOf(version), estimate: estimateOf(version), guard: guardOf(version.guard) },
         ...{ approval: approvalOf(version.approval), error: errorOf(version.error), hasScan: version.scan !== undefined },

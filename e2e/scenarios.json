@@ -26645,6 +26645,39 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Owner 2026-11-29. Tests: packages/ui/test/admin/imagery/imagery-map-picture.test.ts, packages/admin/test/imagery/version-map-picture.test.ts."
+        },
+        {
+            "id": "S-A-HAPPY-NATIVE-RESOLUTION",
+            "behaviour": "A12",
+            "area": "admin",
+            "path": "happy",
+            "title": "The version shows measured pixel size, dimensions and supported zoom",
+            "asserts": "The version shows measured pixel size, dimensions and supported zoom",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Tests: e2e/admin/specs/imagery/fix-tiles.spec.ts."
+        },
+        {
+            "id": "S-A-BAD-ZOOM-SHORTFALL",
+            "behaviour": "A12",
+            "area": "admin",
+            "path": "bad",
+            "title": "The version explains why the map hides detail and links to replacement",
+            "asserts": "The version explains why the map hides detail and links to replacement",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Tests: e2e/admin/specs/imagery/fix-tiles.spec.ts."
+        },
+        {
+            "id": "S-A-BAD-RESOLUTION-MISSING",
+            "behaviour": "A12",
+            "area": "admin",
+            "path": "bad",
+            "title": "A legacy version reports that its resolution has not been measured",
+            "asserts": "A legacy version reports that its resolution has not been measured",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Tests: e2e/admin/specs/imagery/fix-tiles.spec.ts."
         }
     ]
 }

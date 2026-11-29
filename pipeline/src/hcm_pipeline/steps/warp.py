@@ -26,13 +26,14 @@ from pathlib import Path
 from typing import Final
 
 from hcm_pipeline import paths
+from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.archive import encoding
 from hcm_pipeline.contract import SENSOR_SPECS, Errors
 from hcm_pipeline.documents import GeorefInfo, TerrainInfo, Version
 from hcm_pipeline.geo import ZOOM0_RESOLUTION_M, to_lnglat, to_mercator, zoom_resolution
 from hcm_pipeline.georef.lattice import LatticeNode, sampled
 from hcm_pipeline.georef.transforms import enabled_gcps, fit_transform
-from hcm_pipeline.jobs import Done, JobContext, StepFailedError, StepResult
+from hcm_pipeline.jobs import JobContext, StepFailedError, StepResult
 from hcm_pipeline.join.canvas import aligned_box
 from hcm_pipeline.placing import fullres
 from hcm_pipeline.placing.original import based_original
@@ -286,7 +287,7 @@ class WarpStep:
         scan, georef = full_resolution(ctx, staged, version.georef)
         composite = composite_originals(ctx, scan, georef)
         if composite is not None:
-            return Done(ctx.publish(composite, ctx.work_file("warped.tif"), "image/tiff"))
+            return publish_warped(ctx, composite)
         require_original(ctx, scan != staged)
         source, method = self._source(ctx, scan, georef)
         original = scan != staged and ctx.job.params.get("fullResolution") is True
@@ -310,7 +311,7 @@ class WarpStep:
             **clipped(ctx, version),
         }
         gdal_step(ctx, lambda: gdal.Warp(str(warped), str(source), **options).Close(), "warp the scan")
-        return Done(ctx.publish(warped, ctx.work_file("warped.tif"), "image/tiff"))
+        return publish_warped(ctx, warped)
 
     def _source(self, ctx: JobContext, scan: Path, georef: GeorefInfo) -> tuple[Path, dict[str, object]]:
         """What GDAL warps, and how: the upload as it is, else the scan with its map (`attached`)."""

@@ -168,6 +168,14 @@ export interface ArchiveJoinCandidatePort {
 }
 
 export interface VersionViewPort {
+    readonly nativeResolution?:
+        | {
+              readonly metresPerPixel: number;
+              readonly crsMetresPerPixel: number;
+              readonly width: number;
+              readonly height: number;
+          }
+        | undefined;
     readonly id: string;
     readonly layerId: string;
     readonly label: { readonly ro: string; readonly en?: string | undefined };

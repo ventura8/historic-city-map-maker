@@ -1521,3 +1521,13 @@ Budgets: `georef` 18.8 KB of 19 (19.5 KB before the warp moved out), `georef-war
 ## City-scale import eligibility
 
 Find lists a frame under **Does not show the city** if its polygon covers less than 20% of the city bounds or its ground sample distance exceeds 30 m per pixel. The limit includes Landsat TM and excludes KH-5 Argon (140 m). Coverage uses the four USGS metadata corners when available and the spatial coverage ring otherwise. For Bucharest (25.9–26.3° E, 44.3–44.6° N), DS1011-1025DF084, DF085, DS1111-1020AF035 and DS1026-2088DF094 have catalogue overlaps of 53.5%, 48.6%, 52.5% and 45.2%, respectively. Metadata can disagree with what the scan shows. A catalogue match alone cannot confirm that streets are visible.
+
+## Checking rendered image resolution
+
+Each new layer version records the rendered GeoTIFF dimensions, projected metres per pixel,
+ground metres per pixel at its centre, and the measurement time in `nativeResolution`.
+The admin version page flags a maximum zoom more than one level below what that raster supports.
+Older versions may have no measurement. To audit an offline city snapshot with Node 24, run
+`node scripts/dev/resolution-shortfalls.mjs < city-snapshot.json`. Supply a `layers` array
+with each layer's id, currentVersion and maxzoom, and a `versions` object keyed by version id.
+Each output row gives the layer, version, published zoom and supported zoom.

@@ -5,6 +5,10 @@ import type { AdminImageryKey } from './ro.js';
  * Partial while the translation goes on: a key not here shows in English.
  */
 export const fr: Readonly<Partial<Record<AdminImageryKey, string>>> = {
+    'adminContent.imagery.resolution': 'Résolution au sol: {mpp} m/px · {width} × {height} px · Zoom possible: {zoom}',
+    'adminContent.imagery.resolutionMissing': 'La résolution au sol n’a pas été mesurée.',
+    'adminContent.imagery.resolutionWarning': 'Le zoom maximal masque des détails. Republiez l’image avec un zoom plus élevé.',
+    'adminContent.imagery.resolutionFix': 'Remplacer l’image du calque',
     'adminContent.imagery.title': "Images d'époque",
     'adminContent.imagery.score': 'Note de {score} sur 100',
     'adminContent.imagery.reason.free': 'Gratuit : l’image est déjà numérisée.',

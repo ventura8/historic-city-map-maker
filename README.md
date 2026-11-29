@@ -100,3 +100,13 @@ Historical photographs: their authors and rights holders, credited on each photo
 ## Licences
 
 The engine and the admin bundle third-party npm packages (Lit, zod, the Firebase JS SDK, Terra Draw and its Mapbox GL adapter, among others) and self-host two font families. Each build writes `THIRD_PARTY_NOTICES.txt` beside its entry script (`packages/engine/dist/`, `packages/admin/dist/`): every bundled package and every package a font comes from, with its exact version, its licence and the licence text, generated from the installed packages by `scripts/site/src/notices.ts`. The engine's file travels with the engine (the city sites, the GitHub Release and jsDelivr); Firebase Hosting serves the admin's next to the admin. The `notices` gate of the `build` stage checks each file against the build's source maps and allows only permissive licences (MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, OFL-1.1, 0BSD, CC0-1.0); the fonts' licences are also in [packages/ui/fonts/LICENSES.md](packages/ui/fonts/LICENSES.md). Mapbox GL JS is not bundled: pages load it from Mapbox's CDN under Mapbox's own terms. The project's own code carries no open-source licence yet (`UNLICENSED` in every `package.json`).
+
+## Checking rendered image resolution
+
+Each new layer version records the rendered GeoTIFF dimensions, projected metres per pixel,
+ground metres per pixel at its centre, and the measurement time in `nativeResolution`.
+The admin version page flags a maximum zoom more than one level below what that raster supports.
+Older versions may have no measurement. To audit an offline city snapshot with Node 24, run
+`node scripts/dev/resolution-shortfalls.mjs < city-snapshot.json`. Supply a `layers` array
+with each layer's id, currentVersion and maxzoom, and a `versions` object keyed by version id.
+Each output row gives the layer, version, published zoom and supported zoom.

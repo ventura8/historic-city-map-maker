@@ -416,4 +416,5 @@ export { privacySignal, type PrivacyNavigator } from './telemetry/privacy.js';
 export type { FieldChunk, VitalAttribution, VitalMetric, VitalObserver, VitalOptions } from './telemetry/web-vitals.js';
 export * from './migration/index.js';
 export * from './api/index.js';
+export { maxzoomShortfall, rasterMaxZoom, supportedMaxZoom } from './native-resolution.js';
 export { compareNewestFirst } from './newest-first.js';

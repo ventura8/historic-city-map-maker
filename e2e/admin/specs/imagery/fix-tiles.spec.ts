@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 
+import { expectStateSound } from '../../../support/state-check.js';
+import { adminVisit } from '../../../tour/states.js';
 import type { ContentWorld } from '../../support/content.js';
 import { expect, test } from '../../support/content-test.js';
 import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
@@ -139,5 +141,51 @@ test(
             timeout: FUNCTIONS_TIMEOUT_MS,
         });
         await expect(page.getByRole('button', { name: text(lang, 'adminContent.imagery.fixTiles') })).toHaveCount(0);
+    },
+);
+
+test(
+    'The version shows measured pixel size, dimensions and supported zoom',
+    { tag: ['@S-A-HAPPY-NATIVE-RESOLUTION'] },
+    async ({ page, lang, content }) => {
+        await seedSeries(content, 'archive');
+        const path = `cities/${content.city}/layerVersions/${SERIES}`;
+        const version = await content.emulators.document(path);
+        const nativeResolution = { metresPerPixel: 1, crsMetresPerPixel: 2, width: 1024, height: 768, measuredAt: AT };
+        await content.emulators.setDocument(path, { ...version, nativeResolution });
+        await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
+        await expect(page.getByText(/1024 × 768/)).toBeVisible();
+        await expectStateSound(page, adminVisit('imagery.resolution-measured', lang));
+    },
+);
+
+test(
+    'The version explains why the map hides detail and links to replacement',
+    { tag: ['@S-A-BAD-ZOOM-SHORTFALL'] },
+    async ({ page, lang, content }) => {
+        await seedSeries(content, 'archive');
+        const path = `cities/${content.city}/layerVersions/${SERIES}`;
+        const version = await content.emulators.document(path);
+        const nativeResolution = { metresPerPixel: 1, crsMetresPerPixel: 0.25, width: 1024, height: 768, measuredAt: AT };
+        await content.emulators.setDocument(path, { ...version, nativeResolution });
+        await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
+        await expect(page.getByText(/1024 × 768/)).toBeVisible();
+        await expect(page.getByText(text(lang, 'adminContent.imagery.resolutionWarning'))).toBeVisible();
+        await expect(page.getByRole('link', { name: text(lang, 'adminContent.imagery.resolutionFix') })).toHaveAttribute(
+            'href',
+            `#/imagery/replace/${LAYER}`,
+        );
+        await expectStateSound(page, adminVisit('imagery.resolution-shortfall', lang));
+    },
+);
+
+test(
+    'A legacy version reports that its resolution has not been measured',
+    { tag: ['@S-A-BAD-RESOLUTION-MISSING'] },
+    async ({ page, lang, content }) => {
+        await seedSeries(content, 'archive');
+        await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
+        await expect(page.getByText(text(lang, 'adminContent.imagery.resolutionMissing'))).toBeVisible();
+        await expectStateSound(page, adminVisit('imagery.resolution-legacy', lang));
     },
 );

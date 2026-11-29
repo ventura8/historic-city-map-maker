@@ -321,6 +321,15 @@ export const layerVersionFieldsSchema = z.strictObject({
     /** M4: the matcher's pairs below the confidence, for the georeferencer's Accept (never in the fit until saved). */
     suggestions: gcpSuggestionsSchema.optional(),
     crop: cropRingSchema.optional(),
+    nativeResolution: z
+        .strictObject({
+            metresPerPixel: z.number().positive(),
+            crsMetresPerPixel: z.number().positive(),
+            width: z.number().int().positive(),
+            height: z.number().int().positive(),
+            measuredAt: timestampSchema,
+        })
+        .optional(),
     output: outputSchema.optional(),
     estimate: estimateSchema.optional(),
     guard: guardSchema.optional(),

@@ -127,6 +127,11 @@ def test_happy_path_a_seam_closes_and_nothing_moves_beyond_the_taper(world: Pipe
     assert run_join(world) is RunOutcome.DONE
 
     version = world.version(JOB)
+    measurement = record(version["nativeResolution"])
+    assert metres(measurement, "crsMetresPerPixel") == pytest.approx(156543.03392804097 / 2**15)
+    assert metres(measurement, "metresPerPixel") == pytest.approx(metres(measurement, "crsMetresPerPixel") * GROUND, rel=0.001)
+    assert metres(measurement, "width") > 0
+    assert metres(measurement, "height") > 0
     join, seam = record(version["join"]), seams_of(world)[0]
     assert isinstance(join, dict)
     assert version["state"] == "awaiting_approval"

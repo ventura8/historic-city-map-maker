@@ -351,3 +351,13 @@ Where the owner and the admins get stuck in a wizard, so the wizards can be fixe
 ## Quality system
 
 Every gate runs inside one pinned Docker image through `scripts/ci/run-all-checks.sh`; per-file coverage of 90 % or more for every language; no inline suppressions; SonarQube Cloud; a scenario registry with a happy and a bad row per behaviour. Details: [CI_PIPELINE.md](CI_PIPELINE.md), [TESTING.md](TESTING.md).
+
+## Checking rendered image resolution
+
+Each new layer version records the rendered GeoTIFF dimensions, projected metres per pixel,
+ground metres per pixel at its centre, and the measurement time in `nativeResolution`.
+The admin version page flags a maximum zoom more than one level below what that raster supports.
+Older versions may have no measurement. To audit an offline city snapshot with Node 24, run
+`node scripts/dev/resolution-shortfalls.mjs < city-snapshot.json`. Supply a `layers` array
+with each layer's id, currentVersion and maxzoom, and a `versions` object keyed by version id.
+Each output row gives the layer, version, published zoom and supported zoom.

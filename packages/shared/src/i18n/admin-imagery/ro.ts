@@ -8,6 +8,11 @@
  */
 export const ro = {
     // [section imagery] owner: admin-imagery; keys adminContent.imagery.*
+    'adminContent.imagery.resolution': 'Rezoluție pe teren: {mpp} m/px · {width} × {height} px · Nivel de apropiere posibil: {zoom}',
+    'adminContent.imagery.resolutionMissing': 'Rezoluția pe teren a acestei versiuni nu a fost măsurată, pentru că a fost făcută înainte de măsurare. Înlocuiește imaginea stratului ca să fie măsurată.',
+    'adminContent.imagery.resolutionWarning':
+        'Harta ascunde detalii deoarece ultimul nivel de apropiere este prea mic. Publică din nou imaginea la un nivel mai mare.',
+    'adminContent.imagery.resolutionFix': 'Înlocuiește imaginea stratului',
     'adminContent.imagery.excluded': 'Nu arată orașul',
     'adminContent.imagery.title': 'Imagini istorice',
     'adminContent.imagery.score': 'Scor {score} din 100',

@@ -22,10 +22,11 @@ from typing import Final
 import numpy
 from numpy.typing import NDArray
 
+from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.contract import SENSOR_SPECS, Errors, SensorSpec
 from hcm_pipeline.documents import city_bounds
 from hcm_pipeline.geo import FloatArray, Grid, MercatorBox, ground_scale
-from hcm_pipeline.jobs import Done, JobContext, StepFailedError, StepResult
+from hcm_pipeline.jobs import JobContext, StepFailedError, StepResult
 from hcm_pipeline.join.canvas import aligned_box, level_grid
 from hcm_pipeline.landsat.bands import PANCHROMATIC, QUALITY, band_file, delivery_level, needed_bands, true_colour
 from hcm_pipeline.landsat.colour import FILL_BIT, Bands, BoolArray, Composite, cloud_pct, compose
@@ -259,9 +260,9 @@ class LandsatComposeStep:
         }
         ctx.update_version({"landsat": report})
         log_placement(ctx, level, report, placement.correction)
-        published = ctx.publish(warped, ctx.work_file(WARPED), "image/tiff")
+        published = publish_warped(ctx, warped)
         delete_delivery(ctx)
-        return Done(published)
+        return published
 
 
 def log_placement(ctx: JobContext, level: str, report: Mapping[str, object], correction: Correction | None) -> None:

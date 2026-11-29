@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
+from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.archive import model
 from hcm_pipeline.geo import to_lnglat, zoom_resolution
 from hcm_pipeline.georef.autogcp import MAX_SUGGESTIONS, GcpSuggestions
@@ -88,7 +89,7 @@ def finish(ctx: JobContext, placement: Placement, warped: Path, placed: int) -> 
     """The series' `warped.tif` published beside the job's files and its report and placed count written on the version."""
     ctx.update_version({"archive": placement.as_record(), "source.placedCount": placed})
     ctx.log.info(f"placed by {placement.method}: {placed} parts, {placement.checked.count} checks", ctx.step)
-    return Done(ctx.publish(warped, ctx.work_file("warped.tif"), "image/tiff"))
+    return publish_warped(ctx, warped)
 
 
 def wait_for_help(

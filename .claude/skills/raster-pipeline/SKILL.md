@@ -145,3 +145,13 @@ Landsat TM and ETM+ use Level-1 B3/B2/B1 with a clear-pixel 2–98 percentile st
 Check each automatic target against the city bounds plus 25% of the width and height on each side. Log the job ID and discarded count before ranking. If a majority falls outside, multiply the remaining scores by the fraction retained.
 
 - For cross-device worker pairing, exercise the ten-minute expiry, the five attempts and use by the original computer only. The wire contract and the restart behaviour are in `docs/research/M7-local-worker.md`.
+
+## Checking rendered image resolution
+
+Each new layer version records the rendered GeoTIFF dimensions, projected metres per pixel,
+ground metres per pixel at its centre, and the measurement time in `nativeResolution`.
+The admin version page flags a maximum zoom more than one level below what that raster supports.
+Older versions may have no measurement. To audit an offline city snapshot with Node 24, run
+`node scripts/dev/resolution-shortfalls.mjs < city-snapshot.json`. Supply a `layers` array
+with each layer's id, currentVersion and maxzoom, and a `versions` object keyed by version id.
+Each output row gives the layer, version, published zoom and supported zoom.

@@ -403,6 +403,9 @@ describe("worker.step and a Landsat scene's report (M25)", () => {
         // Live 2026-11-14: every Landsat run on a computer failed at warp with apiError.worker.refused (the field was off the list).
         const world = await held({ params: { entityId: 'LT51820291989190XXX02', dataset: 'landsat_tm_c2_l1', sensor: 'L5-TM' } });
 
+        const nativeResolution = { metresPerPixel: 15, crsMetresPerPixel: 21, width: 900, height: 700, measuredAt: at(NOW) };
+        await expect(update(world, VERSION_PATH, { nativeResolution })).resolves.toEqual({ ok: true });
+        await expect(readVersion(world, JOB)).resolves.toMatchObject({ nativeResolution });
         await expect(update(world, VERSION_PATH, { landsat: report })).resolves.toEqual({ ok: true });
         await expect(readVersion(world, JOB)).resolves.toMatchObject({ landsat: report });
     });

@@ -14,10 +14,11 @@ from typing import Final
 import cv2
 import numpy
 
+from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.documents import JoinReport, city_bounds
 from hcm_pipeline.geo import Grid, MercatorBox, ground_scale, zoom_resolution
 from hcm_pipeline.images import UInt8Array, as_uint8
-from hcm_pipeline.jobs import Done, JobContext, StepResult
+from hcm_pipeline.jobs import JobContext, StepResult
 from hcm_pipeline.join.canvas import OWNER_ZOOM, TONE_ZOOM, DatasetSource, Raster, level_grid, spilled
 from hcm_pipeline.join.compose import Layer, Levels, closes, compose, half_widths, weight_of
 from hcm_pipeline.join.deepest import deepest_zoom
@@ -121,7 +122,7 @@ class MergeStep:
         report = self._report(ctx, plan, parts, grid, target)
         ctx.update_version({"join": report.as_record()})
         self._log(ctx, plan, report)
-        return Done(ctx.publish(target, ctx.work_file("warped.tif"), "image/tiff"))
+        return publish_warped(ctx, target)
 
     def _zoom(self, ctx: JobContext, warper: Warper, parts: Sequence[Part], plan: JoinPlan) -> int:
         """A camera's join at its zoom; an archive join as deep as its parts' originals hold (`join/deepest.py`)."""
