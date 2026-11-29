@@ -8,7 +8,7 @@ import os
 import secrets
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -82,10 +82,16 @@ def describe_machine(state: WorkerState, args: WorkerArgs) -> None:
     LOG.info("%s", starter_words(state.starter))
 
 
+def thermal_root(environ: Mapping[str, str]) -> Path | None:
+    """`HCM_THERMAL_ROOT`: a folder of fixed thermal zones (the e2e world's, so a hot test machine is not a hot computer)."""
+    value = environ.get("HCM_THERMAL_ROOT", "")
+    return Path(value) if value else None
+
+
 def make_governor(work: Path, clock: Callable[[], float]) -> Governor:
     # M26 (docs/research/M26-governor.md): how much of this computer the worker may use; `govern` starts it.
     return Governor(
-        LinuxProbe(HOST_ROOT, work, clock),
+        LinuxProbe(HOST_ROOT, work, clock, thermal_root=thermal_root(os.environ)),
         work,
         Actuators(gdal.SetConfigOption, set_threads=cv2.setNumThreads),
         owner_threads(os.environ),

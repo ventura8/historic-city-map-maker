@@ -148,8 +148,17 @@ def _delta(before: tuple[int, int] | None, now: tuple[int, int] | None) -> tuple
 class LinuxProbe:
     """`Probe` over a root folder (`/`, or a test's fake tree) and the worker's volume, where the host hints are."""
 
-    def __init__(self, root: Path, volume: Path, clock: Callable[[], float], cores: Callable[[], int | None] = os.cpu_count) -> None:
+    def __init__(
+        self,
+        root: Path,
+        volume: Path,
+        clock: Callable[[], float],
+        cores: Callable[[], int | None] = os.cpu_count,
+        thermal_root: Path | None = None,
+    ) -> None:
         self._root, self._volume, self._clock, self._cores = root, volume, clock, cores
+        # Where the thermal zones are read: the host's, or a fixed tree (`HCM_THERMAL_ROOT`, the e2e world's cool processor).
+        self._thermal_root = thermal_root or root
         self.ticks_per_s = TICKS_PER_S
         self._sample = self.sample()
 
@@ -172,7 +181,7 @@ class LinuxProbe:
         ours_pct, others_pct = shares(self._sample, now, self.ticks_per_s)
         self._sample = now
         memory, ours_mb = self._memory()
-        cpu = Cpu(self._cores() or 1, cpu_quota(self._file("sys/fs/cgroup/cpu.max")), cpu_temp(self._root))
+        cpu = Cpu(self._cores() or 1, cpu_quota(self._file("sys/fs/cgroup/cpu.max")), cpu_temp(self._thermal_root))
         signals = Signals(cpu, memory, power_of(self._root), usage=Usage(ours_pct, others_pct, ours_mb))
         return merge(signals, read_hints(self._volume, self._clock))
 

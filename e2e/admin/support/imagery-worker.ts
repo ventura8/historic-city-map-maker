@@ -1,4 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { createLogger } from '@hcm/shared';
 
@@ -24,9 +27,26 @@ const PAGE_LINE = /open http:\/\/localhost:(\d+)\//;
 const START_TIMEOUT_MS = 60_000;
 const STOP_TIMEOUT_MS = 30_000;
 
-/** The worker's environment: the pipeline's, and the three loopback hosts of `--emulators` (`worker/args.py`). */
+/**
+ * A cool processor for the worker's governor (`HCM_THERMAL_ROOT`, `worker/worker.py`): the real worker otherwise reads the
+ * test machine's thermal zones, and a machine warm from the suite made it slow down "because the computer is hot".
+ */
+function coolThermalRoot(): string {
+    const root = mkdtempSync(join(tmpdir(), 'hcm-thermal-'));
+    const zone = join(root, 'sys/class/thermal/thermal_zone0');
+    mkdirSync(zone, { recursive: true });
+    writeFileSync(join(zone, 'type'), 'x86_pkg_temp\n');
+    writeFileSync(join(zone, 'temp'), '45000\n');
+    return root;
+}
+
+let thermalRoot: string | undefined;
+
+/** The worker's environment: the pipeline's, the three loopback hosts of `--emulators` (`worker/args.py`), a cool processor. */
 function workerEnv(): NodeJS.ProcessEnv {
+    thermalRoot ??= coolThermalRoot();
     return {
+        HCM_THERMAL_ROOT: thermalRoot,
         ...pipelineBaseEnv(),
         FIREBASE_AUTH_EMULATOR_HOST: new URL(emulatorOrigin('auth')).host,
         FUNCTIONS_EMULATOR_HOST: new URL(emulatorOrigin('functions')).host,

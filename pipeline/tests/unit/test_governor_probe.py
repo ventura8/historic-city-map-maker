@@ -132,3 +132,12 @@ def test_a_command_s_message_is_never_a_card_s_name() -> None:
     hints = parse_hints(raw, 0)
     assert [gpu.name for gpu in hints.gpus] == ["GA104M [GeForce RTX 3080 Mobile]", "Arrow Lake-P [Arc Pro 130T/140T]"]
     assert hints.gpus[0].why == "no-driver"
+
+
+def test_a_fixed_thermal_tree_is_read_instead_of_the_hosts(tmp_path: Path) -> None:
+    root, cool = tmp_path / "root", tmp_path / "cool"
+    _laptop(root)
+    _write(cool, "sys/class/thermal/thermal_zone0/type", "x86_pkg_temp")
+    _write(cool, "sys/class/thermal/thermal_zone0/temp", "45000")
+    assert LinuxProbe(root, tmp_path, FakeClock(), lambda: 4, thermal_root=cool).read().cpu.temp_c == 45.0
+    assert LinuxProbe(root, tmp_path, FakeClock(), lambda: 4).read().cpu.temp_c == 91.0

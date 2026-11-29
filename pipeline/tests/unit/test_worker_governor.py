@@ -159,3 +159,11 @@ def test_bad_path_a_paused_computer_holds_the_step_and_moves_its_time_limit() ->
         flags.check()
     assert flags.deadline.ends_at == 130.0
     assert flags.gdal_progress(0.5, "", None) == 0
+
+
+def test_the_thermal_root_comes_from_the_environment_or_is_the_hosts() -> None:
+    from hcm_pipeline.worker.worker import thermal_root
+
+    assert thermal_root({"HCM_THERMAL_ROOT": "/tmp/cool"}) == Path("/tmp/cool")
+    assert thermal_root({"HCM_THERMAL_ROOT": ""}) is None
+    assert thermal_root({}) is None
