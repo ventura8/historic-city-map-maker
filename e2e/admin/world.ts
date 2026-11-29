@@ -118,7 +118,9 @@ export const FIREBASE_APP_NAME = '[DEFAULT]';
  * and no metadata-server probe. No `HCM_OAUTH_CLIENT_IDS` (a real project sets it in functions/deploy-env.json), so
  * `admin.claim` takes the path of a project without it: it asks the fake Identity Toolkit for the Google sign-in
  * client, the stand-in consent's (CR-M2b-2). The emulators' JVMs (Firestore, the Storage rules runtime, Pub/Sub) get a
- * heap ceiling of 2 GB each: without one each may grow to a quarter of the machine's memory. `npm test` gives them 6 GB, as
+ * heap ceiling of 4 GB each: without one each may grow to a quarter of the machine's memory. 2 GB ran out in the Firestore
+ * emulator two hours into the full `all` run (`java.lang.OutOfMemoryError: Java heap space` in firestore-debug.log, then
+ * 500s and lock timeouts for every admin test after it, 2026-11-29; LESSONS). `npm test` gives them 6 GB, as
  * it also asks the Firestore emulator for the whole rule-coverage report (DECISIONS-for-review.md §180). Every Node
  * process the emulators start inherits `NODE_OPTIONS`: the Functions emulator keeps one worker per function trigger
  * (at most `HCM_EMULATOR_MAX_WORKERS` callable and HTTPS ones live, the least recently used idle one stopped, an event
@@ -127,7 +129,7 @@ export const FIREBASE_APP_NAME = '[DEFAULT]';
  * in the e2e stage about 250 to 165 MB a worker, §180i).
  */
 export const EMULATOR_ENV: Readonly<Record<string, string>> = {
-    JAVA_TOOL_OPTIONS: '-XX:CICompilerCount=2 -Xmx2g',
+    JAVA_TOOL_OPTIONS: '-XX:CICompilerCount=2 -Xmx4g',
     NODE_OPTIONS: '--max-semi-space-size=1',
     HCM_UPSTREAM_BASE: MOCK_API_ORIGIN,
     HCM_ADMIN_ORIGINS: ADMIN_ORIGIN,

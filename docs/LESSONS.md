@@ -4835,3 +4835,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Cause: the background picker (40ca9dedd) became a third child of the map-beside grid, so it took the form's column and pushed the form under the map; a closed modal `hcm-sheet` is `display: none`, yet the photo list inside it still loaded its lazy thumbnails, every photo of the city on a phone's first view; the search list on a short window drops over the leading column, and nothing stepped it aside.
     - Fix: the picker goes under the map in its column and the editor spans the other (`photo-styles.ts`); a closed modal sheet renders no content, as a closed docked one (`sheet-frame.ts`); `hcm-search` reflects `open` and on a compact height the zoom group, compass, Show my location and the shot button hide while it is open (`dock-styles.ts`).
     - **A grid laid out for two children needs every child placed: a new one lands in the next free cell. Hidden is not unloaded: a lazy image in a `display: none` subtree still loads.**
+
+842. **The e2e stack "died" mid-run: the Firestore emulator ran out of its 2 GB heap** (2026-11-29).
+    - Seen: two to three hours into `e2e-split.sh`, every admin test failed with Firestore 500s (`status: UNKNOWN`), "Could not reach Cloud Firestore backend" and transaction lock timeouts; the 2-minute timeouts of the first beta.2 run were the same.
+    - Cause: `firestore-debug.log` holds `java.lang.OutOfMemoryError: Java heap space` at the first failure: `EMULATOR_ENV` capped every emulator JVM at 2 GB, and a full run's worlds outgrow it.
+    - Fix: 4 GB (`e2e/admin/world.ts`), still well under the 6 GB `npm test` gives.
+    - **When the e2e stack fails all at once, read `firestore-debug.log` for an OutOfMemoryError before anything else.**
+
