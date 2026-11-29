@@ -4770,3 +4770,9 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - A weak archive match could use one reference layer’s transform and another layer’s junctions. The footprint check also allowed individual targets beyond the city margin. Keep the reference with its transform and check every target before ranking. The exact transform from job `ar-mwrxvkb4-s-7803698234cd` was unavailable for replay.
 
 830. A claim that read a worker before Resume could later restore the old pause with a whole-document write. Read the worker inside the transaction that records a claim or run completion. A timestamp-only pause has no recorded actor.
+
+831. **Keep as a map picture ran out of 512 MiB on a full-resolution archive scan** (2026-11-29).
+    - Seen: `imagery-keepMapPicture`, "Memory limit of 512 MiB exceeded with 549 MiB used".
+    - Cause: the callable holds the scan's bytes and decodes them at full size for the web copy; a large archive scan's pixels alone pass 512 MiB. The bytes are read once and the two renders run one after the other, so there is no second copy to drop.
+    - Fix: `CALLABLE_MEMORY` gives `imagery.keepMapPicture` 2 GiB beside its concurrency of 1 (`functions/src/api/callable.ts`, pinned by `functions/test/api/callable.test.ts`).
+    - **Size a callable that decodes a whole scan for the largest scan's decoded pixels, not for its file size.**
