@@ -334,7 +334,10 @@ test(
     async ({ page, adminWorld, mockApiRequest, upstream }, testInfo) => {
         // A city that exists: a worker with no session asks for a code to add it from the admin (`worker.device`), which a
         // city the server does not know refuses, and that refusal would be the page's message instead of the popup's.
-        const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, adminWorld.accounts.owner.uid);
+        const imagery = await readyImagery(
+            { emulators: adminWorld.emulators, api: mockApiRequest, upstream },
+            adminWorld.accounts.owner.uid,
+        );
         // Finding 69 of 2026-11-02: on the live project the popup completed but the page stayed "Not signed in", without a
         // word. The page now gives up after 90 seconds and says to choose Use this computer in the admin, which pairs the computer.
         const work = testInfo.outputPath('work');

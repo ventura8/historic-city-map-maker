@@ -60,7 +60,8 @@ test(
         await expect.poll(async () => sorted(await listedScenes(page, lang))).toEqual(sorted([...TARGET_FRAMES, FREE_1968]));
         const dates = await Promise.all(
             (await listedScenes(page, lang)).map(
-                async (id) => (await adminWorld.emulators.document(`cities/${imagery.city}/usgsScenes/${id}`))?.['acquisitionDate'] as string,
+                async (id) =>
+                    (await adminWorld.emulators.document(`cities/${imagery.city}/usgsScenes/${id}`))?.['acquisitionDate'] as string,
             ),
         );
         expect(dates).toEqual([...dates].sort((a, b) => b.localeCompare(a)));
