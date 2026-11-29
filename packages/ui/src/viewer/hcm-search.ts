@@ -1,7 +1,10 @@
 /**
  * `<hcm-search>`: the public viewer's manifest search bar. Finds places, POIs, disappeared streets, photos and stories
  * from the already-loaded `Manifest` without network calls, and dispatches `hcm-search-select` when a visitor picks a
- * result so the viewer flies the map there and opens it.
+ * result so the viewer flies the map there and opens it. The input is an ARIA combobox: its options take no focus and hold
+ * no button (axe's nested-interactive, the tour of 2026-11-29), the arrows move `aria-activedescendant` over them and a
+ * click or Enter picks one. Results wrap rather than clip at 320 px and are 48 px tall; the clear button is a 48 px target
+ * beside the field.
  */
 import { DEFAULT_LOCALE, translate, type Manifest, type ViewerLocale } from '@hcm/shared';
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
@@ -17,6 +20,11 @@ import { TodaySearch, type TodayGeocoder } from './today-search.js';
 export const HCM_SEARCH_TAG = 'hcm-search';
 
 const LISTBOX_ID = 'hcm-search-results';
+
+/** The id of the option at `index`, which the combobox names as its active descendant. */
+function optionId(index: number): string {
+    return `${LISTBOX_ID}-${String(index)}`;
+}
 
 export class HcmSearch extends LitElement {
     static override readonly properties = {
@@ -45,12 +53,14 @@ export class HcmSearch extends LitElement {
             /*
              * The input is the pill itself, its outline the field's boundary at 3:1 or more against its surface (WCAG 1.4.11;
              * lesson 804: a borderless input inside a filled pill reached 1:1, and over the map the pill's own edge cannot be
-             * measured). The search icon and the clear button sit over its ends.
+             * measured). The search icon sits over its start; the clear button, a 48 px target, beside its end: over the input
+             * it hid the field's own points (the tour's occlusion check, 2026-11-29).
              */
             .field {
                 position: relative;
-                border-radius: var(--md-sys-shape-corner-full);
-                box-shadow: var(--md-sys-elevation-level2);
+                display: flex;
+                gap: 4px;
+                align-items: center;
             }
 
             .field > hcm-icon {
@@ -64,14 +74,16 @@ export class HcmSearch extends LitElement {
 
             input {
                 box-sizing: border-box;
-                inline-size: 100%;
+                flex: 1 1 auto;
+                min-inline-size: 0;
                 min-block-size: 48px;
                 margin: 0;
                 padding-block: 0;
-                padding-inline: 44px;
+                padding-inline: 44px 16px;
                 border: 1px solid var(--md-sys-color-outline);
                 border-radius: var(--md-sys-shape-corner-full);
                 background: var(--md-sys-color-surface-container-high);
+                box-shadow: var(--md-sys-elevation-level2);
                 color: var(--md-sys-color-on-surface);
                 font: inherit;
                 font-size: var(--md-sys-typescale-body-medium-size, 14px);
@@ -83,20 +95,18 @@ export class HcmSearch extends LitElement {
             }
 
             .clear {
-                position: absolute;
-                inset-block-start: 50%;
-                inset-inline-end: 4px;
-                translate: 0 -50%;
+                position: relative;
                 display: inline-grid;
                 place-items: center;
                 flex: none;
-                inline-size: 36px;
-                block-size: 36px;
+                inline-size: 48px;
+                block-size: 48px;
                 padding: 0;
-                border: none;
+                border: 1px solid var(--md-sys-color-outline);
                 border-radius: var(--md-sys-shape-corner-full);
-                background: transparent;
+                background: var(--md-sys-color-surface-container-high);
                 color: var(--md-sys-color-on-surface-variant);
+                box-shadow: var(--md-sys-elevation-level2);
                 cursor: pointer;
             }
 
@@ -117,10 +127,11 @@ export class HcmSearch extends LitElement {
 
             .result {
                 display: flex;
+                box-sizing: border-box;
                 align-items: center;
                 gap: 10px;
                 inline-size: 100%;
-                min-block-size: 44px;
+                min-block-size: 48px;
                 padding: 8px 10px;
                 border: none;
                 border-radius: var(--md-sys-shape-corner-medium, 12px);
@@ -138,21 +149,18 @@ export class HcmSearch extends LitElement {
 
             .meta {
                 display: flex;
+                flex: 1 1 auto;
                 flex-direction: column;
                 min-inline-size: 0;
             }
 
             .title {
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
+                overflow-wrap: anywhere;
                 font-size: var(--md-sys-typescale-body-medium-size, 14px);
             }
 
             .subtitle {
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
+                overflow-wrap: anywhere;
                 font-size: var(--md-sys-typescale-body-small-size, 12px);
                 color: var(--md-sys-color-on-surface-variant);
             }
@@ -283,21 +291,21 @@ export class HcmSearch extends LitElement {
 
     #renderResult(result: SearchResult, index: number): TemplateResult {
         const active = index === this.activeIndex;
-        return html`<div role="option" aria-selected=${active ? 'true' : 'false'}>
-            <button
-                type="button"
-                class="result"
-                ?data-active=${active}
-                @click=${() => {
-                    this.#pick(result);
-                }}
-            >
-                <hcm-icon name=${result.icon}></hcm-icon>
-                <span class="meta">
-                    <span class="title">${result.title}</span>
-                    <span class="subtitle">${result.subtitle}</span>
-                </span>
-            </button>
+        return html`<div
+            role="option"
+            id=${optionId(index)}
+            class="result"
+            aria-selected=${active ? 'true' : 'false'}
+            ?data-active=${active}
+            @click=${() => {
+                this.#pick(result);
+            }}
+        >
+            <hcm-icon name=${result.icon}></hcm-icon>
+            <span class="meta">
+                <span class="title">${result.title}</span>
+                <span class="subtitle">${result.subtitle}</span>
+            </span>
         </div>`;
     }
 
@@ -326,6 +334,11 @@ export class HcmSearch extends LitElement {
         </div>`;
     }
 
+    /** The id of the option the arrows reached, which the combobox names; none while the list is closed. */
+    #activeId(): string | typeof nothing {
+        return this.open && this.activeIndex >= 0 ? optionId(this.activeIndex) : nothing;
+    }
+
     override render(): TemplateResult {
         const results = this.open ? this.#results() : [];
         const label = translate(this.locale, 'search.label');
@@ -340,6 +353,7 @@ export class HcmSearch extends LitElement {
                     aria-label=${label}
                     aria-expanded=${this.open ? 'true' : 'false'}
                     aria-controls=${LISTBOX_ID}
+                    aria-activedescendant=${this.#activeId()}
                     placeholder=${translate(this.locale, 'search.placeholder')}
                     @input=${this.#onInput}
                     @focus=${this.#onFocus}

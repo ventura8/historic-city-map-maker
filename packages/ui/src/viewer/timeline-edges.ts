@@ -1,9 +1,11 @@
 /**
  * The scroll hint of a scrolling timeline (the owner, 2026-11-14: "a clear scroll hint"): each edge with years hidden
- * beyond it fades and carries a button that scrolls one page that way and names the furthest year it hides (an arrow over
- * that year: 1847 at the far start, "Today" at the far end). Lying, the start is the earliest year (left, right to left
- * the right); standing, the start is the top, where today is. A button is a 48 px target, in the Tab order and labelled
- * ("Earlier years, back to 1847"). Also here: which lying labels are left out because their neighbour's would touch
+ * beyond it fades and carries a button that scrolls one page that way and names the furthest year it hides. Lying, the
+ * start is the first stop (left, right to left the right); standing, the start is the top, where today, the last stop, is.
+ * The stops are newest first (the owner, 2026-11-28): the first stop's side holds the later years, named up to the newest
+ * ("Later years, up to 1984"); the last stop's side the earlier ones and today after them, named back to the oldest year
+ * ("Earlier years, back to 1847"), never "earlier years, back to Today". The words follow the years, not the side, so an
+ * oldest-first list is named right too. A button is a 48 px target, in the Tab order. Also here: which lying labels are left out because their neighbour's would touch
  * them (`crowdedLabels`): at the fixed 40 px gap a four-digit year always fits, a long "today" may not.
  */
 import { translate, type ViewerLocale } from '@hcm/shared';
@@ -130,10 +132,35 @@ export interface EdgeView {
     readonly onPage: (edge: Edge) => void;
 }
 
-/** The year furthest beyond `edge`: lying, the first year at the start; standing, today (the last stop) at the top. */
-function furthest(view: EdgeView, edge: Edge): TimelineStop {
-    const earliest = (edge === 'start') !== view.vertical;
-    return (earliest ? view.stops[0] : view.stops.at(-1)) ?? null;
+/** What an edge's button names: whether the years beyond it are the earlier ones, and the stop it names. */
+interface EdgeName {
+    readonly earlier: boolean;
+    readonly stop: TimelineStop;
+}
+
+/**
+ * The years beyond `edge` and the stop to name: lying, the first stop's side is the start; standing, the last stop's (today)
+ * is the top. The side whose end year is the older holds the earlier years (with one year, the first stop's side, today
+ * being last), named by that oldest year; the other side is named by its furthest stop (today, or the newest year).
+ */
+function edgeName(stops: readonly TimelineStop[], edge: Edge, vertical: boolean): EdgeName {
+    const towardsFirst = (edge === 'start') !== vertical;
+    const { here, there, furthest } = sideOf(stops, towardsFirst);
+    const earlier = here === there ? towardsFirst : Number(here) < Number(there);
+    return { earlier, stop: (earlier ? here : furthest) ?? null };
+}
+
+interface EdgeSide {
+    readonly here: number | undefined;
+    readonly there: number | undefined;
+    readonly furthest: TimelineStop | undefined;
+}
+
+/** The end year on the side beyond an edge, the one on the other side, and the stop furthest beyond it. */
+function sideOf(stops: readonly TimelineStop[], towardsFirst: boolean): EdgeSide {
+    const years = stops.filter((stop) => stop !== null);
+    const [first, last] = [years[0], years.at(-1)];
+    return towardsFirst ? { here: first, there: last, furthest: stops[0] } : { here: last, there: first, furthest: stops.at(-1) };
 }
 
 function icon(edge: Edge, vertical: boolean): string {
@@ -148,9 +175,8 @@ function yearText(stop: TimelineStop, locale: ViewerLocale): string {
 }
 
 function edgeButton(view: EdgeView, edge: Edge): TemplateResult {
-    const stop = furthest(view, edge);
+    const { earlier, stop } = edgeName(view.stops, edge, view.vertical);
     const year = yearText(stop, view.locale);
-    const earlier = (edge === 'start') !== view.vertical;
     const label = translate(view.locale, earlier ? 'timeline.earlier' : 'timeline.later', { year });
     return html`<button
         type="button"

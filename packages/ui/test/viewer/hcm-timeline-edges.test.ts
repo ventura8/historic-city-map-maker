@@ -14,6 +14,8 @@ import { mountElement, shadowQuery, shadowQueryAll } from './doubles.js';
 
 /** Sixty-one years and today: a scrolling card at every size. */
 const VERY_MANY = [...Array.from({ length: 61 }, (_, at) => 1924 + at), null];
+/** The same years newest first, today last: the viewer's order (`timelineStops`, the owner 2026-11-28). */
+const NEWEST_FIRST = [...Array.from({ length: 61 }, (_, at) => 1984 - at), null];
 
 function frame(): Promise<void> {
     return new Promise((resolve) => {
@@ -77,6 +79,27 @@ describe('<hcm-timeline> scroll hint', () => {
         expect(labels).toEqual(['Later years, up to Today', 'Earlier years, back to 1924']);
         expect(shadowQuery(element, '.edge-start hcm-icon').getAttribute('name')).toBe('expand_less');
         expect(shadowQuery(element, '.edge-end hcm-icon').getAttribute('name')).toBe('expand_more');
+    });
+
+    it('happyPath_newestFirstLyingTheEndButtonNamesTheOldestYearAndTheStartOneTheNewest', async () => {
+        // The stops as the viewer gives them since 2026-11-28: newest first, today last (after the oldest year).
+        const element = await timeline({ stops: NEWEST_FIRST, value: 1984 });
+
+        expect(edges(element).map((button) => button.getAttribute('aria-label'))).toEqual(['Anii mai vechi, până la 1924']);
+        expect(shadowQuery(element, '.edge-end .edge-year').textContent).toBe('1924');
+
+        await page.getByRole('button', { name: 'Anii mai vechi, până la 1924' }).click();
+        await expect.poll(() => shadowQuery(element, '.scroller').scrollLeft).toBeGreaterThan(200);
+        await expect.element(page.getByRole('button', { name: 'Anii mai noi, până la 1984' })).toBeVisible();
+        expect(element.value, 'a page never selects a year').toBe(1984);
+    });
+
+    it('badPath_newestFirstStandingTheTopNeverSaysEarlierYearsBackToToday', async () => {
+        const element = await timeline({ stops: NEWEST_FIRST, value: 1954, orientation: 'vertical', locale: 'en' });
+
+        const labels = edges(element).map((button) => button.getAttribute('aria-label'));
+        expect(labels).toEqual(['Earlier years, back to 1924', 'Later years, up to 1984']);
+        expect(labels).not.toContain('Earlier years, back to Today');
     });
 
     it('badPath_aCardThatFitsOrRestsAsItsPillHasNoButtons', async () => {

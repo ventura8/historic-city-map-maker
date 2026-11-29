@@ -97,7 +97,7 @@ test(
         await expect(photoOption).toHaveCount(1);
         await expect(photoOption).toContainText(t(lang, 'search.kind.photo'));
 
-        await streetOption.getByRole('button').click();
+        await streetOption.click();
         await expect(listbox).toBeHidden();
         await expect(input).toHaveAttribute(ARIA_EXPANDED, 'false');
         await expectCameraAt(page, STREET_CENTER);
@@ -166,7 +166,7 @@ test(
         await expect(options.first()).toContainText(STORY_TITLE[lang]);
         await expect(options.first()).toContainText(t(lang, 'search.kind.story'));
 
-        await options.first().getByRole('button').click();
+        await options.first().click();
         await expect(listbox).toBeHidden();
         await expectCameraAt(page, BUILDING_CENTER);
         await expect(viewer(page).locator('hcm-stories')).toBeVisible();
@@ -217,7 +217,7 @@ test('Current places appear below map matches and can be picked', { tag: '@S-V78
     const list = searchListbox(page, lang);
     await expect(list.getByRole('option').filter({ hasText: STREET_TITLE })).toContainText(STREET_TITLE);
     const group = list.getByRole('group', { name: t(lang, 'search.today') });
-    await group.getByRole('button', { name: 'Strada Lalelelor' }).click();
+    await group.getByRole('option').filter({ hasText: 'Strada Lalelelor' }).click();
     await expect(list).toBeHidden();
     await expect.poll(() => renderedPoints(page, 'hcm-search-mark')).toHaveLength(1);
     await expectCameraAt(page, BUILDING_CENTER);
@@ -230,6 +230,6 @@ test('Map results stay available after a failed lookup', { tag: '@S-V78-BAD-TODA
     await openViewer(page, { lang });
     await searchInput(page, lang).fill('strada');
     await expect(searchBox(page).getByRole('status')).toHaveText(t(lang, 'search.todayFailed'));
-    await searchListbox(page, lang).getByRole('button').filter({ hasText: STREET_TITLE }).click();
+    await searchListbox(page, lang).getByRole('option').filter({ hasText: STREET_TITLE }).click();
     await expect(page.getByRole('heading', { name: STREET_TITLE, exact: true })).toBeVisible();
 });
