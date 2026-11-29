@@ -19,9 +19,15 @@ test.use({ persona: 'owner', mapOwner: 'owner' });
 
 const SCENES = [...TARGET_FRAMES, FREE_1968];
 
+/**
+ * The list is newest first and ranks by score only within a date (7181b3916): every scene is seeded on one day, so a new rank
+ * is what moves a row.
+ */
+const ONE_DAY = '1966-07-12';
+
 async function seeded(world: ImageryWorld): Promise<void> {
     for (const entityId of SCENES) {
-        await world.seedScene(entityId, FRESH_HARVEST);
+        await world.seedScene(entityId, FRESH_HARVEST, { acquisitionDate: ONE_DAY });
     }
 }
 

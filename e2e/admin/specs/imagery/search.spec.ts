@@ -12,7 +12,6 @@ import {
     IMAGERY_AT,
     imageryText,
     listedScenes,
-    listedScores,
     mapFootprints,
     openScene,
     PAID_FRAMES,
@@ -57,11 +56,14 @@ test(
         await expect(page.getByText(imageryText(lang, 'adminContent.imagery.searched', { found: '8', added: '0' })).first()).toBeVisible({
             timeout: FUNCTIONS_TIMEOUT_MS,
         });
-        // Free first, then by score: the five frames the city wants rank on top, the 1968 frame after them.
-        await expect.poll(async () => sorted((await listedScenes(page, lang)).slice(0, 5))).toEqual(sorted(TARGET_FRAMES));
-        expect((await listedScenes(page, lang))[5]).toBe(FREE_1968);
-        const scores = await listedScores(page, lang);
-        expect(scores).toEqual([...scores].sort((a, b) => b - a));
+        // The free frames (the default filter), newest first (7181b3916): the five the city wants and the 1968 frame.
+        await expect.poll(async () => sorted(await listedScenes(page, lang))).toEqual(sorted([...TARGET_FRAMES, FREE_1968]));
+        const dates = await Promise.all(
+            (await listedScenes(page, lang)).map(
+                async (id) => (await adminWorld.emulators.document(`cities/${imagery.city}/usgsScenes/${id}`))?.['acquisitionDate'] as string,
+            ),
+        );
+        expect(dates).toEqual([...dates].sort((a, b) => b.localeCompare(a)));
         // The map draws no result's footprint until one is open (finding 51 of 2026-11-01): the city's boundary only.
         await expect.poll(() => mapFootprints(page)).toEqual([]);
         await expectStateSound(page, adminVisit('imagery.results', lang));
@@ -100,7 +102,7 @@ test(
         await expect(corona1966).toContainText(imageryText(lang, 'adminContent.imagery.reason.free'));
         await expect(corona1966).toContainText(imageryText(lang, 'adminContent.imagery.reason.coverage', { percent: '92' }));
         await expect(corona1966).toContainText(imageryText(lang, 'adminContent.imagery.reason.targetYear', { year: '1966' }));
-        expect((await listedScenes(page, lang)).at(-1)).toBe(FREE_1968);
+        expect(await listedScenes(page, lang)).toContain(FREE_1968);
         // What lowers the 1968 frame comes first, among the three reasons its card shows (CR-M3-47).
         await expect(sceneLink(page, lang, FREE_1968)).toContainText(
             imageryText(lang, 'adminContent.imagery.reason.sameYear', { year: '1968' }),

@@ -15189,8 +15189,8 @@
             "behaviour": "A66",
             "area": "admin",
             "path": "happy",
-            "title": "Whole-city dates list the best date first",
-            "asserts": "the page's own search writes the plan -> rows sorted: reaches 95 %, target year, not winter, fewest downloads; a summer date above a winter one, which notes it may need points",
+            "title": "Whole-city dates list newest first",
+            "asserts": "the page's own search writes the plan -> rows newest first (0d8ffdd18); a summer date above a winter one of the same year, which notes it may need points",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "M8 (docs/research/M8-join-interfaces.md §8). Test: e2e/admin/specs/imagery/join-dates.spec.ts, functions/test/imagery/join*.test.ts."

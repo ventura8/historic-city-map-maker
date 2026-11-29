@@ -55,6 +55,8 @@ class PageActions:
         self.wall: Callable[[], float] = time.time
         # W5: the loop's `remove_here` (Stop using this computer on this page); without it, no starter cleans up.
         self.remove_here: Callable[[], str | None] = lambda: NO_STARTER
+        # Another computer's pairing (`device.py`): its saved proof goes once this computer has a session of its own.
+        self.signed_in: Callable[[], None] = lambda: None
 
     def accept_pairing(self, offer: Callable[[str], None]) -> None:
         """Where `pair` hands a code: the connector's `offer` (finding 72)."""
@@ -106,6 +108,7 @@ class PageActions:
         tokens, answer = refused
         self._session.begin(tokens, keep)
         self.accept_hello(answer)
+        self.signed_in()
         LOG.info("signed in; the worker claims the city's local jobs")
         return None
 

@@ -14,6 +14,12 @@ import { text } from './world.js';
  */
 
 const AT = new Date('2026-11-21T08:00:00.000Z');
+/**
+ * The last fetch as the state records it. The emulated `publish.buildManifest` reads the real clock and fetches again once
+ * `WIKIPEDIA_REFRESH_DAYS` have passed, which offline records a failure: a date in the future keeps the seeded articles
+ * whatever day the suite runs (2026-11-21 stopped working on 2026-11-28).
+ */
+const FETCHED_AT = new Date('2099-01-01T08:00:00.000Z');
 
 function card(page: Page): Locator {
     return page.locator('hcm-settings-page section[data-section="wikipedia"]');
@@ -40,7 +46,7 @@ async function seedState(content: ContentWorld, extra: Readonly<Record<string, u
         languages: ['ro', 'en'],
         hidden: [],
         articles: ARTICLES,
-        refreshedAt: AT,
+        refreshedAt: FETCHED_AT,
         updatedBy: 'system:publish',
         updatedAt: AT,
         ...extra,

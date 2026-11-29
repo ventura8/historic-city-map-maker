@@ -17,7 +17,7 @@ test.describe.configure({ lock: ADMIN_LOCK });
 test.use({ persona: 'owner', mapOwner: 'owner' });
 
 test(
-    'Whole-city dates list a summer date above a winter one; a frame that must be ordered is named, never joined',
+    'Whole-city dates list newest first, a summer date above a winter one; a frame that must be ordered is named, never joined',
     { tag: ['@S-A66-HAPPY', '@S-A66-BAD-PAID-FRAME'] },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
         const fixtures = { emulators: adminWorld.emulators, api: mockApiRequest, upstream };
@@ -33,7 +33,7 @@ test(
         const rows = page.locator('[data-join-dates] [data-date]');
         await expect
             .poll(() => rows.evaluateAll((listed) => listed.map((row) => row.getAttribute('data-date'))))
-            .toEqual([DATE, winter, paid]);
+            .toEqual([paid, DATE, winter]);
         await expect(joinButton(dateRow(page), lang)).toBeVisible();
         await expect(dateRow(page, winter).locator('[data-state="join-winter"]')).toHaveText(
             imageryText(lang, 'adminContent.imagery.join.winter'),

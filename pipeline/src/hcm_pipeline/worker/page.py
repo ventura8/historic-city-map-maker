@@ -171,6 +171,9 @@ const TEXTS = {
         signInAgain: 'Your session ended: sign in again',
         configMissing: "The project's web configuration could not be read",
         'apiError.notAdmin': 'This account is not an editor of this city',
+        'apiError.worker.refused':
+            "The map's server does not know this computer's city: " +
+            "check the city in the worker's command, or choose Use this computer in the admin's Jobs page",
         'apiError.unauthenticated': 'The sign-in was not accepted: sign in again',
         'apiError.invalidRequest': 'The sign-in could not be read: sign in again',
         'apiError.unavailable': 'The server did not answer: try again',
@@ -213,6 +216,9 @@ const TEXTS = {
         signInAgain: 'Sesiunea s-a încheiat: conectează-te din nou',
         configMissing: 'Configurația web a proiectului nu a putut fi citită',
         'apiError.notAdmin': 'Acest cont nu este editor al acestui oraș',
+        'apiError.worker.refused':
+            'Serverul hărții nu cunoaște orașul acestui calculator: ' +
+            'verifică orașul din comanda programului sau alege Folosește acest calculator în pagina Procesări din admin',
         'apiError.unauthenticated': 'Conectarea nu a fost acceptată: conectează-te din nou',
         'apiError.invalidRequest': 'Conectarea nu a putut fi citită: conectează-te din nou',
         'apiError.unavailable': 'Serverul nu a răspuns: încearcă din nou',

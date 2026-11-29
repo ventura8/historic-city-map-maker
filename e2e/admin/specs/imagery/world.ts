@@ -163,13 +163,6 @@ export function sceneLink(page: Page, lang: 'ro' | 'en', entityId: string): Loca
     return sceneList(page, lang).locator(`a[href$="/imagery/scene/${entityId}"]`);
 }
 
-/** The scores the list shows, in list order (`Score <n> of 100` of each link's name). */
-export async function listedScores(page: Page, lang: 'ro' | 'en'): Promise<number[]> {
-    const names = await sceneList(page, lang).getByRole('link').allInnerTexts();
-    const pattern = new RegExp(imageryText(lang, 'adminContent.imagery.score', { score: '(\\d+)' }));
-    return names.map((name) => Number(pattern.exec(name)?.[1] ?? Number.NaN));
-}
-
 /**
  * Opens a scene by its address, as a link from elsewhere does (the one-pane layouts hide the list while a scene is open,
  * and a phone's full-screen detail hides the navigation).

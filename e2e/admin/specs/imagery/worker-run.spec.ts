@@ -331,12 +331,15 @@ test(
 test(
     "The worker page's fallback Google sign-in that never finishes gives up with a message pointing at the admin's command",
     { tag: ['@S-P04-BAD-POPUP-TIMEOUT'] },
-    async ({ page }, testInfo) => {
+    async ({ page, adminWorld, mockApiRequest, upstream }, testInfo) => {
+        // A city that exists: a worker with no session asks for a code to add it from the admin (`worker.device`), which a
+        // city the server does not know refuses, and that refusal would be the page's message instead of the popup's.
+        const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, adminWorld.accounts.owner.uid);
         // Finding 69 of 2026-11-02: on the live project the popup completed but the page stayed "Not signed in", without a
         // word. The page now gives up after 90 seconds and says to choose Use this computer in the admin, which pairs the computer.
         const work = testInfo.outputPath('work');
         mkdirSync(work, { recursive: true });
-        const worker = LocalWorker.start('bucharest', work);
+        const worker = LocalWorker.start(imagery.city, work);
         try {
             for (const [file, body] of Object.entries(SDK_STUBS)) {
                 await page.route(`https://www.gstatic.com/firebasejs/*/${file}`, (route) =>

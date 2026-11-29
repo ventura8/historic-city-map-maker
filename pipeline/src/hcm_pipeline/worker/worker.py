@@ -180,6 +180,7 @@ class Worker:
         device = DevicePairing(api, session, state, device_path, actions.introduction)
         device.accept_hello = actions.accept_hello
         connector.forget_device = device.forget
+        actions.signed_in = device.forget
         connector.device_poll = device.poll
         actions.accept_pairing(connector.offer)
         loop.connect_with(connector)

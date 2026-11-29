@@ -99,9 +99,10 @@ test(
         await upstream.scenario('usgs.landsatScenes', 'server');
         await landsatListed(page, lang);
 
-        // The same summer: the cloudy scene ranks below the clear one, and says why.
+        // The same summer: the list is newest first (7181b3916), so the later, cloudy scene sits above the clear one; it says
+        // why it ranks lower, and the tick below imports the clear one.
         const listed = await listedScenes(page, lang);
-        expect(listed.indexOf(CLOUDY_1989)).toBeGreaterThan(listed.indexOf(CLEAR_1989));
+        expect(listed.indexOf(CLOUDY_1989)).toBeLessThan(listed.indexOf(CLEAR_1989));
         await expect(sceneLink(page, lang, CLOUDY_1989)).toContainText(
             imageryText(lang, 'adminContent.imagery.reason.cloud', { percent: '35' }),
         );
