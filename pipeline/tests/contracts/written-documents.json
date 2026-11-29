@@ -186,7 +186,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -244,7 +244,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -309,7 +309,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -381,7 +381,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -460,7 +460,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -546,7 +546,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -639,7 +639,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -681,7 +681,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -740,7 +740,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -782,7 +782,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -848,7 +848,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -890,7 +890,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -963,7 +963,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -1005,7 +1005,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -1085,7 +1085,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -1127,7 +1127,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -1211,7 +1211,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -1253,7 +1253,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -1344,7 +1344,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -1386,7 +1386,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -1484,7 +1484,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -1526,7 +1526,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -1631,7 +1631,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -1673,7 +1673,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -1786,7 +1786,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -1828,7 +1828,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -1948,7 +1948,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -1990,7 +1990,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -2118,7 +2118,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -2160,7 +2160,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -2295,7 +2295,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -2337,7 +2337,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -2469,7 +2469,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -2511,7 +2511,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -2651,7 +2651,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -2693,7 +2693,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -2805,7 +2805,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -2847,7 +2847,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -2966,7 +2966,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -3008,7 +3008,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -3135,7 +3135,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -3177,7 +3177,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -3311,7 +3311,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -3353,7 +3353,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -3484,7 +3484,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -3526,7 +3526,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000010",
+                    "generation": "1792000000000011",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -3774,8 +3774,8 @@
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/tiles.pmtiles",
                     "generation": "1792000000000002",
-                    "sha256": "aee4b44e6591ab81e47a1429f4f3d9bb4c15c1b27dbbd812ccceb36e6de46445",
-                    "bytes": 11356,
+                    "sha256": "0e4c6d0514649cdc37196b3b722cafc592406c866c75ec5ba181d1a190a3ff4a",
+                    "bytes": 12500,
                     "startedAt": {
                         "seconds": 1792000000,
                         "nanoseconds": 0
@@ -3823,8 +3823,8 @@
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/tiles.pmtiles",
                     "generation": "1792000000000002",
-                    "sha256": "aee4b44e6591ab81e47a1429f4f3d9bb4c15c1b27dbbd812ccceb36e6de46445",
-                    "bytes": 11356,
+                    "sha256": "0e4c6d0514649cdc37196b3b722cafc592406c866c75ec5ba181d1a190a3ff4a",
+                    "bytes": 12500,
                     "startedAt": {
                         "seconds": 1792000000,
                         "nanoseconds": 0
@@ -3927,7 +3927,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -4099,16 +4099,16 @@
                     }
                 }
             },
-            "progress": 0.1644,
+            "progress": 0.1642,
             "finishedAt": {
                 "seconds": 1792000000,
                 "nanoseconds": 0
             },
             "error": {
                 "code": "apiError.imagery.downloadIncomplete",
-                "message": "the delivery is larger than USGS announced",
+                "message": "the delivery does not have the size USGS announced",
                 "params": {
-                    "bytes": "1594969"
+                    "bytes": "1596969"
                 }
             }
         },
@@ -4473,7 +4473,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -4515,7 +4515,7 @@
                 "locate": {
                     "status": "done",
                     "gcsPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
-                    "generation": "1792000000000009",
+                    "generation": "1792000000000010",
                     "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
                     "bytes": 1267007,
                     "startedAt": {
@@ -4589,7 +4589,7 @@
                     "status": "done",
                     "gcsPath": "usgs-raw/corona2/DS1035-1057DA023/DS1035-1057DA023.tgz",
                     "generation": "1792000000000002",
-                    "sha256": "ca1d332c868579a87b5f30487b4a708d5824d88890961c91e5fd62a1ca1f5410",
+                    "sha256": "e957c043ab9e65608939fb4da088b04707cc64ec733fefcbc1cab05cabae8c35",
                     "bytes": 1595969,
                     "startedAt": {
                         "seconds": 1792000000,
@@ -5885,7 +5885,7 @@
                             "y": 0
                         },
                         "geo": {
-                            "lat": 44.451894461,
+                            "lat": 44.451894462,
                             "lng": 26.053817813
                         },
                         "enabled": true,
@@ -5899,7 +5899,7 @@
                         },
                         "geo": {
                             "lat": 44.455088062,
-                            "lng": 26.142626839
+                            "lng": 26.142626838
                         },
                         "enabled": true,
                         "origin": "corner"
@@ -5925,7 +5925,7 @@
                         },
                         "geo": {
                             "lat": 44.404995292,
-                            "lng": 26.057356893
+                            "lng": 26.057356892
                         },
                         "enabled": true,
                         "origin": "corner"
@@ -6026,7 +6026,7 @@
                             "y": 0
                         },
                         "geo": {
-                            "lat": 44.451894461,
+                            "lat": 44.451894462,
                             "lng": 26.053817813
                         },
                         "enabled": true,
@@ -6040,7 +6040,7 @@
                         },
                         "geo": {
                             "lat": 44.455088062,
-                            "lng": 26.142626839
+                            "lng": 26.142626838
                         },
                         "enabled": true,
                         "origin": "corner"
@@ -6066,7 +6066,7 @@
                         },
                         "geo": {
                             "lat": 44.404995292,
-                            "lng": 26.057356893
+                            "lng": 26.057356892
                         },
                         "enabled": true,
                         "origin": "corner"
@@ -6733,6 +6733,324 @@
                             "kept": true
                         }
                     ]
+                }
+            },
+            "nativeResolution": {
+                "metresPerPixel": 1.7057555498495525,
+                "crsMetresPerPixel": 2.388657133911758,
+                "width": 4192,
+                "height": 3120,
+                "measuredAt": {
+                    "seconds": 1792000000,
+                    "nanoseconds": 0
+                }
+            }
+        },
+        {
+            "layerId": "kh-4a-corona-1966",
+            "jobId": "job-1966-0712",
+            "origin": "usgs",
+            "state": "processing",
+            "source": {
+                "kind": "usgs",
+                "entityId": "DS1035-1057DA023",
+                "dataset": "corona2",
+                "sensor": "KH-4A",
+                "acquisitionDate": "1966-07-12"
+            },
+            "label": {
+                "ro": "KH-4A Corona, 12 iulie 1966",
+                "en": "KH-4A Corona, 12 July 1966"
+            },
+            "year": 1966,
+            "date": "1966-07-12",
+            "sensor": "KH-4A",
+            "createdBy": "uid-owner",
+            "createdAt": {
+                "seconds": 1791999900,
+                "nanoseconds": 0
+            },
+            "updatedBy": "system:pipeline",
+            "updatedAt": {
+                "seconds": 1792000000,
+                "nanoseconds": 0
+            },
+            "machines": {
+                "download": "std",
+                "process": "std"
+            },
+            "scan": {
+                "path": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
+                "width": 1500,
+                "height": 1100,
+                "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
+                "previewPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan-preview.jpg",
+                "previewScale": 1.0
+            },
+            "georef": {
+                "method": "auto",
+                "transform": "poly2",
+                "gcps": [
+                    {
+                        "id": "a001",
+                        "pixel": {
+                            "x": 142.39,
+                            "y": 182.97
+                        },
+                        "geo": {
+                            "lat": 44.444431963,
+                            "lng": 26.062809849
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 1.0,
+                        "residualM": 0.33
+                    },
+                    {
+                        "id": "a002",
+                        "pixel": {
+                            "x": 386.55,
+                            "y": 954.18
+                        },
+                        "geo": {
+                            "lat": 44.412099781,
+                            "lng": 26.079788008
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 1.0,
+                        "residualM": 0.02
+                    },
+                    {
+                        "id": "a003",
+                        "pixel": {
+                            "x": 211.79,
+                            "y": 661.14
+                        },
+                        "geo": {
+                            "lat": 44.424226445,
+                            "lng": 26.068469235
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 1.0,
+                        "residualM": 0.17
+                    },
+                    {
+                        "id": "a004",
+                        "pixel": {
+                            "x": 423.62,
+                            "y": 292.3
+                        },
+                        "geo": {
+                            "lat": 44.440391419,
+                            "lng": 26.079788008
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 1.0,
+                        "residualM": 0.17
+                    },
+                    {
+                        "id": "a005",
+                        "pixel": {
+                            "x": 671.76,
+                            "y": 969.01
+                        },
+                        "geo": {
+                            "lat": 44.412099781,
+                            "lng": 26.096766166
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 1.0,
+                        "residualM": 0.11
+                    },
+                    {
+                        "id": "a006",
+                        "pixel": {
+                            "x": 582.06,
+                            "y": 869.71
+                        },
+                        "geo": {
+                            "lat": 44.416142282,
+                            "lng": 26.09110678
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 1.0,
+                        "residualM": 0.12
+                    },
+                    {
+                        "id": "a007",
+                        "pixel": {
+                            "x": 698.69,
+                            "y": 496.4
+                        },
+                        "geo": {
+                            "lat": 44.432309491,
+                            "lng": 26.096766166
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 1.0,
+                        "residualM": 0.08
+                    },
+                    {
+                        "id": "a008",
+                        "pixel": {
+                            "x": 619.66,
+                            "y": 207.15
+                        },
+                        "geo": {
+                            "lat": 44.444431963,
+                            "lng": 26.09110678
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 1.0,
+                        "residualM": 0.11
+                    },
+                    {
+                        "id": "a009",
+                        "pixel": {
+                            "x": 872.5,
+                            "y": 790.03
+                        },
+                        "geo": {
+                            "lat": 44.420184503,
+                            "lng": 26.108084939
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 1.0,
+                        "residualM": 0.13
+                    },
+                    {
+                        "id": "a010",
+                        "pixel": {
+                            "x": 994.9,
+                            "y": 321.37
+                        },
+                        "geo": {
+                            "lat": 44.440391419,
+                            "lng": 26.113744325
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 1.0,
+                        "residualM": 0.08
+                    },
+                    {
+                        "id": "a011",
+                        "pixel": {
+                            "x": 1000.42,
+                            "y": 226.43
+                        },
+                        "geo": {
+                            "lat": 44.444431963,
+                            "lng": 26.113744325
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 1.0,
+                        "residualM": 0.07
+                    },
+                    {
+                        "id": "a012",
+                        "pixel": {
+                            "x": 1340.89,
+                            "y": 909.04
+                        },
+                        "geo": {
+                            "lat": 44.416142282,
+                            "lng": 26.13638187
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 1.0,
+                        "residualM": 0.28
+                    }
+                ],
+                "fitRmseM": 0.07,
+                "checkpointRmseM": 0.15,
+                "checkpointCount": 4,
+                "checkpointKind": "held-out"
+            },
+            "calibration": {
+                "how": "votes",
+                "votes": {
+                    "agreed": 115,
+                    "tiles": 117
+                },
+                "coveredPct": 100.0,
+                "model": {
+                    "camera": "corners",
+                    "rotation": 0,
+                    "mirrored": false,
+                    "scale": 0.99855,
+                    "rotationDeg": -0.0163,
+                    "dxM": -248.6,
+                    "dyM": 191.4
+                },
+                "tiles": {
+                    "agreed": 121,
+                    "tried": 121
+                },
+                "crossValidatedM": 0.16,
+                "measuredPct": 59.8,
+                "outline": [
+                    {
+                        "lat": 44.449779,
+                        "lng": 26.062866
+                    },
+                    {
+                        "lat": 44.410054,
+                        "lng": 26.062866
+                    },
+                    {
+                        "lat": 44.410054,
+                        "lng": 26.137134
+                    },
+                    {
+                        "lat": 44.449779,
+                        "lng": 26.137134
+                    }
+                ]
+            },
+            "reference": {
+                "bounds": {
+                    "west": 26.055264,
+                    "south": 44.406131,
+                    "east": 26.144736,
+                    "north": 44.453859
+                },
+                "osmPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/reference-osm.png",
+                "s2Path": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/reference-s2.jpg",
+                "s2Item": "S2B_35TMK_20250803_0_L2A",
+                "s2Date": "2025-08-03",
+                "s2Check": {
+                    "status": "unchecked",
+                    "boundM": 7.5,
+                    "chosen": 0,
+                    "scenes": [
+                        {
+                            "items": ["S2B_35TMK_20250803_0_L2A"],
+                            "date": "2025-08-03",
+                            "cloud": 3.2,
+                            "kept": true
+                        }
+                    ]
+                }
+            },
+            "nativeResolution": {
+                "metresPerPixel": 1.7057555498495525,
+                "crsMetresPerPixel": 2.388657133911758,
+                "width": 4192,
+                "height": 3120,
+                "measuredAt": {
+                    "seconds": 1792000000,
+                    "nanoseconds": 0
                 }
             },
             "output": {
@@ -7067,6 +7385,16 @@
                             "kept": true
                         }
                     ]
+                }
+            },
+            "nativeResolution": {
+                "metresPerPixel": 1.7057555498495525,
+                "crsMetresPerPixel": 2.388657133911758,
+                "width": 4192,
+                "height": 3120,
+                "measuredAt": {
+                    "seconds": 1792000000,
+                    "nanoseconds": 0
                 }
             },
             "output": {
@@ -7410,6 +7738,16 @@
                     ]
                 }
             },
+            "nativeResolution": {
+                "metresPerPixel": 1.7057555498495525,
+                "crsMetresPerPixel": 2.388657133911758,
+                "width": 4192,
+                "height": 3120,
+                "measuredAt": {
+                    "seconds": 1792000000,
+                    "nanoseconds": 0
+                }
+            },
             "output": {
                 "previewPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/preview.png",
                 "bounds": {
@@ -7737,6 +8075,16 @@
                             "kept": true
                         }
                     ]
+                }
+            },
+            "nativeResolution": {
+                "metresPerPixel": 1.7057555498495525,
+                "crsMetresPerPixel": 2.388657133911758,
+                "width": 4192,
+                "height": 3120,
+                "measuredAt": {
+                    "seconds": 1792000000,
+                    "nanoseconds": 0
                 }
             },
             "output": {
@@ -7849,9 +8197,9 @@
                 "cogSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
                 "tiles": {
                     "path": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/tiles.pmtiles",
-                    "bytes": 11356,
+                    "bytes": 12500,
                     "count": 10,
-                    "sha256": "aee4b44e6591ab81e47a1429f4f3d9bb4c15c1b27dbbd812ccceb36e6de46445",
+                    "sha256": "0e4c6d0514649cdc37196b3b722cafc592406c866c75ec5ba181d1a190a3ff4a",
                     "thumbPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/thumb.webp"
                 }
             },
@@ -7994,7 +8342,7 @@
             "error": {
                 "code": "apiError.imagery.downloadIncomplete",
                 "params": {
-                    "bytes": "1594969"
+                    "bytes": "1596969"
                 }
             }
         },
@@ -9051,97 +9399,22 @@
                     {
                         "id": "a001",
                         "pixel": {
-                            "x": 492.74,
-                            "y": 298.16
+                            "x": 906.65,
+                            "y": 637.35
                         },
                         "geo": {
-                            "lat": 44.440298681,
-                            "lng": 26.083904312
+                            "lat": 44.426754917,
+                            "lng": 26.109578355
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.948,
-                        "residualM": 1.09
+                        "score": 0.962,
+                        "residualM": 1.48
                     },
                     {
                         "id": "a002",
                         "pixel": {
-                            "x": 586.86,
-                            "y": 552.05
-                        },
-                        "geo": {
-                            "lat": 44.429690608,
-                            "lng": 26.090334751
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.948,
-                        "residualM": 1.81
-                    },
-                    {
-                        "id": "a003",
-                        "pixel": {
-                            "x": 706.3,
-                            "y": 635.47
-                        },
-                        "geo": {
-                            "lat": 44.42640691,
-                            "lng": 26.097690094
-                        },
-                        "enabled": false,
-                        "origin": "auto",
-                        "score": 0.948,
-                        "residualM": 0.57
-                    },
-                    {
-                        "id": "a004",
-                        "pixel": {
-                            "x": 687.02,
-                            "y": 647.87
-                        },
-                        "geo": {
-                            "lat": 44.425829051,
-                            "lng": 26.096595585
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.947,
-                        "residualM": 1.5
-                    },
-                    {
-                        "id": "a005",
-                        "pixel": {
-                            "x": 1026.68,
-                            "y": 411.42
-                        },
-                        "geo": {
-                            "lat": 44.436630818,
-                            "lng": 26.115939468
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.945,
-                        "residualM": 0.67
-                    },
-                    {
-                        "id": "a006",
-                        "pixel": {
-                            "x": 522.27,
-                            "y": 309.82
-                        },
-                        "geo": {
-                            "lat": 44.439860157,
-                            "lng": 26.085684168
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.944,
-                        "residualM": 0.71
-                    },
-                    {
-                        "id": "a007",
-                        "pixel": {
-                            "x": 592.35,
+                            "x": 592.23,
                             "y": 730.12
                         },
                         "geo": {
@@ -9150,29 +9423,14 @@
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.942,
-                        "residualM": 3.3
+                        "score": 0.948,
+                        "residualM": 3.14
                     },
                     {
-                        "id": "a008",
+                        "id": "a003",
                         "pixel": {
-                            "x": 906.6,
-                            "y": 637.33
-                        },
-                        "geo": {
-                            "lat": 44.426754917,
-                            "lng": 26.109578355
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.941,
-                        "residualM": 1.12
-                    },
-                    {
-                        "id": "a009",
-                        "pixel": {
-                            "x": 1054.87,
-                            "y": 420
+                            "x": 1055.06,
+                            "y": 419.85
                         },
                         "geo": {
                             "lat": 44.436332963,
@@ -9180,57 +9438,147 @@
                         },
                         "enabled": true,
                         "origin": "auto",
+                        "score": 0.946,
+                        "residualM": 1.77
+                    },
+                    {
+                        "id": "a004",
+                        "pixel": {
+                            "x": 493.76,
+                            "y": 688.27
+                        },
+                        "geo": {
+                            "lat": 44.42369089,
+                            "lng": 26.085247281
+                        },
+                        "enabled": false,
+                        "origin": "auto",
+                        "score": 0.946,
+                        "residualM": 1.26
+                    },
+                    {
+                        "id": "a005",
+                        "pixel": {
+                            "x": 492.72,
+                            "y": 298.19
+                        },
+                        "geo": {
+                            "lat": 44.440298681,
+                            "lng": 26.083904312
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.943,
+                        "residualM": 0.96
+                    },
+                    {
+                        "id": "a006",
+                        "pixel": {
+                            "x": 669.77,
+                            "y": 653.81
+                        },
+                        "geo": {
+                            "lat": 44.425549501,
+                            "lng": 26.095596049
+                        },
+                        "enabled": false,
+                        "origin": "auto",
                         "score": 0.941,
-                        "residualM": 1.18
+                        "residualM": 1.31
+                    },
+                    {
+                        "id": "a007",
+                        "pixel": {
+                            "x": 605.58,
+                            "y": 700.64
+                        },
+                        "geo": {
+                            "lat": 44.423407205,
+                            "lng": 26.091925702
+                        },
+                        "enabled": false,
+                        "origin": "auto",
+                        "score": 0.941,
+                        "residualM": 0.49
+                    },
+                    {
+                        "id": "a008",
+                        "pixel": {
+                            "x": 654.83,
+                            "y": 621.29
+                        },
+                        "geo": {
+                            "lat": 44.426900495,
+                            "lng": 26.094561649
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.94,
+                        "residualM": 1.94
+                    },
+                    {
+                        "id": "a009",
+                        "pixel": {
+                            "x": 487.88,
+                            "y": 342.09
+                        },
+                        "geo": {
+                            "lat": 44.438414884,
+                            "lng": 26.083745037
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.939,
+                        "residualM": 1.36
                     },
                     {
                         "id": "a010",
                         "pixel": {
-                            "x": 661.04,
-                            "y": 610.24
+                            "x": 1055.06,
+                            "y": 419.85
                         },
                         "geo": {
-                            "lat": 44.427407041,
-                            "lng": 26.094853515
+                            "lat": 44.436332963,
+                            "lng": 26.117642209
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.936,
-                        "residualM": 5.55
+                        "score": 0.938,
+                        "residualM": 1.77
                     },
                     {
                         "id": "a011",
                         "pixel": {
-                            "x": 612.02,
-                            "y": 546.92
+                            "x": 531.31,
+                            "y": 585.59
                         },
                         "geo": {
-                            "lat": 44.429963453,
-                            "lng": 26.091794387
+                            "lat": 44.428137916,
+                            "lng": 26.087153301
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.935,
-                        "residualM": 1.06
+                        "score": 0.936,
+                        "residualM": 1.49
                     },
                     {
                         "id": "a012",
                         "pixel": {
-                            "x": 530.43,
-                            "y": 711.98
+                            "x": 687.14,
+                            "y": 647.94
                         },
                         "geo": {
-                            "lat": 44.422752977,
-                            "lng": 26.087492145
+                            "lat": 44.425829051,
+                            "lng": 26.096595585
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.934,
-                        "residualM": 1.74
+                        "score": 0.936,
+                        "residualM": 0.49
                     }
                 ],
-                "fitRmseM": 1.88,
-                "checkpointRmseM": 1.56,
+                "fitRmseM": 1.79,
+                "checkpointRmseM": 2.43,
                 "checkpointCount": 25,
                 "checkpointKind": "held-out"
             },
@@ -9280,7 +9628,7 @@
                 },
                 "minConfidence": 0.6,
                 "tiles": {
-                    "matched": 38,
+                    "matched": 37,
                     "total": 64
                 },
                 "pairs": []
@@ -9334,97 +9682,22 @@
                     {
                         "id": "a001",
                         "pixel": {
-                            "x": 492.74,
-                            "y": 298.16
+                            "x": 906.65,
+                            "y": 637.35
                         },
                         "geo": {
-                            "lat": 44.440298681,
-                            "lng": 26.083904312
+                            "lat": 44.426754917,
+                            "lng": 26.109578355
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.948,
-                        "residualM": 1.09
+                        "score": 0.962,
+                        "residualM": 1.48
                     },
                     {
                         "id": "a002",
                         "pixel": {
-                            "x": 586.86,
-                            "y": 552.05
-                        },
-                        "geo": {
-                            "lat": 44.429690608,
-                            "lng": 26.090334751
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.948,
-                        "residualM": 1.81
-                    },
-                    {
-                        "id": "a003",
-                        "pixel": {
-                            "x": 706.3,
-                            "y": 635.47
-                        },
-                        "geo": {
-                            "lat": 44.42640691,
-                            "lng": 26.097690094
-                        },
-                        "enabled": false,
-                        "origin": "auto",
-                        "score": 0.948,
-                        "residualM": 0.57
-                    },
-                    {
-                        "id": "a004",
-                        "pixel": {
-                            "x": 687.02,
-                            "y": 647.87
-                        },
-                        "geo": {
-                            "lat": 44.425829051,
-                            "lng": 26.096595585
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.947,
-                        "residualM": 1.5
-                    },
-                    {
-                        "id": "a005",
-                        "pixel": {
-                            "x": 1026.68,
-                            "y": 411.42
-                        },
-                        "geo": {
-                            "lat": 44.436630818,
-                            "lng": 26.115939468
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.945,
-                        "residualM": 0.67
-                    },
-                    {
-                        "id": "a006",
-                        "pixel": {
-                            "x": 522.27,
-                            "y": 309.82
-                        },
-                        "geo": {
-                            "lat": 44.439860157,
-                            "lng": 26.085684168
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.944,
-                        "residualM": 0.71
-                    },
-                    {
-                        "id": "a007",
-                        "pixel": {
-                            "x": 592.35,
+                            "x": 592.23,
                             "y": 730.12
                         },
                         "geo": {
@@ -9433,29 +9706,14 @@
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.942,
-                        "residualM": 3.3
+                        "score": 0.948,
+                        "residualM": 3.14
                     },
                     {
-                        "id": "a008",
+                        "id": "a003",
                         "pixel": {
-                            "x": 906.6,
-                            "y": 637.33
-                        },
-                        "geo": {
-                            "lat": 44.426754917,
-                            "lng": 26.109578355
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.941,
-                        "residualM": 1.12
-                    },
-                    {
-                        "id": "a009",
-                        "pixel": {
-                            "x": 1054.87,
-                            "y": 420
+                            "x": 1055.06,
+                            "y": 419.85
                         },
                         "geo": {
                             "lat": 44.436332963,
@@ -9463,57 +9721,147 @@
                         },
                         "enabled": true,
                         "origin": "auto",
+                        "score": 0.946,
+                        "residualM": 1.77
+                    },
+                    {
+                        "id": "a004",
+                        "pixel": {
+                            "x": 493.76,
+                            "y": 688.27
+                        },
+                        "geo": {
+                            "lat": 44.42369089,
+                            "lng": 26.085247281
+                        },
+                        "enabled": false,
+                        "origin": "auto",
+                        "score": 0.946,
+                        "residualM": 1.26
+                    },
+                    {
+                        "id": "a005",
+                        "pixel": {
+                            "x": 492.72,
+                            "y": 298.19
+                        },
+                        "geo": {
+                            "lat": 44.440298681,
+                            "lng": 26.083904312
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.943,
+                        "residualM": 0.96
+                    },
+                    {
+                        "id": "a006",
+                        "pixel": {
+                            "x": 669.77,
+                            "y": 653.81
+                        },
+                        "geo": {
+                            "lat": 44.425549501,
+                            "lng": 26.095596049
+                        },
+                        "enabled": false,
+                        "origin": "auto",
                         "score": 0.941,
-                        "residualM": 1.18
+                        "residualM": 1.31
+                    },
+                    {
+                        "id": "a007",
+                        "pixel": {
+                            "x": 605.58,
+                            "y": 700.64
+                        },
+                        "geo": {
+                            "lat": 44.423407205,
+                            "lng": 26.091925702
+                        },
+                        "enabled": false,
+                        "origin": "auto",
+                        "score": 0.941,
+                        "residualM": 0.49
+                    },
+                    {
+                        "id": "a008",
+                        "pixel": {
+                            "x": 654.83,
+                            "y": 621.29
+                        },
+                        "geo": {
+                            "lat": 44.426900495,
+                            "lng": 26.094561649
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.94,
+                        "residualM": 1.94
+                    },
+                    {
+                        "id": "a009",
+                        "pixel": {
+                            "x": 487.88,
+                            "y": 342.09
+                        },
+                        "geo": {
+                            "lat": 44.438414884,
+                            "lng": 26.083745037
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.939,
+                        "residualM": 1.36
                     },
                     {
                         "id": "a010",
                         "pixel": {
-                            "x": 661.04,
-                            "y": 610.24
+                            "x": 1055.06,
+                            "y": 419.85
                         },
                         "geo": {
-                            "lat": 44.427407041,
-                            "lng": 26.094853515
+                            "lat": 44.436332963,
+                            "lng": 26.117642209
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.936,
-                        "residualM": 5.55
+                        "score": 0.938,
+                        "residualM": 1.77
                     },
                     {
                         "id": "a011",
                         "pixel": {
-                            "x": 612.02,
-                            "y": 546.92
+                            "x": 531.31,
+                            "y": 585.59
                         },
                         "geo": {
-                            "lat": 44.429963453,
-                            "lng": 26.091794387
+                            "lat": 44.428137916,
+                            "lng": 26.087153301
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.935,
-                        "residualM": 1.06
+                        "score": 0.936,
+                        "residualM": 1.49
                     },
                     {
                         "id": "a012",
                         "pixel": {
-                            "x": 530.43,
-                            "y": 711.98
+                            "x": 687.14,
+                            "y": 647.94
                         },
                         "geo": {
-                            "lat": 44.422752977,
-                            "lng": 26.087492145
+                            "lat": 44.425829051,
+                            "lng": 26.096595585
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.934,
-                        "residualM": 1.74
+                        "score": 0.936,
+                        "residualM": 0.49
                     }
                 ],
-                "fitRmseM": 1.88,
-                "checkpointRmseM": 1.56,
+                "fitRmseM": 1.79,
+                "checkpointRmseM": 2.43,
                 "checkpointCount": 25,
                 "checkpointKind": "held-out"
             },
@@ -9563,15 +9911,318 @@
                 },
                 "minConfidence": 0.6,
                 "tiles": {
-                    "matched": 38,
+                    "matched": 37,
                     "total": 64
                 },
                 "pairs": []
             },
+            "nativeResolution": {
+                "metresPerPixel": 1.7057555498495525,
+                "crsMetresPerPixel": 2.388657133911758,
+                "width": 1776,
+                "height": 1424,
+                "measuredAt": {
+                    "seconds": 1792000000,
+                    "nanoseconds": 0
+                }
+            }
+        },
+        {
+            "layerId": "kh-4a-corona-1966",
+            "jobId": "job-1966-0712",
+            "origin": "usgs",
+            "state": "processing",
+            "source": {
+                "kind": "usgs",
+                "entityId": "DS1035-1057DA023",
+                "dataset": "corona2",
+                "sensor": "KH-4A",
+                "acquisitionDate": "1966-07-12"
+            },
+            "label": {
+                "ro": "KH-4A Corona, 12 iulie 1966",
+                "en": "KH-4A Corona, 12 July 1966"
+            },
+            "year": 1966,
+            "date": "1966-07-12",
+            "sensor": "KH-4A",
+            "createdBy": "uid-owner",
+            "createdAt": {
+                "seconds": 1791999900,
+                "nanoseconds": 0
+            },
+            "updatedBy": "system:pipeline",
+            "updatedAt": {
+                "seconds": 1792000000,
+                "nanoseconds": 0
+            },
+            "machines": {
+                "download": "std",
+                "process": "std"
+            },
+            "scan": {
+                "path": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan.tif",
+                "width": 1500,
+                "height": 1100,
+                "sha256": "ebe6ff1944f9c662884e04cd5c0610bfbdbf01702a8c2fcb4918e4004f3cecd7",
+                "previewPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan-preview.jpg",
+                "previewScale": 1.0
+            },
+            "georef": {
+                "method": "auto",
+                "transform": "poly2",
+                "gcps": [
+                    {
+                        "id": "a001",
+                        "pixel": {
+                            "x": 906.65,
+                            "y": 637.35
+                        },
+                        "geo": {
+                            "lat": 44.426754917,
+                            "lng": 26.109578355
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.962,
+                        "residualM": 1.48
+                    },
+                    {
+                        "id": "a002",
+                        "pixel": {
+                            "x": 592.23,
+                            "y": 730.12
+                        },
+                        "geo": {
+                            "lat": 44.422112488,
+                            "lng": 26.091275697
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.948,
+                        "residualM": 3.14
+                    },
+                    {
+                        "id": "a003",
+                        "pixel": {
+                            "x": 1055.06,
+                            "y": 419.85
+                        },
+                        "geo": {
+                            "lat": 44.436332963,
+                            "lng": 26.117642209
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.946,
+                        "residualM": 1.77
+                    },
+                    {
+                        "id": "a004",
+                        "pixel": {
+                            "x": 493.76,
+                            "y": 688.27
+                        },
+                        "geo": {
+                            "lat": 44.42369089,
+                            "lng": 26.085247281
+                        },
+                        "enabled": false,
+                        "origin": "auto",
+                        "score": 0.946,
+                        "residualM": 1.26
+                    },
+                    {
+                        "id": "a005",
+                        "pixel": {
+                            "x": 492.72,
+                            "y": 298.19
+                        },
+                        "geo": {
+                            "lat": 44.440298681,
+                            "lng": 26.083904312
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.943,
+                        "residualM": 0.96
+                    },
+                    {
+                        "id": "a006",
+                        "pixel": {
+                            "x": 669.77,
+                            "y": 653.81
+                        },
+                        "geo": {
+                            "lat": 44.425549501,
+                            "lng": 26.095596049
+                        },
+                        "enabled": false,
+                        "origin": "auto",
+                        "score": 0.941,
+                        "residualM": 1.31
+                    },
+                    {
+                        "id": "a007",
+                        "pixel": {
+                            "x": 605.58,
+                            "y": 700.64
+                        },
+                        "geo": {
+                            "lat": 44.423407205,
+                            "lng": 26.091925702
+                        },
+                        "enabled": false,
+                        "origin": "auto",
+                        "score": 0.941,
+                        "residualM": 0.49
+                    },
+                    {
+                        "id": "a008",
+                        "pixel": {
+                            "x": 654.83,
+                            "y": 621.29
+                        },
+                        "geo": {
+                            "lat": 44.426900495,
+                            "lng": 26.094561649
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.94,
+                        "residualM": 1.94
+                    },
+                    {
+                        "id": "a009",
+                        "pixel": {
+                            "x": 487.88,
+                            "y": 342.09
+                        },
+                        "geo": {
+                            "lat": 44.438414884,
+                            "lng": 26.083745037
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.939,
+                        "residualM": 1.36
+                    },
+                    {
+                        "id": "a010",
+                        "pixel": {
+                            "x": 1055.06,
+                            "y": 419.85
+                        },
+                        "geo": {
+                            "lat": 44.436332963,
+                            "lng": 26.117642209
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.938,
+                        "residualM": 1.77
+                    },
+                    {
+                        "id": "a011",
+                        "pixel": {
+                            "x": 531.31,
+                            "y": 585.59
+                        },
+                        "geo": {
+                            "lat": 44.428137916,
+                            "lng": 26.087153301
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.936,
+                        "residualM": 1.49
+                    },
+                    {
+                        "id": "a012",
+                        "pixel": {
+                            "x": 687.14,
+                            "y": 647.94
+                        },
+                        "geo": {
+                            "lat": 44.425829051,
+                            "lng": 26.096595585
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.936,
+                        "residualM": 0.49
+                    }
+                ],
+                "fitRmseM": 1.79,
+                "checkpointRmseM": 2.43,
+                "checkpointCount": 25,
+                "checkpointKind": "held-out"
+            },
+            "calibration": {
+                "how": "none",
+                "refusal": "small",
+                "votes": {
+                    "agreed": 35,
+                    "tiles": 35
+                },
+                "tiles": {
+                    "agreed": 117,
+                    "tried": 117
+                }
+            },
+            "reference": {
+                "bounds": {
+                    "west": 26.081135,
+                    "south": 44.419221,
+                    "east": 26.118865,
+                    "north": 44.440776
+                },
+                "osmPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/reference-osm.png",
+                "s2Path": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/reference-s2.jpg",
+                "s2Item": "S2B_35TMK_20250803_0_L2A",
+                "s2Date": "2025-08-03",
+                "s2Check": {
+                    "status": "unchecked",
+                    "boundM": 7.5,
+                    "chosen": 0,
+                    "scenes": [
+                        {
+                            "items": ["S2B_35TMK_20250803_0_L2A"],
+                            "date": "2025-08-03",
+                            "cloud": 3.2,
+                            "kept": true
+                        }
+                    ]
+                }
+            },
+            "suggestions": {
+                "method": "sift",
+                "channels": ["s2", "osm"],
+                "generatedAt": {
+                    "seconds": 1792000000,
+                    "nanoseconds": 0
+                },
+                "minConfidence": 0.6,
+                "tiles": {
+                    "matched": 37,
+                    "total": 64
+                },
+                "pairs": []
+            },
+            "nativeResolution": {
+                "metresPerPixel": 1.7057555498495525,
+                "crsMetresPerPixel": 2.388657133911758,
+                "width": 1776,
+                "height": 1424,
+                "measuredAt": {
+                    "seconds": 1792000000,
+                    "nanoseconds": 0
+                }
+            },
             "output": {
                 "cogPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/cog.tif",
-                "cogBytes": 408340,
-                "cogSha256": "c7fc56d2334a5a4f73e4b479f28dd489d47301e292ad0d7bf9549b3e5a47b66a",
+                "cogBytes": 408496,
+                "cogSha256": "887aeeccc7f4600af345ff4409e190e727d69ecb44a45d2cb1f2db8eaedff13e",
                 "previewPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/preview.png",
                 "bounds": {
                     "west": 26.080856,
@@ -9583,7 +10234,7 @@
                 "maxzoom": 16,
                 "areaKm2": 7.358,
                 "studioPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/studio.tif",
-                "studioBytes": 252554,
+                "studioBytes": 252790,
                 "coveragePct": 99.96,
                 "outline": [
                     {
@@ -9653,97 +10304,22 @@
                     {
                         "id": "a001",
                         "pixel": {
-                            "x": 492.74,
-                            "y": 298.16
+                            "x": 906.65,
+                            "y": 637.35
                         },
                         "geo": {
-                            "lat": 44.440298681,
-                            "lng": 26.083904312
+                            "lat": 44.426754917,
+                            "lng": 26.109578355
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.948,
-                        "residualM": 1.09
+                        "score": 0.962,
+                        "residualM": 1.48
                     },
                     {
                         "id": "a002",
                         "pixel": {
-                            "x": 586.86,
-                            "y": 552.05
-                        },
-                        "geo": {
-                            "lat": 44.429690608,
-                            "lng": 26.090334751
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.948,
-                        "residualM": 1.81
-                    },
-                    {
-                        "id": "a003",
-                        "pixel": {
-                            "x": 706.3,
-                            "y": 635.47
-                        },
-                        "geo": {
-                            "lat": 44.42640691,
-                            "lng": 26.097690094
-                        },
-                        "enabled": false,
-                        "origin": "auto",
-                        "score": 0.948,
-                        "residualM": 0.57
-                    },
-                    {
-                        "id": "a004",
-                        "pixel": {
-                            "x": 687.02,
-                            "y": 647.87
-                        },
-                        "geo": {
-                            "lat": 44.425829051,
-                            "lng": 26.096595585
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.947,
-                        "residualM": 1.5
-                    },
-                    {
-                        "id": "a005",
-                        "pixel": {
-                            "x": 1026.68,
-                            "y": 411.42
-                        },
-                        "geo": {
-                            "lat": 44.436630818,
-                            "lng": 26.115939468
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.945,
-                        "residualM": 0.67
-                    },
-                    {
-                        "id": "a006",
-                        "pixel": {
-                            "x": 522.27,
-                            "y": 309.82
-                        },
-                        "geo": {
-                            "lat": 44.439860157,
-                            "lng": 26.085684168
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.944,
-                        "residualM": 0.71
-                    },
-                    {
-                        "id": "a007",
-                        "pixel": {
-                            "x": 592.35,
+                            "x": 592.23,
                             "y": 730.12
                         },
                         "geo": {
@@ -9752,29 +10328,14 @@
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.942,
-                        "residualM": 3.3
+                        "score": 0.948,
+                        "residualM": 3.14
                     },
                     {
-                        "id": "a008",
+                        "id": "a003",
                         "pixel": {
-                            "x": 906.6,
-                            "y": 637.33
-                        },
-                        "geo": {
-                            "lat": 44.426754917,
-                            "lng": 26.109578355
-                        },
-                        "enabled": true,
-                        "origin": "auto",
-                        "score": 0.941,
-                        "residualM": 1.12
-                    },
-                    {
-                        "id": "a009",
-                        "pixel": {
-                            "x": 1054.87,
-                            "y": 420
+                            "x": 1055.06,
+                            "y": 419.85
                         },
                         "geo": {
                             "lat": 44.436332963,
@@ -9782,57 +10343,147 @@
                         },
                         "enabled": true,
                         "origin": "auto",
+                        "score": 0.946,
+                        "residualM": 1.77
+                    },
+                    {
+                        "id": "a004",
+                        "pixel": {
+                            "x": 493.76,
+                            "y": 688.27
+                        },
+                        "geo": {
+                            "lat": 44.42369089,
+                            "lng": 26.085247281
+                        },
+                        "enabled": false,
+                        "origin": "auto",
+                        "score": 0.946,
+                        "residualM": 1.26
+                    },
+                    {
+                        "id": "a005",
+                        "pixel": {
+                            "x": 492.72,
+                            "y": 298.19
+                        },
+                        "geo": {
+                            "lat": 44.440298681,
+                            "lng": 26.083904312
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.943,
+                        "residualM": 0.96
+                    },
+                    {
+                        "id": "a006",
+                        "pixel": {
+                            "x": 669.77,
+                            "y": 653.81
+                        },
+                        "geo": {
+                            "lat": 44.425549501,
+                            "lng": 26.095596049
+                        },
+                        "enabled": false,
+                        "origin": "auto",
                         "score": 0.941,
-                        "residualM": 1.18
+                        "residualM": 1.31
+                    },
+                    {
+                        "id": "a007",
+                        "pixel": {
+                            "x": 605.58,
+                            "y": 700.64
+                        },
+                        "geo": {
+                            "lat": 44.423407205,
+                            "lng": 26.091925702
+                        },
+                        "enabled": false,
+                        "origin": "auto",
+                        "score": 0.941,
+                        "residualM": 0.49
+                    },
+                    {
+                        "id": "a008",
+                        "pixel": {
+                            "x": 654.83,
+                            "y": 621.29
+                        },
+                        "geo": {
+                            "lat": 44.426900495,
+                            "lng": 26.094561649
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.94,
+                        "residualM": 1.94
+                    },
+                    {
+                        "id": "a009",
+                        "pixel": {
+                            "x": 487.88,
+                            "y": 342.09
+                        },
+                        "geo": {
+                            "lat": 44.438414884,
+                            "lng": 26.083745037
+                        },
+                        "enabled": true,
+                        "origin": "auto",
+                        "score": 0.939,
+                        "residualM": 1.36
                     },
                     {
                         "id": "a010",
                         "pixel": {
-                            "x": 661.04,
-                            "y": 610.24
+                            "x": 1055.06,
+                            "y": 419.85
                         },
                         "geo": {
-                            "lat": 44.427407041,
-                            "lng": 26.094853515
+                            "lat": 44.436332963,
+                            "lng": 26.117642209
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.936,
-                        "residualM": 5.55
+                        "score": 0.938,
+                        "residualM": 1.77
                     },
                     {
                         "id": "a011",
                         "pixel": {
-                            "x": 612.02,
-                            "y": 546.92
+                            "x": 531.31,
+                            "y": 585.59
                         },
                         "geo": {
-                            "lat": 44.429963453,
-                            "lng": 26.091794387
+                            "lat": 44.428137916,
+                            "lng": 26.087153301
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.935,
-                        "residualM": 1.06
+                        "score": 0.936,
+                        "residualM": 1.49
                     },
                     {
                         "id": "a012",
                         "pixel": {
-                            "x": 530.43,
-                            "y": 711.98
+                            "x": 687.14,
+                            "y": 647.94
                         },
                         "geo": {
-                            "lat": 44.422752977,
-                            "lng": 26.087492145
+                            "lat": 44.425829051,
+                            "lng": 26.096595585
                         },
                         "enabled": true,
                         "origin": "auto",
-                        "score": 0.934,
-                        "residualM": 1.74
+                        "score": 0.936,
+                        "residualM": 0.49
                     }
                 ],
-                "fitRmseM": 1.88,
-                "checkpointRmseM": 1.56,
+                "fitRmseM": 1.79,
+                "checkpointRmseM": 2.43,
                 "checkpointCount": 25,
                 "checkpointKind": "held-out"
             },
@@ -9882,15 +10533,25 @@
                 },
                 "minConfidence": 0.6,
                 "tiles": {
-                    "matched": 38,
+                    "matched": 37,
                     "total": 64
                 },
                 "pairs": []
             },
+            "nativeResolution": {
+                "metresPerPixel": 1.7057555498495525,
+                "crsMetresPerPixel": 2.388657133911758,
+                "width": 1776,
+                "height": 1424,
+                "measuredAt": {
+                    "seconds": 1792000000,
+                    "nanoseconds": 0
+                }
+            },
             "output": {
                 "cogPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/cog.tif",
-                "cogBytes": 408340,
-                "cogSha256": "c7fc56d2334a5a4f73e4b479f28dd489d47301e292ad0d7bf9549b3e5a47b66a",
+                "cogBytes": 408496,
+                "cogSha256": "887aeeccc7f4600af345ff4409e190e727d69ecb44a45d2cb1f2db8eaedff13e",
                 "previewPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/preview.png",
                 "bounds": {
                     "west": 26.080856,
@@ -9902,7 +10563,7 @@
                 "maxzoom": 16,
                 "areaKm2": 7.358,
                 "studioPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/studio.tif",
-                "studioBytes": 252554,
+                "studioBytes": 252790,
                 "coveragePct": 99.96,
                 "outline": [
                     {
@@ -9924,9 +10585,9 @@
                 ],
                 "tiles": {
                     "path": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/tiles.pmtiles",
-                    "bytes": 130488,
+                    "bytes": 130154,
                     "count": 77,
-                    "sha256": "fd4261b6433b2127d331813a67a591dc7b8a207361fce917df6ed15fc0581eb7",
+                    "sha256": "80c8a02b850e4b850acad4e9caf29f43127a02cfac5d902750b97fc15547b219",
                     "thumbPath": "rasters/bucharest/kh-4a-corona-1966/job-1966-0712/thumb.webp"
                 }
             }
@@ -10108,6 +10769,92 @@
                 "checkpointCount": 5,
                 "maxShiftM": 14.2
             },
+            "nativeResolution": {
+                "metresPerPixel": 3.411511099699106,
+                "crsMetresPerPixel": 4.777314267823516,
+                "width": 1264,
+                "height": 760,
+                "measuredAt": {
+                    "seconds": 1792000000,
+                    "nanoseconds": 0
+                }
+            }
+        },
+        {
+            "layerId": "kh-4-corona-1972",
+            "jobId": "job-join-1972",
+            "origin": "join",
+            "state": "processing",
+            "source": {
+                "kind": "join",
+                "parts": [
+                    {
+                        "versionId": "v-west",
+                        "layerId": "layer-west",
+                        "entityId": "D3C1202-west",
+                        "dataset": "corona2",
+                        "sensor": "KH-4",
+                        "acquisitionDate": "1972-08-08"
+                    },
+                    {
+                        "versionId": "v-east",
+                        "layerId": "layer-east",
+                        "entityId": "D3C1202-east",
+                        "dataset": "corona2",
+                        "sensor": "KH-4",
+                        "acquisitionDate": "1972-08-08"
+                    }
+                ]
+            },
+            "label": {
+                "ro": "KH-4 Corona, 8 august 1972"
+            },
+            "year": 1972,
+            "date": "1972-08-08",
+            "sensor": "KH-4",
+            "createdBy": "uid-owner",
+            "createdAt": {
+                "seconds": 1791999900,
+                "nanoseconds": 0
+            },
+            "updatedBy": "system:pipeline",
+            "updatedAt": {
+                "seconds": 1792000000,
+                "nanoseconds": 0
+            },
+            "machines": {
+                "process": "std"
+            },
+            "join": {
+                "seams": [
+                    {
+                        "a": "D3C1202-west",
+                        "b": "D3C1202-east",
+                        "measured": true,
+                        "applied": true,
+                        "samples": 9,
+                        "heldOut": 0,
+                        "beforeRmseM": 28.26,
+                        "afterRmseM": 0.42,
+                        "maxShiftM": 14.22
+                    }
+                ],
+                "omitted": [],
+                "coveragePct": 100.0,
+                "checkpointRmseM": 20.0,
+                "checkpointCount": 5,
+                "maxShiftM": 14.2
+            },
+            "nativeResolution": {
+                "metresPerPixel": 3.411511099699106,
+                "crsMetresPerPixel": 4.777314267823516,
+                "width": 1264,
+                "height": 760,
+                "measuredAt": {
+                    "seconds": 1792000000,
+                    "nanoseconds": 0
+                }
+            },
             "output": {
                 "previewPath": "rasters/bucharest/kh-4-corona-1972/job-join-1972/preview.png",
                 "bounds": {
@@ -10204,6 +10951,16 @@
                 "checkpointRmseM": 20.0,
                 "checkpointCount": 5,
                 "maxShiftM": 14.2
+            },
+            "nativeResolution": {
+                "metresPerPixel": 3.411511099699106,
+                "crsMetresPerPixel": 4.777314267823516,
+                "width": 1264,
+                "height": 760,
+                "measuredAt": {
+                    "seconds": 1792000000,
+                    "nanoseconds": 0
+                }
             },
             "output": {
                 "previewPath": "rasters/bucharest/kh-4-corona-1972/job-join-1972/preview.png",
@@ -10311,7 +11068,7 @@
             }
         },
         {
-            "seq": 7,
+            "seq": 8,
             "level": "warn",
             "message": "the Sentinel-2 reference S2B_35TMK_20250803_0_L2A is unchecked: 1 clear dates, too few agree",
             "updatedBy": "system:pipeline",
