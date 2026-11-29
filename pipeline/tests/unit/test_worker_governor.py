@@ -20,7 +20,7 @@ from hcm_pipeline.worker.args import Endpoints, WorkerArgs
 from hcm_pipeline.worker.command import WorkerCommand
 from hcm_pipeline.worker.page import content_security_policy
 from hcm_pipeline.worker.server import LocalServer
-from hcm_pipeline.worker.worker import Worker
+from hcm_pipeline.worker.worker import Worker, thermal_root
 
 from tests.fakes.documents import MemoryStore
 from tests.fakes.http import FakeHttpServer
@@ -162,8 +162,6 @@ def test_bad_path_a_paused_computer_holds_the_step_and_moves_its_time_limit() ->
 
 
 def test_the_thermal_root_comes_from_the_environment_or_is_the_hosts() -> None:
-    from hcm_pipeline.worker.worker import thermal_root
-
-    assert thermal_root({"HCM_THERMAL_ROOT": "/tmp/cool"}) == Path("/tmp/cool")
+    assert thermal_root({"HCM_THERMAL_ROOT": "/srv/cool"}) == Path("/srv/cool")
     assert thermal_root({"HCM_THERMAL_ROOT": ""}) is None
     assert thermal_root({}) is None
