@@ -11,7 +11,11 @@ from hcm_pipeline.raster import gdal
 
 def test_bad_path_an_image_without_a_geotransform_is_refused(tmp_path: Path) -> None:
     plain = tmp_path / "plain.tif"
-    gdal.GetDriverByName("GTiff").Create(str(plain), 4, 3, 1).Close()
+    driver = gdal.GetDriverByName("GTiff")
+    assert driver is not None
+    dataset = driver.Create(str(plain), 4, 3, 1)
+    assert dataset is not None
+    dataset.Close()
 
     with pytest.raises(ValueError, match="no geotransform"):
         publish_warped(cast(JobContext, object()), plain)

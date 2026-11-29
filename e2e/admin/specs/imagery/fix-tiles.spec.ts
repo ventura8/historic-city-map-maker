@@ -170,8 +170,8 @@ test(
         await content.emulators.setDocument(path, { ...version, nativeResolution });
         await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
         await expect(page.getByText(/1024 × 768/)).toBeVisible();
-        await expect(page.getByText(text(lang, 'adminContent.imagery.resolutionWarning'))).toBeVisible();
-        await expect(page.getByRole('link', { name: text(lang, 'adminContent.imagery.resolutionFix') })).toHaveAttribute(
+        await expect(page.getByText(text(lang, 'adminContent.resolution.short'))).toBeVisible();
+        await expect(page.getByRole('link', { name: text(lang, 'adminContent.resolution.fix') })).toHaveAttribute(
             'href',
             `#/imagery/replace/${LAYER}`,
         );
@@ -185,7 +185,7 @@ test(
     async ({ page, lang, content }) => {
         await seedSeries(content, 'archive');
         await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
-        await expect(page.getByText(text(lang, 'adminContent.imagery.resolutionMissing'))).toBeVisible();
+        await expect(page.getByText(text(lang, 'adminContent.resolution.missing'))).toBeVisible();
         await expectStateSound(page, adminVisit('imagery.resolution-legacy', lang));
     },
 );

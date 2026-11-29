@@ -41,7 +41,7 @@ describe('resolutionDetails', () => {
     it('badPath_aLegacyVersionSaysItWasNotMeasuredAndLinksToReplace', () => {
         const host = shown(versionView({}));
 
-        expect(host.querySelector('[data-resolution="missing"]')?.textContent).toContain('has not been measured');
+        expect(host.querySelector('[data-resolution="missing"]')?.textContent).toContain('predates resolution measuring');
         expect(host.querySelector('a')?.getAttribute('href')).toBe('#/imagery/replace/kh-4a-1966');
     });
 });

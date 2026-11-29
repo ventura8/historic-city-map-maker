@@ -18,6 +18,8 @@ import { en as photosEn } from '../admin-photos/en.js';
 import { ro as photosRo, type AdminPhotosKey } from '../admin-photos/ro.js';
 import { en as poisEn } from '../admin-pois/en.js';
 import { ro as poisRo, type AdminPoisKey } from '../admin-pois/ro.js';
+import { en as resolutionEn } from '../admin-resolution/en.js';
+import { ro as resolutionRo, type AdminResolutionKey } from '../admin-resolution/ro.js';
 import { en as reviewEn } from '../admin-review/en.js';
 import { ro as reviewRo, type AdminReviewKey } from '../admin-review/ro.js';
 import { en as settingsEn } from '../admin-settings/en.js';
@@ -37,6 +39,7 @@ export type AdminContentKey =
     | AdminSettingsKey
     | AdminOpsKey
     | AdminImageryKey
+    | AdminResolutionKey
     | AdminGeorefKey
     | AdminOrdersKey
     | AdminNotifyKey
@@ -63,6 +66,7 @@ export const ADMIN_CONTENT_CATALOGUES: Readonly<Record<'ro' | 'en', AdminContent
         ...settingsRo,
         ...opsRo,
         ...imageryRo,
+        ...resolutionRo,
         ...georefRo,
         ...ordersRo,
         ...notifyRo,
@@ -79,6 +83,7 @@ export const ADMIN_CONTENT_CATALOGUES: Readonly<Record<'ro' | 'en', AdminContent
         ...settingsEn,
         ...opsEn,
         ...imageryEn,
+        ...resolutionEn,
         ...georefEn,
         ...ordersEn,
         ...notifyEn,

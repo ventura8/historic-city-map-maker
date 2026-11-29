@@ -12,14 +12,14 @@ import { when } from './when.js';
 
 function replaceLink(locale: UiLocale, layerId: string): TemplateResult {
     const href = '#/imagery/replace/' + encodeURIComponent(layerId);
-    return html`<a href=${href}>${contentText(locale, 'adminContent.imagery.resolutionFix')}</a>`;
+    return html`<a href=${href}>${contentText(locale, 'adminContent.resolution.fix')}</a>`;
 }
 
 export function resolutionDetails(locale: UiLocale, version: VersionViewPort): TemplateResult {
     const measurement = version.nativeResolution;
     if (measurement === undefined) {
         return html`<div data-resolution="missing">
-            <p>${contentText(locale, 'adminContent.imagery.resolutionMissing')}</p>
+            <p>${contentText(locale, 'adminContent.resolution.missing')}</p>
             ${replaceLink(locale, version.layerId)}
         </div>`;
     }
@@ -32,11 +32,11 @@ export function resolutionDetails(locale: UiLocale, version: VersionViewPort): T
     };
     const short = maxzoomShortfall(version.output?.maxzoom ?? Number.NaN, supported);
     return html`<div data-resolution=${short ? 'short' : 'measured'}>
-        <p>${contentText(locale, 'adminContent.imagery.resolution', params)}</p>
+        <p>${contentText(locale, 'adminContent.resolution.measured', params)}</p>
         ${when(
             short,
             () =>
-                html`<p>${contentText(locale, 'adminContent.imagery.resolutionWarning')}</p>
+                html`<p>${contentText(locale, 'adminContent.resolution.short')}</p>
                     ${replaceLink(locale, version.layerId)}`,
         )}
     </div>`;

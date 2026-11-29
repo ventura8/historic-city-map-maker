@@ -6,12 +6,6 @@ import type { AdminImageryKey } from './ro.js';
  */
 export const en: Readonly<Record<AdminImageryKey, string>> = {
     // [section imagery] owner: admin-imagery; keys adminContent.imagery.*
-    'adminContent.imagery.resolution': 'Ground resolution: {mpp} m/px · {width} × {height} px · Supported zoom: {zoom}',
-    'adminContent.imagery.resolutionMissing':
-        'The ground resolution of this version has not been measured, because it was made before measuring existed. Replace the layer image to measure it.',
-    'adminContent.imagery.resolutionWarning':
-        'The map hides detail because its maximum zoom is too low. Publish the image again at a higher zoom level.',
-    'adminContent.imagery.resolutionFix': 'Replace the layer image',
     'adminContent.imagery.excluded': 'Does not show the city',
     'adminContent.imagery.title': 'Historical imagery',
     'adminContent.imagery.score': 'Score {score} of 100',

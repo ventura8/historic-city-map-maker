@@ -86,6 +86,7 @@ const CONTENT_FOLDERS = {
     'admin-settings': ['settings'],
     'admin-ops': ['admins', 'history', 'jobs', 'crashes', 'statistics'],
     'admin-imagery': ['imagery'],
+    'admin-resolution': ['resolution'],
     'admin-georef': ['georef'],
     'admin-orders': ['orders'],
     'admin-notify': ['notify', 'assist'],
