@@ -125,6 +125,8 @@ class FakeWorkerApi:
     custom_tokens: set[str] = field(default_factory=set)
     referers: list[str] = field(default_factory=list)
     refreshes: int = 0
+    # `worker.device` polls, kept out of `calls`: a computer without a session asks for a code on every pass.
+    device_polls: int = 0
     versions: dict[str, int] = field(default_factory=dict)
     # Documents the server cannot read (one that fails its schema answered `apiError.internal` before 2026-11-08).
     unreadable: set[str] = field(default_factory=set)
@@ -147,6 +149,7 @@ class FakeWorkerApi:
         self.server.route("POST", "/securetoken.googleapis.com/v1/token", self._refresh)
         self.server.route("GET", "/__/firebase/init.json", self._init_json)
         self.server.route("POST", f"/{PROJECT}/{REGION}/worker-pair", self._pair)
+        self.server.route("POST", f"/{PROJECT}/{REGION}/worker-device", self._device)
         self.server.route("POST", "/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken", self._custom_sign_in)
         return self
 
@@ -161,6 +164,12 @@ class FakeWorkerApi:
         token = f"custom-token-{len(self.custom_tokens) + 1}"
         self.custom_tokens.add(token)
         return Reply.json(json.dumps({"result": {"token": token, "pairId": pair_id}}))
+
+    def _device(self, request: Request) -> Reply:
+        """`worker.device`: no sign-in; a computer without a session is given a code to add it from the admin (never approved here)."""
+        self.device_polls += 1
+        assert "deviceCredential" in json.loads(request.body)["data"]
+        return Reply.json(json.dumps({"result": {"state": "pending", "code": "a1b2c3-12345"}}))
 
     def _custom_sign_in(self, request: Request) -> Reply:
         """Identity Toolkit: a custom token this server issued, for the owner's tokens."""

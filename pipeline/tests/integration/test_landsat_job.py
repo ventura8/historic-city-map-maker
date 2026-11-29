@@ -23,6 +23,9 @@ def seed_landsat(world: PipelineWorld, sensor: str = "L5-TM", dataset: str = "la
     world.seed_city()
     params = {"entityId": ENTITY_ID, "dataset": dataset, "sensor": sensor}
     world.seed_job(JOB_ID, "usgs-import", params)
+    # The harvest's record of the scene: fetch refuses a frame without the city's measured coverage (7181b3916).
+    scene = {"entityId": ENTITY_ID, "dataset": dataset, "sensor": sensor, "resolutionM": 30, "coverage": 1, "layerId": LAYER_ID}
+    world.store.seed(f"cities/{CITY}/usgsScenes/{ENTITY_ID}", scene)
     world.store.seed(
         world.version_path(),
         {

@@ -4787,3 +4787,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Cause: the map picture, the native resolution and the corrected translations landed without the tests that list their consequences.
     - Fix: the new exports listed, the counts raised to 110, the partial case built from a catalogue missing a key instead of a named language.
     - **A test that names a real language or a count as its example breaks on the next content change: build the example in the test.**
+
+834. **Three pipeline integration tests broke on features that changed what the fakes must answer** (2026-11-29).
+    - Seen: `test_landsat_job` failed eight times with `apiError.imagery.frameCoverage`, `test_worker_session`'s refused refresh showed `apiError.internal` instead of `signInAgain`, `test_autogcp`'s checkpoint RMSE read 16.64 m against 15.
+    - Cause: fetch refuses a frame without the harvest's city coverage (7181b3916) and the Landsat fixture seeded no scene record; a worker without a session polls `worker.device` (028e36c2a) and the fake API had no such route, so its 404 became the page's last error; the exact per-axis prewarp scale (4d4b31bb8) moved one held-out edge pair of an 8-pixel blur (the truth's median stayed 5.3 m).
+    - Fix: `seed_landsat` seeds the scene's coverage and resolution; the fake answers `worker.device` with a pending code (counted in `device_polls`, not in `calls`); the happy fit uses a 6-pixel blur, the measured spread in its comment.
+    - **When a step starts reading a new document or calling a new endpoint, give the integration fakes and fixtures that answer in the same change.**
+
