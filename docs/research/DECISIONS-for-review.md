@@ -7397,3 +7397,7 @@ The beta.2 build failed `scripts/ci/check_bundle_budget.py` on the entry (451.6 
 - `hcm-archive-report` (4): an archive's scan report, fetched at once beside the `archive` chunk (`defineArchiveElements` resolves once both are defined), so `archive` is 8.1 KB of 10.
 
 The doors (`packages/admin/src/content/lazy-part.ts`) fetch a part on its first use and call it in the same turn once it is here; before it arrives nothing of it is open; a chunk that does not arrive is said with `adminShell.page.failed` and fetched again on the next use.
+
+## §259 Coverage scope: the runners' worker count measured, its test and declaration out of the sources (2026-11-29)
+
+Pre-approved gate-tightening edit (the user, 2026-10-12). `scripts/ci/worker-count.mjs` (90f8eb49a) is now in the `tools` project's coverage (`vitest.config.ts`), so the per-file gate measures it instead of counting it uncovered; `scripts/ci/test/` joins `sonar.tests` and the exclusions beside `scripts/ci/tests/`, and `**/*.d.mts` beside `**/*.d.ts` (declarations, no runtime). No threshold changed.

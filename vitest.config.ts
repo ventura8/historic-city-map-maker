@@ -192,7 +192,8 @@ const SUITES: readonly Suite[] = [
                 testTimeout: 30_000,
             },
         },
-        coverage: ['scripts/site/src/**/*.ts', 'scripts/release/src/**/*.ts'],
+        // scripts/ci/worker-count.mjs: the runners' worker count (90f8eb49a), tested by scripts/ci/test/worker-count.test.ts.
+        coverage: ['scripts/site/src/**/*.ts', 'scripts/release/src/**/*.ts', 'scripts/ci/worker-count.mjs'],
     },
     {
         // M5 kit-cli: the `create-historic-city` CLI (docs/research/M5-interfaces.md §4.5), every command over the fakes of
