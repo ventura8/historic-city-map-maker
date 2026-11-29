@@ -19,9 +19,11 @@ export const MAP_MENU_STATES = {
         title: "The map's menu, open at a point of the map, its first item focused",
         enter: async ({ page, lang }: MapMenuTour) => {
             const box = await viewer(page).locator('.map').boundingBox();
-            // On a short map the menu opens higher: a third of the way down it would cut the zoom group's touch targets.
+            // On a short map the menu opens higher: a third of the way down it would cut the zoom group's touch targets. Since
+            // Street View's hint (3291a144b) the menu is taller, and on a phone's 800 px map a third down it covered Show my
+            // location (a 40x44 target left): below 900 px it opens high too.
             const size = { width: box?.width ?? 0, height: box?.height ?? 0 };
-            const down = size.height < 600 ? 80 : size.height / 3;
+            const down = size.height < 900 ? 80 : size.height / 3;
             await page.mouse.click((box?.x ?? 0) + size.width / 3, (box?.y ?? 0) + down, { button: 'right' });
             const menu = page.getByRole('menu', { name: t(lang, 'mapMenu.label') });
             await expect(menu.getByRole('menuitem', { name: t(lang, 'mapMenu.streetView') })).toBeFocused();

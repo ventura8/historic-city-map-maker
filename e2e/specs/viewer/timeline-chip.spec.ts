@@ -27,6 +27,14 @@ import { currentHash, hashParam, openTimelineCard, openViewer, serveManifest, t 
 const OBOR_VIEW = '16/44.44763/26.13822';
 /** Twenty-one layer years, 1964 to 1984, and today: every other year unlabelled on a phone and a tablet. */
 const YEARS = Array.from({ length: 21 }, (_, at) => 1964 + at);
+/** The newest year: the stops are newest first (the owner, 2026-11-28), stop `index` is `NEWEST - index`, today last. */
+const NEWEST = 1984;
+/** 1964, the year of two dates, is the oldest: the stop before today. */
+const MULTI_DATE_STOP = 20;
+
+function yearAt(index: number): string {
+    return String(NEWEST - index);
+}
 /** The floating controls the chip must leave free. */
 const CONTROLS = ['hcm-compass', '.dock.zoom', 'hcm-fab-menu', '.dock.chip [data-layout-check="near-year"]'];
 
@@ -79,7 +87,7 @@ test(
 
         await touch(cdp, await pillOn(page, lang, 0), [await stopCentre(page, 1)], false);
 
-        await expect.poll(async () => (await yearChip(page))?.text).toBe('1965');
+        await expect.poll(async () => (await yearChip(page))?.text).toBe(yearAt(1));
         const chip = (await yearChip(page))?.box ?? { x: 0, y: 0, width: 0, height: 0 };
         expect(chip.y + chip.height, 'above the card').toBeLessThanOrEqual((await timelineCard(page)).y);
         expect(chip.height, 'the owner: bigger, 40 px at least').toBeGreaterThanOrEqual(40);
@@ -94,14 +102,19 @@ test(
     { tag: ['@S-V04-BAD-MULTI-DATE-NO-CHIP', '@S-V68-BAD-MULTI-DATE-NO-CHIP'] },
     async ({ page, lang }) => {
         await openYears(page, lang, { width: 768, height: 1024 });
-        const first = await stopCentre(page, 0);
+        const multiDate = await stopCentre(page, MULTI_DATE_STOP);
 
-        await page.mouse.move(first.x, first.y);
-        await page.mouse.move(first.x + 1, first.y);
+        await page.mouse.move(multiDate.x, multiDate.y);
+        await page.mouse.move(multiDate.x + 1, multiDate.y);
         expect(await yearChip(page), 'its badge says it has dates; the date menu names them').toBeNull();
         await slider(page, lang).focus();
-        await page.keyboard.press('Home');
-        await expect(slider(page, lang)).toHaveAttribute('aria-valuenow', '0');
+        await page.keyboard.press('End');
+        await page.keyboard.press('ArrowLeft');
+        await expect(slider(page, lang)).toHaveAttribute('aria-valuenow', String(MULTI_DATE_STOP));
+        await expect(slider(page, lang)).toHaveAttribute(
+            'aria-valuetext',
+            new RegExp(`^${t(lang, 'timeline.year', { year: '1964' })}, `, 'u'),
+        );
         expect(await yearChip(page), 'the keyboard on 1964').toBeNull();
     },
 );
@@ -136,11 +149,11 @@ for (const { clear, ...size } of [
 
             await touch(cdp, await pillOn(page, lang, 4), [await stopCentre(page, 5), await stopCentre(page, 6)], false);
 
-            await expect(slider(page, lang)).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1970' }));
-            await expect.poll(async () => (await yearChip(page))?.text).toBe('1970');
+            await expect(slider(page, lang)).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: yearAt(6) }));
+            await expect.poll(async () => (await yearChip(page))?.text).toBe(yearAt(6));
             const chip = (await yearChip(page))?.box ?? { x: 0, y: 0, width: 0, height: 0 };
             expect(clear(chip, card), 'clear of the finger: beside a standing card, above a lying one').toBe(true);
-            await expect.poll(() => hashParam(page, 'layers')).toBe('e2e-1970');
+            await expect.poll(() => hashParam(page, 'layers')).toBe(`e2e-${yearAt(6)}`);
             await lift(cdp);
             await expect.poll(() => yearChip(page)).toBeNull();
         },
@@ -162,7 +175,7 @@ for (const { clear, ...size } of [
 
             // Held at the card's edge the years scroll on under the finger (EdgeScroll), so the last year is read, not fixed.
             await expect.poll(async () => Number(await slider(page, lang).getAttribute('aria-valuenow'))).toBeGreaterThanOrEqual(12);
-            const last = String(1964 + Number(await slider(page, lang).getAttribute('aria-valuenow')));
+            const last = yearAt(Number(await slider(page, lang).getAttribute('aria-valuenow')));
             await expect(slider(page, lang)).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: last }));
             await expect.poll(() => hashParam(page, 'layers')).toBe(`e2e-${last}`);
             expect(await yearChip(page)).toBeNull();

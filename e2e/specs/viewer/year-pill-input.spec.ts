@@ -13,12 +13,13 @@ test(
         const panel = page.locator('hcm-date-menu');
         const live = page.locator('hcm-timeline [aria-live]');
         await pill.press('Home');
+        // The dates newest first (the owner, 2026-11-28): August, the front, then March's Corona; Down steps to the next one.
         await pill.press('ArrowDown');
-        await expect(panel.locator('.item').first()).toHaveAttribute('data-front', '');
+        await expect(panel.locator('.item').last()).toHaveAttribute('data-front', '');
         await expect(live).toContainText('Corona');
         await expect(pill).toBeFocused();
         await pill.press('ArrowUp');
-        await expect(panel.locator('.item').last()).toHaveAttribute('data-front', '');
+        await expect(panel.locator('.item').first()).toHaveAttribute('data-front', '');
         await pill.press('Space');
         await expect(panel).toHaveCount(0);
         await expect(live).toHaveText(t(lang, 'timeline.datesClosed', { year: '1980' }));

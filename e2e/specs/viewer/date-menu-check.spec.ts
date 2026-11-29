@@ -10,7 +10,8 @@ import { callController, hashParam, openLayers, openViewer, serveManifest, t, vi
 /**
  * V13 (the owner, 2026-11-24): each row of a year's panel has its own checkbox that shows or hides that layer on the map right
  * there, the Layers panel's state (its switch follows) and the link's `layers=`; a tap on the date still picks it and brings it
- * to the front, and the layer on top stays on. 1980 has two dates: March (Corona) and August, August on top.
+ * to the front, and the layer on top stays on. 1980 has two dates: March (Corona) and August, August on top; the panel lists
+ * them newest first (the owner, 2026-11-28): August, then March.
  */
 
 const CORONA = 'Corona (e2e)';
@@ -101,7 +102,7 @@ test(
         await openDates(page, lang);
         await page.keyboard.press('Tab');
         await expect(page.locator('hcm-date-menu [data-front]')).toBeFocused();
-        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('ArrowDown');
         await page.keyboard.press('Shift+Tab');
         const corona = checkbox(page, E2E_TILESET_LAYER.id);
         await expect(corona).toBeFocused();
@@ -113,15 +114,15 @@ test(
         await expect.poll(() => hashParam(page, 'layers')).toBe(E2E_XYZ_LAYER.id);
         await page.keyboard.press('Space');
         await expect.poll(async () => (await hashParam(page, 'layers'))?.split(',').sort().join(',')).toBe(BOTH);
-        // Switched on last, March is now the front: its checkbox is fixed and its date takes the focus.
-        await expect(page.locator('hcm-date-menu .item').first()).toBeFocused();
+        // Switched on last, March (the last row) is now the front: its checkbox is fixed and its date takes the focus.
+        await expect(page.locator('hcm-date-menu .item').last()).toBeFocused();
         await page.keyboard.press('ArrowLeft');
-        await expect(page.locator('hcm-date-menu .item').first(), 'the front has no checkbox to cross to').toBeFocused();
-        await page.keyboard.press('ArrowDown');
+        await expect(page.locator('hcm-date-menu .item').last(), 'the front has no checkbox to cross to').toBeFocused();
+        await page.keyboard.press('ArrowUp');
         await page.keyboard.press('ArrowLeft');
         await expect(checkbox(page, E2E_XYZ_LAYER.id)).toBeFocused();
         await page.keyboard.press('ArrowRight');
-        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('ArrowDown');
         await page.keyboard.press('Enter');
         await expect(datesMenu(page, lang), 'Enter picks without closing').toBeVisible();
         await page.keyboard.press('Escape');

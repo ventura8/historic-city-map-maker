@@ -63,7 +63,8 @@ async function expectEveryChip(page: Page, lang: Locale, scheme: 'light' | 'dark
     const pill = await timeline.locator('.thumb').boundingBox();
     const cdp = await fingers(page);
     const from = { x: (pill?.x ?? 0) + (pill?.width ?? 0) / 2, y: (pill?.y ?? 0) + (pill?.height ?? 0) / 2 };
-    await touch(cdp, from, [await stopCentre(page, 1)], false);
+    // Newest first (the owner, 2026-11-28): 1964 is the oldest year, stop 20; its neighbour 1965 is stop 19.
+    await touch(cdp, from, [await stopCentre(page, 19)], false);
     await expect.poll(async () => (await yearChip(page))?.text).toBe('1965');
     await expectThemed(timeline.locator('.tip'), YEAR_CHIP, 'the year chip', scheme);
     await lift(cdp);

@@ -26,7 +26,10 @@ test(
         await serveManifest(page, manifest);
         await openViewer(page, { lang });
         const pill = page.getByRole('slider', { name: t(lang, 'timeline.label'), exact: true });
-        await pill.press('Home');
+        // The stops newest first (the owner, 2026-11-28): 1980, the map's years 1843 and 1842, then today; 1842 is before today.
+        await pill.press('End');
+        await pill.press('ArrowLeft');
+        await expect(pill).toHaveAttribute('aria-valuetext', new RegExp(t(lang, 'timeline.year', { year: '1842' })));
         const menu = page.locator('hcm-date-menu');
         await pill.press('Enter');
         await expect(menu.getByRole('heading', { name: t(lang, 'photos.filter.map') })).toBeVisible();
@@ -35,8 +38,8 @@ test(
         await expect(viewer.getByRole('dialog')).toContainText('Archive');
         await viewer.locator('[data-zoom="zoom_in"]').click();
         await viewer.getByRole('button', { name: t(lang, 'action.close') }).click();
-        await pill.press('End');
-        await pill.press('ArrowLeft');
+        await pill.press('Home');
+        await expect(pill).toHaveAttribute('aria-valuetext', new RegExp(t(lang, 'timeline.year', { year: '1980' })));
         await pill.press('Enter');
         await expect(menu.locator('.item').first()).toBeVisible();
         await expect(menu.getByText('Blaremberg')).toHaveCount(0);

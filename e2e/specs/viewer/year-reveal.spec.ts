@@ -72,11 +72,13 @@ test('No row of the Layers pane is ever drawn under another part', { tag: '@S-V0
             return 0;
         });
     expect(scrolled, 'the pane scrolls').toBeGreaterThan(0);
-    // Every row in the viewport's middle band whose centre is covered by something else: none may be.
+    // Every row in the viewport's middle band whose centre is covered by something else: none may be. A row whose centre
+    // is past the window's foot is not drawn under anything (elementFromPoint answers null there): with the rows newest
+    // first and the disappeared streets in Places, the 1966 row ends at the 720 px window's edge.
     const covered = await pane.locator('li[data-overlay]').evaluateAll((rows) =>
         rows.flatMap((element, index) => {
             const box = element.getBoundingClientRect();
-            const inBand = box.height > 0 && box.y > 80 && box.y < 1000;
+            const inBand = box.height > 0 && box.y > 80 && box.y + box.height / 2 < Math.min(1000, window.innerHeight);
             const hit = (element.getRootNode() as ShadowRoot).elementFromPoint(box.left + 8, box.top + box.height / 2);
             return inBand && !(hit !== null && (hit === element || element.contains(hit))) ? [index] : [];
         }),

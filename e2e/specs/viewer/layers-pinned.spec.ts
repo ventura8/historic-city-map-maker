@@ -46,8 +46,9 @@ test(
         const compareBox = await compare.boundingBox();
         const listBox = await list.boundingBox();
         expect((compareBox?.y ?? 0) < (listBox?.y ?? 0), 'Compare sits above the overlay list').toBe(true);
-        // Compare starts at the rows' inline inset and keeps the pane's 12 px section gap above Map labels (owner, 2026-11-14).
-        const labelsBox = await pane.locator('.labels').boundingBox();
+        // Compare starts at the rows' inline inset and keeps the pane's 12 px section gap above the next switches (owner,
+        // 2026-11-14): Today's streets since 028e36c2a, then Map labels, each a .labels block.
+        const labelsBox = await pane.locator('.labels').first().boundingBox();
         const streetsRow = await pane.locator('.labels li').first().boundingBox();
         expect(Math.abs((compareBox?.x ?? 0) - (streetsRow?.x ?? -9)), 'Compare and the rows share one inline inset').toBeLessThan(1);
         const gap = (labelsBox?.y ?? 0) - ((compareBox?.y ?? 0) + (compareBox?.height ?? 0));
@@ -74,8 +75,11 @@ test(
 
         await expect(page.getByRole('button', { name: t(lang, 'compare.open'), exact: true })).toHaveCount(0);
         await expect(page.getByRole('group', { name: translateMapLabels(lang, 'mapLabels.group'), exact: true })).toHaveCount(0);
-        // The strip holds the Photos switch alone (2026-11-16): nothing of Compare, Map labels or a pinned category.
-        await expect(viewer(page).locator('hcm-layer-panel .pinned .section-body > :not(hcm-photos-control)')).toHaveCount(0);
+        // The strip holds the Photos switch (2026-11-16) and Today's streets, which any basemap offers (028e36c2a): nothing
+        // of Compare, Map labels or a pinned category.
+        const strip = viewer(page).locator('hcm-layer-panel .pinned .section-body');
+        await expect(strip.locator('> :not(hcm-photos-control)')).toHaveCount(1);
+        await expect(strip.getByRole('switch', { name: translateMapLabels(lang, 'mapLabels.todayStreets'), exact: true })).toBeVisible();
         await expect(viewer(page).locator('hcm-layer-panel .pinned hcm-photos-control')).toBeVisible();
         await expect(viewer(page).locator('hcm-overlay-list').first()).toBeVisible();
     },

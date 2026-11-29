@@ -67,12 +67,13 @@ test(
         await expect(page.locator('hcm-date-menu [data-front]')).toBeFocused();
         const items = page.locator('hcm-date-menu .item');
         await expect(items).toHaveCount(2);
-        await expect(items.first()).toContainText(CORONA);
-        await expect(items.last()).toHaveAttribute('aria-checked', 'true');
-        await items.first().click();
+        // Newest first (the owner, 2026-11-28): August, the front, then March's Corona.
+        await expect(items.last()).toContainText(CORONA);
+        await expect(items.first()).toHaveAttribute('aria-checked', 'true');
+        await items.last().click();
 
         await expect(datesMenu(page, lang), 'picking a date keeps the menu open').toBeVisible();
-        await expect(items.first()).toHaveAttribute('aria-checked', 'true');
+        await expect(items.last()).toHaveAttribute('aria-checked', 'true');
         await page.keyboard.press('Escape');
         await expect(datesMenu(page, lang)).toBeHidden();
         await expect(slider(page, lang)).toBeFocused();

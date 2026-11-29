@@ -31,15 +31,20 @@ async function boxOf(page: Page, selector: string): Promise<Box> {
     return box ?? { name: selector, x: 0, y: 0, width: 0, height: 0 };
 }
 
-/** Selects 1966, then walks to 1980 and back with the key that points the way the timeline lies. */
-async function walk(page: Page, lang: 'ro' | 'en', later: string, earlier: string): Promise<void> {
+/**
+ * Selects the newest year, 1980 (Home: the stops are newest first, the owner 2026-11-28), walks to the older 1966 and back
+ * with the key that points the way the timeline lies, and ends on 1966, the year with photos near it.
+ */
+async function walk(page: Page, lang: 'ro' | 'en', older: string, newer: string): Promise<void> {
     const thumb = slider(page, lang);
     await thumb.focus();
     await thumb.press('Home');
-    await expect(thumb).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1966' }));
-    await thumb.press(later);
     await expect(thumb).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1980' }));
-    await thumb.press(earlier);
+    await thumb.press(older);
+    await expect(thumb).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1966' }));
+    await thumb.press(newer);
+    await expect(thumb).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1980' }));
+    await thumb.press(older);
     await expect(thumb).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1966' }));
 }
 
@@ -205,7 +210,8 @@ test(
             await expect(thumb).toHaveAttribute('aria-valuemax', String(OWNERS_YEARS.length));
             await thumb.focus();
             await thumb.press('Home');
-            for (const year of [...OWNERS_YEARS.map(String), t(lang, 'timeline.present')]) {
+            // Newest first from Home, today last.
+            for (const year of [...OWNERS_YEARS.toReversed().map(String), t(lang, 'timeline.present')]) {
                 await expect(viewer(page).locator('hcm-timeline .thumb-label')).toHaveText(year);
                 expect(await coveredLabels(page), `${String(size.width)}x${String(size.height)} at ${year}`).toEqual([]);
                 await thumb.press('ArrowRight');

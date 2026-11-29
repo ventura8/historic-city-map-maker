@@ -15,10 +15,15 @@ test('Keyboard toggles modern roads on the existing map', { tag: '@S-V31-HAPPY-T
     const copies = () =>
         page.evaluate(() => {
             interface Map {
+                isStyleLoaded(): boolean;
                 getStyle(): { layers: { id: string }[] };
             }
             const { maps } = (window as unknown as { __hcmE2e: { maps: Map[] } }).__hcmE2e;
-            return maps[0]?.getStyle().layers.filter(({ id }) => id.startsWith('hcm-today-street-')).length;
+            // Right after the reload Mapbox GL throws "Style is not done loading" from getStyle(): no copies counted yet.
+            const map = maps[0];
+            return map?.isStyleLoaded() === true
+                ? map.getStyle().layers.filter(({ id }) => id.startsWith('hcm-today-street-')).length
+                : null;
         });
     await toggle.press('Space');
     await expect.poll(copies).toBe(3);

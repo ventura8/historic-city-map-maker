@@ -146,19 +146,30 @@ test.describe('a language still being translated', () => {
         { tag: '@S-V11-HAPPY-TRANSLATING-FALLS-BACK' },
         async ({ page, lang }) => {
             const requested = catalogueRequests(page);
+            // Persian is translated in full since 150016e41 (2026-11-28): its file is served as one still being translated,
+            // without the menu's and the timeline's names and saying fallback: en, as the build writes such a file.
+            await breakCatalogues(page, ['fa'], async (route) => {
+                const response = await route.fetch();
+                const file = (await response.json()) as { messages: Record<string, string> };
+                delete file.messages['action.menu'];
+                delete file.messages['timeline.label'];
+                await route.fulfill({ response, json: { ...file, fallback: 'en' } });
+            });
             await openViewer(page, { lang });
 
             await chooseLanguage(page, lang, 'fa');
 
             await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
             await expect(viewer(page)).toHaveAttribute('dir', 'rtl');
-            // Nothing is translated to Persian yet: the menu's name is the English one, fetched with it.
-            await expect(menuButton(page, 'fa')).toBeVisible();
-            expect(t('fa', 'timeline.label')).toBe(t('en', 'timeline.label'));
+            // The texts its file lacks show in English, fetched with it: the menu's name and the timeline's.
+            await expect(menuButton(page, 'en')).toBeVisible();
             await expect(page.getByRole('slider', { name: t('en', 'timeline.label'), exact: true })).toBeVisible();
             expect(requested).toContain('fa');
             expect(requested).toContain('en');
-            expect(await i18nLeaks(page, 'fa'), 'no text of a third language in Persian').toEqual([]);
+            // The two English texts are the fallback's, by design; any other text of another language leaked.
+            const fallback = new Set([t('en', 'action.menu'), t('en', 'timeline.label')]);
+            const leaks = (await i18nLeaks(page, 'fa')).filter((text) => !fallback.has(text));
+            expect(leaks, 'no text of a third language in Persian').toEqual([]);
         },
     );
 

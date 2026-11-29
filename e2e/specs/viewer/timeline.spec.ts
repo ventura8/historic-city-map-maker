@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { siteManifestData } from '../../fixtures/manifest.js';
 import { BASEMAP_BACKGROUND, E2E_TILESET_LAYER, E2E_XYZ_LAYER } from '../../fixtures/world.js';
@@ -40,6 +40,13 @@ function timelineSlider(page: Page, lang: 'ro' | 'en') {
     return page.getByRole('slider', { name: t(lang, 'timeline.label'), exact: true });
 }
 
+/** Newest first (the owner, 2026-11-28): the fixture's stops are 1980, 1966 and today, so the oldest year is just before today. */
+async function selectOldest(slider: Locator): Promise<void> {
+    await slider.focus();
+    await slider.press('End');
+    await slider.press('ArrowLeft');
+}
+
 test(
     'Choosing a stop shows its layer and every photo',
     { tag: ['@S-V04-HAPPY', '@S-V04-HAPPY-PHOTOS-EVERY-YEAR'] },
@@ -50,18 +57,20 @@ test(
         await expect.poll(() => renderedFeatureIds(page, 'hcm-photos-marker')).toEqual(expect.arrayContaining([NEAR_1966, NEAR_NO_STOP]));
         await expectColourAt(page, probe, BASEMAP_BACKGROUND, 'today shows no historical layer');
 
+        // Newest first (the owner, 2026-11-28): Home is the newest year, 1980; the next stop is the older 1966; today ends it.
         await slider.focus();
         await slider.press('Home');
-        await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1966' }));
-        await expectColourAt(page, probe, E2E_TILESET_LAYER.colour, 'the 1966 layer');
-        // Every photo stays on the map whatever the year (the owner, 2026-11-15, S-V04-HAPPY-PHOTOS-EVERY-YEAR).
-        await expect.poll(() => renderedFeatureIds(page, 'hcm-photos-marker')).toEqual(expect.arrayContaining([NEAR_1966, NEAR_NO_STOP]));
-        await expect.poll(() => hashParam(page, 'layers')).toBe(E2E_TILESET_LAYER.id);
-
-        await slider.press('ArrowRight');
         await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1980' }));
         await expectColourAt(page, probe, blend(E2E_XYZ_LAYER.colour, BASEMAP_BACKGROUND, 0.8), 'the 1980 layer at its default 80 %');
+        // Every photo stays on the map whatever the year (the owner, 2026-11-15, S-V04-HAPPY-PHOTOS-EVERY-YEAR).
         await expect.poll(() => renderedFeatureIds(page, 'hcm-photos-marker')).toEqual(expect.arrayContaining([NEAR_1966, NEAR_NO_STOP]));
+        await expect.poll(() => hashParam(page, 'layers')).toBe(E2E_XYZ_LAYER.id);
+
+        await slider.press('ArrowRight');
+        await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1966' }));
+        await expectColourAt(page, probe, E2E_TILESET_LAYER.colour, 'the 1966 layer');
+        await expect.poll(() => renderedFeatureIds(page, 'hcm-photos-marker')).toEqual(expect.arrayContaining([NEAR_1966, NEAR_NO_STOP]));
+        await expect.poll(() => hashParam(page, 'layers')).toBe(E2E_TILESET_LAYER.id);
 
         await slider.press('End');
         await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.present'));
@@ -81,13 +90,14 @@ test('A year without a layer snaps to the nearest stop', { tag: '@S-V04-BAD-YEAR
     await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1980' }));
     await expect.poll(() => hashParam(page, 'layers')).toBe(E2E_XYZ_LAYER.id);
 
-    // A tap between two stops on the track lands on the nearer one (a fifth of the way from 1966: up a phone's standing one).
+    // A tap between two stops on the track lands on the nearer one: newest first, 1980 leads the track (its foot standing),
+    // 1966 is at its middle and today at its end; three tenths of the way from 1980 is nearer 1966 (up a phone's standing one).
     await openTimelineCard(page);
     const track = viewer(page).locator('hcm-timeline .track:not([part])');
     const box = (await track.boundingBox()) ?? EMPTY_BOX;
     expect(box.width).toBeGreaterThan(0);
     const standing = box.height > box.width;
-    await page.mouse.click(box.x + box.width * (standing ? 0.5 : 0.2), box.y + box.height * (standing ? 0.8 : 0.5));
+    await page.mouse.click(box.x + box.width * (standing ? 0.5 : 0.3), box.y + box.height * (standing ? 0.7 : 0.5));
     await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1966' }));
     await expect(slider).toHaveAttribute('aria-valuemax', '2');
 });
@@ -101,8 +111,7 @@ test(
         await expect(page.getByRole('button', { name: /1966|1980/ })).toHaveCount(0);
 
         const slider = timelineSlider(page, lang);
-        await slider.focus();
-        await slider.press('Home');
+        await selectOldest(slider);
         await chip.click();
         const sheet = page.getByRole(viewportIsDocked(page) ? 'region' : 'dialog', { name: t(lang, 'photos.nearYear', { year: '1966' }) });
         await expect(sheet).toBeVisible();
@@ -184,8 +193,7 @@ test(
     { tag: '@S-V04-HAPPY-CHIP-ON-TIMELINE' },
     async ({ page, lang }) => {
         await openViewer(page, { lang, hash: OBOR_VIEW });
-        await timelineSlider(page, lang).focus();
-        await timelineSlider(page, lang).press('Home');
+        await selectOldest(timelineSlider(page, lang));
         await expect(page.getByRole('button', { name: t(lang, 'photos.nearYear', { year: '1966' }) })).toBeVisible();
         await openLayersWhereDocked(page, lang);
         await expectChipOnTheTimeline(page);
@@ -219,11 +227,11 @@ test(
         const slider = timelineSlider(page, lang);
         await slider.focus();
         await slider.press('Home');
-        await slider.press('ArrowRight');
         await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1980' }));
         await expect(chip).toHaveCount(0);
 
-        await slider.press('Home');
+        await slider.press('ArrowRight');
+        await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1966' }));
         await expect(chip).toHaveCount(1);
         await expectChipOnTheTimeline(page);
         await expectOpenMenuLeavesTheChip(page, lang);
@@ -239,9 +247,7 @@ test(
         await page.setViewportSize(PHONE);
         await openViewer(page, { lang, hash: OBOR_VIEW });
         await expect(viewer(page).locator('hcm-timeline')).toHaveAttribute('orientation', 'vertical');
-        const slider = timelineSlider(page, lang);
-        await slider.focus();
-        await slider.press('Home');
+        await selectOldest(timelineSlider(page, lang));
         const name = t(lang, 'photos.nearYear', { year: '1966' });
         const button = page.getByRole('button', { name, exact: true });
 
@@ -273,13 +279,12 @@ test(
         await expect(viewer(page).locator('[data-layout-check="near-year"]')).toHaveCount(0);
 
         const slider = timelineSlider(page, lang);
-        await slider.focus();
-        await slider.press('Home');
+        await selectOldest(slider);
         await expect(chip.locator('hcm-icon-button')).toHaveCount(1);
         await slider.press('End');
         await expect(chip).toHaveCount(0);
 
-        await slider.press('Home');
+        await selectOldest(slider);
         await page.setViewportSize({ width: 1024, height: 768 });
         await expect(viewer(page).locator('hcm-timeline')).toHaveAttribute('orientation', 'horizontal');
         // A large window: the text chip under a mouse; a touch project's finger keeps the icon button (`(pointer: coarse)`).
@@ -308,9 +313,7 @@ test(
 
         await page.setViewportSize({ width: 800, height: 1280 });
         await openViewer(page, { lang, hash: OBOR_VIEW });
-        const slider = timelineSlider(page, lang);
-        await slider.focus();
-        await slider.press('Home');
+        await selectOldest(timelineSlider(page, lang));
         await showsIcon('800x1280');
 
         await page.setViewportSize({ width: 1280, height: 800 });

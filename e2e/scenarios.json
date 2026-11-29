@@ -1959,7 +1959,7 @@
             "area": "viewer",
             "path": "happy",
             "title": "A scrolling timeline names its hidden years at each edge and a press there shows the next page",
-            "asserts": "with 63 stops (1924 ... 1984, today) opened on 1954 at 1440x900 (lying) and 360x800 (standing, opened): a button labelled 'Earlier years, back to 1924' showing 1924 and one labelled 'Later years, up to Today' are visible, each at least 48 px; Enter on the earlier one moves the years a page (the selected year more than 100 px further from the centre) and selects nothing; unit: packages/ui/test/viewer/hcm-timeline-edges.test.ts, timeline-edges.test.ts",
+            "asserts": "with 63 stops (1984 ... 1924 newest first, then today) opened on 1954 at 1440x900 (lying) and 360x800 (standing, opened): a button labelled 'Earlier years, back to 1924' showing 1924 and one labelled 'Later years, up to 1984' showing 1984 are visible, each at least 48 px, and none says 'back to Today' (today follows the oldest year); Enter on the earlier one moves the years a page (the selected year more than 100 px further from the centre) and selects nothing; unit: packages/ui/test/viewer/hcm-timeline-edges.test.ts, timeline-edges.test.ts",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "The owner, 2026-11-14: a clear scroll hint, the edges fade and an arrow names the furthest hidden year. packages/ui/src/viewer/timeline-edges.ts, hcm-timeline.ts, timeline-styles.ts (.edge). Test: e2e/specs/viewer/timeline-scroll-hint.spec.ts."
@@ -1992,7 +1992,7 @@
             "area": "viewer",
             "path": "bad",
             "title": "A year at the far end opens in view at its edge, never a blank card or today",
-            "asserts": "with layers=e2e-1924 (the first year) at 1440x900 and 360x800 -> the 1924 stop is inside the card (it cannot be centred) and the button naming today at the other edge is visible",
+            "asserts": "with layers=e2e-1984 (the newest year, the first stop) at 1440x900 and 360x800 -> the 1984 stop is inside the card (it cannot be centred), the pill names 1984, not today, and the button naming the oldest year, 1924, at the other edge is visible",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "The owner, 2026-11-14. Test: e2e/specs/viewer/timeline-scroll-hint.spec.ts."
@@ -2784,7 +2784,7 @@
             "area": "viewer",
             "path": "happy",
             "title": "The list offers all 25 languages; Persian, still being translated, reads right to left in English",
-            "asserts": "the Settings list names the 25 languages (LANGUAGE_NAMES); Persian chosen: html and the viewer dir=rtl, fa.json and en.json fetched (the file says fallback: en), the menu and the timeline named in English, no text of a third language",
+            "asserts": "the Settings list names the 25 languages (LANGUAGE_NAMES); Persian chosen, its file served as one still being translated (without the menu's and the timeline's names, fallback: en; Persian is complete since 2026-11-28): html and the viewer dir=rtl, fa.json and en.json fetched, the menu and the timeline named in English, no other text of another language",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "The owner, 2026-11-12 (track/langs25; docs/I18N.md -> Fallback, DECISIONS-for-review.md §219). Test: e2e/specs/viewer/languages.spec.ts, packages/engine/test/core/catalogues.test.ts, packages/shared/test/i18n-viewer.test.ts."
@@ -4907,7 +4907,7 @@
             "area": "viewer",
             "path": "bad",
             "title": "Without Compare or map labels, Layers has no pinned strip",
-            "asserts": "no historical layers and a custom basemap with no map-label kinds -> no Compare, no map-labels group; the top strip holds only the Photos switch (2026-11-16); the overlay list still lists the places",
+            "asserts": "no historical layers and a custom basemap with no map-label kinds -> no Compare, no map-labels group; the top strip holds only the Photos switch (2026-11-16) and Today's streets, which any basemap offers; the overlay list still lists the places",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Owner 2026-11-10. Tests: e2e/specs/viewer/layers-pinned.spec.ts, packages/ui/test/viewer/hcm-layer-panel.test.ts; e2e/specs/viewer/iphone-sheet.spec.ts."
