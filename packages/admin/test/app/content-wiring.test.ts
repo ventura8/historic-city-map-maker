@@ -38,4 +38,12 @@ describe('the areas services', () => {
         await expect(services.push?.token()).resolves.toBe('e2e-fcm-token:S-A47-browser-0001');
         expect(production.push).toBeDefined();
     });
+
+    it('happyPath_theE2eBuildsOwnCityDoesNotSearchByItself', () => {
+        const e2e = areaServices({ handles: { firestore: {}, storage: {} } as never, fetch, autoSearch: false });
+        const production = areaServices({ handles: { firestore: {}, storage: {} } as never, fetch });
+
+        expect(e2e.autoSearch).toBe(false);
+        expect(production).not.toHaveProperty('autoSearch');
+    });
 });
