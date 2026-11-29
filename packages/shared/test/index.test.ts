@@ -427,6 +427,14 @@ const EXPORTS = {
         'nextMonthStart',
         'precisionOf',
         'rasterRecipe',
+        // The native ground resolution and the zoom it supports (b697a09da).
+        'maxzoomShortfall',
+        'rasterMaxZoom',
+        'supportedMaxZoom',
+        // An archive scan kept as a map picture, shown on the map's years (318e0eba0).
+        'mapPictures',
+        'pictureYears',
+        'timelineEntries',
         'tilesetIdFor',
         'tilesetName',
         'usageMonth',

@@ -41,6 +41,7 @@ export const M20_EXPORTS = [
     'imageryConfirmRightsResponseSchema',
     'imageryDeleteVersionResponseSchema',
     'imageryMakeLiveResponseSchema',
+    'imageryMapPictureResponseSchema',
     'layerRightsOf',
     'layerRightsSchema',
     'mapThresholdM',

@@ -46,7 +46,10 @@ describe('catalogueFile', () => {
             expect({ locale, fallback: file.fallback }).toEqual({ locale, fallback: complete ? undefined : 'en' });
         }
         expect(Object.keys(source)).toContain('mapLabels.streets');
-        expect(isPartial(VIEWER_CATALOGUES.fa, source)).toBe(true);
+        // Since 99a11439f Persian is complete, so the partial case is a catalogue missing one of Romanian's keys.
+        const withoutStreets = Object.fromEntries(Object.entries(source).filter(([key]) => key !== 'mapLabels.streets'));
+        expect(isPartial(withoutStreets, source)).toBe(true);
+        expect(isPartial(source, source)).toBe(false);
     });
 
     it('badPath_aMissingTextIsLeftOutAndEnglishNamedAsTheFallback', () => {
