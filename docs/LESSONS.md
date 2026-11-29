@@ -4774,9 +4774,16 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 831. **Keep as a map picture ran out of 512 MiB on a full-resolution archive scan** (2026-11-29).
     - Seen: `imagery-keepMapPicture`, "Memory limit of 512 MiB exceeded with 549 MiB used".
     - Cause: the callable holds the scan's bytes and decodes them at full size for the web copy; a large archive scan's pixels alone pass 512 MiB. The bytes are read once and the two renders run one after the other, so there is no second copy to drop.
-    - Fix: `CALLABLE_MEMORY` gives `imagery.keepMapPicture` 2 GiB beside its concurrency of 1 (`functions/src/api/callable.ts`, pinned by `functions/test/api/callable.test.ts`).
-    - **Size a callable that decodes a whole scan for the largest scan's decoded pixels, not for its file size.**
+    - First fix: 2 GiB, which broke the 1 GiB ceiling of `functions/test/cost-shape.test.ts`.
+    - Fix: the web copy is bounded to `MAP_PICTURE_MAX_PIXELS` (48 MP, `webLongEdge` in `functions/src/imagery/map-picture.ts`) and the adapter's `webp` reads with `sequentialRead`, so libvips shrinks the scan window by window; the callable takes 1 GiB (`functions/src/api/callable.ts`).
+    - **Bound what a callable decodes (an output pixel budget, a sequential read) instead of raising its memory past the ceiling.**
 
 832. **A matcher’s working size reached the archive tiles** (2026-11-29).
 
     The waiting path stored a reduced working image. Once the job files expired, owner calibration could warp only those pixels. Keep the original or a windowed native mosaic as the version scan. Exercise both former size caps with a long, narrow fixture and check the stored scan, warp dimensions and suggested points.
+
+833. **Release gates went red from tests that pinned counts and examples the features changed** (2026-11-29).
+    - Seen: the `@hcm/shared` export list, the admin's registry count (109 → 110 with `imagery.keepMapPicture`) and the viewer catalogue test's "Persian is partial" failed on `all` for v1.0.0-beta.2.
+    - Cause: the map picture, the native resolution and the corrected translations landed without the tests that list their consequences.
+    - Fix: the new exports listed, the counts raised to 110, the partial case built from a catalogue missing a key instead of a named language.
+    - **A test that names a real language or a count as its example breaks on the next content change: build the example in the test.**

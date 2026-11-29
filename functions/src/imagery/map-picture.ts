@@ -89,6 +89,21 @@ async function nativeImage(deps: Deps, request: Request, photoId: string, versio
     return { url: publicObjectUrl(deps.config.buckets.public, target), w: picture.width, h: picture.height };
 }
 
+/**
+ * The most pixels the web copy of a kept scan holds. libvips shrinks a scan window by window (`sequentialRead`), so the peak
+ * is the scan's file bytes plus the output's pixels and the WebP encoder's ARGB copy of them: 48 MP is about 0.4 GiB, which
+ * keeps the callable within 1 GiB for any scan under `PHOTO_LIMITS.maxInputPixels` (549 MiB of 512 MiB used, 2026-11-29).
+ * A scan the archive worker already saved at its native size (`nativeImage`) is copied, never decoded.
+ */
+export const MAP_PICTURE_MAX_PIXELS = 48_000_000;
+
+/** The long edge of the web copy: the scan's own when it fits the pixel budget, else scaled down to fit it. */
+export function webLongEdge(width: number, height: number): number {
+    const longEdge = Math.max(width, height);
+    const pixels = width * height;
+    return pixels <= MAP_PICTURE_MAX_PIXELS ? longEdge : Math.floor(longEdge * Math.sqrt(MAP_PICTURE_MAX_PIXELS / pixels));
+}
+
 async function keepPicture(deps: Deps, caller: VerifiedCaller, request: Request) {
     const { cityId, versionId } = request;
     const source = FIRESTORE_PATHS.layerVersion(cityId, versionId);
@@ -105,7 +120,7 @@ async function keepPicture(deps: Deps, caller: VerifiedCaller, request: Request)
         const url = await store(deps, upload, sha256, { variant, ...result });
         return { url, w: result.width, h: result.height };
     };
-    const web = (await nativeImage(deps, request, photoId, version)) ?? (await render('web', Math.max(scan.width, scan.height)));
+    const web = (await nativeImage(deps, request, photoId, version)) ?? (await render('web', webLongEdge(scan.width, scan.height)));
     const thumb = await render('thumb', PHOTO_LIMITS.thumbLongEdge);
     const stamp = stampOf(caller.uid, deps.clock.now());
     const target = FIRESTORE_PATHS.photo(cityId, photoId);

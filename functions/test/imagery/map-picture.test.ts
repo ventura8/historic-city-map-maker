@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { FIRESTORE_PATHS, RASTER_PATHS, photoDocSchema, type LayerVersionDoc } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
-import { keepMapPictureFunction } from '../../src/imagery/map-picture.js';
+import { MAP_PICTURE_MAX_PIXELS, keepMapPictureFunction, webLongEdge } from '../../src/imagery/map-picture.js';
 import { failureOf } from '../admin/world.js';
 import { encoded, jpeg } from '../photos/images.js';
 import { adminCall } from '../publish/fakes.js';
@@ -36,6 +36,20 @@ async function setup(overrides: Partial<LayerVersionDoc> = {}) {
 function keep(world: ImageryWorld) {
     return keepMapPictureFunction(() => world.deps).run(adminCall({ cityId: CITY, versionId: ID }));
 }
+
+describe('webLongEdge', () => {
+    it('keeps a scan within the pixel budget at its own size', () => {
+        expect(webLongEdge(2400, 100)).toBe(2400);
+        expect(webLongEdge(8000, MAP_PICTURE_MAX_PIXELS / 8000)).toBe(8000);
+    });
+
+    it('shrinks a scan over the pixel budget until its web copy fits the budget', () => {
+        const edge = webLongEdge(20_000, 10_000);
+        expect(edge).toBeLessThan(20_000);
+        expect(edge * (edge / 2)).toBeLessThanOrEqual(MAP_PICTURE_MAX_PIXELS);
+        expect((edge + 2) * ((edge + 2) / 2)).toBeGreaterThan(MAP_PICTURE_MAX_PIXELS);
+    });
+});
 
 describe('keep archive scan as a map picture', () => {
     it('keeps the scan dimensions and reopens the same unpublished draft on retry @S-A120-HAPPY-KEEP-MAP-PICTURE', async () => {

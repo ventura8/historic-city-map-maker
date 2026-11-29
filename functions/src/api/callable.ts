@@ -67,12 +67,13 @@ const CALLABLE_CONCURRENCY: Readonly<Partial<Record<CallableName, number>>> = { 
  * `imagery.tick` / `publish.buildManifest` (cost-shape table). `imagery.browse` still ran out of 256 MiB at two requests an
  * instance (67 times in 30 days, last on 2026-11-22: `reports/analytics-review-2026-11-22.md`, LESSONS 772): one KH-9 strip's
  * fetched bytes plus its decoded pixels for the shrink pass 256 MiB alone. `imagery.keepMapPicture` reads a full-resolution
- * archive scan and decodes it for the web copy; 512 MiB ran out (549 MiB used, 2026-11-29), so it takes 2 GiB.
+ * archive scan and shrinks it window by window to a web copy of at most 48 MP (`MAP_PICTURE_MAX_PIXELS`); 512 MiB ran out
+ * (549 MiB used, 2026-11-29), so it takes 1 GiB, the functions' ceiling (`functions/test/cost-shape.test.ts`).
  */
-const CALLABLE_MEMORY: Readonly<Partial<Record<CallableName, '512MiB' | '2GiB'>>> = {
+const CALLABLE_MEMORY: Readonly<Partial<Record<CallableName, '512MiB' | '1GiB'>>> = {
     'imagery.markScene': '512MiB',
     'imagery.browse': '512MiB',
-    'imagery.keepMapPicture': '2GiB',
+    'imagery.keepMapPicture': '1GiB',
 };
 
 /** Timeout, concurrency and memory overrides when `CALLABLE_*` names the callable. */

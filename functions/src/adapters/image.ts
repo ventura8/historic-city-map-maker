@@ -139,7 +139,8 @@ export function createSharpImageProcessor(): ImageProcessor {
         },
         webp: async (bytes, options) => {
             const decoder = await loadSharp();
-            const output = await decoder(bytes, { limitInputPixels: PHOTO_LIMITS.maxInputPixels })
+            // Read top to bottom, a window at a time: a large scan's pixels are never all in memory (`imagery.keepMapPicture`).
+            const output = await decoder(bytes, { limitInputPixels: PHOTO_LIMITS.maxInputPixels, sequentialRead: true })
                 .rotate()
                 .resize({ width: options.longEdge, height: options.longEdge, fit: 'inside', withoutEnlargement: true })
                 .webp({ quality: options.quality })

@@ -348,8 +348,8 @@ describe('callableOptions', () => {
         // Error Reporting 2026-11-22: `imagery.browse` still ran out of 256 MiB at two requests an instance (LESSONS 772).
         expect(callableOptions('imagery.browse', {})).toMatchObject({ memory: '512MiB', concurrency: 2 });
         expect(callableOptions('imagery.search', {})).not.toHaveProperty('memory');
-        // 2026-11-29: a full-resolution archive scan used 549 MiB of 512 MiB in `imagery.keepMapPicture`.
-        expect(callableOptions('imagery.keepMapPicture', {})).toMatchObject({ memory: '2GiB', concurrency: 1 });
+        // 2026-11-29: a full-resolution archive scan used 549 MiB of 512 MiB in `imagery.keepMapPicture`; its web copy is bounded, so 1 GiB.
+        expect(callableOptions('imagery.keepMapPicture', {})).toMatchObject({ memory: '1GiB', concurrency: 1 });
     });
 
     it('badPath_theLocalWorkersCallablesNeverEnforceAppCheck', () => {
