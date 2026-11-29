@@ -27,20 +27,29 @@ export interface SheetFrameOptions {
     readonly standard?: boolean | undefined;
 }
 
+/**
+ * The modal sheet. Closed, it holds no content, as a closed docked one: hidden, the photo list's lazy thumbnails still
+ * loaded, every photo of the city on a phone's first view (fn-c360, 2026-11-29: a second 404 of a broken one).
+ */
+function modalSheetFrame(options: SheetFrameOptions, content: unknown): TemplateResult {
+    const { mode, open, label, closeLabel, handleLabel, standard } = options;
+    return html`<hcm-sheet
+        ?modal=${standard !== true}
+        .open=${open}
+        .label=${label}
+        .variant=${mode}
+        .closeLabel=${closeLabel}
+        .handleLabel=${handleLabel}
+    >
+        <h2 slot="header" class="sheet-title">${label}</h2>
+        ${open ? content : EMPTY}
+    </hcm-sheet>`;
+}
+
 export function renderSheetFrame(options: SheetFrameOptions, content: unknown): TemplateResult {
-    const { mode, open, label, closeLabel, handleLabel, onClose, minimize, standard } = options;
+    const { mode, open, label, closeLabel, onClose, minimize } = options;
     if (mode !== 'docked') {
-        return html`<hcm-sheet
-            ?modal=${standard !== true}
-            .open=${open}
-            .label=${label}
-            .variant=${mode}
-            .closeLabel=${closeLabel}
-            .handleLabel=${handleLabel}
-        >
-            <h2 slot="header" class="sheet-title">${label}</h2>
-            ${content}
-        </hcm-sheet>`;
+        return modalSheetFrame(options, content);
     }
     if (!open) {
         return EMPTY;

@@ -74,6 +74,15 @@ describe('renderSheetFrame', () => {
         expect([close?.getAttribute('icon'), close?.expanded]).toEqual(['close', undefined]);
     });
 
+    it('badPath_aClosedModalSheetHoldsNoContent', () => {
+        // Hidden, the photo list's lazy thumbnails still loaded every photo of the city on a phone (fn-c360, 2026-11-29).
+        const host = frame('bottom', false);
+
+        expect((host.querySelector('hcm-sheet') as (HTMLElement & { open: boolean }) | null)?.open).toBe(false);
+        expect(host.querySelector('[slot="header"]')?.textContent).toBe('Straturi');
+        expect(host.textContent).not.toContain('conținut');
+    });
+
     it('badPath_aClosedDockedSheetRendersNothing', () => {
         const host = frame('docked', false);
 

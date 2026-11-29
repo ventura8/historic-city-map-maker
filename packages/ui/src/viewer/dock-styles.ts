@@ -315,6 +315,14 @@ export const dockStyles = css`
         visibility: hidden;
     }
 
+    /*
+     * There the open search list drops over the leading column's zoom group, compass and Show my location (the tour at
+     * 915 x 412): they step aside until it closes, as under the open menu.
+     */
+    .frame[data-compact-height]:has(hcm-search[open]) :is(.dock.zoom, .dock.compass, .dock.locate, .dock.shot) {
+        visibility: hidden;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .frame :is(.dock.zoom, .dock.compass, .dock.locate, .dock.shot) {
             transition: none;

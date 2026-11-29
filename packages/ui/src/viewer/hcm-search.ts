@@ -32,7 +32,8 @@ export class HcmSearch extends LitElement {
         manifest: { attribute: false },
         locale: { type: String },
         query: { state: true },
-        open: { state: true },
+        /* Reflected: on a short window the viewer's leading column steps aside while the list is open (dock-styles.ts). */
+        open: { type: Boolean, reflect: true },
         activeIndex: { state: true },
     };
 

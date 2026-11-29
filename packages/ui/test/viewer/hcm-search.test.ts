@@ -66,6 +66,18 @@ describe('<hcm-search>', () => {
         }
     });
 
+    it('happyPath_theOpenListIsMarkedOnTheHostAndClearedWhenEmptied', async () => {
+        // A short window's leading column steps aside while the list is open (the tour at 915 x 412, 2026-11-29).
+        const el = await mountSearch();
+        expect(el.hasAttribute('open')).toBe(false);
+
+        await typeQuery(el, 'str');
+        expect(el.hasAttribute('open')).toBe(true);
+
+        await typeQuery(el, '');
+        expect(el.hasAttribute('open')).toBe(false);
+    });
+
     it('happyPath_typingShowsResultsAndClickingSelectsOne', async () => {
         const manifest = testManifest();
         const el = await mountSearch(manifest, 'ro');
