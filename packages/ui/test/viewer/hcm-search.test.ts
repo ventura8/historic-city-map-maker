@@ -139,3 +139,84 @@ describe('<hcm-search>', () => {
         expect(shadowQuery(el, '.empty').textContent).toContain('Nu am găsit');
     });
 });
+
+describe('<hcm-search>: places of today and stray keys', () => {
+    afterEach(() => {
+        document.body.replaceChildren();
+    });
+
+    it('happyPath_todaysPlacesFollowTheManifestResultsAndAClickPicksOne', async () => {
+        const manifest = testManifest();
+        const el = await mountSearch(manifest, 'en');
+        const place = { id: 'today-1', title: 'Piața Romană', subtitle: 'Bucharest', center: [26.09, 44.44] as const };
+        el.geocoder = { search: () => Promise.resolve([place]) };
+        const picked: SearchResult[] = [];
+        el.addEventListener('hcm-search-select', (event) => {
+            picked.push((event as CustomEvent<{ result: SearchResult }>).detail.result);
+        });
+        vi.useFakeTimers();
+        try {
+            await typeQuery(el, firstPhoto(manifest).title.ro.slice(0, 4));
+            const manifestCount = el.renderRoot.querySelectorAll('[role="option"]').length;
+            await vi.advanceTimersByTimeAsync(300);
+            await el.updateComplete;
+            const group = shadowQuery(el, '[role="group"]');
+            expect(group.getAttribute('aria-label')).toBe('Places today');
+            const options = [...el.renderRoot.querySelectorAll('[role="option"]')];
+            expect(options).toHaveLength(manifestCount + 1);
+            expect(options.at(-1)?.id, 'the place is numbered after the manifest results').toBe(
+                `hcm-search-results-${String(manifestCount)}`,
+            );
+            (options.at(-1) as HTMLElement).click();
+        } finally {
+            vi.useRealTimers();
+        }
+        expect(picked).toEqual([expect.objectContaining({ id: 'today-1', kind: 'today', icon: 'place' })]);
+    });
+
+    it('badPath_aFailedLookupSaysSoBesideAndInsteadOfTheResults', async () => {
+        const manifest = testManifest();
+        const el = await mountSearch(manifest, 'en');
+        el.geocoder = { search: () => Promise.reject(new Error('offline')) };
+        vi.useFakeTimers();
+        try {
+            await typeQuery(el, firstPhoto(manifest).title.ro.slice(0, 4));
+            await vi.advanceTimersByTimeAsync(300);
+            await el.updateComplete;
+            expect(el.renderRoot.querySelectorAll('[role="option"]').length).toBeGreaterThan(0);
+            expect(shadowQuery(el, '.results > p[role="status"]').textContent).toContain('Current places could not load');
+
+            await typeQuery(el, 'zzzz-unknown-place');
+            await vi.advanceTimersByTimeAsync(300);
+            await el.updateComplete;
+        } finally {
+            vi.useRealTimers();
+        }
+        expect(shadowQuery(el, '.empty').textContent).toContain('Current places could not load');
+    });
+
+    it('badPath_keysOnAClosedListAndAStaleActiveIndexPickNothing', async () => {
+        const manifest = testManifest();
+        const el = await mountSearch(manifest, 'en');
+        const picked: unknown[] = [];
+        el.addEventListener('hcm-search-select', (event) => {
+            picked.push(event);
+        });
+        const input = await typeQuery(el, firstPhoto(manifest).title.ro.slice(0, 4));
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+        await el.updateComplete;
+        expect(el.activeIndex, 'a letter moves no option').toBe(-1);
+
+        el.activeIndex = 999;
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        await el.updateComplete;
+        expect(picked).toHaveLength(0);
+
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await el.updateComplete;
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        await el.updateComplete;
+        expect(el.activeIndex, 'a closed list takes no arrow').toBe(-1);
+        expect(el.renderRoot.querySelector('.results')).toBeNull();
+    });
+});

@@ -42,14 +42,14 @@ export interface DateMenuHandlers {
     readonly onDatePick: (event: CustomEvent<{ readonly layerId: string }>) => void;
     readonly onDateShow: (event: CustomEvent<{ readonly layerId: string; readonly visible: boolean }>) => void;
     /** A map picture of the year picked in the panel: it opens in the lightbox. */
-    readonly onPhotoSelect?: (event: CustomEvent<{ readonly photoId: string }>) => void;
+    readonly onPhotoSelect: (event: CustomEvent<{ readonly photoId: string }>) => void;
 }
 
 type DateMenuView = Pick<DockView, 'locale' | 'layers' | 'orientation'> & {
     readonly front: string | null;
     readonly shown?: ReadonlySet<string>;
     /** The map pictures (`mapPictures`): those whose dates include the year are listed under its dates. */
-    readonly pictures?: readonly UnplacedPhoto[];
+    readonly pictures: readonly UnplacedPhoto[];
 };
 
 /** The historical layers that are on: each has its tick in the year panel. */
@@ -58,13 +58,13 @@ export function shownLayers(overlays: readonly Overlay[]): ReadonlySet<string> {
 }
 
 function pictureSection(view: DateMenuView, dock: DateMenuDock, on: DateMenuHandlers, year: number): TemplateResult {
-    const maps = (view.pictures ?? []).filter((photo) => pictureYears(photo).includes(year));
+    const maps = view.pictures.filter((photo) => pictureYears(photo).includes(year));
     if (maps.length === 0) {
         return EMPTY;
     }
     const open = (photoId: string): void => {
         dock.closeDates();
-        on.onPhotoSelect?.(new CustomEvent('hcm-photo-select', { detail: { photoId } }));
+        on.onPhotoSelect(new CustomEvent('hcm-photo-select', { detail: { photoId } }));
     };
     const label = translate(view.locale, 'photos.filter.map');
     return html`<section slot="pictures" role="group" aria-label=${label}>
