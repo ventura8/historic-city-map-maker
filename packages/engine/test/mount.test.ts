@@ -1,5 +1,5 @@
 import type { MapView } from '@hcm/shared';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { bootDeclared, bootDeclaredIn, mount, readyOutcome, VIEWER_TAG } from '../src/mount.js';
 import { settle } from './core/support.js';
@@ -250,6 +250,21 @@ describe('the gamepad watcher', () => {
         expect(stop).toHaveBeenCalledOnce();
     });
 
+    it('happyPath_aPadUsedTwiceIsCountedOnce', () => {
+        const world = testEnvironment();
+        let used: () => void = () => undefined;
+        const watchGamepads = vi.fn((_surface: unknown, _map: unknown, onUse: () => void) => {
+            used = onUse;
+            return () => undefined;
+        });
+
+        mount(new FakeContainer().element, config(), { ...world.env, watchGamepads });
+        used();
+        used();
+
+        expect(world.telemetry.events).toEqual([{ name: 'input_device', device: 'gamepad' }]);
+    });
+
     it('edge_withAColorSchemeTheStoreIsGivenIt', () => {
         const world = testEnvironment();
         const colorScheme = { dark: () => true, subscribe: () => () => undefined };
@@ -323,5 +338,55 @@ describe('declared elements', () => {
 
         expect(world.viewer.bootError).toMatchObject({ code: 'error.config.invalid' });
         expect(world.viewer.controller).toBeNull();
+    });
+});
+
+describe('the place search', () => {
+    function searching() {
+        const world = testEnvironment();
+        const marks: unknown[] = [];
+        Object.assign(world.map, {
+            markSearchPlace: (center: unknown) => {
+                marks.push(center);
+            },
+        });
+        const geocoder = { search: () => Promise.resolve([]) };
+        const controller = mount(new FakeContainer().element, config(), { ...world.env, geocoder });
+        return { world, marks, geocoder, controller };
+    }
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('happyPath_aFoundPlaceIsMarkedForFiveSecondsAndANewOneRestartsTheTime', () => {
+        vi.useFakeTimers();
+        const { world, marks, geocoder } = searching();
+        const services = world.viewer.element.services;
+
+        services.markPlace?.([26.1, 44.43]);
+        vi.advanceTimersByTime(4000);
+        services.markPlace?.([26.2, 44.44]);
+        vi.advanceTimersByTime(4000);
+        const before = [...marks];
+        vi.advanceTimersByTime(1000);
+
+        expect(services.geocoder).toBe(geocoder);
+        expect(before).toEqual([
+            [26.1, 44.43],
+            [26.2, 44.44],
+        ]);
+        expect(marks.at(-1)).toBeNull();
+    });
+
+    it('badPath_aDestroyedMapIsNotUnmarkedLater', () => {
+        vi.useFakeTimers();
+        const { world, marks, controller } = searching();
+
+        world.viewer.element.services.markPlace?.([26.1, 44.43]);
+        controller.destroy();
+        vi.advanceTimersByTime(5000);
+
+        expect(marks).toEqual([[26.1, 44.43]]);
     });
 });

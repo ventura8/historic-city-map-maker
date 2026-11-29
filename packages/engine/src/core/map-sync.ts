@@ -41,8 +41,10 @@ function featuresChanged(previous: ViewerState, next: ViewerState): boolean {
 function groupsChanged(previous: ViewerState, next: ViewerState): boolean {
     const key = (state: ViewerState): string =>
         state.overlays
-            .filter((overlay) => (overlay.hiddenGroups ?? []).length > 0)
-            .map((overlay) => `${overlay.id}:${(overlay.hiddenGroups ?? []).join(',')}`)
+            .flatMap((overlay) => {
+                const hidden = overlay.hiddenGroups ?? [];
+                return hidden.length > 0 ? [`${overlay.id}:${hidden.join(',')}`] : [];
+            })
             .join('|');
     return previous.overlays !== next.overlays && key(previous) !== key(next);
 }

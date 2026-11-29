@@ -327,12 +327,15 @@ export interface EngineRelease {
     readonly engineBase: string;
 }
 
-function telemetryFactory(win: Window, log: Logger, release: string): MountEnvironment['createTelemetry'] {
+/** The page's `fetch`, called on the page (a detached `fetch` throws "Illegal invocation"); every request of the engine uses it. */
+type PageFetch = (url: string | URL, init?: RequestInit) => Promise<Response>;
+
+function telemetryFactory(win: Window, pageFetch: PageFetch, log: Logger, release: string): MountEnvironment['createTelemetry'] {
     return (cityId) =>
         createTelemetry({
             window: win,
             storage: storageOf(win),
-            fetch: (url, init) => win.fetch(url, init),
+            fetch: pageFetch,
             log: log.child('telemetry'),
             release,
             ...(cityId === undefined ? {} : { cityId }),
@@ -345,13 +348,14 @@ export function browserEnvironment(
     release: EngineRelease,
     log: Logger,
 ): MountEnvironment {
+    const pageFetch: PageFetch = (url, init) => win.fetch(url, init);
     return {
         document: win.document,
-        geocoder: mapboxGeocoder((url, init) => win.fetch(url, init)),
+        geocoder: mapboxGeocoder(pageFetch),
         createMap: () => createViewerMapPort(mapboxOf(win, release.mapboxGlVersion)),
-        createTelemetry: telemetryFactory(win, log, release.engineVersion),
+        createTelemetry: telemetryFactory(win, pageFetch, log, release.engineVersion),
         createStore: createViewerStore,
-        fetch: (url, init) => win.fetch(url, init),
+        fetch: pageFetch,
         storage: storageOf(win),
         location: locationOf(win),
         log,
@@ -363,13 +367,12 @@ export function browserEnvironment(
         },
         catalogues: (engineBase) =>
             catalogueLoader({
-                fetch: (url, init) => win.fetch(url, init),
+                fetch: pageFetch,
                 folder: `${engineBase ?? release.engineBase}i18n/`,
                 engineVersion: release.engineVersion,
             }),
         loadCompare: () => extraImports.compare().then((chunk) => chunk.compareModule),
-        loadWikipedia: (url) =>
-            extraImports.wikipedia().then((chunk) => chunk.wikipediaModule.load(url, (address, init) => win.fetch(address, init))),
+        loadWikipedia: (url) => extraImports.wikipedia().then((chunk) => chunk.wikipediaModule.load(url, pageFetch)),
         colorScheme: colorSchemeOf(win),
         // The pad's chunk arrives once a pad connects: the `input_device` event says one was used (§200).
         watchGamepads: (surface, map, used) =>

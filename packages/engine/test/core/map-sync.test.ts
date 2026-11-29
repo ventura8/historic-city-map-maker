@@ -1,7 +1,7 @@
 import { rasterAdjustmentPaint, withOverlayOpacity, withOverlayVisibility } from '@hcm/shared';
 import { FakeMap } from '@hcm/test-support/fake-map';
 import type { RasterLayerSpec, VectorOverlaySpec } from '@hcm/ui/map';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { MapSync } from '../../src/core/map-sync.js';
 import { initialState, withManifest, withYear } from '../../src/core/state.js';
@@ -189,6 +189,56 @@ describe('MapSync: the stack (V15)', () => {
         const specs = map.callsOf('addRasterLayer').map(([spec]) => spec as RasterLayerSpec);
         expect(specs.map((spec) => spec.order)).toEqual([1966, 1980]);
         expect(map.callsOf('setLayerOrder')).toEqual([]);
+    });
+});
+
+describe("MapSync: today's streets and hidden place groups", () => {
+    const loaded = withManifest(
+        initialState('ro', 'system', 'unknown'),
+        manifest({ layers: [layer(), layer({ id: 'kh9-1980', year: 1980 })] }),
+    );
+    const streets = { ...loaded, todayStreets: true };
+
+    it('happyPath_todaysStreetsAreDrawnOnAMountedMapAndRestackedWithTheLayers', () => {
+        const map = new FakeMap();
+        const drawn = vi.spyOn(map, 'setTodayStreets');
+        const sync = new MapSync(map, undefined);
+        sync.render(streets);
+
+        sync.update(streets, { ...streets, front: 'kh9-1980' });
+        sync.update(streets, withYear(streets, 1980));
+        sync.update(streets, { ...streets, overlays: withOverlayOpacity(streets.overlays, 'kh4-1966', 0.5) });
+
+        expect(drawn.mock.calls).toEqual([[true], [true], [true], [true]]);
+    });
+
+    it('badPath_withoutAStackChangeOrStreetsTheStreetsAreLeftAlone', () => {
+        const map = new FakeMap();
+        const drawn = vi.spyOn(map, 'setTodayStreets');
+        const sync = new MapSync(map, undefined);
+
+        sync.update(streets, { ...streets, locale: 'en' });
+        sync.update(loaded, withYear(loaded, 1980));
+        sync.render(loaded);
+
+        expect(drawn).not.toHaveBeenCalled();
+    });
+
+    it('happyPath_aPlaceGroupSwitchedOffRedrawsThePlacesOnce', () => {
+        const map = new FakeMap();
+        const sync = new MapSync(map, undefined);
+        const hidden = {
+            ...loaded,
+            overlays: loaded.overlays.map((overlay) => (overlay.id === 'cladiri' ? { ...overlay, hiddenGroups: ['church'] } : overlay)),
+        };
+
+        sync.update(loaded, hidden);
+        sync.update(hidden, { ...hidden, overlays: [...hidden.overlays] });
+
+        expect(map.callsOf('addVectorOverlay').length).toBeGreaterThan(0);
+        const drawn = map.callsOf('addVectorOverlay').length;
+        sync.update(hidden, { ...hidden, overlays: [...hidden.overlays] });
+        expect(map.callsOf('addVectorOverlay')).toHaveLength(drawn);
     });
 });
 
