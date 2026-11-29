@@ -41,6 +41,7 @@ export type VersionAction =
     | 'studioDone'
     | 'download'
     | 'retry'
+    | 'keepMapPicture'
     | 'locate'
     | 'fixTiles'
     | 'redraw'
@@ -292,6 +293,15 @@ export class VersionPage {
         return this.#act('retry', 'imagery.retry', (id) => ({ cityId: this.#services.cityId, jobId: id }), {
             key: 'adminContent.imagery.notice.retrying',
         });
+    }
+
+    async keepMapPicture(): Promise<boolean> {
+        const request = (id: string) => ({ cityId: this.#services.cityId, versionId: id });
+        const result = await this.#call('keepMapPicture', 'imagery.keepMapPicture', request, { key: 'adminContent.imagery.pictureSaved' });
+        if (result !== null) {
+            window.location.hash = '/photos/' + result.photoId;
+        }
+        return result !== null;
     }
 
     locateAgain(): Promise<boolean> {

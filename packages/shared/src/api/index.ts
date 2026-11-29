@@ -207,6 +207,7 @@ export {
     imageryResumeGuardRequestSchema,
     imageryResumeGuardResponseSchema,
     imageryRetryRequestSchema,
+    imageryMapPictureResponseSchema,
     imageryRetryResponseSchema,
     imagerySaveGcpsRequestSchema,
     imagerySaveGcpsResponseSchema,

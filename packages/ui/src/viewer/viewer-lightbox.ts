@@ -3,7 +3,7 @@
  * opens (`extras-loader.ts`); until then the tag is an unknown element that keeps the properties set on it. The map's
  * menu (V62) is side-loaded the same way, the first time it opens.
  */
-import type { ViewerLocale, Photo, PhotoView } from '@hcm/shared';
+import type { ViewerLocale, UnplacedPhoto, Photo, PhotoView } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import type { MenuPoint } from './map-menu-trigger.js';
@@ -61,10 +61,12 @@ export function lightbox(
     all: readonly Photo[],
     view: { readonly locale: ViewerLocale; readonly manifestUrl: string },
     handlers: LightboxHandlers,
+    pictures: readonly UnplacedPhoto[] = [],
 ): TemplateResult {
+    const selected = pictures.find((photo) => photo.id === state.selectedPhotoId);
     return html`<hcm-lightbox
         .open=${state.lightbox && state.selectedPhotoId !== null}
-        .photos=${lightboxPhotos(all, state.year, state.selectedPhotoId)}
+        .photos=${selected === undefined ? lightboxPhotos(all, state.year, state.selectedPhotoId) : [selected]}
         .photoId=${state.selectedPhotoId}
         .photoVersion=${state.photoVersion}
         .locale=${view.locale}

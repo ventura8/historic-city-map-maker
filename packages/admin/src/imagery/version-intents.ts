@@ -20,6 +20,7 @@ export type VersionPageIntents = Pick<
     | 'studioDone'
     | 'download'
     | 'retryJob'
+    | 'keepMapPicture'
     | 'locateAgain'
     | 'fixTiles'
     | 'redraw'
@@ -41,6 +42,7 @@ export function versionPageIntents(version: VersionPage): VersionPageIntents {
         studioDone: () => version.studioDone(),
         download: () => version.download(),
         retryJob: () => version.retry(),
+        keepMapPicture: () => version.keepMapPicture(),
         locateAgain: () => version.locateAgain(),
         fixTiles: () => version.fixTiles(),
         cancelJob: () => version.cancel(),

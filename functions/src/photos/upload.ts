@@ -37,13 +37,13 @@ import {
     type PhotoVersionKind,
     type UploadClaim,
 } from './upload-claim.js';
+import { store } from '../api/photo-derivative.js';
 import {
     PhotoRefused,
     accept,
     processPhotoBytes,
     refuseUnreadable,
     render,
-    store,
     tooLarge,
     type Processed,
     type Refusal,

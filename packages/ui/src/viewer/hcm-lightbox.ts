@@ -17,7 +17,7 @@
  * Events (viewer-internal): `hcm-close`, `hcm-photo-select` (`{photoId}`, the previous or next photo), `hcm-photo-version`
  * (`{view}`).
  */
-import { DEFAULT_LOCALE, translate, type ViewerLocale, type Photo, type PhotoView } from '@hcm/shared';
+import { DEFAULT_LOCALE, translate, type ViewerLocale, type UnplacedPhoto, type PhotoView } from '@hcm/shared';
 import { LitElement, html, type PropertyValues, type TemplateResult } from 'lit';
 
 import { cssProperties } from '../components/css-properties.js';
@@ -71,7 +71,7 @@ export class HcmLightbox extends LitElement {
 
     declare open: boolean;
     /** The photos the arrows step through, in order. */
-    declare photos: readonly Photo[];
+    declare photos: readonly UnplacedPhoto[];
     declare photoId: string | null;
     /** The version the visitor picked (null: the photo's default, `shownView`). */
     declare photoVersion: PhotoView | null;
@@ -124,7 +124,7 @@ export class HcmLightbox extends LitElement {
             return EMPTY;
         }
         const title = localizedText(photo.title, this.locale);
-        const view = shownView(photo, this.photoVersion);
+        const view = shownView(photo, this.photoVersion ?? (photo.kind === 'map' ? 'original' : null));
         const position = translate(this.locale, 'lightbox.position', { index: String(index + 1), total: String(this.photos.length) });
         return html`<div
             class="lightbox"
@@ -136,6 +136,7 @@ export class HcmLightbox extends LitElement {
         >
             <div class="header">
                 <p class="title">${title}</p>
+                ${photo.kind === 'map' ? html`<p>${photo.credit} · ${photo.license}</p>` : EMPTY}
                 <p class="position" aria-live="polite">${position}</p>
                 <hcm-icon-button icon="close" .label=${translate(this.locale, 'action.close')} @click=${this.#close}></hcm-icon-button>
             </div>
@@ -174,7 +175,7 @@ export class HcmLightbox extends LitElement {
     }
 
     /** The switch between the photo's versions and the shown one's credit, on a surface of their own; nothing with one version. */
-    #versions(photo: Photo, view: PhotoView): TemplateResult {
+    #versions(photo: UnplacedPhoto, view: PhotoView): TemplateResult {
         return hasVersions(photo)
             ? html`<div class="versions">${versionSwitch(photo, view, this.locale, this)} ${viewCredit(photo, view, this.locale)}</div>`
             : EMPTY;
@@ -197,7 +198,7 @@ export class HcmLightbox extends LitElement {
         ></hcm-icon-button>`;
     }
 
-    #image(photo: Photo, view: PhotoView, title: string): TemplateResult {
+    #image(photo: UnplacedPhoto, view: PhotoView, title: string): TemplateResult {
         const image = viewImage(photo, view);
         const { scale, offset } = this.zoom;
         const transform = { transform: `scale(${String(scale)}) translate(${String(offset.x)}px, ${String(offset.y)}px)` };

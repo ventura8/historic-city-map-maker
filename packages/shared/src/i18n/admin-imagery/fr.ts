@@ -156,6 +156,8 @@ export const fr: Readonly<Partial<Record<AdminImageryKey, string>>> = {
     'adminContent.imagery.previewOpacity': "The preview's opacity on the map",
     'adminContent.imagery.approve': 'Approuver et publier.',
     'adminContent.imagery.reject': 'Supprimer',
+    'adminContent.imagery.keepMapPicture': 'Conserver comme carte (image)',
+    'adminContent.imagery.pictureSaved': 'La carte a été enregistrée. Vérifiez ses informations dans Photos.',
     'adminContent.imagery.locateAgain': 'Retrouver',
     'adminContent.imagery.calibration.how.votes': 'Détecté automatiquement',
     'adminContent.imagery.calibration.how.pass': 'Trouvé dans une image voisine.',

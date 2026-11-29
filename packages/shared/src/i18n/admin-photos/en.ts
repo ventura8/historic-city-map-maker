@@ -147,6 +147,7 @@ export const en: Readonly<Record<AdminPhotosKey, string>> = {
     'adminContent.photos.field.kind': 'Kind',
     'adminContent.photos.kind.ground': 'Street photo',
     'adminContent.photos.kind.aerial': 'Aerial photo',
+    'adminContent.photos.kind.map': 'Map picture',
     'adminContent.photos.kind.interior': 'Interior photo',
     'adminContent.photos.field.level': 'Level (floor) of the interior photo',
     'adminContent.photos.field.levelHint': 'The same as the plan’s level: 0 ground floor, 1 first floor, -1 basement.',

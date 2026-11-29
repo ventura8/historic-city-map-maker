@@ -321,4 +321,5 @@ export const bn: Messages = {
     'search.kind.story': 'গল্প',
     'search.today': 'আজকের স্থান',
     'search.todayFailed': 'আজকের স্থানগুলো লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার খুঁজুন।',
+    'photos.filter.map': 'পুরোনো মানচিত্র (ছবি)',
 };

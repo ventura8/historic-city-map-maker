@@ -142,6 +142,7 @@ export interface ImageryIntents {
     /** `imagery.retry` of the open version's failed job. */
     retryJob(): Promise<boolean>;
     /** `imagery.locateAgain` of the open version, a frame waiting for points. */
+    keepMapPicture(): Promise<boolean>;
     locateAgain(): Promise<boolean>;
     /** `imagery.relayout` of the open version (Fix the tiles). */
     fixTiles(): Promise<boolean>;

@@ -20,6 +20,7 @@ import { describe, expect, it } from 'vitest';
 
 import { UpstreamError } from '../../src/ports/errors.js';
 import { buildManifest, buildManifestFunction } from '../../src/publish/build-manifest.js';
+import { encoded } from '../photos/images.js';
 import { CITY_ID, photoDoc, seedCity } from './city.js';
 import { contentDeps, publicUrl, type ContentDeps } from './fakes.js';
 
@@ -50,6 +51,28 @@ const LAST_GOOD: ManifestStateDoc = {
 };
 
 describe('buildManifest: published', () => {
+    it('publishes a native-size map picture from its original with no marker', async () => {
+        const deps = contentDeps(NOW);
+        await seedCity(deps);
+        const bytes = await encoded('tiff', 2600, 120);
+        const sha256 = createHash('sha256').update(bytes).digest('hex');
+        const path = STORAGE_PATHS.photoOriginal(CITY_ID, 'plan', sha256, 'image/tiff');
+        await deps.blobs.write('private', path, bytes, { contentType: 'image/tiff' });
+        const data = photoDoc('plan', {
+            kind: 'map',
+            year: 1842,
+            credit: 'Archive',
+            location: undefined,
+            bearing: undefined,
+            original: { sha256, path, bytes: bytes.length, contentType: 'image/tiff' },
+        });
+        await deps.documents.set(FIRESTORE_PATHS.photo(CITY_ID, 'plan'), photoDocSchema, data);
+        expect(await buildManifest(deps, TASK)).toBe('published');
+        const parsed = validateManifest(JSON.parse(served(deps)));
+        expect(parsed.ok && parsed.value.unplaced?.[0]?.image).toMatchObject({ w: 2600, h: 120, web: expect.stringContaining('map.jpg') });
+        expect(parsed.ok && parsed.value.photos.some((photo) => photo.id === 'plan')).toBe(false);
+    });
+
     it('happyPath_theManifestIsUploadedAndRecorded @S-A10-HAPPY-MANIFEST-BUILT', async () => {
         const deps = contentDeps(NOW);
         await seedCity(deps);

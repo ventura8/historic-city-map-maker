@@ -327,4 +327,5 @@ export const hu: Messages = {
     'search.kind.story': 'Történet',
     'search.today': 'Mai helyek',
     'search.todayFailed': 'A mai helyeket nem sikerült betölteni. Ellenőrizze a kapcsolatot, és keressen újra.',
+    'photos.filter.map': 'Régi térképek (kép)',
 };

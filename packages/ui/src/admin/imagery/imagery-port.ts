@@ -301,6 +301,7 @@ type VersionActionPort =
     | 'studioDone'
     | 'download'
     | 'retry'
+    | 'keepMapPicture'
     | 'locate'
     | 'fixTiles'
     | 'redraw'
@@ -411,6 +412,7 @@ export interface ImageryIntentsPort {
     studioDone(): Promise<boolean>;
     download(): Promise<boolean>;
     retryJob(): Promise<boolean>;
+    keepMapPicture(): Promise<boolean>;
     locateAgain(): Promise<boolean>;
     /** M20 §19.13: `imagery.relayout` of the open version, an archive series on the map or waiting for approval. */
     fixTiles?(): Promise<boolean>;

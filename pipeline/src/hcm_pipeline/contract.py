@@ -116,6 +116,7 @@ VERSION_FILES: Final = (
     "thumb.webp",
     "align.tif",
     "stitched.jpg",
+    "map-picture.jpg",
     "scan-tiles.bin",
     "layout.json",
     "thumbs.jpg",

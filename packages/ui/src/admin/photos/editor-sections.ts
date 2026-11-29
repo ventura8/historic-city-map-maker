@@ -115,7 +115,8 @@ function kindField(input: SectionInput): TemplateResult {
         },
         (chosen) => {
             const kind = PHOTO_KINDS.find((candidate) => candidate === chosen);
-            edit({ kind: kind === 'ground' ? undefined : kind });
+            const pin = kind === 'map' ? { location: undefined, viewedArea: undefined, bearing: undefined, fov: undefined } : {};
+            edit({ ...pin, kind: kind === 'ground' ? undefined : kind });
         },
     );
 }

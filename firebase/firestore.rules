@@ -398,7 +398,9 @@ service cloud.firestore {
                     'CC-BY-SA-2.0', 'PD', 'permission', 'permission-legacy', 'unknown']
                 && data.published is bool
                 && data.get('rightsReview', false) is bool
-                && data.get('kind', 'ground') in ['ground', 'aerial', 'interior']
+                && data.get('kind', 'ground') in ['ground', 'aerial', 'interior', 'map']
+                && (data.get('kind', 'ground') != 'map'
+                    || (data.keys().hasAll(['year', 'credit']) && data.license != 'unknown' && !('location' in data)))
                 // An absent optional field costs one expression: a request's rules evaluate at most 1,000 (the largest place and photo).
                 && (!('placeIds' in data) || validPlaceIds(data.placeIds))
                 && (!('level' in data) || (data.level is number && data.level >= -10 && data.level <= 200))
@@ -450,7 +452,7 @@ service cloud.firestore {
                     || (reviewer
                         && versionsOnlyRemoved(resource.data.get('versions', {}), request.resource.data.get('versions', {}))))
                 && validPhoto(request.resource.data)
-                && (!('location' in changed) || inCity(request.resource.data.location, city))
+                && (!('location' in changed) || !('location' in request.resource.data) || inCity(request.resource.data.location, city))
                 // zod `aimedOnlyIfPlaced`, as on create: a document the server's schema refuses gets stuck in every callable.
                 && ('location' in request.resource.data
                     || (!('bearing' in request.resource.data) && !('fov' in request.resource.data)

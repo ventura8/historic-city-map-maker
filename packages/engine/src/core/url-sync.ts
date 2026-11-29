@@ -7,6 +7,7 @@
 import {
     encodeHash,
     hashOverlayOpacity,
+    mapPictures,
     PHOTOS_OVERLAY_ID,
     withHashOpacity,
     withVisibleOpaque,
@@ -118,6 +119,10 @@ function withoutHashPhoto(state: ViewerState): ViewerState {
 function withHashPhoto(state: ViewerState, { photo, photoVersion }: DecodedHash): AppliedHash {
     if (photo === undefined) {
         return { state: withoutHashPhoto(state), unknownPhoto: null };
+    }
+    const map = mapPictures(state.manifest).find((candidate) => candidate.id === photo);
+    if (map !== undefined) {
+        return { state: { ...state, selectedPhotoId: map.id, selectedPoiId: null, lightbox: true, sheet: 'none' }, unknownPhoto: null };
     }
     const known = state.manifest?.photos.some((candidate) => candidate.id === photo) === true;
     return known

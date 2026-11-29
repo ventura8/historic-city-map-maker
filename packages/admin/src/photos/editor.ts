@@ -56,7 +56,7 @@ function factsOf(photo: PhotoDoc | null): Pick<PhotoEditorState, 'image' | 'proc
 
 /** Why Published cannot be switched on, for the draft's licence. */
 function blockOf(photo: PhotoDoc | null, value: PhotoValue | null, checkPlace: boolean): PhotoEditorState['block'] {
-    return photo === null ? null : publishBlock({ ...photo, license: value === null ? photo.license : value.license }, checkPlace);
+    return photo === null ? null : publishBlock({ ...photo, ...value }, checkPlace);
 }
 
 function suggestionsOf(photo: PhotoDoc | null, bounds: BBox | null): PhotoEditorState['suggestions'] {

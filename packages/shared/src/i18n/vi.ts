@@ -324,4 +324,5 @@ export const vi: Messages = {
     'search.kind.story': 'Câu chuyện',
     'search.today': 'Địa điểm ngày nay',
     'search.todayFailed': 'Không thể tải các địa điểm ngày nay. Hãy kiểm tra kết nối và tìm lại.',
+    'photos.filter.map': 'Bản đồ cũ (hình ảnh)',
 };

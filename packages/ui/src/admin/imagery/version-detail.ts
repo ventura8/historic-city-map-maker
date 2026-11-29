@@ -189,6 +189,13 @@ function parked(version: VersionViewPort, job: JobViewPort): boolean {
     return version.state === 'needs_gcps' && job.status === 'awaiting_gcps';
 }
 
+function pictureButton(shown: Shown): TemplateResult {
+    const offered = shown.version?.origin === 'archive' && shown.version.hasScan && shown.version.state === 'needs_gcps';
+    return action(shown, { offered, icon: 'photo', label: 'adminContent.imagery.keepMapPicture' }, () =>
+        shown.context.intents?.keepMapPicture(),
+    );
+}
+
 function locateButton(shown: Shown): TemplateResult {
     const { version, job, context } = shown;
     const offered = version !== null && job !== null && locatable(version, job);
@@ -491,8 +498,8 @@ function body(shown: Shown): TemplateResult {
     return html`<div class="pane" data-version=${page.id} data-state=${stateOf(version, job)}>
         ${heading(shown)} ${reconnectingStatus(locale, reconnecting)} ${progress(locale, job)} ${failure(shown)}
         <div class="actions">
-            ${retryButton(shown)} ${locateButton(shown)} ${fixTilesButton(shown)} ${redrawButton(shown)} ${uploadAnother(shown)}
-            ${mapboxSetupLink(shown)} ${tilesLink(shown)} ${georefLink(shown)} ${deleteVersionButton(shown)}
+            ${pictureButton(shown)} ${retryButton(shown)} ${locateButton(shown)} ${fixTilesButton(shown)} ${redrawButton(shown)}
+            ${uploadAnother(shown)} ${mapboxSetupLink(shown)} ${tilesLink(shown)} ${georefLink(shown)} ${deleteVersionButton(shown)}
             ${makeLiveAction(shown.context, shown.page, shown.version)}
         </div>
         ${versionRunAgain(context, version)} ${runPlace(shown)} ${refusal(shown)}

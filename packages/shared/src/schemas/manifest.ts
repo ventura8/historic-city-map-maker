@@ -240,8 +240,8 @@ export const layerSchema = z
 const photoImageSchema = z.strictObject({
     web: assetUrlSchema,
     thumb: assetUrlSchema,
-    w: z.number().int().min(1).max(20_000),
-    h: z.number().int().min(1).max(20_000),
+    w: z.number().int().min(1).max(65_500),
+    h: z.number().int().min(1).max(65_500),
 });
 
 /**
@@ -261,7 +261,7 @@ const photoSourceSchema = z.strictObject({ url: httpsUrlSchema, label: plainText
  * without `kind` is one), `aerial`, taken from above (Imagery → aerial photos land here as photos, never as map layers), or
  * (2026-11-22) `interior`, taken inside a building.
  */
-export const PHOTO_KINDS = ['ground', 'aerial', 'interior'] as const;
+export const PHOTO_KINDS = ['ground', 'aerial', 'interior', 'map'] as const;
 export type PhotoKind = (typeof PHOTO_KINDS)[number];
 
 /** The kind of `photo`: `ground` when it says none. */

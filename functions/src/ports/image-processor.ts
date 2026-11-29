@@ -66,7 +66,7 @@ export interface ImageProcessor {
      * A JPEG no larger than `longEdge` on its long side, no metadata (`limitInputPixels` enforced): a USGS browse image over the
      * stored size, shrunk. Rejects with `UpstreamError('image', 'invalid')` for unreadable bytes.
      */
-    jpeg(bytes: Uint8Array, longEdge: number): Promise<Uint8Array>;
+    jpeg(bytes: Uint8Array, longEdge: number, orient?: boolean): Promise<Uint8Array>;
 }
 
 /** A small greyscale raster: `pixels[y * width + x]`, 0 black to 255 white. */

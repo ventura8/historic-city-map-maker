@@ -2,14 +2,14 @@
  * Viewer frame, floating controls and modal sheets. The map container survives each Lit render so Mapbox keeps its canvas.
  * The layout tour checks each named control for overlap and keeps attribution visible beside an open sheet.
  */
-import { localized, translate, type Manifest, type ViewerLocale } from '@hcm/shared';
+import { localized, mapPictures, translate, type Manifest, type ViewerLocale } from '@hcm/shared';
 import { html, nothing, type TemplateResult } from 'lit';
 
 import { cssProperties, type CssPropertyValues } from '../components/css-properties.js';
 import { dockedSheet } from './docked-sheet.js';
 import { EMPTY } from './empty.js';
 import { loadCityFavorites } from './favorites.js';
-import { dialogMode, isDialogSheet } from './input-commands.js';
+import { aboutDialog } from './viewer-about.js';
 import { DOCKED_OPEN, type Placement, type SheetMode } from './layout.js';
 import type { LegalLift } from './legal-lift.js';
 import { renderSheetFrame } from './sheet-frame.js';
@@ -245,6 +245,7 @@ function timeline(view: ViewerView, ready: Ready, handlers: ViewerHandlers): Tem
         year,
         orientation: view.layout.timeline,
         layers,
+        pictures: mapPictures(ready.manifest),
         collapsed: timelineCollapsed(view, ready),
         opacity,
         near,
@@ -355,35 +356,14 @@ function overlays(view: ViewerView, ready: Ready, handlers: ViewerHandlers): Tem
     const { state, manifest } = ready;
     const mode = view.layout.sheetMode;
     const modal = mode === 'docked' ? nothing : modalSheets(view, ready, mode, handlers);
-    return html`${modal}
-        <hcm-about-dialog
-            .open=${isDialogSheet(state.sheet)}
-            .mode=${dialogMode(state.sheet)}
-            .shortcuts=${state.shortcuts}
-            .city=${manifest.city}
-            .manifest=${manifest}
-            .manifestUrl=${view.manifestUrl}
-            .locale=${view.locale}
-            .engineVersion=${view.engineVersion}
-            .consent=${state.consent}
-            .analytics=${manifest.city.analytics.measurementId !== undefined}
-            ?fullscreen=${view.layout.aboutFullscreen}
-            @hcm-close=${handlers.onSheetClose}
-            .theme=${state.theme}
-            .accent=${state.accent}
-            @hcm-consent=${handlers.onConsent}
-            @hcm-locale-change=${handlers.onLocaleChange}
-            @hcm-theme-change=${handlers.onThemeChange}
-            @hcm-shortcuts-change=${handlers.onShortcuts}
-            @hcm-help-open=${handlers.onHelpOpen}
-            @hcm-licence-open=${handlers.onLicenceOpen}
-        ></hcm-about-dialog>
-        ${lightbox(state, manifest.photos, view, handlers)}
-        ${dateMenu(
-            { ...view, layers: manifest.layers, orientation: view.layout.timeline, front: state.front, shown: shownLayers(state.overlays) },
-            view.dock,
-            handlers,
-        )}`;
+    return html`${modal} ${aboutDialog(view, ready, handlers)} ${lightbox(state, manifest.photos, view, handlers, mapPictures(manifest))}
+    ${dateMenu(
+        { ...view, layers: manifest.layers, orientation: view.layout.timeline, front: state.front, shown: shownLayers(state.overlays) },
+        view.dock,
+        handlers,
+        mapPictures(manifest),
+        (photoId) => handlers.onPhotoSelect(new CustomEvent('hcm-photo-select', { detail: { photoId } })),
+    )}`;
 }
 
 /**

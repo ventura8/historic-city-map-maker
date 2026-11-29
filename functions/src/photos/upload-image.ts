@@ -1,13 +1,10 @@
 import { createHash } from 'node:crypto';
 
 import {
-    DERIVATIVE_WRITTEN_AT,
     FIRESTORE_PATHS,
-    IMMUTABLE_CACHE_CONTROL,
     PHOTO_LIMITS,
     STORAGE_PATHS,
     photoDocSchema,
-    publicObjectUrl,
     type ApiErrorCode,
     type PhotoContentType,
     type PhotoDoc,
@@ -15,6 +12,7 @@ import {
     type PhotoVariant,
 } from '@hcm/shared';
 
+import { store } from '../api/photo-derivative.js';
 import type { ExifSummary, ImageInspection } from '../ports/image-processor.js';
 import { UpstreamError } from '../ports/errors.js';
 import type { Ports } from '../ports/index.js';
@@ -134,23 +132,6 @@ export async function render(deps: ImageDeps, bytes: Uint8Array): Promise<readon
     });
     const web = await encode('web', bytes);
     return [web, await encode('thumb', web.bytes)];
-}
-
-export async function store(deps: ImageDeps, upload: PhotoUpload, sha256: string, derivative: Derivative): Promise<string> {
-    const path = STORAGE_PATHS.photoDerivative(upload.cityId, upload.photoId, sha256, derivative.variant);
-    await deps.blobs
-        .write('public', path, derivative.bytes, {
-            contentType: 'image/webp',
-            cacheControl: IMMUTABLE_CACHE_CONTROL,
-            ifGenerationMatch: 0,
-            customMetadata: { [DERIVATIVE_WRITTEN_AT]: deps.clock.now().toISOString() },
-        })
-        .catch((error: unknown) => {
-            if (!(error instanceof UpstreamError && error.failure === 'conflict')) {
-                throw error;
-            }
-        });
-    return publicObjectUrl(deps.config.buckets.public, path);
 }
 
 async function hold(deps: ImageDeps, upload: PhotoUpload, sha256: string, derivative: Derivative): Promise<string> {

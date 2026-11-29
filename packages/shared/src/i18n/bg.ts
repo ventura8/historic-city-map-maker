@@ -328,4 +328,5 @@ export const bg: Messages = {
     'search.kind.story': 'История',
     'search.today': 'Места днес',
     'search.todayFailed': 'Местата днес не можаха да се заредят. Проверете връзката си и потърсете отново.',
+    'photos.filter.map': 'Стари карти (изображение)',
 };

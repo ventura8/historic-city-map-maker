@@ -23,6 +23,22 @@ export const viewerStyles = [
     baseStyles,
     sheetStyles,
     css`
+        [slot='pictures'] {
+            padding-inline: 12px;
+        }
+
+        [slot='pictures'] button {
+            display: block;
+            width: 100%;
+            min-height: 48px;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            text-align: start;
+            cursor: pointer;
+        }
+
         :host {
             /* The kit's modal sheets cover the whole viewer, above the floating controls (z-index up to 26). */
             --hcm-sheet-z-index: 28;

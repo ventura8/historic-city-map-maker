@@ -328,4 +328,5 @@ export const el: Messages = {
     'search.kind.story': 'Ιστορία',
     'search.today': 'Τόποι σήμερα',
     'search.todayFailed': 'Δεν ήταν δυνατή η φόρτωση των σημερινών τόπων. Ελέγξτε τη σύνδεσή σας και αναζητήστε ξανά.',
+    'photos.filter.map': 'Παλιοί χάρτες (εικόνα)',
 };

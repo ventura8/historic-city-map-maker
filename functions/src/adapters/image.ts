@@ -109,9 +109,10 @@ async function grey(bytes: Uint8Array, longEdge: number): Promise<GreyImage> {
 }
 
 /** A browse image too large to store, shrunk (a JPEG is decoded at a fraction of its size by libvips' shrink-on-load). */
-async function jpeg(bytes: Uint8Array, longEdge: number): Promise<Uint8Array> {
+async function jpeg(bytes: Uint8Array, longEdge: number, orient = false): Promise<Uint8Array> {
     const decoder = await loadSharp();
-    const output = await decoder(bytes, { limitInputPixels: PHOTO_LIMITS.maxInputPixels })
+    const source = decoder(bytes, { limitInputPixels: PHOTO_LIMITS.maxInputPixels });
+    const output = await (orient ? source.autoOrient() : source)
         .resize({ width: longEdge, height: longEdge, fit: 'inside', withoutEnlargement: true })
         .jpeg({ quality: 80 })
         .toBuffer()

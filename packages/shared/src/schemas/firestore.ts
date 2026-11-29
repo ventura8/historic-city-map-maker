@@ -167,8 +167,8 @@ const photoImageDocSchema = z.strictObject({
     thumb: assetUrlSchema,
     /** SHA-256 of the original upload: the duplicate check and the derivative paths use it. */
     sha256: sha256Schema,
-    w: z.number().int().min(1).max(20_000),
-    h: z.number().int().min(1).max(20_000),
+    w: z.number().int().min(1).max(65_500),
+    h: z.number().int().min(1).max(65_500),
 });
 
 /** The original upload, kept in the private bucket (`STORAGE_PATHS.photoOriginal`): uploads/ expire after 7 days. */

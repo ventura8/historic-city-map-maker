@@ -105,8 +105,9 @@ def test_happy_path_suggested_pairs_follow_the_stitched_picture_into_the_shrunk_
     pairs = [_pair(0, 800.0, 400.0), _pair(1, 10.0, 990.0)]
     ctx.update_version({"suggestions": {"method": "junctions", "tiles": {"matched": 2, "total": 9}, "pairs": pairs}})
 
-    stitched.publish_stitched(ctx, stitched.Stitched(numpy.full((1000, 1000), 200, numpy.uint8), "pieces", 1))
+    record = stitched.publish_stitched(ctx, stitched.Stitched(numpy.full((1000, 1000), 200, numpy.uint8), "pieces", 1))
 
+    assert dig(record, "mapPicture", "width") == 1000
     assert dig(world.version(), "scan", "width") == 500
     moved = dig(world.version(), "suggestions", "pairs")
     assert isinstance(moved, list)

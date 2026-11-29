@@ -79,6 +79,7 @@ import {
     imageryResumeGuardRequestSchema,
     imageryResumeGuardResponseSchema,
     imageryRetryRequestSchema,
+    imageryMapPictureResponseSchema,
     imageryRetryResponseSchema,
     imagerySaveGcpsRequestSchema,
     imagerySaveGcpsResponseSchema,
@@ -283,6 +284,7 @@ export const ADMIN_CALLABLES = {
     'imagery.join': cityEditor('fn-imagery', imageryJoinRequestSchema, imageryJoinResponseSchema),
     'imagery.retry': cityEditor('fn-imagery', imageryRetryRequestSchema, imageryRetryResponseSchema),
     // A frame waiting for points searches again (`functions/src/imagery/locate-again.ts`): what the version page already sends, what Retry answers.
+    'imagery.keepMapPicture': cityEditor('fn-imagery', imageryVersionRequestSchema, imageryMapPictureResponseSchema),
     'imagery.locateAgain': cityEditor('fn-imagery', imageryVersionRequestSchema, imageryRetryResponseSchema),
     // The tile-import wizard (docs/research/M20-import-local.md §19.10): the owner's layout of a series waiting with `layout-check`.
     'imagery.saveLayout': cityEditor('fn-imagery', imagerySaveLayoutRequestSchema, imageryLayoutResponseSchema),

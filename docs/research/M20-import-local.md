@@ -1207,3 +1207,10 @@ Tests: `functions/test/worker/archive-share.test.ts`, `archive-host.test.ts`, `p
 The layer editor lists **Rights unclear** / **Drepturi neclare**. Replacing an existing layer with a sharper archive scan carries its licence forward. The manifest publisher derives the note from the saved licence, even if the editor's attribution has no marker. It keeps an existing marker in place and shortens a full credit as needed to fit the note within 500 characters. The viewer translates the marker in the map credit, Layers panel, swipe compare and About → Licence and citation.
 
 Check each automatic target against the city bounds plus 25% of the width and height on each side. Log the job ID and discarded count before ranking. If a majority falls outside, multiply the remaining scores by the fraction retained.
+
+
+### Keep an unplaceable scan as a picture
+
+On an archive version waiting for control points, **Keep as a map picture** creates an unpublished Photos draft from the stored scan. The version needs clear rights, a known licence and an author, publisher or source credit. The editor can add a year range and places before publishing. Repeating the action opens the same draft.
+
+New archive runs keep a private native-size JPEG when the working scan is smaller than the source. Older parked versions offer the stored scan at its recorded dimensions. The existing **Locate again** action reruns placement from the retained archive files.

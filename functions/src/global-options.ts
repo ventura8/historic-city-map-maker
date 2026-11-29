@@ -71,6 +71,7 @@ export const RUNTIME_ACCOUNTS: Readonly<Record<FunctionName, RuntimeAccount>> = 
     'imagery.crop': 'fn-admin',
     'imagery.join': 'fn-admin',
     'imagery.retry': 'fn-admin',
+    'imagery.keepMapPicture': 'fn-admin',
     'imagery.locateAgain': 'fn-admin',
     'imagery.saveLayout': 'fn-admin',
     'imagery.acceptLayout': 'fn-admin',

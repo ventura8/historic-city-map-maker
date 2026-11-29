@@ -5,19 +5,23 @@
  * layers by date (`<hcm-date-menu>`); picking one brings it to the front (the store's `pickLayer`, V15's mechanism). The
  * stops, the badge's template and the picker's items are here; the timeline and the viewer only call them.
  */
-import { compareNewestFirst, localized, translate, type Layer, type ViewerLocale } from '@hcm/shared';
+import { compareNewestFirst, localized, pictureYears, translate, type UnplacedPhoto, type Layer, type ViewerLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { EMPTY } from './empty.js';
 import type { TimelineStop } from './timeline-model.js';
 
 /** The years with two layers or more, and how many each has. */
-export function dateCounts(layers: readonly Pick<Layer, 'year'>[]): ReadonlyMap<number, number> {
+export function dateCounts(layers: readonly Pick<Layer, 'year'>[], pictures: readonly UnplacedPhoto[] = []): ReadonlyMap<number, number> {
     const counts = new Map<number, number>();
     for (const layer of layers) {
         counts.set(layer.year, (counts.get(layer.year) ?? 0) + 1);
     }
-    return new Map([...counts].filter(([, count]) => count > 1));
+    const panels = new Map([...counts].filter(([, count]) => count > 1));
+    for (const year of pictures.flatMap(pictureYears)) {
+        panels.set(year, (panels.get(year) ?? counts.get(year) ?? 0) + 1);
+    }
+    return panels;
 }
 
 /** How many dates the stop has (0 for "today" and for a year with a single layer). */
@@ -67,7 +71,7 @@ export function dateBadge(year: TimelineStop, count: number): TemplateResult {
 
 /** The slider's value text: the year, and on a year with several dates how many and that Enter lists them. */
 export function datesValueText(locale: ViewerLocale, yearText: string, count: number): string {
-    return count < 2 ? yearText : `${yearText}, ${translate(locale, 'timeline.datesHint', { count: String(count) })}`;
+    return count === 0 ? yearText : `${yearText}, ${translate(locale, 'timeline.datesHint', { count: String(count) })}`;
 }
 
 /** One entry of the picker: a layer of the year, named by its date (or its year) and its own label. */

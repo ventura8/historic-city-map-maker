@@ -385,6 +385,7 @@ export const imageryResumeGuardResponseSchema = z.strictObject({ state: z.litera
 
 /** `imagery.retry` (admin): a failed job again, keeping what is costly or gone (`functions/src/imagery/retry.ts`). */
 export const imageryRetryRequestSchema = z.strictObject({ cityId: cityIdSchema, jobId: idSchema });
+export const imageryMapPictureResponseSchema = z.strictObject({ photoId: idSchema });
 export const imageryRetryResponseSchema = z.strictObject({ status: z.enum(JOB_STATUSES), attempt: z.number().int().min(0) });
 
 /**

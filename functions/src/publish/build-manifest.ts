@@ -33,6 +33,7 @@ import { onTaskDispatched } from 'firebase-functions/tasks';
 
 import { UpstreamError } from '../ports/errors.js';
 import type { Ports } from '../ports/index.js';
+import { withFullPictures } from './map-pictures.js';
 import { assembleManifest, type CityContent, type SkippedDocument } from './assemble.js';
 import { ensureCityIcon } from './icon.js';
 import { wikipediaForBuild, withWikipedia } from '../wikipedia/refresh.js';
@@ -111,12 +112,14 @@ async function buildFrom(deps: BuildDeps, cityId: string): Promise<BuildResult> 
         await deps.blobs.delete('public', STORAGE_PATHS.manifest(cityId));
         return { kind: 'unpublished' };
     }
-    const assembly = assembleManifest(await readContent(deps, cityId, city), deps.config.errorEndpoint, { adminUrl: deps.config.adminUrl });
+    const content = await readContent(deps, cityId, city);
+    const assembly = assembleManifest(content, deps.config.errorEndpoint, { adminUrl: deps.config.adminUrl });
     if (!assembly.ok) {
         return cityRefused(deps, cityId, assembly.issues, assembly.skipped);
     }
     // M31: the Wikipedia overlay (a fetch when due, its file), never the build's failure.
-    const manifest = withWikipedia(assembly.manifest, await wikipediaForBuild(deps, cityId, city));
+    const pictures = await withFullPictures(deps, assembly.manifest, content.photos);
+    const manifest = withWikipedia(pictures, await wikipediaForBuild(deps, cityId, city));
     const json = JSON.stringify(manifest);
     const stored = await upload(deps, cityId, json);
     const sha256 = createHash('sha256').update(json).digest('hex');

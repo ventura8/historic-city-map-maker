@@ -322,4 +322,5 @@ export const fa: Messages = {
     'search.kind.story': 'داستان',
     'search.today': 'مکان‌های امروز',
     'search.todayFailed': 'مکان‌های فعلی بارگیری نشدند. اتصال خود را بررسی کنید و جستجوی خود را دوباره امتحان کنید.',
+    'photos.filter.map': 'نقشه‌های قدیمی (تصویر)',
 };

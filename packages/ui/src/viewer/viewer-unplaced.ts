@@ -18,7 +18,7 @@ export function unplacedSheet(
     onSheetClose: (event: Event) => void,
 ): TemplateResult {
     const content = html`<hcm-unplaced-gallery
-        .photos=${manifest.unplaced ?? []}
+        .photos=${manifest.unplaced?.filter((photo) => photo.kind !== 'map') ?? []}
         .locale=${view.locale}
         .manifestUrl=${view.manifestUrl}
         .contributeUrl=${manifest.contributeUrl ?? null}

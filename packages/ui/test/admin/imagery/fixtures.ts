@@ -344,6 +344,7 @@ export function imageryPage(
             studioDone: Promise.resolve(true),
             download: Promise.resolve(true),
             retryJob: Promise.resolve(true),
+            keepMapPicture: Promise.resolve(true),
             locateAgain: Promise.resolve(true),
         },
         ...{ cancelJob: Promise.resolve(true), chooseFile: Promise.resolve() },

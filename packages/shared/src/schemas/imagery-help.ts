@@ -6,6 +6,7 @@
  */
 import { z } from 'zod';
 
+import { sha256Schema } from './firestore-common.js';
 import { LEFT_OUT_REASONS, stitchLayoutSchema } from './imagery-tiles.js';
 import { plainText } from './primitives.js';
 
@@ -23,6 +24,13 @@ export const STITCHED_LEFT_OUT_MAX = 200;
 export const STITCHED_PREVIEW_MAX_PX = 4096;
 
 export const stitchedSchema = z.strictObject({
+    mapPicture: z
+        .strictObject({
+            width: z.number().int().min(1).max(65_500),
+            height: z.number().int().min(1).max(65_500),
+            sha256: sha256Schema,
+        })
+        .optional(),
     previewPath: z.string().min(1).max(500),
     /** Preview pixels per stitched pixel (at most 1): a point's preview position is `pixel × previewScale`. */
     previewScale: z.number().positive().max(1),

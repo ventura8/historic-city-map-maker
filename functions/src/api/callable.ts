@@ -59,7 +59,7 @@ const CALLABLE_TIMEOUT_SECONDS: Readonly<Partial<Record<CallableName, number>>> 
  * and decodes it, and ran out of its 256 MiB 14 times in a week (admin sweep 2026-11-14, crash group "Memory limit of 256 MiB
  * exceeded"). Two at a time stay within it; the admin asks four at a time, so a second instance takes the rest (still in the free tier).
  */
-const CALLABLE_CONCURRENCY: Readonly<Partial<Record<CallableName, number>>> = { 'imagery.browse': 2 };
+const CALLABLE_CONCURRENCY: Readonly<Partial<Record<CallableName, number>>> = { 'imagery.browse': 2, 'imagery.keepMapPicture': 1 };
 
 /**
  * Callables that need more than the default 256 MiB: `imagery.markScene` rewrites the whole-city date plan after each mark and
@@ -68,7 +68,11 @@ const CALLABLE_CONCURRENCY: Readonly<Partial<Record<CallableName, number>>> = { 
  * instance (67 times in 30 days, last on 2026-11-22: `reports/analytics-review-2026-11-22.md`, LESSONS 772): one KH-9 strip's
  * fetched bytes plus its decoded pixels for the shrink pass 256 MiB alone.
  */
-const CALLABLE_MEMORY: Readonly<Partial<Record<CallableName, '512MiB'>>> = { 'imagery.markScene': '512MiB', 'imagery.browse': '512MiB' };
+const CALLABLE_MEMORY: Readonly<Partial<Record<CallableName, '512MiB'>>> = {
+    'imagery.markScene': '512MiB',
+    'imagery.browse': '512MiB',
+    'imagery.keepMapPicture': '512MiB',
+};
 
 /** Timeout, concurrency and memory overrides when `CALLABLE_*` names the callable. */
 function callableLimits(name: CallableName): Pick<CallableOptions, 'timeoutSeconds' | 'concurrency' | 'memory'> {

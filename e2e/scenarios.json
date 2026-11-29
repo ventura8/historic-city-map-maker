@@ -26579,6 +26579,50 @@
             "tier": "e2e-admin",
             "status": "planned",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/crashes-home.test.ts."
+        },
+        {
+            "id": "S-V68-HAPPY-MAP-PICTURE",
+            "behaviour": "V68",
+            "area": "viewer",
+            "path": "happy",
+            "title": "Open an old map picture",
+            "asserts": "A year with only a scan opens its full image and zoom controls.",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/map-pictures.spec.ts."
+        },
+        {
+            "id": "S-V68-BAD-MAP-OUTSIDE-RANGE",
+            "behaviour": "V68",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A scan outside its dates",
+            "asserts": "A year outside the printed range omits the scan from its open panel.",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/map-pictures.spec.ts."
+        },
+        {
+            "id": "S-A120-HAPPY-KEEP-MAP-PICTURE",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "happy",
+            "title": "Keep a scan awaiting control points",
+            "asserts": "The editor creates an unpublished credited map picture from the stored scan. A retry returns the same draft.",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Test: functions/test/imagery/map-picture.test.ts."
+        },
+        {
+            "id": "S-A120-BAD-MAP-PICTURE-RIGHTS",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "bad",
+            "title": "Refuse conversion when archive rights are unresolved",
+            "asserts": "An unconfirmed licence or missing credit prevents conversion.",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Test: functions/test/imagery/map-picture.test.ts."
         }
     ]
 }

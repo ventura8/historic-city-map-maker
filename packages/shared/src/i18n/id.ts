@@ -327,4 +327,5 @@ export const id: Messages = {
     'search.kind.story': 'Cerita',
     'search.today': 'Tempat hari ini',
     'search.todayFailed': 'Tempat hari ini tidak dapat dimuat. Periksa koneksi Anda dan cari lagi.',
+    'photos.filter.map': 'Peta lama (gambar)',
 };

@@ -207,7 +207,7 @@ export class HcmTimeline extends TimelineProperties {
 
     /** Whether stop `index` is a year of several dates: no chip there, its date menu names them (the owner, 2026-11-13). */
     #severalDates(index: number): boolean {
-        return countOf(this.dateCounts, this.stops[index] ?? null) > 1;
+        return countOf(this.dateCounts, this.stops[index] ?? null) > 0;
     }
 
     /** Whether a stop's year is on the track: its label, or the pill for the selected one whatever the density. */
@@ -295,7 +295,7 @@ export class HcmTimeline extends TimelineProperties {
      */
     #offerDates(step?: number): void {
         const stop = this.value;
-        if (stop === null || countOf(this.dateCounts, stop) < 2) {
+        if (stop === null || countOf(this.dateCounts, stop) < 1) {
             return;
         }
         void this.updateComplete.then(() => {
@@ -338,7 +338,7 @@ export class HcmTimeline extends TimelineProperties {
         if (step !== 0) {
             event.preventDefault();
         }
-        if (countOf(this.dateCounts, this.value) > 1) {
+        if (countOf(this.dateCounts, this.value) > 0) {
             event.preventDefault();
             event.stopPropagation();
             if (!event.repeat || step !== 0) {

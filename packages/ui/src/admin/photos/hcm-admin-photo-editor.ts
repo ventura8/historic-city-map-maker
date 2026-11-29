@@ -169,7 +169,7 @@ export class HcmAdminPhotoEditor extends LitElement {
             ${this.#head(locale, editor, value)} ${this.#banners(locale, editor)} ${reconnectingStatus(locale, editor.reconnecting)}
             ${imageSection(place, this.#choose)} ${versionsSection({ ...place, edit: input.edit }, this.#chooseVersion)}
             ${textsSection(input)} ${datesSection(input)} ${creditsSection(input)} ${sourceSection(input)} ${linksSection(input)}
-            ${placeSection(place)} ${publishingSection(input, editor)}
+            ${value.kind === 'map' ? nothing : placeSection(place)} ${publishingSection(input, editor)}
             <input class="file-input" type="file" accept=${PHOTO_ACCEPT} hidden @change=${this.#chosen} />
             <input class="version-input" type="file" accept=${PHOTO_ACCEPT} hidden @change=${this.#chosenVersion} />
         </div>`;

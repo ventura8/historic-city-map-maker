@@ -30,12 +30,12 @@ export function photoQuery(filter: PhotoFilter, ownerOnly: string | null = null)
 export type PublishBlock = 'processing' | 'failed' | 'license' | 'place';
 
 /** The first reason the photo cannot be published, or null when it can. An English title is never required (CR-1). */
-export function publishBlock(photo: Pick<PhotoDoc, 'processing' | 'image' | 'license'>, checkPlace: boolean): PublishBlock | null {
+export function publishBlock(photo: Pick<PhotoDoc, 'processing' | 'image' | 'license' | 'kind'>, checkPlace: boolean): PublishBlock | null {
     const blocks: readonly (readonly [boolean, PublishBlock])[] = [
         [photo.processing === 'pending', 'processing'],
         [photo.processing === 'failed' || photo.image === undefined, 'failed'],
         [photo.license === 'unknown', 'license'],
-        [checkPlace, 'place'],
+        [checkPlace && photo.kind !== 'map', 'place'],
     ];
     return blocks.find(([blocked]) => blocked)?.[1] ?? null;
 }

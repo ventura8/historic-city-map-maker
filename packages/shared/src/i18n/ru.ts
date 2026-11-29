@@ -137,6 +137,7 @@ export const ru: Messages = {
     'photos.filter.all': 'Все',
     'photos.filter.ground': 'С улицы',
     'photos.filter.aerial': 'Аэрофото',
+    'photos.filter.map': 'Старинные карты (изображение)',
     'photos.filter.interior': 'Интерьер',
     'photos.count.zero': '{count} фотографий',
     'photos.count.one': '{count} фотография',

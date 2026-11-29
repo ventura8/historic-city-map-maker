@@ -138,6 +138,7 @@ export const de: Messages = {
     'photos.filter.all': 'Alle',
     'photos.filter.ground': 'Straße',
     'photos.filter.aerial': 'Luftbilder',
+    'photos.filter.map': 'Alte Karten (Bild)',
     'photos.filter.interior': 'Innen',
     'photos.count.zero': '{count} Fotos',
     'photos.count.one': '{count} Foto',

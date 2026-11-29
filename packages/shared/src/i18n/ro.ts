@@ -135,6 +135,7 @@ export const ro = {
     'photos.filter.all': 'Toate',
     'photos.filter.ground': 'De pe stradă',
     'photos.filter.aerial': 'Aeriene',
+    'photos.filter.map': 'Hărți vechi (imagine)',
     'photos.filter.interior': 'Interioare',
     'photos.count.zero': '{count} fotografii',
     'photos.count.one': '{count} fotografie',

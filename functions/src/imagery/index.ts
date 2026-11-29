@@ -21,6 +21,7 @@ import { onRasterUploadFunction } from './on-raster-upload.js';
 import { probeTilesFunction } from './probe.js';
 import { publishFunction } from './publish.js';
 import { resumeGuardFunction } from './resume-guard.js';
+import { keepMapPictureFunction } from './map-picture.js';
 import { locateAgainFunction } from './locate-again.js';
 import { previewUrlFunction } from './preview-url.js';
 import { recalibrateFunction } from './recalibrate.js';
@@ -37,7 +38,7 @@ import { chooseFunction, studioDoneFunction } from './studio.js';
 import { tickFunction, type TickDeps } from './tick.js';
 
 /** Every port the family uses (the union of its functions' own `Pick<Ports, …>`). */
-export type ImageryFamilyDeps = CallableDeps & TickDeps & Pick<Ports, 'reader' | 'uploads' | 'signer' | 'config'>;
+export type ImageryFamilyDeps = CallableDeps & TickDeps & Pick<Ports, 'images' | 'reader' | 'uploads' | 'signer' | 'config'>;
 
 export function imageryFunctions(getDeps: () => ImageryFamilyDeps, bucket?: string) {
     return {
@@ -56,6 +57,7 @@ export function imageryFunctions(getDeps: () => ImageryFamilyDeps, bucket?: stri
         crop: cropFunction(getDeps),
         join: joinFunction(getDeps),
         retry: retryFunction(getDeps),
+        keepMapPicture: keepMapPictureFunction(getDeps),
         locateAgain: locateAgainFunction(getDeps),
         saveLayout: saveLayoutFunction(getDeps),
         acceptLayout: acceptLayoutFunction(getDeps),

@@ -16,7 +16,7 @@ export function menuActions({ webgl, layersDocked, manifest }: MenuContext): rea
     const candidates: readonly (readonly [MenuAction, boolean])[] = [
         ['layers', webgl && !layersDocked],
         ['photos', manifest.photos.length > 0],
-        ['unplaced', (manifest.unplaced ?? []).length > 0],
+        ['unplaced', (manifest.unplaced ?? []).some((photo) => photo.kind !== 'map')],
         ['stories', (manifest.stories ?? []).length > 0],
         ['favorites', true],
         ['share', true],

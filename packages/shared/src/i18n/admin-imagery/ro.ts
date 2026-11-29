@@ -226,6 +226,8 @@ export const ro = {
     'adminContent.imagery.makeLive': 'Fă această versiune cea curentă',
     'adminContent.imagery.makeLiveGone': 'Dalele ei au fost șterse după ce a fost înlocuită. Alege Calibrează din nou.',
     'adminContent.imagery.deleteVersion': 'Șterge această versiune',
+    'adminContent.imagery.keepMapPicture': 'Păstrează ca hartă (imagine)',
+    'adminContent.imagery.pictureSaved': 'Imaginea hărții a fost salvată. Verifică detaliile în Fotografii.',
     'adminContent.imagery.locateAgain': 'Localizează din nou',
     'adminContent.imagery.redraw': 'Redesenează la rezoluție maximă',
     'adminContent.imagery.notice.redrawing': 'Se redesenează din original cu aceleași puncte; harta veche rămâne până aprobi.',

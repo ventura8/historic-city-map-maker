@@ -82,7 +82,7 @@ function rowOf(active: Element | null): Element | null {
 /** The row of the focused part among the dates (`items`), -1 for none. */
 export function rowIndex(items: readonly HTMLElement[], active: Element | null): number {
     const row = rowOf(active);
-    return items.findIndex((item) => item.parentElement === row);
+    return items.findIndex((item) => item === active || item.parentElement === row);
 }
 
 /** Left and right (a TV's D-pad too) move between the focused row's checkbox and its date; true when they did. */

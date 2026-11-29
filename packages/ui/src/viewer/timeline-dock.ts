@@ -109,7 +109,7 @@ export class TimelineDock implements ReactiveController {
      */
     #datesInstead(): boolean {
         const timeline = this.#timeline();
-        if (timeline === null || countOf(timeline.dateCounts, timeline.value) < 2) {
+        if (timeline === null || countOf(timeline.dateCounts, timeline.value) < 1) {
             return false;
         }
         if (this.dates === null) {
@@ -368,7 +368,7 @@ export function timelineDock(view: DockView, dock: TimelineDock, handlers: Timel
             .locale=${view.locale}
             .orientation=${view.orientation}
             .collapsed=${view.collapsed}
-            .dateCounts=${dateCounts(view.layers)}
+            .dateCounts=${dateCounts(view.layers, view.pictures)}
             .opacity=${view.opacity}
             ?phone=${dock.phone}
             ?dates-open=${dock.dates !== null}

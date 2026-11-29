@@ -24,6 +24,7 @@ from hcm_pipeline.images import resize, write_jpeg, write_png
 from hcm_pipeline.jobs import JobContext, Waiting
 from hcm_pipeline.osm import draw
 from hcm_pipeline.placing import assemble, fullres
+from hcm_pipeline.placing.map_picture import keep_picture
 from hcm_pipeline.placing.output import wait_for_help
 from hcm_pipeline.placing.reference import city_window, osm_features_cached, window_resolution
 from hcm_pipeline.placing.streets import UInt8Array
@@ -160,6 +161,7 @@ def publish_stitched(ctx: JobContext, stitched: Stitched, written: Path | None =
         "leftOut": _left_out(stitched.left_out),
         "leftOutCount": len(stitched.left_out),
     }
+    record.update(keep_picture(ctx, kept, min(SCAN_MAX_PX, max(width, height))))
     record.update(_measures(stitched))
     ctx.log.info(f"stitched {stitched.joined} of {stitched.parts} parts into one {width} x {height} picture for a person", ctx.step)
     for_georeferencer(ctx, stitched.canvas, stitched.pairs_scale)

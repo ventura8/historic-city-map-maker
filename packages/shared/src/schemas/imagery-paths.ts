@@ -40,6 +40,7 @@ export const VERSION_FILES = [
     'align.tif',
     /** M22 (§4.1): an archive series that waits for a person, its sheets stitched into one picture, the Help calibrate wizard's. */
     'stitched.jpg',
+    'map-picture.jpg',
     /** The scan at up to `SCAN_DETAIL_MAX_PX` long as JPEG tiles in one file: the georeferencer's sharper scan (2026-11-12). */
     'scan-tiles.bin',
     /** The tile layout of an archive series (`imagery-tiles.ts`): every sheet and seam, the sheets' thumbnails, the weak seams' strips. */

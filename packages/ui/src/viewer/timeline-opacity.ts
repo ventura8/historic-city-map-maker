@@ -255,7 +255,7 @@ export class OpacityReveal {
      * resting on its pill, or back on it after a press on the menu's scrim closed the menu, showed the sliders without the dates.
      */
     #severalDates(): boolean {
-        return countOf(this.host.dateCounts ?? new Map<number, number>(), this.host.value ?? null) >= 2;
+        return countOf(this.host.dateCounts ?? new Map<number, number>(), this.host.value ?? null) >= 1;
     }
 
     #set(wanted: boolean): void {

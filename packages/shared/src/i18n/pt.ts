@@ -133,6 +133,7 @@ export const pt: Messages = {
     'photos.filter.all': 'Todas',
     'photos.filter.ground': 'Da rua',
     'photos.filter.aerial': 'Aéreas',
+    'photos.filter.map': 'Mapas antigos (imagem)',
     'photos.filter.interior': 'De interior',
     'photos.count.zero': '{count} fotos',
     'photos.count.one': '{count} foto',

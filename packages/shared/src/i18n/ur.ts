@@ -321,4 +321,5 @@ export const ur: Messages = {
     'search.kind.story': 'کہانی',
     'search.today': 'آج کے مقامات',
     'search.todayFailed': 'آج کے مقامات لوڈ نہیں ہو سکے۔ اپنا کنکشن چیک کریں اور دوبارہ تلاش کریں۔',
+    'photos.filter.map': 'پرانے نقشے (تصویر)',
 };

@@ -3,7 +3,7 @@
  * `ViewerStorePort`, so both inputs act alike and each command is tested without the element. A year or opacity change
  * says its new value in a toast, which is also the announcement for a screen reader.
  */
-import { clamp, overlayLabel, type Photo } from '@hcm/shared';
+import { clamp, timelineEntries, overlayLabel, type Photo } from '@hcm/shared';
 
 import { layoutFor } from './layout.js';
 import type { ViewerState, ViewerStorePort } from './store-port.js';
@@ -55,7 +55,7 @@ export function commandAllowed(state: ViewerState, command: InputCommand): boole
 
 function stepYear(store: ViewerStorePort, step: number): void {
     const state = store.getState();
-    const stops = timelineStops(state.manifest?.layers ?? []);
+    const stops = timelineStops(timelineEntries(state.manifest));
     const year = stops[clamp(stopIndex(stops, state.year) + step, 0, stops.length - 1)] ?? null;
     store.setYear(year);
     store.showToast(year === null ? 'timeline.present' : 'timeline.year', { year: String(year) });
@@ -76,6 +76,9 @@ function stepOpacity(store: ViewerStorePort, step: number): void {
 /** The photos a step goes through: those near the year, all of them at "today"; in the lightbox, the list it counts. */
 function steppedPhotos(state: ViewerState): readonly Photo[] {
     const all = state.manifest?.photos ?? [];
+    if (state.lightbox && state.sheet === 'none') {
+        return [];
+    }
     if (state.lightbox) {
         return lightboxPhotos(all, state.year, state.selectedPhotoId);
     }

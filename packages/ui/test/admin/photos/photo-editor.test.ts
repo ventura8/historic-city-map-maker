@@ -233,7 +233,9 @@ describe('<hcm-admin-photo-editor>: fields', () => {
         kind.value = 'aerial';
         kind.dispatchEvent(new Event('change'));
 
-        expect(photos.calls).toEqual(['edit {}', 'edit {"kind":"aerial"}']);
+        kind.value = 'map';
+        kind.dispatchEvent(new Event('change'));
+        expect(photos.calls).toEqual(['edit {}', 'edit {"kind":"aerial"}', 'edit {"kind":"map"}']);
     });
 
     it('badPath_atMostFiveLinks', async () => {

@@ -9,7 +9,7 @@
  * (`mapContainer`); mapbox-gl.css is linked inside the shadow root (`mapboxCssUrl`), the city theme is adopted on the
  * host (`applyTheme`). It listens on that container for what opens the map's menu (`watchMapMenu`).
  */
-import { isRtl, resolveViewerLocale, type MessageKey } from '@hcm/shared';
+import { isRtl, timelineEntries, resolveViewerLocale, type MessageKey } from '@hcm/shared';
 import { LitElement, type TemplateResult } from 'lit';
 
 import { deepActiveElement, restoreFocus, tabbableElements } from '../components/focus.js';
@@ -54,7 +54,7 @@ function layoutOf(state: ViewerState | null): ViewerLayout {
 }
 
 function stopsOf(state: ViewerState | null): readonly TimelineStop[] {
-    return timelineStops(state?.manifest?.layers ?? []);
+    return timelineStops(timelineEntries(state?.manifest));
 }
 
 /** A copy of `state` before boot: the starting point of the events of a store attached in any state. */

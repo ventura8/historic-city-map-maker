@@ -13,6 +13,10 @@ export const daySchema = z.number().int().min(1).max(31);
 interface PhotoDateValue {
     readonly year?: number | undefined;
     readonly yearEnd?: number | undefined;
+    readonly kind?: string | undefined;
+    readonly credit?: string | undefined;
+    readonly location?: unknown;
+    readonly license?: string | undefined;
     readonly month?: number | undefined;
     readonly day?: number | undefined;
 }
@@ -39,6 +43,10 @@ export function withPhotoDate<Schema extends z.ZodType<PhotoDateValue>>(schema: 
     return schema
         .refine((value) => value.month === undefined || value.year !== undefined, coded('validation.datePart', ['month']))
         .refine((value) => value.day === undefined || value.month !== undefined, coded('validation.datePart', ['day']))
+        .refine((p) => p.kind !== 'map' || p.year !== undefined, coded('validation.value', ['year']))
+        .refine((p) => p.kind !== 'map' || p.credit !== undefined, coded('validation.value', ['credit']))
+        .refine((p) => p.kind !== 'map' || p.license !== 'unknown', coded('validation.value', ['license']))
+        .refine((p) => p.kind !== 'map' || p.location === undefined, coded('validation.value', ['location']))
         .refine(dayExists, coded('validation.dateImpossible', ['day']))
         .refine(oneYear, coded('validation.dateRange', ['month']));
 }

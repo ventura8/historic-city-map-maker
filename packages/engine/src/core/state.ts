@@ -4,6 +4,7 @@
  */
 import {
     clamp,
+    timelineEntries,
     DEFAULT_COMPARE_POSITION,
     findOverlay,
     overlayLabel,
@@ -235,7 +236,7 @@ export function withLayerYear(state: ViewerState, overlay: Overlay): ViewerState
 /** The timeline stop nearest `year`, with exactly its layers visible, the last of them in manifest order on top. */
 export function withYear(state: ViewerState, year: number | null): ViewerState {
     const layers = state.manifest?.layers ?? [];
-    const stop = snapYear(year, timelineYears(layers));
+    const stop = snapYear(year, timelineYears(timelineEntries(state.manifest)));
     const next = { ...state, year: stop, overlays: withVisibleLayers(state.overlays, layerIdsOfYear(layers, stop)), front: null };
     return sameStop(state, next) ? state : next;
 }

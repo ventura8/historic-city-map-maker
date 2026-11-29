@@ -224,6 +224,8 @@ export const en: Readonly<Record<AdminImageryKey, string>> = {
     'adminContent.imagery.deleteVersion': 'Delete this version',
     'adminContent.imagery.makeLive': 'Make this version the live one',
     'adminContent.imagery.makeLiveGone': 'Its tiles were removed after a newer version replaced it. Choose Calibrate again.',
+    'adminContent.imagery.keepMapPicture': 'Keep as a map picture',
+    'adminContent.imagery.pictureSaved': 'Map picture saved. Review its details in Photos.',
     'adminContent.imagery.locateAgain': 'Locate again',
     'adminContent.imagery.redraw': 'Redraw at full resolution',
     'adminContent.imagery.notice.redrawing': 'Drawing it again from the original, same points; the old map stays till approved.',

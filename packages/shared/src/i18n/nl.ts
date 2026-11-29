@@ -329,4 +329,5 @@ export const nl: Messages = {
     'search.kind.story': 'Verhaal',
     'search.today': 'Huidige plaatsen',
     'search.todayFailed': 'De huidige plaatsen konden niet worden geladen. Controleer uw verbinding en zoek opnieuw.',
+    'photos.filter.map': 'Oude kaarten (afbeelding)',
 };

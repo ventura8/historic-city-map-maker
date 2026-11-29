@@ -18,8 +18,9 @@
  *
  * Events (viewer-internal): `hcm-date-pick` (`{layerId}`), `hcm-date-show` (`{layerId, visible}`), `hcm-close`, `hcm-date-menu-pointer` (`{inside}`).
  */
-import { LitElement, css, html, type PropertyValues, type TemplateResult } from 'lit';
+import { LitElement, html, type PropertyValues, type TemplateResult } from 'lit';
 
+import { dateMenuStyles } from './date-menu-styles.js';
 import { EMPTY } from './empty.js';
 import { clearOf } from './date-menu-clear.js';
 import {
@@ -102,141 +103,7 @@ export class HcmDateMenu extends LitElement implements DateRowView {
         showLabel: { attribute: false },
     };
 
-    static override readonly styles = [
-        baseStyles,
-        touchTarget,
-        dateRowStyles,
-        css`
-            /* Over the whole viewer; only the scrim and the menu take the pointer, and only while open. */
-            :host {
-                position: absolute;
-                inset: 0;
-                z-index: 40;
-                pointer-events: none;
-            }
-
-            .scrim {
-                position: absolute;
-                inset: 0;
-                pointer-events: auto;
-            }
-
-            /* The dates and the sliders in one row, placed as one box: never over each other; their bottoms aligned (stacked only below). */
-            .pair {
-                position: absolute;
-                display: flex;
-                gap: 8px;
-                align-items: flex-end;
-                box-sizing: border-box;
-                max-inline-size: calc(100% - 16px);
-                max-block-size: calc(100% - 58px);
-                pointer-events: none;
-            }
-
-            .menu {
-                display: flex;
-                flex: 0 1 auto;
-                flex-direction: column;
-                box-sizing: border-box;
-                min-inline-size: 112px;
-                max-inline-size: 280px;
-                max-block-size: inherit;
-                padding-block: 8px;
-                overflow: auto;
-                border-radius: var(--md-sys-shape-corner-extra-small);
-                background: var(--md-sys-color-surface-container);
-                color: var(--md-sys-color-on-surface);
-                box-shadow: var(--md-sys-elevation-level2);
-                pointer-events: auto;
-            }
-
-            .side {
-                display: flex;
-                flex: 0 1 240px;
-                flex-direction: column;
-                box-sizing: border-box;
-
-                /* The kit's slider needs about 150 px: the dates give way first on a narrow phone. */
-                min-inline-size: 152px;
-                max-block-size: inherit;
-                padding: 8px 16px;
-                overflow: auto;
-                border-radius: var(--md-sys-shape-corner-large);
-                background: var(--md-sys-color-surface-container);
-                color: var(--md-sys-color-on-surface);
-                box-shadow: var(--md-sys-elevation-level2);
-                pointer-events: auto;
-            }
-
-            /*
-             * Too narrow for both side by side (beside a standing timeline on a 320 px phone): the sliders under the dates,
-             * as wide as the room, each column scrolling in its share of the height (the owner, 2026-11-24, §249).
-             */
-            .pair[data-stacked] {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .pair[data-stacked] > .menu,
-            .pair[data-stacked] > .side {
-                flex: 0 1 auto;
-                min-block-size: 0;
-                max-inline-size: none;
-            }
-
-            .item {
-                display: flex;
-                flex: 1 1 auto;
-                gap: 12px;
-                align-items: center;
-                min-block-size: 48px;
-                padding-inline: 0 8px;
-                border: 0;
-                background: none;
-                color: inherit;
-                font: inherit;
-                text-align: start;
-                cursor: pointer;
-            }
-
-            .item:hover,
-            .item:focus-visible,
-            .item[data-armed] {
-                background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
-                outline: 2px solid var(--md-sys-color-secondary);
-                outline-offset: -2px;
-            }
-
-            .text {
-                display: grid;
-                min-inline-size: 0;
-                overflow-wrap: anywhere;
-            }
-
-            .date {
-                font-size: var(--md-sys-typescale-label-large-size);
-                font-weight: 600;
-            }
-
-            .label {
-                font-size: var(--md-sys-typescale-body-small-size);
-                color: var(--md-sys-color-on-surface-variant);
-            }
-
-            /* The layer drawn on top among the ticked ones (the owner, 2026-11-22: a tick for every plan that is on). */
-            .item[data-front] .label {
-                font-weight: 700;
-            }
-
-            /* Forced colours drop the menu's fill and shadow: an edge keeps it apart from the map. */
-            @media (forced-colors: active) {
-                .menu,
-                .side {
-                    border: 1px solid CanvasText;
-                }
-            }
-        `,
-    ];
+    static override readonly styles = [baseStyles, touchTarget, dateRowStyles, dateMenuStyles];
 
     declare items: readonly DateItem[];
     /** The layer on top: its date is checked. */
@@ -286,6 +153,7 @@ export class HcmDateMenu extends LitElement implements DateRowView {
                     @focusin=${this.#onFocus}
                 >
                     ${this.items.map((item) => dateRow(this, item, this))}
+                    <slot name="pictures"></slot>
                 </div>
                 ${this.side ? html`<div class="side" @keydown=${this.#onSideKey}><slot></slot></div>` : EMPTY}
             </div>`;
@@ -419,7 +287,7 @@ export class HcmDateMenu extends LitElement implements DateRowView {
     };
 
     #items(): HTMLElement[] {
-        return [...this.renderRoot.querySelectorAll<HTMLElement>('.item')];
+        return [...this.renderRoot.querySelectorAll<HTMLElement>('.item'), ...this.querySelectorAll<HTMLElement>('[slot=pictures] button')];
     }
 
     readonly #close = (): void => {
@@ -437,7 +305,8 @@ export class HcmDateMenu extends LitElement implements DateRowView {
 
     /** The arrows, Home and End: across a row, else to another date. */
     #move(event: KeyboardEvent): void {
-        const active = this.#active();
+        const [target] = event.composedPath();
+        const active = target instanceof HTMLElement ? target : this.#active();
         const next = NEXT[event.key];
         if (across(event, active) || next === undefined) {
             return;

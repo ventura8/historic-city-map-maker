@@ -21,6 +21,7 @@ import {
     imageryRecalibrateResponseSchema,
     imageryRejectResponseSchema,
     imageryResumeGuardResponseSchema,
+    imageryMapPictureResponseSchema,
     imageryRetryResponseSchema,
     imagerySaveGcpsResponseSchema,
     imagerySearchResponseSchema,
@@ -66,6 +67,7 @@ const IMAGERY_RESPONSES = {
     'imagery.saveGcps': imagerySaveGcpsResponseSchema,
     'imagery.crop': imageryCropResponseSchema,
     'imagery.retry': imageryRetryResponseSchema,
+    'imagery.keepMapPicture': imageryMapPictureResponseSchema,
     'imagery.locateAgain': imageryRetryResponseSchema,
     'imagery.recalibrate': imageryRecalibrateResponseSchema,
     'imagery.previewUrl': imageryPreviewUrlResponseSchema,
@@ -96,6 +98,7 @@ interface ImageryRequests {
     'imagery.saveGcps': typeof imagerySaveGcpsRequestSchema;
     'imagery.crop': typeof imageryCropRequestSchema;
     'imagery.retry': typeof imageryRetryRequestSchema;
+    'imagery.keepMapPicture': typeof imageryVersionRequestSchema;
     'imagery.locateAgain': typeof imageryVersionRequestSchema;
     'imagery.recalibrate': typeof imageryRecalibrateRequestSchema;
     'imagery.previewUrl': typeof imageryVersionRequestSchema;

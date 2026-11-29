@@ -16,6 +16,7 @@ import {
     type ViewerLocale,
     type MapView,
     type MessageKey,
+    mapPictures,
     type PhotoView,
 } from '@hcm/shared';
 import type { MapLabels } from '@hcm/shared/map-labels';
@@ -192,6 +193,8 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
         const state = this.#state;
         if (photoId === null) {
             this.set({ ...state, selectedPhotoId: null, lightbox: false, sheet: sheetAfterClosing(state.sheet, 'photo') });
+        } else if (mapPictures(state.manifest).some((photo) => photo.id === photoId)) {
+            this.set({ ...state, selectedPhotoId: photoId, selectedPoiId: null, photoVersion: null, lightbox: true, sheet: 'none' });
         } else if (state.manifest?.photos.some((photo) => photo.id === photoId) !== true) {
             this.showToast('error.unknownPhoto');
             return;
@@ -276,6 +279,10 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
     }
 
     setLightbox(open: boolean): void {
+        if (!open && this.#state.sheet === 'none' && this.#state.lightbox) {
+            this.openPhoto(null);
+            return;
+        }
         if (!open || this.#state.selectedPhotoId !== null) {
             this.set(open === this.#state.lightbox ? this.#state : { ...this.#state, lightbox: open });
         }
