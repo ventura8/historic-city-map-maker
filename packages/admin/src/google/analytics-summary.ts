@@ -3,19 +3,8 @@
  * numbers: the period's days, the period before, new against returning, languages, and the years, layers and photos looked
  * at most. A lazy chunk of its own (`analytics-summary`), fetched by `readStatistics`.
  */
-import {
-    batch,
-    counts,
-    DATA_API,
-    dim,
-    eventIs,
-    num,
-    rowsOf,
-    VIEWER_ROLE,
-    type Ask,
-    type ReportSpec,
-    type VisitorSummary,
-} from './analytics-data.js';
+import { batch, counts, DATA_API, dim, eventIs, num, rowsOf, VIEWER_ROLE, type Ask, type ReportSpec } from './analytics-batch.js';
+import type { VisitorSummary } from './analytics-data.js';
 import { at, list } from './json.js';
 import type { GoogleTransport } from './transport.js';
 

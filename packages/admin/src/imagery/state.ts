@@ -31,9 +31,9 @@ import {
     type SceneItem,
     type VersionItem,
 } from './model.js';
-import { IDLE_ORDERS, type OrderActionsState } from './orders/actions.js';
+import { IDLE_ORDERS, type OrderActionsState } from './orders/idle.js';
 import { IDLE_SEARCH, type SearchState } from './search.js';
-import { IDLE_UPLOAD, type ChosenFile, type UploadState } from './upload.js';
+import { IDLE_UPLOAD, type ChosenFile, type UploadState } from './upload-state.js';
 import type { VersionPageState } from './version.js';
 import { NO_IMAGE, type VersionImageState } from './version-image.js';
 

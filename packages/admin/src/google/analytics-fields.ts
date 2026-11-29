@@ -1,3 +1,4 @@
+import { DATA_API, parametersOf } from './analytics-batch.js';
 import { at, records, stringAt } from './json.js';
 import type { GoogleTransport } from './transport.js';
 
@@ -24,19 +25,6 @@ export interface StatisticsPending {
 
 /** GA4's value for an event without the parameter (or sent before the name was registered). */
 export const NOT_SET = '(not set)';
-
-const DATA_API = 'https://analyticsdata.googleapis.com/v1beta';
-const CUSTOM_FIELD = /^(?:average|count)?[cC]ustomEvent:(\w+)$/;
-
-/** The parameter of a custom field (`customEvent:step_id`, `averageCustomEvent:duration_ms`), else undefined. */
-function parameterOf(field: string): string | undefined {
-    return CUSTOM_FIELD.exec(field)?.[1];
-}
-
-/** The custom parameters of `fields`, each once. */
-export function parametersOf(fields: readonly string[]): readonly string[] {
-    return [...new Set(fields.map(parameterOf).filter((name): name is string => name !== undefined))];
-}
 
 /** The custom parameters the property's reports can use today, from its metadata. */
 export async function usableParameters(transport: GoogleTransport, property: string, role: string): Promise<ReadonlySet<string>> {

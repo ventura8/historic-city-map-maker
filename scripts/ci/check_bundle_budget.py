@@ -332,6 +332,21 @@ ADMIN_CHUNK_BUDGETS: Mapping[str, int] = {
     # 1.5 KB, a row of 2 KB.
     # 3 since 2026-11-13 (§215, the owner's raise): 2.8 KB measured.
     "funnels": 3,
+    # beta.2 (2026-11-29; DECISIONS-for-review.md §258): new chunks that brought the entry and four area chunks back within their
+    # budgets with no budget raised, each the measurement of that day plus about 20 %, rounded up. `storage-sdk`: firebase/storage
+    # (`packages/admin/src/firebase/storage-sdk.ts`), out of the entry, fetched on the first upload or read of the private bucket
+    # (10.0 KB). `analytics-batch`: what the Statistics view's numbers and Home's Visitors reports share
+    # (`packages/admin/src/google/analytics-batch.ts`), so `analytics-data` left `editor-shared` again (0.8 KB). `hcm-archive-report`:
+    # an archive's scan report, fetched beside the `archive` chunk (2.9 KB). `linker`: the layers' Link dialog's state and calls,
+    # fetched when it opens (1.4 KB). `upload`, `order-actions` and `archive-join`: the Imagery area's GeoTIFF upload (1.3 KB), the
+    # order card's actions (0.7 KB) and Join with… (0.8 KB), each fetched on its first use (`packages/admin/src/imagery/lazy-intents.ts`).
+    "storage-sdk": 12,
+    "analytics-batch": 1,
+    "hcm-archive-report": 4,
+    "linker": 2,
+    "upload": 2,
+    "order-actions": 1,
+    "archive-join": 1,
 }
 # The entry and every chunk together. 620 until M7 (2026-11-02), 630 since: the total counts every lazy chunk, also those
 # loaded only on use, and M7's `worker` chunk (5.5 KB, loaded only by the Jobs page, the pipeline card and a version page)

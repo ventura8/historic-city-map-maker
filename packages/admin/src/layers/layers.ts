@@ -31,7 +31,7 @@ import { CropSlot } from './crop-slot.js';
 import { EditDraft, EMPTY_DRAFT, type DraftState } from './draft.js';
 import { LayerDeletion } from './deletion.js';
 import { layerFieldPatch, type LayerTextField } from './fields.js';
-import { LayerLinker } from './linker.js';
+import { linkDoor, type LinkIntents } from './link-door.js';
 import { AreaMap, frameOf, rasterOf } from './map-session.js';
 import { layerItemOf, moved, moveTarget, opacityFromPercent, orderChanges, topFirst, type LayerItem } from './model.js';
 import { PreviewLayer } from './preview.js';
@@ -59,7 +59,7 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
     readonly #city: LiveDoc<CityDoc>;
     readonly #map: AreaMap;
     readonly #deletion: LayerDeletion;
-    readonly #linker: LayerLinker;
+    readonly #linker: LinkIntents;
     readonly #crop: CropSlot;
     readonly #rejoin: LayerRejoin;
     readonly #assists: EditorAssists;
@@ -102,7 +102,7 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
         });
         this.#map = new AreaMap({ maps: services.maps ?? null, locale: services.locale, preview: this.#preview, status: patch('map') });
         this.#deletion = new LayerDeletion(services, patch('deletion'));
-        this.#linker = new LayerLinker(services, patch('link'));
+        this.#linker = linkDoor(services, patch('link'));
         this.#rejoin = new LayerRejoin(services, patch('rejoin'));
         this.#crop = new CropSlot({ services, map: this.#map, changed: patch('crop') });
         this.#assists = layerAssists({ services, value: () => this.#value(), edit: (p) => this.#draft?.edit(p), changed: patch('assist') });
@@ -143,7 +143,7 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
         this.#list.stop();
         this.#city.stop();
         this.#select(null);
-        this.#linker.close();
+        this.#linker.closeLink();
         this.#map.detach();
     }
 
@@ -178,11 +178,7 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
             },
             cancelDelete: this.#deletion.cancel.bind(this.#deletion),
             confirmDelete: () => this.#deletion.confirm(),
-            openLink: this.#linker.open.bind(this.#linker),
-            editLink: this.#linker.edit.bind(this.#linker),
-            closeLink: this.#linker.close.bind(this.#linker),
-            submitLink: () => this.#linker.submit(),
-            checkLink: () => this.#linker.check(),
+            ...this.#linker,
             attachPreview: this.#preview.attach.bind(this.#preview),
             attachMap: this.#map.attach.bind(this.#map),
             compassMap: () => this.#map.port,

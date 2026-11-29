@@ -3,7 +3,8 @@
 import { FIRESTORE_PATHS } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
-import { archiveJoinCandidates, archiveJoinIntents, joinArchiveMaps } from '../../src/imagery/archive-join.js';
+import { archiveJoinCandidates, joinArchiveMaps } from '../../src/imagery/archive-join.js';
+import { archiveJoinIntents } from '../../src/imagery/lazy-intents.js';
 import { failure, settle } from '../app/fakes.js';
 import { answer, at, CITY, callsOf, imageryWorld, VERSIONS, versionDoc } from './world.js';
 

@@ -1,5 +1,5 @@
 import { FIRESTORE_PATHS, type LayerDoc } from '@hcm/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { layersModule } from '../../src/layers/layers.js';
 import { publishCheck, type LayersState } from '../../src/layers/state.js';
@@ -20,6 +20,14 @@ function open(seed: Readonly<Record<string, LayerDoc>> = { corona: layerDoc() },
     store.intents.attachPreview(preview);
     store.open(params);
     return { world, store, states, preview };
+}
+
+/** Opens the Link dialog and waits for its lazy chunk (`link-door.ts`). */
+async function linkOpened(store: ReturnType<typeof open>['store']): Promise<void> {
+    store.intents.openLink();
+    await vi.waitFor(() => {
+        expect(store.state.link).not.toBeNull();
+    });
 }
 
 function stored(world: ContentWorld, id: string): Record<string, unknown> | undefined {
@@ -296,7 +304,7 @@ describe('linking a layer', () => {
         const { store, world } = open();
         world.callables.answer('layers.link', () => ({ layerId: 'planul-1911' }));
 
-        store.intents.openLink();
+        await linkOpened(store);
         store.intents.openLink();
         store.intents.editLink({ address: 'e2e-user.plan-1911', labelRo: 'Planul 1911', year: '1911' });
         const id = await store.intents.submitLink();
@@ -310,7 +318,7 @@ describe('linking a layer', () => {
 
     it('badPath_issuesShowOnlyOnceTheAdminTriedAndAForeignTilesetAtOnce', async () => {
         const { store, world } = open();
-        store.intents.openLink();
+        await linkOpened(store);
         store.intents.editLink({ address: 'bad' });
         expect(store.state.link?.issues).toEqual([]);
 
@@ -327,7 +335,7 @@ describe('linking a layer', () => {
     it('badPath_theServersRefusalStaysInTheDialog', async () => {
         const { store, world } = open();
         world.callables.fail('layers.link', failure('already-exists', 'apiError.layers.alreadyLinked', { layer: 'Plan' }));
-        store.intents.openLink();
+        await linkOpened(store);
         store.intents.editLink({ address: 'https://tiles.example.test/{z}/{x}/{y}.png', labelRo: 'Plan', year: '1911', tileSize: 512 });
         expect(store.state.link?.origins).toEqual(['https://tiles.example.test']);
 
@@ -347,7 +355,7 @@ describe('linking a layer: Check (M3, imagery.probeTiles)', () => {
     it('happyPath_checkAsksOneTileAndANewAddressForgetsTheAnswer', async () => {
         const { store, world } = open();
         world.callables.answer('imagery.probeTiles', () => ({ contentType: 'image/png', tile: { z: 12, x: 2337, y: 1489 } }));
-        store.intents.openLink();
+        await linkOpened(store);
         store.intents.editLink({ address: XYZ, tileSize: 512 });
 
         const checking = store.intents.checkLink();
@@ -370,7 +378,7 @@ describe('linking a layer: Check (M3, imagery.probeTiles)', () => {
         const { store, world } = open();
         world.callables.fail('imagery.probeTiles', failure('failed-precondition', 'apiError.imagery.tilesNotImage'));
         world.callables.answer('layers.link', () => ({ layerId: 'plan' }));
-        store.intents.openLink();
+        await linkOpened(store);
         store.intents.editLink({ address: XYZ, labelRo: 'Plan', year: '1911' });
 
         await store.intents.checkLink();
@@ -396,7 +404,7 @@ describe('linking a layer: Check (M3, imagery.probeTiles)', () => {
 
     it('badPath_anAddressItsOwnChecksRefuseIsNeverAsked', async () => {
         const { store, world } = open();
-        store.intents.openLink();
+        await linkOpened(store);
         store.intents.editLink({ address: 'http://tiles.example.test/{z}/{x}/{y}.png' });
         await store.intents.checkLink();
         const invalid = store.state.link;
@@ -422,7 +430,7 @@ describe('linking a layer: Check (M3, imagery.probeTiles)', () => {
                     pending.resolve = done;
                 }),
         );
-        store.intents.openLink();
+        await linkOpened(store);
         store.intents.editLink({ address: XYZ });
         const checking = store.intents.checkLink();
         store.intents.editLink({ address: `${XYZ}?v=2` });

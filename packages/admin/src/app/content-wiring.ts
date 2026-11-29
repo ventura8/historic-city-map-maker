@@ -10,10 +10,10 @@ import { loadTerraDraw } from '@hcm/ui/map/draw';
 import type { AreaServiceParts } from '../content/services.js';
 import { documentsPort } from '../firebase/adapters.js';
 import type { FirebaseHandles } from '../firebase/app.js';
-import { firebaseSdk } from '../firebase/sdk.js';
-import { FILES_SDK, firebaseFiles } from '../firebase/files.js';
+import { firebaseSdk, loadStorageSdk } from '../firebase/sdk.js';
+import { firebaseFiles } from '../firebase/files.js';
 import { firebasePush, loadMessagingSdk, standInPush, type PushScope } from '../firebase/messaging.js';
-import { firebaseUploads, UPLOAD_SDK } from '../firebase/uploads.js';
+import { firebaseUploads } from '../firebase/uploads.js';
 import { browserPictures } from '../imagery/pictures.js';
 import { cropChunkLoader } from '../layers/crop-chunk.js';
 import { adminMapFactoryOf } from '../map/wiring.js';
@@ -44,7 +44,7 @@ function pushOf(sources: AreaServiceSources) {
 export function areaServices(sources: AreaServiceSources): AreaServiceParts {
     return {
         // [section photos] owner: photos
-        uploads: firebaseUploads(UPLOAD_SDK, sources.handles.storage),
+        uploads: firebaseUploads(loadStorageSdk, sources.handles.storage),
         // [end photos]
         // [section pois] owner: pois
         maps: adminMapFactoryOf({
@@ -58,7 +58,7 @@ export function areaServices(sources: AreaServiceSources): AreaServiceParts {
         }),
         // [end pois]
         // [section imagery] owner: admin-imagery
-        files: firebaseFiles(FILES_SDK, sources.handles.storage, globalThis, createLogger('admin-files')),
+        files: firebaseFiles(loadStorageSdk, sources.handles.storage, globalThis, createLogger('admin-files')),
         pictures: browserPictures(globalThis),
         layerCrop: cropChunkLoader(() => globalThis.customElements),
         ...(sources.autoSearch === undefined ? {} : { autoSearch: sources.autoSearch }),

@@ -5,24 +5,17 @@
  * frame USGS scanned meanwhile (`apiError.usgs.alreadyAvailable`) turns free and its card goes with it: that refusal is
  * also the snackbar's, so the admin reads why on the scene's page (the 2026-10-24 review). Everything after the mark is
  * the server's: the scene's live document shows each step. The owner's report of 2026-11-13: **Not useful** with why, and its
- * Undo (`imagery.markScene`), run the same way, one at a time, a refusal on the scene's page.
+ * Undo (`imagery.markScene`), run the same way, one at a time, a refusal on the scene's page. A lazy chunk of its own
+ * (`order-actions`), fetched on the first action (`orderIntents` in `../lazy-intents.ts`); the idle state is `idle.ts`.
  */
 import type { CallableResponse, UnusableReason } from '@hcm/shared';
 
 import type { ContentServices } from '../../content/services.js';
 import type { NoticeInput } from '../../state/state.js';
 import { refusalOf } from '../api.js';
+import { IDLE_ORDERS, type OrderAction, type OrderActionsState } from './idle.js';
 
-export type OrderAction = 'mark' | 'check' | 'cancel' | 'unusable';
-
-export interface OrderActionsState {
-    /** The action running, for which scene. */
-    readonly ordering: { readonly id: string; readonly action: OrderAction } | null;
-    /** The last refusal, on its scene's card. */
-    readonly orderRefusal: { readonly id: string; readonly notice: NoticeInput; readonly action?: 'unusable' } | null;
-}
-
-export const IDLE_ORDERS: OrderActionsState = { ordering: null, orderRefusal: null };
+export type { OrderAction, OrderActionsState } from './idle.js';
 
 /** What "Check now" found, in words. */
 function checkedNotice(answer: CallableResponse<'usgs.checkOrder'>): NoticeInput {

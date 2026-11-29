@@ -6,7 +6,7 @@
  * and its node tests a fake. The type of a file is decided by the server's sniffing, never here
  * (`design-review-security-cost.md` §1.5): the content type sent is what the Storage rules ask for.
  */
-import { ref, uploadBytesResumable, type FirebaseStorage, type StorageReference, type UploadMetadata } from 'firebase/storage';
+import type { FirebaseStorage, StorageReference, UploadMetadata } from 'firebase/storage';
 
 export interface UploadProgress {
     readonly sent: number;
@@ -51,8 +51,8 @@ export interface UploadSdk {
     uploadBytesResumable(reference: StorageReference, data: Blob, metadata: UploadMetadata): SdkUploadTask;
 }
 
-/** The SDK's own functions (the entry's table). */
-export const UPLOAD_SDK: UploadSdk = { ref, uploadBytesResumable };
+/** The SDK's table, loaded with the first upload (the entry passes `loadStorageSdk`, the lazy `storage-sdk` chunk). */
+export type LoadUploadSdk = () => Promise<UploadSdk>;
 
 const REASONS: Readonly<Record<string, 'cancelled' | 'interrupted' | 'denied'>> = {
     'storage/canceled': 'cancelled',
@@ -66,30 +66,47 @@ export function uploadEndOf(code: string): UploadEnd {
     return { ok: false, reason: REASONS[code] ?? 'failed' };
 }
 
-/** `UploadPort` over Firebase Storage. */
-export function firebaseUploads(sdk: UploadSdk, storage: () => FirebaseStorage): UploadPort {
+/** The SDK's task's end: progress reported, settled once by the task's error or completion. */
+function settle(task: SdkUploadTask, progress: (progress: UploadProgress) => void): Promise<UploadEnd> {
+    return new Promise<UploadEnd>((resolve) => {
+        task.on(
+            'state_changed',
+            (snapshot) => {
+                progress({ sent: snapshot.bytesTransferred, total: snapshot.totalBytes });
+            },
+            (error) => {
+                resolve(uploadEndOf(error.code));
+            },
+            () => {
+                resolve({ ok: true });
+            },
+        );
+    });
+}
+
+/**
+ * `UploadPort` over Firebase Storage. The SDK and the bucket arrive first (the lazy `storage-sdk` chunk): a Cancel before
+ * then ends the upload as cancelled without starting it, and a chunk that does not arrive ends it as failed.
+ */
+export function firebaseUploads(load: LoadUploadSdk, storage: () => Promise<FirebaseStorage>): UploadPort {
     return {
         start: (request, progress) => {
             const metadata: UploadMetadata = { contentType: request.contentType, customMetadata: { ...request.customMetadata } };
-            const task = sdk.uploadBytesResumable(sdk.ref(storage(), request.path), request.data, metadata);
-            const finished = new Promise<UploadEnd>((resolve) => {
-                task.on(
-                    'state_changed',
-                    (snapshot) => {
-                        progress({ sent: snapshot.bytesTransferred, total: snapshot.totalBytes });
-                    },
-                    (error) => {
-                        resolve(uploadEndOf(error.code));
-                    },
-                    () => {
-                        resolve({ ok: true });
-                    },
-                );
-            });
+            let task: SdkUploadTask | null = null;
+            let cancelled = false;
+            const run = async (): Promise<UploadEnd> => {
+                const [sdk, bucket] = await Promise.all([load(), storage()]);
+                if (cancelled) {
+                    return uploadEndOf('storage/canceled');
+                }
+                task = sdk.uploadBytesResumable(sdk.ref(bucket, request.path), request.data, metadata);
+                return settle(task, progress);
+            };
             return {
-                finished,
+                finished: run().catch(() => uploadEndOf('')),
                 cancel: () => {
-                    task.cancel();
+                    cancelled = true;
+                    task?.cancel();
                 },
             };
         },

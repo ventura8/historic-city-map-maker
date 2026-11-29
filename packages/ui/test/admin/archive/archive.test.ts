@@ -21,8 +21,8 @@ import { overallPercent, stateText, totalText } from '../../../src/admin/archive
 import { cleanup, fixture } from '../../helpers.js';
 import { deep, deepAll, deepText, updated } from '../shell/fake-app.js';
 
-defineArchiveElements();
-defineArchiveElements();
+await defineArchiveElements();
+await defineArchiveElements();
 
 const ARCHIVE = 'ar-0123456789abcdef';
 

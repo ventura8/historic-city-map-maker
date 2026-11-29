@@ -11,7 +11,6 @@ import type { AreaModule, AreaStore } from '../content/areas.js';
 import type { ContentServices } from '../content/services.js';
 import { Store } from '../state/store.js';
 import { callImagery, refusalOf, removeIntent } from './api.js';
-import { archiveJoinIntents } from './archive-join.js';
 import { BrowseImages } from './browse.js';
 import { ImageryFeeds, type FeedsPatch } from './feeds.js';
 import { resumeGuard } from './guard.js';
@@ -19,10 +18,9 @@ import { JoinActions } from './join.js';
 import { NO_FILES } from './files.js';
 import { BROWSE_PICTURE, ImageryMap, sceneCorners } from './imagery-map.js';
 import { sceneNamed, visibleScenes, wantsMore, type SceneFilters, type SceneItem } from './model.js';
-import { OrderActions } from './orders/actions.js';
+import { archiveJoinIntents, orderIntents, uploadDoor, type UploadDoor } from './lazy-intents.js';
 import { HarvestSearch } from './search.js';
 import { INITIAL_IMAGERY, type ImageryDetail, type ImageryIntents, type ImageryState } from './state.js';
-import { RasterUploader } from './upload.js';
 import { VersionPage, type VersionPageState } from './version.js';
 import { VersionImage } from './version-image.js';
 import { versionPageIntents, type VersionPageIntents } from './version-intents.js';
@@ -65,10 +63,9 @@ class ImageryStore implements AreaStore<ImageryState, ImageryIntents> {
     readonly #feeds: ImageryFeeds;
     readonly #search: HarvestSearch;
     readonly #browse: BrowseImages;
-    readonly #uploader: RasterUploader;
+    readonly #uploader: UploadDoor;
     readonly #version: VersionPage;
     readonly #map: ImageryMap;
-    readonly #orders: OrderActions;
     readonly #join: JoinActions;
     readonly #image: VersionImage;
     readonly #thumbs: VersionThumbs;
@@ -92,9 +89,13 @@ class ImageryStore implements AreaStore<ImageryState, ImageryIntents> {
         this.#browse = new BrowseImages(services, files, (browse) => {
             this.#cell.update({ browse });
         });
-        this.#uploader = new RasterUploader(services, services.uploads, (upload) => {
-            this.#cell.update({ upload });
-        });
+        this.#uploader = uploadDoor(
+            services,
+            (upload) => {
+                this.#cell.update({ upload });
+            },
+            () => this.#cell.state.replaceLayer,
+        );
         this.#version = new VersionPage(services, files, (version) => {
             this.#versionChanged(version);
         });
@@ -118,9 +119,6 @@ class ImageryStore implements AreaStore<ImageryState, ImageryIntents> {
             changed: (thumbs) => {
                 this.#cell.update({ thumbs });
             },
-        });
-        this.#orders = new OrderActions(services, (orders) => {
-            this.#cell.update(orders);
         });
         this.#join = new JoinActions(services, (join) => {
             this.#cell.update(join);
@@ -161,24 +159,28 @@ class ImageryStore implements AreaStore<ImageryState, ImageryIntents> {
 
     /** A GeoTIFF still being sent or checked: a reload would end it. */
     busy(): boolean {
-        return this.#uploader.busy;
+        return this.#uploader.busy();
     }
 
     destroy(): void {
         this.close();
-        this.#uploader.reset();
+        this.#uploader.intents.resetUpload();
         this.#join.stop();
     }
 
     #intents(): ImageryIntents {
         const resumeGuard = (): Promise<boolean> => this.#resumeGuard();
+        // M4: the order card's actions (`docs/research/M4-interfaces.md` §1.7), a lazy chunk of their own.
+        const orders = orderIntents(this.#services, (state) => {
+            this.#cell.update(state);
+        });
         return {
-            ...{ ...this.#findIntents(), ...this.#versionIntents(), ...this.#uploadIntents(), ...this.#orderIntents(), resumeGuard },
+            ...{ ...this.#findIntents(), ...this.#versionIntents(), ...this.#uploader.intents, ...orders, resumeGuard },
             ...{ joinFrames: (entityIds: readonly string[]) => this.#join.join(entityIds), ...archiveJoinIntents(this.#services) },
             ...{ addTargetYear: (year: number) => this.#addYear(year), removeVersion: removeIntent(this.#services) },
             archive: async () => (await import('../archive/archive.js')).createArchiveFeed(this.#services),
             archiveElements: async () => {
-                (await import('../archive/archive.js')).defineArchiveElements();
+                await (await import('../archive/archive.js')).defineArchiveElements();
             },
         };
     }
@@ -188,17 +190,6 @@ class ImageryStore implements AreaStore<ImageryState, ImageryIntents> {
         const { cityImagery: imagery, cityVersion: version } = this.#feeds;
         const target = { settings: this.#cell.state.settings, imagery, version, search: () => this.#search.search() };
         return this.#join.addYear(year, target);
-    }
-
-    /** M4: the order card (`docs/research/M4-interfaces.md` §1.7). */
-    #orderIntents(): Pick<ImageryIntents, 'markOrdered' | 'checkOrder' | 'cancelOrder' | 'markUnusable'> {
-        const orders = this.#orders;
-        return {
-            markOrdered: (id) => orders.markOrdered(id),
-            checkOrder: (id) => orders.checkOrder(id),
-            cancelOrder: (id) => orders.cancelOrder(id),
-            markUnusable: (id, reason) => orders.markUnusable(id, reason),
-        };
     }
 
     /** Find: the tabs, the filters, the search, the scenes and their import. */
@@ -243,26 +234,6 @@ class ImageryStore implements AreaStore<ImageryState, ImageryIntents> {
             },
             zoomBy: (delta) => {
                 this.#map.zoomBy(delta);
-            },
-        };
-    }
-
-    /** The GeoTIFF upload. */
-    #uploadIntents(): Pick<ImageryIntents, 'chooseFile' | 'setYear' | 'startUpload' | 'cancelUpload' | 'resetUpload'> {
-        const uploader = this.#uploader;
-        return {
-            chooseFile: (file) => uploader.choose(file, this.#cell.state.replaceLayer),
-            setYear: (text) => {
-                uploader.setYear(text);
-            },
-            startUpload: () => {
-                uploader.start();
-            },
-            cancelUpload: () => {
-                uploader.cancel();
-            },
-            resetUpload: () => {
-                uploader.reset();
             },
         };
     }

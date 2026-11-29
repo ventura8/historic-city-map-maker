@@ -7385,3 +7385,15 @@ A tool configuration change that keeps the runners working within a machine CPU 
 ## 257. Mapbox Satellite as a photo-placement background (2026-11-28) — APPLIED (the owner's decision)
 
 The admin's photo editor may show today's Mapbox Satellite (`mapbox.satellite`, `packages/admin/src/photos/backgrounds.ts`, added in t864) behind the map where an editor places a photo's viewpoint and view cone. The owner kept it after this question: the point is placed by eye, nothing is traced or extracted from the imagery, and the photo is shown again on a Mapbox map. The hard rule stays as written for imagery: Mapbox Satellite is never used to align imagery, so the georeferencer, the pipeline and every calibration step keep OSM and Sentinel-2 as their only references, and the georeferencer's firewall keeps blocking it. Rejected: replacing it with Sentinel-2 cloudless in the photo editor (10 m is coarse for a street-level viewpoint).
+
+## 258. The admin's bundle back within its budgets by lazy chunks, no budget raised (2026-11-29) — APPLIED (coordinator's task: no budget number changes)
+
+The beta.2 build failed `scripts/ci/check_bundle_budget.py` on the entry (451.6 KB of 450) and on `archive`, `editor-shared`, `imagery` and `layers`. Every number in the script stays; seven new chunks got rows of their own (measured plus about 20 %, rounded up), and the total stays within 900 KB (869.4 KB):
+
+- `storage-sdk` (12): `firebase/storage` (`packages/admin/src/firebase/storage-sdk.ts`), out of the entry, fetched on the first upload or read of the private bucket. `FirebaseHandles.storage` returns a promise; an upload whose chunk does not arrive ends `failed`, a read returns nothing (logged), and an upload cancelled before the SDK arrives never starts. The entry is 442.6 KB.
+- `analytics-batch` (1): what the Statistics view's numbers and Home's Visitors reports share (`packages/admin/src/google/analytics-batch.ts`), so `analytics-data.ts` is again a chunk of its own (1.5 KB of 2) instead of 1.6 KB of `editor-shared` (now 17.5 KB of 18).
+- `upload` (2), `order-actions` (1) and `archive-join` (1): the Imagery area's GeoTIFF upload, the order card's actions and Join with…, behind `packages/admin/src/imagery/lazy-intents.ts`; `imagery` is 20.8 KB of 21. Their states' idle values stay in the area (`upload-state.ts`, `orders/idle.ts`).
+- `linker` (2): the layers' Link dialog's state and calls, behind `packages/admin/src/layers/link-door.ts`, fetched when the dialog opens, as its element already was (§252); `layers` is 9.4 KB of 10.
+- `hcm-archive-report` (4): an archive's scan report, fetched at once beside the `archive` chunk (`defineArchiveElements` resolves once both are defined), so `archive` is 8.1 KB of 10.
+
+The doors (`packages/admin/src/content/lazy-part.ts`) fetch a part on its first use and call it in the same turn once it is here; before it arrives nothing of it is open; a chunk that does not arrive is said with `adminShell.page.failed` and fetched again on the next use.

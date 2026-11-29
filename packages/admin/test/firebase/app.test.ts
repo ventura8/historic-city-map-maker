@@ -32,11 +32,14 @@ function fakeSdk() {
         browserPopupRedirectResolver: 'popup',
         getFunctions: record('getFunctions', { functions: true }),
         getFirestore: record('getFirestore', { firestore: true }),
-        getStorage: record('getStorage', { storage: true }),
+        loadStorage: () =>
+            Promise.resolve({
+                getStorage: record('getStorage', { storage: true }),
+                connectStorageEmulator: record('connectStorageEmulator'),
+            }),
         connectAuthEmulator: record('connectAuthEmulator'),
         connectFunctionsEmulator: record('connectFunctionsEmulator'),
         connectFirestoreEmulator: record('connectFirestoreEmulator'),
-        connectStorageEmulator: record('connectStorageEmulator'),
     };
     return { sdk: sdk as unknown as FirebaseSdk, calls };
 }
@@ -48,7 +51,7 @@ const ADMIN_ORIGIN = 'https://demo-hcm-admin.web.app';
 const AUTH = 'initializeAuth {"persistence":"session"}';
 
 describe('initFirebase', () => {
-    it('happyPath_productionWithAnAppCheckKeyAndLazyFirestoreAndStorage', () => {
+    it('happyPath_productionWithAnAppCheckKeyAndLazyFirestoreAndStorage', async () => {
         const { sdk, calls } = fakeSdk();
 
         const handles = initFirebase(
@@ -66,11 +69,12 @@ describe('initFirebase', () => {
             `getFunctions "${FUNCTIONS_REGION}"`,
         ]);
         expect(handles.firestore()).toBe(handles.firestore());
-        expect(handles.storage()).toEqual({ storage: true });
+        expect(handles.storage()).toBe(handles.storage());
+        await expect(handles.storage()).resolves.toEqual({ storage: true });
         expect(calls.slice(5)).toEqual(['getFirestore', 'getStorage']);
     });
 
-    it('happyPath_theE2eBuildUsesTheEmulatorsAndNoAppCheck', () => {
+    it('happyPath_theE2eBuildUsesTheEmulatorsAndNoAppCheck', async () => {
         const { sdk, calls } = fakeSdk();
 
         const handles = initFirebase(
@@ -80,7 +84,7 @@ describe('initFirebase', () => {
             { emulators: true, origin: ADMIN_ORIGIN },
         );
         handles.firestore();
-        handles.storage();
+        await handles.storage();
 
         expect(calls).toEqual([
             'initializeApp',
@@ -93,6 +97,23 @@ describe('initFirebase', () => {
             'getStorage',
             `connectStorageEmulator "127.0.0.1" ${String(EMULATOR_PORTS.storage)}`,
         ]);
+    });
+
+    it('badPath_aStorageChunkThatDoesNotArriveIsTriedAgainOnTheNextUse', async () => {
+        const { sdk, calls } = fakeSdk();
+        const table = { getStorage: () => ({ storage: true }), connectStorageEmulator: () => undefined };
+        const loads = [Promise.reject(new Error('chunk failed')), Promise.resolve(table)];
+        const handles = initFirebase(
+            { ...sdk, loadStorage: () => loads.shift() } as unknown as FirebaseSdk,
+            E2E_WEB_CONFIG,
+            { release: 'r' },
+            { emulators: false, origin: ADMIN_ORIGIN },
+        );
+
+        await expect(handles.storage()).rejects.toThrow('chunk failed');
+        await expect(handles.storage()).resolves.toEqual({ storage: true });
+        expect(loads).toEqual([]);
+        expect(calls).not.toContain('getStorage');
     });
 
     it('badPath_theSignInIsNeverKeptWhereTheWholeOriginReadsIt', () => {
@@ -172,20 +193,27 @@ describe('the SDK modules', () => {
     it('happyPath_theTestsAndTheE2eBuildConnectToTheEmulators_badPath_theProductionBuildCarriesNoConnector', async () => {
         // DECISIONS-for-review.md §81e: production's table holds a refusal instead, so the bundler drops the connectors.
         const { connectAuthEmulator } = await import('firebase/auth');
+        const { connectStorageEmulator } = await import('firebase/storage');
         expect(firebaseSdk.connectAuthEmulator).toBe(connectAuthEmulator);
+        expect((await firebaseSdk.loadStorage()).connectStorageEmulator).toBe(connectStorageEmulator);
         vi.stubEnv('MODE', 'production');
         vi.resetModules();
         try {
             const production = (await import('../../src/firebase/sdk.js')).firebaseSdk;
+            const storage = await production.loadStorage();
             const connectors = [
                 production.connectAuthEmulator,
                 production.connectFunctionsEmulator,
                 production.connectFirestoreEmulator,
-                production.connectStorageEmulator,
+                storage.connectStorageEmulator,
             ];
             expect(connectors.every((connect) => connect !== connectAuthEmulator)).toBe(true);
+            expect(connectors.every((connect) => connect !== connectStorageEmulator)).toBe(true);
             expect(() => {
-                production.connectStorageEmulator({} as never, '127.0.0.1', 9199);
+                storage.connectStorageEmulator({} as never, '127.0.0.1', 9199);
+            }).toThrow('connects to no emulator');
+            expect(() => {
+                production.connectAuthEmulator({} as never, 'http://127.0.0.1:9099');
             }).toThrow('connects to no emulator');
         } finally {
             vi.unstubAllEnvs();

@@ -6,7 +6,7 @@
  * `admin-firebase-sdk-only-in-adapters`); the imagery screens and their node tests see the port.
  */
 import type { Logger } from '@hcm/shared';
-import { getBlob, ref, type FirebaseStorage, type StorageReference } from 'firebase/storage';
+import type { FirebaseStorage, StorageReference } from 'firebase/storage';
 
 import type { FilePort } from '../imagery/files.js';
 
@@ -16,7 +16,8 @@ export interface FilesSdk {
     getBlob(reference: StorageReference): Promise<Blob>;
 }
 
-export const FILES_SDK: FilesSdk = { ref, getBlob };
+/** The SDK's table, loaded on the first read (the entry passes `loadStorageSdk`, the lazy `storage-sdk` chunk). */
+export type LoadFilesSdk = () => Promise<FilesSdk>;
 
 /** What the adapter needs of the page. */
 export interface FileScope {
@@ -28,10 +29,11 @@ export interface FileScope {
 /** A downloaded file's address is freed after this long (the browser has started saving it by then). */
 const RELEASE_AFTER_MS = 60_000;
 
-export function firebaseFiles(sdk: FilesSdk, storage: () => FirebaseStorage, scope: FileScope, log: Logger): FilePort {
+export function firebaseFiles(load: LoadFilesSdk, storage: () => Promise<FirebaseStorage>, scope: FileScope, log: Logger): FilePort {
     const read = async (path: string): Promise<Blob | null> => {
         try {
-            return await sdk.getBlob(sdk.ref(storage(), path));
+            const [sdk, bucket] = await Promise.all([load(), storage()]);
+            return await sdk.getBlob(sdk.ref(bucket, path));
         } catch (error) {
             log.warn('a file of the private bucket could not be read', { path, error: String(error) });
             return null;

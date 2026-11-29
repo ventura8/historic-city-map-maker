@@ -1,6 +1,21 @@
-import { missingParameters, NOT_SET, parametersOf, usableParameters, type StatisticsPending } from './analytics-fields.js';
+import {
+    batch,
+    counts,
+    dim,
+    eventIn,
+    eventIs,
+    fieldsOf,
+    num,
+    parametersOf,
+    rowsOf,
+    VIEWER_ROLE,
+    type Ask,
+    type NamedCount,
+    type ReportSpec,
+    type StatisticsDays,
+} from './analytics-batch.js';
+import { missingParameters, NOT_SET, usableParameters, type StatisticsPending } from './analytics-fields.js';
 import { StatisticsProblem } from './statistics-problem.js';
-import { at, list, records, stringAt } from './json.js';
 import { createGoogleTransport, type GoogleTransport, type GoogleTransportOptions } from './transport.js';
 
 /**
@@ -13,21 +28,12 @@ import { createGoogleTransport, type GoogleTransport, type GoogleTransportOption
  * fetched on the button's click only.
  */
 
-export const DATA_API = 'https://analyticsdata.googleapis.com/v1beta';
-/** What a refusal names: the GA4 role the account needs on the property. */
-export const VIEWER_ROLE = 'Viewer (Google Analytics)';
 /** The viewer's key actions the overview counts. */
 export const KEY_EVENTS: readonly string[] = ['year_change', 'compass_reset', 'layer_toggle', 'photo_open', 'compare_open', 'share'];
 const TOP = 10;
 
-export type StatisticsDays = 7 | 28 | 90;
-
 export type { PendingReason, StatisticsPending } from './analytics-fields.js';
-
-export interface NamedCount {
-    readonly name: string;
-    readonly count: number;
-}
+export type { NamedCount, StatisticsDays } from './analytics-batch.js';
 
 export interface StepNumbers {
     readonly wizard: string;
@@ -83,101 +89,6 @@ export interface VisitorSummary {
     readonly years: readonly NamedCount[];
     readonly layers: readonly NamedCount[];
     readonly photos: readonly NamedCount[];
-}
-
-type Filter = Readonly<Record<string, unknown>>;
-
-export interface ReportSpec {
-    readonly dimensions?: readonly string[];
-    readonly metrics: readonly string[];
-    readonly filter?: Filter;
-    readonly limit?: number;
-    readonly orderBy?: string;
-}
-
-export function eventIs(value: string): Filter {
-    return { filter: { fieldName: 'eventName', stringFilter: { value } } };
-}
-
-function eventIn(values: readonly string[]): Filter {
-    return { filter: { fieldName: 'eventName', inListFilter: { values } } };
-}
-
-function requestOf(spec: ReportSpec, days: StatisticsDays): Readonly<Record<string, unknown>> {
-    return {
-        dateRanges: [{ startDate: `${String(days)}daysAgo`, endDate: 'today' }],
-        dimensions: (spec.dimensions ?? []).map((name) => ({ name })),
-        metrics: spec.metrics.map((name) => ({ name })),
-        ...(spec.filter === undefined ? {} : { dimensionFilter: spec.filter }),
-        ...(spec.orderBy === undefined ? {} : { orderBys: [{ metric: { metricName: spec.orderBy }, desc: true }] }),
-        limit: spec.limit ?? 1000,
-    };
-}
-
-/** One row of a report: its dimension values and its metric values as numbers. */
-interface Row {
-    readonly dims: readonly string[];
-    readonly values: readonly number[];
-}
-
-export function rowsOf(report: unknown): readonly Row[] {
-    return records(at(report, 'rows')).map((row) => ({
-        dims: list(row['dimensionValues']).map((value) => stringAt(value, 'value') ?? ''),
-        values: list(row['metricValues']).map((value) => Number(stringAt(value, 'value') ?? '0') || 0),
-    }));
-}
-
-/** A row's dimension `index`, empty when absent. */
-export function dim(row: Row, index: number): string {
-    return row.dims[index] ?? '';
-}
-
-/** A row's metric `index`, zero when absent. */
-export function num(row: Row, index: number): number {
-    return row.values[index] ?? 0;
-}
-
-export function counts(report: unknown): readonly NamedCount[] {
-    return rowsOf(report).map((row) => ({ name: dim(row, 0), count: num(row, 0) }));
-}
-
-function fieldsOf(spec: ReportSpec): readonly string[] {
-    return [...(spec.dimensions ?? []), ...spec.metrics];
-}
-
-/** One period's question: its days and the custom parameters the property's reports can use. */
-export interface Ask {
-    readonly days: StatisticsDays;
-    readonly usable: ReadonlySet<string>;
-}
-
-/** The reports of `specs` in order; a report naming a parameter GA4 cannot use is not asked and reads as empty. */
-export async function batch(
-    transport: GoogleTransport,
-    property: string,
-    specs: readonly ReportSpec[],
-    ask: Ask,
-): Promise<readonly unknown[]> {
-    const asks = (spec: ReportSpec): boolean => parametersOf(fieldsOf(spec)).every((name) => ask.usable.has(name));
-    const asked = specs.filter(asks);
-    const queue = asked.length === 0 ? [] : [...(await runReports(transport, property, asked, ask.days))];
-    return specs.map((spec) => (asks(spec) ? queue.shift() : undefined) ?? {});
-}
-
-async function runReports(
-    transport: GoogleTransport,
-    property: string,
-    specs: readonly ReportSpec[],
-    days: StatisticsDays,
-): Promise<readonly unknown[]> {
-    const answer = await transport.call({
-        operation: 'analytics-data.batchRunReports',
-        method: 'POST',
-        url: `${DATA_API}/${property}:batchRunReports`,
-        body: { requests: specs.map((spec) => requestOf(spec, days)) },
-        role: VIEWER_ROLE,
-    });
-    return list(at(answer, 'reports'));
 }
 
 const WIZARD_REPORTS: readonly ReportSpec[] = [

@@ -4779,8 +4779,7 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - **Bound what a callable decodes (an output pixel budget, a sequential read) instead of raising its memory past the ceiling.**
 
 832. **A matcher’s working size reached the archive tiles** (2026-11-29).
-
-    The waiting path stored a reduced working image. Once the job files expired, owner calibration could warp only those pixels. Keep the original or a windowed native mosaic as the version scan. Exercise both former size caps with a long, narrow fixture and check the stored scan, warp dimensions and suggested points.
+    - The waiting path stored a reduced working image. Once the job files expired, owner calibration could warp only those pixels. Keep the original or a windowed native mosaic as the version scan. Exercise both former size caps with a long, narrow fixture and check the stored scan, warp dimensions and suggested points.
 
 833. **Release gates went red from tests that pinned counts and examples the features changed** (2026-11-29).
     - Seen: the `@hcm/shared` export list, the admin's registry count (109 → 110 with `imagery.keepMapPicture`) and the viewer catalogue test's "Persian is partial" failed on `all` for v1.0.0-beta.2.
@@ -4794,3 +4793,9 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Fix: `seed_landsat` seeds the scene's coverage and resolution; the fake answers `worker.device` with a pending code (counted in `device_polls`, not in `calls`); the happy fit uses a 6-pixel blur, the measured spread in its comment.
     - **When a step starts reading a new document or calling a new endpoint, give the integration fakes and fixtures that answer in the same change.**
 
+835. **The beta.2 admin build went over five bundle budgets, one of them hidden in another chunk** (2026-11-29).
+    - Seen: `check_bundle_budget.py` failed the entry (451.6 KB of 450) and `archive` 10.0, `editor-shared` 19.2, `imagery` 22.2 and `layers` 10.3 KB against 10, 18, 21 and 10.
+    - Cause: the entry carried the whole Firebase Storage SDK (about 10 KB) for the first upload; `analytics-data.ts`, a dynamic import of the Statistics wiring, was also imported statically by Home's `analytics-summary.ts`, so the `editor-shared` group (`minShareCount: 2`) took it and its own `analytics-data` chunk vanished; the Imagery and layers stores built every part (the upload, the order card's actions, Join with…, the Link dialog) at start-up.
+    - Fix: the Firebase Storage SDK in its own `storage-sdk` chunk behind `loadStorageSdk` (the Storage handle is now a promise); `analytics-batch.ts` holds what the two analytics chunks share; the upload, order actions, Join with… and the Link dialog behind small doors (`packages/admin/src/content/lazy-part.ts`) that fetch the part on first use and call it at once once it is here; the archive's scan report a chunk beside `archive`. No budget number changed; each new chunk got a row (DECISIONS-for-review.md §258).
+    - A code-splitting group cannot pull a module out of the one chunk that imports it: Rolldown's `mergeCommonChunks` puts it back (a group for `analytics-fields.ts` alone did nothing). Only a dynamic import, or a module two chunks share, makes a chunk.
+    - **Before raising a chunk's budget, look for a module that a static import moved into a shared chunk, and for a store part built at start-up that only a click uses.**

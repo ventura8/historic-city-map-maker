@@ -29,7 +29,12 @@ function world(blobs: Readonly<Record<string, Blob>>) {
         },
         setTimeout: (callback) => timers.push(callback),
     };
-    const files = firebaseFiles(sdk, () => ({}) as FirebaseStorage, scope, createLogger('files-test', { sink: recording.sink }));
+    const files = firebaseFiles(
+        () => Promise.resolve(sdk),
+        () => Promise.resolve({} as FirebaseStorage),
+        scope,
+        createLogger('files-test', { sink: recording.sink }),
+    );
     return { files, calls, timers, recording };
 }
 
@@ -58,6 +63,19 @@ describe('the private bucket files', () => {
             false,
         ]);
         expect(calls).toEqual([]);
+        expect(recording.records.at(-1)).toMatchObject({ level: 'warn', message: 'a file of the private bucket could not be read' });
+    });
+
+    it('badPath_theStorageChunkThatDoesNotArriveIsNoFileAndIsLogged', async () => {
+        const recording = createRecordingSink();
+        const files = firebaseFiles(
+            () => Promise.reject(new Error('chunk failed')),
+            () => Promise.resolve({} as FirebaseStorage),
+            globalThis,
+            createLogger('files-test', { sink: recording.sink }),
+        );
+
+        expect(await files.read('rasters/x/studio.tif')).toBeNull();
         expect(recording.records.at(-1)).toMatchObject({ level: 'warn', message: 'a file of the private bucket could not be read' });
     });
 });

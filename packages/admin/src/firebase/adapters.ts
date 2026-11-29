@@ -107,7 +107,8 @@ export function storagePort(sdk: FirebaseSdk, handles: Pick<FirebaseHandles, 'st
         upload: async (path, data, metadata) => {
             const custom = metadata.customMetadata === undefined ? {} : { customMetadata: { ...metadata.customMetadata } };
             const type = metadata.contentType === undefined ? {} : { contentType: metadata.contentType };
-            await sdk.uploadBytes(sdk.ref(handles.storage(), path), data, { ...type, ...custom });
+            const [storage, bucket] = await Promise.all([sdk.loadStorage(), handles.storage()]);
+            await storage.uploadBytes(storage.ref(bucket, path), data, { ...type, ...custom });
         },
     };
 }

@@ -90,6 +90,14 @@ const LEGACY_READ_MODULES = /packages[\\/]shared[\\/]src[\\/]schemas[\\/]legacy-
 const FUNNEL_MODULES =
     /packages[\\/](?:shared[\\/]src[\\/]telemetry[\\/]wizard-funnel|ui[\\/]src[\\/]admin[\\/][\w-]+[\\/][\w-]+-funnels?)\.ts$/;
 
+/**
+ * What the Statistics view's numbers (`analytics-data.ts`) and Home's Visitors reports (`analytics-summary.ts`) share
+ * (`packages/admin/src/google/analytics-batch.ts`): a chunk of its own beside those two, which always load together, so it
+ * stays out of `editor-shared`, where `analytics-data.ts` itself had gone while the summary imported it (1.6 KB of its 18;
+ * DECISIONS-for-review.md §203, §238).
+ */
+const ANALYTICS_BATCH_MODULES = /packages[\\/]admin[\\/]src[\\/]google[\\/]analytics-batch\.ts$/;
+
 /** M4: the editors' assists, their state and intents (`packages/admin/src/assist/`) and their slots (`packages/ui/src/admin/assist/`). */
 const ASSIST_MODULES = /packages[\\/](?:admin[\\/]src|ui[\\/]src[\\/]admin)[\\/]assist[\\/]/;
 
@@ -182,6 +190,7 @@ export default defineConfig({
                 // the place editor and the settings share (§78d). `georef-badges`: shared pair painters and the map overlay (§146).
                 // `georef-panes`: the georeferencer's panes, pair removal and the map pane's layers (§173).
                 // `legacy-reads`: the tolerant reads of older records, which Home and the Imagery pages share (§155).
+                // `analytics-batch`: what the Statistics view's numbers and Home's Visitors reports share (§203, §238).
                 // `funnels`: the wizards' funnel snapshots and the shared helper (§200).
                 // M7's `worker` chunk is no group: the natural chunk of its one dynamic entry (`src/worker/worker.ts`), whose
                 // namespace is the chunk's own (a group's needs Rolldown's runtime helper, a chunk of its own beside terra-draw's),
@@ -194,6 +203,7 @@ export default defineConfig({
                         { name: 'georef-badges', test: GEOREF_BADGE_MODULES, priority: 2 },
                         { name: 'georef-panes', test: GEOREF_PANE_MODULES, priority: 2 },
                         { name: 'legacy-reads', test: LEGACY_READ_MODULES, priority: 2 },
+                        { name: 'analytics-batch', test: ANALYTICS_BATCH_MODULES, priority: 2 },
                         { name: 'funnels', test: FUNNEL_MODULES, priority: 2 },
                         {
                             name: 'editor-texts',

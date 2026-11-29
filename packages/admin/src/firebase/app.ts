@@ -2,7 +2,7 @@
  * The admin's Firebase app (`docs/research/M2b-interfaces.md` §1.4 step 3): `initializeApp` with the web configuration,
  * App Check (reCAPTCHA Enterprise) only when `runtime.json` names a site key (never in start-up mode, the e2e build or
  * the first deploys), and in the `e2e` build Auth, Firestore, Storage and Functions on the emulators. Firestore and
- * Storage are created on first use, so start-up mode touches neither.
+ * Storage are created on first use, so start-up mode touches neither; Storage's SDK is a lazy chunk of its own (`storage-sdk.ts`).
  *
  * Where Auth keeps the signed-in owner depends on the origin (`DECISIONS-for-review.md` §73a, §210):
  * - on the admin's own site (`https://<project>-admin.web.app/admin/`, `runtime.json`'s `adminOrigin` naming the page's
@@ -37,7 +37,8 @@ export interface FirebaseHandles {
     readonly auth: Auth;
     readonly functions: Functions;
     readonly firestore: () => Firestore;
-    readonly storage: () => FirebaseStorage;
+    /** The private bucket's Storage, created on first use after the lazy Storage SDK arrives (`storage-sdk.ts`). */
+    readonly storage: () => Promise<FirebaseStorage>;
 }
 
 function once<T>(create: () => T): () => T {
@@ -91,14 +92,27 @@ export function initFirebase(sdk: FirebaseSdk, config: FirebaseWebConfig, runtim
         }
         return created;
     });
-    const storage = once(() => {
-        const created = sdk.getStorage(app);
+    return { app, auth, functions, firestore, storage: lazyStorage(sdk, app, emulators) };
+}
+
+/** Storage on first use; a failed fetch of the SDK's chunk is not kept, so the next upload or read tries again. */
+function lazyStorage(sdk: FirebaseSdk, app: FirebaseApp, emulators: boolean): () => Promise<FirebaseStorage> {
+    let pending: Promise<FirebaseStorage> | null = null;
+    const create = async (): Promise<FirebaseStorage> => {
+        const storage = await sdk.loadStorage();
+        const created = storage.getStorage(app);
         if (emulators) {
-            sdk.connectStorageEmulator(created, EMULATOR_HOST, EMULATOR_PORTS.storage);
+            storage.connectStorageEmulator(created, EMULATOR_HOST, EMULATOR_PORTS.storage);
         }
         return created;
-    });
-    return { app, auth, functions, firestore, storage };
+    };
+    return () => {
+        pending ??= create().catch((error: unknown) => {
+            pending = null;
+            throw error;
+        });
+        return pending;
+    };
 }
 
 /** The lazily imported field chunk (§76: web-vitals and the event guard), fetched with the analytics module. */

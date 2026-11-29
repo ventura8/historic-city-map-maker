@@ -29,7 +29,12 @@ function snapshot(data: Record<string, unknown> | null) {
 function world() {
     const auth: FakeAuthHandle = { currentUser: null };
     const answers = new Map<string, (data: unknown) => Promise<{ data: unknown }>>();
+    const storageSdk = {
+        ref: vi.fn((_storage: unknown, path: string) => ({ path })),
+        uploadBytes: vi.fn(() => Promise.resolve({})),
+    };
     const sdk = {
+        loadStorage: () => Promise.resolve(storageSdk),
         onAuthStateChanged: vi.fn((_auth: unknown, next: (user: typeof USER | null) => void) => {
             next(auth.currentUser);
             return () => undefined;
@@ -56,8 +61,6 @@ function world() {
         query: vi.fn((...parts: unknown[]) => parts),
         getDocs: vi.fn(() => Promise.resolve({ docs: [{ id: 'p1', data: () => ({ legacyId: 'x' }) }] })),
         serverTimestamp: vi.fn(() => 'SERVER_TIME'),
-        ref: vi.fn((_storage: unknown, path: string) => ({ path })),
-        uploadBytes: vi.fn(() => Promise.resolve({})),
         GoogleAuthProvider: Object.assign(
             class {
                 readonly scopes: string[] = [];
@@ -89,9 +92,9 @@ function world() {
         auth,
         functions: { functions: true },
         firestore: () => ({ firestore: true }),
-        storage: () => ({ storage: true }),
+        storage: () => Promise.resolve({ storage: true }),
     } as unknown as FirebaseHandles;
-    return { sdk, typed: sdk as unknown as FirebaseSdk, handles, auth, answers };
+    return { sdk, storageSdk, typed: sdk as unknown as FirebaseSdk, handles, auth, answers };
 }
 
 describe('authPort', () => {
@@ -214,7 +217,11 @@ describe('documentsPort and storagePort', () => {
         });
         await storage.upload('uploads/photos/bucharest/u/p/m.jpg', new Uint8Array([2]), {});
 
-        expect(w.sdk.uploadBytes.mock.calls.map((call) => (call as unknown[])[2])).toEqual([
+        expect(w.storageSdk.ref.mock.calls.map((call) => call[1])).toEqual([
+            'uploads/photos/bucharest/u/p/n.jpg',
+            'uploads/photos/bucharest/u/p/m.jpg',
+        ]);
+        expect(w.storageSdk.uploadBytes.mock.calls.map((call) => (call as unknown[])[2])).toEqual([
             { contentType: 'image/jpeg', customMetadata: { originalName: 'a.jpg' } },
             {},
         ]);
