@@ -160,7 +160,7 @@ export class HcmHistoryPage extends AreaPage<HistoryViewState, HistoryIntentsPor
     }
 
     #recentRow(locale: UiLocale, view: HistoryViewState, item: HistoryItemPort): TemplateResult {
-        const self = this.state?.user?.uid ?? null;
+        const self = this.#self();
         const open = (): void => {
             this.intents?.select(item.entryId);
         };
@@ -229,7 +229,7 @@ export class HcmHistoryPage extends AreaPage<HistoryViewState, HistoryIntentsPor
         };
         return html`<li>
             <button class="row" type="button" aria-current=${shown ? 'true' : 'false'} @click=${select}>
-                <span class="row-title">${summaryText(locale, entry, this.state?.user?.uid ?? null, view.people)}</span>
+                <span class="row-title">${summaryText(locale, entry, this.#self(), view.people)}</span>
                 <span class="row-detail">${fieldsText(locale, entry)}</span>
             </button>
         </li>`;
@@ -243,7 +243,7 @@ export class HcmHistoryPage extends AreaPage<HistoryViewState, HistoryIntentsPor
             locale,
             entry,
             changes: view.changes,
-            heading: summaryText(locale, entry, this.state?.user?.uid ?? null, view.people),
+            heading: summaryText(locale, entry, this.#self(), view.people),
             refusal: this.#refusal(locale, view),
             // A revoked admin's read-only page reverts nothing (DECISIONS-for-review.md §42d).
             reverting: view.reverting === entry.entryId || this.readOnly,

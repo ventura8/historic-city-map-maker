@@ -72,7 +72,9 @@ export function removalWords(context: PartContext, computer: ComputerViewPort): 
     if (removal === null) {
         return computer.revoked ? t('adminWorkerHousehold.disconnected') : '';
     }
-    return removal.step === 'failed' ? t(`adminWorkerHousehold.removal.failed.${removal.why ?? 'cleanup'}`) : stepWords(context, computer);
+    return removal.step === 'failed'
+        ? t(`adminWorkerHousehold.removal.failed.${removal.why ?? 'cleanup'}`)
+        : stepWords(context, computer, removal);
 }
 
 /** The words of each step but a failure; `asked` by whether the computer is on. */
@@ -84,8 +86,7 @@ const STEP_WORDS = {
 } as const satisfies Readonly<Record<string, AdminWorkerHouseholdKey>>;
 
 /** Asked (on or off), cleaning up, or done (and whether Docker stayed). */
-function stepWords({ t }: PartContext, computer: ComputerViewPort): string {
-    const removal = computer.removal ?? { step: 'asked' as const, dockerLeft: false };
+function stepWords({ t }: PartContext, computer: ComputerViewPort, removal: NonNullable<ComputerViewPort['removal']>): string {
     const offline = removal.step === 'asked' && !computer.online;
     const said = t(offline ? 'adminWorkerHousehold.removal.askedOffline' : STEP_WORDS[removal.step]);
     return removal.dockerLeft === true ? [said, t('adminWorkerHousehold.removal.dockerLeft')].join(' ') : said;
@@ -175,10 +176,9 @@ function devicePanel(context: PartContext, view: HouseholdViewPort): TemplateRes
     const submit = (event: SubmitEvent): void => {
         event.preventDefault();
         const form = event.currentTarget as HTMLFormElement;
-        const code = new FormData(form).get('code');
-        if (typeof code === 'string') {
-            void context.household.intents.approve(code.trim().toLowerCase());
-        }
+        // The form's one field, the code's text input.
+        const code = (form.elements.namedItem('code') as HTMLInputElement).value;
+        void context.household.intents.approve(code.trim().toLowerCase());
     };
     return html`<form @submit=${submit}>
         <label

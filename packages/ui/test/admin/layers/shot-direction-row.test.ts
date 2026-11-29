@@ -5,7 +5,10 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { wholeBearing } from '../../../src/admin/layers/bearing.js';
 import { bearingAt, type HcmDirectionDial } from '../../../src/admin/layers/hcm-direction-dial.js';
 import { defineHcmShotDirection, shotDirectionOf, type ShotDirectionRowInput } from '../../../src/admin/layers/hcm-shot-direction.js';
-import { shotDirectionRow } from '../../../src/admin/layers/shot-direction-row.js';
+import type { LayersIntentsPort, LayersViewState } from '../../../src/admin/layers/layers-port.js';
+import { kindRow, shotDirectionRow, shotRow, type ShotRowContext } from '../../../src/admin/layers/shot-direction-row.js';
+import { FakeArea } from '../editing/fake-area.js';
+import { editorOf, layerDoc, layersState } from './fixtures.js';
 
 /** The layer editor's shot direction (scenario V93): the compass dial, the degrees typed, Clear and the USGS direction. */
 beforeAll(() => {
@@ -210,5 +213,59 @@ describe('shotDirectionRow', () => {
         svg.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }));
 
         expect(changes).toEqual([]);
+    });
+});
+
+describe('kindRow', () => {
+    function kindHost(intents: LayersIntentsPort | null): HTMLElement {
+        const context: ShotRowContext = { locale: 'en', intents, announce: () => undefined, map: { status: 'ready' }, readOnly: false };
+        const host = document.createElement('div');
+        document.body.append(host);
+        render(kindRow(context, layerDoc({ kind: 'map' })), host);
+        return host;
+    }
+
+    function choose(host: HTMLElement, value: string): void {
+        host.querySelector('[data-layer-kind]')?.dispatchEvent(new CustomEvent('hcm-change', { detail: { value } }));
+    }
+
+    it('happyPath_choosingAKindEditsTheLayer', () => {
+        const store = new FakeArea<LayersViewState, LayersIntentsPort>(layersState());
+        choose(kindHost(store.intents), 'aerial');
+
+        expect(store.calls).toEqual(['edit {"kind":"aerial"}']);
+    });
+
+    it('badPath_withoutIntentsAChoiceChangesNothing', () => {
+        const host = kindHost(null);
+        choose(host, 'satellite');
+
+        expect(host.querySelector('#layer-kind')?.textContent).toBe('Kind');
+        expect(host.querySelector<HTMLElement & { value?: string }>('[data-layer-kind]')?.value).toBe('map');
+    });
+});
+
+describe('shotRow', () => {
+    async function fromView(answers: Partial<Record<keyof LayersIntentsPort, unknown>>): Promise<string[]> {
+        const store = new FakeArea<LayersViewState, LayersIntentsPort>(layersState(), answers);
+        const context: ShotRowContext = {
+            ...{ locale: 'en', intents: store.intents, announce: () => undefined },
+            ...{ map: { status: 'ready' }, readOnly: false },
+        };
+        const layer = layerDoc({ kind: 'aerial' });
+        const host = document.createElement('div');
+        document.body.append(host);
+        render(shotRow(context, editorOf(layer), layer), host);
+        await host.querySelector('hcm-shot-direction')?.updateComplete;
+        host.querySelector<HTMLElement>('[data-shot-from-view]')?.click();
+        return store.calls;
+    }
+
+    it('happyPath_fromTheViewTheMapsBearingIsTheLayersDirection', async () => {
+        expect(await fromView({ mapBearing: 90 })).toEqual(['mapBearing', 'edit {"shotDirection":90}']);
+    });
+
+    it('badPath_aMapWithoutABearingSetsNothing', async () => {
+        expect(await fromView({})).toEqual(['mapBearing']);
     });
 });

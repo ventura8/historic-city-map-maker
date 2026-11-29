@@ -1,4 +1,4 @@
-import { viewerLocaleOf, wrapBearing, type UiLocale } from '@hcm/shared';
+import { wrapBearing, type UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 import { guard } from 'lit/directives/guard.js';
 
@@ -18,13 +18,13 @@ function cameraSource(port: MapPort): CameraSource {
     };
 }
 
-/** In the editor's control row, outside the canvas and its attribution. */
+/** In the editor's control row, outside the canvas and its attribution; both admin languages are viewer languages. */
 export function adminCompass(port: MapPort | null | undefined, locale: UiLocale): TemplateResult {
     if (port === null || port === undefined) {
         return html``;
     }
     return html`<hcm-compass
-        .locale=${viewerLocaleOf(locale) ?? 'en'}
+        .locale=${locale}
         .source=${guard([port], () => cameraSource(port))}
         @click=${() => {
             port.flyTo({ bearing: 0 }, { animate: false, pitch: 0 });

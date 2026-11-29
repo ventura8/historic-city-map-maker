@@ -36,12 +36,12 @@ export function importable(context: ImageryContext, scene: SceneItemPort): boole
     return importShown(scene) && scene.status !== 'imported' && context.view.usgs === 'ok';
 }
 
-async function importScene(context: ImageryContext, id: string, again = false): Promise<void> {
+async function importScene(context: ImageryContext, id: string): Promise<void> {
     const intents = context.intents;
     if (intents === null) {
         return;
     }
-    const versionId = again ? await intents.importScene(id, true) : await intents.importScene(id);
+    const versionId = await intents.importScene(id);
     if (versionId !== null) {
         context.go(['version', versionId]);
     }
