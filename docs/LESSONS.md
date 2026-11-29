@@ -4806,3 +4806,9 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Fix: the spec writes only `nativeResolution` (`updateFields`); the input carries its own border and focus ring with the clear button over it; `[data-resolution] a` gets the 48 px block size.
     - **Change one field of a seeded document with `updateFields`, never by writing back what `document()` read.**
 
+837. **The admin's imagery specs timed out at 2 minutes, which read as a dying e2e stack** (2026-11-29).
+    - Seen: 170 admin tests at "Timeout 120000ms exceeded" from test ~938 and most of the NUC admin share; 65 of them in `awaitHarvest`, the list's first five not the five target frames.
+    - Cause: the scene list became newest first (7181b3916), so the 1968 frame sorts among the targets; the helper still read the first five places as the five best scores. The stack was alive.
+    - Fix: `awaitHarvest` waits for every target to be listed, wherever its date puts it (`e2e/admin/specs/imagery/world.ts`).
+    - **Before blaming the stack for mass timeouts, group the failures by the line they waited on.**
+

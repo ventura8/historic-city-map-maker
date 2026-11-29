@@ -109,15 +109,15 @@ function sorted(ids: readonly string[]): string[] {
 }
 
 /**
- * Waits until the page's own first search is listed and ranked: every free scene, the five targets on top. Until then the
- * list grows and reorders, and the list's links are reused in place: a link found earlier may by then open another scene.
+ * Waits until the page's own first search is listed: every free scene, the five targets among them. The list is newest first
+ * (7181b3916), so a target's place follows its date, not its score: the 1968 frame sits among the targets. Until the search is
+ * in, the list grows and its links are reused in place: a link found earlier may by then open another scene.
  */
 export async function awaitHarvest(page: Page, lang: 'ro' | 'en'): Promise<void> {
     await expect(sceneList(page, lang).getByRole('link')).toHaveCount(LISTED_FREE, { timeout: FUNCTIONS_TIMEOUT_MS });
-    // Each browse copy measures its scene's clouds and ranks it again (cloud-record.ts): until every copy is in, a measured
-    // target can sit below the unmeasured 1968 frame, so the order settles in the functions' time, not 15 s (lesson 796).
+    const targets: readonly string[] = TARGET_FRAMES;
     await expect
-        .poll(async () => sorted((await listedScenes(page, lang)).slice(0, TARGET_FRAMES.length)), { timeout: FUNCTIONS_TIMEOUT_MS })
+        .poll(async () => sorted((await listedScenes(page, lang)).filter((id) => targets.includes(id))), { timeout: FUNCTIONS_TIMEOUT_MS })
         .toEqual(sorted(TARGET_FRAMES));
 }
 
