@@ -4841,4 +4841,3 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Cause: `firestore-debug.log` holds `java.lang.OutOfMemoryError: Java heap space` at the first failure: `EMULATOR_ENV` capped every emulator JVM at 2 GB, and a full run's worlds outgrow it.
     - Fix: 4 GB (`e2e/admin/world.ts`), still well under the 6 GB `npm test` gives.
     - **When the e2e stack fails all at once, read `firestore-debug.log` for an OutOfMemoryError before anything else.**
-
