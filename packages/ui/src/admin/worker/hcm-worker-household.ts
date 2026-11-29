@@ -57,6 +57,38 @@ export class HcmWorkerHousehold extends LitElement {
                 gap: 12px;
             }
 
+            /* Add another computer's code form (028e36c2a): a full-size field and button, a visible border and focus ring. */
+            form label {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            form input,
+            form button {
+                box-sizing: border-box;
+                min-block-size: 48px;
+                padding-inline: 12px;
+                border: 1px solid var(--md-sys-color-outline);
+                border-radius: 4px;
+                background: var(--md-sys-color-surface);
+                color: var(--md-sys-color-on-surface);
+                font: inherit;
+            }
+
+            form button {
+                margin-block-start: 8px;
+                border-color: var(--md-sys-color-primary);
+                color: var(--md-sys-color-primary);
+                cursor: pointer;
+            }
+
+            form input:focus-visible,
+            form button:focus-visible {
+                outline: 2px solid var(--md-sys-color-primary);
+                outline-offset: 2px;
+            }
+
             .computers {
                 display: flex;
                 flex-direction: column;

@@ -97,11 +97,6 @@ export const georefStyles = [
             min-inline-size: 0;
         }
 
-        /* The OSM streets box wraps to the pane's edge on a phone: room for its 48 px target's left half (2026-11-29). */
-        .shows .use {
-            padding-inline-start: 15px;
-        }
-
         /* The list takes the row's rest and shrinks with a narrow pane (a long layer name scrolled a phone sideways). */
         .shows select {
             flex: 1 1 12rem;

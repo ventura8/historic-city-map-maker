@@ -182,6 +182,11 @@ export const layersStyles = [
             --hcm-icon-size: 22px;
         }
 
+        /* Take from the map: its 40 px button's 48 px target reaches 4 px above and below, clear of the hint and the map. */
+        hcm-button[data-shot-from-view] {
+            margin-block: 4px;
+        }
+
         @media (forced-colors: active) {
             .swatch {
                 border: 1px solid CanvasText;

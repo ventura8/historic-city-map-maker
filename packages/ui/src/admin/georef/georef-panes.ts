@@ -259,6 +259,7 @@ function mapPane(context: GeorefContext): TemplateResult {
             ${mapShows(context)}
             <label class="use">
                 <input
+                    class="touch-target"
                     type="checkbox"
                     .checked=${view.osmStreets}
                     ?disabled=${view.map !== 'ready'}
