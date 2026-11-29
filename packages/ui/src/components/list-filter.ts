@@ -59,14 +59,16 @@ export class HcmListFilter extends LitElement {
                 display: block;
             }
 
+            /* The border and the focus ring are the input's own, so the layout checker reads them on the control (archive panel, 2026-11-29). */
             .box {
-                display: flex;
-                align-items: center;
-                gap: 4px;
-                border: 1px solid var(--md-sys-color-outline);
-                border-radius: 4px;
-                padding-inline-start: 12px;
-                min-block-size: 48px;
+                position: relative;
+            }
+
+            hcm-icon-button {
+                position: absolute;
+                inset-inline-end: 2px;
+                inset-block-start: 50%;
+                transform: translateY(-50%);
             }
 
             label {
@@ -81,20 +83,19 @@ export class HcmListFilter extends LitElement {
             }
 
             input {
-                flex: 1;
-                min-inline-size: 0;
-                min-block-size: 44px;
-                border: 0;
+                display: block;
+                box-sizing: border-box;
+                inline-size: 100%;
+                min-block-size: 48px;
+                padding-inline: 12px 48px;
+                border: 1px solid var(--md-sys-color-outline);
+                border-radius: 4px;
                 background: transparent;
                 color: inherit;
                 font: inherit;
             }
 
             input:focus-visible {
-                outline: none;
-            }
-
-            .box:focus-within {
                 outline: 2px solid var(--md-sys-color-primary);
                 outline-offset: 1px;
             }

@@ -29,7 +29,8 @@ export const imageryStyles = [
             padding: 16px;
         }
 
-        .sources-off a {
+        .sources-off a,
+        [data-resolution] a {
             display: inline-flex;
             align-items: center;
             min-block-size: 48px;

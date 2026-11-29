@@ -4799,3 +4799,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Fix: the Firebase Storage SDK in its own `storage-sdk` chunk behind `loadStorageSdk` (the Storage handle is now a promise); `analytics-batch.ts` holds what the two analytics chunks share; the upload, order actions, Join with… and the Link dialog behind small doors (`packages/admin/src/content/lazy-part.ts`) that fetch the part on first use and call it at once once it is here; the archive's scan report a chunk beside `archive`. No budget number changed; each new chunk got a row (DECISIONS-for-review.md §258).
     - A code-splitting group cannot pull a module out of the one chunk that imports it: Rolldown's `mergeCommonChunks` puts it back (a group for `analytics-fields.ts` alone did nothing). Only a dynamic import, or a module two chunks share, makes a chunk.
     - **Before raising a chunk's budget, look for a module that a static import moved into a shared chunk, and for a store part built at start-up that only a click uses.**
+
+836. **The version's resolution specs and the archive panel failed the tour's checks** (2026-11-29).
+    - Seen: `fix-tiles.spec.ts` showed "Nu s-a putut citi"; `archive.spec.ts` reported the list filter's border at 1.00:1 and no focus ring; the Replace image link was a 211x19 target.
+    - Cause: the spec wrote back a whole read document whose timestamps had become text, which the version schema refuses; `hcm-list-filter` drew its border and ring on a wrapper, not on the input the checker measures; the new link had no target size.
+    - Fix: the spec writes only `nativeResolution` (`updateFields`); the input carries its own border and focus ring with the clear button over it; `[data-resolution] a` gets the 48 px block size.
+    - **Change one field of a seeded document with `updateFields`, never by writing back what `document()` read.**
+

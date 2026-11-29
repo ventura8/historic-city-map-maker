@@ -150,9 +150,9 @@ test(
     async ({ page, lang, content }) => {
         await seedSeries(content, 'archive');
         const path = `cities/${content.city}/layerVersions/${SERIES}`;
-        const version = await content.emulators.document(path);
         const nativeResolution = { metresPerPixel: 1, crsMetresPerPixel: 2, width: 1024, height: 768, measuredAt: AT };
-        await content.emulators.setDocument(path, { ...version, nativeResolution });
+        // Only the field: a read-back document holds its timestamps as text, which the version's schema refuses.
+        await content.emulators.updateFields(path, { nativeResolution }, ['nativeResolution']);
         await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
         await expect(page.getByText(/1024 × 768/)).toBeVisible();
         await expectStateSound(page, adminVisit('imagery.resolution-measured', lang));
@@ -165,9 +165,9 @@ test(
     async ({ page, lang, content }) => {
         await seedSeries(content, 'archive');
         const path = `cities/${content.city}/layerVersions/${SERIES}`;
-        const version = await content.emulators.document(path);
         const nativeResolution = { metresPerPixel: 1, crsMetresPerPixel: 0.25, width: 1024, height: 768, measuredAt: AT };
-        await content.emulators.setDocument(path, { ...version, nativeResolution });
+        // Only the field: a read-back document holds its timestamps as text, which the version's schema refuses.
+        await content.emulators.updateFields(path, { nativeResolution }, ['nativeResolution']);
         await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
         await expect(page.getByText(/1024 × 768/)).toBeVisible();
         await expect(page.getByText(text(lang, 'adminContent.resolution.short'))).toBeVisible();
