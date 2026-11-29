@@ -27,10 +27,9 @@ from hcm_pipeline.placing.output import wait_for_help
 from hcm_pipeline.placing.overview import MosaicReport
 from hcm_pipeline.placing.overview_find import CanvasOpts, find_overview, overview_canvas
 from hcm_pipeline.placing.pdfpages import extract_pages
-from hcm_pipeline.placing.raster_io import read_working
 from hcm_pipeline.placing.series import SeriesJob, Sheet, series_of
-from hcm_pipeline.placing.single import LARGEST_WORKING_PX, Drawn, drawn_of, place_map
-from hcm_pipeline.placing.stitched import NO_JOIN, JoinQuality, Stitched, publish_stitched
+from hcm_pipeline.placing.single import Drawn, drawn_of, place_map
+from hcm_pipeline.placing.stitched import NO_JOIN, JoinQuality, Stitched, publish_single, publish_stitched
 from hcm_pipeline.placing.streets import UInt8Array
 from hcm_pipeline.steps.gather import store_of, text_param
 
@@ -112,9 +111,7 @@ class SinglePlacer:
             return wait_for_help(ctx, "low-confidence", NO_PAGES)
         result = place_map(ctx, series, drawn_of(sheets[0].path, sheets[0].name))
         if isinstance(result, Waiting):
-            working = read_working(sheets[0].path, LARGEST_WORKING_PX)
-            stitched = Stitched(working.image, "single", 1, pairs_scale=1 / working.scale)
-            ctx.update_version({"help.stitched": publish_stitched(ctx, stitched)})
+            ctx.update_version({"help.stitched": publish_single(ctx, sheets[0].path)})
         return result
 
 

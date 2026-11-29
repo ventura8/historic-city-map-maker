@@ -225,7 +225,9 @@ def test_bad_path_a_grid_that_does_not_prove_keeps_its_mosaic_as_one_stitched_pi
     record = help_item["stitched"]
     assert isinstance(record, dict)
     assert record["method"] == "grid"
-    assert record["metresPerPx"] == grid.MOSAIC_M
+    # The 1 m source pixels include a slightly inset neat line.
+    assert record["metresPerPx"] == pytest.approx(1.0, abs=0.05)
+    assert record["metresPerPx"] * record["width"] == pytest.approx(8 * SHEET_PX, abs=1)
     assert (record["parts"], record["joined"]) == (64, 63)
     assert record["leftOut"][0]["reason"] == "no-frame"
 

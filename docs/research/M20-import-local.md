@@ -1213,3 +1213,7 @@ Check each automatic target against the city bounds plus 25% of the width and he
 On an archive version waiting for control points, **Keep as a map picture** creates an unpublished Photos draft from the stored scan. The version needs clear rights, a known licence and an author, publisher or source credit. The editor can add a year range and places before publishing. Repeating the action opens the same draft.
 
 New archive runs keep a private native-size JPEG when the working scan is smaller than the source. Older parked versions offer the stored scan at its recorded dimensions. The existing **Locate again** action reruns placement from the retained archive files.
+
+## Native scan pixels on import
+
+The matcher uses reduced sheets and grid mosaics. The worker streams a single original into a tiled TIFF. For a series it maps windows of the original sheets through their recorded layout into a native-resolution canvas. The job keeps `stitched.tif` and the version keeps the same pixels in `scan.tif`. Saved pairs use those scan coordinates. The browser reads `scan-preview.jpg` and `scan-tiles.bin`. The warp uses native projected metres per pixel and export derives the archive layer’s deepest zoom from that resolution.

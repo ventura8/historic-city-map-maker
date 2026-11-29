@@ -1,15 +1,7 @@
 """A waiting series placed from the owner's pairs (docs/research/M22-help-calibrate.md §4.1, docs/LESSONS.md, 2026-11-10).
 
-A series that parked (`needs_gcps`) left its stitched picture as the version's `scan` (`placing/stitched.py`: at most `SCAN_MAX_PX`
-long), and the owner placed pairs on it in the georeferencer; `imagery.saveGcps` wrote them as the version's `georef` (`method: 'gcps'`)
-and queued `place` again. `place` then fits those pairs with their transform (`georef/transforms.py`, as `steps/georef.py` fits a
-frame's) and never runs the class's placer again, which only re-parked the series. The pairs are scaled from the scan's pixels to the
-kept `stitched.tif` (the job's work folder; the scan itself when that is gone), or, for a single map, to its original at full
-resolution (a tiled copy in the scratch folder: the parked picture is only its working copy, so the tiles would be a fifth as
-sharp), sampled into a lattice through the fit as `steps/warp.py` does for a polynomial (a thin-plate spline through its own
-enabled pairs), and warped into `warped.tif` at the series' `maxzoom`; the version's `georef` gets the fit's figures and
-`archive` its report (`method: 'gcps'`). Too few pairs, or pairs in a line, park the series again with its help as it was and the
-owner's pairs kept, so the georeferencer opens with them.
+New scans and stitched rasters share native pixel coordinates. Older versions may carry a smaller scan. Scale their saved
+pairs to the retained picture before fitting the output warp. If the work folder has expired, stage the version's scan.
 """
 
 from dataclasses import dataclass
@@ -25,10 +17,10 @@ from hcm_pipeline.georef.transforms import Fit, enabled_gcps, fit
 from hcm_pipeline.jobs import JobContext, StepResult, Waiting
 from hcm_pipeline.placing import fullres
 from hcm_pipeline.placing.checks import Checked, span_pct
-from hcm_pipeline.placing.fullres import warp_composite
+from hcm_pipeline.placing.fullres import native_plan, warp_composite
 from hcm_pipeline.placing.original import single_original
-from hcm_pipeline.placing.output import Placement, finish, param_int, resolution_of
-from hcm_pipeline.placing.raster_io import Pair, WarpPlan
+from hcm_pipeline.placing.output import Placement, finish, param_int
+from hcm_pipeline.placing.raster_io import Pair
 from hcm_pipeline.placing.rebuild import rebuilt
 from hcm_pipeline.placing.series import ENCODINGS
 from hcm_pipeline.placing.stitched import STITCHED
@@ -57,7 +49,7 @@ class Picture:
 
 
 def _original(ctx: JobContext, scan: ScanInfo) -> Picture | None:
-    """A single map's original at full resolution (its parked `stitched.tif` is only the working copy), else None."""
+    """A single map's original when available, including for older imports that kept a reduced scan."""
     copy = single_original(ctx)
     if copy is None:
         return None
@@ -139,7 +131,7 @@ def place_from_pairs(ctx: JobContext, georef: GeorefInfo) -> StepResult:
     params = ctx.job.params
     encoding = str(params.get("encoding")) if params.get("encoding") in ENCODINGS else "grey"
     picture = picture_of(ctx, scan)
-    plan = WarpPlan(lattice_pairs(fitted, scan, picture), resolution_of(params), True, encoding == "lineart")
+    plan = native_plan(picture.path, lattice_pairs(fitted, scan, picture), True, encoding == "lineart")
     target = ctx.local("warped.tif")
     warped = gdal_step(ctx, lambda: warp_composite(picture.path, target, plan, lambda line: ctx.log.info(line, ctx.step)), WARP_WHAT)
     fullres.keep_for_version(ctx, picture.path)

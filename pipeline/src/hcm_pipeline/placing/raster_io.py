@@ -18,7 +18,7 @@ import numpy
 from numpy.typing import NDArray
 
 from hcm_pipeline.raster import gdal
-from hcm_pipeline.rasters import GTIFF_OPTIONS, WEB_MERCATOR, fit_long_side, open_raster, srs_wkt
+from hcm_pipeline.rasters import GTIFF_OPTIONS, WEB_MERCATOR, fit_long_side, open_raster, srs_wkt, warp_memory_mb
 
 RGB: Final = 3
 GREY_SPREAD: Final = 8
@@ -196,7 +196,7 @@ def warp_by_pairs(source: Path, target: Path, plan: WarpPlan) -> Path:
             "yRes": plan.resolution,
             "dstAlpha": True,
             "creationOptions": list(GTIFF_OPTIONS),
-            "warpMemoryLimit": WARP_MEMORY_MB,
+            "warpMemoryLimit": min(WARP_MEMORY_MB, warp_memory_mb()),
         }
         resample = "near" if plan.nearest else "bilinear"
         gdal.Warp(str(target), placed, dstSRS=srs_wkt(WEB_MERCATOR), resampleAlg=resample, **method, **options).Close()

@@ -1,6 +1,6 @@
 """A single archive map's original at full resolution, for the warps that would otherwise read a reduced picture (docs/LESSONS.md 762).
 
-A single map that waited for points keeps only its working copy (at most `LARGEST_WORKING_PX` long) as `stitched.tif`, and the
+Older imports of a single map waiting for points kept only its working copy (at most `LARGEST_WORKING_PX` long) as `stitched.tif`, and the
 georeferencer's `scan` is smaller still. `place` from the owner's pairs (`placing/owner.py`) and a later `regeoref` (`steps/warp.py`,
 the points saved again on a version awaiting approval) both warp the original instead: a tiled copy in the scratch folder
 (`raster_io.tiled_copy`, streamed by GDAL). Only on the computer that holds the archive; anywhere else, or for another class, a PDF,

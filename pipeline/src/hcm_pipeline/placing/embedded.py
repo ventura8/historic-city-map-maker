@@ -13,7 +13,7 @@
    the file's own lattice moved by the tiles' affine correction as suggestions, and never publishes on its own. Without
    OpenStreetMap, the report carries no figure (and the approval waits for a look).
 5. Shown in the georeferencer (finding of 2026-11-22, LESSONS 759: it opened with "Placed sheet by sheet, so no single picture"): the
-   file's pixels are the version's `scan` (at most `SCAN_MAX_PX` long) beside the city's OpenStreetMap lines, a plain full-size copy
+   file's pixels are the version's `scan` at native resolution beside the city's OpenStreetMap lines, a plain full-size copy
    is the series' `stitched.tif`, and a lattice of `LATTICE` x `LATTICE` pairs from the file's own georeference are its suggestions,
    so the owner's points refine or replace it (`placing/owner.py` warps by them instead).
 """
@@ -31,11 +31,11 @@ from hcm_pipeline.jobs import JobContext, StepResult
 from hcm_pipeline.placing import linematch
 from hcm_pipeline.placing.checks import Checked, checked
 from hcm_pipeline.placing.fine import CHECK_RATIO, nearest
-from hcm_pipeline.placing.output import Placement, finish, resolution_of, suggestions, wait_for_help
-from hcm_pipeline.placing.raster_io import Pair, normalised, read_working
+from hcm_pipeline.placing.output import Placement, finish, suggestions, wait_for_help
+from hcm_pipeline.placing.raster_io import Pair, normalised
 from hcm_pipeline.placing.reference import city_window, osm_reference
 from hcm_pipeline.placing.series import SeriesJob, series_of
-from hcm_pipeline.placing.stitched import SCAN_MAX_PX, STITCHED, for_georeferencer
+from hcm_pipeline.placing.stitched import STITCHED, for_georeferencer
 from hcm_pipeline.placing.streets import Network, street_network
 from hcm_pipeline.raster import gdal, osr
 from hcm_pipeline.rasters import GTIFF_OPTIONS, WEB_MERCATOR, WGS84, open_raster, srs_wkt
@@ -162,11 +162,13 @@ def _placed(path: Path, system: str) -> tuple[str, str]:
     return vrt, placed
 
 
-def warp_embedded(path: Path, system: str, target: Path, resolution: float, nearest_pixels: bool) -> Path:
+def warp_embedded(path: Path, system: str, target: Path, resolution: float | None, nearest_pixels: bool) -> Path:
     """The file warped from its own system to EPSG:3857 (by its world file's corners when its tags have no placement)."""
     vrt, placed = _placed(path, system)
     try:
-        options = {"xRes": resolution, "yRes": resolution, "dstAlpha": True, "creationOptions": list(GTIFF_OPTIONS)}
+        options = {"dstAlpha": True, "creationOptions": list(GTIFF_OPTIONS)}
+        if resolution is not None:
+            options.update(xRes=resolution, yRes=resolution)
         resample = "near" if nearest_pixels else "bilinear"
         gdal.Warp(str(target), placed, srcSRS=system, dstSRS=srs_wkt(WEB_MERCATOR), resampleAlg=resample, **options).Close()
     finally:
@@ -221,12 +223,11 @@ def show_in_georeferencer(ctx: JobContext, path: Path, system: str | None) -> fl
     while its coordinate system is unknown: the owner's points place it). Returns the scan's pixels per file pixel."""
     plain = _plain_copy(path, ctx.local(STITCHED))
     ctx.publish(plain, ctx.work_file(STITCHED), "image/tiff")
-    working = read_working(plain, SCAN_MAX_PX)
-    for_georeferencer(ctx, working.image)
+    for_georeferencer(ctx, plain)
     if system is not None:
-        pairs = own_pairs(path, system, 1.0 / working.scale)
+        pairs = own_pairs(path, system, 1.0)
         ctx.update_version(suggestions(ctx, pairs, [1.0] * len(pairs), len(pairs)))
-    return 1.0 / working.scale
+    return 1.0
 
 
 def corrected_pairs(path: Path, system: str, scale: float, fix: linematch.Correction) -> list[Pair]:
@@ -324,5 +325,5 @@ class EmbeddedPlacer:
         scale = show_in_georeferencer(ctx, series.sheets[0].path, system)
         if system is None:
             return wait_for_help(ctx, "low-confidence", NO_WINDOW if window is None else NO_SYSTEM)
-        warped = warp_embedded(series.sheets[0].path, system, ctx.local("warped.tif"), resolution_of(ctx.job.params), series.nearest)
+        warped = warp_embedded(series.sheets[0].path, system, ctx.local("warped.tif"), None, series.nearest)
         return _measured(ctx, series, warped, Sheet(series.sheets[0].path, system, scale))

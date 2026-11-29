@@ -12,8 +12,9 @@ from dataclasses import dataclass
 from typing import Final
 
 from hcm_pipeline.archive.model import ARCHIVE_SERIES_MAX_BYTES, Probe
+from hcm_pipeline.geo import ZOOM0_RESOLUTION_M
 
-EQUATOR_M_PER_PX: Final = 156_543.03
+EQUATOR_M_PER_PX: Final = ZOOM0_RESOLUTION_M
 INCH_M: Final = 0.0254
 MAX_ZOOM: Final = 21
 # 2026-11-24: a redraw from the originals goes as deep as about two scan pixels an output pixel, never past 20.

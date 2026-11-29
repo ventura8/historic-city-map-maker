@@ -78,6 +78,8 @@ PIPELINE_STAGE=build bash scripts/ci/run-all-checks.sh    # engine and admin bun
 
 ## Documentation
 
+Local archive imports keep native scan detail for calibration and map tiles. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
+
 - [Roadmap](ROADMAP.md) — current priorities and completed work
 - [Architecture](docs/ARCHITECTURE.md)
 - [Engine API](docs/ENGINE_API.md) (config.js, the element, the JavaScript API, the URL hash, City Manifest v1)

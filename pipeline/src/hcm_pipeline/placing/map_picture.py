@@ -5,7 +5,6 @@ from typing import Final
 
 from hcm_pipeline.jobs import JobContext
 from hcm_pipeline.objects import sha256_of
-from hcm_pipeline.placing.original import single_original
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.rasters import open_raster
 
@@ -14,9 +13,7 @@ JPEG_MAX_EDGE: Final = 65_500
 
 def keep_picture(ctx: JobContext, canvas: Path, scan_edge: int) -> dict[str, object]:
     """A private JPEG only when the scan loses pixels. GDAL writes the source by strips at its original size."""
-    original = single_original(ctx) if ctx.job.params.get("class") == "single" else None
-    source = original or canvas
-    dataset = open_raster(source)
+    dataset = open_raster(canvas)
     width, height = dataset.RasterXSize, dataset.RasterYSize
     if not scan_edge < max(width, height) <= JPEG_MAX_EDGE:
         dataset.Close()

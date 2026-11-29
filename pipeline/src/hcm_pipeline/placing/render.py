@@ -20,7 +20,7 @@ from hcm_pipeline.placing.geometry import FloatArray
 from hcm_pipeline.placing.gridscheme import Box
 from hcm_pipeline.placing.raster_io import Pair, normalised
 from hcm_pipeline.raster import gdal
-from hcm_pipeline.rasters import GTIFF_OPTIONS, WEB_MERCATOR, driver_of, srs_wkt
+from hcm_pipeline.rasters import GTIFF_OPTIONS, WEB_MERCATOR, driver_of, srs_wkt, warp_memory_mb
 
 LATTICE: Final = 5
 UNIT_SQUARE: Final = numpy.array([[0, 0], [1, 0], [1, 1], [0, 1]], numpy.float32)
@@ -80,39 +80,32 @@ def _output(warps: Sequence[SheetWarp], target: Path, resolution: float) -> gdal
     return dataset
 
 
-def _source(warp: SheetWarp, factor: int) -> gdal.Dataset:
-    """The sheet reduced by `factor`, an alpha band opaque inside its neat line, and its pairs (in reduced pixels)."""
+def _paste_sheet(output: gdal.Dataset, warp: SheetWarp, nearest: bool) -> None:
+    """GDAL streams the native sheet and clips it to the frame in source pixel coordinates."""
     vrt = normalised(warp.path)
+    placed = vrt.replace(".vrt", "-placed.vrt")
+    gcps = [gdal.GCP(pair.mx, pair.my, 0, pair.px, pair.py) for pair in warp.pairs]
+    boundary = [*warp.corners, warp.corners[0]]
+    ring = ", ".join(f"{x} {y}" for x, y in boundary)
     try:
-        dataset = gdal.Open(vrt)
-        width, height = max(1, dataset.RasterXSize // factor), max(1, dataset.RasterYSize // factor)
-        bands = [
-            dataset.GetRasterBand(index).ReadAsArray(
-                0, 0, dataset.RasterXSize, dataset.RasterYSize, width, height, resample_alg=gdal.GRIORA_Average
-            )
-            for index in range(1, dataset.RasterCount + 1)
-        ]
-        dataset.Close()
+        gdal.Translate(placed, vrt, format="VRT", GCPs=gcps, outputSRS=srs_wkt(WEB_MERCATOR)).Close()
+        gdal.Warp(
+            output,
+            placed,
+            tps=True,
+            dstAlpha=True,
+            warpOptions=[f"CUTLINE=POLYGON (({ring}))"],
+            warpMemoryLimit=warp_memory_mb(),
+            resampleAlg="near" if nearest else "bilinear",
+        )
     finally:
+        gdal.Unlink(placed)
         gdal.Unlink(vrt)
-    alpha = numpy.zeros((height, width), numpy.uint8)
-    cv2.fillConvexPoly(alpha, numpy.round(warp.corners / factor).astype(numpy.int32), 255)
-    memory = driver_of("MEM").Create("", width, height, len(bands) + 1, gdal.GDT_Byte)
-    for index, band in enumerate([*bands, alpha], start=1):
-        memory.GetRasterBand(index).WriteArray(numpy.asarray(band, numpy.uint8))
-    memory.GetRasterBand(len(bands) + 1).SetColorInterpretation(gdal.GCI_AlphaBand)
-    gcps = [gdal.GCP(pair.mx, pair.my, 0.0, pair.px / factor, pair.py / factor) for pair in warp.pairs]
-    memory.SetGCPs(gcps, srs_wkt(WEB_MERCATOR))
-    return memory
 
 
 def render_sheets(warps: Sequence[SheetWarp], target: Path, resolution: float, nearest: bool) -> Path:
-    """Every sheet warped into one GeoTIFF at `resolution` Mercator metres a pixel, its alpha band last."""
-    output = _output(warps, target, resolution)
-    for warp in warps:
-        factor = max(1, math.floor(resolution / max(warp.metres_per_px(), 1e-9)))
-        source = _source(warp, factor)
-        gdal.Warp(output, source, tps=True, srcAlpha=True, dstAlpha=True, resampleAlg="near" if nearest and factor == 1 else "bilinear")
-        source.Close()
-    output.Close()
+    """Render the native scans into the same tiled GeoTIFF, reading within the governor's warp budget."""
+    with _output(warps, target, resolution) as output:
+        for warp in warps:
+            _paste_sheet(output, warp, nearest)
     return target

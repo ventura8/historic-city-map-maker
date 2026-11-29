@@ -22538,7 +22538,7 @@
             "area": "pipeline",
             "path": "happy",
             "title": "A waiting series' suggested pairs are in its scan's pixels",
-            "asserts": "a stitched canvas larger than SCAN_MAX_PX -> the version's suggested pairs are scaled with it into scan.tif's pixels (a canvas pixel (800, 400) on a half-size scan is (400, 200)); a single map's pairs in its original's pixels land on its working copy",
+            "asserts": "a 9000 px sheet keeps its dimensions in stitched.tif, scan.tif and a native-scale warp. A suggested point at x=8800 stays at x=8800",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "Live 2026-11-12 (harti.zip 1895, track/workerfix). Tests: pipeline/tests/unit/test_placing_assemble_stitched.py."

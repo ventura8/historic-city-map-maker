@@ -41,14 +41,14 @@ from hcm_pipeline.placing.geometry import FloatArray, compose
 from hcm_pipeline.placing.gridscheme import QUARTER_ORDERS, Box, CityGrid, scheme_for
 from hcm_pipeline.placing.maps import AtlasPlacer, atlas_parts
 from hcm_pipeline.placing.neatline import NeatLine
-from hcm_pipeline.placing.output import Placement, finish, resolution_of, wait_for_help
+from hcm_pipeline.placing.output import Placement, finish, wait_for_help
 from hcm_pipeline.placing.overview_find import CanvasOpts, find_overview, overview_canvas
 from hcm_pipeline.placing.raster_io import read_working
 from hcm_pipeline.placing.reference import city_window
 from hcm_pipeline.placing.render import SheetWarp, render_sheets
 from hcm_pipeline.placing.series import SeriesJob, Sheet, series_of
-from hcm_pipeline.placing.single import LARGEST_WORKING_PX, Attempt, Drawn, Search, attempt, drawn_of, fit_from
-from hcm_pipeline.placing.stitched import NO_FRAME, NO_JOIN, JoinQuality, Stitched, wait_stitched
+from hcm_pipeline.placing.single import Attempt, Drawn, Search, attempt, drawn_of, fit_from
+from hcm_pipeline.placing.stitched import NO_FRAME, NO_JOIN, JoinQuality, Stitched, publish_single, retain_placed, wait_stitched
 from hcm_pipeline.placing.streets import UInt8Array, grey_of
 from hcm_pipeline.steps.gather import store_of, text_param
 
@@ -57,7 +57,7 @@ SEAM_M: Final = 2.0
 INSET_SHARE: Final = 0.012
 # The mosaic's metres a pixel: as fine as the sheets were straightened, coarser only to keep its long side within the working size.
 MOSAIC_M: Final = SEAM_M
-MOSAIC_MAX_PX: Final = 6000
+MATCH_MAX_PX: Final = 6000
 FRAME_PX: Final = 1000
 NO_SCHEME: Final = "These sheets' names are read, but no grid scheme places them yet: add about four points on a few sheets."
 # Under this share of framed sheets the series is laid out as an atlas (the tile wizard's path) instead of a grid of the few framed.
@@ -202,10 +202,10 @@ def _extent(boxes: list[Box]) -> tuple[float, float, float, float]:
 
 
 def mosaic_of(rectified: list[Rectified], scheme: CityGrid, order: int) -> Mosaic:
-    """The sheets pasted on the grid at `MOSAIC_M` (coarser for a series wider than `MOSAIC_MAX_PX` of it)."""
+    """The sheets pasted on the grid at `MOSAIC_M` (coarser for a series wider than `MATCH_MAX_PX` of it)."""
     boxes = [scheme.box(item.cell, order) for item in rectified]
     west, north, across, down = _extent(boxes)
-    metres = max(MOSAIC_M, max(across, down) / MOSAIC_MAX_PX)
+    metres = max(MOSAIC_M, max(across, down) / MATCH_MAX_PX)
     width, height = max(1, round(across / metres)), max(1, round(down / metres))
     mosaic = Mosaic(numpy.full((height, width), 255, numpy.uint8), numpy.full((height, width), -1, numpy.int32), west, north, metres)
     for index, (item, box) in enumerate(zip(rectified, boxes, strict=True)):
@@ -313,8 +313,7 @@ def _wait_unplaced(ctx: JobContext, series: SeriesJob, reason: str, note: str) -
     if not series.sheets:
         return wait_for_help(ctx, reason, note)
     if len(series.sheets) == 1:
-        working = read_working(series.sheets[0].path, LARGEST_WORKING_PX)
-        return wait_stitched(ctx, Stitched(working.image, "single", 1, pairs_scale=1 / working.scale), reason, note)
+        return wait_for_help(ctx, reason, note, stitched=publish_single(ctx, series.sheets[0].path))
     parts = atlas_parts(series.sheets)
     recorded = fullres.Recorded(parts.originals, parts.layout.size)
     return wait_stitched(ctx, Stitched(parts.canvas(), "atlas", len(series.sheets), record=recorded), reason, note)
@@ -403,7 +402,7 @@ def _wait_picture(
     overviewed = _overview_picture(ctx, rectified, unframed, colour)
     if overviewed is not None:
         return overviewed
-    return Stitched(mosaic.image, "grid", len(rectified) + len(unframed), unframed, mosaic.metres, record=mosaic.record)
+    return Stitched(mosaic.image, "grid", len(rectified) + len(unframed), unframed, mosaic.metres, record=mosaic.record, colour=colour)
 
 
 def _solved(
@@ -452,7 +451,11 @@ def _rendered(ctx: JobContext, series: SeriesJob, solved: Solved, placed: Placed
         SheetWarp.of(item.sheet.path, item.corners, solved.scheme.box(item.cell, solved.order), origin, solved.transform)
         for item in solved.rectified
     ]
-    warped = render_sheets(warps, ctx.local("warped.tif"), resolution_of(ctx.job.params), series.nearest)
+    warped = render_sheets(warps, ctx.local("warped.tif"), min(warp.metres_per_px() for warp in warps), series.nearest)
+    picture = ctx.local("mosaic.tif")
+    if solved.mosaic.record is not None:
+        fullres.write_parts(picture, solved.mosaic.record.parts, solved.mosaic.record.size)
+    retain_placed(ctx, picture, series.colour)
     record = {"order": solved.order, "sheets": [item.sheet.name for item in solved.rectified]}
     ctx.local("placed.json").write_text(json.dumps(record), encoding="utf-8")
     seam = seam_score(solved.rectified, solved.scheme, solved.order)

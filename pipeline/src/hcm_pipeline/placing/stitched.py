@@ -5,8 +5,8 @@ Whatever a grid, an atlas or a pieces series could not prove on its own, its she
 mosaic from its names and frames, the atlas's pages by their edges or their overlaps, the pieces by their overlaps). That canvas is
 kept beside the job's files (`stitched.tif`: it stays where the job runs, as `warped.tif` does) and a preview of it (`stitched.jpg`, its
 long side at most `PREVIEW_PX`, the georeferencer's own preview size) goes up with the version, which the Help calibrate wizard lays
-over the map. The georeferencer gets it too, as it gets a frame's: the picture as the version's `scan` (`scan.tif`, at most
-`SCAN_MAX_PX` long, and `scan-preview.jpg`) and the city window's OpenStreetMap lines as its `reference` (`reference-osm.png`), so an
+over the map. The georeferencer gets it too, as it gets a frame's: the picture as the version's `scan` (native `scan.tif` and
+`scan-preview.jpg`) and the city window's OpenStreetMap lines as its `reference` (`reference-osm.png`), so an
 archive series waiting for points opens there like any frame (never Mapbox Satellite). The version's `help.stitched` says what it
 holds: its size, how many parts joined, which were left out and why, and the joins' quality (the matched overlaps' inliers and
 their residual, in canvas pixels), and for an automatic layout its summary (`layout`, M20 §19).
@@ -20,23 +20,22 @@ from typing import Final
 from hcm_pipeline.archive import model
 from hcm_pipeline.documents import ReferenceInfo
 from hcm_pipeline.geo import Grid
-from hcm_pipeline.images import resize, write_jpeg, write_png
+from hcm_pipeline.images import write_jpeg, write_png
 from hcm_pipeline.jobs import JobContext, Waiting
 from hcm_pipeline.osm import draw
-from hcm_pipeline.placing import assemble, fullres
+from hcm_pipeline.placing import assemble, fullres, native_canvas
 from hcm_pipeline.placing.map_picture import keep_picture
 from hcm_pipeline.placing.output import wait_for_help
+from hcm_pipeline.placing.raster_io import RGB, tiled_copy
 from hcm_pipeline.placing.reference import city_window, osm_features_cached, window_resolution
 from hcm_pipeline.placing.streets import UInt8Array
-from hcm_pipeline.steps.common import publish_scan
+from hcm_pipeline.steps.common import publish_scan, scan_preview
 from hcm_pipeline.steps.reference import osm_overlay
 
 STITCHED: Final = "stitched.tif"
 PREVIEW: Final = "stitched.jpg"
 PREVIEW_PX: Final = 4096
 PREVIEW_QUALITY: Final = 85
-# The georeferencer's scan of a stitched picture: at most this long (its pairs are in these pixels).
-SCAN_MAX_PX: Final = 8192
 REFERENCE_PX: Final = 4096
 LEFT_OUT_MAX: Final = model.STITCHED_LEFT_OUT_MAX
 NAME_MAX: Final = 200
@@ -67,25 +66,16 @@ class Stitched:
     left_out: tuple[tuple[str, str], ...] = ()
     metres_per_px: float | None = None
     joins: JoinQuality | None = None
-    # Canvas pixels per pixel of the version's suggested pairs: 1 when the pairs were found on this canvas (an assembled series), less
-    # when they are in a larger original's pixels (a single map's working copy is the canvas).
-    pairs_scale: float = 1.0
     # M20 §19: the automatic layout's summary (`help.stitched.layout`), when the picture is its proposal.
     layout: Mapping[str, object] | None = None
     # Each part's original to this canvas (`fullres`), kept beside `stitched.tif` so the map is warped from the originals.
     record: fullres.Recorded | None = None
+    # Grid detection uses grey pixels even when its original sheets are in colour.
+    colour: bool = False
 
     @property
     def joined(self) -> int:
         return max(0, self.parts - len(self.left_out))
-
-
-def _preview(canvas: UInt8Array, longest: int = PREVIEW_PX) -> tuple[UInt8Array, float]:
-    height, width = canvas.shape[:2]
-    scale = min(1.0, longest / max(width, height))
-    if scale >= 1.0:
-        return canvas, 1.0
-    return resize(canvas, (max(1, round(width * scale)), max(1, round(height * scale)))), scale
 
 
 def _left_out(found: Sequence[tuple[str, str]]) -> list[dict[str, str]]:
@@ -101,9 +91,9 @@ def _known(stitched: Stitched) -> None:
         raise ValueError(f"unknown left-out reasons {sorted(unknown)}")
 
 
-def _measures(stitched: Stitched) -> dict[str, object]:
+def _measures(stitched: Stitched, factor: float) -> dict[str, object]:
     """What only some pictures have: the ground scale (a grid's mosaic) and the joins' quality."""
-    scale = {} if stitched.metres_per_px is None else {"metresPerPx": round(stitched.metres_per_px, 4)}
+    scale = {} if stitched.metres_per_px is None else {"metresPerPx": round(stitched.metres_per_px / factor, 4)}
     joins = {} if stitched.joins is None else {"joins": stitched.joins.as_record()}
     layout = {} if stitched.layout is None else {"layout": dict(stitched.layout)}
     return {**scale, **joins, **layout}
@@ -117,24 +107,45 @@ def _linked(written: Path, target: Path) -> Path:
     return target
 
 
-def _recorded(stitched: Stitched, kept: Path) -> Path | None:
-    """The picture's own parts record written beside it (`Stitched.record`), else None."""
-    if stitched.record is None or not stitched.record.parts:
-        return None
-    fullres.write_parts(kept, stitched.record.parts, stitched.record.size)
-    return kept
+def publish_single(ctx: JobContext, original: Path) -> dict[str, object]:
+    """Stream the sheet to a tiled TIFF. Suggested junctions are already expressed in original pixels."""
+    kept = tiled_copy(original, ctx.local("single-sheet.tif"))
+    small, _size = scan_preview(kept)
+    return publish_stitched(ctx, Stitched(small, "single", 1), written=kept)
 
 
-def _parts_kept(ctx: JobContext, canvas: Path | None, stitched: Path) -> None:
-    """The canvas's parts (`fullres`) kept beside `stitched.tif` and with the job's files, so a later `place` from the owner's pairs
-    warps the originals too."""
-    found = None if canvas is None else fullres.sidecar(canvas)
-    if found is None or not found.is_file():
-        return
-    kept = fullres.sidecar(stitched)
-    if kept != found:
-        kept.write_bytes(found.read_bytes())
-    ctx.publish(kept, ctx.work_file(kept.name), "application/json")
+def _available(canvas: Path | None) -> Path | None:
+    """A layout may supply only a sidecar hint, with no raster at that path."""
+    return canvas if canvas is not None and canvas.is_file() else None
+
+
+def _parts(stitched: Stitched, written: Path | None) -> fullres.Recorded | None:
+    return stitched.record or (fullres.read_parts(written) if written is not None else None)
+
+
+def _native(ctx: JobContext, stitched: Stitched, written: Path | None) -> tuple[Path, float]:
+    target = ctx.local(STITCHED)
+    fullres.sidecar(target).unlink(missing_ok=True)
+    parts = _parts(stitched, written)
+    if parts is not None and parts.parts:
+        return target, native_canvas.render(target, parts, stitched.colour or stitched.canvas.ndim == RGB)
+    if written is not None:
+        return _linked(written, target), 1.0
+    return assemble.write_canvas(target, stitched.canvas), 1.0
+
+
+def retain_placed(ctx: JobContext, picture: Path, colour: bool) -> None:
+    """Keep the source of an automatically placed archive with the version, in the saved scan coordinate system."""
+    parts = fullres.read_parts(picture)
+    target = ctx.local(STITCHED)
+    if parts is not None and parts.parts:
+        native_canvas.render(target, parts, colour)
+        fullres.keep_for_version(ctx, target)
+    else:
+        tiled_copy(picture, target)
+    ctx.publish(target, ctx.work_file(STITCHED), "image/tiff")
+    scan = publish_scan(ctx, _linked(target, ctx.local("scan.tif")))
+    ctx.update_version({"scan": scan.as_record()})
 
 
 def publish_stitched(ctx: JobContext, stitched: Stitched, written: Path | None = None, canvas: Path | None = None) -> dict[str, object]:
@@ -144,12 +155,14 @@ def publish_stitched(ctx: JobContext, stitched: Stitched, written: Path | None =
     after minutes of work (`overview`, harti.zip 1895, lesson 569).
     """
     _known(stitched)
-    kept = _linked(written, ctx.local(STITCHED)) if written is not None else assemble.write_canvas(ctx.local(STITCHED), stitched.canvas)
+    kept, factor = _native(ctx, stitched, written or _available(canvas))
     ctx.publish(kept, ctx.work_file(STITCHED), "image/tiff")
-    _parts_kept(ctx, _recorded(stitched, kept) or written or canvas, kept)
-    small, scale = _preview(stitched.canvas)
+    sidecar = fullres.sidecar(kept)
+    if sidecar.is_file():
+        ctx.publish(sidecar, ctx.work_file(sidecar.name), "application/json")
+    small, (width, height) = scan_preview(kept)
+    scale = small.shape[1] / width if width >= height else small.shape[0] / height
     preview = ctx.publish(write_jpeg(ctx.local(PREVIEW), small, PREVIEW_QUALITY), ctx.version_file(PREVIEW), "image/jpeg")
-    height, width = stitched.canvas.shape[:2]
     record: dict[str, object] = {
         "previewPath": preview.path,
         "previewScale": round(scale, 6),
@@ -161,10 +174,10 @@ def publish_stitched(ctx: JobContext, stitched: Stitched, written: Path | None =
         "leftOut": _left_out(stitched.left_out),
         "leftOutCount": len(stitched.left_out),
     }
-    record.update(keep_picture(ctx, kept, min(SCAN_MAX_PX, max(width, height))))
-    record.update(_measures(stitched))
+    record.update(keep_picture(ctx, kept, PREVIEW_PX))
+    record.update(_measures(stitched, factor))
     ctx.log.info(f"stitched {stitched.joined} of {stitched.parts} parts into one {width} x {height} picture for a person", ctx.step)
-    for_georeferencer(ctx, stitched.canvas, stitched.pairs_scale)
+    for_georeferencer(ctx, kept, factor)
     return record
 
 
@@ -206,15 +219,13 @@ def _suggested(ctx: JobContext) -> Mapping[str, object] | None:
     return found if isinstance(found, Mapping) else None
 
 
-def for_georeferencer(ctx: JobContext, canvas: UInt8Array, pairs_scale: float = 1.0) -> None:
-    """The picture as the version's `scan` and the city window's OpenStreetMap lines as its `reference`: what the georeferencer shows.
-    The version's suggested pairs move into the scan's pixels with it (the scan is the canvas shrunk to `SCAN_MAX_PX`)."""
-    pixels, scale = _preview(canvas, SCAN_MAX_PX)
-    local = assemble.write_canvas(ctx.local("scan.tif"), pixels)
-    fields: dict[str, object] = {"scan": publish_scan(ctx, local, pixels).as_record()}
+def for_georeferencer(ctx: JobContext, local: Path, pairs_scale: float = 1.0) -> None:
+    """Publish the native raster and its bounded browser derivatives, with suggestions in scan coordinates."""
+    scan = publish_scan(ctx, _linked(local, ctx.local("scan.tif")))
+    fields: dict[str, object] = {"scan": scan.as_record()}
     suggested = _suggested(ctx)
     if suggested is not None:
-        fields["suggestions"] = in_scan(suggested, pairs_scale * scale, (pixels.shape[1], pixels.shape[0]))
+        fields["suggestions"] = in_scan(suggested, pairs_scale, (scan.width, scan.height))
     window = city_window(ctx)
     features = None if window is None else osm_features_cached(ctx, window)
     if window is not None and features is not None:

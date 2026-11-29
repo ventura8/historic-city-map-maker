@@ -186,3 +186,25 @@ def test_bad_path_a_single_map_without_its_original_warps_the_kept_picture(world
     assert not (tmp_path / "scratch" / ORIGINAL).exists()
     for got, expected in zip(bounds(tmp_path / "scratch" / "warped.tif"), footprint(drawing()), strict=True):
         assert abs(got - expected) < TOLERANCE_M
+
+
+def test_owner_places_the_native_version_scan_after_grid_work_files_expire(world: PipelineWorld, tmp_path: Path) -> None:
+    """Scenarios: S-P20-HAPPY-OWNER-PAIRS, S-P22-HAPPY-GEOREF-SCAN"""
+    ctx = series_context(world, tmp_path, ["unnamed.tif"], PARAMS)
+    pixels = numpy.tile(numpy.arange(9000, dtype=numpy.uint16).astype(numpy.uint8), (64, 1))
+    path = write_map(originals(ctx) / "unnamed.tif", numpy.dstack([pixels] * 3), grey=True)
+    assert isinstance(PlaceStep().run(ctx), Waiting)
+    scan = ScanInfo.of(world.version()["scan"])
+    assert (scan.width, scan.height) == (9000, 64)
+    ctx.local(STITCHED).unlink()
+    world.gcs.objects.pop(ctx.work_file(STITCHED))
+    path.unlink()
+
+    points = []
+    for index, (x, y) in enumerate(((0, 0), (9000, 0), (0, 64), (9000, 64), (4500, 32))):
+        lng, lat = to_lnglat(100_000 + x * 0.25, 100_000 - y * 0.25)
+        points.append(Gcp(str(index), x, y, lat, lng))
+    georef = GeorefInfo("gcps", "affine", tuple(points))
+    resumed = replace(ctx, version=replace(ctx.version, scan=scan, georef=georef))
+    assert isinstance(PlaceStep().run(resumed), Done)
+    assert scan_size(ctx.local("warped.tif")) == (9000, 64)

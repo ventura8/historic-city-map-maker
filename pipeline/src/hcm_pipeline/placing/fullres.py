@@ -27,9 +27,9 @@ import numpy
 from hcm_pipeline.jobs import JobContext
 from hcm_pipeline.placing import inking
 from hcm_pipeline.placing.geometry import FloatArray
-from hcm_pipeline.placing.raster_io import RGB, WARP_MEMORY_MB, WarpPlan, normalised, warp_by_pairs
+from hcm_pipeline.placing.raster_io import RGB, WARP_MEMORY_MB, Pair, WarpPlan, normalised, warp_by_pairs
 from hcm_pipeline.raster import gdal
-from hcm_pipeline.rasters import GTIFF_OPTIONS, WEB_MERCATOR, driver_of, srs_wkt
+from hcm_pipeline.rasters import GTIFF_OPTIONS, WEB_MERCATOR, driver_of, srs_wkt, warp_memory_mb
 
 SUFFIX: Final = ".parts.json"
 LATTICE: Final = 9
@@ -213,7 +213,7 @@ class Placer:
     """The canvas's georeference (its pairs, in canvas pixels) as GDAL's transformer: canvas pixels to EPSG:3857 metres."""
 
     def __init__(self, plan: WarpPlan, size: tuple[int, int]) -> None:
-        self.memory = driver_of("MEM").Create("", size[0], size[1], 1, gdal.GDT_Byte)
+        self.memory = driver_of("VRT").Create("", size[0], size[1], 1, gdal.GDT_Byte)
         gcps = [gdal.GCP(pair.mx, pair.my, 0.0, pair.px, pair.py) for pair in plan.pairs]
         self.memory.SetGCPs(gcps, srs_wkt(WEB_MERCATOR))
         options = ["METHOD=GCP_TPS"] if plan.tps else ["METHOD=GCP_POLYNOMIAL", "MAX_GCP_ORDER=1"]
@@ -291,10 +291,11 @@ def _cutline(cell: FloatArray, target: Path) -> str:
 
 
 def _source_m(part: Part, placer: Placer) -> float:
-    """Mercator metres per pixel of the part's original, along its box's top edge once placed."""
-    left, top, right, _bottom = part.box
-    ends = placer.places(apply(part.matrix, numpy.array([[left, top], [right, top]], numpy.float64)))
-    return float(numpy.hypot(*(ends[1] - ends[0]))) / max(1, right - left)
+    """The finer projected metres per original pixel along the sheet's two axes."""
+    left, top, right, bottom = part.box
+    corners = numpy.array([[left, top], [right, top], [left, bottom]], numpy.float64)
+    origin, east, south = placer.places(apply(part.matrix, corners))
+    return min(float(numpy.linalg.norm(east - origin)) / (right - left), float(numpy.linalg.norm(south - origin)) / (bottom - top))
 
 
 @dataclass(frozen=True)
@@ -342,7 +343,7 @@ def warp_parts(parts: Sequence[Part], canvas_size: tuple[int, int], target: Path
     placer = Placer(plan, canvas_size)
     placed = _placed(parts, placer, bands)
     previous = gdal.GetCacheMax()
-    gdal.SetCacheMax(CACHE_BYTES)
+    gdal.SetCacheMax(min(previous, CACHE_BYTES))
     algorithm, ratio = _resampling(plan, parts, placed)
     try:
         output = _output(placed, target, plan.resolution, bands)
@@ -367,7 +368,7 @@ def _warp_one(output: gdal.Dataset, found: Placed, algorithm: str, cut_path: Pat
             dstAlpha=True,
             cutlineDSName=cut,
             cutlineSRS=srs_wkt(WEB_MERCATOR),
-            warpMemoryLimit=WARP_MEMORY_MB,
+            warpMemoryLimit=min(WARP_MEMORY_MB, warp_memory_mb()),
             resampleAlg=algorithm,
         )
     finally:
@@ -382,6 +383,17 @@ def keep_for_version(ctx: JobContext, picture: Path) -> None:
     found = sidecar(picture)
     if found.is_file():
         ctx.publish(found, ctx.version_file(VERSION_RECORD), "application/json")
+
+
+def native_plan(source: Path, pairs: Sequence[Pair], tps: bool, nearest: bool) -> WarpPlan:
+    """Measure original scan pixels through the fitted transform, in projected metres."""
+    plan = WarpPlan(pairs, 1.0, tps, nearest)
+    size = size_of(source)
+    placer = Placer(plan, size)
+    record = read_parts(source)
+    whole = Part(source, (0, 0, *size), numpy.eye(3))
+    parts = record.on(size) if record and record.parts and same_shape(record.size, size) else (whole,)
+    return WarpPlan(pairs, min(_source_m(part, placer) for part in parts), tps, nearest)
 
 
 def warp_composite(source: Path, target: Path, plan: WarpPlan, log: Callable[[str], None]) -> Path:

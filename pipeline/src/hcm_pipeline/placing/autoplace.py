@@ -5,7 +5,7 @@ is kept as the stitched one with the layout's files. An automatic layout of a fr
 (`no-frame`, `framing`) waits in Help calibrate (`frame-not-found`) with them named; the owner's layout goes on without them, named in
 the log and in `leftOut` (lessons of 2026-11-24).
 `wait_layout` does not mosaic: it renders a preview of the proposal (at most
-`SCAN_MAX_PX`, the georeferencer's scan) and the version waits with `layout-check` for its owner to check the layout in the tile wizard.
+`PREVIEW_PX`, the georeferencer's scan) and the version waits with `layout-check` for its owner to check the layout in the tile wizard.
 """
 
 from collections.abc import Sequence
@@ -21,7 +21,7 @@ from hcm_pipeline.placing.layout_files import publish_layout, revision_of
 from hcm_pipeline.placing.raster_io import read_working
 from hcm_pipeline.placing.series import SeriesJob, Sheet
 from hcm_pipeline.placing.single import drawn_of, place_map
-from hcm_pipeline.placing.stitched import SCAN_MAX_PX, Stitched, publish_stitched, wait_stitched
+from hcm_pipeline.placing.stitched import PREVIEW_PX, Stitched, publish_stitched, wait_stitched
 
 CANVAS: Final = "canvas.tif"
 PREVIEW: Final = "layout-preview.tif"
@@ -57,11 +57,11 @@ def _revision(ctx: JobContext, revision: int | None) -> int:
 
 
 def _stitched(ctx: JobContext, proposal: Proposal, canvas: Path, method: str, revision: int | None) -> Stitched:
-    working = read_working(canvas, SCAN_MAX_PX)
+    working = read_working(canvas, PREVIEW_PX)
     parts = proposal.plan.parts
     left = tuple((PurePosixPath(parts[index].name).name, reason) for index, reason in sorted(proposal.left_out.items()))
     layout = publish_layout(ctx, proposal, _revision(ctx, revision))
-    return Stitched(working.image, method, len(parts), left, pairs_scale=1 / working.scale, layout=layout)
+    return Stitched(working.image, method, len(parts), left, layout=layout)
 
 
 def _canvas(ctx: JobContext, proposal: Proposal, name: str, longest: int, colour: bool) -> tuple[Path, int, int]:
@@ -99,12 +99,12 @@ def wait_unframed(
     others, those named in `leftOut` as `no-frame`, and the version waiting with `frame-not-found` (never placed without them)."""
     method, count = unframed
     ctx.log.info(f"{count} of {len(series.sheets)} sheets have no neat line found: they wait in Help calibrate", ctx.step)
-    path, _placed, _longest = _canvas(ctx, proposal, PREVIEW, SCAN_MAX_PX, series.colour)
+    path, _placed, _longest = _canvas(ctx, proposal, PREVIEW, PREVIEW_PX, series.colour)
     note = UNFRAMED.format(count=count, total=len(series.sheets))
     return wait_stitched(ctx, _stitched(ctx, proposal, path, method, revision), FRAME_NOT_FOUND, note, canvas=path)
 
 
 def wait_layout(ctx: JobContext, series: SeriesJob, proposal: Proposal, method: str = "names", revision: int | None = None) -> Waiting:
     """The proposal kept for its owner: a preview of it, its files, and the version waiting with `layout-check`."""
-    path, _placed, _longest = _canvas(ctx, proposal, PREVIEW, SCAN_MAX_PX, series.colour)
+    path, _placed, _longest = _canvas(ctx, proposal, PREVIEW, PREVIEW_PX, series.colour)
     return wait_stitched(ctx, _stitched(ctx, proposal, path, method, revision), LAYOUT_CHECK, NOTE_CHECK, canvas=path)

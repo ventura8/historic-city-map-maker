@@ -6,10 +6,12 @@ from pathlib import Path
 import numpy
 import pytest
 from hcm_pipeline.jobs import JobContext, Waiting
-from hcm_pipeline.placing import autoplace, stitched
+from hcm_pipeline.placing import autoplace, fullres, native_canvas, stitched
 from hcm_pipeline.placing.autostitch import Proposal
 from hcm_pipeline.placing.quality import Quality
+from hcm_pipeline.placing.raster_io import Pair, warp_by_pairs
 from hcm_pipeline.placing.series import SeriesJob
+from hcm_pipeline.raster import gdal
 from hcm_pipeline.steps.place import PlaceStep
 
 from tests.fakes.world import PipelineWorld, dig
@@ -95,31 +97,43 @@ def _pair(index: int, x: float, y: float) -> dict[str, object]:
     return {"id": f"j{index:03d}", "pixel": {"x": x, "y": y}, "geo": {"lat": 44.43, "lng": 26.1}, "enabled": True, "origin": "auto"}
 
 
-def test_happy_path_suggested_pairs_follow_the_stitched_picture_into_the_shrunk_scan(
-    world: PipelineWorld, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_happy_path_a_long_single_scan_keeps_its_pixels_and_pairs(world: PipelineWorld, tmp_path: Path) -> None:
     """Scenarios: S-P22-HAPPY-PAIRS-IN-SCAN"""
-    # 1895, 2026-11-12: the canvas was 16963 px wide, the scan 8192, and the pairs stayed in the canvas's pixels.
-    monkeypatch.setattr(stitched, "SCAN_MAX_PX", 500)
-    ctx = series_context(world, tmp_path, ["a.tif"], {"class": "pieces", "encoding": "grey"})
-    pairs = [_pair(0, 800.0, 400.0), _pair(1, 10.0, 990.0)]
-    ctx.update_version({"suggestions": {"method": "junctions", "tiles": {"matched": 2, "total": 9}, "pairs": pairs}})
+    ctx = series_context(world, tmp_path, ["a.tif"], {"class": "single", "encoding": "grey"})
+    size = (9000, 48)
+    sheet = write_map(tmp_path / "original.tif", numpy.full((48, 9000, 3), 200, numpy.uint8), grey=True)
+    ctx.update_version({"suggestions": {"pairs": [_pair(0, 8800.0, 40.0)]}})
 
-    record = stitched.publish_stitched(ctx, stitched.Stitched(numpy.full((1000, 1000), 200, numpy.uint8), "pieces", 1))
+    record = stitched.publish_single(ctx, sheet)
+    assert (record["width"], record["height"]) == size
+    assert fullres.size_of(ctx.local("scan.tif")) == fullres.size_of(ctx.local("stitched.tif")) == size
+    assert dig(world.version(), "suggestions", "pairs") == [_pair(0, 8800.0, 40.0)]
+    assert dig(world.version(), "scan", "width") == size[0]
+    pairs = [Pair(x, y, x * 0.25, -y * 0.25) for x, y in ((0, 0), (9000, 0), (0, 48), (9000, 48))]
+    source = ctx.local("scan.tif")
+    plan = fullres.native_plan(source, pairs, False, True)
+    assert fullres.size_of(warp_by_pairs(source, ctx.local("warped.tif"), plan)) == size
 
-    assert dig(record, "mapPicture", "width") == 1000
-    assert dig(world.version(), "scan", "width") == 500
-    moved = dig(world.version(), "suggestions", "pairs")
-    assert isinstance(moved, list)
-    assert [pair["pixel"] for pair in moved] == [{"x": 400.0, "y": 200.0}, {"x": 5.0, "y": 495.0}]
-    assert dig(world.version(), "suggestions", "tiles") == {"matched": 2, "total": 9}
 
+def test_native_canvas_reads_original_windows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pixels = numpy.tile(numpy.arange(9000, dtype=numpy.uint16).astype(numpy.uint8), (48, 1))
+    source = write_map(tmp_path / "sheet.tif", numpy.dstack([pixels] * 3), grey=True)
+    part = fullres.Part(source, (0, 0, 9000, 48), numpy.diag([0.25, 0.25, 1.0]))
+    output = tmp_path / "canvas.tif"
+    read = gdal.Band.ReadAsArray
+    widths = []
 
-def test_happy_path_a_single_maps_pairs_in_its_original_pixels_land_on_its_working_copy() -> None:
-    """Scenarios: S-P22-HAPPY-PAIRS-IN-SCAN"""
-    record = stitched.in_scan({"pairs": [_pair(0, 4000.0, 2000.0)]}, (1 / 4.0) * 1.0, (1500, 1000))
+    def bounded(band: gdal.Band, x: int, y: int, width: int, height: int) -> numpy.ndarray:
+        widths.append(width)
+        assert width <= native_canvas.WINDOW + 2
+        return read(band, x, y, width, height)
 
-    assert record["pairs"] == [{**_pair(0, 0.0, 0.0), "pixel": {"x": 1000.0, "y": 500.0}}]
+    with monkeypatch.context() as patch:
+        patch.setattr(gdal.Band, "ReadAsArray", bounded)
+        assert native_canvas.render(output, fullres.Recorded((part,), (2250, 12)), False) == 4.0
+    assert len(widths) > 2
+    with gdal.Open(str(output)) as dataset:
+        numpy.testing.assert_array_equal(dataset.GetRasterBand(1).ReadAsArray(), pixels)
 
 
 def test_bad_path_a_suggested_pair_outside_the_scan_is_never_offered() -> None:

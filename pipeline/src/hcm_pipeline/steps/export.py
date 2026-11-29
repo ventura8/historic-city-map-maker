@@ -16,6 +16,7 @@ from typing import Final
 
 import numpy
 
+from hcm_pipeline.archive.encoding import resolution_zoom
 from hcm_pipeline.calibrate.reach import COVER_SIDE_CELLS, Reach, outline
 from hcm_pipeline.contract import STUDIO_MAX_BYTES
 from hcm_pipeline.documents import OutputInfo, city_bounds
@@ -195,7 +196,8 @@ class ExportStep:
         preview = gdal_step(ctx, lambda: write_preview(warped, ctx.local("preview.png")), "write the preview")
         preview_info = ctx.publish(preview, ctx.version_file("preview.png"), "image/png")
         publish_align(ctx, ctx.stage(ctx.work_file("warped.tif"), "warped.tif"))
-        minzoom, maxzoom = zooms(ctx.version, warped.zoom)
+        native = resolution_zoom(warped.grid.resolution, 0.0) if ctx.version.origin == "archive" else warped.zoom
+        minzoom, maxzoom = zooms(ctx.version, native)
         output = OutputInfo(
             cog_path=_path_of(mapbox.cog),
             cog_bytes=_size_of(mapbox.cog),
