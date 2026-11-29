@@ -11,6 +11,8 @@ import { CITY, NOW, at, needsGcpsVersion, readyWorld, seedVersion, type ImageryW
 
 const ID = 'archive-plan';
 const RIGHTS = { year: '1842–1843', licence: 'PD', state: 'clear', author: 'Archive' } as const;
+/** A stored scan whose bytes are not the ones `setup` wrote (its digest is another file's). */
+const SCAN = { width: 2400, height: 100, sha256: 'b'.repeat(64), previewPath: 'scan.tif.jpg', previewScale: 0.5 } as const;
 
 async function setup(overrides: Partial<LayerVersionDoc> = {}) {
     const world = await readyWorld();
@@ -98,8 +100,24 @@ describe('keep archive scan as a map picture', () => {
         [{ origin: 'usgs' }, 'apiError.imagery.versionState'],
         [{ rights: { ...RIGHTS, state: 'do-not-publish' } }, 'apiError.imagery.rightsUnconfirmed'],
         [{ rights: { ...RIGHTS, author: undefined } }, 'apiError.imagery.rightsUnconfirmed'],
+        [{ scan: { ...SCAN, path: 'rasters/elsewhere/scan.tif' } }, 'apiError.imagery.versionState'],
+        [
+            { scan: { ...SCAN, path: RASTER_PATHS.version(CITY, needsGcpsVersion().layerId, ID, 'scan.tif') } },
+            'apiError.imagery.versionState',
+        ],
     ] as const)('refuses unavailable versions and incomplete rights @S-A120-BAD-MAP-PICTURE-RIGHTS', async (changes, code) => {
         const world = await setup(changes);
         expect(await failureOf(keep(world))).toMatchObject({ details: { code } });
     });
+
+    it.each(['1840–1843', '1842–1841', '1842'])(
+        'keeps no end year for a printed range %j that does not start at the catalogued year and end after it',
+        async (year) => {
+            const world = await setup({ rights: { ...RIGHTS, year } });
+            const { photoId } = await keep(world);
+            const saved = await world.deps.documents.get(FIRESTORE_PATHS.photo(CITY, photoId), photoDocSchema);
+            expect(saved).toMatchObject({ year: 1842 });
+            expect(saved?.yearEnd).toBeUndefined();
+        },
+    );
 });
