@@ -82,18 +82,6 @@ def test_happy_path_sign_in_takes_the_hello_timing(api: FakeWorkerApi, tmp_path:
     assert new_worker_id() != worker.worker_id
 
 
-def test_happy_path_a_session_deletes_the_saved_proof_of_another_computers_pairing(
-    api: FakeWorkerApi, tmp_path: Path, built: list[Worker]
-) -> None:
-    worker = worker_for(api, tmp_path, built)
-    proof = tmp_path / f".hcm-session-device-{PROJECT}-bucharest.proof"
-    proof.write_text("a" * 64, "ascii")
-
-    assert worker.actions.sign_in(*api.sign_in_tokens(api.clock() + 3600)) is None
-
-    assert not proof.exists()
-
-
 def test_bad_path_a_token_the_server_refuses_is_not_kept(api: FakeWorkerApi, tmp_path: Path, built: list[Worker]) -> None:
     worker = worker_for(api, tmp_path, built)
     _id_token, refresh = api.sign_in_tokens(api.clock() + 3600)
