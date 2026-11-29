@@ -1,6 +1,6 @@
 {
     "name": "@hcm/shared",
-    "version": "1.0.0-beta.1",
+    "version": "1.0.0-beta.2",
     "private": true,
     "description": "Environment-neutral code shared by the engine, admin and functions: logging, i18n catalogues (RO default, EN, and the viewer's 14 more languages) and, from M1, zod schemas.",
     "license": "UNLICENSED",

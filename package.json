@@ -1,6 +1,6 @@
 {
     "name": "historic-city-map",
-    "version": "1.0.0-beta.1",
+    "version": "1.0.0-beta.2",
     "private": true,
     "description": "Historic City Map Maker monorepo: a historical map engine and admin for any city (viewer engine, admin, shared kit, Firebase backend and raster pipeline; example: București dispărut).",
     "license": "UNLICENSED",

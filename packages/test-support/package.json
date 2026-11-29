@@ -1,6 +1,6 @@
 {
     "name": "@hcm/test-support",
-    "version": "1.0.0-beta.1",
+    "version": "1.0.0-beta.2",
     "private": true,
     "description": "Test-only helpers shared by every TS test project: the recording log sink, FakeMap, FakeMapDraw, axe, the upstream API fixtures (Google, Mapbox, USGS M2M, Nominatim) and the fake upstreams with their HTTP server. Never imported by product code.",
     "license": "UNLICENSED",
@@ -45,7 +45,7 @@
         }
     },
     "dependencies": {
-        "@hcm/shared": "1.0.0-beta.1",
+        "@hcm/shared": "1.0.0-beta.2",
         "axe-core": "4.14.0"
     }
 }

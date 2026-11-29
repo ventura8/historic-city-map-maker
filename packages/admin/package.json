@@ -1,6 +1,6 @@
 {
     "name": "@hcm/admin",
-    "version": "1.0.0-beta.1",
+    "version": "1.0.0-beta.2",
     "private": true,
     "description": "Admin app (Setup Assistant, photos, satellite layers, georeferencer, jobs): builds dist/admin.{iife.js,mjs,css}, served from Firebase Hosting; `build:e2e` builds it against the Firebase emulators and the OAuth stand-in.",
     "license": "UNLICENSED",
@@ -32,13 +32,13 @@
         "build:e2e": "vite build --mode e2e && vite build --config vite.start.config.ts --mode e2e"
     },
     "dependencies": {
-        "@hcm/shared": "1.0.0-beta.1",
-        "@hcm/ui": "1.0.0-beta.1",
+        "@hcm/shared": "1.0.0-beta.2",
+        "@hcm/ui": "1.0.0-beta.2",
         "firebase": "13.3.0",
         "web-vitals": "6.2.3",
         "zod": "4.6.7"
     },
     "devDependencies": {
-        "@hcm/test-support": "1.0.0-beta.1"
+        "@hcm/test-support": "1.0.0-beta.2"
     }
 }

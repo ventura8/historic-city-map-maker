@@ -1,6 +1,6 @@
 {
     "name": "create-historic-city",
-    "version": "1.0.0-beta.1",
+    "version": "1.0.0-beta.2",
     "description": "Start a historical map of your city: the Historic City Map Maker starter kit in three files, and the guided steps to host its admin in a Firebase project of your own (npm create historic-city).",
     "license": "UNLICENSED",
     "type": "module",
@@ -26,7 +26,7 @@
         "build": "vite build"
     },
     "devDependencies": {
-        "@hcm/shared": "1.0.0-beta.1",
-        "@hcm/ui": "1.0.0-beta.1"
+        "@hcm/shared": "1.0.0-beta.2",
+        "@hcm/ui": "1.0.0-beta.2"
     }
 }
