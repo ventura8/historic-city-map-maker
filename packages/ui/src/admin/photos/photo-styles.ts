@@ -364,4 +364,36 @@ export const photoStyles = [
         }
     `,
     mapBesideStyles,
+    /*
+     * Beside the map (a landscape phone, an extra-large page) the background picker sits under the map in its column and
+     * the open photo or the overview takes the other column whole: as a third child of the two-column grid the picker took
+     * the form's column and pushed the form under the map, its Save over the map's Zoom in and the map squeezed off screen
+     * (the tour at 915 x 412 and 3840 x 2160, 2026-11-29). The picker shows only with a map, so the grid is the map's.
+     */
+    css`
+        hcm-list-detail[height-class='compact']:not([window-class='compact']) > .detail:has(> .background-picker),
+        hcm-list-detail[split][window-class='extra-large'] > .detail:has(> .background-picker) {
+            grid-template-rows: minmax(0, 1fr) auto;
+        }
+
+        hcm-list-detail[height-class='compact']:not([window-class='compact']) > .detail:has(> .background-picker) > hcm-admin-map,
+        hcm-list-detail[split][window-class='extra-large'] > .detail:has(> .background-picker) > hcm-admin-map {
+            grid-area: 1 / 1;
+        }
+
+        hcm-list-detail[height-class='compact']:not([window-class='compact']) > .detail:has(> .background-picker) > .background-picker,
+        hcm-list-detail[split][window-class='extra-large'] > .detail:has(> .background-picker) > .background-picker {
+            grid-area: 2 / 1;
+            margin: 8px;
+            overflow: visible;
+        }
+
+        hcm-list-detail[height-class='compact']:not([window-class='compact'])
+            > .detail:has(> .background-picker)
+            > :not(hcm-admin-map, .background-picker),
+        hcm-list-detail[split][window-class='extra-large'] > .detail:has(> .background-picker) > :not(hcm-admin-map, .background-picker) {
+            grid-column: 2;
+            grid-row: 1 / -1;
+        }
+    `,
 ];
