@@ -2,7 +2,8 @@ import process from 'node:process';
 
 import type { FullConfig, Reporter, Suite, TestRun } from '@playwright/test/reporter';
 
-import { excludedPositions, shardRangeFrom } from './split.js';
+import { ADMIN_BY_DURATION, excludedPositions, shardRangeFrom } from './split.js';
+import { loadTimings, timingKey } from './timings.js';
 
 /**
  * The shard of a split run whose admin tier is divided by `E2E_ADMIN_PART` (docs/research/DECISIONS-for-review.md §32f).
@@ -10,7 +11,9 @@ import { excludedPositions, shardRangeFrom } from './split.js';
  * boundaries and sit in whichever slice holds the queue's head. `e2e/playwright.config.ts` registers this reporter only
  * when both `E2E_SHARD` and `E2E_ADMIN_PART` are set: it turns the built-in shard off and leaves out, of the tests outside
  * the admin tier and the dependency projects, those outside `E2E_SHARD` (e2e/split.ts). Both machines see the same queue
- * of those tests, so their slices meet exactly; each runs every admin test of its part.
+ * of those tests, so their slices meet exactly; each runs every admin test of its part. With `E2E_ADMIN_PART=duration`
+ * the admin tests are sliced by `E2E_SHARD` too, on their own. The slices weigh each test by its measured duration
+ * (`e2e/timings.json`), so every machine gets its share of the time, not of the count.
  */
 export default class SplitReporter implements Reporter {
     preprocess({ config, suite, testRun }: { config: FullConfig; suite: Suite; testRun: TestRun }): Promise<void> {
@@ -21,11 +24,15 @@ export default class SplitReporter implements Reporter {
         testRun.skipSharding();
         const dependencies = new Set(config.projects.flatMap((project) => project.dependencies));
         const tests = suite.allTests();
+        const timings = loadTimings();
         const queued = tests.map((test) => {
             const project = test.parent.project();
-            return { dependency: dependencies.has(project?.name ?? ''), tier: String(project?.metadata['tier'] ?? '') };
+            const name = project?.name ?? '';
+            const seconds = timings.get(timingKey(name, test.location.file, test.titlePath().slice(3)));
+            return { dependency: dependencies.has(name), tier: String(project?.metadata['tier'] ?? ''), seconds };
         });
-        for (const position of excludedPositions(queued, range)) {
+        const adminByDuration = process.env['E2E_ADMIN_PART'] === ADMIN_BY_DURATION;
+        for (const position of excludedPositions(queued, range, adminByDuration)) {
             const test = tests[position];
             if (test !== undefined) {
                 testRun.exclude(test);

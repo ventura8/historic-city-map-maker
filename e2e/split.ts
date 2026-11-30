@@ -40,11 +40,12 @@ export function shardRangeFrom(value: string | undefined): ShardRange | null {
 }
 
 /**
- * `E2E_ADMIN_PART` from the environment: null when unset or empty (every admin project); "index/total" or
+ * `E2E_ADMIN_PART` from the environment: null when unset, empty or `duration` (every admin project; with `duration` the
+ * split reporter slices the admin tests by time with `E2E_SHARD`); "index/total" or
  * "first-last/total" (parts `first` to `last` of `total`); throws when malformed.
  */
 export function adminPartFrom(value: string | undefined): ShardRange | null {
-    if (value === undefined || value === '') {
+    if (value === undefined || value === '' || value === ADMIN_BY_DURATION) {
         return null;
     }
     try {
@@ -71,14 +72,69 @@ export interface QueuedTest {
     readonly dependency: boolean;
     /** Its project's tier (e2e/projects.ts `metadata.tier`). */
     readonly tier: string;
+    /** Its measured duration in seconds (`e2e/timings.json`), when the last report had it. */
+    readonly seconds?: number | undefined;
+}
+
+/** The `E2E_ADMIN_PART` that hands the admin tier to the duration split too, instead of dealing its projects. */
+export const ADMIN_BY_DURATION = 'duration';
+
+/**
+ * The queue positions [from, to) of `range` in a queue of tests weighing `weights` (seconds): a test belongs to the
+ * slice its midpoint falls in, so the slices of every machine meet exactly and each carries its share of the time.
+ */
+export function weightedBounds(
+    weights: readonly number[],
+    { first, last, total }: ShardRange,
+): { readonly from: number; readonly to: number } {
+    const sum = weights.reduce((all, weight) => all + weight, 0);
+    const low = (sum * (first - 1)) / total;
+    const high = (sum * last) / total;
+    let before = 0;
+    let from = weights.length;
+    let to = weights.length;
+    weights.forEach((weight, index) => {
+        const middle = before + weight / 2;
+        before += weight;
+        from = middle >= low && from === weights.length ? index : from;
+        to = middle >= high && to === weights.length && last < total ? index : to;
+    });
+    return { from, to };
+}
+
+/** The median of the known durations (an unmeasured test weighs that); 1 s when none is known. */
+function medianOf(seconds: readonly number[]): number {
+    const sorted = [...seconds].sort((a, b) => a - b);
+    return sorted.length === 0 ? 1 : (sorted[Math.floor(sorted.length / 2)] ?? 1);
+}
+
+/** The positions of `group` (queue positions) outside `range`: by measured time when any test has one, else by count. */
+function outside(tests: readonly QueuedTest[], group: readonly number[], range: ShardRange): number[] {
+    const known = group.flatMap((position) => {
+        const seconds = tests[position]?.seconds;
+        return seconds === undefined ? [] : [seconds];
+    });
+    const fallback = medianOf(known);
+    const { from, to } =
+        known.length === 0
+            ? sliceBounds(group.length, range)
+            : weightedBounds(
+                  group.map((position) => tests[position]?.seconds ?? fallback),
+                  range,
+              );
+    return group.filter((_, index) => index < from || index >= to);
 }
 
 /**
- * The positions of `tests` (the whole queue, in order) that this run leaves out: of the tests outside the admin tier and
- * the dependency projects, those outside `range`. The admin tests stay: `E2E_ADMIN_PART` already chose their projects.
+ * The positions of `tests` (the whole queue, in order) that this run leaves out. The dependency projects always run.
+ * Of the tests outside the admin tier, those outside `range`; with `adminByDuration`, the admin tier's tests are sliced
+ * the same way on their own (each machine takes its share of the admin time, its locked chain included), otherwise they
+ * stay: `E2E_ADMIN_PART` already chose their projects. With measured durations (`e2e/timings.json`) the slices carry
+ * equal time, not equal counts.
  */
-export function excludedPositions(tests: readonly QueuedTest[], range: ShardRange): number[] {
+export function excludedPositions(tests: readonly QueuedTest[], range: ShardRange, adminByDuration = false): number[] {
     const sliced = tests.flatMap((test, position) => (test.dependency || test.tier === 'admin' ? [] : [position]));
-    const { from, to } = sliceBounds(sliced.length, range);
-    return sliced.filter((_, index) => index < from || index >= to);
+    const admin = tests.flatMap((test, position) => (!test.dependency && test.tier === 'admin' ? [position] : []));
+    const out = [...outside(tests, sliced, range), ...(adminByDuration ? outside(tests, admin, range) : [])];
+    return out.sort((a, b) => a - b);
 }

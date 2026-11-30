@@ -18,6 +18,7 @@
         "projects.ts",
         "split.ts",
         "split-reporter.ts",
+        "timings.ts",
         "test",
         "support",
         "specs",

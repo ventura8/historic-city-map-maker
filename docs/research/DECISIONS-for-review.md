@@ -7417,3 +7417,14 @@ schemas, errors) and the viewer's static paths (`manifest.json`, `wikipedia.json
 ## 262. The admin Vitest project's chunk preload removed (2026-11-30) — APPLIED (pre-approved: keeps or tightens a gate)
 
 `vitest.config.ts`: the `admin` project's `setupFiles: ['packages/admin/test/preload-chunks.ts']` (§261) is removed with the file. The tests now await the lazy chunks their stores fetch (`chunksLoaded`, docs/LESSONS.md #853), so an unawaited import fails the file that starts it instead of being masked. No threshold, include, retry or timeout changed; the gate is stricter than with the preload. Checked with `--sequence.shuffle` seeds 2 to 13, 42 and 1234 and the default order.
+
+## 263. The release check split by measured time across three machines, the pipeline tests on every core (2026-11-30) — APPLIED (pre-approved: keeps or tightens a gate)
+
+The owner asked for `PIPELINE_STAGE=all` in tens of minutes instead of 2.5 to 4 hours, with no test removed and no gate loosened.
+
+- `scripts/ci/e2e-split.sh`: `HCM_SPLIT_HOSTS="host[:weight] ..."` splits each Playwright run between this machine and several hosts (each one's shell from `HCM_SPLIT_RSH_<host>`); a host that cannot take part is dropped with its reason. The one-host form (`HCM_SPLIT_HOST`, `HCM_SPLIT_PARTS`) is unchanged.
+- `e2e/split.ts`, `e2e/split-reporter.ts`, `e2e/timings.ts`, `e2e/timings.json`, `scripts/ci/e2e_timings.py`: each `E2E_SHARD` range is a share of the measured test time, not of the count; the admin tier is cut the same way on its own (`E2E_ADMIN_PART=duration`, the split's default; `HCM_SPLIT_ADMIN=projects` keeps §32f's project dealing). Every test still runs on exactly one machine: the slices meet (unit tests in `e2e/test/split.test.ts`).
+- `e2e/playwright.config.ts`: the blob report of a part is named by its first slice (`report-<first>.zip`), since three parts would otherwise share Playwright's `report-2.zip`; the split reporter is registered whenever `E2E_ADMIN_PART` is set.
+- `pipeline/pyproject.toml`: `pytest-xdist==3.8.0`, `addopts` `-n auto --dist worksteal`. Coverage, `--strict-markers`, `--strict-config`, `filterwarnings = error` and the 90 % threshold are unchanged; coverage is combined from the workers by pytest-cov. `pipeline/tests/conftest.py` gives each worker its own temporary folder. A test that measures its own process's memory (`tracemalloc`, which counts xdist's messaging thread too) is marked `alone`; `scripts/ci/pipeline.py` runs the gate as two commands, the others on every core, then the `alone` tests in one process with `--cov-append` and their own JUnit file, `reports/junit/pipeline-alone.xml` (added to `sonar.python.xunit.reportPath`).
+
+No threshold, include, retry or timeout changed.

@@ -1,6 +1,16 @@
 import { describe, expect, test } from 'vitest';
 
-import { adminPartFrom, excludedPositions, inPart, shardRangeFrom, shardRangeOf, sliceBounds, type QueuedTest } from '../split.js';
+import {
+    ADMIN_BY_DURATION,
+    adminPartFrom,
+    excludedPositions,
+    inPart,
+    shardRangeFrom,
+    shardRangeOf,
+    sliceBounds,
+    weightedBounds,
+    type QueuedTest,
+} from '../split.js';
 
 /** e2e/split.ts: how a split run takes its part of the queue (scripts/ci/e2e-split.sh, DECISIONS-for-review.md §32f). */
 
@@ -27,6 +37,7 @@ describe('adminPartFrom', () => {
     test('happyPath_aPartOrNone', () => {
         expect(adminPartFrom(undefined)).toBeNull();
         expect(adminPartFrom('')).toBeNull();
+        expect(adminPartFrom(ADMIN_BY_DURATION)).toBeNull();
         expect(adminPartFrom('2/2')).toEqual({ first: 2, last: 2, total: 2 });
         expect(adminPartFrom('1-2/3')).toEqual({ first: 1, last: 2, total: 3 });
     });
@@ -83,5 +94,64 @@ describe('excludedPositions', () => {
 
     test('badPath_aQueueOfAdminTestsOnlyExcludesNothing', () => {
         expect(excludedPositions(queue.slice(0, 3), { first: 2, last: 2, total: 2 })).toEqual([]);
+    });
+});
+
+describe('weightedBounds', () => {
+    test('happyPath_oneLongTestWeighsAsMuchAsTenShortOnes', () => {
+        const weights = [10, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+        expect(weightedBounds(weights, { first: 1, last: 1, total: 2 })).toEqual({ from: 0, to: 1 });
+        expect(weightedBounds(weights, { first: 2, last: 2, total: 2 })).toEqual({ from: 1, to: 11 });
+    });
+
+    test('happyPath_theSlicesOfThreeMachinesMeet', () => {
+        const weights = [7, 3, 0.5, 12, 4, 4, 1, 9, 2, 2, 6];
+        const parts = [
+            weightedBounds(weights, { first: 1, last: 4, total: 7 }),
+            weightedBounds(weights, { first: 5, last: 5, total: 7 }),
+            weightedBounds(weights, { first: 6, last: 7, total: 7 }),
+        ];
+        expect(parts[0]?.from).toBe(0);
+        expect(parts[0]?.to).toBe(parts[1]?.from);
+        expect(parts[1]?.to).toBe(parts[2]?.from);
+        expect(parts[2]?.to).toBe(weights.length);
+    });
+
+    test('badPath_aSliceSmallerThanItsOneTestIsEmpty', () => {
+        expect(weightedBounds([100, 1], { first: 1, last: 1, total: 3 })).toEqual({ from: 0, to: 0 });
+        expect(weightedBounds([100, 1], { first: 2, last: 2, total: 3 })).toEqual({ from: 0, to: 1 });
+        expect(weightedBounds([100, 1], { first: 3, last: 3, total: 3 })).toEqual({ from: 1, to: 2 });
+        expect(weightedBounds([], { first: 1, last: 1, total: 2 })).toEqual({ from: 0, to: 0 });
+    });
+});
+
+describe('excludedPositions by measured time', () => {
+    const queue: QueuedTest[] = [
+        { dependency: true, tier: 'admin' },
+        { dependency: false, tier: 'admin', seconds: 90 },
+        { dependency: false, tier: 'admin', seconds: 10 },
+        { dependency: false, tier: 'tour', seconds: 30 },
+        { dependency: false, tier: 'fn', seconds: 2 },
+        { dependency: false, tier: 'fn' },
+        { dependency: false, tier: 'fn', seconds: 2 },
+    ];
+
+    test('happyPath_eachPartCarriesItsShareOfTheTime', () => {
+        expect(excludedPositions(queue, { first: 1, last: 1, total: 2 })).toEqual([4, 5, 6]);
+        expect(excludedPositions(queue, { first: 2, last: 2, total: 2 })).toEqual([3]);
+    });
+
+    test('happyPath_theAdminTierIsSlicedOnItsOwnByDuration', () => {
+        expect(excludedPositions(queue, { first: 1, last: 1, total: 2 }, true)).toEqual([2, 4, 5, 6]);
+        expect(excludedPositions(queue, { first: 2, last: 2, total: 2 }, true)).toEqual([1, 3]);
+    });
+
+    test('badPath_unmeasuredTestsWeighTheMedianOrFallBackToCounts', () => {
+        const unmeasured: QueuedTest[] = [
+            { dependency: false, tier: 'fn' },
+            { dependency: false, tier: 'fn' },
+        ];
+        expect(excludedPositions(unmeasured, { first: 1, last: 1, total: 2 })).toEqual([1]);
+        expect(excludedPositions(unmeasured, { first: 1, last: 1, total: 2 }, true)).toEqual([1]);
     });
 });

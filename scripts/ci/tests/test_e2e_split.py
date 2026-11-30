@@ -36,7 +36,10 @@ FAKE_SSH = """#!/usr/bin/env bash
 script=$(cat)
 printf 'ssh %s\\n' "$*" >>"$SPLIT_LOG"
 case "$script" in
-*"command -v docker"*) exit "${FAKE_PREPARE_RC:-0}" ;;
+*"command -v docker"*)
+    [[ " $* " == *" down "* ]] && exit 255
+    exit "${FAKE_PREPARE_RC:-0}"
+    ;;
 *run-all-checks.sh*)
     echo "remote line"
     mkdir -p "$FAKE_REMOTE/reports/blob/e2e" && echo remote >"$FAKE_REMOTE/reports/blob/e2e/report-1.zip"
@@ -142,8 +145,8 @@ def test_happy_path_the_split_runs_one_part_here_and_the_other_on_the_host(split
     calls = split.calls()
     assert calls[0] == f"{SSH} nuc bash -s -- hcm-ci"
     assert calls[1] == f"rsync {split.root}/ nuc:hcm-ci/"
-    assert "local e2e 4-5/5 fn,tour 3/3" in calls
-    assert f"{SSH} nuc bash -s -- hcm-ci 1-3/5 1-2/3 tier=fn,tour e2e" in calls
+    assert "local e2e 4-5/5 fn,tour duration" in calls
+    assert f"{SSH} nuc bash -s -- hcm-ci 1-3/5 duration tier=fn,tour e2e" in calls
     merge = calls.index(f"docker junit {split.root}/reports/split/merge/e2e")
     assert sorted(calls[merge + 1 : merge + 3]) == ["report-1.zip", "report-4.zip"]
     assert (split.root / "reports/pipeline/green-e2e.json").is_file()
@@ -154,9 +157,9 @@ def test_happy_path_the_split_runs_one_part_here_and_the_other_on_the_host(split
 def test_happy_path_all_gives_the_host_two_of_three_parts_of_both_playwright_stages(split: Split) -> None:
     result = split.run(PIPELINE_STAGE="all", HCM_SPLIT_HOST="ci@nuc.lan", HCM_SPLIT_DIR="work/hcm")
 
-    assert "[split] stage 'all': 3/3 here, 1-2/3 on ci@nuc.lan (e2e tour-matrix; admin part 3/3 here, 1-2/3 there)" in result.stdout
-    assert "local all 3/3  3/3" in split.calls()
-    assert f"{SSH} ci@nuc.lan bash -s -- work/hcm 1-2/3 1-2/3 tier= e2e tour-matrix" in split.calls()
+    assert "[split] stage 'all': 3/3 here, 1-2/3 on ci@nuc.lan (e2e tour-matrix; admin part duration here, duration there)" in result.stdout
+    assert "local all 3/3  duration" in split.calls()
+    assert f"{SSH} ci@nuc.lan bash -s -- work/hcm 1-2/3 duration tier= e2e tour-matrix" in split.calls()
 
 
 @pytest.mark.parametrize(("stage", "parts"), [("e2e", "2:3"), ("tour-matrix", "2:3"), ("quality", "1:2"), ("all", "1:2")])
@@ -167,7 +170,7 @@ def test_happy_path_each_stage_splits_by_its_measured_default(stage: str, parts:
 def test_happy_path_the_parts_can_be_chosen(split: Split) -> None:
     result = split.run(PIPELINE_STAGE="tour-matrix", HCM_SPLIT_PARTS="1:1")
 
-    assert "[split] stage 'tour-matrix': 2/2 here, 1/2 on nuc (tour-matrix; admin part 3/3 here, 1-2/3 there)" in result.stdout
+    assert "[split] stage 'tour-matrix': 2/2 here, 1/2 on nuc (tour-matrix; admin part duration here, duration there)" in result.stdout
 
 
 @pytest.mark.parametrize(
@@ -218,6 +221,54 @@ def test_bad_path_a_dropped_connection_runs_the_remote_part_here(split: Split) -
 
     assert result.returncode == 0, result.stdout
     assert "[split] the connection to nuc dropped: running its part (1-3/5) here" in result.stdout
-    assert [call for call in split.calls() if call.startswith("local")] == ["local e2e 4-5/5  3/3", "local e2e 1-3/5  1-2/3"]
+    assert [call for call in split.calls() if call.startswith("local")] == ["local e2e 4-5/5  duration", "local e2e 1-3/5  duration"]
     merge = split.calls().index(f"docker junit {split.root}/reports/split/merge/e2e")
     assert sorted(split.calls()[merge + 1 : merge + 3]) == ["report-1.zip", "report-4.zip"]
+
+
+def test_happy_path_one_host_can_keep_the_older_dealing_of_admin_projects(split: Split) -> None:
+    result = split.run(PIPELINE_STAGE="e2e", HCM_SPLIT_ADMIN="projects")
+
+    assert "(e2e; admin part 3/3 here, 1-2/3 there)" in result.stdout
+    assert "local e2e 4-5/5  3/3" in split.calls()
+
+
+def test_happy_path_several_hosts_each_take_a_part_by_weight_with_their_own_shell(split: Split) -> None:
+    result = split.run(PIPELINE_STAGE="e2e", HCM_SPLIT_HOSTS="pc:4 nuc", HCM_SPLIT_RSH_pc="ssh -p 2222")
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "[split] stage 'e2e': 6-7/7 here, 1-4/7 on pc, 5/7 on nuc (e2e; admin part duration here, duration there)" in result.stdout
+    calls = split.calls()
+    assert f"ssh -p 2222 {SSH[4:]} pc bash -s -- hcm-ci 1-4/7 duration tier= e2e" in calls
+    assert f"{SSH} nuc bash -s -- hcm-ci 5/7 duration tier= e2e" in calls
+    assert "local e2e 6-7/7  duration" in calls
+    assert result.stdout.splitlines()[-1].startswith("[SUCCESS] stage 'e2e' passed")
+    assert "Playwright split: 6-7/7 here, 1-4/7 on pc, 5/7 on nuc," in result.stdout.splitlines()[-1]
+
+
+def test_bad_path_a_host_that_does_not_answer_takes_no_part_and_the_others_share_the_run(split: Split) -> None:
+    result = split.run(PIPELINE_STAGE="e2e", HCM_SPLIT_HOSTS="down:3 nuc:3")
+
+    assert "[split] down does not answer: it takes no part" in result.stdout
+    assert "[split] stage 'e2e': 4-5/5 here, 1-3/5 on nuc (e2e; admin part duration here, duration there)" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("env", "reason"),
+    [
+        ({"HCM_SPLIT_HOSTS": "down down:2"}, "no host of HCM_SPLIT_HOSTS can take a part"),
+        ({"HCM_SPLIT_HOSTS": "nuc:0"}, "HCM_SPLIT_HOSTS must be 'host[:weight] ...', got 'nuc:0'"),
+    ],
+)
+def test_bad_path_without_a_usable_host_of_several_the_stage_runs_here(split: Split, env: dict[str, str], reason: str) -> None:
+    result = split.run(PIPELINE_STAGE="e2e", **env)
+
+    assert result.returncode == 0
+    assert f"[split] {reason}: stage 'e2e' runs here only" in result.stdout
+
+
+def test_bad_path_a_failed_host_of_several_is_named_in_the_verdict(split: Split) -> None:
+    result = split.run(PIPELINE_STAGE="e2e", HCM_SPLIT_HOSTS="pc:4 nuc", FAKE_RUN_RC="1")
+
+    assert result.returncode == 1
+    assert result.stdout.splitlines()[-1].startswith("[FAILURE] stage 'e2e' failed: here (exit 0), pc nuc (exit 1), report merge (exit 0)")

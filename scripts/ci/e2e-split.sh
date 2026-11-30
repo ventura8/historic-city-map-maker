@@ -90,6 +90,21 @@ prefix() {
 	return 0
 }
 
+# The remote shell of host `$1`: HCM_SPLIT_RSH_<host> (its name with every other character than letters and digits as _),
+# else HCM_SPLIT_RSH, else ssh.
+rsh_of() {
+	local var="HCM_SPLIT_RSH_${1//[^A-Za-z0-9]/_}"
+	echo "${!var:-${HCM_SPLIT_RSH:-ssh}}"
+	return 0
+}
+
+# Selects remote `$1` (its index): sets host and RSH.
+use_host() {
+	host=${hosts[$1]}
+	read -ra RSH <<<"$(rsh_of "$host")"
+	return 0
+}
+
 # Checks the host and takes its lock; exit 3 when docker or rsync is missing, 4 when another split holds the lock.
 prepare_remote() {
 	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" <<'REMOTE'
@@ -110,20 +125,37 @@ REMOTE
 	return 0
 }
 
+release_all() {
+	local index
+	for index in "${!hosts[@]}"; do
+		use_host "$index"
+		release_remote
+	done
+	return 0
+}
+
 sync_tree() {
 	rsync -a --delete -e "${RSH[*]} ${SSH_OPTIONS[*]}" --exclude .git --exclude node_modules --exclude reports \
 		--exclude '.docker-build-cache*' --filter=':- .gitignore' "$root/" "$host:$dir/"
 }
 
-# The admin part of each side (E2E_ADMIN_PART): of three parts the remote, about twice as fast, runs the first two (four
-# of the six admin projects, all journeys) and this machine the third, a journey and the harness (e2e/projects.ts deals
-# them out; a run without the admin tier ignores it). Measured on 2026-10-17 with the state checks: halves left this machine's two journeys the last to end.
-readonly REMOTE_ADMIN_PART=1-2/3 LOCAL_ADMIN_PART=3/3
+# The admin tier's part of each machine (E2E_ADMIN_PART). `duration` (the default): the split reporter slices the admin
+# tests by E2E_SHARD too, by their measured durations (e2e/timings.json, e2e/split.ts), so each machine runs its share of
+# the admin time, locked chain included, against its own emulators. HCM_SPLIT_ADMIN=projects keeps the older dealing of
+# whole admin projects with one host: of three parts the remote runs the first two, this machine the third (e2e/projects.ts).
+admin_parts() {
+	if [[ ${HCM_SPLIT_ADMIN:-duration} == projects && ${#hosts[@]} -eq 1 ]]; then
+		echo "3/3 1-2/3"
+	else
+		echo "duration duration"
+	fi
+	return 0
+}
 
 # The remote part: each Playwright stage with the remote's shard and admin part, every stage even after a failure. The
 # remote shell splits the arguments again, so E2E_TIER travels as `tier=<value>` (an empty value would vanish).
 run_remote() {
-	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" "$remote_shard" "$REMOTE_ADMIN_PART" "tier=${E2E_TIER:-}" "${stages[@]}" <<'REMOTE'
+	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" "$1" "$remote_admin" "tier=${E2E_TIER:-}" "${stages[@]}" <<'REMOTE'
 dir=$1 shard=$2 admin=$3 tier=${4#tier=}
 shift 4
 cd -- "$dir" || exit 2
@@ -136,14 +168,14 @@ REMOTE
 }
 
 run_local() {
-	PIPELINE_STAGE=$stage E2E_SHARD=$local_shard E2E_ADMIN_PART=$LOCAL_ADMIN_PART bash "$root/scripts/ci/run-all-checks.sh"
+	PIPELINE_STAGE=$stage E2E_SHARD=$local_shard E2E_ADMIN_PART=$local_admin bash "$root/scripts/ci/run-all-checks.sh"
 }
 
-# The remote's part on this machine, after a dropped connection.
+# A remote's part (shard `$1`) on this machine, after a dropped connection.
 run_remote_here() {
 	local rc=0 part
 	for part in "${stages[@]}"; do
-		PIPELINE_STAGE=$part E2E_SHARD=$remote_shard E2E_ADMIN_PART=$REMOTE_ADMIN_PART bash "$root/scripts/ci/run-all-checks.sh" || rc=1
+		PIPELINE_STAGE=$part E2E_SHARD=$1 E2E_ADMIN_PART=$remote_admin bash "$root/scripts/ci/run-all-checks.sh" || rc=1
 	done
 	return "$rc"
 }
@@ -195,83 +227,172 @@ local_only() {
 	exec bash "$root/scripts/ci/run-all-checks.sh"
 }
 
+# The remotes and their weights: HCM_SPLIT_HOSTS ("host[:weight] ...", e.g. "w5090:5 nuc:2"), else HCM_SPLIT_HOST
+# (default nuc) with the remote's side of HCM_SPLIT_PARTS. Sets hosts, weights and here (this machine's weight).
+read_hosts() {
+	local parts entry
+	hosts=() weights=()
+	parts=${HCM_SPLIT_PARTS:-$(default_parts "$stage")}
+	[[ $parts =~ ^([1-9][0-9]*):([1-9][0-9]*)$ ]] || local_only "HCM_SPLIT_PARTS must be <here>:<remote>, got '$parts'"
+	here=${BASH_REMATCH[1]}
+	if [[ -z ${HCM_SPLIT_HOSTS:-} ]]; then
+		host=${HCM_SPLIT_HOST-nuc}
+		[[ -n $host ]] || local_only "HCM_SPLIT_HOST is empty"
+		hosts=("$host") weights=("${BASH_REMATCH[2]}")
+		return 0
+	fi
+	for entry in $HCM_SPLIT_HOSTS; do
+		[[ $entry =~ ^([A-Za-z0-9._@-]+)(:([1-9][0-9]*))?$ ]] || local_only "HCM_SPLIT_HOSTS must be 'host[:weight] ...', got '$entry'"
+		hosts+=("${BASH_REMATCH[1]}") weights+=("${BASH_REMATCH[3]:-1}")
+	done
+	return 0
+}
+
+# Prepares every remote; drops (with its reason) each one Tutti refuses or that cannot take the run.
+prepare_hosts() {
+	local index refusal prepared kept_hosts=() kept_weights=()
+	for index in "${!hosts[@]}"; do
+		use_host "$index"
+		if ! refusal=$(tutti_refusal); then
+			say "Tutti refuses $host ($refusal): it takes no part"
+			continue
+		fi
+		prepared=0
+		prepare_remote || prepared=$?
+		case $prepared in
+		0) kept_hosts+=("$host") kept_weights+=("${weights[$index]}") ;;
+		3) say "$host has no docker or no rsync: it takes no part" ;;
+		4) say "another split holds $host ($dir.split-lock): it takes no part" ;;
+		"$SSH_FAILED") say "$host does not answer: it takes no part" ;;
+		*)
+			release_remote
+			say "$host could not prepare $dir (exit $prepared): it takes no part"
+			;;
+		esac
+	done
+	hosts=("${kept_hosts[@]}") weights=("${kept_weights[@]}")
+	return 0
+}
+
+# Each remote's E2E_SHARD range (the head of the queue, in the order given) and this machine's (the tail).
+assign_shards() {
+	local total=$here index first=1
+	for index in "${!weights[@]}"; do
+		total=$((total + weights[index]))
+	done
+	shards=()
+	for index in "${!weights[@]}"; do
+		shards+=("$(shard_range "$first" $((first + weights[index] - 1)) "$total")")
+		first=$((first + weights[index]))
+	done
+	local_shard=$(shard_range "$first" "$total" "$total")
+	return 0
+}
+
+# Runs every remote's part in the background and this machine's here; then copies the remotes' reports back and runs
+# the part of a remote whose connection dropped here. Sets local_rc and remote_rc.
+run_parts() {
+	local started=$SECONDS index pids=() rc label
+	for index in "${!hosts[@]}"; do
+		use_host "$index"
+		(
+			rc=0
+			run_remote "${shards[$index]}" 2>&1 | prefix "$host" || rc=${PIPESTATUS[0]}
+			say "$host: exit $rc after $((SECONDS - started)) s"
+			exit "$rc"
+		) &
+		pids+=($!)
+	done
+	local_rc=0 remote_rc=0
+	run_local 2>&1 | prefix local || local_rc=${PIPESTATUS[0]}
+	say "here: exit $local_rc after $((SECONDS - started)) s"
+	keep_blobs "$root/reports/blob"
+	for index in "${!hosts[@]}"; do
+		use_host "$index"
+		rc=0
+		wait "${pids[$index]}" || rc=$?
+		label=${host//[^A-Za-z0-9._-]/_}
+		mkdir -p "$root/reports/split/$label"
+		rsync -a -e "${RSH[*]} ${SSH_OPTIONS[*]}" "$host:$dir/reports/" "$root/reports/split/$label/" || say "could not copy the reports of $host"
+		if ((rc == SSH_FAILED)); then
+			say "the connection to $host dropped: running its part (${shards[$index]}) here"
+			rc=0
+			run_remote_here "${shards[$index]}" 2>&1 | prefix local || rc=${PIPESTATUS[0]}
+			keep_blobs "$root/reports/blob"
+		else
+			keep_blobs "$root/reports/split/$label/blob"
+		fi
+		((rc == 0)) || remote_rc=$rc failed_hosts+=("$host")
+	done
+	return 0
+}
+
 main() {
 	root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 	stage=${PIPELINE_STAGE:-all}
 	export PIPELINE_STAGE=$stage
 	image=${HCM_IMAGE:-hcm-quality:local}
-	host=${HCM_SPLIT_HOST-nuc}
 	dir=${HCM_SPLIT_DIR:-hcm-ci}
-	read -ra RSH <<<"${HCM_SPLIT_RSH:-ssh}"
 	read -ra stages <<<"$(playwright_stages "$stage")"
 	((${#stages[@]} > 0)) || local_only "no Playwright run in it"
-	[[ -n $host ]] || local_only "HCM_SPLIT_HOST is empty"
-	[[ $host =~ ^[A-Za-z0-9._@-]+$ && $dir =~ ^[A-Za-z0-9._/-]+$ && ${E2E_TIER:-} =~ ^[a-z,-]*$ ]] ||
+	read_hosts
+	[[ ${hosts[*]} =~ ^[A-Za-z0-9._@\ -]+$ && $dir =~ ^[A-Za-z0-9._/-]+$ && ${E2E_TIER:-} =~ ^[a-z,-]*$ ]] ||
 		local_only "HCM_SPLIT_HOST, HCM_SPLIT_DIR or E2E_TIER has characters this script does not pass on"
-	local parts here there total
-	parts=${HCM_SPLIT_PARTS:-$(default_parts "$stage")}
-	[[ $parts =~ ^([1-9][0-9]*):([1-9][0-9]*)$ ]] || local_only "HCM_SPLIT_PARTS must be <here>:<remote>, got '$parts'"
-	here=${BASH_REMATCH[1]} there=${BASH_REMATCH[2]} total=$((here + there))
-	# The host takes the head of the queue (e2e/projects.ts: the long tour tests) and this machine the tail of short
-	# functional tests; each takes its part of the admin tier besides (E2E_ADMIN_PART).
-	remote_shard=$(shard_range 1 "$there" "$total")
-	local_shard=$(shard_range $((there + 1)) "$total" "$total")
 	command -v rsync >/dev/null || local_only "rsync is not installed here"
-	local refusal
-	refusal=$(tutti_refusal) || local_only "Tutti refuses $host ($refusal)"
-
-	local prepared=0
-	prepare_remote || prepared=$?
-	case $prepared in
-	0) ;;
-	3) local_only "$host has no docker or no rsync" ;;
-	4) local_only "another split holds $host ($dir.split-lock)" ;;
-	"$SSH_FAILED") local_only "$host does not answer" ;;
-	*)
-		release_remote
-		local_only "$host could not prepare $dir (exit $prepared)"
-		;;
-	esac
-	trap release_remote EXIT
-	local label=${host//[^A-Za-z0-9._-]/_}
-	merge_root="$root/reports/split/merge"
-	rm -rf "$merge_root" "$root/reports/split/$label"
-	sync_tree
-	say "stage '$stage': $local_shard here, $remote_shard on $host (${stages[*]}; admin part $LOCAL_ADMIN_PART here, $REMOTE_ADMIN_PART there)"
-
-	local started=$SECONDS remote_pid remote_rc=0 local_rc=0
-	(
-		rc=0
-		run_remote 2>&1 | prefix "$host" || rc=${PIPESTATUS[0]}
-		say "$host: exit $rc after $((SECONDS - started)) s"
-		exit "$rc"
-	) &
-	remote_pid=$!
-	run_local 2>&1 | prefix local || local_rc=${PIPESTATUS[0]}
-	say "here: exit $local_rc after $((SECONDS - started)) s"
-	keep_blobs "$root/reports/blob"
-	wait "$remote_pid" || remote_rc=$?
-	mkdir -p "$root/reports/split/$label"
-	rsync -a -e "${RSH[*]} ${SSH_OPTIONS[*]}" "$host:$dir/reports/" "$root/reports/split/$label/" || say "could not copy the reports of $host"
-	if ((remote_rc == SSH_FAILED)); then
-		say "the connection to $host dropped: running its part ($remote_shard) here"
-		remote_rc=0
-		run_remote_here 2>&1 | prefix local || remote_rc=${PIPESTATUS[0]}
-		keep_blobs "$root/reports/blob"
+	if ((${#hosts[@]} == 1)); then
+		# One host: its refusal or failure names the reason the whole stage runs here.
+		local refusal prepared=0
+		use_host 0
+		refusal=$(tutti_refusal) || local_only "Tutti refuses $host ($refusal)"
+		prepare_remote || prepared=$?
+		case $prepared in
+		0) ;;
+		3) local_only "$host has no docker or no rsync" ;;
+		4) local_only "another split holds $host ($dir.split-lock)" ;;
+		"$SSH_FAILED") local_only "$host does not answer" ;;
+		*)
+			release_remote
+			local_only "$host could not prepare $dir (exit $prepared)"
+			;;
+		esac
 	else
-		keep_blobs "$root/reports/split/$label/blob"
+		prepare_hosts
+		((${#hosts[@]} > 0)) || local_only "no host of HCM_SPLIT_HOSTS can take a part"
 	fi
+	trap release_all EXIT
+	read -r local_admin remote_admin <<<"$(admin_parts)"
+	assign_shards
+	merge_root="$root/reports/split/merge"
+	rm -rf "$merge_root"
+	local index places=()
+	for index in "${!hosts[@]}"; do
+		use_host "$index"
+		rm -rf "$root/reports/split/${host//[^A-Za-z0-9._-]/_}"
+		sync_tree
+		places+=("${shards[$index]} on $host")
+	done
+	local where
+	where=$(
+		IFS=,
+		echo "${places[*]}"
+	)
+	where=${where//,/, }
+	say "stage '$stage': $local_shard here, $where (${stages[*]}; admin part $local_admin here, $remote_admin there)"
 
+	local started=$SECONDS failed_hosts=()
+	run_parts
 	local merge_rc=0 html=no
 	((local_rc == 0 && remote_rc == 0)) || html=html
 	merge_reports "$html" 2>&1 | prefix merge || merge_rc=${PIPESTATUS[0]}
 	local marker="reports/pipeline/green-$stage.json"
 	if ((local_rc == 0 && remote_rc == 0 && merge_rc == 0)); then
-		echo "[SUCCESS] stage '$stage' passed ($marker; Playwright split: $local_shard here, $remote_shard on $host, $((SECONDS - started)) s)"
+		echo "[SUCCESS] stage '$stage' passed ($marker; Playwright split: $local_shard here, $where, $((SECONDS - started)) s)"
 		return 0
 	fi
 	rm -f "$root/$marker"
-	echo "[FAILURE] stage '$stage' failed: here (exit $local_rc), $host (exit $remote_rc), report merge (exit $merge_rc); logs above, reports in reports/split/"
+	local named=${hosts[*]}
+	((${#hosts[@]} == 1)) || named="${failed_hosts[*]:-the hosts}"
+	echo "[FAILURE] stage '$stage' failed: here (exit $local_rc), $named (exit $remote_rc), report merge (exit $merge_rc); logs above, reports in reports/split/"
 	return 1
 }
 

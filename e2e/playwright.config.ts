@@ -59,7 +59,7 @@ const SHARD = SHARD_RANGE === null ? null : shardOf(SHARD_RANGE);
  * as well, `split-reporter.ts` slices the other tiers without counting the admin tests (DECISIONS-for-review.md §32f).
  */
 const ADMIN_PART = adminPartFrom(process.env['E2E_ADMIN_PART']);
-const SPLIT_REPORTER = SHARD !== null && ADMIN_PART !== null ? [['./split-reporter.ts'] as const] : [];
+const SPLIT_REPORTER = SHARD !== null && (process.env['E2E_ADMIN_PART'] ?? '') !== '' ? [['./split-reporter.ts'] as const] : [];
 /**
  * A run of the `tour-matrix` tier alone (stage `tour-matrix`, in `all` after the `e2e` stage) keeps its reports next to
  * the e2e stage's instead of over them: `reports/junit/e2e-tour-matrix.xml`, `reports/playwright-tour-matrix/`.
@@ -117,7 +117,14 @@ export default defineConfig<object, WorkerOptions>({
         ['html', { open: 'never', outputFolder: `../reports/playwright${REPORT_SUFFIX}` }],
         ['junit', { outputFile: `../reports/junit/e2e${REPORT_SUFFIX}.xml` }],
         // A shard's results, for `playwright merge-reports` (scripts/ci/e2e-split.sh merges a split run's two parts).
-        ...(SHARD === null ? [] : [['blob', { outputDir: `../reports/blob/e2e${REPORT_SUFFIX}` }] as const]),
+        ...(SHARD === null
+            ? []
+            : [
+                  [
+                      'blob',
+                      { outputDir: `../reports/blob/e2e${REPORT_SUFFIX}`, fileName: `report-${String(SHARD_RANGE?.first)}.zip` },
+                  ] as const,
+              ]),
         ...SPLIT_REPORTER,
     ],
     // SwiftShader renders the map on the CPU: a first frame can take seconds in a busy container.
