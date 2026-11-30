@@ -14,7 +14,7 @@ import type { SetupBudget } from '../support/budget.js';
 import { capture, captureElement } from '../support/capture.js';
 import type { GoogleConsent } from '../support/consent.js';
 import type { ServerDeployment } from '../support/deployment.js';
-import type { EmulatorWorld } from '../support/emulators.js';
+import { FUNCTIONS_TIMEOUT_MS, type EmulatorWorld } from '../support/emulators.js';
 import { apiText, setupText, shellText, sourcesText } from '../support/i18n.js';
 import {
     followSiteRelease,
@@ -456,7 +456,7 @@ async function publishTheMap({ page, lang, setup, consent, setupBudget, upstream
     await expect(site).toContainText(transfer);
     const asked = (await consent.requests()).length;
     await setupBudget.inputs('site').click(publish);
-    await expect.poll(() => buildsOf(upstream, 'site')).toBe(1);
+    await expect.poll(() => buildsOf(upstream, 'site'), { timeout: FUNCTIONS_TIMEOUT_MS }).toBe(1);
     expect(await consent.requests()).toHaveLength(asked);
     // §73k: every old photo is imported (step h), so the build neither downloads nor publishes their originals.
     expect(await siteFetchEnv(upstream)).toContain('HCM_FILES=site,server,pipeline');
@@ -620,7 +620,7 @@ test(
         await followSiteRelease(page, upstream);
         // Within the hour of Prepare the project: Install the server is one click and no consent.
         await setupBudget.inputs('deploy').click(deploy.getByRole('button', { name: setupText(lang, 'adminSetup.install.server.action') }));
-        await expect.poll(() => buildsOf(upstream, 'server')).toBe(1);
+        await expect.poll(() => buildsOf(upstream, 'server'), { timeout: FUNCTIONS_TIMEOUT_MS }).toBe(1);
         await upstream.scenario('cloud-build.finish', 'browser');
         await upstream.scenario('secret-manager.provisioned', 'server');
         await nextLook(page, installState(deploy).filter({ hasText: setupText(lang, 'adminSetup.install.state.installed') }));
@@ -649,7 +649,7 @@ test(
         );
 
         expect(scopes).toEqual([GOOGLE_SCOPES.cloudPlatform]);
-        await expect.poll(() => buildsOf(upstream, 'site')).toBe(1);
+        await expect.poll(() => buildsOf(upstream, 'site'), { timeout: FUNCTIONS_TIMEOUT_MS }).toBe(1);
         // §73k: no old photo is imported here, so the build still downloads and publishes their originals.
         expect(await siteFetchEnv(upstream)).toEqual(
             expect.arrayContaining(['HCM_FILES=site,server,pipeline,legacy', 'HCM_UNPACK=legacy']),
