@@ -2,7 +2,7 @@ import { expect, test as base, testIdOf } from '../../support/test.js';
 import { GoogleConsent } from './consent.js';
 import { ContentWorld } from './content.js';
 import { EmulatorWorld } from './emulators.js';
-import { engineConsoleErrors, FIRESTORE_COMMIT_RETRIED, GOOGLE_RESOURCE_ABSENT, PROBE_REFUSED } from './test.js';
+import { engineConsoleErrors, FIRESTORE_COMMIT_RETRIED, FIRESTORE_NETWORK_PROBE, GOOGLE_RESOURCE_ABSENT, PROBE_REFUSED } from './test.js';
 import { UpstreamControl } from './upstream.js';
 
 /**
@@ -25,7 +25,13 @@ interface ContentFixtures {
 
 export const test = base.extend<ContentFixtures>({
     expectedConsoleErrors: async ({ browserName }, use) => {
-        await use([PROBE_REFUSED, GOOGLE_RESOURCE_ABSENT, FIRESTORE_COMMIT_RETRIED, ...engineConsoleErrors(browserName)]);
+        await use([
+            PROBE_REFUSED,
+            GOOGLE_RESOURCE_ABSENT,
+            FIRESTORE_COMMIT_RETRIED,
+            FIRESTORE_NETWORK_PROBE,
+            ...engineConsoleErrors(browserName),
+        ]);
     },
     content: async ({ mockApiRequest }, use, testInfo) => {
         const world = await ContentWorld.prepare(new EmulatorWorld(mockApiRequest), testIdOf(testInfo));

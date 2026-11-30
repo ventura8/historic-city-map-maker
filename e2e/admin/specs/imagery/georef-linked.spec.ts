@@ -135,6 +135,8 @@ test(
         await page.keyboard.press('+');
         await mapIdle(page);
         const bearing = (await mapFacts(page)).bearing;
+        // The pane again before r: on a loaded run the map's settling took the focus and r turned nothing (2026-11-30).
+        await scanPane(page, lang).focus();
         await page.keyboard.press('r');
         await expect.poll(() => scanAngle(page)).toBeCloseTo(15, 3);
         await expect.poll(async () => Math.abs(turnBetween(bearing, (await mapFacts(page)).bearing) + 15)).toBeLessThan(8);

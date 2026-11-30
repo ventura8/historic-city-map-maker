@@ -4865,3 +4865,9 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Cause: the run log showed the stand-in runner giving up F039's import on `409 ABORTED, Transaction lock timeout`: its write to the job waited on the dispatcher's slot transaction (which reads every slot's job) and the tick's. The run ended without its job: a `running` job is noticed only once its heartbeat is three minutes late, the test's whole wait, and a `starting` one whose named execution died was never recovered at all, holding one of the project's two places.
     - Fix: the stand-in sends a write the emulator aborted again (up to six times, backing off); the tick asks Cloud Run about a `starting` job whose named execution has not taken it after `STARTING_STALE_MINUTES` and runs it again; `tickUntil` names the city's jobs, the slots and the runner's runs when it times out.
     - **A write lost to contention is retried, not taken as the run's end; and every state a dying run can leave needs a way back.**
+
+847. **A loaded split run still lost one test in a thousand to timing** (2026-11-30).
+    - Seen: the first two admin tests of a part waited past 15 s on "Se încarcă…"; a toast's 6 s ran out before the map was idle; `r` turned nothing after the map's settling took the focus; a stalled listen channel logged Firestore's `cleardot.gif` probe refused by the CSP.
+    - Fix: the admin setup also starts `setup-status` and `setup-analyticsConfig`; the toast is watched while the page opens; the scan pane is focused again before `r`; the probe's CSP refusal is an expected console error of every admin test, only for that image.
+    - **A test reads a timed or focus-dependent state only after making sure nothing else could have moved it.**
+

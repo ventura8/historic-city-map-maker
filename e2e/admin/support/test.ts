@@ -108,11 +108,23 @@ export const FIRESTORE_COMMIT_RETRIED: ExpectedConsoleError = {
     why: "Firestore's SDK runs a transaction again after its commit was refused (a document changed since its read) or re-answered",
 };
 
+/**
+ * Firestore's WebChannel tests the network by loading Google's `cleardot.gif` when its listen channel stalls; the admin's
+ * CSP refuses the image (it loads nothing from www.google.com), and Chromium logs the refusal. Under a full run's load a
+ * channel stalls in any test (setup-reload-states, 2026-11-30); the SDK reconnects by itself. Only that image's refusal.
+ */
+export const FIRESTORE_NETWORK_PROBE: ExpectedConsoleError = {
+    text: /^Loading the image 'https:\/\/www\.google\.com\/images\/cleardot\.gif\?zx=[a-z0-9]+' violates the following Content Security Policy directive/,
+    url: /.*/,
+    why: "Firestore's WebChannel probes the network with cleardot.gif when its channel stalls; the admin's CSP refuses it",
+};
+
 /** What every admin test expects in the console. */
 export const ADMIN_EXPECTED_CONSOLE_ERRORS: readonly ExpectedConsoleError[] = [
     PROBE_REFUSED,
     GOOGLE_RESOURCE_ABSENT,
     FIRESTORE_COMMIT_RETRIED,
+    FIRESTORE_NETWORK_PROBE,
 ];
 
 /**

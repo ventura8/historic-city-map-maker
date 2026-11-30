@@ -44,12 +44,11 @@ test(
 );
 
 test('An unknown layer in the link opens the map without it and says so', { tag: '@S-V09-BAD-UNKNOWN-LAYER' }, async ({ page, lang }) => {
-    await open(page, lang, 'layer=not-published', VIEW);
-
-    await expect(
-        viewer(page)
-            .locator('span')
-            .filter({ hasText: t(lang, 'error.unknownLayer') }),
-    ).toBeVisible();
+    // The toast shows for 6 s from the boot; on a loaded run the map's idle came later than that (2026-11-30), so the
+    // toast is watched for while the page opens.
+    const toast = viewer(page)
+        .locator('span')
+        .filter({ hasText: t(lang, 'error.unknownLayer') });
+    await Promise.all([expect(toast).toBeVisible({ timeout: 30_000 }), open(page, lang, 'layer=not-published', VIEW)]);
     await expect(slider(page, lang)).toHaveAttribute('aria-valuetext', t(lang, 'timeline.present'));
 });

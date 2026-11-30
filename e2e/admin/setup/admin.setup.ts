@@ -33,4 +33,14 @@ setup('the admin build, the mock APIs and the emulators of the admin tier answer
     });
     expect(session.status(), 'the Functions emulator loaded functions/dist (npm run build --workspace @hcm/functions)').toBe(401);
     expect(session.headers()['access-control-allow-origin']).toBe(ADMIN_ORIGIN);
+
+    // The shell's other first calls, each a Functions worker of its own: started here, before every test worker's first page
+    // asks for them at once (the first two admin tests of a split's part waited past 15 s on "Se încarcă…", 2026-11-30).
+    for (const name of ['setup-status', 'setup-analyticsConfig']) {
+        const warm = await request.post(`${emulatorOrigin('functions')}/${E2E_PROJECT_ID}/us-central1/${name}`, {
+            headers: { origin: ADMIN_ORIGIN },
+            data: { data: {} },
+        });
+        expect(warm.status(), `${name} answers`).toBeLessThan(500);
+    }
 });
