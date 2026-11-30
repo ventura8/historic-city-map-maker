@@ -114,6 +114,15 @@ export class PictureOverlays {
         this.#shown.clear();
     }
 
+    /**
+     * Forgets every picture without touching the map, for a map about to be destroyed: removing a source from a map whose
+     * page is already hidden threw Mapbox's "failed to invert matrix" (the georeferencer's crash of 2026-11-24, LESSONS
+     * "Georeferencer close crash"), and the map's own removal drops its sources anyway.
+     */
+    forget(): void {
+        this.#shown.clear();
+    }
+
     has(id: string): boolean {
         return this.#shown.has(id);
     }

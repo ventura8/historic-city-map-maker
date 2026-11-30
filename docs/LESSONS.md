@@ -4867,10 +4867,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - **A write lost to contention is retried, not taken as the run's end; and every state a dying run can leave needs a way back.**
 
 847. **Nominatim's 629: every title suggestion failed twice and logged an error** (2026-11-30).
-    - Seen: Cloud Logging, 2026-11-23..30: 55 `Unhandled error UpstreamError: nominatim call failed: unavailable (HTTP 629)` on `assist-geocode`, each followed by the retry's warning.
-    - Cause: OpenStreetMap's servers refused the project's requests with HTTP 629, outside HTTP's range; `failureOfStatus` read anything from 500 up as `unavailable`, so the queue retried a refusal and never cooled down.
-    - Fix: `createNominatim` treats a status past 599 like 429 and 403 (`rateLimited`: the ten-minute cool-down, no retry, the admin sees the "too many requests" message); test `badPath_aStatusPastHttpsRange_629_isARateLimitNotARetry`.
-    - **A status nobody defined is a refusal, not an outage: retrying it only repeats it.**
+    - Seen: Cloud Logging, 2026-11-23..30: 55 `Unhandled error UpstreamError: nominatim call failed: unavailable (HTTP 629)` on `assist-geocode`, in bursts two requests 0.8 s apart, each followed by the retry's warning after 10 s.
+    - Cause: OpenStreetMap's servers refused the project's requests with HTTP 629 (their bandwidth limit, outside HTTP's range); the adapter knew only 429 and 403 as refusals, so the queue retried a refusal and never cooled down. The queue's one-a-second only covered the queue: `cities.locate` and the country lookup of `ops.tick` asked Nominatim on their own, uncached, and the queue's retries were dispatched on top of new tasks.
+    - Fix: 509 and 629 are refusals (`rateLimited`: no retry, the admin sees the "too many requests" message); every caller goes through one polite geocoder (`functions/src/assist/polite-geocoder.ts`) that answers a repeated query from Firestore (`ops/assist/nominatimCache`, 90 days, keyed by the normalized query), reserves one request a second for the whole project in `ops/assist.nominatimNextAt`, and backs off 10 minutes doubled per refusal in a row (at most a day, at least `Retry-After`); test `badPath_theBandwidthLimit629IsARateLimit`.
+    - **A rate limit belongs to the upstream, not to one caller: guard the port every caller shares, and treat any status the service uses to refuse as a refusal; retrying a refusal only repeats it.**
 
 848. **onJobWrite out of memory** (2026-11-30).
     - Seen: Cloud Logging, 2026-11-23..28: about 50 `Memory limit of 256 MiB exceeded` (256 to 266 MiB used) on `imagery-onjobwrite`, in bursts while joins rendered frames.
@@ -4889,13 +4889,7 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Fix: the admin setup also starts `setup-status` and `setup-analyticsConfig`; the toast is watched while the page opens; the scan pane is focused again before `r`; the probe's CSP refusal is an expected console error of every admin test, only for that image.
     - **A test reads a timed or focus-dependent state only after making sure nothing else could have moved it.**
 
-851. **Nominatim refused the title suggestions 55 times in a week with HTTP 629** (2026-11-30).
-    - Seen: Cloud Logging for `assist-geocode`, 2026-11-28: `UpstreamError: nominatim call failed: unavailable (HTTP 629)` in bursts, two requests 0.8 s apart, and each refused cell retried after 10 s.
-    - Cause: the adapter knew only 429 and 403 as refusals, so Nominatim's bandwidth limit (629) read as an outage: no cool-down, a retry per cell, and the queue went on asking. The queue's one-a-second only covered the queue: `cities.locate` and the country lookup of `ops.tick` asked Nominatim on their own, uncached, and the queue's retries were dispatched on top of new tasks.
-    - Fix: 509 and 629 are refusals; every caller goes through one polite geocoder (`functions/src/assist/polite-geocoder.ts`) that answers a repeated query from Firestore (`ops/assist/nominatimCache`, 90 days, keyed by the normalized query), reserves one request a second for the whole project in `ops/assist.nominatimNextAt`, and backs off 10 minutes doubled per refusal in a row (at most a day, at least `Retry-After`).
-    - **A rate limit belongs to the upstream, not to one caller: guard the port every caller shares, and treat any status the service uses to refuse as a refusal.**
-
-852. **The Nominatim cache only ever grew** (2026-11-30).
-    - Seen: review of lesson 851's cache: `ops/assist/nominatimCache` entries carry a 90-day `expiresAt` that the polite geocoder checks only when it reads one, so an answer never asked again stayed forever.
+851. **The Nominatim cache only ever grew** (2026-11-30).
+    - Seen: review of lesson 847's cache: `ops/assist/nominatimCache` entries carry a 90-day `expiresAt` that the polite geocoder checks only when it reads one, so an answer never asked again stayed forever.
     - Fix: `ops.tick`'s new `geocache` step (`functions/src/ops/geocache.ts`) deletes the expired entries oldest first, 200 a batch and five batches a tick, so a backlog drains over the next ticks; in code, not as a Firestore TTL policy, which would be a cloud change.
     - **An expiry checked only on read is not an expiry: every cache with a time limit needs something that deletes what nobody reads.**

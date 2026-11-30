@@ -118,7 +118,7 @@ const STEPS: Readonly<Record<OpsStep, Step>> = {
         await refreshCountrySources(deps, context.now);
         return {};
     },
-    // M4 §4.2 (LESSONS 852): the Nominatim answers past their 90 days, deleted in bounded batches.
+    // M4 §4.2 (LESSONS 851): the Nominatim answers past their 90 days, deleted in bounded batches.
     geocache: async (deps, context) => {
         deps.log.info('expired geocode cache entries deleted', { count: await pruneGeocodeCache(deps, context.now) });
         return {};

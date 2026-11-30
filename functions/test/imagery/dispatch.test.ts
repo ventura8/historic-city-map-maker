@@ -416,6 +416,7 @@ describe('onJobWrite', () => {
         expect(onJobWriteFunction(() => world.deps).__endpoint).toMatchObject({
             serviceAccountEmail: 'fn-events@demo-hcm.iam.gserviceaccount.com',
             maxInstances: 5,
+            availableMemoryMb: 512,
         });
     });
 });

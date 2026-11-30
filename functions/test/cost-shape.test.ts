@@ -34,6 +34,8 @@ const MEMORY_MB: Readonly<Record<string, number>> = {
     'publish.buildManifest': 512,
     // `imagery.markScene` rewrites the date plan after each mark (259 MiB used on 256 MiB; Crashes, 2026-11-20).
     'imagery.markScene': 512,
+    // `imagery.onJobWrite` rewrites the date plan as joins render frames (266 MiB used on 256 MiB; LESSONS 848).
+    'imagery.onJobWrite': 512,
     // `imagery.browse` makes the browse copy of a scan; two at a time ran out of 256 MiB (2026-11-23).
     'imagery.browse': 512,
     // `imagery.keepMapPicture` shrinks a scan window by window to a web copy of at most 48 MP (549 MiB of 512 MiB, 2026-11-29).

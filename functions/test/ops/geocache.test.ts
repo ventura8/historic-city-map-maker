@@ -1,5 +1,5 @@
 /**
- * `ops.tick`'s `geocache` step (`functions/src/ops/geocache.ts`, LESSONS 852): cached Nominatim answers past their
+ * `ops.tick`'s `geocache` step (`functions/src/ops/geocache.ts`, LESSONS 851): cached Nominatim answers past their
  * `expiresAt` are deleted in bounded batches; fresh ones stay; a backlog larger than one tick's cap drains over ticks.
  */
 import { FIRESTORE_PATHS, nominatimCacheDocSchema, timestampFromDate } from '@hcm/shared';

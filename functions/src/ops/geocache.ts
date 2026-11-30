@@ -1,5 +1,5 @@
 /**
- * `ops.tick`'s `geocache` step (M4 §4.2, LESSONS 852): the polite geocoder checks a cached Nominatim answer's
+ * `ops.tick`'s `geocache` step (M4 §4.2, LESSONS 851): the polite geocoder checks a cached Nominatim answer's
  * `expiresAt` only when it reads it, so an answer never asked again stayed forever. The step deletes the expired ones,
  * oldest first, in batches of `GEOCODE_PRUNE_BATCH` and at most `GEOCODE_PRUNE_BATCHES` batches a tick, so one tick
  * stays short and a backlog drains over the next ticks. Done in code, not with a Firestore TTL policy (a cloud change).
