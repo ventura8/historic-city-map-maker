@@ -14,6 +14,8 @@
 # stage's green marker is removed.
 #
 # HCM_SPLIT_HOST   the ssh host (default nuc; empty: this machine only)
+# HCM_SPLIT_RSH    the remote shell (default ssh); for a Windows PC whose ssh lands in cmd, a shim that enters WSL:
+#                  `tutti rsh w5090` (Tutti's WSL transport) or `~/Projects/hcm-wt/pc-test.sh --rsh`
 # HCM_SPLIT_DIR    the tree's folder on it, under its home (default hcm-ci; a git clone, or created)
 # HCM_SPLIT_PARTS  this machine's parts and the remote's; they become E2E_SHARD ranges of every tier but the admin
 #                  tier: the remote takes the head of the queue (the long tour tests), this machine the tail (short
@@ -90,7 +92,7 @@ prefix() {
 
 # Checks the host and takes its lock; exit 3 when docker or rsync is missing, 4 when another split holds the lock.
 prepare_remote() {
-	ssh "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" <<'REMOTE'
+	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" <<'REMOTE'
 set -u
 command -v docker >/dev/null && command -v rsync >/dev/null || exit 3
 lock="$1.split-lock"
@@ -101,7 +103,7 @@ REMOTE
 }
 
 release_remote() {
-	ssh "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" <<'REMOTE' || true
+	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" <<'REMOTE' || true
 rmdir -- "$1.split-lock" 2>/dev/null
 exit 0
 REMOTE
@@ -109,7 +111,7 @@ REMOTE
 }
 
 sync_tree() {
-	rsync -a --delete -e "ssh ${SSH_OPTIONS[*]}" --exclude .git --exclude node_modules --exclude reports \
+	rsync -a --delete -e "${RSH[*]} ${SSH_OPTIONS[*]}" --exclude .git --exclude node_modules --exclude reports \
 		--exclude '.docker-build-cache*' --filter=':- .gitignore' "$root/" "$host:$dir/"
 }
 
@@ -121,7 +123,7 @@ readonly REMOTE_ADMIN_PART=1-2/3 LOCAL_ADMIN_PART=3/3
 # The remote part: each Playwright stage with the remote's shard and admin part, every stage even after a failure. The
 # remote shell splits the arguments again, so E2E_TIER travels as `tier=<value>` (an empty value would vanish).
 run_remote() {
-	ssh "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" "$remote_shard" "$REMOTE_ADMIN_PART" "tier=${E2E_TIER:-}" "${stages[@]}" <<'REMOTE'
+	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" "$remote_shard" "$REMOTE_ADMIN_PART" "tier=${E2E_TIER:-}" "${stages[@]}" <<'REMOTE'
 dir=$1 shard=$2 admin=$3 tier=${4#tier=}
 shift 4
 cd -- "$dir" || exit 2
@@ -200,6 +202,7 @@ main() {
 	image=${HCM_IMAGE:-hcm-quality:local}
 	host=${HCM_SPLIT_HOST-nuc}
 	dir=${HCM_SPLIT_DIR:-hcm-ci}
+	read -ra RSH <<<"${HCM_SPLIT_RSH:-ssh}"
 	read -ra stages <<<"$(playwright_stages "$stage")"
 	((${#stages[@]} > 0)) || local_only "no Playwright run in it"
 	[[ -n $host ]] || local_only "HCM_SPLIT_HOST is empty"
@@ -249,7 +252,7 @@ main() {
 	keep_blobs "$root/reports/blob"
 	wait "$remote_pid" || remote_rc=$?
 	mkdir -p "$root/reports/split/$label"
-	rsync -a -e "ssh ${SSH_OPTIONS[*]}" "$host:$dir/reports/" "$root/reports/split/$label/" || say "could not copy the reports of $host"
+	rsync -a -e "${RSH[*]} ${SSH_OPTIONS[*]}" "$host:$dir/reports/" "$root/reports/split/$label/" || say "could not copy the reports of $host"
 	if ((remote_rc == SSH_FAILED)); then
 		say "the connection to $host dropped: running its part ($remote_shard) here"
 		remote_rc=0
