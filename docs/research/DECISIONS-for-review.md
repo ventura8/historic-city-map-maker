@@ -7432,4 +7432,3 @@ No threshold, include, retry or timeout changed.
 ## §260 The quality image is not rebuilt when its inputs' hash matches; plain docker build without buildx (2026-12-01)
 
 Pre-approved tool-keeping edit (the user, 2026-10-12). The release check's split host w5090 (a Windows PC through `tutti rsh`) has no buildx plugin, and `scripts/ci/build-and-test.sh` always ran `docker buildx build --builder default`, so its part failed at once. The script now labels the image `hcm.inputs=<sha256>` (the Dockerfile, `.dockerignore` and every file its allowlist sends), skips the build when the local image carries the same label (a copied image is reused only when it matches the inputs, never a stale one), and builds with plain `docker build` where buildx is missing. CI with `HCM_DOCKER_BUILD_FLAGS` always builds. Tested by `scripts/ci/tests/test_build_and_test.py`.
-
