@@ -19,6 +19,13 @@ export function jobErrorText(locale: UiLocale, error: NonNullable<JobItemPort['e
         : translateApiError(locale, 'apiError.internal');
 }
 
+/** A failure the worker's computer fixes by freeing disk space: its message comes with a button to the computer's card. */
+const ROOM_CODES: ReadonlySet<string> = new Set(['apiError.imagery.joinNoRoom', 'apiError.imagery.importNoRoom']);
+
+export function freesSpace(error: JobItemPort['error']): boolean {
+    return error !== null && ROOM_CODES.has(error.code);
+}
+
 const TYPES: Readonly<Record<string, AdminContentKey>> = {
     'usgs-import': 'adminContent.jobs.type.usgsImport',
     'geotiff-import': 'adminContent.jobs.type.geotiffImport',

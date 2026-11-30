@@ -343,3 +343,30 @@ describe('<hcm-jobs-page>: the list filter', () => {
         expect(deepText(element)).toContain('Nothing in the list matches “nimic”.');
     });
 });
+
+describe('<hcm-jobs-page> with no room on the computer', () => {
+    beforeAll(defineAll);
+    afterEach(cleanup);
+
+    it('badPath_aJoinWithNoRoomSaysHowMuchAndItsButtonOpensTheComputersCard', async () => {
+        const failed = jobItem({
+            type: 'layer-join',
+            status: 'failed',
+            finished: true,
+            error: { code: 'apiError.imagery.joinNoRoom', message: 'no room', params: { needed: '421.0', free: '84.0' } },
+        });
+        const jobs = area(jobsState({ list: ready([failed]), detail: detail(failed) }));
+        const { element } = await page('jobs', jobs, { params: ['b'] });
+        const card = deep(element, 'details[data-computer]') as HTMLDetailsElement;
+        deep(card, 'summary').click();
+        await updated(element);
+        expect(card.open).toBe(false);
+
+        expect(deep(element, '.alert').textContent).toContain('This join needs 421.0 GB free; the working computer has 84.0 GB');
+        deep(element, '[data-free-space]').click();
+        await updated(element);
+
+        expect(card.open).toBe(true);
+        expect(deep(element, '[data-free-space]').textContent).toContain("See the computer's free space");
+    });
+});

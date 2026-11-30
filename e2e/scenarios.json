@@ -15537,6 +15537,17 @@
             "notes": "M8 (docs/research/M8-join-interfaces.md §8). Test: pipeline/tests/integration/test_join_job.py."
         },
         {
+            "id": "S-P05-HAPPY-BOUNDED-MERGE",
+            "behaviour": "P05",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A join's merge holds one warped part at a time, its mosaic pixel-identical",
+            "asserts": "ten synthetic parts (grey and colour, a hole the others fill) composited block by block as each is cut -> every band equal to the whole-file composite, only warped.tif left, the scratch peak under 60 % of the whole-file one and within needed_to_merge",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-11-30 (a 1990 join asked for 421 GB of 84 GB free; docs/LESSONS.md). Test: pipeline/tests/integration/test_join_streamed.py."
+        },
+        {
             "id": "S-P05-BAD-NO-FRAMES",
             "behaviour": "P05",
             "area": "pipeline",
@@ -25325,6 +25336,17 @@
             "tier": "e2e-admin",
             "status": "planned",
             "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Covered today by Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
+        },
+        {
+            "id": "S-A186-BAD-NO-ROOM-FIX",
+            "behaviour": "A186",
+            "area": "admin",
+            "path": "bad",
+            "title": "A join with no room says how much it needs and opens the computer's card",
+            "asserts": "a job failed with apiError.imagery.joinNoRoom (needed 421.0, free 84.0) -> both figures in the sentence, a button that opens the collapsed computer card on Jobs; another failure shows no such button",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "2026-11-30 (AGENTS.md: what, why, the fix and a way there). Covered today by Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
         },
         {
             "id": "S-A186-BAD-RAW-MESSAGE",

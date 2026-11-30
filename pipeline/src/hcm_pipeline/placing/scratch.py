@@ -17,12 +17,13 @@ from hcm_pipeline.jobs import StepFailedError
 GIGABYTE: Final = 1_000_000_000
 
 
-def _gigabytes(size: int) -> str:
+def gigabytes(size: int) -> str:
+    """Bytes as gigabytes with one decimal, rounded up: the figure the message shows."""
     return f"{math.ceil(size / GIGABYTE * 10) / 10:.1f}"
 
 
 def no_room(folder: Path, needed: int, free: int) -> StepFailedError:
-    params = {"needed": _gigabytes(needed), "free": _gigabytes(free), "folder": str(folder)}
+    params = {"needed": gigabytes(needed), "free": gigabytes(free), "folder": str(folder)}
     return StepFailedError(Errors.IMPORT_NO_ROOM, f"{needed} bytes needed to render the series in {folder}, {free} free", params)
 
 

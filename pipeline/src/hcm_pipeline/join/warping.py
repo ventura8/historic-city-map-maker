@@ -174,7 +174,7 @@ class Warper:
         try:
             return self.ctx.stage(part.scan.path, f"{part.version.id}-scan.tif")
         except OSError as error:
-            raise out_of_room(part.entity_id, error) from error
+            raise out_of_room(self.ctx.workdir, part.entity_id, part.scan.width * part.scan.height, error) from error
 
     def release(self, part: Part) -> None:
         self.ctx.unstage(part.scan.path)

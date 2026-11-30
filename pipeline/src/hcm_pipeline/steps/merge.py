@@ -1,13 +1,14 @@
 """`merge`: the used frames warped and composited into `warped.tif` (docs/research/M8-join-interfaces.md §3).
 
-Each part goes from its own `scan.tif` through its plan, one resample only, at the camera's zoom, one at a time. Tones are evened
-out on a small level, the owners give the weights, and the blocks are composited with one block in memory. The result is grey and
+Each part goes from its own `scan.tif` through its plan, one resample only, at the camera's zoom, one at a time, and is warped
+twice: once for its small levels, which even out the tones (the owners give the weights), and once to be cut into the blocks it
+is read for, each block composited with one block in memory as soon as its last part is cut (`join/streamed.py`). No part is
+kept beyond its own pass: the scratch folder holds one scan, one warped part, the mosaic and a band of pieces. The result is grey and
 last-band alpha like a `warp`'s, so `export` and `register` run unchanged; its alpha counts the union once, so the compute-unit
 estimate is right. The report (`version.join`) names the worst frame's own checkpoint figures: **joining does not improve them**.
 """
 
-from collections.abc import Sequence
-from functools import partial
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Final
 
@@ -18,12 +19,13 @@ from hcm_pipeline.documents import JoinReport, city_bounds
 from hcm_pipeline.geo import Grid, MercatorBox, ground_scale, zoom_resolution
 from hcm_pipeline.images import UInt8Array, as_uint8
 from hcm_pipeline.jobs import JobContext, StepResult
-from hcm_pipeline.join.canvas import OWNER_ZOOM, TONE_ZOOM, DatasetSource, Raster, level_grid, spilled
-from hcm_pipeline.join.compose import Layer, Levels, closes, compose, half_widths, weight_of
+from hcm_pipeline.join.canvas import OWNER_ZOOM, TONE_ZOOM, DatasetSource, level_grid, spilled
+from hcm_pipeline.join.compose import Layer, Levels, closes, half_widths, weight_of
 from hcm_pipeline.join.deepest import deepest_zoom
 from hcm_pipeline.join.plan import OWNER_FILE, PLAN_FILE, JoinPlan, Part, PlannedSeam, read_parts, used_parts
 from hcm_pipeline.join.room import needed_to_merge, require_room, scan_sizes, window_px
 from hcm_pipeline.join.seams import pair_boundary
+from hcm_pipeline.join.streamed import Small, Streamed, Unread, measured, piece_peak, sweep
 from hcm_pipeline.join.tone import Tone, ToneSeam, owned_most, plan_tones
 from hcm_pipeline.join.warping import Warper
 from hcm_pipeline.model import JoinParams
@@ -85,19 +87,19 @@ def _read_plan(ctx: JobContext) -> tuple[JoinPlan, UInt8Array]:
     return plan, as_uint8(read_band(ctx.stage(ctx.work_file(OWNER_FILE), OWNER_FILE)))
 
 
-def _layers(ctx: JobContext, owner: UInt8Array, plan: JoinPlan, sources: Sequence[DatasetSource], tones: Sequence[Tone]) -> list[Layer]:
-    """Each part's weight, tones and cover, kept in scratch files (`spilled`): with 64 parts they would not fit in memory."""
+def _layers(ctx: JobContext, owner: UInt8Array, plan: JoinPlan, small: Sequence[Small], tones: Sequence[Tone]) -> list[Layer]:
+    """Each part's weight, tones and cover, kept in scratch files (`spilled`): with 64 parts they would not fit in memory. Their
+    pixels are read later, from the pieces the second pass cuts (`join/streamed.py`)."""
     cell_m = zoom_resolution(OWNER_ZOOM) * ground_scale(plan.box.bounds().middle_lat)
-    grid = level_grid(plan.box, OWNER_ZOOM)
     widths = half_widths(owner, [(seam.a, seam.b, seam.report) for seam in plan.seams], cell_m)
     return [
         Layer(
-            source,
+            Unread(),
             Tone(tone.line, numpy.asarray(spilled(ctx.local(f"tone-{index}.npy"), tone.field), numpy.float32)),
             numpy.asarray(spilled(ctx.local(f"weight-{index}.npy"), weight_of(owner, index, widths, cell_m)), numpy.float32),
-            numpy.asarray(spilled(ctx.local(f"covers-{index}.npy"), source.averaged(grid).alpha > 0), numpy.bool_),
+            numpy.asarray(spilled(ctx.local(f"covers-{index}.npy"), kept.covers), numpy.bool_),
         )
-        for index, (source, tone) in enumerate(zip(sources, tones, strict=True))
+        for index, (kept, tone) in enumerate(zip(small, tones, strict=True))
     ]
 
 
@@ -107,22 +109,38 @@ class MergeStep:
     def run(self, ctx: JobContext) -> StepResult:
         plan, owner = _read_plan(ctx)
         parts = used_parts(read_parts(ctx), plan)
-        require_room(ctx, needed_to_merge(scan_sizes(ctx, parts), window_px(ctx, plan.box)))
+        sizes, window = scan_sizes(ctx, parts), window_px(ctx, plan.box)
+        require_room(ctx, needed_to_merge(sizes, window))
         warper = Warper(ctx, plan.box)
         grid = level_grid(plan.box, self._zoom(ctx, warper, parts, plan))
-        files = [warper.rendered(part, planned.nodes, grid) for part, planned in zip(parts, plan.parts, strict=True)]
+
+        def warp(index: int) -> Path:
+            return warper.rendered(parts[index], plan.parts[index].nodes, grid)
+
+        small = [self._measured(ctx, plan, warp(index)) for index in range(len(parts))]
         ground = ground_scale(plan.box.bounds().middle_lat)
-        sources = [gdal_step(ctx, partial(DatasetSource, file), "read a warped frame") for file in files]
-        tones = gdal_step(ctx, lambda: self._tones(owner, plan, sources, ground), "even out the tones")
-        layers = gdal_step(ctx, lambda: _layers(ctx, owner, plan, sources, tones), "weigh the frames")
-        target = ctx.local("warped.tif")
+        tones = gdal_step(ctx, lambda: self._tones(owner, plan, small, ground), "even out the tones")
+        layers = gdal_step(ctx, lambda: _layers(ctx, owner, plan, small, tones), "weigh the frames")
         levels = Levels(zoom_resolution(OWNER_ZOOM) / grid.resolution, zoom_resolution(TONE_ZOOM) / grid.resolution)
-        gdal_step(ctx, lambda: compose(target, grid, layers, levels, lambda done: self._tick(ctx, done)), "composite the frames")
-        self._cleared(sources, files)
+        streamed = Streamed(ctx.local("warped.tif"), grid, layers, levels, any(kept.colour for kept in small), self._piece_file(ctx))
+        order = sweep([kept.covers for kept in small])
+        require_room(ctx, needed_to_merge(sizes, window, piece_peak(streamed.needs, streamed.every, order)))
+        target = gdal_step(ctx, lambda: streamed.run(order, warp, lambda done: self._tick(ctx, done)), "composite the frames")
         report = self._report(ctx, plan, parts, grid, target)
         ctx.update_version({"join": report.as_record()})
         self._log(ctx, plan, report)
         return publish_warped(ctx, target)
+
+    def _measured(self, ctx: JobContext, plan: JoinPlan, file: Path) -> Small:
+        """The first pass: a part's small levels kept, the part itself deleted (`join/streamed.py`)."""
+        tone_grid, owner_grid = level_grid(plan.box, TONE_ZOOM), level_grid(plan.box, OWNER_ZOOM)
+        return gdal_step(ctx, lambda: measured(file, tone_grid, owner_grid), "measure a warped frame")
+
+    def _piece_file(self, ctx: JobContext) -> Callable[[int, int], Path]:
+        def piece(block: int, part: int) -> Path:
+            return ctx.local(f"piece-{block}-{part}.tif")
+
+        return piece
 
     def _zoom(self, ctx: JobContext, warper: Warper, parts: Sequence[Part], plan: JoinPlan) -> int:
         """A camera's join at its zoom; an archive join as deep as its parts' originals hold (`join/deepest.py`)."""
@@ -136,18 +154,10 @@ class MergeStep:
         ctx.flags.progress_within(done)
         ctx.checkpoint()
 
-    def _tones(self, owner: UInt8Array, plan: JoinPlan, sources: Sequence[DatasetSource], ground: float) -> list[Tone]:
+    def _tones(self, owner: UInt8Array, plan: JoinPlan, small: Sequence[Small], ground: float) -> list[Tone]:
         grid = level_grid(plan.box, TONE_ZOOM)
-        small: list[Raster] = [source.averaged(grid) for source in sources]
         seams = _tone_seams(owner, plan.seams, zoom_resolution(OWNER_ZOOM) * ground)
-        return plan_tones(small, seams, owned_most(owner, len(sources)), grid.resolution * ground)
-
-    def _cleared(self, sources: Sequence[DatasetSource], files: Sequence[Path]) -> None:
-        """Each warped part gone: the scratch folder may be memory, and `export` is next."""
-        for source in sources:
-            source.close()
-        for file in files:
-            file.unlink(missing_ok=True)
+        return plan_tones([kept.tone for kept in small], seams, owned_most(owner, len(small)), grid.resolution * ground)
 
     def _report(self, ctx: JobContext, plan: JoinPlan, parts: Sequence[Part], grid: Grid, target: Path) -> JoinReport:
         record = ctx.read(f"cities/{ctx.city}") or {}

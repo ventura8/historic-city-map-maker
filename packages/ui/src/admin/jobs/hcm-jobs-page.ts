@@ -22,6 +22,7 @@ import { EMPTY } from '../shell/empty.js';
 import { contentText } from '../shell/text.js';
 import {
     FILTERS,
+    freesSpace,
     jobErrorText,
     jobRowDetail,
     jobStatusText,
@@ -353,12 +354,29 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
                 <a href=${this.href([job.replacedBy])}>${contentText(locale, 'adminContent.jobs.replacedOpen')}</a>
             </p>`;
         }
-        return job.error === null
-            ? EMPTY
-            : html`<p class="alert">
-                  <hcm-icon name="error"></hcm-icon
-                  ><span>${contentText(locale, 'adminContent.jobs.error', { message: jobErrorText(locale, job.error) })}</span>
-              </p>`;
+        if (job.error === null) {
+            return EMPTY;
+        }
+        const fix = freesSpace(job.error) ? this.#toComputer(locale) : nothing;
+        return html`<p class="alert">
+            <hcm-icon name="error"></hcm-icon
+            ><span>${contentText(locale, 'adminContent.jobs.error', { message: jobErrorText(locale, job.error) })}</span>
+            ${fix}
+        </p>`;
+    }
+
+    /** No room on the worker's disk: the computer's card opened and shown, where its free space is and Free space now. */
+    #toComputer(locale: UiLocale): TemplateResult {
+        const open = (): void => {
+            // Set on the element: Lit's last `?open` may already be true though the admin folded the card.
+            const card = this.renderRoot.querySelector<HTMLDetailsElement>('details[data-computer]');
+            this.#computerOpen = true;
+            card?.setAttribute('open', '');
+            card?.scrollIntoView();
+        };
+        return html`<hcm-button variant="text" icon="delete" data-free-space @click=${open}
+            >${contentText(locale, 'adminContent.jobs.freeSpace')}</hcm-button
+        >`;
     }
 
     #logs(locale: UiLocale, lines: readonly JobLogLinePort[]): TemplateResult {

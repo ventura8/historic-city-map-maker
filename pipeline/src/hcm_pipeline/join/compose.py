@@ -29,7 +29,7 @@ from hcm_pipeline.rasters import WEB_MERCATOR, driver_of, srs_wkt
 
 BLOCK_PX: Final = 4096
 COLOUR_BLOCK_PX: Final = 2048
-MOSAIC_OPTIONS: Final = ("COMPRESS=DEFLATE", "TILED=YES", "BIGTIFF=YES")
+MOSAIC_OPTIONS: Final = ("COMPRESS=DEFLATE", "PREDICTOR=2", "TILED=YES", "BIGTIFF=YES")
 # The half-width of the blend across a seam: a wide one where the seam closed, else a hard cut, which beats double streets.
 BLEND_HALF_WIDTH_M: Final = 48.0
 CUT_HALF_WIDTH_M: Final = 12.0
@@ -154,11 +154,11 @@ class Totals:
         return as_uint8(numpy.clip(mean + 0.5, 0, 255)), as_uint8(self.any_alpha) * 255
 
 
-def _weight_touches(layer: Layer, box: PixelBox, ratio: float) -> bool:
+def weight_touches(layer: Layer, box: PixelBox, ratio: float) -> bool:
     return bool(layer.weight[_cells_of(box, ratio, layer.weight.shape)].max(initial=0.0) > 0.0)
 
 
-def _covers(layer: Layer, box: PixelBox, ratio: float) -> bool:
+def covers_block(layer: Layer, box: PixelBox, ratio: float) -> bool:
     return bool(layer.covers[_cells_of(box, ratio, layer.covers.shape)].any())
 
 
@@ -167,7 +167,7 @@ def _fill_holes(layers: Sequence[Layer], totals: Totals) -> None:
     holes = totals.weights <= 0.0
     if holes.any():
         for layer in layers:
-            if _covers(layer, totals.box, totals.levels.owner_ratio):
+            if covers_block(layer, totals.box, totals.levels.owner_ratio):
                 totals.add(layer, holes.astype(numpy.float32))
 
 
@@ -175,7 +175,7 @@ def compose_block(layers: Sequence[Layer], box: PixelBox, levels: Levels, colour
     """One block of the mosaic (its bands, alpha): the parts with a weight here first, then whichever covers what they left."""
     totals = Totals(box, levels, colour)
     for layer in layers:
-        if _weight_touches(layer, box, levels.owner_ratio):
+        if weight_touches(layer, box, levels.owner_ratio):
             totals.add(layer, upsampled(layer.weight, levels.owner_ratio, box))
     _fill_holes(layers, totals)
     return totals.result()
@@ -186,13 +186,13 @@ def blocks(width: int, height: int, size: int = BLOCK_PX) -> list[PixelBox]:
     return [PixelBox(x, y, min(x + size, width), min(y + size, height)) for y in range(0, height, size) for x in range(0, width, size)]
 
 
-def _write(dataset: gdal.Dataset, bands: UInt8Array, alpha: UInt8Array, box: PixelBox) -> None:
+def write_block(dataset: gdal.Dataset, bands: UInt8Array, alpha: UInt8Array, box: PixelBox) -> None:
     planes = [bands[:, :, index] for index in range(RGB)] if bands.ndim == RGB else [bands]
     for index, plane in enumerate([*planes, alpha], start=1):
         dataset.GetRasterBand(index).WriteArray(plane, box.x0, box.y0)
 
 
-def _created(target: Path, grid: Grid, colour: bool) -> gdal.Dataset:
+def created(target: Path, grid: Grid, colour: bool) -> gdal.Dataset:
     """The empty mosaic: grey and alpha, or red, green, blue and alpha."""
     meanings = (gdal.GCI_RedBand, gdal.GCI_GreenBand, gdal.GCI_BlueBand) if colour else (gdal.GCI_GrayIndex,)
     count = len(meanings) + 1
@@ -206,13 +206,14 @@ def _created(target: Path, grid: Grid, colour: bool) -> gdal.Dataset:
 
 def compose(target: Path, grid: Grid, layers: Sequence[Layer], levels: Levels, tick: Callable[[float], None]) -> Path:
     """The mosaic as a BIGTIFF (grey and alpha, or red, green, blue and alpha when any part is in colour), one block in memory at a
-    time; `tick` hears how far it is (and may stop the run)."""
+    time, every part's whole warped file read at once; `tick` hears how far it is (and may stop the run). `merge` no longer runs
+    this (it kept every part on disk, LESSONS 2026-11-30): it is the reference `join/streamed.py` is proved pixel-identical to."""
     colour = is_colour(layers)
-    dataset = _created(target, grid, colour)
+    dataset = created(target, grid, colour)
     every = blocks(grid.width, grid.height, COLOUR_BLOCK_PX if colour else BLOCK_PX)
     for index, box in enumerate(every):
         bands, alpha = compose_block(layers, box, levels, colour)
-        _write(dataset, bands, alpha, box)
+        write_block(dataset, bands, alpha, box)
         tick((index + 1) / len(every))
     dataset.Close()
     return target
