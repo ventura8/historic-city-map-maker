@@ -81,7 +81,15 @@ async function expectExecution(imagery: ImageryWorld, name: string, state: strin
  * writes: one scan's run writes none of them (VERSION_FILES grew by them after this spec, which never ran in a split
  * `all` until 2026-11-24, docs/LESSONS.md 796).
  */
-const SERIES_FILES: ReadonlySet<string> = new Set(['stitched.jpg', 'layout.json', 'thumbs.jpg', 'seams.jpg', 'parts.json']);
+// map-picture.jpg: an archive series' native-size picture, kept when it cannot be placed (318e0eba0).
+const SERIES_FILES: ReadonlySet<string> = new Set([
+    'stitched.jpg',
+    'layout.json',
+    'thumbs.jpg',
+    'seams.jpg',
+    'parts.json',
+    'map-picture.jpg',
+]);
 
 test(
     'The fake Cloud Run hands a pipeline run to the stand-in, which writes what the pipeline writes',

@@ -79,7 +79,7 @@ test(
 );
 
 test.describe('with the server cut', () => {
-    test.use({ expectedConsoleErrors: SERVER_CUT });
+    test.use({ expectedConsoleErrors: [SERVER_CUT, { scope: 'test' }] });
 
     test(
         "A file chosen while another one's read still waits keeps its own plan",

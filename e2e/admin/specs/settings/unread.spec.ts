@@ -21,7 +21,7 @@ const SERVER_CUT = [
     },
 ];
 
-test.use({ expectedConsoleErrors: SERVER_CUT });
+test.use({ expectedConsoleErrors: [SERVER_CUT, { scope: 'test' }] });
 
 /**
  * A settings write that must read the city first (docs/research/M2c-interfaces.md §8.5, §9.5; behaviours A19, A33): when
