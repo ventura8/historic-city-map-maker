@@ -298,9 +298,11 @@ export const dockStyles = css`
 
     /*
      * The open menu grows over the group and the compass: they step aside until it closes (the tour's overlap check). The
-     * frame is marked by the menu's own toggle (viewer-render.ts): Safari did not apply the :has() sibling rule.
+     * frame is marked by the menu's own toggle (viewer-render.ts): Safari did not apply the :has() sibling rule. The map's
+     * menu (V62), opened at any point of the map, reaches them too (the tour at 320 x 568 cut Show my location's target
+     * to 48 x 44): the frame is marked while it is open, and they step aside the same way.
      */
-    .frame[data-menu-open] :is(.dock.zoom, .dock.compass, .dock.locate, .dock.shot),
+    .frame:is([data-menu-open], [data-map-menu-open]) :is(.dock.zoom, .dock.compass, .dock.locate, .dock.shot),
     .dock.menu:has(> [open]) ~ :is(.dock.zoom, .dock.compass, .dock.locate, .dock.shot) {
         visibility: hidden;
         opacity: 0;
@@ -321,6 +323,17 @@ export const dockStyles = css`
      */
     .frame[data-compact-height]:has(hcm-search[open]) :is(.dock.zoom, .dock.compass, .dock.locate, .dock.shot) {
         visibility: hidden;
+    }
+
+    /*
+     * A compact window (under 600 px wide) gives the search bar the map's width, so its open list drops over the trailing
+     * column too, down to Show my location, the compass and Zoom in on a 568 px phone (the tour at 320 x 568): they step
+     * aside there as well.
+     */
+    @container hcm-viewer (width < 600px) {
+        .frame:has(hcm-search[open]) :is(.dock.zoom, .dock.compass, .dock.locate, .dock.shot) {
+            visibility: hidden;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {

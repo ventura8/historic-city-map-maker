@@ -69,6 +69,8 @@ describe('the viewer and the full-size view', () => {
             expect(element.mapMenu).not.toBeNull();
         });
         await element.updateComplete;
+        // The frame is marked while the menu is open: the floating controls step aside under it (dock-styles.ts).
+        expect(shadowQuery(element, '.frame').hasAttribute('data-map-menu-open')).toBe(true);
         const menu = shadowQuery(element, 'hcm-map-menu');
         fireKitEvent(menu, 'hcm-map-menu-copy', { text: '44.4, 26.1' });
         fireKitEvent(menu, 'hcm-close');
@@ -78,6 +80,8 @@ describe('the viewer and the full-size view', () => {
         });
         expect(copied).toEqual(['44.4, 26.1']);
         expect(element.mapMenu).toBeNull();
+        await element.updateComplete;
+        expect(shadowQuery(element, '.frame').hasAttribute('data-map-menu-open')).toBe(false);
     });
 
     /** The viewer with the map's menu open from a right click. */

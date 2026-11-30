@@ -106,6 +106,7 @@ export function renderViewer(view: ViewerView, handlers: ViewerHandlers): Templa
                 ?data-timeline-collapsed=${timelineCollapsed(view, ready)}
                 ?inert=${frameInert(view)}
                 ?data-layers-sheet=${layersSheetOpen(view)}
+                ?data-map-menu-open=${view.mapMenu !== null}
                 ${cssProperties(liftProperties(view.legalLift))}
             >
                 ${skipLink(view, ready, handlers)} ${leadingPane(view, ready, handlers)}

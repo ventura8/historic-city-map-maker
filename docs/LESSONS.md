@@ -4841,3 +4841,9 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Cause: `firestore-debug.log` holds `java.lang.OutOfMemoryError: Java heap space` at the first failure: `EMULATOR_ENV` capped every emulator JVM at 2 GB, and a full run's worlds outgrow it.
     - Fix: 4 GB (`e2e/admin/world.ts`), still well under the 6 GB `npm test` gives.
     - **When the e2e stack fails all at once, read `firestore-debug.log` for an OutOfMemoryError before anything else.**
+
+843. **At 320 x 568 the map's menu and the search list still covered the floating controls** (2026-11-30).
+    - Seen: the 320 px tour found Show my location's target cut to 48 x 44 under the open map's menu, and Show my location, the compass and Zoom in under the open search list.
+    - Cause: the map's menu (V62) is not the FAB menu: it never set `data-menu-open`, so the controls stayed under it wherever it opened; the search rule of lesson 841 keyed on a compact height, but 320 x 568 is narrow, not short, and on a compact width the bar spans the map, so its list reaches the trailing column.
+    - Fix: the frame carries `data-map-menu-open` while the map's menu is open (`viewer-render.ts`), and the controls step aside under it as under the FAB menu; under 600 px wide they step aside while the search list is open too (`dock-styles.ts`).
+    - **A rule that hides controls under a popup must name every popup that can reach them and every window class where it can: short and narrow are different conditions.**
