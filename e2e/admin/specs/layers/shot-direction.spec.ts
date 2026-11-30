@@ -90,6 +90,9 @@ test(
         await expect(page.locator('[data-shot-suggestion]')).toHaveCount(0);
 
         await page.getByRole('button', { name: text(lang, 'adminContent.layers.shot.clear'), exact: true }).click();
+        // The cleared field before Save: on a loaded run Save was pressed while it still read 90, and a Save with
+        // nothing to save stays disabled (the test waited out its 150 s, 2026-11-30).
+        await expect(degrees(page, lang)).toHaveValue('');
         await save(page, lang);
         await expect.poll(async () => (await content.document(`layers/${LAYER}`))?.['shotDirection']).toBeUndefined();
 
