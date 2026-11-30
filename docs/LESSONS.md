@@ -4870,4 +4870,3 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Seen: the first two admin tests of a part waited past 15 s on "Se încarcă…"; a toast's 6 s ran out before the map was idle; `r` turned nothing after the map's settling took the focus; a stalled listen channel logged Firestore's `cleardot.gif` probe refused by the CSP.
     - Fix: the admin setup also starts `setup-status` and `setup-analyticsConfig`; the toast is watched while the page opens; the scan pane is focused again before `r`; the probe's CSP refusal is an expected console error of every admin test, only for that image.
     - **A test reads a timed or focus-dependent state only after making sure nothing else could have moved it.**
-
