@@ -113,6 +113,23 @@ describe('reverse', () => {
         expect(error).toMatchObject({ service: 'nominatim', failure, status });
     });
 
+    it('badPath_aStatusPastHttpsRange_629_isARateLimitNotARetry', async () => {
+        const blocked = (): Response => {
+            const response = jsonResponse({}, 503);
+            Object.defineProperty(response, 'status', { value: 629 });
+            return response;
+        };
+        const upstream = createFakeFetch(
+            routeTable([route('GET', 'https://nominatim.openstreetmap.org/reverse', 'nominatim.reverse', blocked)]),
+        );
+
+        const error = await createNominatim({ fetch: upstream.fetch })
+            .reverse({ lat: 44.4, lng: 26.1, lang: 'ro' })
+            .catch((caught: unknown) => caught);
+
+        expect(error).toMatchObject({ service: 'nominatim', failure: 'rateLimited', status: 629 });
+    });
+
     it.each([
         ['an HTML page', () => new Response('<html></html>', { status: 200 })],
         ['a list', () => jsonResponse([])],

@@ -11,15 +11,25 @@ import { at, readJson, send, stringAt, upstreamError, type Fetch } from './upstr
  * request a second. The address is configuration (`HCM_NOMINATIM_URL`), so a mirror is a deploy-time change. M5: one
  * `GET /search` of a name (`cities.locate`), at the same mirror; its answer is a list, empty when nothing is found.
  *
- * Failures (`UpstreamError('nominatim', …)`): 429 or 403 (the policy's refusal) → `rateLimited`; 5xx, a timeout or the
- * network → `unavailable`; any other status or an answer that is not a JSON object → `invalid`. Nominatim answers a
- * place it cannot find with HTTP 200 and `{"error": "Unable to geocode"}`: that is no place (undefined), not a failure.
+ * Failures (`UpstreamError('nominatim', …)`): 429, 403 or a status past 599 such as 629 (the policy's refusal) →
+ * `rateLimited`; 5xx, a timeout or the network → `unavailable`; any other status or an answer that is not a JSON object
+ * → `invalid`. Nominatim answers a place it cannot find with HTTP 200 and `{"error": "Unable to geocode"}`: that is no
+ * place (undefined), not a failure.
  */
 type ReversePlace = NonNullable<Awaited<ReturnType<Geocoder['reverse']>>>;
 
 const SERVICE = 'nominatim';
 
 const REFUSED = new Set([403, 429]);
+/**
+ * Past HTTP's own range: OpenStreetMap's servers answered blocked requests with HTTP 629 for days (lesson in
+ * docs/LESSONS.md, "Nominatim's 629"). A retry only repeats the refusal, so it cools down like a 429.
+ */
+const NON_HTTP_STATUS = 600;
+
+function refused(status: number): boolean {
+    return REFUSED.has(status) || status >= NON_HTTP_STATUS;
+}
 
 export interface NominatimOptions {
     readonly fetch: Fetch;
@@ -107,7 +117,7 @@ function foundOf(body: unknown, status: number): FoundPlace | undefined {
 async function nominatimGet(options: NominatimOptions, url: string): Promise<{ readonly body: unknown; readonly status: number }> {
     const headers = { 'user-agent': NOMINATIM_USER_AGENT, accept: 'application/json' };
     const response = await send(options.fetch, SERVICE, url, { method: 'GET', headers });
-    if (REFUSED.has(response.status)) {
+    if (refused(response.status)) {
         throw upstreamError(SERVICE, response, 'rateLimited');
     }
     if (!response.ok) {

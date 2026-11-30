@@ -32,7 +32,7 @@ import { cacheExpiry, cooldownEnd, nominatimCoolUntil, stampOf } from './records
  * place, in Romanian. The answer becomes at most `MAX_TITLE_SUGGESTIONS` plain-text titles (the object's name with its
  * English one, the road with its quarter, the quarter alone), cached for `GEOCODE_CACHE_DAYS`.
  *
- * A refusal (429, 403) fails the cell with `apiError.assist.rateLimited` and cools every request down for
+ * A refusal (429, 403 or a status past 599 such as 629) fails the cell with `apiError.assist.rateLimited` and cools every request down for
  * `GEOCODE_COOLDOWN_MINUTES` (`ops/assist`), without a retry; a 5xx or a timeout is retried once by the queue, then the
  * cell fails with `apiError.assist.unavailable` until the cool-down's length has passed. A cell that is no longer
  * `queued` (answered meanwhile) is left as it is.
