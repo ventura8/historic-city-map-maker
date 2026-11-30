@@ -4853,3 +4853,9 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Cause: NumPy `madvise`s huge pages for large arrays, and with THP in `madvise` mode the resident size follows the kernel's fragmentation (probable: the probe reads 458 to 482 MB without it on any load); the rest were reads and console claims that assumed the server had already answered.
     - Fix: the probe runs with `NUMPY_MADVISE_HUGEPAGE=0`; the cut and refused reads are expected console errors of those tests only; the join's state and the rank are polled.
     - **A budget measures what the code allocates: take the kernel's page policy out of the probe.**
+
+845. **One D-pad press stepped the timeline twice under load** (2026-11-30).
+    - Seen: `consoles.spec.ts` (S-V65-HAPPY-DPAD-ROUND) on fn-c360-dark-matrix and fn-l1440-ro in the split `all` run, three in a row: D-pad right then left from 1966 read 1980; alone it passed.
+    - Cause: the trace showed the page's double animation frame taking 390 to 720 ms. The pill's own pad loop (`pill-gamepad.ts`) timed its hold-to-repeat on the frames' timestamps, so one held-for-two-frames press crossed the 400 ms first repeat: right stepped twice (clamped at today), left stepped twice (1966, then 1980). The viewer's loop was not involved: it leaves the D-pad to the pill.
+    - Fix: the hold counts only frames that saw the button down, each at most 50 ms; at 60 fps nothing changes, under slow frames a press stays one step and a real hold still repeats.
+    - **A repeat timed on frame timestamps turns a slow frame into a second press: count the time in frames that saw the input, each capped.**

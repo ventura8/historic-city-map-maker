@@ -57,6 +57,31 @@ describe('PillGamepad', () => {
         expect(keys.slice(3), 'A does not repeat while held').toEqual(['Enter']);
     });
 
+    it('badPath_onePressAcrossSlowFramesIsOneStepAndAHoldStillRepeatsInFramesThatSawIt', () => {
+        vi.useRealTimers();
+        const frames: FrameRequestCallback[] = [];
+        vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => frames.push(callback));
+        const current = { pad: pad([], [15]) as Pad | null };
+        const keys = polling(current);
+        const frame = (now: number): void => {
+            frames.shift()?.(now);
+        };
+        frame(0);
+        frame(450);
+        frame(900);
+        expect(keys, 'three frames 450 ms apart are one press').toEqual(['ArrowRight']);
+
+        current.pad = pad();
+        frame(1350);
+        current.pad = pad([], [15]);
+        Array.from({ length: 10 }, (_, index) => 1400 + index * 450).forEach(frame);
+        expect(keys, 'a hold of ten slow frames repeats once its counted time reaches 400 ms').toEqual([
+            'ArrowRight',
+            'ArrowRight',
+            'ArrowRight',
+        ]);
+    });
+
     it('badPath_aStickInsideItsDeadZoneANonStandardPadAndNoPadSendNothing', () => {
         const current = { pad: pad([0.3, -0.4]) as Pad | null };
         const keys = polling(current);
