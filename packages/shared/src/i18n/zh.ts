@@ -320,7 +320,7 @@ export const zh: Messages = {
     'search.clear': '清除搜索',
     'search.results': '搜索结果',
     'search.today': '如今的地点',
-    'search.todayFailed': '无法加载当前地点。请检查网络连接并重新搜索。',
+    'search.todayFailed': '无法加载如今的地点。请检查网络连接并重新搜索。',
     'search.empty': '未找到匹配结果，请尝试其他名称或词语。',
     'search.kind.poi': '地点',
     'search.kind.photo': '照片',
