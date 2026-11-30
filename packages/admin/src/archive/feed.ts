@@ -12,6 +12,7 @@ import {
     cityDocSchema,
     FIRESTORE_PATHS,
     jobDocSchema,
+    layerDocSchema,
     layerVersionDocSchema,
     WORKER_FRESH_SECONDS,
     WORKER_PORT,
@@ -20,6 +21,7 @@ import {
     type CityDoc,
     type ImageryArchiveImportRequest,
     type JobDoc,
+    type LayerDoc,
     type LayerVersionDoc,
 } from '@hcm/shared';
 import { z } from 'zod';
@@ -36,11 +38,13 @@ import {
     choicesOf,
     editsOf,
     importUrlOf,
+    layerChoiceOf,
     latitudeOf,
     progressOf,
     rowOf,
     skippedOf,
     type ArchiveRow,
+    type LayerChoice,
     type SeriesEdit,
     type SeriesProgress,
 } from './model.js';
@@ -83,6 +87,8 @@ export interface ArchiveState {
     readonly connected: boolean;
     readonly importUrl: string;
     readonly archives: readonly ArchiveRow[];
+    /** The city's layers a series may replace (Replace existing layer), oldest year first. */
+    readonly layers: readonly LayerChoice[];
     readonly open: OpenArchive | null;
     readonly edits: Readonly<Record<string, SeriesEdit>>;
     readonly progress: Readonly<Record<string, SeriesProgress>>;
@@ -99,6 +105,8 @@ interface ArchiveIntents {
     setTitle(seriesId: string, title: string): void;
     setYear(seriesId: string, year: string): void;
     confirmRights(seriesId: string, by: string): void;
+    /** The existing layer the series replaces, or null for a new layer. */
+    setReplaces(seriesId: string, layerId: string | null): void;
     import(): Promise<boolean>;
     retry(): void;
     /** Batch 4: sends the picked files (a folder's, or one zip) to the worker and follows its scan. */
@@ -107,7 +115,7 @@ interface ArchiveIntents {
 }
 
 const INITIAL: ArchiveState = {
-    ...{ status: 'loading', failure: null, connected: false, importUrl: importUrlOf(WORKER_PORT, undefined), archives: [] },
+    ...{ status: 'loading', failure: null, connected: false, importUrl: importUrlOf(WORKER_PORT, undefined), archives: [], layers: [] },
     ...{ open: null, edits: {}, progress: {}, importing: false, result: null, refusal: null, local: LOCAL_IDLE },
 };
 
@@ -133,6 +141,7 @@ export class ArchiveFeed {
     readonly #archives: LiveList<ArchiveDoc, ArchiveRow>;
     readonly #workers: LiveList<WorkerSight, number>;
     readonly #city: LiveDoc<CityDoc>;
+    readonly #layers: LiveList<LayerDoc, LayerChoice>;
     readonly #archive: LiveDoc<ArchiveDoc>;
     readonly #versions: LiveList<LayerVersionDoc, Stored<LayerVersionDoc>>;
     readonly #jobs: LiveList<JobDoc, Stored<JobDoc>>;
@@ -160,6 +169,13 @@ export class ArchiveFeed {
             ...{ ...common, collection: FIRESTORE_PATHS.workers(cityId), pageSize: 1, schema: workerSightSchema, map: seenAtOf },
             changed: (list) => {
                 this.#seen(list);
+            },
+        });
+        this.#layers = new LiveList({
+            ...{ ...common, collection: FIRESTORE_PATHS.layers(cityId), schema: layerDocSchema },
+            map: (doc: Stored<LayerDoc>) => layerChoiceOf(doc, services.locale()),
+            changed: (list) => {
+                this.#cell.update({ layers: list.items.toSorted((a, b) => a.year - b.year) });
             },
         });
         this.#city = new LiveDoc({
@@ -206,10 +222,11 @@ export class ArchiveFeed {
         this.#archives.show({ orderBy: [['scannedAt', 'desc']] });
         this.#workers.show({ orderBy: [['lastSeenAt', 'desc']] });
         this.#city.show(FIRESTORE_PATHS.city(this.#services.cityId));
+        this.#layers.show({});
     }
 
     stop(): void {
-        for (const live of [this.#archives, this.#workers, this.#city, this.#archive, this.#versions, this.#jobs]) {
+        for (const live of [this.#archives, this.#workers, this.#layers, this.#city, this.#archive, this.#versions, this.#jobs]) {
             live.stop();
         }
         this.#services.clock.clearTimeout(this.#stale);
@@ -231,6 +248,9 @@ export class ArchiveFeed {
             },
             confirmRights: (seriesId, by) => {
                 this.#edit(seriesId, { confirmedBy: by.trim() === '' ? null : by.trim() });
+            },
+            setReplaces: (seriesId, layerId) => {
+                this.#edit(seriesId, { replaces: layerId });
             },
             import: () => this.#import(),
             retry: () => {

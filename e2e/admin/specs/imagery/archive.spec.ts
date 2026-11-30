@@ -8,6 +8,7 @@ import { adminVisit } from '../../../tour/states.js';
 import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
 import type { ImageryWorld } from '../../support/imagery.js';
 import { ADMIN_LOCK, adminPath, expect, test } from '../../support/test.js';
+import { seedLayer } from '../settings/world.js';
 import { imageryText, readyImagery } from './world.js';
 
 // One admin test at a time: Import counts today's share across the project's jobs.
@@ -271,6 +272,41 @@ test(
             state: 'clear',
             confirmedBy: 'Idei Urbane – DocuBucurești',
         });
+    },
+);
+
+test(
+    'A sharper scan replaces an existing layer chosen in the report; a layer with a version still waiting refuses it and nothing starts',
+    { tag: ['@S-A120-HAPPY-REPLACE-PICK', '@S-A120-BAD-REPLACE-PICK'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream, consoleErrors }) => {
+        const owner = adminWorld.accounts.owner.uid;
+        const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
+        const layerPath = `cities/${imagery.city}/layers/plan-1911`;
+        await seedLayer(imagery.cityWorld, 'plan-1911', NOW, { year: 1911, label: { ro: 'Planul 1911' }, pendingVersion: 'job-waiting' });
+        await seedArchive(imagery, owner);
+
+        await page.goto(adminPath(lang, `imagery/archive/${ARCHIVE}`));
+        const shown = report(page);
+        await shown.locator(`[data-series="${SID(1)}"] hcm-switch`).click({ timeout: FUNCTIONS_TIMEOUT_MS });
+        const replaces = shown.locator(`#${SID(0)}-replaces`);
+        await expect(shown.getByLabel(text(lang, 'adminArchive.fieldReplaces'))).toHaveCount(1);
+        await replaces.selectOption('plan-1911');
+        await expect(shown.getByText(text(lang, 'adminArchive.replacesHelp'))).toBeVisible();
+        const importButton = shown.getByRole('button', { name: text(lang, 'adminArchive.import') });
+        await importButton.click();
+
+        await expect(shown.getByRole('alert')).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+        await expect(shown.locator('[data-progress]')).toHaveCount(0);
+        expect(consoleErrors.takeMatching(/status of 400 .*imagery-archiveImport/)).toHaveLength(1);
+        expect((await adminWorld.emulators.document(`cities/${imagery.city}/archives/${ARCHIVE}`))?.['jobs']).toBeUndefined();
+
+        await adminWorld.emulators.updateFields(layerPath, {}, ['pendingVersion']);
+        await importButton.click();
+        await expect(shown.locator('[data-progress]')).toHaveCount(1, { timeout: FUNCTIONS_TIMEOUT_MS });
+        const archive = await adminWorld.emulators.document(`cities/${imagery.city}/archives/${ARCHIVE}`);
+        const versionId = ((archive?.['jobs'] ?? {}) as Readonly<Record<string, string>>)[SID(0)] ?? '';
+        expect(await imagery.version(versionId)).toMatchObject({ layerId: 'plan-1911', year: 1911, label: { ro: 'Planul 1911' } });
+        expect(await adminWorld.emulators.document(layerPath)).toMatchObject({ pendingVersion: versionId, published: true });
     },
 );
 

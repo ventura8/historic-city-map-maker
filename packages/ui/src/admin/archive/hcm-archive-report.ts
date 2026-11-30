@@ -212,7 +212,37 @@ export class HcmArchiveReport extends ArchiveElement {
                 <span class=${invalid ? 'error' : 'note'} id=${`${id}-year-help`} data-year-help
                     >${this.t(invalid ? 'adminArchive.yearInvalid' : 'adminArchive.yearHelp')}</span
                 >
-            </div>`;
+            </div>
+            ${this.#replaces(id, edit)}`;
+    }
+
+    /** Replace existing layer: a sharper scan of a map already on the site joins that layer instead of a new one beside it. */
+    #replaces(id: string, edit: SeriesEditPort): TemplateResult {
+        const layers = this.view?.layers ?? [];
+        if (layers.length === 0) {
+            return EMPTY;
+        }
+        const chosen = (event: Event): void => {
+            const value = (event.target as HTMLSelectElement).value;
+            this.feed?.intents.setReplaces(id, value === '' ? null : value);
+        };
+        return html`<div class="field">
+            <label for=${`${id}-replaces`}>${this.t('adminArchive.fieldReplaces')}</label>
+            <select
+                id=${`${id}-replaces`}
+                data-replaces
+                ?disabled=${this.readOnly}
+                aria-describedby=${`${id}-replaces-help`}
+                @change=${chosen}
+            >
+                <option value="" ?selected=${edit.replaces === null}>${this.t('adminArchive.replacesNone')}</option>
+                ${layers.map((layer) => {
+                    const named = `${layer.label}, ${String(layer.year)}`;
+                    return html`<option value=${layer.id} ?selected=${edit.replaces === layer.id}>${named}</option>`;
+                })}
+            </select>
+            <span class="note" id=${`${id}-replaces-help`}>${this.t('adminArchive.replacesHelp')}</span>
+        </div>`;
     }
 
     #rights(series: ArchiveSeries, edit: SeriesEditPort): TemplateResult {

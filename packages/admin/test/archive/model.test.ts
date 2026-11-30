@@ -3,8 +3,9 @@
 import type { ArchiveDoc, LayerVersionDoc } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
-import { choicesOf, editsOf, importUrlOf, progressOf } from '../../src/archive/model.js';
+import { choicesOf, editsOf, importUrlOf, layerChoiceOf, progressOf } from '../../src/archive/model.js';
 import type { Stored } from '../../src/content/services.js';
+import { layerDoc } from '../layers/fixtures.js';
 
 function stored<T>(id: string, data: T): Stored<T> {
     return { id, path: `x/${id}`, data, version: '1', pending: false };
@@ -32,7 +33,7 @@ describe('the archive model', () => {
     it('happyPath_aTitleClearedOrUnchangedAndTheSameYearSendNothingButTheChoice', () => {
         const archive = { series: [SERIES] } as unknown as ArchiveDoc;
         const sent = (title: string, year: string) =>
-            choicesOf(archive, { [SERIES.seriesId]: { include: true, title, year, confirmedBy: null } });
+            choicesOf(archive, { [SERIES.seriesId]: { include: true, title, year, confirmedBy: null, replaces: null } });
 
         expect(sent('  ', '1911')).toEqual([{ seriesId: SERIES.seriesId, include: true }]);
         expect(sent('Plan 1911', '1912')).toEqual([{ seriesId: SERIES.seriesId, include: true, year: 1912 }]);
@@ -44,16 +45,20 @@ describe('the archive model', () => {
         const undated = { ...SERIES, year: 2026, yearLabel: '?' };
         const archive = { series: [undated] } as unknown as ArchiveDoc;
 
-        expect(editsOf(archive, {})).toEqual({ [SERIES.seriesId]: { include: false, title: 'Plan 1911', year: '', confirmedBy: null } });
-        expect(choicesOf(archive, { [SERIES.seriesId]: { include: true, title: 'Plan 1911', year: '2026', confirmedBy: null } })).toEqual([
-            { seriesId: SERIES.seriesId, include: true, year: 2026 },
-        ]);
+        expect(editsOf(archive, {})).toEqual({
+            [SERIES.seriesId]: { include: false, title: 'Plan 1911', year: '', confirmedBy: null, replaces: null },
+        });
+        expect(
+            choicesOf(archive, {
+                [SERIES.seriesId]: { include: true, title: 'Plan 1911', year: '2026', confirmedBy: null, replaces: null },
+            }),
+        ).toEqual([{ seriesId: SERIES.seriesId, include: true, year: 2026 }]);
     });
 
     it('happyPath_anImportedSeriesIsNeverChosenAgainAndOneStartedOverIsTheOwnersToChoose @S-A125-HAPPY-DELETE-VERSION', () => {
         const other = { ...SERIES, seriesId: 's-000000000001' };
         const archive = { series: [SERIES, other], jobs: { [SERIES.seriesId]: 'ar-0' } } as unknown as ArchiveDoc;
-        const kept = { [SERIES.seriesId]: { include: true, title: 'Plan 1911', year: '1911', confirmedBy: null } };
+        const kept = { [SERIES.seriesId]: { include: true, title: 'Plan 1911', year: '1911', confirmedBy: null, replaces: null } };
 
         const edits = editsOf(archive, kept);
 
@@ -79,5 +84,14 @@ describe('the archive model', () => {
 
         expect(Object.keys(progress)).toEqual([SERIES.seriesId]);
         expect(progress[SERIES.seriesId]).toMatchObject({ versionId: 'a', errorM: null, thresholdM: null, help: null });
+    });
+
+    it('happyPath_aLayerToReplaceIsNamedInTheAdminsLanguage_andBadPath_withoutAnEnglishLabelInRomanian', () => {
+        const both = stored('plan-1911', layerDoc({ year: 1911, label: { ro: 'Planul 1911', en: 'Plan 1911' } }));
+        const roOnly = stored('plan-1846', layerDoc({ year: 1846, label: { ro: 'Borroczyn' } }));
+
+        expect(layerChoiceOf(both, 'en')).toEqual({ id: 'plan-1911', label: 'Plan 1911', year: 1911 });
+        expect(layerChoiceOf(both, 'ro').label).toBe('Planul 1911');
+        expect(layerChoiceOf(roOnly, 'en').label).toBe('Borroczyn');
     });
 });

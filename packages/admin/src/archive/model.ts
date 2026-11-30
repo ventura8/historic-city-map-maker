@@ -16,6 +16,7 @@ import {
     type JobDoc,
     type JobStatus,
     type JobWaitReason,
+    type LayerDoc,
     type LayerVersionDoc,
     type LayerVersionState,
     type Rights,
@@ -37,6 +38,15 @@ export interface SeriesEdit {
     readonly title: string;
     readonly year: string;
     readonly confirmedBy: string | null;
+    /** The city's existing layer this series replaces (a sharper scan of the same map), or null for a new layer. */
+    readonly replaces: string | null;
+}
+
+/** One of the city's layers a series may replace: its id, its label and year as the owner reads them. */
+export interface LayerChoice {
+    readonly id: string;
+    readonly label: string;
+    readonly year: number;
 }
 
 export interface SeriesProgress {
@@ -72,7 +82,7 @@ const UNDATED = '?';
 /** The first edit of a series: imported when the scan proposes it and a layer can show its year (an undated one waits for it). */
 function firstEdit(series: ArchiveSeries): SeriesEdit {
     const year = series.yearLabel === UNDATED ? '' : String(series.year);
-    return { include: series.action === 'import' && yearShown(year), title: series.title, year, confirmedBy: null };
+    return { include: series.action === 'import' && yearShown(year), title: series.title, year, confirmedBy: null, replaces: null };
 }
 
 /** A series' edit: the owner's, else the first; never chosen again once its job exists (`imagery.archiveImport` refuses it). */
@@ -116,6 +126,7 @@ function choiceOf(series: ArchiveSeries, edit: SeriesEdit): ImageryArchiveImport
         ...(title !== '' && title !== series.title ? { title } : {}),
         ...yearSent(series, edit),
         ...(rights === undefined ? {} : { rights }),
+        ...(edit.replaces === null ? {} : { replaces: edit.replaces }),
     };
 }
 
@@ -182,6 +193,12 @@ function fromVersion(doc: Stored<LayerVersionDoc>, city: CityDoc | undefined): P
 function fromJob(doc: Stored<JobDoc>): Partial<SeriesProgress> {
     const job = doc.data;
     return { jobStatus: job.status, waitReason: job.waitReason ?? null, step: job.step ?? null, progress: job.progress ?? null };
+}
+
+/** A layer as the Replace existing layer list shows it: its English label for an admin who reads English, else its Romanian one. */
+export function layerChoiceOf(doc: Stored<LayerDoc>, locale: string): LayerChoice {
+    const { label, year } = doc.data;
+    return { id: doc.id, label: (locale === 'en' ? label.en : undefined) ?? label.ro, year };
 }
 
 /** Each imported series' progress, by series id, from the archive's versions and jobs. */

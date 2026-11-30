@@ -8,6 +8,7 @@ import { IMAGERY_MODULE } from '../../src/imagery/imagery.js';
 import { failure } from '../app/fakes.js';
 import { at, CITY, contentWorld, type ContentWorld } from '../content/world.js';
 import { cityDoc, golden } from '../imagery/world.js';
+import { LAYER_PATH, layerDoc } from '../layers/fixtures.js';
 
 const ARCHIVE = 'ar-0123456789abcdef';
 const WORKER = 'w-0123456789abcdef';
@@ -163,7 +164,7 @@ describe('the archive feed', () => {
         feed.intents.setInclude('s-nonexistent0', true);
         const imported = await feed.intents.import();
 
-        expect(first[SID(0)]).toEqual({ include: true, title: 'Plan 0', year: '1911', confirmedBy: null });
+        expect(first[SID(0)]).toEqual({ include: true, title: 'Plan 0', year: '1911', confirmedBy: null, replaces: null });
         expect(first[SID(2)]?.include).toBe(false);
         expect(first[SID(3)]?.include).toBe(false);
         expect(feed.state.open?.report).toMatchObject({
@@ -319,5 +320,51 @@ describe('the archive feed: the admin tab’s import (batch 4)', () => {
         expect(asked).toEqual([['/import/session', { city: CITY }]]);
         expect(feed.state.local).toEqual({ phase: 'failed', percent: 0, done: 0, total: 0, error: 'notPaired' });
         feed.stop();
+    });
+});
+
+describe('the archive feed: Replace existing layer', () => {
+    it('happyPath_aSeriesReplacesAnExistingLayerChosenFromTheCitysLayers @S-A120-HAPPY-REPLACE-PICK', async () => {
+        const world = seeded();
+        world.store.docs.set(LAYER_PATH('plan-1911'), layerDoc({ year: 1911, label: { ro: 'Planul 1911', en: 'Plan 1911' } }));
+        world.store.docs.set(LAYER_PATH('plan-1846'), layerDoc({ year: 1846, label: { ro: 'Borroczyn' } }));
+        world.store.docs.set(LAYER_PATH('plan-x'), layerDoc({ year: 1900, label: { ro: 'Plan X' } }));
+        world.callables.answer('imagery.archiveImport', () => ({ jobs: [], today: 1, waiting: 0 }));
+        const { feed } = feedOf(world);
+        feed.intents.open(ARCHIVE);
+
+        feed.intents.setInclude(SID(1), false);
+        feed.intents.setReplaces(SID(0), 'plan-1911');
+        await feed.intents.import();
+
+        expect(feed.state.layers).toEqual([
+            { id: 'plan-1846', label: 'Borroczyn', year: 1846 },
+            { id: 'plan-x', label: 'Plan X', year: 1900 },
+            { id: 'plan-1911', label: 'Planul 1911', year: 1911 },
+        ]);
+        expect(world.callables.calls.at(-1)?.request).toEqual({
+            cityId: CITY,
+            archiveId: ARCHIVE,
+            series: [{ seriesId: SID(0), include: true, replaces: 'plan-1911' }],
+        });
+    });
+
+    it('badPath_aReplacementTakenBackSendsANewLayer @S-A120-BAD-REPLACE-PICK', async () => {
+        const world = seeded();
+        world.store.docs.set(LAYER_PATH('plan-1911'), layerDoc({ year: 1911 }));
+        world.callables.answer('imagery.archiveImport', () => ({ jobs: [], today: 1, waiting: 0 }));
+        const { feed } = feedOf(world);
+        feed.intents.open(ARCHIVE);
+
+        feed.intents.setInclude(SID(1), false);
+        feed.intents.setReplaces(SID(0), 'plan-1911');
+        feed.intents.setReplaces(SID(0), null);
+        await feed.intents.import();
+
+        expect(world.callables.calls.at(-1)?.request).toEqual({
+            cityId: CITY,
+            archiveId: ARCHIVE,
+            series: [{ seriesId: SID(0), include: true }],
+        });
     });
 });

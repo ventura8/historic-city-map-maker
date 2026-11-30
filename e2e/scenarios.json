@@ -19772,6 +19772,28 @@
             "notes": "M20 §8 item 9. Tests: functions/test/imagery/archive-import.test.ts."
         },
         {
+            "id": "S-A120-HAPPY-REPLACE-PICK",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "happy",
+            "title": "Replace existing layer in an archive's report sends the series to that layer",
+            "asserts": "the city's layers listed under Replace existing layer -> one chosen, Import -> the series' version joins that layer with its label and year, the layer shows it as pending and stays published",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M20 §8 item 9 (docs/research/M20-import-local.md). Tests: e2e/admin/specs/imagery/archive.spec.ts, packages/admin/test/archive/feed.test.ts, packages/ui/test/admin/archive/archive.test.ts."
+        },
+        {
+            "id": "S-A120-BAD-REPLACE-PICK",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "bad",
+            "title": "A replacement for a layer with a version still waiting is refused and said; a city without layers offers none",
+            "asserts": "the chosen layer has a pending version -> Import shows the refusal, no job and no progress row; a choice taken back sends a new layer; no layers -> no Replace existing layer field",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M20 §8 item 9. Tests: e2e/admin/specs/imagery/archive.spec.ts, packages/admin/test/archive/feed.test.ts, packages/ui/test/admin/archive/archive.test.ts."
+        },
+        {
             "id": "S-A120-BAD-DAILY-SPLITS",
             "behaviour": "A120",
             "area": "admin",

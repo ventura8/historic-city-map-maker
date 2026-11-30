@@ -41,6 +41,15 @@ export interface SeriesEditPort {
     readonly title: string;
     readonly year: string;
     readonly confirmedBy: string | null;
+    /** The city's existing layer the series replaces, or null for a new layer. */
+    readonly replaces: string | null;
+}
+
+/** One of the city's layers a series may replace (Replace existing layer). */
+interface LayerChoicePort {
+    readonly id: string;
+    readonly label: string;
+    readonly year: number;
 }
 
 /** An imported series as its version and its job say: where it is, why it waits, what it measured. */
@@ -81,6 +90,7 @@ export interface ArchiveViewPort {
     /** The worker's own import page on this computer, with the city's latitude. */
     readonly importUrl: string;
     readonly archives: readonly ArchiveRowPort[];
+    readonly layers: readonly LayerChoicePort[];
     readonly open: OpenArchivePort | null;
     readonly edits: Readonly<Record<string, SeriesEditPort>>;
     readonly progress: Readonly<Record<string, SeriesProgressPort>>;
@@ -97,6 +107,8 @@ interface ArchiveIntentsPort {
     setYear(seriesId: string, year: string): void;
     /** The owner's word on a series' rights: who granted them (permission, clear); empty takes it back. */
     confirmRights(seriesId: string, by: string): void;
+    /** The existing layer the series replaces (a sharper scan of the same map), or null for a new layer. */
+    setReplaces(seriesId: string, layerId: string | null): void;
     /** One click: every included series' job (`imagery.archiveImport`); true once the server took it. */
     import(): Promise<boolean>;
     retry(): void;

@@ -68,6 +68,7 @@ function view(changes: Partial<ArchiveViewPort> = {}): ArchiveViewPort {
     return {
         ...{ status: 'ready', failure: null, connected: true, importUrl: 'http://127.0.0.1:8765/import?lat=44.4300' },
         archives: [{ id: ARCHIVE, name: 'harti.zip', files: 5703, bytes: 9_000_000_000, series: 64, imported: false }],
+        layers: [],
         open: {
             id: ARCHIVE,
             status: 'ready',
@@ -82,9 +83,9 @@ function view(changes: Partial<ArchiveViewPort> = {}): ArchiveViewPort {
             },
         },
         edits: {
-            [SERIES[0]?.seriesId ?? '']: { include: true, title: 'Plan 0', year: '1911', confirmedBy: null },
-            [SERIES[1]?.seriesId ?? '']: { include: true, title: 'IPB 1974', year: '1974', confirmedBy: null },
-            [SERIES[2]?.seriesId ?? '']: { include: false, title: 'Oltean', year: '1911', confirmedBy: null },
+            [SERIES[0]?.seriesId ?? '']: { include: true, title: 'Plan 0', year: '1911', confirmedBy: null, replaces: null },
+            [SERIES[1]?.seriesId ?? '']: { include: true, title: 'IPB 1974', year: '1974', confirmedBy: null, replaces: null },
+            [SERIES[2]?.seriesId ?? '']: { include: false, title: 'Oltean', year: '1911', confirmedBy: null, replaces: null },
         },
         ...{ progress: {}, importing: false, result: null, refusal: null },
         local: { phase: 'idle', percent: 0, done: 0, total: 0, error: null },
@@ -113,6 +114,9 @@ class FakeFeed implements ArchiveFeedPort {
         },
         confirmRights: (id: string, by: string): void => {
             this.calls.push(`rights ${id} ${by}`);
+        },
+        setReplaces: (id: string, layerId: string | null): void => {
+            this.calls.push(`replaces ${id} ${String(layerId)}`);
         },
         import: (): Promise<boolean> => {
             this.calls.push('import');
@@ -367,7 +371,7 @@ describe('<hcm-archive-report>', () => {
         const id = SERIES[0]?.seriesId ?? '';
         const base = view();
         const host = new FakeHost(
-            view({ edits: { ...base.edits, [id]: { include: true, title: 'Plan 0', year: '', confirmedBy: null } } }),
+            view({ edits: { ...base.edits, [id]: { include: true, title: 'Plan 0', year: '', confirmedBy: null, replaces: null } } }),
         );
         const element = await report(host);
 
@@ -379,7 +383,15 @@ describe('<hcm-archive-report>', () => {
         expect(deep(element, '[role="alert"] .alert').textContent).not.toBe('');
         const confirmed = new FakeHost(
             view({
-                edits: { [SERIES[1]?.seriesId ?? '']: { include: true, title: 'IPB 1974', year: '1974', confirmedBy: 'Idei Urbane' } },
+                edits: {
+                    [SERIES[1]?.seriesId ?? '']: {
+                        include: true,
+                        title: 'IPB 1974',
+                        year: '1974',
+                        confirmedBy: 'Idei Urbane',
+                        replaces: null,
+                    },
+                },
             }),
         );
         const other = await report(confirmed, true);
@@ -584,5 +596,34 @@ describe('<hcm-archive-panel>: the list filter', () => {
         await updated(element);
         expect(deepAll(element, 'ul.rows > li')).toEqual([]);
         expect(deepText(element)).toContain('Nothing in the list matches “nimic”.');
+    });
+});
+
+describe('<hcm-archive-report>: Replace existing layer', () => {
+    it('happyPath_aSeriesReplacesAnExistingLayerPickedFromTheList @S-A120-HAPPY-REPLACE-PICK', async () => {
+        const id = SERIES[0]?.seriesId ?? '';
+        const base = view();
+        const layers = [{ id: 'plan-1911', label: 'Planul 1911', year: 1911 }];
+        const edits = { ...base.edits, [id]: { include: true, title: 'Plan 0', year: '1911', confirmedBy: null, replaces: 'plan-1911' } };
+        const host = new FakeHost(view({ layers, edits }));
+        const element = await report(host);
+        const select = deep(element, `#${id}-replaces`) as HTMLSelectElement;
+
+        expect(select.value).toBe('plan-1911');
+        expect(deepText(element)).toContain('Planul 1911, 1911');
+        expect(deepText(element)).toContain(t('adminArchive.replacesHelp'));
+        expect(await axeViolations(element)).toEqual([]);
+        select.value = '';
+        select.dispatchEvent(new Event('change'));
+        select.value = 'plan-1911';
+        select.dispatchEvent(new Event('change'));
+        expect(host.feed.calls.slice(2)).toEqual([`replaces ${id} null`, `replaces ${id} plan-1911`]);
+    });
+
+    it('badPath_aCityWithoutLayersOffersNoReplacement @S-A120-BAD-REPLACE-PICK', async () => {
+        const element = await report(new FakeHost());
+
+        expect(deepAll(element, '[data-replaces]')).toHaveLength(0);
+        expect(deepText(element)).not.toContain(t('adminArchive.fieldReplaces'));
     });
 });
