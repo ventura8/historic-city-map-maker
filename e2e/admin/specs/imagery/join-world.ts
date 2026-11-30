@@ -141,15 +141,30 @@ export async function partsOf(imagery: ImageryWorld, joinId: string): Promise<re
 /** How long a tick, the join's run and the page's update take behind the lock late in a run. */
 export const JOIN_TIMEOUT_MS = 180_000;
 
+/** What held a join that never reached its state: each job of the city, the project's execution slots, the runner's runs. */
+async function whyNot(imagery: ImageryWorld): Promise<string> {
+    const jobs = await imagery.cityWorld.emulators.collection(`cities/${imagery.city}/jobs`);
+    const summary = Object.entries(jobs).map(([id, job]) => {
+        const { status, waitReason, attempt, executionName, step, runOn, machine, retryAt } = job;
+        return { id, status, waitReason, attempt, executionName, step, runOn, machine, retryAt };
+    });
+    const slots = (await imagery.cityWorld.emulators.document('ops/dispatch'))?.['slots'];
+    return JSON.stringify({ jobs: summary, slots, runs: await imagery.runs() });
+}
+
 /** Runs the tick, as the scheduler does, until the join's version reaches `state` (its frames rendered, its job run). */
 export async function tickUntil(imagery: ImageryWorld, joinId: string, state: string): Promise<void> {
-    await expect
-        .poll(
-            async () => {
-                await imagery.tick();
-                return (await imagery.version(joinId))?.['state'];
-            },
-            { message: `join ${joinId} ${state}`, timeout: JOIN_TIMEOUT_MS },
-        )
-        .toBe(state);
+    try {
+        await expect
+            .poll(
+                async () => {
+                    await imagery.tick();
+                    return (await imagery.version(joinId))?.['state'];
+                },
+                { message: `join ${joinId} ${state}`, timeout: JOIN_TIMEOUT_MS },
+            )
+            .toBe(state);
+    } catch (error) {
+        throw new Error(`join ${joinId} never ${state}: ${await whyNot(imagery)}`, { cause: error });
+    }
 }

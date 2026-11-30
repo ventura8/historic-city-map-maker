@@ -201,6 +201,30 @@ describe('lost executions', () => {
         expect(await readJob(world, 'job-1966-0712')).toMatchObject({ status: 'starting', machine: 'std', attempt: 2 });
     });
 
+    it('badPath_aStartWhoseExecutionDiedBeforeTakingTheJobRunsAgain @S-A12-BAD-LOST-EXECUTION', async () => {
+        // Lesson 846: the execution was named, then ended before its first write; the job stayed `starting` and held a place.
+        const world = await lostWorld({ status: 'starting', lease: undefined, dispatchAt: minutesAgo(11) }, { state: 'failed' });
+
+        await runImageryTick(world.deps);
+
+        expect(await readJob(world, 'job-1966-0712')).toMatchObject({
+            status: 'starting',
+            attempt: 2,
+            executionName: world.jobs.runs[0]?.name,
+        });
+    });
+
+    it('badPath_aStartStillBootingOrRecentIsLeftAlone', async () => {
+        const world = await lostWorld({ status: 'starting', lease: undefined, dispatchAt: minutesAgo(11) }, { state: 'running' });
+        await seedJob(world, 'fresh', job({ status: 'starting', lease: undefined, dispatchAt: minutesAgo(2) }));
+
+        await runImageryTick(world.deps);
+
+        expect(await readJob(world, 'job-1966-0712')).toMatchObject({ status: 'starting', attempt: 1, executionName: EXECUTION });
+        expect(await readJob(world, 'fresh')).toMatchObject({ status: 'starting', attempt: 1 });
+        expect(world.jobs.recorder.argsOf('get')).toEqual([[EXECUTION]]);
+    });
+
     it.each([
         ['still running', job(), { state: 'running' as const }, 'wait'],
         ['cancelled', job(), { state: 'cancelled' as const }, 'cancel'],

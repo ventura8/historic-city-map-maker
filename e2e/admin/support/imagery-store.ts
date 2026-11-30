@@ -143,6 +143,33 @@ export class DocumentGone extends Error {
     }
 }
 
+/** How often a write the emulator aborted is sent again, and the pause before the first retry (doubled each time). */
+const ABORTED_ATTEMPTS = 6;
+const ABORTED_PAUSE_MS = 250;
+
+function pause(ms: number): Promise<void> {
+    return new Promise((done) => {
+        setTimeout(done, ms);
+    });
+}
+
+/**
+ * A PATCH sent again while the emulator answers 409 ABORTED: under load a write waits on the dispatcher's and the tick's
+ * transactions on the same job and gives up with "Transaction lock timeout", which is contention, not the run's outcome.
+ * A run that gave up there left its job `running` with a live lease, recovered only once its heartbeat was three minutes
+ * late (lesson 846).
+ */
+async function patchThroughLocks(url: string, body: string): Promise<Response> {
+    const send = (): Promise<Response> => fetch(url, { method: 'PATCH', headers: { ...OWNER, 'content-type': 'application/json' }, body });
+    let response = await send();
+    for (let attempt = 1; response.status === 409 && attempt < ABORTED_ATTEMPTS; attempt += 1) {
+        await response.body?.cancel();
+        await pause(ABORTED_PAUSE_MS * 2 ** (attempt - 1));
+        response = await send();
+    }
+    return response;
+}
+
 /**
  * Writes the fields of `mask` (dotted paths into `data`, `steps.fetch`): a path present in `data` is set, one absent is
  * deleted; every other field of the document stays as it is. `existing`: only into a document that exists, else
@@ -156,11 +183,7 @@ export async function updateDocument(
 ): Promise<void> {
     const fields = mask.map((field) => `updateMask.fieldPaths=${encodeURIComponent(maskPath(field))}`);
     const query = [...fields, ...(existing ? ['currentDocument.exists=true'] : [])].join('&');
-    const response = await fetch(`${DOCUMENTS}/${path}?${query}`, {
-        method: 'PATCH',
-        headers: { ...OWNER, 'content-type': 'application/json' },
-        body: JSON.stringify({ fields: encodeAll(data) }),
-    });
+    const response = await patchThroughLocks(`${DOCUMENTS}/${path}?${query}`, JSON.stringify({ fields: encodeAll(data) }));
     if (existing && response.status === 404) {
         throw new DocumentGone(path);
     }

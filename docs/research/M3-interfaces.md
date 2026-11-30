@@ -173,7 +173,7 @@ A KH-9 panoramic frame often holds only part of a city, so M8 joins one date's f
 | Status | Meaning | Next |
 | --- | --- | --- |
 | `queued` | created, retried, resumed after SIGTERM, or points saved | `starting` (dispatched), `cancelled` |
-| `starting` | an execution was requested | `running`; back to `queued` when the run call failed (`retryAt`); re-dispatched by the tick after `STARTING_STALE_MINUTES` without `executionName` |
+| `starting` | an execution was requested | `running`; back to `queued` when the run call failed (`retryAt`); re-dispatched by the tick after `STARTING_STALE_MINUTES` without `executionName`, or with one whose execution ended |
 | `running` | the pipeline holds the lease | `waiting_usgs`, `awaiting_gcps`, `awaiting_approval`, `failed`, `cancelled`, `queued` (SIGTERM) |
 | `waiting_usgs` | USGS prepares the download, is in maintenance, or rate-limits (`retryAt`) | `queued` by the tick at `retryAt` |
 | `awaiting_gcps` | the scan waits for the admin's points | `queued` (`imagery.saveGcps`), `cancelled` |
@@ -506,8 +506,9 @@ Every 15 minutes (`IMAGERY_TICK_SCHEDULE`; every 5 until 2026-11-12, `docs/resea
 
 1. **Dispatch**: `queued` jobs whose `retryAt` / `dispatchAt` passed (capacity permitting); `waiting_usgs` past `retryAt`
    → `queued`; `starting` without `executionName` after `STARTING_STALE_MINUTES` → `queued`.
-2. **Lost executions**: `running` with a lapsed lease → `CloudRunJobs.get` → OOM, failure or cancellation handled (§4.5);
-   still running (a slow heartbeat) → left alone for one more lease.
+2. **Lost executions**: `running` with a lapsed lease, and `starting` with `executionName` after `STARTING_STALE_MINUTES` (an
+   execution that died before it took the job, lesson 846) → `CloudRunJobs.get` → OOM, failure or cancellation handled (§4.5);
+   still running (a slow heartbeat, a run still booting) → left alone.
 3. **Mapbox**: `mts_processing` jobs whose last poll is older than its backoff → a publish task `phase: 'poll'` (the
    safety net of the task's own polling).
 4. **Deferred publishes**: versions with `guard.deferUntil` passed → the publish task (the guard runs again).

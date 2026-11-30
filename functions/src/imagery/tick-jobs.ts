@@ -168,8 +168,9 @@ function endingOf(action: Ended): Ending {
 }
 
 /** Back to `queued` (on a larger machine after an out-of-memory exit), then dispatched at once. */
-async function runAgain(deps: TickJobsDeps, cityId: string, jobId: string, machine: 'std' | 'xl' | undefined): Promise<void> {
-    if (await requeue(deps, { cityId, jobId, from: 'running' }, machine === undefined ? {} : { machine })) {
+async function runAgain(deps: TickJobsDeps, lost: Requeue, machine: 'std' | 'xl' | undefined): Promise<void> {
+    const { cityId, jobId } = lost;
+    if (await requeue(deps, lost, machine === undefined ? {} : { machine })) {
         await dispatchJob(deps, cityId, jobId);
     }
 }
@@ -178,7 +179,7 @@ async function recover(deps: TickJobsDeps, cityId: string, jobId: string, job: J
     const action = lostAction(job, await executionOf(deps, job));
     deps.log.warn('lost pipeline execution', { cityId, jobId, action: action.kind });
     if (action.kind === 'requeue') {
-        await runAgain(deps, cityId, jobId, action.machine);
+        await runAgain(deps, { cityId, jobId, from: job.status }, action.machine);
         return;
     }
     if (action.kind !== 'wait') {
@@ -198,8 +199,20 @@ function heartbeatLate(job: JobDoc, now: Date): boolean {
     return earlier(job.updatedAt, new Date(now.getTime() - HEARTBEAT_LATE_BEATS * HEARTBEAT_SECONDS * 1000));
 }
 
-/** A Cloud Run execution that may be lost: running, its lease lapsed or its heartbeat late. */
+/**
+ * A start whose execution was named but never took the job (it died before its lease: a container that did not boot, a
+ * first write lost; lesson 846): past `STARTING_STALE_MINUTES` its execution is asked how it ended. Left alone, it held one of
+ * the project's `RUNNING_JOBS_MAX` places for good.
+ */
+function startNeverTaken(job: JobDoc, now: Date): boolean {
+    return job.executionName !== undefined && earlier(job.dispatchAt, new Date(now.getTime() - STARTING_STALE_MINUTES * MINUTE_MS));
+}
+
+/** A Cloud Run execution that may be lost: running, its lease lapsed or its heartbeat late; or a start it never took. */
 function cloudLost(job: JobDoc, now: Date): boolean {
+    if (job.status === 'starting') {
+        return startNeverTaken(job, now);
+    }
     return job.status === 'running' && (leaseLapsed(job, now) || heartbeatLate(job, now));
 }
 
@@ -234,8 +247,8 @@ async function loseLocal(deps: TickJobsDeps, { cityId, jobId, from }: Requeue, s
 }
 
 /**
- * Step 2: running jobs whose lease lapsed or whose heartbeat is late: their execution is asked how it ended (one still
- * running is left alone); local runs whose worker's lease lapsed or whose heartbeat is late wait for a worker again (M7, P1-3).
+ * Step 2: running jobs whose lease lapsed or whose heartbeat is late, and starts their named execution never took: their
+ * execution is asked how it ended (one still running is left alone); local runs whose worker's lease lapsed or whose heartbeat is late wait for a worker again (M7, P1-3).
  */
 export async function recoverLost(deps: TickJobsDeps, cityId: string, now: Date): Promise<void> {
     for (const { id, data } of await jobsIn(deps, cityId, ['running', 'starting'])) {
