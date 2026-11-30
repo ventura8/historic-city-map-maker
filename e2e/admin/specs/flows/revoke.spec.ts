@@ -124,27 +124,43 @@ test(
     },
 );
 
-test(
-    'An admin removed mid-session is refused at the next read, without waiting for the token to expire',
-    { tag: ['@S-A20-BAD-ADMIN-REMOVED'] },
-    async ({ page, lang, adminWorld, consoleErrors }) => {
-        // The project's claim decides what a non-admin is told (no owner: the claim; an owner: "not an admin"), so this
-        // test holds the lock: a locked test's reset empties `setup/owner` for a moment.
-        const { emulators, accounts } = adminWorld;
-        const city = projectCity(emulators, accounts.owner.uid);
-        await seedPublicCity(city, AT);
-        await seedCategories(city, AT);
-        await seedPlace(city, { id: 'gara', title: 'Gara Veche', at: [26.07, 44.446] }, AT);
-        await page.goto(adminPath(lang, 'pois/gara'));
-        await expect(page.getByRole('textbox', { name: flowText(lang, 'adminContent.pois.field.titleRo') })).toHaveValue('Gara Veche');
-
-        // The owner removes this admin (its document goes; its ID token still carries the claim).
-        await emulators.deleteDocument(`admins/${accounts.admin.uid}`);
-
-        // The next read is refused at once: the shell asks admin.session again and says the account is no admin.
-        await page.goto(adminPath(lang, 'jobs'));
-        await expect(page.getByText(translateAdminShell(lang, 'adminShell.auth.notAdmin'))).toBeVisible();
-        // A refused read may reach the console as Firestore's HTTP 403 (a listener's refusal does not).
-        consoleErrors.takeMatching(/status of 403/);
+/**
+ * The refusals after the removal: every read the shell still makes answers 403 (or 401 from admin-session), the Firestore channel's and the callables'
+ * (`setup-status` among them), and some reach the console after `takeMatching` on a loaded run (2026-11-30).
+ */
+const REMOVED_READS = [
+    {
+        text: /status of 40[13]/,
+        url: /^http:\/\/127\.0\.0\.1:(8080|5001)\//,
+        why: "the removed admin's reads are refused by Firestore and the callables",
     },
-);
+];
+
+test.describe('with the admin removed', () => {
+    test.use({ expectedConsoleErrors: [REMOVED_READS, { scope: 'test' }] });
+
+    test(
+        'An admin removed mid-session is refused at the next read, without waiting for the token to expire',
+        { tag: ['@S-A20-BAD-ADMIN-REMOVED'] },
+        async ({ page, lang, adminWorld, consoleErrors }) => {
+            // The project's claim decides what a non-admin is told (no owner: the claim; an owner: "not an admin"), so this
+            // test holds the lock: a locked test's reset empties `setup/owner` for a moment.
+            const { emulators, accounts } = adminWorld;
+            const city = projectCity(emulators, accounts.owner.uid);
+            await seedPublicCity(city, AT);
+            await seedCategories(city, AT);
+            await seedPlace(city, { id: 'gara', title: 'Gara Veche', at: [26.07, 44.446] }, AT);
+            await page.goto(adminPath(lang, 'pois/gara'));
+            await expect(page.getByRole('textbox', { name: flowText(lang, 'adminContent.pois.field.titleRo') })).toHaveValue('Gara Veche');
+
+            // The owner removes this admin (its document goes; its ID token still carries the claim).
+            await emulators.deleteDocument(`admins/${accounts.admin.uid}`);
+
+            // The next read is refused at once: the shell asks admin.session again and says the account is no admin.
+            await page.goto(adminPath(lang, 'jobs'));
+            await expect(page.getByText(translateAdminShell(lang, 'adminShell.auth.notAdmin'))).toBeVisible();
+            // A refused read may reach the console as Firestore's HTTP 403 (a listener's refusal does not).
+            consoleErrors.takeMatching(/status of 403/);
+        },
+    );
+});

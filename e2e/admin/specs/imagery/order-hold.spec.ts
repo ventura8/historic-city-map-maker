@@ -40,6 +40,18 @@ async function rankFirst(world: ImageryWorld, entityId: string, percent: string)
     await world.cityWorld.emulators.updateFields(path, { rank }, ['rank']);
 }
 
+/**
+ * `rankFirst` until the page shows it: a browse copy measured meanwhile ranks its scene again on the server and overwrote the
+ * test's rank on a loaded run (2026-11-30), so the rank is written again until its reason is on the card.
+ */
+async function rankedFirst(page: Page, lang: 'ro' | 'en', world: ImageryWorld, entityId: string, percent: string): Promise<void> {
+    const reason = imageryText(lang, 'adminContent.imagery.reason.coverage', { percent });
+    await expect(async () => {
+        await rankFirst(world, entityId, percent);
+        await expect(card(page, lang, entityId)).toContainText(reason, { timeout: 5_000 });
+    }).toPass({ timeout: FUNCTIONS_TIMEOUT_MS });
+}
+
 function card(page: Page, lang: 'ro' | 'en', entityId: string) {
     return sceneList(page, lang).locator(`li[data-scene="${entityId}"]`);
 }
@@ -61,8 +73,7 @@ test(
         await sceneList(page, lang).getByRole('link').first().hover();
         const before = await listedScenes(page, lang);
         const last = before.at(-1) ?? '';
-        await rankFirst(imagery, last, '77');
-        await expect(card(page, lang, last)).toContainText(imageryText(lang, 'adminContent.imagery.reason.coverage', { percent: '77' }));
+        await rankedFirst(page, lang, imagery, last, '77');
         expect(await listedScenes(page, lang)).toEqual(before);
         await expect(note).toHaveText('');
 
@@ -87,7 +98,7 @@ test(
         const last = (await listedScenes(page, lang)).at(-1) ?? '';
 
         await page.mouse.move(0, 0);
-        await rankFirst(imagery, last, '78');
+        await rankedFirst(page, lang, imagery, last, '78');
         await expect.poll(async () => (await listedScenes(page, lang))[0]).toBe(last);
         await expect(page.locator('hcm-imagery-page p.resorted')).toHaveText('');
     },

@@ -208,7 +208,8 @@ test(
         // The old join gave way; the new one holds the three frames; the two that rendered ran once.
         await expect(partRow(page, F041)).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
         expect((await partsOf(imagery, second)).map((part) => part.entityId)).toEqual([F039, F040, F041]);
-        expect((await imagery.version(first))?.['state']).toBe('rejected');
+        // The old join is set aside by the server after the new one is written: on a loaded run that came later than the read.
+        await expect.poll(async () => (await imagery.version(first))?.['state'], { timeout: FUNCTIONS_TIMEOUT_MS }).toBe('rejected');
         await tickUntil(imagery, second, 'awaiting_approval');
         const imports = (await imagery.runs()).map((run) => run.jobId).filter((jobId) => !jobId.startsWith('jn'));
         expect(new Set(imports).size).toBe(3);
