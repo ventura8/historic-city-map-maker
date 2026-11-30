@@ -79,8 +79,8 @@ def test_happy_path_a_city_crop_and_an_uploads_preview_never_hold_the_raster_who
     cropped = probe("crop", "35664", "8172", str(tmp_path))
     previewed = probe("preview", "20000", str(tmp_path))
 
-    assert cropped["peakMb"] < CROP_BUDGET_MB
-    assert previewed["peakMb"] < PREVIEW_BUDGET_MB
+    assert cropped["peakMb"] < CROP_BUDGET_MB, cropped
+    assert previewed["peakMb"] < PREVIEW_BUDGET_MB, previewed
 
 
 def test_happy_path_an_atlas_holds_its_pages_grey_and_reads_each_in_colour_only_to_paste_it(tmp_path: Path) -> None:

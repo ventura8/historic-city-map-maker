@@ -176,7 +176,9 @@ def crop(size: tuple[int, int], folder: Path) -> None:
         _scan(path, half, height)
     placements = (Placement(str(paths[0]), 0, 0, half, height), Placement(str(paths[1]), width - half, 0, half, height))
     layout = FrameLayout(width, height, 1, placements)
+    PHASES["fixture"] = _peak_mb()
     written = write_crop(cast(JobContext, _Staged()), layout, Crop(0, 0, width, height, ()), folder / "scan.tif")
+    PHASES["crop"] = _peak_mb()
     scan_preview(written)
 
 
@@ -202,6 +204,10 @@ def _run(arguments: Sequence[str]) -> None:
     calls[what]()
 
 
+# The peak after each phase of a probe that records them (which one set it, when a budget fails).
+PHASES: dict[str, int] = {}
+
+
 def _peak_mb() -> int:
     """This process's own peak resident memory (`VmHWM`). Not `getrusage`: Linux carries the peak of the process that started this one
     across `exec`, so a probe started from a large pytest reported pytest's peak (2,105 MB for every probe, 2026-11-12)."""
@@ -219,6 +225,7 @@ def main(arguments: Sequence[str]) -> int:
         "childMb": round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024),
         "cpuS": round(time.process_time() - cpu, 1),
         "wallS": round(time.monotonic() - started, 1),
+        **{f"peakMb.{name}": value for name, value in PHASES.items()},
     }
     sys.stdout.write(json.dumps(cost) + "\n")
     return 0
