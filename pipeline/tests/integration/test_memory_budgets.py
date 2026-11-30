@@ -43,7 +43,9 @@ SETTING_PREFIXES: Final = ("GDAL_", "CPL_", "VSI_", "OGR_", "OPENCV_", "OMP_", "
 def probe_env() -> dict[str, str]:
     """The probe's environment: the test run's without any setting of GDAL, OpenCV, the BLAS or the pipeline, plus the import path."""
     kept = {name: value for name, value in os.environ.items() if not name.startswith(SETTING_PREFIXES)}
-    return {**kept, "PYTHONPATH": os.pathsep.join((str(PIPELINE / "src"), str(PIPELINE)))}
+    # NumPy asks the kernel for huge pages on large arrays (`madvise`); whether it gets them follows the machine's memory
+    # fragmentation, so the same crop read 460 or 584 MB resident (2026-11-30). The budgets measure what the code allocates.
+    return {**kept, "PYTHONPATH": os.pathsep.join((str(PIPELINE / "src"), str(PIPELINE))), "NUMPY_MADVISE_HUGEPAGE": "0"}
 
 
 def probe(*arguments: str) -> dict[str, float]:

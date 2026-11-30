@@ -4847,3 +4847,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Cause: the map's menu (V62) is not the FAB menu: it never set `data-menu-open`, so the controls stayed under it wherever it opened; the search rule of lesson 841 keyed on a compact height, but 320 x 568 is narrow, not short, and on a compact width the bar spans the map, so its list reaches the trailing column.
     - Fix: the frame carries `data-map-menu-open` while the map's menu is open (`viewer-render.ts`), and the controls step aside under it as under the FAB menu; under 600 px wide they step aside while the search list is open too (`dock-styles.ts`).
     - **A rule that hides controls under a popup must name every popup that can reach them and every window class where it can: short and narrow are different conditions.**
+
+844. **Load-dependent failures of the local-only `all` run** (2026-11-30).
+    - Seen: the city crop's memory budget (584 MB of 520, 460 alone), the server-cut and removed-admin specs' late console errors, a join's set-aside read too early, a re-rank overwritten by a browse copy's measure.
+    - Cause: NumPy `madvise`s huge pages for large arrays, and with THP in `madvise` mode the resident size follows the kernel's fragmentation (probable: the probe reads 458 to 482 MB without it on any load); the rest were reads and console claims that assumed the server had already answered.
+    - Fix: the probe runs with `NUMPY_MADVISE_HUGEPAGE=0`; the cut and refused reads are expected console errors of those tests only; the join's state and the rank are polled.
+    - **A budget measures what the code allocates: take the kernel's page policy out of the probe.**
+
