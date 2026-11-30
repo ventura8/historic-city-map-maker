@@ -161,13 +161,10 @@ describe('assist.suggestTitle and the geocoding queue', () => {
             error: 'apiError.assist.unavailable',
             expiresAt: timestampFromDate(new Date('2026-10-24T08:40:00.000Z')),
         });
-        // An outage cools nothing down: the state only counts the cell queued today.
-        await expect(deps.documents.get(FIRESTORE_PATHS.assistState, assistStateDocSchema)).resolves.toEqual({
-            queuedDay: '2026-10-24',
-            queuedToday: 1,
-            updatedBy: 'system:assist',
-            updatedAt: timestampFromDate(new Date(NOW)),
-        });
+        // An outage cools nothing down: the state counts the cell queued today and the next request's turn, nothing more.
+        const state = await deps.documents.get(FIRESTORE_PATHS.assistState, assistStateDocSchema);
+        expect(state).toMatchObject({ queuedDay: '2026-10-24', queuedToday: 1, updatedBy: 'system:assist' });
+        expect(state?.nominatimCoolUntil).toBeUndefined();
         deps.clock.set('2026-10-24T08:35:00.000Z');
         await expect(ask(deps)).resolves.toMatchObject({ state: 'failed', error: 'apiError.assist.unavailable' });
     });

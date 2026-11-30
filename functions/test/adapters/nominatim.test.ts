@@ -100,6 +100,7 @@ describe('reverse', () => {
 
     it.each([
         ['a refusal by policy is a rate limit', 403, 'rateLimited'],
+        ['a 509 is a rate limit', 509, 'rateLimited'],
         ['a bad request is invalid', 400, 'invalid'],
     ] as const)('badPath_%s', async (_name, status, failure) => {
         const upstream = createFakeFetch(
@@ -111,6 +112,20 @@ describe('reverse', () => {
             .catch((caught: unknown) => caught);
 
         expect(error).toMatchObject({ service: 'nominatim', failure, status });
+    });
+
+    it('badPath_theBandwidthLimit629IsARateLimit', async () => {
+        // Nominatim's own 629 lies outside what `new Response` accepts (200-599); a live fetch hands it over as it is.
+        const answer = () => Object.defineProperties(jsonResponse({}, 503), { status: { value: 629 }, ok: { value: false } });
+        const upstream = createFakeFetch(
+            routeTable([route('GET', 'https://nominatim.openstreetmap.org/reverse', 'nominatim.reverse', answer)]),
+        );
+
+        const error = await createNominatim({ fetch: upstream.fetch })
+            .reverse({ lat: 44.4, lng: 26.1, lang: 'ro' })
+            .catch((caught: unknown) => caught);
+
+        expect(error).toMatchObject({ service: 'nominatim', failure: 'rateLimited', status: 629 });
     });
 
     it.each([

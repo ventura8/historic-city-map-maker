@@ -11,7 +11,7 @@ import { at, readJson, send, stringAt, upstreamError, type Fetch } from './upstr
  * request a second. The address is configuration (`HCM_NOMINATIM_URL`), so a mirror is a deploy-time change. M5: one
  * `GET /search` of a name (`cities.locate`), at the same mirror; its answer is a list, empty when nothing is found.
  *
- * Failures (`UpstreamError('nominatim', …)`): 429 or 403 (the policy's refusal) → `rateLimited`; 5xx, a timeout or the
+ * Failures (`UpstreamError('nominatim', …)`): 429, 403, 509 or 629 (the policy's refusals) → `rateLimited`; 5xx, a timeout or the
  * network → `unavailable`; any other status or an answer that is not a JSON object → `invalid`. Nominatim answers a
  * place it cannot find with HTTP 200 and `{"error": "Unable to geocode"}`: that is no place (undefined), not a failure.
  */
@@ -19,7 +19,8 @@ type ReversePlace = NonNullable<Awaited<ReturnType<Geocoder['reverse']>>>;
 
 const SERVICE = 'nominatim';
 
-const REFUSED = new Set([403, 429]);
+/** 403 and 429 the policy's refusals; 509 and 629 the bandwidth limit of Nominatim's servers (seen live, November 2026). */
+const REFUSED = new Set([403, 429, 509, 629]);
 
 export interface NominatimOptions {
     readonly fetch: Fetch;

@@ -172,6 +172,8 @@ export const FIRESTORE_PATHS = {
     geocodeCell: (key: string) => `assistGeocodes/${segment(key, matching(GEOCODE_KEY_PATTERN))}`,
     /** M4: the Nominatim cool-down after a refusal (`ops/assist`). */
     assistState: 'ops/assist',
+    /** Every Nominatim answer, keyed by the sha256 of its normalized query (`nominatimQueryKey`). */
+    nominatimCache: (hash: string) => `ops/assist/nominatimCache/${segment(hash, matching(SHA256_PATTERN))}`,
     invites: 'invites',
     invite: (inviteId: string) => `invites/${segment(inviteId, matching(SHA256_PATTERN))}`,
     setupStatus: 'setup/status',

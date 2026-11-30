@@ -6,7 +6,6 @@ import {
     GEOCODE_RATE_LIMITS,
     MAX_TITLE_SUGGESTIONS,
     NOMINATIM_ATTRIBUTION,
-    assistStateDocSchema,
     geocodeCellCenter,
     geocodeCellDocSchema,
     geocodeTaskSchema,
@@ -32,8 +31,9 @@ import { cacheExpiry, cooldownEnd, nominatimCoolUntil, stampOf } from './records
  * place, in Romanian. The answer becomes at most `MAX_TITLE_SUGGESTIONS` plain-text titles (the object's name with its
  * English one, the road with its quarter, the quarter alone), cached for `GEOCODE_CACHE_DAYS`.
  *
- * A refusal (429, 403) fails the cell with `apiError.assist.rateLimited` and cools every request down for
- * `GEOCODE_COOLDOWN_MINUTES` (`ops/assist`), without a retry; a 5xx or a timeout is retried once by the queue, then the
+ * A refusal (429, 403, 509, 629) fails the cell with `apiError.assist.rateLimited` without a retry; the polite geocoder
+ * (`polite-geocoder.ts`, every caller's guard) has cooled every request down, doubling `GEOCODE_COOLDOWN_MINUTES` per
+ * refusal in a row (`ops/assist`); a 5xx or a timeout is retried once by the queue, then the
  * cell fails with `apiError.assist.unavailable` until the cool-down's length has passed. A cell that is no longer
  * `queued` (answered meanwhile) is left as it is.
  */
@@ -92,26 +92,13 @@ function failure(error: ApiErrorCode, until: Date): Partial<GeocodeCellDoc> {
     return { state: 'failed', suggestions: [], error, expiresAt: timestampFromDate(until) };
 }
 
-/** Nominatim refused: nothing is asked until `until` (the day's count of queued cells kept). */
-async function coolDown(deps: GeocodeDeps, until: Date): Promise<void> {
-    const now = deps.clock.now();
-    await deps.documents.transaction(async (transaction) => {
-        const state = await transaction.get(FIRESTORE_PATHS.assistState, assistStateDocSchema);
-        await transaction.set(FIRESTORE_PATHS.assistState, assistStateDocSchema, {
-            ...state,
-            nominatimCoolUntil: timestampFromDate(until),
-            ...stampOf(now),
-        });
-    });
-}
-
-/** A failed request: a refusal cools down; a transient failure is retried by the queue unless this was the last attempt. */
+/** A failed request: a refusal (whose backed-off cool-down the polite geocoder wrote) fails the cell until it ends; a transient failure is retried by the queue unless this was the last attempt. */
 async function failed(deps: GeocodeDeps, key: string, error: unknown, lastAttempt: boolean): Promise<void> {
     const until = cooldownEnd(deps.clock.now());
     if (error instanceof UpstreamError && error.failure === 'rateLimited') {
-        await coolDown(deps, until);
-        await settle(deps, key, failure('apiError.assist.rateLimited', until));
-        deps.log.warn('nominatim refused: cooling down', { key, until: until.toISOString() });
+        const coolUntil = (await nominatimCoolUntil(deps.documents, deps.clock.now())) ?? until;
+        await settle(deps, key, failure('apiError.assist.rateLimited', coolUntil));
+        deps.log.warn('nominatim refused: cooling down', { key, until: coolUntil.toISOString() });
         return;
     }
     if (!lastAttempt) {

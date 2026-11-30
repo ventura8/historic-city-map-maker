@@ -454,9 +454,10 @@ layer of the manifest opens nothing and the hash is rewritten without `cmp` and 
 | The answer | a `ready` cell not expired → at once; `queued` less than two minutes old → `queued`; `failed` not expired → `failed`; else: during the cool-down → `failed` with `apiError.assist.rateLimited` and nothing queued; otherwise the cell set `queued` and a task enqueued with the cell as its id (Cloud Tasks drops the second) → `queued`. The editor listens to the cell (`onSnapshot`, admins read it) until it is `ready` or `failed` |
 | The queue | `ASSIST_GEOCODE_QUEUE` (`assist-geocode`), `onTaskDispatched({ rateLimits: GEOCODE_RATE_LIMITS, retryConfig: { maxAttempts: 2, minBackoffSeconds: 10 } })`: one request a second for the whole project, one at a time; payload `geocodeTaskSchema` `{key}` |
 | `assist.geocode` (task, `fn-events@`) | `Geocoder.reverse` of `geocodeCellCenter(key)` (never the admin's more precise place) in Romanian, `GEOCODE_ZOOM` 18, with `NOMINATIM_USER_AGENT`; the suggestions: the object's `name` (and `name:en`), the road with the area, the area alone, unique, plain text of at most 200 characters (`titleSuggestionSchema`), at most `MAX_TITLE_SUGGESTIONS`; the cell `ready`, `expiresAt` + `GEOCODE_CACHE_DAYS` |
-| A refusal | a 429 or 403 → the cell `failed` with `apiError.assist.rateLimited`, `ops/assist.nominatimCoolUntil` + `GEOCODE_COOLDOWN_MINUTES`, no retry; a 5xx or a timeout → one retry by the queue, then `failed` with `apiError.assist.unavailable` (expires after the cool-down) |
+| A refusal | a 429, 403, 509 or 629 (Nominatim's bandwidth limit; LESSONS 848) → the cell `failed` with `apiError.assist.rateLimited`, no retry; the polite geocoder sets `ops/assist.nominatimCoolUntil` to `GEOCODE_COOLDOWN_MINUTES` doubled per refusal in a row (`nominatimStrikes`, `nominatimBackoffMinutes`, at most a day, at least `Retry-After`), and a success clears the strikes; a 5xx or a timeout → one retry by the queue, then `failed` with `apiError.assist.unavailable` (expires after the cool-down) |
+| Every caller | `functions/src/assist/polite-geocoder.ts` wraps the Nominatim adapter in `deps.ts`, so the queue, `cities.locate` and the country lookup of `ops.tick` share it: a repeated query (`nominatimQueryKey`: lower case, single spaces, coordinates to five decimals) is answered from `ops/assist/nominatimCache/{sha256}` for `GEOCODE_CACHE_DAYS`, "found nothing" included; each request reserves its turn in `ops/assist.nominatimNextAt` (`NOMINATIM_MIN_INTERVAL_MS`, one a second for the whole project, every instance) and waits for it, or is refused without a request when the turn is more than `NOMINATIM_MAX_WAIT_MS` away; nothing is asked during a cool-down |
 
-Nominatim's usage policy is met by construction: one request a second for the whole application, an identifying
+Nominatim's usage policy is met by construction: one request a second for the whole application (every caller, through the polite geocoder), an identifying
 User-Agent, every answer cached, no bulk or grid lookup (only a place an admin set), the licence shown. The address is
 configuration (`HCM_NOMINATIM_URL`, default `NOMINATIM_REVERSE_URL`), so a mirror is a deploy-time change.
 
@@ -729,7 +730,7 @@ allowlist: `orders.order-card`, `orders.ordered`, `orders.reminder`, `orders.del
 | --- | --- | --- |
 | A scan | 35 USD for one frame (30 + 5), paid by the admin to USGS | a human step; the app never pays, never sees card data |
 | The order watch | at most one USGS login per five-minute tick with orders due, one `download-options` per dataset a day | inside `imagery.tick`, no new scheduler |
-| Nominatim | free | one request a second (the queue), cached 90 days, ten-minute cool-down after a refusal, the policy's User-Agent and attribution |
+| Nominatim | free | one request a second (every caller, the polite geocoder), cached 90 days, a cool-down after a refusal doubling from ten minutes, the policy's User-Agent and attribution |
 | Vertex AI | under 0.05 USD a month expected (PLAN) | `AI_MONTHLY_CAP` (500 requests, 0.50 USD), the budget guard, App Check, admins only, server-side only |
 | FCM | free | admins' own devices only, at most five each, a dry-run before storing a token |
 | Cloud Tasks, Firestore | within the free tiers (one queue, one trigger, a few documents per event and admin) | the inbox and the events pruned |

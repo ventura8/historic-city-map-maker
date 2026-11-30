@@ -38,6 +38,9 @@ import { createStandInUrlSigner, createStorageUrlSigner } from './adapters/url-s
 import { createUsgsApi, createUsgsScenes } from './adapters/usgs.js';
 import { createVertexAi } from './adapters/vertex-ai.js';
 import { createWikipediaApi } from './adapters/wikipedia.js';
+import { createPoliteGeocoder } from './assist/polite-geocoder.js';
+import type { DocumentStore } from './ports/documents.js';
+import type { Geocoder } from './ports/geocoder.js';
 import type { Ports } from './ports/index.js';
 import type { RemoteFiles } from './ports/remote-files.js';
 import type { RuntimeConfig } from './ports/runtime-config.js';
@@ -243,6 +246,11 @@ function remoteFilesOf(env: Env, upstream: Upstream): RemoteFiles {
  * Nominatim at `HCM_NOMINATIM_URL` (a mirror, set at deploy time) or its own address. In the Functions emulator only the
  * fake's address is reachable (`createEmulatorFetch`), so a configured mirror is ignored there.
  */
+/** Nominatim behind the usage policy's guard (`assist/polite-geocoder.ts`): cache, one request a second, backoff. */
+function politeNominatim(env: Env, upstream: Upstream, documents: DocumentStore, log: Logger): Geocoder {
+    return createPoliteGeocoder({ inner: createNominatim(nominatimOptions(env, upstream)), documents, clock: systemClock, log });
+}
+
 function nominatimOptions(env: Env, upstream: Upstream): { readonly fetch: Fetch; readonly url?: string } {
     const mirror = env['FUNCTIONS_EMULATOR'] === 'true' ? undefined : env['HCM_NOMINATIM_URL'];
     return mirror === undefined || mirror === '' ? { fetch: upstream.fetch } : { fetch: upstream.fetch, url: mirror };
@@ -292,7 +300,7 @@ export function createDeps(env: Env, app: App): Deps {
         scenes: createUsgsScenes({ fetch: upstream.fetch, log }),
         remote: remoteFilesOf(env, upstream),
         reader: createStorageBlobReader(getStorage(app), config.buckets),
-        geocoder: createNominatim(nominatimOptions(env, upstream)),
+        geocoder: politeNominatim(env, upstream, createDocumentStore(db), log),
         translator: createVertexAi({ projectId: config.projectId, tokens: upstream.tokens, fetch: upstream.fetch }),
         push: createFcm({ projectId: config.projectId, tokens: upstream.tokens, fetch: upstream.fetch }),
         admins: firestoreAdminDirectory(db),

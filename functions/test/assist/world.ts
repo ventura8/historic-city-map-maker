@@ -15,6 +15,7 @@ import {
 } from '@hcm/shared';
 import type { UpstreamFakes } from '@hcm/test-support/fakes';
 
+import { createPoliteGeocoder } from '../../src/assist/polite-geocoder.js';
 import type { Geocoder } from '../../src/ports/geocoder.js';
 import type { PushSender } from '../../src/ports/push-sender.js';
 import type { Translator } from '../../src/ports/translator.js';
@@ -34,8 +35,17 @@ export interface M4Deps extends ContentDeps {
 
 /** `u-admin` and `u-second` are admins (the callables' access rule); the documents of `admins/*` are seeded apart. */
 export function m4Deps(now = '2026-10-24T08:30:00.000Z'): M4Deps {
-    const { fakes, geocoder, translator, push } = m4Upstreams();
-    return { ...contentDeps(now), admins: fakeAdmins(['u-admin', 'u-second']), upstream: fakes, geocoder, translator, push };
+    const { fakes, geocoder: nominatim, translator, push } = m4Upstreams();
+    const content = contentDeps(now);
+    // As `deps.ts` composes it: every Nominatim caller behind the usage policy's guard; a turn is waited for at once.
+    const geocoder = createPoliteGeocoder({
+        inner: nominatim,
+        documents: content.documents,
+        clock: content.clock,
+        log: content.log,
+        sleep: () => Promise.resolve(),
+    });
+    return { ...content, admins: fakeAdmins(['u-admin', 'u-second']), upstream: fakes, geocoder, translator, push };
 }
 
 function city(overrides: Partial<CityDoc> = {}): CityDoc {

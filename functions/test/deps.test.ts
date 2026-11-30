@@ -315,9 +315,10 @@ describe('createDeps: the M4 ports (docs/research/M4-interfaces.md §4, §5)', (
         const fetch = answering(200, { error: 'Unable to geocode' });
         vi.stubGlobal('fetch', fetch);
 
+        // Distinct places from the test above: the polite geocoder would answer a repeated one from its cache.
         const mirrored = createDeps({ ...PROJECT, HCM_NOMINATIM_URL: 'https://mirror.example/reverse' }, app);
-        await expect(mirrored.geocoder.reverse({ lat: 44.4, lng: 26.1, lang: 'ro' })).resolves.toBeUndefined();
-        await createDeps({ ...PROJECT, HCM_NOMINATIM_URL: '' }, app).geocoder.reverse({ lat: 44.4, lng: 26.1, lang: 'en' });
+        await expect(mirrored.geocoder.reverse({ lat: 44.41, lng: 26.11, lang: 'ro' })).resolves.toBeUndefined();
+        await createDeps({ ...PROJECT, HCM_NOMINATIM_URL: '' }, app).geocoder.reverse({ lat: 44.42, lng: 26.12, lang: 'en' });
 
         const calls = fetch.mock.calls as unknown as [string][];
         expect(calls.map(([url]) => url.split('?')[0])).toEqual([

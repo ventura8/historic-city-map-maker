@@ -1,7 +1,7 @@
 /**
  * `cities.locate` (`functions/src/cities/locate.ts`; the M5 UX review: New city in two inputs) through its callable's
  * `.run()` on the Firestore emulator, with the shared fake Nominatim: the named city's box as a rectangle that can be a
- * city; nothing found, a refusal (which starts the shared cool-down), a cool-down and a failure each answer no
+ * city; nothing found, a refusal (the polite geocoder starts the shared cool-down), a cool-down and a failure each answer no
  * rectangle, so the admin draws it.
  */
 import { CITY_SPAN_LIMITS, FIRESTORE_PATHS, assistStateDocSchema, cityAreaAround, cityBoundsProblem, timestampFromDate } from '@hcm/shared';
@@ -9,6 +9,7 @@ import { createUpstreamFakes } from '@hcm/test-support/fakes';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { createNominatim } from '../../src/adapters/nominatim.js';
+import { createPoliteGeocoder } from '../../src/assist/polite-geocoder.js';
 import { locateFunction } from '../../src/cities/locate.js';
 import type { Geocoder } from '../../src/ports/geocoder.js';
 import { callableRequest, failureOf, openEmulators, type World } from '../admin/world.js';
@@ -26,7 +27,14 @@ async function ownerWorld(geocoder?: Geocoder) {
     const world = emulators.newWorld();
     const fakes = createUpstreamFakes();
     await seedAdmin(world, OWNER, 'owner', { bucharest: 'owner' });
-    return { world, fakes, deps: { ...world, geocoder: geocoder ?? createNominatim({ fetch: fakes.fetch }) } };
+    const polite = createPoliteGeocoder({
+        inner: createNominatim({ fetch: fakes.fetch }),
+        documents: world.documents,
+        clock: world.clock,
+        log: world.log,
+        sleep: () => Promise.resolve(),
+    });
+    return { world, fakes, deps: { ...world, geocoder: geocoder ?? polite } };
 }
 
 function locate(deps: World & { readonly geocoder: Geocoder }, name: string, uid = OWNER) {
@@ -65,7 +73,7 @@ describe('cities.locate', () => {
         expect(fakes.callsTo('nominatim.search')).toHaveLength(1);
         await expect(deps.documents.get(FIRESTORE_PATHS.assistState, assistStateDocSchema)).resolves.toMatchObject({
             nominatimCoolUntil: timestampFromDate(new Date(deps.clock.now().getTime() + 10 * 60_000)),
-            updatedBy: 'system:cities',
+            updatedBy: 'system:assist',
         });
     });
 
@@ -85,7 +93,7 @@ describe('cities.locate', () => {
         const { deps, fakes } = await ownerWorld();
         fakes.fail('nominatim', 'unavailable');
         await expect(locate(deps, 'Cluj')).resolves.toEqual({ bounds: null });
-        await expect(deps.documents.get(FIRESTORE_PATHS.assistState, assistStateDocSchema)).resolves.toBeUndefined();
+        expect((await deps.documents.get(FIRESTORE_PATHS.assistState, assistStateDocSchema))?.nominatimCoolUntil).toBeUndefined();
 
         const broken = await ownerWorld({ reverse: () => Promise.resolve(undefined), search: () => Promise.reject(new TypeError('bug')) });
         await expect(failureOf(locate(broken.deps, 'Cluj'))).resolves.toMatchObject({ details: { code: 'apiError.internal' } });

@@ -28,6 +28,36 @@ export const GEOCODE_RATE_LIMITS = { maxDispatchesPerSecond: 1, maxConcurrentDis
 /** A cached answer is reused this long; after a refusal (429) nothing is asked for this long. */
 export const GEOCODE_CACHE_DAYS = 90;
 export const GEOCODE_COOLDOWN_MINUTES = 10;
+/** The usage policy's ceiling: one request a second for the whole project, every caller and instance together. */
+export const NOMINATIM_MIN_INTERVAL_MS = 1000;
+/** A caller waits at most this long for its turn; a longer queue answers as a refusal would, without asking. */
+export const NOMINATIM_MAX_WAIT_MS = 5000;
+/** The longest cool-down after refusals in a row. */
+export const NOMINATIM_MAX_BACKOFF_MINUTES = 24 * 60;
+
+/** The cool-down after `strikes` refusals in a row (1, 2, ...): 10 minutes doubled each time, at most a day. */
+export function nominatimBackoffMinutes(strikes: number): number {
+    return Math.min(GEOCODE_COOLDOWN_MINUTES * 2 ** Math.max(0, strikes - 1), NOMINATIM_MAX_BACKOFF_MINUTES);
+}
+
+/** A search or reverse query as the cache keys it: trimmed, lower case, NFC, single spaces; coordinates to 5 decimals. */
+export function nominatimQueryKey(query: { readonly q: string } | { readonly lat: number; readonly lng: number }, lang: string): string {
+    const text =
+        'q' in query
+            ? `search|${query.q.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ')}`
+            : `reverse|${query.lat.toFixed(5)},${query.lng.toFixed(5)}`;
+    return `${lang}|${text}`;
+}
+
+/** One cached Nominatim answer (`ops/assist/nominatimCache/{sha256 of the query key}`), reused until `expiresAt`. */
+export const nominatimCacheDocSchema = z.strictObject({
+    query: z.string().max(400),
+    /** The answer as the geocoder port returns it, JSON; `null` when Nominatim found nothing. */
+    answer: z.string().max(8000),
+    expiresAt: timestampSchema,
+    ...stamp,
+});
+export type NominatimCacheDoc = z.infer<typeof nominatimCacheDocSchema>;
 /**
  * A cell asked this recently is still in the queue (asking again answers `queued` without a second task); an editor that
  * has listened this long stops and says the assistant is not answering, so asking again queues it anew.
@@ -99,6 +129,10 @@ const DAY_PATTERN = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
  */
 export const assistStateDocSchema = z.strictObject({
     nominatimCoolUntil: timestampSchema.optional(),
+    /** The earliest moment the next Nominatim request may leave, for every caller and instance (one a second). */
+    nominatimNextAt: timestampSchema.optional(),
+    /** Refusals in a row: each doubles the cool-down (`nominatimBackoffMinutes`), a success resets it. */
+    nominatimStrikes: z.number().int().min(0).max(64).optional(),
     queuedDay: z.string().regex(DAY_PATTERN).optional(),
     queuedToday: z.number().int().min(0).optional(),
     ...stamp,
