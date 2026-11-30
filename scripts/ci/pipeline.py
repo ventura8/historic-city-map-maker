@@ -105,7 +105,15 @@ PIPELINE_AUDIT = (
     f"pip-audit --progress-spinner off --path {PIPELINE_VENV}/lib/python3.14/site-packages"
     " && pip-audit --no-deps --disable-pip --progress-spinner off -r pipeline/requirements-poetry.txt"
 )
-PIPELINE_PYTEST = (PIPELINE_PYTHON, "-m", "pytest", "-c", "pipeline/pyproject.toml", "--rootdir", ".")
+# On every core (pytest-xdist, pipeline/pyproject.toml), then the tests marked `alone` (they measure this process's
+# memory, which xdist's messaging thread adds to) in one process, their coverage appended and their own JUnit file.
+_PIPELINE_PYTEST_RUN = f"{PIPELINE_PYTHON} -m pytest -c pipeline/pyproject.toml --rootdir ."
+PIPELINE_PYTEST = (
+    "bash",
+    "-c",
+    f"{_PIPELINE_PYTEST_RUN} -m 'not alone'"
+    f" && {_PIPELINE_PYTEST_RUN} -m alone -n 0 --cov-append --junitxml=reports/junit/pipeline-alone.xml",
+)
 # CI tooling (scripts/ci, its tests included): Radon grade A, the same bar as ruff C90 and ESLint `complexity` 5.
 # --no-assert: ruff S101 already bans assert outside tests, and a test's assert is a check, not a branch.
 RADON = "! radon cc --no-assert --min B --show-complexity scripts/ci | grep . && ! radon mi --min B --show scripts/ci | grep ."

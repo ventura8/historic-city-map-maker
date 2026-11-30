@@ -42,6 +42,7 @@ def segmented(world: PipelineWorld, tmp_path: Path, frame: numpy.ndarray) -> Non
         world.gcs.put(f"{WORK}segments/{chr(ord('a') + index)}.tif", tiff(tmp_path, numpy.ascontiguousarray(part), f"{index}.tif"))
 
 
+@pytest.mark.alone
 def test_happy_path_a_frame_larger_than_the_memory_it_uses_is_stitched_exactly(
     world: PipelineWorld, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

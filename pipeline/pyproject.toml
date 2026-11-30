@@ -28,6 +28,8 @@ packages = [{ include = "hcm_pipeline", from = "src" }]
 [tool.poetry.group.dev.dependencies]
 pytest = "9.2.0"
 pytest-cov = "7.1.0"
+# pipeline-pytest runs on every core (`-n auto` below): 1815 s serially on 2026-11-21, docs/CI_PIPELINE.md.
+pytest-xdist = "3.8.0"
 coverage = "7.17.3"
 respx = "0.23.1"
 hypothesis = "6.170.15"
@@ -48,6 +50,11 @@ addopts = [
     "no:cacheprovider",
     "--strict-markers",
     "--strict-config",
+    # every core, a test to whichever worker is free (pytest-xdist): the slowest tests take 30 to 80 s each.
+    "-n",
+    "auto",
+    "--dist",
+    "worksteal",
     "-ra",
     "--cov",
     "--cov-config=pipeline/pyproject.toml",
@@ -56,6 +63,9 @@ addopts = [
     "--junitxml=reports/junit/pipeline.xml",
 ]
 xfail_strict = true
+# `alone`: a test that measures this process's own memory (tracemalloc counts every thread, pytest-xdist's messaging
+# thread too); the gate runs these after the others in one process (scripts/ci/pipeline.py PIPELINE_PYTEST).
+markers = ["alone: measures this process's memory, so it runs without pytest-xdist workers"]
 filterwarnings = ["error"]
 
 # Branch coverage of the product code only (the tests are Sonar `tests`). No exclusion pragma and no

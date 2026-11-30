@@ -15,12 +15,17 @@
   and a later test's fake server on a reused port serves other bytes at the same address: GDAL read them with the earlier
   file's size and blocks (`TIFFReadEncodedTile() failed`, the Landsat job failing on the laptop only; docs/LESSONS.md 808).
 - GDAL and OpenCV run on one thread with a fixed seed (docs/research/M3-interfaces.md §5.6: determinism).
+- `own_temp_dir`: each pytest-xdist worker (`-n auto`, pipeline/pyproject.toml) gets its own temporary folder, for this
+  process (`tempfile`) and the ones it starts (`TMPDIR`): a job's `hcm-<job id>-*` scratch folders are named by the
+  job's id, which the tests share, so a test that checks its folders are gone saw another worker's (docs/LESSONS.md).
 - `synthetic_scene`: one synthetic USGS scene per session (tests/synthetic/scenes.py); `world`: the pipeline's
   loopback world around it (tests/fakes/world.py), fresh for each test.
 """
 
 import io
+import os
 import signal
+import tempfile
 from collections.abc import Iterator
 
 import pytest
@@ -85,6 +90,18 @@ def fake_m2m() -> Iterator[FakeM2MServer]:
 def single_threaded() -> None:
     configure_gdal("1")
     deterministic(0)
+
+
+@pytest.fixture(autouse=True, scope="session")
+def own_temp_dir(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
+    folder = str(tmp_path_factory.mktemp("tmp"))
+    before = os.environ.get("TMPDIR")
+    os.environ["TMPDIR"] = folder
+    tempfile.tempdir = folder
+    yield
+    tempfile.tempdir = None
+    os.environ.pop("TMPDIR")
+    os.environ.update({} if before is None else {"TMPDIR": before})
 
 
 @pytest.fixture(scope="session")
