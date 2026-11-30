@@ -4853,4 +4853,3 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Cause: NumPy `madvise`s huge pages for large arrays, and with THP in `madvise` mode the resident size follows the kernel's fragmentation (probable: the probe reads 458 to 482 MB without it on any load); the rest were reads and console claims that assumed the server had already answered.
     - Fix: the probe runs with `NUMPY_MADVISE_HUGEPAGE=0`; the cut and refused reads are expected console errors of those tests only; the join's state and the rank are polled.
     - **A budget measures what the code allocates: take the kernel's page policy out of the probe.**
-
