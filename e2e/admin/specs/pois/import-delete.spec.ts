@@ -8,6 +8,7 @@ import { renderedFeatureIds, screenPointOf } from '../../../support/map.js';
 import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
 import { expect, test } from '../../support/content-test.js';
+import { SERVER_CUT } from '../../support/server-cut.js';
 import type { ContentWorld } from '../../support/content.js';
 import { awaitManifest, entries, entry, openPublicViewer, seedPublicCity } from '../../support/flows.js';
 import { contentText } from '../../support/ops.js';
@@ -92,36 +93,40 @@ test(
     },
 );
 
-test(
-    'Export all that cannot read the places from the server says so and saves nothing',
-    { tag: '@S-A34-BAD-EXPORT-ALL-UNREAD' },
-    async ({ page, lang, content, consoleErrors }) => {
-        test.setTimeout(150_000);
-        await page.clock.install();
-        await openPlaces(page, content, lang, false);
-        await seedPlace(content, { id: 'manuc', title: 'Hanul lui Manuc', at: [26.1003, 44.4302] }, AT);
-        await expect(page.getByRole('link', { name: /Hanul lui Manuc/ })).toBeVisible();
-        let saved = 0;
-        page.on('download', () => {
-            saved += 1;
-        });
+test.describe('with the server cut', () => {
+    test.use({ expectedConsoleErrors: [SERVER_CUT, { scope: 'test' }] });
 
-        // Offline only the local cache answers, which holds the list's page, not the city.
-        await page.route(LISTEN, (route) => route.abort('connectionreset'));
-        await page.context().setOffline(true);
-        const exporting = page.getByRole('button', { name: poisText(lang, 'adminContent.pois.export') });
-        await exporting.click();
-        await expect(exporting).toBeDisabled();
-        await page.clock.fastForward(30_000);
+    test(
+        'Export all that cannot read the places from the server says so and saves nothing',
+        { tag: '@S-A34-BAD-EXPORT-ALL-UNREAD' },
+        async ({ page, lang, content, consoleErrors }) => {
+            test.setTimeout(150_000);
+            await page.clock.install();
+            await openPlaces(page, content, lang, false);
+            await seedPlace(content, { id: 'manuc', title: 'Hanul lui Manuc', at: [26.1003, 44.4302] }, AT);
+            await expect(page.getByRole('link', { name: /Hanul lui Manuc/ })).toBeVisible();
+            let saved = 0;
+            page.on('download', () => {
+                saved += 1;
+            });
 
-        await expect(page.getByText(poisText(lang, 'adminContent.pois.exportFailed'))).toBeVisible();
-        await expect(exporting).toBeEnabled();
-        expect(saved).toBe(0);
-        await page.context().setOffline(false);
-        await page.unroute(LISTEN);
-        consoleErrors.takeMatching(CUT);
-    },
-);
+            // Offline only the local cache answers, which holds the list's page, not the city.
+            await page.route(LISTEN, (route) => route.abort('connectionreset'));
+            await page.context().setOffline(true);
+            const exporting = page.getByRole('button', { name: poisText(lang, 'adminContent.pois.export') });
+            await exporting.click();
+            await expect(exporting).toBeDisabled();
+            await page.clock.fastForward(30_000);
+
+            await expect(page.getByText(poisText(lang, 'adminContent.pois.exportFailed'))).toBeVisible();
+            await expect(exporting).toBeEnabled();
+            expect(saved).toBe(0);
+            await page.context().setOffline(false);
+            await page.unroute(LISTEN);
+            consoleErrors.takeMatching(CUT);
+        },
+    );
+});
 
 test(
     "A place's linked photo is named by its title with the picker closed, and the picker reaches it without Show more",

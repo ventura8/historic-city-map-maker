@@ -1,25 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from '../../support/content-test.js';
+import { SERVER_CUT } from '../../support/server-cut.js';
 import { seedCategory, seedCity, seedPlace, text } from './world.js';
-
-/**
- * The server cut on purpose: the aborted Listen channel and the Firestore SDK's own notice that it went offline, which it
- * logs once its reconnection fails, at a moment that follows the machine's load (after `takeMatching` on a busy run,
- * 2026-11-30). Only these two texts, only while this file's tests cut the server.
- */
-const SERVER_CUT = [
-    {
-        text: /ERR_CONNECTION_RESET|ERR_INTERNET_DISCONNECTED/,
-        url: /\/google\.firestore\.v1\.Firestore\/Listen\/channel/,
-        why: 'the test aborts the Listen channel and takes the browser offline',
-    },
-    {
-        text: /@firebase\/firestore: Firestore \([\d.]+\): Could not reach Cloud Firestore backend/,
-        url: /.*/,
-        why: 'the SDK says so when the cut outlasts its first reconnection',
-    },
-];
 
 test.use({ expectedConsoleErrors: [SERVER_CUT, { scope: 'test' }] });
 
