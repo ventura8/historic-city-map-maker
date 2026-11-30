@@ -2,12 +2,16 @@
  * Home's Visitors card (the owner, 2026-11-16): the Statistics page's last numbers of this session, never asked by Home;
  * none before the first read.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { chunksLoaded } from '../../src/app/chunks.js';
 import type { StatisticsSource } from '../../src/crashes/statistics.js';
 import { NO_STATISTICS_SOURCE } from '../../src/crashes/statistics.js';
 import { HOME_MODULE } from '../../src/home/home.js';
 import { contentWorld } from '../content/world.js';
+
+// The store's lazy chunks (the georeferencer's extras, Home's cards) finish loading inside this file (docs/LESSONS.md).
+afterEach(chunksLoaded);
 
 async function settled(): Promise<void> {
     for (let round = 0; round < 10; round += 1) {

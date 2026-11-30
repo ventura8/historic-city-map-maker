@@ -1,11 +1,15 @@
 // Edit points after a version is on the map: a published version opens with its pairs, editable (S-A16-HAPPY-EDIT-POINTS-PUBLISHED);
 // one that ended, or is on its way to the map, takes none (S-A16-BAD-EDIT-POINTS-ENDED). Saving is `imagery.saveGcps`, which starts
 // a new version of the same layer (`georef.test.ts`: the save of a rendered version).
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { chunksLoaded } from '../../src/app/chunks.js';
 import { GEOREF_MODULE } from '../../src/georef/georef.js';
 import { settle } from '../app/fakes.js';
 import { at, golden, imageryWorld, VERSIONS } from '../imagery/world.js';
+
+// The store's lazy chunks (the georeferencer's extras, Home's cards) finish loading inside this file (docs/LESSONS.md).
+afterEach(chunksLoaded);
 
 const VERSION = 'job-1966-0712';
 

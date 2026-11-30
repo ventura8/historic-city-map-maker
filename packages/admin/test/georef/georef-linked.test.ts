@@ -6,6 +6,7 @@ import { FakeMap } from '@hcm/test-support/fake-map';
 import { FakeMapDraw } from '@hcm/test-support/fake-map-draw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { chunksLoaded } from '../../src/app/chunks.js';
 import { loadGeorefExtras, type ExtrasLoader } from '../../src/georef/extras.js';
 import { georefModule } from '../../src/georef/georef.js';
 import { ANIMATION_FRAME } from '../../src/georef/link.js';
@@ -14,6 +15,9 @@ import { settle } from '../app/fakes.js';
 import { factoryOf, host } from '../imagery/maps.js';
 import { CITY, cityDoc, golden, imageryWorld, VERSIONS } from '../imagery/world.js';
 import { fakeFrames } from '../map/support.js';
+
+// The store's lazy chunks (the georeferencer's extras, Home's cards) finish loading inside this file (docs/LESSONS.md).
+afterEach(chunksLoaded);
 
 const UPLOAD = 'up-plan1911';
 const RENDERED = 'job-1966-0712';

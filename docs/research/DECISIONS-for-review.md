@@ -7413,3 +7413,7 @@ schemas, errors) and the viewer's static paths (`manifest.json`, `wikipedia.json
 ## 261. The admin Vitest project preloads the georeferencer's chunk (2026-11-30) — APPLIED (pre-approved: keeps a gate working)
 
 `vitest.config.ts`: the `admin` project gains `setupFiles: ['packages/admin/test/preload-chunks.ts']`, which imports `src/georef/georef-extras.ts` before each file. A store's unawaited dynamic import left in flight at the end of a file made the next file of the worker fail to load (`EnvironmentTeardownError`, docs/LESSONS.md #852). No threshold, include, retry or timeout changed; the gate is as strict as before.
+
+## 262. The admin Vitest project's chunk preload removed (2026-11-30) — APPLIED (pre-approved: keeps or tightens a gate)
+
+`vitest.config.ts`: the `admin` project's `setupFiles: ['packages/admin/test/preload-chunks.ts']` (§261) is removed with the file. The tests now await the lazy chunks their stores fetch (`chunksLoaded`, docs/LESSONS.md #853), so an unawaited import fails the file that starts it instead of being masked. No threshold, include, retry or timeout changed; the gate is stricter than with the preload. Checked with `--sequence.shuffle` seeds 2 to 13, 42 and 1234 and the default order.

@@ -62,7 +62,7 @@ const BROWSER_TEST_DEPS = [
  * file (a fresh one costs a process start and the imports, firebase-admin's among them): on four CPUs the `vitest` gate
  * took about a third less time (docs/research/pipeline-baseline.md, the tests addendum). Checked with every file of a
  * project in one worker in shuffled orders, and with three and fifteen workers. Their tests restore what they change
- * (fake timers, stubbed globals, environment variables); Vitest restores mocks and `vi.setConfig` after each file, so a
+ * (fake timers, stubbed globals, environment variables) and wait for the lazy chunks they start (`chunksLoaded`); Vitest restores mocks and `vi.setConfig` after each file, so a
  * setting a test needs belongs in its project (below), not in a helper module that only the first file of a worker
  * would evaluate. A `vi.mock` would leak into the next file of the worker: the one test that needs it, the composition
  * root's, is its own isolated project (`functions-deps`). `rules` and `tools` stay isolated: their time is in the
@@ -121,8 +121,6 @@ const SUITES: readonly Suite[] = [
                 ...SHARED_MODULE_GRAPH,
                 environment: 'node',
                 include: ['packages/admin/test/**/*.test.ts'],
-                // The georeferencer's lazy chunk, loaded before any file can leave its import in flight (docs/LESSONS.md).
-                setupFiles: ['packages/admin/test/preload-chunks.ts'],
             },
         },
         coverage: ['packages/admin/src/**/*.ts'],

@@ -102,8 +102,15 @@ describe('statisticsSourceOf', () => {
         const { fakes, source, clock } = world({ granted: true, access: ACCESS }, true);
         fakes.fail('analytics-admin', 'unavailable');
 
-        const read = source.read({ token: ACCESS.token, expiresAt: ACCESS.expiresAt }, 'G-E2E0000000', 7).catch((error: unknown) => error);
-        for (let round = 0; round < 10; round += 1) {
+        const reading = { done: false };
+        const read = source
+            .read({ token: ACCESS.token, expiresAt: ACCESS.expiresAt }, 'G-E2E0000000', 7)
+            .catch((error: unknown) => error)
+            .finally(() => {
+                reading.done = true;
+            });
+        // Until the read ends, however long its lazy Data API chunk takes to load (a fixed number of rounds raced it).
+        while (!reading.done) {
             await new Promise((resolve) => setImmediate(resolve));
             clock.advance(10_000);
         }

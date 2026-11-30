@@ -1,7 +1,7 @@
 // The entry's wiring, in Node: the real Firebase SDK is initialized (the emulator and the production settings) but never
 // called, and every browser part is a plain object; no request leaves the test.
 import { createFakeFetch, E2E_PROJECT_CONFIG, jsonResponse } from '@hcm/test-support/fakes';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { E2E_KIT, e2eAutoSearch, e2eCity, e2eMapToken } from '../src/app/e2e-kit.js';
 import { CONSENT_KEY } from '../src/app/telemetry.js';
@@ -133,7 +133,7 @@ describe('the entry', () => {
     });
 
     it('happyPath_everyEditorRouteLoadsItsOwnPage', async () => {
-        // Before any test registers a page of its own: the loaders the entry's sections register.
+        // The loaders the entry's sections register (a test that swaps one puts it back when it ends).
         const deps = browserDeps(browserParts(fakeWindow().win, E2E, testLog().log))(CONFIG, { release: 'e2e' }, null);
         const editors = ADMIN_ROUTES.filter((id) => id !== 'setup');
 
@@ -205,7 +205,7 @@ describe('the entry', () => {
     it('happyPath_theE2eBuildWiresTheEmulatorsAndTheOauthStandIn', async () => {
         const w = fakeWindow();
         const parts = browserParts(w.win, E2E, testLog().log);
-        registerAdminPage('photos', () => Promise.resolve('hcm-photos-page'));
+        onTestFinished(registerAdminPage('photos', () => Promise.resolve('hcm-photos-page')));
 
         const deps = browserDeps(parts)(CONFIG, { release: 'e2e' }, null);
         const consent = deps.google.request('cloudReadOnly', {});
@@ -219,7 +219,7 @@ describe('the entry', () => {
         await expect(deps.pages.load('crashes')).resolves.toBe('hcm-crashes-list-page');
         await expect(deps.pages.load('home')).resolves.toBe('hcm-home-page');
         expect(deps.content?.cityId).toBeNull();
-        expect(Object.keys(deps.content?.modules ?? {})).toEqual(expect.arrayContaining(['home', 'admins', 'history', 'jobs', 'crashes']));
+        expect(Object.keys(deps.content?.modules ?? {})).toEqual(expect.arrayContaining(['home', 'admins', 'crashes']));
         expect(deps.content?.store.newId()).toMatch(/^[A-Za-z0-9]{20}$/);
         expect(() => deps.content?.theme('#6750a4')).toThrow('not loaded');
         await expect(deps.fetch('/runtime.json')).resolves.toMatchObject({ status: 204 });

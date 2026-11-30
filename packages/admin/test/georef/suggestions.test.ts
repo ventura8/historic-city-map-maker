@@ -1,8 +1,9 @@
 import { FIRESTORE_PATHS, type Gcp, type LayerVersionDoc } from '@hcm/shared';
 import { FakeMap } from '@hcm/test-support/fake-map';
 import { FakeMapDraw } from '@hcm/test-support/fake-map-draw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { chunksLoaded } from '../../src/app/chunks.js';
 import { GEOREF_MODULE } from '../../src/georef/georef.js';
 import { confidenceLevel, suggestionsView, versionSuggestions } from '../../src/georef/suggestions.js';
 import { createMapPreview } from '../../src/map/preview.js';
@@ -11,6 +12,9 @@ import { factoryOf, host } from '../imagery/maps.js';
 import { answer, CITY, callsOf, cityDoc, golden, imageryWorld, VERSIONS } from '../imagery/world.js';
 import { fakeFrames } from '../map/support.js';
 import { pair } from './fixtures.js';
+
+// The store's lazy chunks (the georeferencer's extras, Home's cards) finish loading inside this file (docs/LESSONS.md).
+afterEach(chunksLoaded);
 
 const WAITING = 'imp-ds1105-075';
 const SUGGESTED = golden('version.needs-gcps.suggestions.json');

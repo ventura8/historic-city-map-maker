@@ -3,12 +3,16 @@
  * approval, and a likely free trial from 14 days before its 90th day until the owner calls it paid.
  */
 import { FIRESTORE_PATHS } from '@hcm/shared';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { chunksLoaded } from '../../src/app/chunks.js';
 import { HOME_MODULE } from '../../src/home/home.js';
 import { TRIAL_DAYS, TRIAL_REMINDER_DAYS, remindersOf } from '../../src/home/reminders.js';
 import { at, contentWorld } from '../content/world.js';
 import { statusView } from '../setup/harness.js';
+
+// The store's lazy chunks (the georeferencer's extras, Home's cards) finish loading inside this file (docs/LESSONS.md).
+afterEach(chunksLoaded);
 
 const DAY_MS = 86_400_000;
 const SINCE = Date.parse('2026-08-01T10:00:00Z');

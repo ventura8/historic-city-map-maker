@@ -1,8 +1,9 @@
 import { FIRESTORE_PATHS, PLACING_POINTS_HOLD_MS } from '@hcm/shared';
 import { FakeMap } from '@hcm/test-support/fake-map';
 import { FakeMapDraw } from '@hcm/test-support/fake-map-draw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { chunksLoaded } from '../../src/app/chunks.js';
 import { GEOREF_MODULE } from '../../src/georef/georef.js';
 import { createMapPreview } from '../../src/map/preview.js';
 import { failure, settle } from '../app/fakes.js';
@@ -10,6 +11,9 @@ import { factoryOf, host } from '../imagery/maps.js';
 import { answer, CITY, callsOf, cityDoc, golden, imageryWorld, JOBS, VERSIONS } from '../imagery/world.js';
 import { fakeFrames } from '../map/support.js';
 import { pair } from './fixtures.js';
+
+// The store's lazy chunks (the georeferencer's extras, Home's cards) finish loading inside this file (docs/LESSONS.md).
+afterEach(chunksLoaded);
 
 const UPLOAD = 'up-plan1911';
 const RENDERED = 'job-1966-0712';

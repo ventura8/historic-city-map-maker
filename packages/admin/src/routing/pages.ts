@@ -14,9 +14,20 @@ const PAGE_TAG = /^hcm-[a-z0-9]+(?:-[a-z0-9]+)+$/;
 export class PageRegistry {
     readonly #loaders = new Map<AdminRouteId, PageLoader>();
 
-    /** Adds (or replaces) the page of `id`. */
-    register(id: AdminRouteId, load: PageLoader): void {
+    /**
+     * Adds (or replaces) the page of `id`; the returned function puts back what was there before (a test that swaps a page
+     * undoes it, so the module-level registry of the entry does not leak into the next test: `docs/LESSONS.md`).
+     */
+    register(id: AdminRouteId, load: PageLoader): () => void {
+        const previous = this.#loaders.get(id);
         this.#loaders.set(id, load);
+        return () => {
+            if (previous === undefined) {
+                this.#loaders.delete(id);
+            } else {
+                this.#loaders.set(id, previous);
+            }
+        };
     }
 
     has(id: AdminRouteId): boolean {

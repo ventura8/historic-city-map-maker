@@ -6,6 +6,7 @@
  */
 import type { Gcp } from '@hcm/shared';
 
+import { lazyChunk } from '../app/chunks.js';
 import type { ContentServices } from '../content/services.js';
 import type { OwnFit } from './fit-view.js';
 import type { ghostOf, publishedMap, snapPoints, ViewLink } from './georef-extras.js';
@@ -21,8 +22,8 @@ interface GeorefExtrasChunk {
 
 export type ExtrasLoader = () => Promise<GeorefExtrasChunk>;
 
-/** The chunk's one dynamic `import()`. */
-export const loadGeorefExtras: ExtrasLoader = async () => import('./georef-extras.js');
+/** The chunk's one dynamic `import()`, tracked (`chunksLoaded`): the store does not wait for it on every path. */
+export const loadGeorefExtras: ExtrasLoader = async () => lazyChunk(async () => import('./georef-extras.js'));
 
 type Services = Pick<ContentServices, 'cityId' | 'callables' | 'notify' | 'log'>;
 

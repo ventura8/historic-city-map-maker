@@ -1,11 +1,15 @@
 import { FIRESTORE_PATHS } from '@hcm/shared';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { chunksLoaded } from '../../src/app/chunks.js';
 import { HOME_MODULE } from '../../src/home/home.js';
 import { JOBS_MODULE } from '../../src/jobs/jobs.js';
 import { jobTargetsOf, readReplacedJobIds, replacedJobIds, type JobRun } from '../../src/jobs/replaced.js';
 import type { ContentStore } from '../../src/content/services.js';
 import { at, CITY, contentWorld } from '../content/world.js';
+
+// The store's lazy chunks (the georeferencer's extras, Home's cards) finish loading inside this file (docs/LESSONS.md).
+afterEach(chunksLoaded);
 
 function run(id: string, status: string, createdAt: string, targets: readonly string[], type = 'layer-join'): JobRun {
     return { id, type, status, createdAt, targets };

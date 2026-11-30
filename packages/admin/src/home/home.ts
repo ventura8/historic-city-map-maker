@@ -20,6 +20,7 @@ import {
     type SetupStatusDoc,
 } from '@hcm/shared';
 
+import { lazyChunk } from '../app/chunks.js';
 import { outcomeOf } from '../app/services.js';
 import type { AreaModule, AreaStore } from '../content/areas.js';
 import { LiveDoc, LOADING_DOC, type DocState } from '../content/doc.js';
@@ -285,14 +286,14 @@ class HomeStore implements AreaStore<HomeState, HomeIntents> {
     /** Home's Visitors card: its element's chunk, and the Statistics page's last numbers of this session. */
     #visitors(): void {
         this.#cell.update({ visitors: this.#services.statistics?.latest?.() ?? null });
-        void import('./visitors.js').then(({ defineHcmHomeVisitors }) => {
+        void lazyChunk(async () => import('./visitors.js')).then(({ defineHcmHomeVisitors }) => {
             defineHcmHomeVisitors();
         });
     }
 
     /** The Monthly costs card's chunk (its element and its four counters), fetched when the dashboard opens. */
     async #watchCosts(): Promise<void> {
-        const { CostsWatch, defineHcmHomeCosts } = await import('./costs.js');
+        const { CostsWatch, defineHcmHomeCosts } = await lazyChunk(async () => import('./costs.js'));
         defineHcmHomeCosts();
         if (this.#open && this.#costs === null) {
             const watch = new CostsWatch(this.#services, (costs) => {

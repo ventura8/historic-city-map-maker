@@ -2,14 +2,18 @@
 // (S-A16-HAPPY-GEOREF-REMOVE-UNDO); a pair that is not there, or an admin who may not edit, removes nothing
 // (S-A16-BAD-GEOREF-REMOVE-NOTHING).
 import type { Gcp } from '@hcm/shared';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { chunksLoaded } from '../../src/app/chunks.js';
 import { GEOREF_MODULE } from '../../src/georef/georef.js';
 import { removePair, withRestored, type RemovingHost } from '../../src/georef/removing.js';
 import type { ContentNotice } from '../../src/content/services.js';
 import { settle } from '../app/fakes.js';
 import { golden, imageryWorld, VERSIONS } from '../imagery/world.js';
 import { pair } from './fixtures.js';
+
+// The store's lazy chunks (the georeferencer's extras, Home's cards) finish loading inside this file (docs/LESSONS.md).
+afterEach(chunksLoaded);
 
 function hostOf(
     start: readonly Gcp[],

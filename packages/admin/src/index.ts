@@ -64,9 +64,9 @@ for (const area of CONTENT_AREAS) {
     );
 }
 
-/** Adds a page to the shell (imported lazily when its route opens). */
-export function registerAdminPage(id: AdminRouteId, load: PageLoader): void {
-    PAGES.register(id, load);
+/** Adds a page to the shell (imported lazily when its route opens); the returned function puts back the page it replaced. */
+export function registerAdminPage(id: AdminRouteId, load: PageLoader): () => void {
+    return PAGES.register(id, load);
 }
 
 /** What the entry needs of `window` (the node tests pass a plain object). */

@@ -1,9 +1,13 @@
 import { FIRESTORE_PATHS } from '@hcm/shared';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
+import { chunksLoaded } from '../../src/app/chunks.js';
 import { RECONNECT_DELAYS_MS } from '../../src/content/live.js';
 import { healthChipsOf, HOME_MODULE, publicMapOf } from '../../src/home/home.js';
 import { at, CITY, contentWorld } from '../content/world.js';
+
+// The store's lazy chunks (the georeferencer's extras, Home's cards) finish loading inside this file (docs/LESSONS.md).
+afterEach(chunksLoaded);
 
 const STAMP = { updatedBy: 'system:ops', updatedAt: at('2026-10-17T10:00:00Z') };
 

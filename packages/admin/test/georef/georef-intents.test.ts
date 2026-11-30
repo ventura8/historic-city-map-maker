@@ -1,12 +1,16 @@
 // The georeferencer's map intents (`georef/intents.ts`) over a Mapbox map: the OSM streets drawn and dropped with the map,
 // the compass's map, the keyboard's crosshair and a nudge without a selected pair.
 import { FIRESTORE_PATHS } from '@hcm/shared';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { chunksLoaded } from '../../src/app/chunks.js';
 import { GEOREF_MODULE } from '../../src/georef/georef.js';
 import { settle } from '../app/fakes.js';
 import { factoryOf, host, mapboxHandle } from '../imagery/maps.js';
 import { CITY, cityDoc, golden, imageryWorld, VERSIONS } from '../imagery/world.js';
+
+// The store's lazy chunks (the georeferencer's extras, Home's cards) finish loading inside this file (docs/LESSONS.md).
+afterEach(chunksLoaded);
 
 const UPLOAD = 'up-plan1911';
 

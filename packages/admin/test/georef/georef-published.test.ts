@@ -15,8 +15,9 @@ import {
 } from '@hcm/shared';
 import type { FakeMapboxMap } from '@hcm/test-support/fake-map';
 import { FakeMapDraw } from '@hcm/test-support/fake-map-draw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { chunksLoaded } from '../../src/app/chunks.js';
 import { loadGeorefExtras, type ExtrasLoader } from '../../src/georef/extras.js';
 import { loadWarp, WARP_DELAY_MS } from '../../src/georef/georef-pictures.js';
 import { warpTriangles } from '../../src/georef/warp.js';
@@ -25,6 +26,9 @@ import type { FakeClock } from '../app/fakes.js';
 import { settle } from '../app/fakes.js';
 import { factoryOf, host, mapboxHandle } from '../imagery/maps.js';
 import { CITY, cityDoc, golden, imageryWorld, VERSIONS } from '../imagery/world.js';
+
+// The store's lazy chunks (the georeferencer's extras, Home's cards) finish loading inside this file (docs/LESSONS.md).
+afterEach(chunksLoaded);
 
 const RENDERED = 'job-1966-0712';
 const PREVIEW = 'rasters/bucharest/kh-4a-corona-1966/job-1966-0712/scan-preview.jpg';
