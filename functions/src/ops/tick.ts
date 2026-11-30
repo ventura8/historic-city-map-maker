@@ -23,6 +23,7 @@ import { refreshAdminToken } from './admin-token.js';
 import { checkCrashSpike } from './crash-spike.js';
 import { refreshCountrySources } from './country-sources.js';
 import { expireExports } from './exports.js';
+import { pruneGeocodeCache } from './geocache.js';
 import { nightlyManifests } from './manifests.js';
 import { migrateMemberships } from './memberships.js';
 import { checkServices, retireTokens } from './services.js';
@@ -115,6 +116,11 @@ const STEPS: Readonly<Record<OpsStep, Step>> = {
     // M28 (docs/research/M28-sources.md §10): where each city's country keeps its old maps and images, refreshed monthly.
     sources: async (deps, context) => {
         await refreshCountrySources(deps, context.now);
+        return {};
+    },
+    // M4 §4.2 (LESSONS 852): the Nominatim answers past their 90 days, deleted in bounded batches.
+    geocache: async (deps, context) => {
+        deps.log.info('expired geocode cache entries deleted', { count: await pruneGeocodeCache(deps, context.now) });
         return {};
     },
 };

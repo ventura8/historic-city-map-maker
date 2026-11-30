@@ -173,6 +173,7 @@ export const FIRESTORE_PATHS = {
     /** M4: the Nominatim cool-down after a refusal (`ops/assist`). */
     assistState: 'ops/assist',
     /** Every Nominatim answer, keyed by the sha256 of its normalized query (`nominatimQueryKey`). */
+    nominatimCacheEntries: 'ops/assist/nominatimCache',
     nominatimCache: (hash: string) => `ops/assist/nominatimCache/${segment(hash, matching(SHA256_PATTERN))}`,
     invites: 'invites',
     invite: (inviteId: string) => `invites/${segment(inviteId, matching(SHA256_PATTERN))}`,

@@ -197,6 +197,7 @@ export const OPS_STEPS = [
     'memberships',
     'exports',
     'sources',
+    'geocache',
 ] as const;
 export const MANIFEST_BUILD_STATES = ['idle', 'queued', 'building', 'failed'] as const;
 /** Entities a manifest build may skip (an invalid document is skipped and flagged, never fails the manifest). */

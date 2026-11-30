@@ -4866,13 +4866,36 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Fix: the stand-in sends a write the emulator aborted again (up to six times, backing off); the tick asks Cloud Run about a `starting` job whose named execution has not taken it after `STARTING_STALE_MINUTES` and runs it again; `tickUntil` names the city's jobs, the slots and the runner's runs when it times out.
     - **A write lost to contention is retried, not taken as the run's end; and every state a dying run can leave needs a way back.**
 
-847. **A loaded split run still lost one test in a thousand to timing** (2026-11-30).
+847. **Nominatim's 629: every title suggestion failed twice and logged an error** (2026-11-30).
+    - Seen: Cloud Logging, 2026-11-23..30: 55 `Unhandled error UpstreamError: nominatim call failed: unavailable (HTTP 629)` on `assist-geocode`, each followed by the retry's warning.
+    - Cause: OpenStreetMap's servers refused the project's requests with HTTP 629, outside HTTP's range; `failureOfStatus` read anything from 500 up as `unavailable`, so the queue retried a refusal and never cooled down.
+    - Fix: `createNominatim` treats a status past 599 like 429 and 403 (`rateLimited`: the ten-minute cool-down, no retry, the admin sees the "too many requests" message); test `badPath_aStatusPastHttpsRange_629_isARateLimitNotARetry`.
+    - **A status nobody defined is a refusal, not an outage: retrying it only repeats it.**
+
+848. **onJobWrite out of memory** (2026-11-30).
+    - Seen: Cloud Logging, 2026-11-23..28: about 50 `Memory limit of 256 MiB exceeded` (256 to 266 MiB used) on `imagery-onjobwrite`, in bursts while joins rendered frames.
+    - Cause: a rendered frame rewrites the whole-city date plan and a freed place reads every city's queued jobs, on 80 concurrent events per instance in 256 MiB; the same work already took `imagery.markScene` past 256 MiB.
+    - Fix: the trigger runs with `JOB_WRITE_MEMORY` 512 MiB (`functions/src/imagery/on-job-write.ts`), asserted on its endpoint in `dispatch.test.ts`. Needs a functions deploy.
+    - **A trigger that rewrites a plan gets the plan-writer's memory, not the default.**
+
+849. **Georeferencer close crash: "failed to invert matrix"** (2026-11-30).
+    - Seen: the admin's crash reports, 2026-11-24: Mapbox's `failed to invert matrix` from `Map.removeSource` under `GeorefMap.detach` → `PictureOverlays.clear`.
+    - Cause: leaving the georeferencer hid the map's container before `detach` removed the pictures one by one; Mapbox recomputed its matrices on a zero-size map and threw, although the map was destroyed the next line.
+    - Fix: `detach` calls `PictureOverlays.forget()`, which only forgets the pictures; the map's removal drops its sources. Test `badPath_aMapAboutToBeDestroyedIsNotTouched_soAHiddenMapCannotThrow`.
+    - **Do not tidy a map you are about to destroy.**
+
+850. **A loaded split run still lost one test in a thousand to timing** (2026-11-30).
     - Seen: the first two admin tests of a part waited past 15 s on "Se încarcă…"; a toast's 6 s ran out before the map was idle; `r` turned nothing after the map's settling took the focus; a stalled listen channel logged Firestore's `cleardot.gif` probe refused by the CSP.
     - Fix: the admin setup also starts `setup-status` and `setup-analyticsConfig`; the toast is watched while the page opens; the scan pane is focused again before `r`; the probe's CSP refusal is an expected console error of every admin test, only for that image.
     - **A test reads a timed or focus-dependent state only after making sure nothing else could have moved it.**
 
-848. **Nominatim refused the title suggestions 55 times in a week with HTTP 629** (2026-11-30).
+851. **Nominatim refused the title suggestions 55 times in a week with HTTP 629** (2026-11-30).
     - Seen: Cloud Logging for `assist-geocode`, 2026-11-28: `UpstreamError: nominatim call failed: unavailable (HTTP 629)` in bursts, two requests 0.8 s apart, and each refused cell retried after 10 s.
     - Cause: the adapter knew only 429 and 403 as refusals, so Nominatim's bandwidth limit (629) read as an outage: no cool-down, a retry per cell, and the queue went on asking. The queue's one-a-second only covered the queue: `cities.locate` and the country lookup of `ops.tick` asked Nominatim on their own, uncached, and the queue's retries were dispatched on top of new tasks.
     - Fix: 509 and 629 are refusals; every caller goes through one polite geocoder (`functions/src/assist/polite-geocoder.ts`) that answers a repeated query from Firestore (`ops/assist/nominatimCache`, 90 days, keyed by the normalized query), reserves one request a second for the whole project in `ops/assist.nominatimNextAt`, and backs off 10 minutes doubled per refusal in a row (at most a day, at least `Retry-After`).
     - **A rate limit belongs to the upstream, not to one caller: guard the port every caller shares, and treat any status the service uses to refuse as a refusal.**
+
+852. **The Nominatim cache only ever grew** (2026-11-30).
+    - Seen: review of lesson 851's cache: `ops/assist/nominatimCache` entries carry a 90-day `expiresAt` that the polite geocoder checks only when it reads one, so an answer never asked again stayed forever.
+    - Fix: `ops.tick`'s new `geocache` step (`functions/src/ops/geocache.ts`) deletes the expired entries oldest first, 200 a batch and five batches a tick, so a backlog drains over the next ticks; in code, not as a Firestore TTL policy, which would be a cloud change.
+    - **An expiry checked only on read is not an expiry: every cache with a time limit needs something that deletes what nobody reads.**
