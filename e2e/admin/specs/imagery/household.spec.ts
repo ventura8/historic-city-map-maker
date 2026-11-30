@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
-import { PROVISION_ITEMS, PROVISION_SET_VERSION } from '@hcm/shared';
+import { JOB_STEPS, PROVISION_ITEMS, PROVISION_SET_VERSION, translateAdminContent } from '@hcm/shared';
 import { translateAdminWorkerHousehold, type AdminWorkerHouseholdKey } from '@hcm/shared/admin-worker-household';
 import type { Locator, Page } from '@playwright/test';
 
@@ -8,6 +8,7 @@ import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
 import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
 import type { ImageryWorld } from '../../support/imagery.js';
+import { seedJob } from '../../support/ops.js';
 import { ADMIN_LOCK, adminPath, expect, test } from '../../support/test.js';
 import { E2E_PROJECT_ID } from '../../world.js';
 import { readyImagery } from './world.js';
@@ -275,5 +276,43 @@ test(
         await connect.click();
         await expect(panel.getByText(text(lang, 'adminWorkerHousehold.device.failed'))).toBeVisible();
         expect(consoleErrors.takeMatching(/status of 403 .*worker-approveDevice/)).toHaveLength(1);
+    },
+);
+
+// Behaviour A186 (2026-12-01): "See the computer's free space" on a join with no room opens the card on what the computer said of
+// its disk, with Free space now beside it (the card shows the city's computers only once the pipeline is installed: `setup/*`).
+test(
+    "A join with no room opens the computer's card on its free disk, with Free space now",
+    { tag: ['@S-A186-HAPPY-NO-ROOM-FIX'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const owner = adminWorld.accounts.owner.uid;
+        const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
+        await recordPipeline(imagery);
+        await seedComputers(imagery, owner);
+        const gb = 1024 ** 3;
+        const disk = { workBytes: 12 * gb, freeBytes: 84 * gb, floorBytes: 10 * gb, at: new Date(NOW.getTime() - 20_000) };
+        await imagery.cityWorld.emulators.updateFields(`cities/${imagery.city}/workers/${NUC}`, { disk }, ['disk']);
+        const params = { needed: '421.0', free: '84.0', folder: '/srv/hcm' };
+        const steps = Object.fromEntries(
+            JOB_STEPS['layer-join'].map((step, index) => [step, { status: ['done', 'failed'][index] ?? 'pending' }]),
+        );
+        const error = { code: 'apiError.imagery.joinNoRoom', message: 'no room', params };
+        const join = { type: 'layer-join', params: { parts: [{ layerId: 'aerial-1974' }] }, layerId: 'aerial-1974', versionId: 'join' };
+        await seedJob(imagery.cityWorld, 'joinroom', { ...join, status: 'failed', attempt: 1, createdBy: owner, steps, error }, NOW);
+
+        await page.goto(adminPath(lang, 'jobs/joinroom'));
+        await page.getByRole('button', { name: translateAdminContent(lang, 'adminContent.jobs.freeSpace') }).click();
+        const card = page.locator('hcm-jobs-page details[data-computer]');
+        await expect(card).toHaveAttribute('open', '');
+        const nuc = card.locator(`[data-computer="${NUC}"]`);
+        const gigabytes = (value: number): string => new Intl.NumberFormat(lang, { minimumFractionDigits: 1 }).format(value);
+        await expect(nuc.locator('[data-disk]')).toHaveText(
+            text(lang, 'adminWorkerHousehold.disk', { used: gigabytes(12), free: gigabytes(84) }),
+            {
+                timeout: FUNCTIONS_TIMEOUT_MS,
+            },
+        );
+        await expect(nuc.locator('[data-low-disk]')).toHaveCount(0);
+        await expect(nuc.getByRole('button', { name: text(lang, 'adminWorkerHousehold.freeSpace') })).toBeEnabled();
     },
 );

@@ -25342,11 +25342,11 @@
             "behaviour": "A186",
             "area": "admin",
             "path": "happy",
-            "title": "A job with no room says how much it needs and opens the computer's card",
-            "asserts": "a job failed with apiError.imagery.importNoRoom (needed 421.0, free 84.0) -> both figures in the ro / en sentence, a button that opens the collapsed computer card on Jobs and scrolls it into view",
+            "title": "A job with no room, an import or a join, says how much it needs and opens the computer's card on its free disk",
+            "asserts": "an import failed with apiError.imagery.importNoRoom and a layer-join failed with apiError.imagery.joinNoRoom (needed 421.0, free 84.0) -> both figures in the ro / en sentence, a button that opens the collapsed computer card on Jobs and scrolls it into view; with the pipeline installed and a computer that reported its disk (12 GB used, 84 GB free, floor 10 GB), the opened card shows that computer's disk line with 84.0 GB free, no low-disk warning and Free space now enabled",
             "tier": "e2e-admin",
             "status": "exists",
-            "notes": "2026-11-30 (AGENTS.md: what, why, the fix and a way there). Test: e2e/admin/specs/imagery/jobs.spec.ts; Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
+            "notes": "2026-11-30 (AGENTS.md: what, why, the fix and a way there); the join and the card's disk 2026-12-01. Tests: e2e/admin/specs/imagery/jobs.spec.ts (import and join, content world), e2e/admin/specs/imagery/household.spec.ts (the join opening the card on the computer's disk: setup/status needs the admin lock); Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
         },
         {
             "id": "S-A186-BAD-NO-ROOM-FIX",

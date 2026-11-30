@@ -1,8 +1,10 @@
 import { JOB_STEPS, translateAdminContent, translateApiError, type AdminContentKey } from '@hcm/shared';
+import type { Page } from '@playwright/test';
 
 import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
 import { expect, test } from '../../support/content-test.js';
+import type { ContentWorld } from '../../support/content.js';
 import { seedCity, seedJob } from '../../support/ops.js';
 
 /**
@@ -236,19 +238,41 @@ test(
     },
 );
 
+/** Opens job `id` failed with `code`: its sentence names both figures, and the button opens the folded computer's card. */
+async function expectNoRoomFix(page: Page, lang: 'ro' | 'en', content: ContentWorld, id: string, code: ApiCode): Promise<void> {
+    await page.goto(content.address(lang, `jobs/${id}`, { map: false }));
+    const alert = page.locator('hcm-jobs-page .alert');
+    await expect(alert).toContainText(translateApiError(lang, code, NO_ROOM));
+    await expect(alert).toContainText('421.0');
+    await expect(alert).toContainText('84.0');
+    const card = page.locator('hcm-jobs-page details[data-computer]');
+    // Folded, as the admin leaves it (it opens wide and stays folded on a phone): the button must open it again.
+    await card.evaluate((details: HTMLDetailsElement) => {
+        details.open = false;
+    });
+    await expect(card).not.toHaveAttribute('open', '');
+    await page.getByRole('button', { name: text(lang, 'adminContent.jobs.freeSpace') }).click();
+    await expect(card).toHaveAttribute('open', '');
+    await expect(card).toBeInViewport();
+}
+
+type ApiCode = Parameters<typeof translateApiError>[1];
+
+const NO_ROOM = { needed: '421.0', free: '84.0', folder: '/srv/hcm' };
+
 test(
-    "A job that ran out of disk says how much it needs and opens the computer's card; another failure has no such button",
+    "A job that ran out of disk says how much it needs, import or join, and opens the computer's card; another failure has no such button",
     { tag: ['@S-A186-HAPPY-NO-ROOM-FIX', '@S-A186-BAD-NO-ROOM-FIX'] },
     async ({ page, lang, content }) => {
         await seedCity(content, AT);
         const failure = { status: 'failed', attempt: 1, createdBy: content.uid, steps: STEPS_OF_FAILED };
-        const params = { needed: '421.0', free: '84.0', folder: '/srv/hcm' };
-        await seedJob(
-            content,
-            'noroom',
-            { ...IMPORT, ...failure, versionId: 'noroom', error: { code: 'apiError.imagery.importNoRoom', message: 'no room', params } },
-            AT,
+        const noRoom = (code: ApiCode): Record<string, unknown> => ({ error: { code, message: 'no room', params: NO_ROOM } });
+        await seedJob(content, 'noroom', { ...IMPORT, ...failure, versionId: 'noroom', ...noRoom('apiError.imagery.importNoRoom') }, AT);
+        const join = { type: 'layer-join', params: { parts: [{ layerId: 'aerial-1974' }] }, layerId: 'aerial-1974', versionId: 'join' };
+        const joinSteps = Object.fromEntries(
+            JOB_STEPS['layer-join'].map((step, index) => [step, { status: ['done', 'failed'][index] ?? 'pending' }]),
         );
+        await seedJob(content, 'joinroom', { ...join, ...failure, steps: joinSteps, ...noRoom('apiError.imagery.joinNoRoom') }, AT);
         await seedJob(
             content,
             'corrupt',
@@ -261,23 +285,9 @@ test(
             AT,
         );
 
-        await page.goto(content.address(lang, 'jobs/noroom', { map: false }));
-        const sentence = translateApiError(lang, 'apiError.imagery.importNoRoom', params);
-        const alert = page.locator('hcm-jobs-page .alert');
-        await expect(alert).toContainText(sentence);
-        await expect(alert).toContainText('421.0');
-        await expect(alert).toContainText('84.0');
-        const card = page.locator('hcm-jobs-page details[data-computer]');
-        // Folded, as the admin leaves it (it opens wide and stays folded on a phone): the button must open it again.
-        await card.evaluate((details: HTMLDetailsElement) => {
-            details.open = false;
-        });
-        await expect(card).not.toHaveAttribute('open', '');
-        const button = page.getByRole('button', { name: text(lang, 'adminContent.jobs.freeSpace') });
-        await button.click();
-        await expect(card).toHaveAttribute('open', '');
-        await expect(card).toBeInViewport();
+        await expectNoRoomFix(page, lang, content, 'noroom', 'apiError.imagery.importNoRoom');
         await expectStateSound(page, adminVisit('imagery.job-failed', lang));
+        await expectNoRoomFix(page, lang, content, 'joinroom', 'apiError.imagery.joinNoRoom');
 
         await page.goto(content.address(lang, 'jobs/corrupt', { map: false }));
         await expect(page.locator('hcm-jobs-page .alert')).toBeVisible();
