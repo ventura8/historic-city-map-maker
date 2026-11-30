@@ -191,6 +191,7 @@ export const API_ERRORS: Readonly<Record<ApiErrorCode, ApiErrorSpec>> = {
     'apiError.imagery.joinNeedsPoints': spec('failed-precondition'),
     'apiError.imagery.joinSameLayer': spec('failed-precondition'),
     'apiError.imagery.joinNoRoom': spec('failed-precondition'),
+    'apiError.imagery.importNoRoom': spec('failed-precondition'),
     // A step that ran past its wall-time limit (`STEP_LIMITS_SECONDS` of the pipeline; live 2026-11-12: an hour in `locate`).
     'apiError.imagery.stepTimeLimit': spec('failed-precondition'),
     // M16 (docs/research/M16-recalibrate.md): a refine that found nothing better, or whose proof did not hold, ends with these (the job and

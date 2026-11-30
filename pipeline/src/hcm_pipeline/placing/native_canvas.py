@@ -25,7 +25,8 @@ def _density(part: fullres.Part) -> float:
 
 
 def _windows(polygon: FloatArray, size: tuple[int, int]) -> Iterator[fullres.Box]:
-    left, top = numpy.maximum(0, numpy.floor(polygon.min(axis=0)).astype(int))
+    """Windows on the canvas's 256 px tiles: each window rewrites one compressed tile once, never straddling four."""
+    left, top = numpy.maximum(0, numpy.floor(polygon.min(axis=0)).astype(int)) // WINDOW * WINDOW
     right, bottom = numpy.minimum(size, numpy.ceil(polygon.max(axis=0)).astype(int))
     for y in range(top, bottom, WINDOW):
         for x in range(left, right, WINDOW):
@@ -107,10 +108,21 @@ def _paste_parts(output: gdal.Dataset, parts: Sequence[fullres.Part], size: tupl
         _paste(output, part, neighbours, size)
 
 
-def render(target: Path, record: fullres.Recorded, colour: bool) -> float:
-    """Write a native tiled TIFF and its matching parts record, returning native pixels per layout pixel."""
+def _native_size(record: fullres.Recorded) -> tuple[float, tuple[int, int]]:
     factor = max(1.0, *(_density(part) for part in record.parts))
-    size = (round(record.size[0] * factor), round(record.size[1] * factor))
+    return factor, (round(record.size[0] * factor), round(record.size[1] * factor))
+
+
+def planned_bytes(record: fullres.Recorded, colour: bool) -> int:
+    """The canvas's pixels at native resolution, a byte a band: what `render` may write at most (`scratch`)."""
+    _factor, (width, height) = _native_size(record)
+    return width * height * (RGB if colour else 1)
+
+
+def render(target: Path, record: fullres.Recorded, colour: bool) -> float:
+    """Write a native tiled TIFF and its matching parts record, returning native pixels per layout pixel. The windows are on the
+    TIFF's tiles; no file but `target` and its sidecar is written (each sheet is an in-memory VRT, unlinked once pasted)."""
+    factor, size = _native_size(record)
     parts = record.on(size)
     bands = RGB if colour else 1
     with driver_of("GTiff").Create(str(target), *size, bands, gdal.GDT_Byte, list(GTIFF_OPTIONS)) as output:

@@ -132,6 +132,7 @@ export const ro = {
     'apiError.imagery.joinNeedsPoints': '{map} nu are încă puncte. Pune puncte în georeferențiator, apoi unește.',
     'apiError.imagery.joinSameLayer': 'Două sunt versiuni ale aceleiași hărți. Alege câte o versiune din fiecare.',
     'apiError.imagery.joinNoRoom': 'Nu este destul spațiu pe disc pentru această unire; eliberează spațiu și reia.',
+    'apiError.imagery.importNoRoom': 'Trebuie {needed} GB liberi, sunt {free} GB la {folder}. Șterge fișiere mari acolo, apoi reia.',
     'apiError.imagery.stepTimeLimit': 'Pasul {step} a depășit {minutes} minute și a fost oprit. Reîncearcă sau deschide jurnalul.',
     'apiError.imagery.notImproved': 'Nimic mai bun: {after} m față de {before} m acum, pe aceleași verificări. Rămâne cea actuală.',
     'apiError.imagery.refineRefused': 'Zonele imaginii nu s-au potrivit destul cu harta. Rămâne potrivirea actuală.',

@@ -128,6 +128,7 @@ export const en: ApiMessages = {
     'apiError.imagery.joinNeedsPoints': '{map} has no points yet. Place points on it in the georeferencer, then join.',
     'apiError.imagery.joinSameLayer': 'Two of these are versions of one map. Pick one version of each map.',
     'apiError.imagery.joinNoRoom': 'Not enough disk space for this join; free some and retry.',
+    'apiError.imagery.importNoRoom': 'Needs {needed} GB free disk, {free} GB free at {folder}. Delete big files there, then rerun.',
     'apiError.imagery.stepTimeLimit': 'Step {step} ran over {minutes} minutes and was stopped. Try again, or open the job’s log.',
     'apiError.imagery.notImproved': 'No better fit: {after} m against the current {before} m on the same checks. The current one stays.',
     'apiError.imagery.refineRefused': "The image's areas did not agree with the map well enough. The current fit stays.",

@@ -298,6 +298,7 @@
         "apiError.imagery.joinMapsApart",
         "apiError.imagery.joinNoFrames",
         "apiError.imagery.joinNoRoom",
+        "apiError.imagery.importNoRoom",
         "apiError.imagery.joinPartMissing",
         "apiError.imagery.joinSeamTooFar",
         "apiError.imagery.missingBand",

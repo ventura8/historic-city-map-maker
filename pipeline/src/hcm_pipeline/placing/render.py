@@ -67,14 +67,26 @@ def _bands(path: Path) -> int:
     return count
 
 
-def _output(warps: Sequence[SheetWarp], target: Path, resolution: float) -> gdal.Dataset:
+def _extent(warps: Sequence[SheetWarp], resolution: float) -> tuple[float, float, int, int]:
     boxes = numpy.array([warp.mercator_box() for warp in warps])
     left, bottom = boxes[:, 0].min(), boxes[:, 1].min()
     width = max(1, math.ceil((boxes[:, 2].max() - left) / resolution))
     height = max(1, math.ceil((boxes[:, 3].max() - bottom) / resolution))
+    return float(left), float(bottom), width, height
+
+
+def planned_bytes(warps: Sequence[SheetWarp], resolution: float) -> int:
+    """The output's pixels, a byte a band with its alpha: what `render_sheets` may write at most (`scratch`). A sheet warped into
+    tiles already written rewrites them, which GDAL appends; measured 15 % over a fresh copy, still well under this."""
+    _left, _bottom, width, height = _extent(warps, resolution)
+    return width * height * (_bands(warps[0].path) + 1)
+
+
+def _output(warps: Sequence[SheetWarp], target: Path, resolution: float) -> gdal.Dataset:
+    left, bottom, width, height = _extent(warps, resolution)
     bands = _bands(warps[0].path)
     dataset = driver_of("GTiff").Create(str(target), width, height, bands + 1, gdal.GDT_Byte, list(GTIFF_OPTIONS))
-    dataset.SetGeoTransform((float(left), resolution, 0.0, float(bottom) + height * resolution, 0.0, -resolution))
+    dataset.SetGeoTransform((left, resolution, 0.0, bottom + height * resolution, 0.0, -resolution))
     dataset.SetProjection(srs_wkt(WEB_MERCATOR))
     dataset.GetRasterBand(bands + 1).SetColorInterpretation(gdal.GCI_AlphaBand)
     return dataset

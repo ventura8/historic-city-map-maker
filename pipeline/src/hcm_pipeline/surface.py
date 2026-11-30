@@ -24,7 +24,7 @@ from hcm_pipeline.calibrate.terrain import Heights
 from hcm_pipeline.geo import Bounds, Grid, MercatorBox, ground_scale
 from hcm_pipeline.georef.heights import to_decimetres
 from hcm_pipeline.raster import gdal, osr
-from hcm_pipeline.rasters import GTIFF_OPTIONS, driver_of
+from hcm_pipeline.rasters import FLOAT_GTIFF_OPTIONS, driver_of
 
 DEM_SOURCE: Final = "glo30"
 DEM_CELL_GROUND_M: Final = 30.0
@@ -87,7 +87,7 @@ def _smoothed(values: NDArray[numpy.float32], grid: Grid, middle_lat: float) -> 
 def write_heights(local: Path, heights: Heights) -> Path:
     """`heights` as a GeoTIFF (EPSG:3857, float32): what `RPC_DEM` reads."""
     rows, cols = heights.values.shape
-    dataset = driver_of("GTiff").Create(str(local), cols, rows, 1, gdal.GDT_Float32, list(GTIFF_OPTIONS))
+    dataset = driver_of("GTiff").Create(str(local), cols, rows, 1, gdal.GDT_Float32, list(FLOAT_GTIFF_OPTIONS))
     dataset.SetGeoTransform((heights.left, heights.resolution, 0.0, heights.top, 0.0, -heights.resolution))
     reference = osr.SpatialReference()
     reference.ImportFromEPSG(3857)

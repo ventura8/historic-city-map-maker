@@ -23,7 +23,7 @@ from hcm_pipeline.geo import Grid
 from hcm_pipeline.images import write_jpeg, write_png
 from hcm_pipeline.jobs import JobContext, Waiting
 from hcm_pipeline.osm import draw
-from hcm_pipeline.placing import assemble, fullres, native_canvas
+from hcm_pipeline.placing import assemble, fullres, native_canvas, scratch
 from hcm_pipeline.placing.map_picture import keep_picture
 from hcm_pipeline.placing.output import wait_for_help
 from hcm_pipeline.placing.raster_io import RGB, tiled_copy
@@ -128,7 +128,9 @@ def _native(ctx: JobContext, stitched: Stitched, written: Path | None) -> tuple[
     fullres.sidecar(target).unlink(missing_ok=True)
     parts = _parts(stitched, written)
     if parts is not None and parts.parts:
-        return target, native_canvas.render(target, parts, stitched.colour or stitched.canvas.ndim == RGB)
+        colour = stitched.colour or stitched.canvas.ndim == RGB
+        scratch.require_room(ctx.workdir, native_canvas.planned_bytes(parts, colour))
+        return target, native_canvas.render(target, parts, colour)
     if written is not None:
         return _linked(written, target), 1.0
     return assemble.write_canvas(target, stitched.canvas), 1.0
@@ -139,6 +141,7 @@ def retain_placed(ctx: JobContext, picture: Path, colour: bool) -> None:
     parts = fullres.read_parts(picture)
     target = ctx.local(STITCHED)
     if parts is not None and parts.parts:
+        scratch.require_room(ctx.workdir, native_canvas.planned_bytes(parts, colour))
         native_canvas.render(target, parts, colour)
         fullres.keep_for_version(ctx, target)
     else:

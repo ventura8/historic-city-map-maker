@@ -33,7 +33,7 @@ import numpy
 from hcm_pipeline.archive.grammar import Cell, parse
 from hcm_pipeline.georef.transforms import Transform
 from hcm_pipeline.jobs import JobContext, StepResult
-from hcm_pipeline.placing import assemble, fullres, fullres_parts, neatline, owner_layout
+from hcm_pipeline.placing import assemble, fullres, fullres_parts, native_canvas, neatline, owner_layout, scratch
 from hcm_pipeline.placing.checks import Checked
 from hcm_pipeline.placing.frame import content_frame, find_frame
 from hcm_pipeline.placing.framing import UNFRAMED
@@ -45,7 +45,7 @@ from hcm_pipeline.placing.output import Placement, finish, wait_for_help
 from hcm_pipeline.placing.overview_find import CanvasOpts, find_overview, overview_canvas
 from hcm_pipeline.placing.raster_io import read_working
 from hcm_pipeline.placing.reference import city_window
-from hcm_pipeline.placing.render import SheetWarp, render_sheets
+from hcm_pipeline.placing.render import SheetWarp, planned_bytes, render_sheets
 from hcm_pipeline.placing.series import SeriesJob, Sheet, series_of
 from hcm_pipeline.placing.single import Attempt, Drawn, Search, attempt, drawn_of, fit_from
 from hcm_pipeline.placing.stitched import NO_FRAME, NO_JOIN, JoinQuality, Stitched, publish_single, retain_placed, wait_stitched
@@ -444,6 +444,12 @@ class Placed:
     rival_clean: bool
 
 
+def _require_room(ctx: JobContext, warps: list[SheetWarp], resolution: float, canvas: fullres.Recorded | None, colour: bool) -> None:
+    """Both stay on disk at once: the series' warp and the native canvas kept with the version (`scratch`)."""
+    kept = 0 if canvas is None else native_canvas.planned_bytes(canvas, colour)
+    scratch.require_room(ctx.workdir, planned_bytes(warps, resolution) + kept)
+
+
 def _rendered(ctx: JobContext, series: SeriesJob, solved: Solved, placed: Placed) -> StepResult:
     """Every framed sheet rendered into the series' `warped.tif`, and the report with its seams."""
     origin = (solved.mosaic.west, solved.mosaic.north, solved.mosaic.metres)
@@ -451,10 +457,13 @@ def _rendered(ctx: JobContext, series: SeriesJob, solved: Solved, placed: Placed
         SheetWarp.of(item.sheet.path, item.corners, solved.scheme.box(item.cell, solved.order), origin, solved.transform)
         for item in solved.rectified
     ]
-    warped = render_sheets(warps, ctx.local("warped.tif"), min(warp.metres_per_px() for warp in warps), series.nearest)
+    resolution = min(warp.metres_per_px() for warp in warps)
+    canvas = solved.mosaic.record
+    _require_room(ctx, warps, resolution, canvas, series.colour)
+    warped = render_sheets(warps, ctx.local("warped.tif"), resolution, series.nearest)
     picture = ctx.local("mosaic.tif")
-    if solved.mosaic.record is not None:
-        fullres.write_parts(picture, solved.mosaic.record.parts, solved.mosaic.record.size)
+    if canvas is not None:
+        fullres.write_parts(picture, canvas.parts, canvas.size)
     retain_placed(ctx, picture, series.colour)
     record = {"order": solved.order, "sheets": [item.sheet.name for item in solved.rectified]}
     ctx.local("placed.json").write_text(json.dumps(record), encoding="utf-8")
