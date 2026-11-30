@@ -251,7 +251,7 @@ export class GeorefMap {
             stop();
         }
         this.#badges.detach();
-        this.overlays.clear();
+        this.overlays.forget();
         this.#draw = null;
         this.dragging = false;
         this.#handle?.destroy();

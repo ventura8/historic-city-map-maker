@@ -60,6 +60,22 @@ describe('pictures on the admin map', () => {
         expect(overlays.has('warped')).toBe(false);
     });
 
+    it('badPath_aMapAboutToBeDestroyedIsNotTouched_soAHiddenMapCannotThrow', async () => {
+        const { handle, native } = await mapboxHandle();
+        const overlays = new PictureOverlays(() => handle.port);
+        overlays.show({ id: 'warped', picture: PICTURE, corners: CORNERS, opacity: 1 });
+        Object.assign(native, {
+            removeSource: () => {
+                throw new Error('failed to invert matrix');
+            },
+        });
+
+        overlays.forget();
+
+        expect(overlays.has('warped')).toBe(false);
+        expect(native.callsOf('removeLayer')).toEqual([]);
+    });
+
     it('happyPath_aMapThatIsNotMapboxsOrNoMapShowsNothing', () => {
         const fake = new FakeMap();
         const overlays = new PictureOverlays(() => fake);
