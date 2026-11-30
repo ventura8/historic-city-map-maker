@@ -7401,6 +7401,7 @@ The doors (`packages/admin/src/content/lazy-part.ts`) fetch a part on its first 
 ## §259 Coverage scope: the runners' worker count measured, its test and declaration out of the sources (2026-11-29)
 
 Pre-approved gate-tightening edit (the user, 2026-10-12). `scripts/ci/worker-count.mjs` (90f8eb49a) is now in the `tools` project's coverage (`vitest.config.ts`), so the per-file gate measures it instead of counting it uncovered; `scripts/ci/test/` joins `sonar.tests` and the exclusions beside `scripts/ci/tests/`, and `**/*.d.mts` beside `**/*.d.ts` (declarations, no runtime). No threshold changed.
+
 ## 260. OpenAPI 3.1 for callables, HTTPS and the viewer static contract (2026-11-30) — APPLIED (owner request of 2026-11-16)
 
 The owner asked for Swagger/OpenAPI of the map app. `docs/openapi.yaml` (OpenAPI 3.1) documents every Firebase

@@ -5264,7 +5264,9 @@ paths:
                 - Viewer
             summary: viewer.webmanifest
             operationId: viewer_webmanifest
-            description: Web App Manifest for Progressive Web App installation, written by the site build beside each city page (`scripts/site/src/app.ts`), not in the bucket.
+            description: >-
+                Web App Manifest for Progressive Web App installation, written by the site build beside each city page
+                (`scripts/site/src/app.ts`), not in the bucket.
             security: []
             responses:
                 '200':
