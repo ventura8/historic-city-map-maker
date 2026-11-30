@@ -90,3 +90,15 @@ def test_bad_path_a_proof_that_cannot_be_saved_shows_no_code(tmp_path: Path) -> 
     assert device.poll() is False
     assert "deviceCode" not in state.snapshot()
     device.forget()
+
+
+def test_happy_path_the_same_code_again_is_shown_without_saving_the_proof_twice(tmp_path: Path) -> None:
+    waiting = httpx.Response(200, json={"result": {"state": "waiting", "code": "abcdef-12345"}})
+    path = tmp_path / "session.proof"
+    device, state = _device(tmp_path, [waiting, waiting], path)
+    assert device.poll() is False
+    saved = path.stat().st_mtime_ns
+    path.chmod(0o400)
+    assert device.poll() is False
+    assert state.snapshot()["deviceCode"] == "abcdef-12345"
+    assert path.stat().st_mtime_ns == saved
