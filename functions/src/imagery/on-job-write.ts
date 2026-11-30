@@ -165,12 +165,24 @@ export async function onJobWrite(deps: JobWriteDeps, cityId: string, jobId: stri
 }
 
 /**
+ * 512 MiB, like `imagery.markScene`: a rendered frame rewrites the whole-city date plan and a freed place reads every city's
+ * queued jobs, which ran out of 256 MiB 50 times in a week (256 to 266 MiB used, 2026-11-23..28; LESSONS "onJobWrite out of memory").
+ */
+const JOB_WRITE_MEMORY = '512MiB';
+
+/**
  * The `imagery-onJobWrite` trigger (`fn-events@`). No automatic retry: every action is idempotent and `imagery.tick`
  * catches up with what a lost event left (a queued job, a cancellation, an approval never evaluated).
  */
 export function onJobWriteFunction(getDeps: () => JobWriteDeps) {
     return onDocumentWritten(
-        { document: BACKGROUND_FUNCTIONS['imagery.onJobWrite'].source, retry: false, maxInstances: 5, ...runAs('imagery.onJobWrite') },
+        {
+            document: BACKGROUND_FUNCTIONS['imagery.onJobWrite'].source,
+            retry: false,
+            maxInstances: 5,
+            memory: JOB_WRITE_MEMORY,
+            ...runAs('imagery.onJobWrite'),
+        },
         async (event) => {
             const params = event.params as { readonly city: string; readonly id: string };
             await onJobWrite(getDeps(), params.city, params.id, { before: event.data?.before.data(), after: event.data?.after.data() });
