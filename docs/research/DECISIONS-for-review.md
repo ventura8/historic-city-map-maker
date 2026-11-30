@@ -7409,3 +7409,7 @@ callable and HTTPS endpoint from `@hcm/shared`'s registry (name, access role, Ap
 schemas, errors) and the viewer's static paths (`manifest.json`, `wikipedia.json`, photo WebP derivatives,
 `app.webmanifest`). Linked from `README.md`, `docs/ARCHITECTURE.md`, `docs/ENGINE_API.md` and
 `docs/research/M2-interfaces.md`. Reviewed against the registry on 2026-11-30 (PR #12): added the missing `imagery.keepMapPicture`, `worker.approveDevice` and `worker.device`; photo derivatives moved to their real path `photos/{city}/{photo}/{hash8}/{variant}.webp`; `app.webmanifest` is served by Hosting beside each city page, not by the bucket.
+
+## 261. The admin Vitest project preloads the georeferencer's chunk (2026-11-30) — APPLIED (pre-approved: keeps a gate working)
+
+`vitest.config.ts`: the `admin` project gains `setupFiles: ['packages/admin/test/preload-chunks.ts']`, which imports `src/georef/georef-extras.ts` before each file. A store's unawaited dynamic import left in flight at the end of a file made the next file of the worker fail to load (`EnvironmentTeardownError`, docs/LESSONS.md #852). No threshold, include, retry or timeout changed; the gate is as strict as before.

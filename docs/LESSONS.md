@@ -4893,3 +4893,8 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Seen: review of lesson 847's cache: `ops/assist/nominatimCache` entries carry a 90-day `expiresAt` that the polite geocoder checks only when it reads one, so an answer never asked again stayed forever.
     - Fix: `ops.tick`'s new `geocache` step (`functions/src/ops/geocache.ts`) deletes the expired entries oldest first, 200 a batch and five batches a tick, so a backlog drains over the next ticks; in code, not as a Firestore TTL policy, which would be a cloud change.
     - **An expiry checked only on read is not an expiry: every cache with a time limit needs something that deletes what nobody reads.**
+
+852. **Two georeferencer test files sometimes failed to load in a full run** (2026-11-30).
+    - Seen: `EnvironmentTeardownError: Cannot load '/packages/admin/src/georef/ghost.ts' imported from .../georef-extras.ts after the environment was torn down`, the call stack starting at `georef.test.ts`, reported against the next file of the worker (`georef-published`, `georef-linked`); passed alone. The store's `import('./georef-extras.js')` for a ghost or the linked views is not awaited by every test, so a file could end with it in flight, and with the admin project's shared module graph (`isolate: false`) the next file paid for it; which file came next depended on the run's order.
+    - Fix: the admin project's `setupFiles` (`packages/admin/test/preload-chunks.ts`) loads the chunk before every file, so the worker's later imports of it resolve from the module cache; no retry, no skip.
+    - **A lazy `import()` a test does not await must already be in the module cache: in a shared module graph a file that ends with an import in flight breaks the next one.**

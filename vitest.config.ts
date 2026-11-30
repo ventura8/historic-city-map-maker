@@ -116,7 +116,14 @@ const SUITES: readonly Suite[] = [
         dir: 'packages/admin',
         project: {
             extends: true,
-            test: { name: 'admin', ...SHARED_MODULE_GRAPH, environment: 'node', include: ['packages/admin/test/**/*.test.ts'] },
+            test: {
+                name: 'admin',
+                ...SHARED_MODULE_GRAPH,
+                environment: 'node',
+                include: ['packages/admin/test/**/*.test.ts'],
+                // The georeferencer's lazy chunk, loaded before any file can leave its import in flight (docs/LESSONS.md).
+                setupFiles: ['packages/admin/test/preload-chunks.ts'],
+            },
         },
         coverage: ['packages/admin/src/**/*.ts'],
     },
