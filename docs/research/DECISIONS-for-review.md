@@ -7428,3 +7428,8 @@ The owner asked for `PIPELINE_STAGE=all` in tens of minutes instead of 2.5 to 4 
 - `pipeline/pyproject.toml`: `pytest-xdist==3.8.0`, `addopts` `-n auto --dist worksteal`. Coverage, `--strict-markers`, `--strict-config`, `filterwarnings = error` and the 90 % threshold are unchanged; coverage is combined from the workers by pytest-cov. `pipeline/tests/conftest.py` gives each worker its own temporary folder. A test that measures its own process's memory (`tracemalloc`, which counts xdist's messaging thread too) is marked `alone`; `scripts/ci/pipeline.py` runs the gate as two commands, the others on every core, then the `alone` tests in one process with `--cov-append` and their own JUnit file, `reports/junit/pipeline-alone.xml` (added to `sonar.python.xunit.reportPath`).
 
 No threshold, include, retry or timeout changed.
+
+## §260 The quality image is not rebuilt when its inputs' hash matches; plain docker build without buildx (2026-12-01)
+
+Pre-approved tool-keeping edit (the user, 2026-10-12). The release check's split host w5090 (a Windows PC through `tutti rsh`) has no buildx plugin, and `scripts/ci/build-and-test.sh` always ran `docker buildx build --builder default`, so its part failed at once. The script now labels the image `hcm.inputs=<sha256>` (the Dockerfile, `.dockerignore` and every file its allowlist sends), skips the build when the local image carries the same label (a copied image is reused only when it matches the inputs, never a stale one), and builds with plain `docker build` where buildx is missing. CI with `HCM_DOCKER_BUILD_FLAGS` always builds. Tested by `scripts/ci/tests/test_build_and_test.py`.
+

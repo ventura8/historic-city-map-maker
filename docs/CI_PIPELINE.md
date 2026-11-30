@@ -9,7 +9,7 @@ PIPELINE_STAGE=static bash scripts/ci/run-all-checks.sh   # or tests, build, e2e
 python3 scripts/ci/pipeline.py --list                     # the live stage -> gate registry
 ```
 
-1. `scripts/ci/run-all-checks.sh` builds `docker/Dockerfile.quality` as `hcm-quality:local` through `scripts/ci/build-and-test.sh` (seconds when cached).
+1. `scripts/ci/run-all-checks.sh` builds `docker/Dockerfile.quality` as `hcm-quality:local` through `scripts/ci/build-and-test.sh` (seconds when cached). Locally it skips the build when the image's `hcm.inputs` label equals the SHA-256 of the Dockerfile, `.dockerignore` and the context's files, and without buildx it falls back to plain `docker build` (DECISIONS §260).
 2. It runs the image as the calling user, `HOME=/tmp/hcm-home`, the repository mounted at the **same absolute path** (coverage paths match Sonar's), nothing else from the host.
 3. `scripts/ci/in-container.sh` refuses to run outside the image (`HCM_TEST_IMAGE=1`), then calls `python3 scripts/ci/pipeline.py --stage "$PIPELINE_STAGE"`.
 4. `pipeline.py` runs `npm ci --prefer-offline` from the image's cache when the lockfile changed, then every gate of the stage, several at once (`scripts/ci/gate_runner.py`: at most `PIPELINE_JOBS`, by default what the CPUs and the free memory allow (`scripts/ci/parallel.py`); a gate waits for the gates whose output it reads, Playwright runs alone) with each gate's output printed as one block in registry order, keeping going after a failure, and ends with `[SUCCESS] stage '<x>' passed` (writing `reports/pipeline/green-<x>.json` with HEAD and a hash of `git status`) or `[FAILURE] stage '<x>' failed: ...`.
