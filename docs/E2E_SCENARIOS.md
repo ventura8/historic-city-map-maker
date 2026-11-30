@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 221 | 2297 | 999 | 1298 | 2232 | 65 | 601 |
+| 221 | 2298 | 1000 | 1298 | 2234 | 64 | 601 |
 
 ## Viewer
 
@@ -1074,7 +1074,8 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-A185-HAPPY-INSTALLABLE` | A185 | happy | The admin is an installable app at /admin/ and the account menu offers Install app | the worker's scope is /admin/; Chrome reads /admin/app.webmanifest without an error (standalone, scope and id ./); once the browser offers the install the account menu shows App with Install app and, on a computer, Device accent says installing brings the device's colour; a click shows the prompt once and Install app goes | e2e-admin | exists | `e2e/admin/specs/shell/app.spec.ts` |
 | `S-A185-BAD-NOTHING-KEPT` | A185 | bad | The admin's worker keeps nothing, and without the browser's prompt the menu offers no install | the push worker controls the admin and the page's caches are empty after two loads (admin.mjs and runtime.json always come from the network); no beforeinstallprompt -> no Install app, Device accent's note says the browser does not share the colour | e2e-admin | exists | `e2e/admin/specs/shell/app.spec.ts` |
 | `S-A186-HAPPY` | A186 | happy | A failed join's sentence names the frame and the next step | a job failed with apiError.imagery.joinPartGone -> the frame named, Join frames again, no apiError key on screen | e2e-admin | planned | - |
-| `S-A186-BAD-NO-ROOM-FIX` | A186 | bad | A join with no room says how much it needs and opens the computer's card | a job failed with apiError.imagery.joinNoRoom (needed 421.0, free 84.0) -> both figures in the sentence, a button that opens the collapsed computer card on Jobs; another failure shows no such button | e2e-admin | planned | - |
+| `S-A186-HAPPY-NO-ROOM-FIX` | A186 | happy | A job with no room says how much it needs and opens the computer's card | a job failed with apiError.imagery.importNoRoom (needed 421.0, free 84.0) -> both figures in the ro / en sentence, a button that opens the collapsed computer card on Jobs and scrolls it into view | e2e-admin | exists | `e2e/admin/specs/imagery/jobs.spec.ts` |
+| `S-A186-BAD-NO-ROOM-FIX` | A186 | bad | Another failure offers no button to the computer's card | a job failed with another code (apiError.imagery.archiveCorrupt) -> its error shows with no button to the computer's card | e2e-admin | exists | `e2e/admin/specs/imagery/jobs.spec.ts` |
 | `S-A186-BAD-RAW-MESSAGE` | A186 | bad | A crash message never reaches the screen | a job failed with ZeroDivisionError: division by zero as its message -> the fault-on-our-side sentence, no exception text | e2e-admin | planned | - |
 | `S-A187-HAPPY-NAMED-ARGON` | A187 | happy | An Argon frame imported as Corona is named Argon | a version of DS09059A041MC015 labelled KH-4A Corona -> KH-5 Argon with its date, set aside, not waiting for the owner | e2e-admin | planned | - |
 | `S-A187-BAD-TOO-COARSE` | A187 | bad | Work sets an Argon frame aside with its reason | Work with an Argon frame -> under Too coarse for streets (kept), the 140 m reason, not under In progress | e2e-admin | planned | - |

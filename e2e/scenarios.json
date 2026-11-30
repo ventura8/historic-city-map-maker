@@ -25338,15 +25338,26 @@
             "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Covered today by Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
         },
         {
+            "id": "S-A186-HAPPY-NO-ROOM-FIX",
+            "behaviour": "A186",
+            "area": "admin",
+            "path": "happy",
+            "title": "A job with no room says how much it needs and opens the computer's card",
+            "asserts": "a job failed with apiError.imagery.importNoRoom (needed 421.0, free 84.0) -> both figures in the ro / en sentence, a button that opens the collapsed computer card on Jobs and scrolls it into view",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-11-30 (AGENTS.md: what, why, the fix and a way there). Test: e2e/admin/specs/imagery/jobs.spec.ts; Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
+        },
+        {
             "id": "S-A186-BAD-NO-ROOM-FIX",
             "behaviour": "A186",
             "area": "admin",
             "path": "bad",
-            "title": "A join with no room says how much it needs and opens the computer's card",
-            "asserts": "a job failed with apiError.imagery.joinNoRoom (needed 421.0, free 84.0) -> both figures in the sentence, a button that opens the collapsed computer card on Jobs; another failure shows no such button",
+            "title": "Another failure offers no button to the computer's card",
+            "asserts": "a job failed with another code (apiError.imagery.archiveCorrupt) -> its error shows with no button to the computer's card",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "2026-11-30 (AGENTS.md: what, why, the fix and a way there). Covered today by Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
+            "status": "exists",
+            "notes": "2026-11-30 (AGENTS.md: what, why, the fix and a way there). Test: e2e/admin/specs/imagery/jobs.spec.ts; Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
         },
         {
             "id": "S-A186-BAD-RAW-MESSAGE",

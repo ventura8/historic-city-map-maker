@@ -1,4 +1,4 @@
-import { JOB_STEPS, translateAdminContent, type AdminContentKey } from '@hcm/shared';
+import { JOB_STEPS, translateAdminContent, translateApiError, type AdminContentKey } from '@hcm/shared';
 
 import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
@@ -233,5 +233,54 @@ test(
         await expect(page.locator('hcm-jobs-page [data-replaced]')).toHaveCount(0);
         await expect(page.locator('hcm-jobs-page a.row[href$="/other"]')).not.toContainText(replaced);
         await expect(page.getByRole('button', { name: text(lang, 'adminContent.jobs.retry'), exact: true })).toBeEnabled();
+    },
+);
+
+test(
+    "A job that ran out of disk says how much it needs and opens the computer's card; another failure has no such button",
+    { tag: ['@S-A186-HAPPY-NO-ROOM-FIX', '@S-A186-BAD-NO-ROOM-FIX'] },
+    async ({ page, lang, content }) => {
+        await seedCity(content, AT);
+        const failure = { status: 'failed', attempt: 1, createdBy: content.uid, steps: STEPS_OF_FAILED };
+        const params = { needed: '421.0', free: '84.0', folder: '/srv/hcm' };
+        await seedJob(
+            content,
+            'noroom',
+            { ...IMPORT, ...failure, versionId: 'noroom', error: { code: 'apiError.imagery.importNoRoom', message: 'no room', params } },
+            AT,
+        );
+        await seedJob(
+            content,
+            'corrupt',
+            {
+                ...IMPORT,
+                ...failure,
+                versionId: 'corrupt',
+                error: { code: 'apiError.imagery.archiveCorrupt', message: 'the archive could not be read' },
+            },
+            AT,
+        );
+
+        await page.goto(content.address(lang, 'jobs/noroom', { map: false }));
+        const sentence = translateApiError(lang, 'apiError.imagery.importNoRoom', params);
+        const alert = page.locator('hcm-jobs-page .alert');
+        await expect(alert).toContainText(sentence);
+        await expect(alert).toContainText('421.0');
+        await expect(alert).toContainText('84.0');
+        const card = page.locator('hcm-jobs-page details[data-computer]');
+        // Folded, as the admin leaves it (it opens wide and stays folded on a phone): the button must open it again.
+        await card.evaluate((details: HTMLDetailsElement) => {
+            details.open = false;
+        });
+        await expect(card).not.toHaveAttribute('open', '');
+        const button = page.getByRole('button', { name: text(lang, 'adminContent.jobs.freeSpace') });
+        await button.click();
+        await expect(card).toHaveAttribute('open', '');
+        await expect(card).toBeInViewport();
+        await expectStateSound(page, adminVisit('imagery.job-failed', lang));
+
+        await page.goto(content.address(lang, 'jobs/corrupt', { map: false }));
+        await expect(page.locator('hcm-jobs-page .alert')).toBeVisible();
+        await expect(page.locator('hcm-jobs-page [data-free-space]')).toHaveCount(0);
     },
 );
