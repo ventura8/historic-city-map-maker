@@ -92,11 +92,12 @@
         "@opentelemetry/core": "2.12.0",
         "basic-ftp": "6.2.4",
         "braces": "$braces",
+        "cross-spawn": "7.1.2",
         "fast-xml-parser": "5.12.0",
         "gaxios@6.7.1": {
             "uuid": "11.1.1"
         },
-        "glob": "14.0.3",
+        "glob": "14.0.7",
         "katex": "0.19.1",
         "minimatch": "$minimatch",
         "re2js": "2.9.1",

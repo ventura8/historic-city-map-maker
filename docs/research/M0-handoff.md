@@ -62,7 +62,8 @@ adopted (`packages/ui/README.md` → *Decisions*). (`firebase`,
 | `@firebase/firestore@4.20.0` → `@grpc/grpc-js` 1.14.7 | GHSA-m9gg-hp2v-232j, GHSA-f596-whhp-79r4; firestore still pins `~1.9.0` (the key follows `firebase` 13.3.0's firestore since 2026-11-14) |
 | `basic-ftp` → 6.2.4 | GHSA-c475-qrg2-pj4r; firebase-tools → proxy-agent → get-uri (only `Client` is used) |
 | `gaxios@6.7.1` → `uuid` 11.1.1 | GHSA-w5hq-g745-h8pq; gaxios only calls `v4()`; uuid 11 is the last CJS-compatible line |
-| `glob` → 14.0.3 | GHSA-3g3m-2fjr-6pw4 (9.0.0–14.0.1): `rimraf` 5 and `gaxios` 7 (also in `functions/deploy-lock`), `archiver-utils`, `exegesis`, `firebase-tools`, `htmlhint`; every one calls `glob`, `sync` or `globSync`, which 14 keeps (§74) |
+| `glob` → 14.0.7 | GHSA-3g3m-2fjr-6pw4 (9.0.0–14.0.1), GHSA-qxr8-q827-836c (13.0.5–14.0.5): `rimraf` 5 and `gaxios` 7 (also in `functions/deploy-lock`), `archiver-utils`, `exegesis`, `firebase-tools`, `htmlhint`; every one calls `glob`, `sync` or `globSync`, which 14 keeps (§74) |
+| `cross-spawn` → 7.1.2 | GHSA-ghv9-86vm-4v8m (7.0.0–7.0.6, batch files on Windows): `execa`, `foreground-child` and the dev tools that spawn; 7.1 keeps the `spawn` and `sync` API |
 | `katex` → 0.19.1 | GHSA-238p-pmpm-9mq7 (markdownlint math extension) |
 | `re2js` → 2.9.1 | GHSA-gg6h-894w-4m9c (2.2.0–2.8.6): `markdownlint@0.42.0` pins 2.8.6, `@firebase/firestore` takes `^2.8.3` (§72c, §74) |
 | `smol-toml` → 1.9.1 | GHSA-r4xh-jqrq-34v2 (markdownlint-cli2, knip) |
