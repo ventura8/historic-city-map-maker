@@ -197,11 +197,29 @@ async function tabWalk(page: Page, presses: number): Promise<FocusEntry[]> {
     return walk;
 }
 
+/** The ids of the stops, in order: two lists differ when the page drew its controls again (new elements, new ids). */
+function stopIds(stops: readonly ExpectedStop[]): string {
+    return stops.map((stop) => stop.id).join(',');
+}
+
+/**
+ * One full round of the Tab order (`walkRound`), walked again when the page drew its controls again meanwhile: a
+ * listener's late snapshot replaced them (the imagery page's USGS pane, written by a parallel test, w5090 2026-12-01),
+ * so the round met elements the list made before it never had. A page that keeps redrawing fails on its last round.
+ */
+async function focusRound(page: Page, modalOpen: boolean): Promise<Violation[]> {
+    let round = await walkRound(page, modalOpen);
+    for (let again = 0; again < 2 && round.redrawn; again += 1) {
+        round = await walkRound(page, modalOpen);
+    }
+    return round.violations;
+}
+
 /**
  * One full round of the Tab order from where the focus is now (a second batch of presses when the first did not come
  * back to its start, as elements the page did not list may take a stop), then the focus goes back where it was.
  */
-async function focusRound(page: Page, modalOpen: boolean): Promise<Violation[]> {
+async function walkRound(page: Page, modalOpen: boolean): Promise<{ violations: Violation[]; redrawn: boolean }> {
     const expected = await run<ExpectedStop[]>(page, expectedStops);
     await run(page, rememberFocus);
     const presses = expected.length + 3;
@@ -216,7 +234,8 @@ async function focusRound(page: Page, modalOpen: boolean): Promise<Violation[]> 
         await page.keyboard.press('Tab');
     }
     await run(page, restoreFocus);
-    return focusViolations(walk, expected, modalOpen);
+    const after = await run<ExpectedStop[]>(page, expectedStops);
+    return { violations: focusViolations(walk, expected, modalOpen), redrawn: stopIds(after) !== stopIds(expected) };
 }
 
 /**
