@@ -19,8 +19,6 @@ export interface TimelineChipTour {
 }
 
 const YEARS = Array.from({ length: 20 }, (_, at) => 1965 + at);
-/** The stops' years: newest first (the owner, 2026-11-28), stop `index` is `STOP_YEARS[index]`, today after them. */
-const STOP_YEARS = YEARS.toReversed();
 
 /** The first year stop without its own label (`minor`, not the selected one), or null when every year is labelled. */
 async function unlabelledStop(page: Page): Promise<number | null> {
@@ -87,7 +85,7 @@ export const TIMELINE_CHIP_STATES = {
             const unlabelled = await unlabelledStop(page);
             const stop = await stopCentre(page, unlabelled ?? 9);
             await page.mouse.move(stop.x, stop.y);
-            const expected = unlabelled === null ? undefined : String(STOP_YEARS[unlabelled]);
+            const expected = unlabelled === null ? undefined : String(YEARS[unlabelled]);
             await expect.poll(async () => (await yearChip(page))?.text).toBe(expected);
         },
     },
@@ -99,15 +97,14 @@ export const TIMELINE_CHIP_STATES = {
             // A scrolling card (every year labelled, 40 px apart) scrubs only from the year pill; elsewhere a finger scrolls it.
             await touch(cdp, await pillOn(page, lang, 10), [await stopCentre(page, 11), await stopCentre(page, 12)], false);
             const slider = page.getByRole('slider', { name: t(lang, 'timeline.label'), exact: true });
-            const year = String(STOP_YEARS[12]);
-            await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year }));
-            await expect.poll(async () => (await yearChip(page))?.text).toBe(year);
+            await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1977' }));
+            await expect.poll(async () => (await yearChip(page))?.text).toBe('1977');
         },
     },
     'timeline-scroll-hint': {
         title: 'A timeline of ninety-eight years opened on 1954: centred there, a button at each edge with years hidden beyond, naming the furthest',
         enter: async ({ page, lang }: TimelineChipTour) => {
-            // Newest first: the earlier side holds 1953 back to 1886 and today after them, named back to 1886, always hidden.
+            // 1886 is always hidden; today too unless the card is wide enough (a 4K screen) for 1954 to sit near its end.
             await expect(page.getByRole('button', { name: t(lang, 'timeline.earlier', { year: '1886' }), exact: true })).toBeVisible();
             await mapIdle(page);
         },

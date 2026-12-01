@@ -3,13 +3,17 @@
  * layer, plus `null` for "today" (no historical layer) at the end; a year without a layer snaps to the nearest stop
  * (scenario S-V04-BAD-YEAR-WITHOUT-LAYER).
  */
-import { compareNewestFirst, isPhotoNearYear, PHOTO_YEAR_WINDOW, type Layer, type Photo } from '@hcm/shared';
+import { isPhotoNearYear, PHOTO_YEAR_WINDOW, type Layer, type Photo } from '@hcm/shared';
 
 export type TimelineStop = number | null;
 
-/** The layer years in descending order without duplicates, then `null` ("today"). */
+/**
+ * The layer years oldest first without duplicates, then `null` ("today"): a time axis, read along the reading direction
+ * towards today (left to right, mirrored right to left by the card's `dir`). Not `compareNewestFirst`, which orders
+ * lists (the owner, 2026-12-01: the newest-first axis put 2026 at the start and "today" at the other end).
+ */
 export function timelineStops(layers: readonly Pick<Layer, 'year'>[]): readonly TimelineStop[] {
-    const years = [...new Set(layers.map((layer) => layer.year))].sort(compareNewestFirst);
+    const years = [...new Set(layers.map((layer) => layer.year))].sort((a, b) => a - b);
     return [...years, null];
 }
 

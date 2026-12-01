@@ -97,8 +97,7 @@ test(
         await page.keyboard.press('Escape');
         await expect(viewer(page).locator('hcm-timeline')).toHaveAttribute('collapsed');
         await expect(slider(page, lang)).toBeFocused();
-        // Newest first (the owner, 2026-11-28): from 1966 the newer 1980 is the stop before it.
-        await page.keyboard.press('ArrowLeft');
+        await page.keyboard.press('ArrowRight');
         await expect(slider(page, lang)).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1980' }));
 
         await page.setViewportSize({ width: 1280, height: 800 });

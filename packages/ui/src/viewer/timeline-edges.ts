@@ -2,10 +2,9 @@
  * The scroll hint of a scrolling timeline (the owner, 2026-11-14: "a clear scroll hint"): each edge with years hidden
  * beyond it fades and carries a button that scrolls one page that way and names the furthest year it hides. Lying, the
  * start is the first stop (left, right to left the right); standing, the start is the top, where today, the last stop, is.
- * The stops are newest first (the owner, 2026-11-28): the first stop's side holds the later years, named up to the newest
- * ("Later years, up to 1984"); the last stop's side the earlier ones and today after them, named back to the oldest year
- * ("Earlier years, back to 1847"), never "earlier years, back to Today". The words follow the years, not the side, so an
- * oldest-first list is named right too. A button is a 48 px target, in the Tab order. Also here: which lying labels are left out because their neighbour's would touch
+ * The stops are oldest first, today last (the owner, 2026-12-01): the first stop's side holds the earlier years, named
+ * back to the oldest ("Earlier years, back to 1847"); the last stop's side the later ones up to today. The words follow
+ * the years, not the side, so either order is named right. A button is a 48 px target, in the Tab order. Also here: which lying labels are left out because their neighbour's would touch
  * them (`crowdedLabels`): at the fixed 40 px gap a four-digit year always fits, a long "today" may not.
  */
 import { translate, type ViewerLocale } from '@hcm/shared';

@@ -218,14 +218,13 @@ test('Every POI stays on the map at every stop of the timeline', { tag: '@S-V24-
     const all = ['fixture-cladire', 'fixture-cvartal', 'fixture-eveniment', 'fixture-strada'];
     await expect.poll(() => renderedFeatureIds(page, 'hcm-poi-')).toEqual(all);
 
-    // Newest first (the owner, 2026-11-28): Home is 1990, the next stop the older 1890.
     await slider.focus();
     await slider.press('Home');
-    await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1990' }));
+    await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1890' }));
     await expect.poll(() => renderedFeatureIds(page, 'hcm-poi-')).toEqual(all);
 
     await slider.press('ArrowRight');
-    await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1890' }));
+    await expect(slider).toHaveAttribute('aria-valuetext', t(lang, 'timeline.year', { year: '1990' }));
     await expect.poll(() => renderedFeatureIds(page, 'hcm-poi-')).toEqual(all);
     await expectColourAt(
         page,

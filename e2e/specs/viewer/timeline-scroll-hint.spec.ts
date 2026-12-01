@@ -13,8 +13,6 @@ import { openTimelineCard, openViewer, serveManifest, t, viewer } from '../../su
 
 const OBOR_VIEW = '16/44.44763/26.13822';
 const FIRST = 1924;
-/** The newest year: the stops are newest first (the owner, 2026-11-28), so it is the first stop and today the last, after 1924. */
-const LAST = 1984;
 
 /** The fixture's layers plus one per year from 1924 to 1984, so the timeline has sixty-three stops. */
 function manifestOf(): Record<string, unknown> {
@@ -61,15 +59,10 @@ test(
             await openTimelineCard(page);
             const where = `${String(size.width)}x${String(size.height)}`;
             const earlier = page.getByRole('button', { name: t(lang, 'timeline.earlier', { year: String(FIRST) }), exact: true });
-            const later = page.getByRole('button', { name: t(lang, 'timeline.later', { year: String(LAST) }), exact: true });
+            const later = page.getByRole('button', { name: t(lang, 'timeline.later', { year: t(lang, 'timeline.present') }), exact: true });
             await expect(earlier, `${where}: the earlier years' button`).toBeVisible();
             await expect(later, `${where}: the later years' button`).toBeVisible();
             await expect(earlier).toContainText(String(FIRST));
-            await expect(later).toContainText(String(LAST));
-            // Today follows the oldest year: the earlier side is never named "back to today".
-            await expect(
-                page.getByRole('button', { name: t(lang, 'timeline.earlier', { year: t(lang, 'timeline.present') }) }),
-            ).toHaveCount(0);
             const box = (await earlier.boundingBox()) ?? { width: 0, height: 0 };
             expect(Math.min(box.width, box.height), `${where}: a 48 px target`).toBeGreaterThanOrEqual(48);
             const before = await selectedPlace(page);
@@ -125,14 +118,12 @@ test(
         await serveManifest(page, manifestOf());
         for (const size of SIZES) {
             await page.setViewportSize(size);
-            // The newest year is the first stop: the far end from today and the oldest years.
-            await openViewer(page, { lang, hash: `${OBOR_VIEW}&layers=e2e-${String(LAST)}` });
+            await openViewer(page, { lang, hash: `${OBOR_VIEW}&layers=e2e-${String(FIRST)}` });
             await openTimelineCard(page);
             const where = `${String(size.width)}x${String(size.height)}`;
-            await expect.poll(async () => (await selectedPlace(page)).inView, `${where}: ${String(LAST)} in view`).toBe(true);
-            const earlier = page.getByRole('button', { name: t(lang, 'timeline.earlier', { year: String(FIRST) }), exact: true });
-            await expect(earlier, `${where}: the older years and today are hidden, named at the other edge`).toBeVisible();
-            await expect(viewer(page).locator('hcm-timeline .thumb-label')).toHaveText(String(LAST));
+            await expect.poll(async () => (await selectedPlace(page)).inView, `${where}: ${String(FIRST)} in view`).toBe(true);
+            const later = page.getByRole('button', { name: t(lang, 'timeline.later', { year: t(lang, 'timeline.present') }), exact: true });
+            await expect(later, `${where}: today is hidden, named at its edge`).toBeVisible();
         }
     },
 );

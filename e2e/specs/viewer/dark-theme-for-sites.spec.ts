@@ -93,9 +93,8 @@ test(
         await page.setViewportSize({ width: 768, height: 1024 });
         await expect(timeline).not.toHaveAttribute('collapsed');
         const cdp = await fingers(page);
-        // Newest first (the owner, 2026-11-28): stop 0 is 1984, its neighbour stop 1 is 1983.
         await touch(cdp, await pillOn(page, lang, 0), [await stopCentre(page, 1)], false);
-        await expect.poll(async () => (await yearChip(page))?.text).toBe('1983');
+        await expect.poll(async () => (await yearChip(page))?.text).toBe('1965');
         const chip = await chipColours(timeline.locator('.tip'), { fill: 'surface-container-highest', text: 'on-surface' });
         expect(isDark(chip.fill), 'the year chip: a dark fill').toBe(true);
         expect(await renderedContrastViolations(page, 'the year chip under a dark system', 'hcm-timeline .tip')).toEqual([]);

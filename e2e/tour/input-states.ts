@@ -1,7 +1,7 @@
 import type { Locale } from '@hcm/shared';
 import { expect, type Page } from '@playwright/test';
 
-import { E2E_TILESET_LAYER } from '../fixtures/world.js';
+import { E2E_XYZ_LAYER } from '../fixtures/world.js';
 import { connectPad, installFakePads } from '../support/gamepad.js';
 import { dismissToast, holdToast, openViewer, t } from '../support/viewer.js';
 import { TV_JOURNEY, TV_STATES } from './tv-states.js';
@@ -35,11 +35,10 @@ export const INPUT_STATES = {
     'input-toast': {
         title: 'A shortcut stepped the year: the toast says it',
         enter: async ({ page, lang }: InputTour) => {
-            // The stops newest first, today last (the owner, 2026-11-28): the previous stop from today is the oldest year.
             await page.keyboard.press(',');
-            await holdToast(page, t(lang, 'timeline.year', { year: String(E2E_TILESET_LAYER.year) }));
+            await holdToast(page, t(lang, 'timeline.year', { year: String(E2E_XYZ_LAYER.year) }));
         },
-        announcements: (lang: Locale) => [t(lang, 'timeline.year', { year: String(E2E_TILESET_LAYER.year) })],
+        announcements: (lang: Locale) => [t(lang, 'timeline.year', { year: String(E2E_XYZ_LAYER.year) })],
     },
     'gamepad-refused': {
         title: 'A gamepad without the standard layout: the toast refuses it',

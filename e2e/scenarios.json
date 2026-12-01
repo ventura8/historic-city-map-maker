@@ -1833,6 +1833,28 @@
             "notes": "Milestone M1."
         },
         {
+            "id": "S-V04-HAPPY-AXIS-ASCENDING",
+            "behaviour": "V04",
+            "area": "viewer",
+            "path": "happy",
+            "title": "The timeline's years ascend along the reading direction and end at today",
+            "asserts": "lying or standing, the shown labels read 1966, 1980, today along the reading direction, each clear of the one before; Home then Right (Left in Arabic, right to left) selects 1980 and its layer",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "The owner, 2026-12-01: the live timeline ran newest first with today at the other end. packages/ui/src/viewer/timeline-model.ts (timelineStops), packages/engine/src/core/timeline.ts (timelineYears). Tests: e2e/specs/viewer/timeline.spec.ts; packages/ui/test/viewer/hcm-timeline-axis.test.ts."
+        },
+        {
+            "id": "S-V04-BAD-AXIS-UNSORTED",
+            "behaviour": "V04",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A manifest with unsorted layer years still renders them ascending",
+            "asserts": "layers listed 2026, 1965, 1770, 1964 before the fixture's show 1770 ... 2026 then today, no label over another, left to right and mirrored in Arabic",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "The owner, 2026-12-01. Tests: e2e/specs/viewer/timeline.spec.ts; packages/ui/test/viewer/timeline-model.test.ts (badPath_unsortedManifestYearsStillAscendToToday)."
+        },
+        {
             "id": "S-V04-HAPPY-PHOTOS-NEAR-YEAR",
             "behaviour": "V04",
             "area": "viewer",
@@ -1959,7 +1981,7 @@
             "area": "viewer",
             "path": "happy",
             "title": "A scrolling timeline names its hidden years at each edge and a press there shows the next page",
-            "asserts": "with 63 stops (1984 ... 1924 newest first, then today) opened on 1954 at 1440x900 (lying) and 360x800 (standing, opened): a button labelled 'Earlier years, back to 1924' showing 1924 and one labelled 'Later years, up to 1984' showing 1984 are visible, each at least 48 px, and none says 'back to Today' (today follows the oldest year); Enter on the earlier one moves the years a page (the selected year more than 100 px further from the centre) and selects nothing; unit: packages/ui/test/viewer/hcm-timeline-edges.test.ts, timeline-edges.test.ts",
+            "asserts": "with 63 stops (1924 ... 1984, today) opened on 1954 at 1440x900 (lying) and 360x800 (standing, opened): a button labelled 'Earlier years, back to 1924' showing 1924 and one labelled 'Later years, up to Today' are visible, each at least 48 px; Enter on the earlier one moves the years a page (the selected year more than 100 px further from the centre) and selects nothing; unit: packages/ui/test/viewer/hcm-timeline-edges.test.ts, timeline-edges.test.ts",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "The owner, 2026-11-14: a clear scroll hint, the edges fade and an arrow names the furthest hidden year. packages/ui/src/viewer/timeline-edges.ts, hcm-timeline.ts, timeline-styles.ts (.edge). Test: e2e/specs/viewer/timeline-scroll-hint.spec.ts."
@@ -1992,7 +2014,7 @@
             "area": "viewer",
             "path": "bad",
             "title": "A year at the far end opens in view at its edge, never a blank card or today",
-            "asserts": "with layers=e2e-1984 (the newest year, the first stop) at 1440x900 and 360x800 -> the 1984 stop is inside the card (it cannot be centred), the pill names 1984, not today, and the button naming the oldest year, 1924, at the other edge is visible",
+            "asserts": "with layers=e2e-1924 (the first year) at 1440x900 and 360x800 -> the 1924 stop is inside the card (it cannot be centred) and the button naming today at the other edge is visible",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "The owner, 2026-11-14. Test: e2e/specs/viewer/timeline-scroll-hint.spec.ts."
