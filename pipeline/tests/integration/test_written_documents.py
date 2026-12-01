@@ -306,17 +306,27 @@ PATHS: Final[dict[str, Callable[[PipelineWorld, Path], None]]] = {
 }
 
 
+def record_path(name: str, scene: Scene, folder: Path) -> Recorded:
+    """One path run in its own world, with what it wrote recorded."""
+    with PipelineWorld(scene) as world:
+        store = RecordingStore()
+        world.store = store
+        PATHS[name](world, folder)
+        return store.recorded
+
+
 @pytest.fixture(scope="module")
 def recorded(synthetic_scene: Scene, tmp_path_factory: pytest.TempPathFactory) -> dict[str, Recorded]:
-    """Every path run once, each in its own world, with what it wrote recorded."""
-    found = {}
-    for name, path in PATHS.items():
-        with PipelineWorld(synthetic_scene) as world:
-            store = RecordingStore()
-            world.store = store
-            path(world, tmp_path_factory.mktemp(name))
-            found[name] = store.recorded
-    return found
+    """Every path run once, each in its own world: only the golden file's test needs them all. Under pytest-xdist a
+    module fixture runs again on every worker that gets one of this module's tests, so the per-path test runs its own
+    path only (`recorded_one`): about 25 paths on each of six workers was most of the run's CPU (docs/LESSONS.md)."""
+    return {name: record_path(name, synthetic_scene, tmp_path_factory.mktemp(name)) for name in PATHS}
+
+
+@pytest.fixture
+def recorded_one(name: str, synthetic_scene: Scene, tmp_path: Path) -> dict[str, Recorded]:
+    """The path `name` alone, run in its own world."""
+    return {name: record_path(name, synthetic_scene, tmp_path)}
 
 
 def known_shapes() -> dict[str, set[Shape]]:
@@ -331,17 +341,19 @@ def nearest_difference(written_shape: Shape, known: set[Shape]) -> list[str]:
 
 
 @pytest.mark.parametrize("name", list(PATHS))
-def test_happy_path_each_path_writes_only_documents_of_a_known_shape(name: str, recorded: dict[str, Recorded]) -> None:
+def test_happy_path_each_path_writes_only_documents_of_a_known_shape(name: str, recorded_one: dict[str, Recorded]) -> None:
     """Scenarios: S-P01-HAPPY-WRITTEN-CONTRACT, S-P01-BAD-WRITTEN-PARAMS, S-P01-HAPPY-KH9-STRIP, S-P01-BAD-CITY-NOT-FOUND
     Scenarios: S-P01-BAD-WEAK-GUESS-TO-POINTS, S-P01-BAD-CITY-OFF-FRAME, S-P05-HAPPY, S-P05-BAD-TOO-FAR
     Scenarios: S-P07-HAPPY-SMALL-WINDOW, S-P08-HAPPY-FROM-WARP, S-P08-HAPPY-OLD-VERSION, S-P08-BAD-FAILS-ALONE"""
     known = known_shapes()
 
     unknown = [
-        (kind, nearest_difference(shape(document), known[kind])) for kind, document in recorded[name] if shape(document) not in known[kind]
+        (kind, nearest_difference(shape(document), known[kind]))
+        for kind, document in recorded_one[name]
+        if shape(document) not in known[kind]
     ]
 
-    assert recorded[name]
+    assert recorded_one[name]
     assert unknown == [], f"{name}: write {GOLDEN} again (HCM_WRITE_CONTRACTS=1), then run the shared contract test"
 
 

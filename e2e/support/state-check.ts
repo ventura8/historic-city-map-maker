@@ -1,5 +1,5 @@
 import type { ViewerLocale } from '@hcm/shared';
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { assertAccessible, assertEscapeCloses } from './a11y.js';
 import { BLANK_SCROLL_PROBE, blankScrollViolations, measureBlankScroll, type BlankScrollMeasure } from './blank-scroll-probe.js';
@@ -93,20 +93,39 @@ async function assertNoBlankScroll(page: Page, state: string): Promise<void> {
 
 /** Checks the state the page is in (see `StateVisit`); with `escape`, the page is left with its popup closed. */
 export async function expectStateSound(page: Page, visit: StateVisit): Promise<void> {
-    await mapsLoaded(page);
-    await saveStateShots(page, visit.id, visit.lang);
-    const layout = await assertLayoutSound(page, visit.id, { report: false });
-    const accessibility = await assertAccessible(page, visit.id, {
-        layout,
-        reportWith: layout.violations,
-        announcements: visit.announcements ?? [],
-        skipRules: visit.skipRules ?? [],
-    });
-    await assertNoBlankScroll(page, visit.id);
-    await assertScrolledSound(page, visit.id, [...layout.violations, ...accessibility], { skipRules: visit.skipRules ?? [] });
+    const timed = checkerClock();
+    await timed('maps', () => mapsLoaded(page));
+    await timed('shots', () => saveStateShots(page, visit.id, visit.lang));
+    const layout = await timed('layout', () => assertLayoutSound(page, visit.id, { report: false }));
+    const accessibility = await timed('axe', () =>
+        assertAccessible(page, visit.id, {
+            layout,
+            reportWith: layout.violations,
+            announcements: visit.announcements ?? [],
+            skipRules: visit.skipRules ?? [],
+        }),
+    );
+    await timed('blank-scroll', () => assertNoBlankScroll(page, visit.id));
+    await timed('scrolled', () =>
+        assertScrolledSound(page, visit.id, [...layout.violations, ...accessibility], { skipRules: visit.skipRules ?? [] }),
+    );
     const name = visit.title === undefined ? visit.id : `${visit.id} (${visit.title})`;
-    expect.soft(await i18nLeaks(page, visit.lang), `${name}: message keys, or English in a Romanian page`).toEqual([]);
+    expect.soft(await timed('i18n', () => i18nLeaks(page, visit.lang)), `${name}: message keys, or English in a Romanian page`).toEqual([]);
     if (visit.escape !== undefined) {
-        await assertEscapeCloses(page, visit.id, visit.escape.opener);
+        const { opener } = visit.escape;
+        await timed('escape', () => assertEscapeCloses(page, visit.id, opener));
     }
+    test.info().annotations.push({ type: 'checker ms', description: `${visit.id}: ${timed.summary()}` });
+}
+
+/** Times each checker of a state (a `checker ms` annotation, in the JUnit report's properties): where a tour's time goes. */
+function checkerClock(): (<T>(label: string, run: () => Promise<T>) => Promise<T>) & { summary: () => string } {
+    const spent: string[] = [];
+    const timed = async <T>(label: string, run: () => Promise<T>): Promise<T> => {
+        const started = performance.now();
+        const result = await run();
+        spent.push(`${label} ${String(Math.round(performance.now() - started))}`);
+        return result;
+    };
+    return Object.assign(timed, { summary: () => spent.join(', ') });
 }
