@@ -4942,4 +4942,3 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - **2026-12-01, a memory test measured coverage's tracer.** `test_frames`' bounded-memory stitch passed alone but failed in `pipeline-pytest` (10.07 MB against 10 MB): coverage's tracer stores each newly seen line as Python objects that tracemalloc counts. The measured run now pauses coverage (`coverage_paused`). The same run found `e2e_timings.py` at 83 % branches: a `getroot() is None` branch that cannot happen, replaced by `ElementTree.parse(...).iter`.
 
 - **2026-12-01, the journey's console caught a stream close.** On w5090 the long new-map journey logged a 400 for `Firestore/Write/channel?...&TYPE=terminate`: the SDK closing an idle write stream whose WebChannel session the emulator had already dropped. Admin tests now expect only that close request's 400 (`FIRESTORE_STREAM_CLOSED`); any other channel error still fails.
-
