@@ -4938,3 +4938,5 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Cause: every `Worker.build` starts a governor on the host's `/proc` and `/sys`; on the hot, loaded machine running the release check it paused the process-wide `GATE`, and nothing opened it again.
     - Fix: `pipeline/tests/conftest.py` gives every test a cool, idle host tree (`HOST_ROOT` patched) and opens `GATE` before and after each test.
     - **A test reads no real host signal, and leaves no process-wide gate closed.**
+
+- **2026-12-01, a memory test measured coverage's tracer.** `test_frames`' bounded-memory stitch passed alone but failed in `pipeline-pytest` (10.07 MB against 10 MB): coverage's tracer stores each newly seen line as Python objects that tracemalloc counts. The measured run now pauses coverage (`coverage_paused`). The same run found `e2e_timings.py` at 83 % branches: a `getroot() is None` branch that cannot happen, replaced by `ElementTree.parse(...).iter`.

@@ -1,9 +1,12 @@
 """A frame stitched and cropped window by window, never whole in memory (finding 57 of 2026-11-01)."""
 
+import contextlib
 import tracemalloc
+from collections.abc import Iterator
 from pathlib import Path
 from typing import cast
 
+import coverage
 import cv2
 import numpy
 import pytest
@@ -30,6 +33,19 @@ def scan() -> numpy.ndarray:
     """A textured film frame: blurred noise, so every overlap has one best match."""
     noise = numpy.random.default_rng(57).integers(0, 256, (HEIGHT, STEP * (SEGMENTS - 1) + SEGMENT_WIDTH), dtype=numpy.uint8)
     return numpy.asarray(cv2.GaussianBlur(noise, (5, 5), 0), numpy.uint8)
+
+
+@contextlib.contextmanager
+def coverage_paused() -> Iterator[None]:
+    """Coverage's tracer stores each line it first sees as Python objects, which tracemalloc counts as the step's own memory."""
+    current = coverage.Coverage.current()
+    if current is not None:
+        current.stop()
+    try:
+        yield
+    finally:
+        if current is not None:
+            current.start()
 
 
 def tiff(tmp_path: Path, pixels: numpy.ndarray, name: str) -> bytes:
@@ -64,10 +80,11 @@ def test_happy_path_a_frame_larger_than_the_memory_it_uses_is_stitched_exactly(
         return info
 
     monkeypatch.setattr(JobContext, "publish", measured)
-    tracemalloc.start()
-    outcome = world.runner().run("stitch")
-    peak = max([*peaks, tracemalloc.get_traced_memory()[1]])
-    tracemalloc.stop()
+    with coverage_paused():
+        tracemalloc.start()
+        outcome = world.runner().run("stitch")
+        peak = max([*peaks, tracemalloc.get_traced_memory()[1]])
+        tracemalloc.stop()
 
     assert outcome is RunOutcome.DONE
     layout = FrameLayout.from_json(world.gcs.objects[f"{WORK}frame.json"].data.decode())
