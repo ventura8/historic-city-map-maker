@@ -95,7 +95,7 @@ describe('<hcm-map-viewer>: the year panel from the slider keys (V13)', () => {
 
         key(mounted, 'ArrowRight');
         await vi.waitFor(() => {
-            expect(mounted.store.callsOf('setYear'), 'the next stop: today').toEqual([[null]]);
+            expect(mounted.store.callsOf('setYear'), 'the next stop, later: 1977').toEqual([[1977]]);
         });
         await mounted.element.updateComplete;
         expect(menu(mounted)).toBeNull();
