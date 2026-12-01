@@ -4948,8 +4948,15 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - **2026-12-01, a focus stop measured before its scroll.** On the NUC, the tour's Tab round recorded the detail pane's "Open the USGS step of Setup" link as unseen (S-A11-BAD-DOWNLOAD-NOT-APPROVED): under a full run's load the browser scrolled it into view more than one frame after the focus moved. `recordFocus` now measures a hidden or covered stop again for up to five frames; one that stays hidden still fails. The first version read a module constant, which the page does not have: the probe functions are sent to the page one by one, so a constant they use is declared inside them (every test of split20 failed on `FOCUS_SETTLE_FRAMES is not defined`).
 
 - **2026-12-01, a Tab round across a redraw.** On w5090 `fix-tiles.spec` (S-A-BAD-RESOLUTION-MISSING) reported the imagery page's Search and filter controls as never reached: the page shows the global `setup/status` USGS state, which parallel tests write, and the left pane was drawn again while the round walked, so its new elements were not those listed before. The round now lists the stops again after walking and walks again (at most three rounds) when they differ; a page that keeps redrawing still fails.
-857. **Under pytest-xdist a module fixture ran on every worker, and every worker started a BLAS thread per core.**
-    - Seen: `pipeline-pytest` with `-n auto` on the PC's 28 threads took 381 s for about 1,000 s of serial work: `test_written_documents`' module fixture (about 25 job paths) ran again on six workers at 120 to 200 s each, and a 43 s mosaicking test took 363 s.
-    - Found by: `--durations` under xdist (setup times), on the PC.
-    - Fix and pin: the per-path test runs its own path (`recorded_one`), only the golden-file test runs them all; the gate sets `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` to 1 (`scripts/ci/pipeline.py`). 381 s to 211 s.
-    - **Parallel workers multiply module and session fixtures and every library's own thread pool: give each parametrised test only what it reads, and one thread per worker.**
+
+- **2026-12-01, under pytest-xdist a module fixture ran on every worker, and every worker started a BLAS thread per core.**
+  - Seen: `pipeline-pytest` with `-n auto` on the PC's 28 threads took 381 s for about 1,000 s of serial work: `test_written_documents`' module fixture (about 25 job paths) ran again on six workers at 120 to 200 s each, and a 43 s mosaicking test took 363 s.
+  - Found by: `--durations` under xdist (setup times), on the PC.
+  - Fix and pin: the per-path test runs its own path (`recorded_one`), only the golden-file test runs them all; the gate sets `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` to 1 (`scripts/ci/pipeline.py`). 381 s to 211 s.
+  - **Parallel workers multiply module and session fixtures and every library's own thread pool: give each parametrised test only what it reads, and one thread per worker.**
+
+- **2026-12-01, the release check ran every behaviour spec at five admin and five functional projects** (2026-12-01).
+  - Seen: `all` took 1.5 to 4 hours; a third of its Playwright time was the same behaviour rows again at the tablet, in dark and in English, much of it behind the admin lock.
+  - Found by: summing the split logs' per-test durations per project and per spec (DECISIONS-for-review.md §265).
+  - Fix and pin: one behaviour, one project (`e2e/projects.ts`): the repeats are the nightly `repeat` tier; viewport, scheme and language stay with the tour and the language and theme specs.
+  - **Put a test where its variable is: layout per viewport in the tour, behaviour once per window class it depends on.**

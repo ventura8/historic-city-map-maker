@@ -55,7 +55,7 @@ def test_happy_path_every_gate_belongs_to_a_stage() -> None:
 
 
 def test_happy_path_stage_names_cover_the_documented_stages() -> None:
-    stages = ["all", "build", "contract", "deps", "e2e", "quality", "release", "sonar", "static", "tests", "tour-matrix"]
+    stages = ["all", "build", "contract", "deps", "e2e", "quality", "release", "repeat", "sonar", "static", "tests", "tour-matrix"]
     assert pipeline.all_stage_names() == stages
 
 
@@ -97,7 +97,7 @@ def test_happy_path_gates_that_read_other_gates_output_wait_for_them() -> None:
     assert GATES["start-build"].needs == ("hosting-build",)
     assert GATES["playwright"].needs == ("e2e-build",)
     assert GATES["playwright-tour-matrix"].needs == ("e2e-build",)
-    assert [name for name, gate in GATES.items() if gate.exclusive] == ["playwright", "playwright-tour-matrix"]
+    assert [name for name, gate in GATES.items() if gate.exclusive] == ["playwright", "playwright-tour-matrix", "playwright-repeat"]
 
 
 def test_bad_path_composite_problems_are_reported(monkeypatch: pytest.MonkeyPatch) -> None:

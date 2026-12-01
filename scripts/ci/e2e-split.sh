@@ -44,7 +44,7 @@ readonly SSH_FAILED=255
 # scripts/ci/tests/test_e2e_split.py).
 playwright_stages() {
 	case "$1" in
-	e2e | tour-matrix) echo "$1" ;;
+	e2e | tour-matrix | repeat) echo "$1" ;;
 	quality) echo e2e ;;
 	all) echo e2e tour-matrix ;;
 	esac
@@ -53,7 +53,7 @@ playwright_stages() {
 
 default_parts() {
 	case "$1" in
-	e2e | tour-matrix) echo 2:3 ;;
+	e2e | tour-matrix | repeat) echo 2:3 ;;
 	*) echo 1:2 ;;
 	esac
 	return 0
@@ -72,8 +72,8 @@ shard_range() {
 
 # The blob, junit and HTML report names of a Playwright stage (e2e/playwright.config.ts).
 report_name() {
-	if [[ $1 == tour-matrix ]]; then
-		echo e2e-tour-matrix
+	if [[ $1 == tour-matrix || $1 == repeat ]]; then
+		echo "e2e-$1"
 	else
 		echo e2e
 	fi

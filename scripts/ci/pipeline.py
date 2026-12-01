@@ -4,7 +4,7 @@
 Runs only inside the pinned quality image (docker/Dockerfile.quality sets HCM_TEST_IMAGE=1);
 scripts/ci/run-all-checks.sh starts the container and scripts/ci/in-container.sh calls
 
-    python3 scripts/ci/pipeline.py --stage <static|tests|e2e|tour-matrix|build|sonar|deps|release|contract|quality|all>
+    python3 scripts/ci/pipeline.py --stage <static|tests|e2e|tour-matrix|repeat|build|sonar|deps|release|contract|quality|all>
 
 The gates of a stage run from the repository root, several at once (scripts/ci/gate_runner.py: at most
 PIPELINE_JOBS, default what the CPUs and the free memory allow, scripts/ci/parallel.py; a gate waits for the gates
@@ -107,7 +107,10 @@ PIPELINE_AUDIT = (
 )
 # On every core (pytest-xdist, pipeline/pyproject.toml), then the tests marked `alone` (they measure this process's
 # memory, which xdist's messaging thread adds to) in one process, their coverage appended and their own JUnit file.
-_PIPELINE_PYTEST_RUN = f"{PIPELINE_PYTHON} -m pytest -c pipeline/pyproject.toml --rootdir ."
+# One BLAS and OpenMP thread per worker: each of the -n auto workers otherwise starts a thread per core (a 43 s test
+# took 363 s on the PC's 28 threads).
+_ONE_THREAD = "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1"
+_PIPELINE_PYTEST_RUN = f"{_ONE_THREAD} {PIPELINE_PYTHON} -m pytest -c pipeline/pyproject.toml --rootdir ."
 PIPELINE_PYTEST = (
     "bash",
     "-c",
@@ -229,6 +232,9 @@ GATES: dict[str, Gate] = {
         Gate("playwright", (*NPM_RUN, "test:e2e"), needs=("e2e-build",), exclusive=True),
         # tour-matrix (in `all`, and nightly): the tour's other 35 viewport, theme and language projects
         Gate("playwright-tour-matrix", ("env", "E2E_TIER=tour-matrix", *NPM_RUN, "test:e2e"), needs=("e2e-build",), exclusive=True),
+        # repeat (nightly only, never in `all`): behaviour specs again at the window classes, schemes and languages whose
+        # rows the push already ran once (DECISIONS-for-review.md §265)
+        Gate("playwright-repeat", ("env", "E2E_TIER=repeat", *NPM_RUN, "test:e2e"), needs=("e2e-build",), exclusive=True),
         # build
         Gate("vite-build", (*NPM_RUN, "build")),
         Gate("bundle-budget", ("python3", "scripts/ci/check_bundle_budget.py"), needs=("vite-build",)),
@@ -339,6 +345,8 @@ STAGES: dict[str, tuple[str, ...]] = {
     # The rest of the tour matrix (e2e/projects.ts, tier `tour-matrix`): every scenario row already ran in `e2e`; these
     # projects repeat the tour at the other viewport, theme and language combinations before a push to master or a tag.
     "tour-matrix": ("e2e-matrix", "e2e-build", "playwright-tour-matrix"),
+    # Behaviour repeated at the tablet, in the dark scheme and in English (tier `repeat`): nightly only, never in all.
+    "repeat": ("e2e-matrix", "e2e-build", "playwright-repeat"),
     "build": ("vite-build", "bundle-budget", "notices", "site-build", "hosting-build", "install-build", "install-budget", "start-build"),
     # Needs the reports of `tests` (`all` runs it last). A stage left empty would FAIL:
     # it must never report green for work that does not exist yet.

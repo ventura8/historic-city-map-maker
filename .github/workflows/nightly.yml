@@ -4,8 +4,9 @@ name: Nightly E2E
 # e2e/projects.ts, the `tour-matrix` tier included, that is the full layout tour over 11 viewports x light and dark x
 # Romanian and English. Every push runs the per-push `tour` tier instead (.github/workflows/ci.yml), which carries
 # every tour scenario row; before a push to master or a tag the local `all` stage runs the full matrix too. This
-# workflow runs the same pipeline stages as `all` does, `e2e` and `tour-matrix`, split by tier and by measured test
-# time, and keeps the image's layer cache warm. A failure opens or updates one issue, "Nightly e2e failed", like the
+# workflow runs the same pipeline stages as `all` does, `e2e` and `tour-matrix`, plus `repeat` (the behaviour specs
+# again at the tablet, dark and English, which `all` leaves out: §265), split by tier and by measured test time, and
+# keeps the image's layer cache warm. A failure opens or updates one issue, "Nightly e2e failed", like the
 # weekly deps and contract runs.
 
 on:
@@ -137,6 +138,23 @@ jobs:
                       stage: tour-matrix
                       tier: tour-matrix
                       shard: 10/10
+                    # Behaviour repeated at the tablet, dark and English (tier `repeat`, never in `all`; DECISIONS §265).
+                    - part: repeat 1/4
+                      stage: repeat
+                      tier: repeat
+                      shard: 1/4
+                    - part: repeat 2/4
+                      stage: repeat
+                      tier: repeat
+                      shard: 2/4
+                    - part: repeat 3/4
+                      stage: repeat
+                      tier: repeat
+                      shard: 3/4
+                    - part: repeat 4/4
+                      stage: repeat
+                      tier: repeat
+                      shard: 4/4
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:

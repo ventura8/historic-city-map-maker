@@ -7,22 +7,23 @@ import type { WorkerOptions } from './support/test.js';
 
 /**
  * The Playwright projects of the e2e tiers (docs/research/design-review-testability.md §4.3), chosen per run with
- * `E2E_TIER` (comma-separated): unset runs the tiers of every push (all but `tour-matrix`), `all` runs every tier.
+ * `E2E_TIER` (comma-separated): unset runs the tiers of every push (all but `tour-matrix` and `repeat`), `all` runs every tier.
  * Every project runs Chromium under SwiftShader behind the host-resolver rules (but the admin's Firefox and WebKit ones,
  * behind the firewall alone) and depends on `setup`, which validates the fixture manifest and the servers once.
  *
  * | Tier | Projects | Specs |
  * | --- | --- | --- |
- * | `admin` | `admin-setup`, `admin-harness`, `admin-{c360,m768,l1440}-ro`, `admin-l1440-dark`, `admin-l1440-en`, `admin-steps-l1440-en`, `admin-{firefox,webkit}-l1440-ro` | `admin/{setup,harness,specs,steps}/` (the Setup journey and the imagery publishes at `admin-c360-ro` and `admin-l1440-ro` only, the real pipeline at `admin-l1440-ro`) |
+ * | `admin` | `admin-setup`, `admin-l1440-ro`, `admin-c360-ro`, `admin-harness`, `admin-steps-l1440-en`, `admin-{firefox,webkit}-l1440-ro` | `admin/{setup,harness,specs,steps}/` (every behaviour at `admin-l1440-ro`; the phone without the imagery publishes and the real pipeline) |
  * | `smoke` | `harness`, `smoke-c360`, `smoke-l1440` | `specs/harness/` (the e2e preconditions), `specs/smoke/` (the viewer boots) |
  * | `a11y` | `a11y-reduced-motion`, `a11y-forced-colors` | `a11y/reduced-motion.spec.ts`, `a11y/forced-colors.spec.ts` |
  * | `nogl` | `nogl` (`--disable-3d-apis`) | `specs/viewer/no-webgl.spec.ts` |
  * | `tour` | the per-push tour: `tour-{x3840,l1440,c915l,c360}-light-ro` (the viewer's and the admin's journeys), `tour-{x3840,l1440,c915l,c360}-dark-ro` and `tour-c360-light-en` (the viewer's) | `tour/*.tour.ts` (layout, axe, ARIA) |
- * | `tour-matrix` | the other 35 `tour-<viewport>-<light|dark>-<ro|en>` of the 11 viewports, the admin's journeys of the five per-push projects above that skip them (`tour-<…>-admin`), the Setup journey at `admin-{m768-ro,l1440-dark,l1440-en}-journey`, the imagery publishes at `admin-{m768-ro,l1440-dark,l1440-en}-imagery` and the window-class-independent functional specs at the other four functional projects (`fn-<…>-matrix`) (`all`, nightly) | `tour/*.tour.ts`, `admin/specs/journey.spec.ts`, `specs/viewer/` |
- * | `fn` | `fn-c360-ro`, `fn-m768-ro`, `fn-l1440-ro`, `fn-l1440-en`, `fn-c360-dark`, `fn-webkit-iphone15` | `specs/viewer/`, `specs/starter-kit/` (the window-class-independent ones at `fn-l1440-ro` only; `viewer/iphone-sheet.spec.ts` , `viewer/iphone-photo-back.spec.ts` and `viewer/iphone-photos.spec.ts` at `fn-webkit-iphone15` only, WebKit as an iPhone 15) |
+ * | `tour-matrix` | the other 35 `tour-<viewport>-<light|dark>-<ro|en>` of the 11 viewports and the admin's journeys of the five per-push projects above that skip them (`tour-<…>-admin`) (`all`, nightly) | `tour/*.tour.ts` |
+ * | `fn` | `fn-c360-ro`, `fn-l1440-ro`, `fn-webkit-iphone15` | `specs/viewer/`, `specs/starter-kit/` (the window-class-independent ones at `fn-l1440-ro` only; `viewer/iphone-sheet.spec.ts` , `viewer/iphone-photo-back.spec.ts` and `viewer/iphone-photos.spec.ts` at `fn-webkit-iphone15` only, WebKit as an iPhone 15) |
+ * | `repeat` | behaviour repeated where only the window, scheme or language differs: `admin-{m768-ro,l1440-dark,l1440-en}` (every admin spec but the real pipeline), `admin-c360-ro-imagery`, `fn-{m768-ro,l1440-en,c360-dark}` and `fn-<…>-matrix` (nightly only, never in `all`; DECISIONS-for-review.md §265) | `admin/specs/`, `specs/viewer/`, `specs/starter-kit/` |
  *
- * Every scenario row runs on every push: what `tour-matrix` adds are repetitions of rows the push already ran at another
- * project (`docs/research/DECISIONS-for-review.md` §29a, §39c, §42g).
+ * Every scenario row runs on every push: what `tour-matrix` and `repeat` add are repetitions of rows the push already ran
+ * at another project (`docs/research/DECISIONS-for-review.md` §29a, §39c, §42g, §265).
  *
  * The run order is the order of this table: Playwright queues the projects in it, and an `E2E_SHARD` slice is a
  * contiguous part of that queue. The admin tier comes first, so its locked chain (see below) runs beside everything
@@ -41,7 +42,7 @@ import type { WorkerOptions } from './support/test.js';
  */
 
 /** Every tier, in run order (the table above). */
-const TIERS = ['admin', 'smoke', 'a11y', 'nogl', 'tour', 'tour-matrix', 'fn'] as const;
+const TIERS = ['admin', 'smoke', 'a11y', 'nogl', 'tour', 'tour-matrix', 'fn', 'repeat'] as const;
 export type Tier = (typeof TIERS)[number];
 
 /**
@@ -49,7 +50,7 @@ export type Tier = (typeof TIERS)[number];
  * at the remaining viewport, theme and language combinations; it runs in `all` (before a push to `master` or a tag,
  * stage `tour-matrix`) and nightly (docs/research/DECISIONS-for-review.md §29).
  */
-const PUSH_TIERS: readonly Tier[] = TIERS.filter((tier) => tier !== 'tour-matrix');
+const PUSH_TIERS: readonly Tier[] = TIERS.filter((tier) => tier !== 'tour-matrix' && tier !== 'repeat');
 
 /** No WebGL at all (scenario V02's bad path): the viewer must fall back to the photo list. */
 const NO_GL_ARGS = ['--disable-3d-apis', HOST_RULES];
@@ -162,22 +163,33 @@ function smokeProjects(): E2eProject[] {
  */
 const SCENARIO_TIMEOUT_MS = 60_000;
 
-/** The functional projects; the one that runs the window-class-independent specs on every push is `fn-l1440-ro`. */
-const FUNCTIONAL_VARIANTS: readonly { readonly name: string; readonly use: Use; readonly everySpec: boolean }[] = [
-    { name: 'fn-c360-ro', use: chromium('c360'), everySpec: false },
-    { name: 'fn-m768-ro', use: chromium('m768'), everySpec: false },
-    { name: 'fn-l1440-ro', use: chromium('l1440'), everySpec: true },
-    { name: 'fn-l1440-en', use: chromium('l1440', 'en'), everySpec: false },
-    { name: 'fn-c360-dark', use: { ...chromium('c360'), colorScheme: 'dark' }, everySpec: false },
+/**
+ * The functional projects; the one that runs the window-class-independent specs on every push is `fn-l1440-ro`. A
+ * behaviour runs once per window class it depends on (DECISIONS-for-review.md §265): the window-dependent specs at a
+ * phone (`fn-c360-ro`) and a laptop (`fn-l1440-ro`) in `fn`; the tablet, English and dark repetitions of the same rows
+ * are tier `repeat` (nightly only). Language and theme have their own specs (`language-theme`, `languages`,
+ * `dark-theme-for-sites`) and the layout tour runs every viewport, scheme and language.
+ */
+const FUNCTIONAL_VARIANTS: readonly { readonly name: string; readonly use: Use; readonly everySpec: boolean; readonly tier: Tier }[] = [
+    { name: 'fn-c360-ro', use: chromium('c360'), everySpec: false, tier: 'fn' },
+    { name: 'fn-m768-ro', use: chromium('m768'), everySpec: false, tier: 'repeat' },
+    { name: 'fn-l1440-ro', use: chromium('l1440'), everySpec: true, tier: 'fn' },
+    { name: 'fn-l1440-en', use: chromium('l1440', 'en'), everySpec: false, tier: 'repeat' },
+    { name: 'fn-c360-dark', use: { ...chromium('c360'), colorScheme: 'dark' }, everySpec: false, tier: 'repeat' },
 ];
 
-function functionalProjects(): E2eProject[] {
-    return FUNCTIONAL_VARIANTS.map(({ name, use, everySpec }) =>
-        project('fn', name, SPECS, use, {
+function functionalProjects(tier: 'fn' | 'repeat'): E2eProject[] {
+    const variants = FUNCTIONAL_VARIANTS.filter((variant) => variant.tier === tier);
+    const projects = variants.map(({ name, use, everySpec }) =>
+        project(tier, name, SPECS, use, {
             testIgnore: everySpec ? [NO_WEBGL_SPEC, ...IPHONE_SPECS] : [NO_WEBGL_SPEC, ...IPHONE_SPECS, ...ONE_PROJECT_SPECS],
             timeout: SCENARIO_TIMEOUT_MS,
         }),
-    ).concat(
+    );
+    if (tier === 'repeat') {
+        return projects;
+    }
+    return projects.concat(
         // WebKit as an iPhone 15 (touch, 393 x 659, Safari's user agent): the menu's and the Layers panel's X on every push.
         project(
             'fn',
@@ -189,10 +201,10 @@ function functionalProjects(): E2eProject[] {
     );
 }
 
-/** The window-class-independent specs at the four functional projects that skip them on a push (`tour-matrix`). */
+/** The window-class-independent specs at the four functional projects that skip them on a push (`repeat`, nightly). */
 function functionalMatrixProjects(): E2eProject[] {
     return FUNCTIONAL_VARIANTS.filter((variant) => !variant.everySpec).map(({ name, use }) =>
-        project('tour-matrix', `${name}-matrix`, ONE_PROJECT_SPECS, use, { timeout: SCENARIO_TIMEOUT_MS }),
+        project('repeat', `${name}-matrix`, ONE_PROJECT_SPECS, use, { timeout: SCENARIO_TIMEOUT_MS }),
     );
 }
 
@@ -272,7 +284,16 @@ function tourMatrixProjects(): E2eProject[] {
     const adminOfPush = tourVariants()
         .filter((variant) => isPushTour(variant) && !runsAdminTourOnPush(variant))
         .map((variant) => tourProject('tour-matrix', variant, { suffix: '-admin', match: ADMIN_TOURS }));
-    return [...adminJourneyMatrixProjects(), ...adminOfPush, ...others, ...functionalMatrixProjects()];
+    return [adminSetupProject(), ...adminOfPush, ...others];
+}
+
+/**
+ * Tier `repeat` (nightly, never in `all`): the behaviour specs again at the window classes, schemes and languages whose
+ * rows already ran once on a push (DECISIONS-for-review.md §265). The layout of every state at every viewport, scheme
+ * and language is the tour's (`tour`, `tour-matrix`); these repeat behaviour, not layout.
+ */
+function repeatProjects(): E2eProject[] {
+    return [...adminJourneyMatrixProjects(), ...functionalMatrixProjects(), ...functionalProjects('repeat')];
 }
 
 /** Each special runs only its own spec (selected by file, never by skip): the emulation is what the spec checks. */
@@ -326,10 +347,10 @@ function adminSetupProject(): E2eProject {
 
 /**
  * The owner's whole Setup journey (about two minutes behind the admin tier's lock) runs on a push at a phone and a laptop
- * (`admin-c360-ro`, `admin-l1440-ro`); at the tablet, in the dark scheme and in English it is a repetition of the same
- * rows, run by `tour-matrix` (DECISIONS-for-review.md §39c, §42g).
+ * (`admin-c360-ro`, `admin-l1440-ro`); at the tablet, in the dark scheme and in English every admin spec is a repetition of
+ * the same rows, run by `repeat` (DECISIONS-for-review.md §39c, §42g, §265).
  */
-const JOURNEY_SPEC = 'specs/journey.spec.ts';
+const SPECS_GLOB = 'specs/**/*.spec.ts';
 const JOURNEY_MATRIX: readonly { readonly name: string; readonly use: Use }[] = [
     { name: 'admin-m768-ro', use: chromium('m768') },
     { name: 'admin-l1440-dark', use: { ...chromium('l1440'), colorScheme: 'dark' } },
@@ -338,9 +359,9 @@ const JOURNEY_MATRIX: readonly { readonly name: string; readonly use: Use }[] = 
 
 /**
  * The imagery specs whose publishes wait for the fake MTS and the manifest build (two to six minutes a test behind the
- * admin lock: the imports that reach the public map, crop, replace and re-georeference) run on a push at a phone and a
- * laptop, like the Setup journey; at the tablet, in the dark scheme and in English they repeat the same rows in
- * `tour-matrix` (DECISIONS-for-review.md §48b, §49k). The real pipeline's run does not depend on the window class: on a
+ * admin lock: the imports that reach the public map, crop, replace and re-georeference) run on a push at the laptop; at
+ * the phone, the tablet, in the dark scheme and in English they repeat the same rows in `repeat` (DECISIONS-for-review.md
+ * §48b, §49k, §265). The real pipeline's run does not depend on the window class: on a
  * push at the laptop only, the Cloud Run run's and the local worker's (M7) alike.
  */
 const IMAGERY_PUBLISH_SPECS = [
@@ -356,35 +377,30 @@ const IMAGERY_PUBLISH_SPECS = [
 const PIPELINE_SPECS = ['specs/imagery/pipeline.spec.ts', 'specs/imagery/worker-run.spec.ts', 'specs/imagery/join-pipeline.spec.ts'];
 
 function adminJourneyMatrixProjects(): E2eProject[] {
-    const matrix = { metadata: { tier: 'tour-matrix' } };
+    const matrix = { metadata: { tier: 'repeat' } };
     return [
         adminSetupProject(),
-        ...JOURNEY_MATRIX.map(({ name, use }) => adminProject(`${name}-journey`, JOURNEY_SPEC, use, matrix)),
-        ...JOURNEY_MATRIX.map(({ name, use }) => adminProject(`${name}-imagery`, IMAGERY_PUBLISH_SPECS, use, matrix)),
+        // The phone's imagery publishes (the journey stays on a push at the phone: its layout is the tour's too).
+        adminProject('admin-c360-ro-imagery', IMAGERY_PUBLISH_SPECS, chromium('c360'), matrix),
+        ...JOURNEY_MATRIX.map(({ name, use }) => adminProject(name, SPECS_GLOB, use, { ...matrix, testIgnore: PIPELINE_SPECS })),
     ];
 }
 
 /**
- * The admin tier: its setup, the harness of its e2e world, the functional specs at three window classes, in the dark
- * scheme and in English, the Setup Assistant's steps, and the editors' forms in Firefox and WebKit. With `part`
+ * The admin tier: its setup, the harness of its e2e world, the functional specs at the laptop and the phone, the Setup Assistant's steps, and the editors' forms in Firefox and WebKit. With `part`
  * (`E2E_ADMIN_PART`), only those parts of the test projects, dealt round robin in the order below: of three, part 1 is
- * `admin-c360-ro`, `admin-l1440-dark` and `admin-steps-l1440-en`, part 2 `admin-m768-ro`, `admin-l1440-en` and
- * `admin-firefox-l1440-ro`, part 3 `admin-l1440-ro`, `admin-harness` and `admin-webkit-l1440-ro`
+ * `admin-l1440-ro` and `admin-steps-l1440-en`, part 2 `admin-c360-ro` and `admin-firefox-l1440-ro`, part 3
+ * `admin-harness` and `admin-webkit-l1440-ro`
  * (scripts/ci/e2e-split.sh gives the NUC, about twice as fast, parts 1-2 and this machine part 3).
  */
 function adminProjects(part: ShardRange | null): E2eProject[] {
-    const SPECS_GLOB = 'specs/**/*.spec.ts';
     const FORMS_GLOB = 'specs/editing/**/*.spec.ts';
-    // At the tablet, in the dark scheme and in English the journey and the slow imagery specs run in `tour-matrix`.
-    const noJourney = { testIgnore: [JOURNEY_SPEC, ...IMAGERY_PUBLISH_SPECS, ...PIPELINE_SPECS] };
     const tests = [
-        adminProject('admin-c360-ro', SPECS_GLOB, chromium('c360'), { testIgnore: PIPELINE_SPECS }),
-        adminProject('admin-m768-ro', SPECS_GLOB, chromium('m768'), noJourney),
+        // Every admin behaviour once, at the laptop in Romanian (DECISIONS-for-review.md §265), the heaviest first.
         adminProject('admin-l1440-ro', SPECS_GLOB, chromium('l1440')),
-        // The dark scheme: colours, rings and contrast are the scheme's (the visual audit of 2026-10-17 found the admin
-        // checked only in light); dealt to part 1 with admin-c360-ro.
-        adminProject('admin-l1440-dark', SPECS_GLOB, { ...chromium('l1440'), colorScheme: 'dark' }, noJourney),
-        adminProject('admin-l1440-en', SPECS_GLOB, chromium('l1440', 'en'), noJourney),
+        // The phone: the sheets, the navigation drawer and the touch targets differ; its slow imagery publishes are
+        // `repeat`'s (the publish does not depend on the window class).
+        adminProject('admin-c360-ro', SPECS_GLOB, chromium('c360'), { testIgnore: [...IMAGERY_PUBLISH_SPECS, ...PIPELINE_SPECS] }),
         adminProject('admin-harness', 'harness/**/*.spec.ts', chromium('l1440')),
         // The Setup Assistant's steps one by one (their bad paths, each from a seeded state): what they check is the
         // server's answers and the card's words, not the layout, which the journey and the tour check at every window
@@ -404,7 +420,8 @@ const BY_TIER: Readonly<Record<Tier, (adminPart: ShardRange | null) => E2eProjec
     nogl: noWebGlProjects,
     tour: tourProjects,
     'tour-matrix': tourMatrixProjects,
-    fn: functionalProjects,
+    fn: () => functionalProjects('fn'),
+    repeat: repeatProjects,
 };
 
 function isTier(value: string): value is Tier {
@@ -435,7 +452,7 @@ export function tiersFrom(value: string | undefined): readonly Tier[] {
  * (e2e/tour/admin-*.tour.ts, DECISIONS-for-review.md §34c): such a run starts the admin server and the emulators and
  * builds the admin's Hosting folder.
  */
-const ADMIN_TIERS: readonly Tier[] = ['admin', 'tour', 'tour-matrix'];
+const ADMIN_TIERS: readonly Tier[] = ['admin', 'tour', 'tour-matrix', 'repeat'];
 
 /** Whether a run of `tiers` needs the admin server and the emulators. */
 export function needsAdmin(tiers: readonly Tier[]): boolean {

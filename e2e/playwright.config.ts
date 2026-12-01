@@ -61,10 +61,11 @@ const SHARD = SHARD_RANGE === null ? null : shardOf(SHARD_RANGE);
 const ADMIN_PART = adminPartFrom(process.env['E2E_ADMIN_PART']);
 const SPLIT_REPORTER = SHARD !== null && (process.env['E2E_ADMIN_PART'] ?? '') !== '' ? [['./split-reporter.ts'] as const] : [];
 /**
- * A run of the `tour-matrix` tier alone (stage `tour-matrix`, in `all` after the `e2e` stage) keeps its reports next to
+ * A run of the `tour-matrix` or `repeat` tier alone (its own stage; `repeat` is nightly only) keeps its reports next to
  * the e2e stage's instead of over them: `reports/junit/e2e-tour-matrix.xml`, `reports/playwright-tour-matrix/`.
  */
-const REPORT_SUFFIX = TIERS.length === 1 && TIERS[0] === 'tour-matrix' ? '-tour-matrix' : '';
+const OWN_REPORT_TIERS: readonly string[] = ['tour-matrix', 'repeat'];
+const REPORT_SUFFIX = TIERS.length === 1 && OWN_REPORT_TIERS.includes(TIERS[0] ?? '') ? `-${TIERS[0] ?? ''}` : '';
 
 type WebServer = Extract<NonNullable<PlaywrightTestConfig['webServer']>, unknown[]>[number];
 

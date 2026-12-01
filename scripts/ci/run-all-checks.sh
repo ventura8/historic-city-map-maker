@@ -3,7 +3,7 @@
 #
 #   PIPELINE_STAGE=static bash scripts/ci/run-all-checks.sh
 #
-# Stages: static, tests, e2e, tour-matrix, build, sonar, deps, release, contract, quality (static+tests+e2e+build)
+# Stages: static, tests, e2e, tour-matrix, repeat (nightly), build, sonar, deps, release, contract, quality (static+tests+e2e+build)
 # and all (static, tests, e2e, tour-matrix, build, sonar; the default). Gates never run on the host: this wrapper builds the quality
 # image, then runs scripts/ci/in-container.sh inside it as the calling user, with the repository
 # mounted at the SAME absolute path (coverage report paths match Sonar's) and a throwaway HOME.
