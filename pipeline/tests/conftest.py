@@ -27,8 +27,10 @@ import os
 import signal
 import tempfile
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from hcm_pipeline.governor.actuate import GATE
 from hcm_pipeline.images import deterministic
 from hcm_pipeline.log import configure
 from hcm_pipeline.raster import gdal
@@ -78,6 +80,32 @@ def signals_restored() -> Iterator[None]:
     for number, handler in before.items():
         signal.signal(number, handler)
     assert not leaked, f"the test left these signal handlers changed: {leaked}"
+
+
+# A cool, idle computer on mains power with room to spare: what a worker's governor reads in the tests. Each `Worker.build` starts a
+# governor on the host's /proc and /sys, and the laptop running a full release check is hot and busy: the governor paused the process's
+# GATE and an integration test waited at a checkpoint for ever (test_worker_run, 2026-12-01).
+QUIET_HOST: dict[str, str] = {
+    "proc/stat": "cpu  0 0 0 100000 0 0 0 0 0 0\n",
+    "proc/meminfo": f"MemTotal: {16 * 1024 * 1024} kB\nMemAvailable: {12 * 1024 * 1024} kB\n",
+    "sys/class/thermal/thermal_zone0/type": "x86_pkg_temp\n",
+    "sys/class/thermal/thermal_zone0/temp": "45000\n",
+    "sys/class/power_supply/AC/type": "Mains\n",
+}
+
+
+@pytest.fixture(autouse=True)
+def quiet_host(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    root = tmp_path_factory.mktemp("host")
+    for name, text in QUIET_HOST.items():
+        path = Path(root, name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="ascii")
+    monkeypatch.setattr("hcm_pipeline.worker.worker.HOST_ROOT", root)
+    # The process-wide gate a governor closes: open for every test, whatever an earlier test's governor left.
+    GATE.resume()
+    yield
+    GATE.resume()
 
 
 @pytest.fixture

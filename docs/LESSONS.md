@@ -4932,3 +4932,9 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
     - Found by: timing every port call of a revoke on the emulators, idle and beside 24 busy loops. No poll, retry or un-awaited listener: every Firestore call is a round trip of a few ms idle and up to 2 to 5 s under load, and the file's first call also loads the client and opens its channel (1.5 s idle, 3 to 6 s loaded). The second test seeded 101 inbox items one by one, and `deleteCollection` (`functions/src/admin/revoke.ts`) deleted them one by one: over 200 sequential round trips.
     - Fix and pin: a page's deletes go together and the push devices, inbox and settings are forgotten together (`functions/src/admin/revoke.ts`), the test writes its 101 items together, and `openEmulators` (`functions/test/admin/world.ts`) opens the Firestore and Auth clients in a `beforeAll`, so no test pays for them. Beside 24 busy loops the second test went from 33 s to 16 s; the 60 s budget is unchanged.
     - **Under the emulators a test's time is its number of sequential round trips times a latency that load multiplies: count the round trips (the product's as well as the seeding's) before blaming the load.**
+
+859. **The pipeline's tests hung at 97 % on a hot, busy laptop** (2026-12-01).
+    - Seen: `pipeline-pytest` stopped for half an hour; a SIGABRT's faulthandler dump showed `test_worker_run` waiting in `Gate.hold` at a run's checkpoint.
+    - Cause: every `Worker.build` starts a governor on the host's `/proc` and `/sys`; on the hot, loaded machine running the release check it paused the process-wide `GATE`, and nothing opened it again.
+    - Fix: `pipeline/tests/conftest.py` gives every test a cool, idle host tree (`HOST_ROOT` patched) and opens `GATE` before and after each test.
+    - **A test reads no real host signal, and leaves no process-wide gate closed.**
