@@ -178,9 +178,6 @@ export function refreshStop(stop: { box: Rect | null; obscured: boolean }, eleme
     stop.obscured = stop.obscured && later.obscured;
 }
 
-/** How many frames a hidden or covered focus stop is measured again before it counts as such. */
-const FOCUS_SETTLE_FRAMES = 5;
-
 /**
  * Records where the focus is after a key press: the deep active element as a stop (when hidden or covered, measured
  * again for up to five frames, once the browser has scrolled it into view), or the focus leaving the page (Tab past the last
@@ -194,8 +191,10 @@ export async function recordFocus(): Promise<FocusEntry> {
         return { left: true };
     }
     const stop = { ...focusStopOf(active) };
+    // How many frames a hidden or covered stop is measured again: declared here, as the function runs in the page alone.
+    const settleFrames = 5;
     // A loaded machine may scroll the element into view a few frames late (S-A11-BAD-DOWNLOAD-NOT-APPROVED, 2026-12-01).
-    for (let frame = 0; frame < FOCUS_SETTLE_FRAMES && (stop.box === null || stop.obscured); frame += 1) {
+    for (let frame = 0; frame < settleFrames && (stop.box === null || stop.obscured); frame += 1) {
         await new Promise((resolve) => requestAnimationFrame(resolve));
         refreshStop(stop, active);
     }
