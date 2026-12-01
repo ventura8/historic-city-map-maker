@@ -169,6 +169,8 @@ export class PhotoMapSession {
     /** The open photo the camera last went to (null: none since the editor closed). */
     #revealed: string | null = null;
     #background: RasterLayerSpec | null = null;
+    /** The pick waiting for its click (Set direction), or null: the pin's redraw must not end it. */
+    #picking: Promise<LngLat | null> | null = null;
 
     constructor(factory: PhotoMapFactory | null, events: PhotoMapEvents) {
         this.#factory = factory;
@@ -277,15 +279,33 @@ export class PhotoMapSession {
             return;
         }
         draw.load(editedFeatures(location, area));
-        draw.setMode('select');
-        // Selected: it is dragged (Terra Draw), or a click on the map puts it there (the click tools, WCAG 2.5.7).
-        draw.select(PIN_FEATURE_ID);
+        this.#selectPin(draw);
+    }
+
+    /**
+     * Selected: the pin is dragged (Terra Draw), or a click on the map puts it there (the click tools, WCAG 2.5.7). A pick
+     * waiting for its click keeps it: setting the mode again cancels the pick, and the click then moved the pin instead of
+     * setting the direction (a draft redrawn by a late snapshot, lesson 857). The pin stays selected from before.
+     */
+    #selectPin(draw: PhotoDrawPort): void {
+        if (this.#picking === null) {
+            draw.setMode('select');
+            draw.select(PIN_FEATURE_ID);
+        }
     }
 
     /** The next click on the map (null when cancelled or without a map): what the camera looked at. */
     async pick(): Promise<LngLat | null> {
         const draw = await this.#drawing();
-        const target = draw === null ? null : await draw.pick();
+        if (draw === null) {
+            return null;
+        }
+        const picking = draw.pick();
+        this.#picking = picking;
+        const target = await picking;
+        if (this.#picking === picking) {
+            this.#picking = null;
+        }
         return target === null ? null : rounded(target);
     }
 

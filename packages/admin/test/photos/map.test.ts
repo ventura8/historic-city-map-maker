@@ -191,6 +191,40 @@ describe('PhotoMapSession', () => {
     });
 });
 
+/** Lesson 857: the pin redrawn while Set direction waits for its click keeps the pick. */
+describe('PhotoMapSession: a pick and the pin redrawn', () => {
+    it('happyPath_aPinRedrawnWhileAPickWaitsKeepsThePick', async () => {
+        const { map, maps } = session();
+        await map.attach(CONTAINER, OPTIONS);
+        await map.editPin({ lat: 44.43, lng: 26.1 });
+
+        const picked = map.pick();
+        await settle();
+        await map.editPin({ lat: 44.43, lng: 26.1 });
+        maps?.draw.resolvePick([26.2, 44.4]);
+
+        await expect(picked).resolves.toEqual([26.2, 44.4]);
+        await map.editPin({ lat: 44.44, lng: 26.1 });
+        expect([maps?.draw.mode, maps?.draw.selected]).toEqual(['select', PIN_FEATURE_ID]);
+    });
+
+    it('badPath_aPinTakenAwayWhileAPickWaitsEndsThePick', async () => {
+        const { map, maps } = session();
+        await map.attach(CONTAINER, OPTIONS);
+        await map.editPin({ lat: 44.43, lng: 26.1 });
+
+        const first = map.pick();
+        await settle();
+        const second = map.pick();
+        await settle();
+        await expect(first).resolves.toBeNull();
+        await map.editPin(null);
+
+        await expect(second).resolves.toBeNull();
+        expect(maps?.draw.mode).toBe('static');
+    });
+});
+
 describe('PhotoMapSession: the viewed area of an aerial photo', () => {
     it('happyPath_anAerialPhotosAreaIsLoadedBesideThePinAndReportsItsCorners', async () => {
         const maps = new FakeMaps();

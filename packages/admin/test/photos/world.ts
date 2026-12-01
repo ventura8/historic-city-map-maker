@@ -89,6 +89,8 @@ class FakeDraw implements PhotoDrawPort {
     }
 
     setMode(mode: 'static' | 'select'): void {
+        // As the drawing port does: a mode set ends a pick waiting for its click.
+        this.resolvePick(null);
         this.mode = mode;
     }
 
@@ -102,6 +104,8 @@ class FakeDraw implements PhotoDrawPort {
 
     pick(): Promise<[number, number] | null> {
         this.calls.push('pick');
+        // As the drawing port does: a new pick ends the one before.
+        this.resolvePick(null);
         return new Promise((resolve) => {
             this.#picked = resolve;
         });
