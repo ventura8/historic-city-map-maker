@@ -11,6 +11,7 @@ import { deleteApp, initializeApp, type App } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import type { CallableRequest } from 'firebase-functions/https';
+import { beforeAll } from 'vitest';
 
 import type { Caller, CallerToken } from '../../src/api/access.js';
 import { createAuthAdmin } from '../../src/adapters/auth-admin.js';
@@ -82,6 +83,12 @@ export interface Emulators {
 export function openEmulators(name: string): Emulators {
     requireEmulators();
     const app = initializeApp({ projectId: CONFIG.projectId }, name);
+    // A file's first Firestore and Auth calls load the clients and open their channels: seconds on a busy host, which the
+    // file's first test paid inside its own budget (lesson 858). Paid once here, before any test.
+    beforeAll(async () => {
+        await getFirestore(app, `${name}-warm`).doc('warm/up').get();
+        await getAuth(app).listUsers(1);
+    });
     let databases = 0;
     return {
         app,

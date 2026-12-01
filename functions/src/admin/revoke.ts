@@ -60,9 +60,8 @@ async function deleteCollection<T>(deps: RevokeDeps, collection: string, schema:
     do {
         const page = await deps.documents.query(collection, schema, { limit: FORGET_BATCH });
         const paths = [...page.documents, ...page.invalid].map((document) => document.path);
-        for (const path of paths) {
-            await deps.documents.delete(path);
-        }
+        // A page's deletes go together: one after another, a hundred round trips made a revoke wait on each (lesson 858).
+        await Promise.all(paths.map((path) => deps.documents.delete(path)));
         deleted = paths.length;
     } while (deleted === FORGET_BATCH);
 }
@@ -72,9 +71,11 @@ async function deleteCollection<T>(deps: RevokeDeps, collection: string, schema:
  * notifications (layer names, scene names, a paused budget) and an account invited again starts with none.
  */
 async function forgetNotifications(deps: RevokeDeps, uid: string): Promise<void> {
-    await deleteCollection(deps, FIRESTORE_PATHS.pushDevices(uid), pushDeviceDocSchema);
-    await deleteCollection(deps, FIRESTORE_PATHS.inbox(uid), inboxItemDocSchema);
-    await deps.documents.delete(FIRESTORE_PATHS.notifySettings(uid));
+    await Promise.all([
+        deleteCollection(deps, FIRESTORE_PATHS.pushDevices(uid), pushDeviceDocSchema),
+        deleteCollection(deps, FIRESTORE_PATHS.inbox(uid), inboxItemDocSchema),
+        deps.documents.delete(FIRESTORE_PATHS.notifySettings(uid)),
+    ]);
 }
 
 /**

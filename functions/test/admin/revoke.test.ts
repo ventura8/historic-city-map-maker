@@ -84,13 +84,15 @@ describe('admins.revoke', () => {
             ...{ push: true, pushKinds: ['job.failed'] },
             ...stamp,
         });
-        // More items than one page of deletes: the inbox goes page by page.
-        for (let index = 0; index < 101; index += 1) {
-            await world.documents.set(FIRESTORE_PATHS.inboxItem(admin, `job.failed~c~j${String(index)}~0`), inboxItemDocSchema, {
-                ...{ kind: 'job.failed', severity: 'error', params: { label: 'Corona' }, link: '#/jobs', createdAt: AT, read: false },
-                ...stamp,
-            });
-        }
+        // More items than one page of deletes: the inbox goes page by page. Written together, not a hundred round trips.
+        await Promise.all(
+            Array.from({ length: 101 }, (_, index) =>
+                world.documents.set(FIRESTORE_PATHS.inboxItem(admin, `job.failed~c~j${String(index)}~0`), inboxItemDocSchema, {
+                    ...{ kind: 'job.failed', severity: 'error', params: { label: 'Corona' }, link: '#/jobs', createdAt: AT, read: false },
+                    ...stamp,
+                }),
+            ),
+        );
         await world.documents.set(FIRESTORE_PATHS.pushDevice(owner, 'b'.repeat(32)), pushDeviceDocSchema, {
             ...{ token: 'e2e-fcm-token:owner-browser-0001', lang: 'en', createdAt: AT },
             ...{ updatedBy: owner, updatedAt: AT },
