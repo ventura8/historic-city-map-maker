@@ -101,6 +101,7 @@
         "katex": "0.19.1",
         "minimatch": "$minimatch",
         "re2js": "2.9.1",
-        "smol-toml": "1.9.1"
+        "smol-toml": "1.9.1",
+        "tar": "8.0.4"
     }
 }
