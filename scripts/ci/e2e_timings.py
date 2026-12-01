@@ -26,10 +26,7 @@ log = get_logger("e2e-timings")
 def timings_of(report: str) -> dict[str, float]:
     """Every test case of one JUnit report, its key to its duration in seconds (one decimal)."""
     durations: dict[str, float] = {}
-    root = ElementTree.parse(report).getroot()
-    if root is None:
-        return durations
-    for suite in root.iter("testsuite"):
+    for suite in ElementTree.parse(report).iter("testsuite"):
         project = suite.get("hostname", "")
         for case in suite.iter("testcase"):
             key = SEP.join((project, PurePosixPath(case.get("classname", "")).name, case.get("name", "")))
