@@ -119,12 +119,24 @@ export const FIRESTORE_NETWORK_PROBE: ExpectedConsoleError = {
     why: "Firestore's WebChannel probes the network with cleardot.gif when its channel stalls; the admin's CSP refuses it",
 };
 
+/**
+ * Firestore's SDK closes an idle write or listen stream with a `TYPE=terminate` request on its WebChannel; when the
+ * emulator already dropped that session (a long journey under a full run's load, 2026-12-01), it answers 400 for the
+ * unknown session and Chromium logs it. The stream is being closed either way; only that close request's 400.
+ */
+export const FIRESTORE_STREAM_CLOSED: ExpectedConsoleError = {
+    text: /status of 400/,
+    url: /\/google\.firestore\.v1\.Firestore\/(Write|Listen)\/channel\?.*&TYPE=terminate&/,
+    why: "Firestore's SDK closes an idle stream whose WebChannel session the emulator already dropped",
+};
+
 /** What every admin test expects in the console. */
 export const ADMIN_EXPECTED_CONSOLE_ERRORS: readonly ExpectedConsoleError[] = [
     PROBE_REFUSED,
     GOOGLE_RESOURCE_ABSENT,
     FIRESTORE_COMMIT_RETRIED,
     FIRESTORE_NETWORK_PROBE,
+    FIRESTORE_STREAM_CLOSED,
 ];
 
 /**

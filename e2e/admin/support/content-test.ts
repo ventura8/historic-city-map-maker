@@ -2,7 +2,14 @@ import { expect, test as base, testIdOf } from '../../support/test.js';
 import { GoogleConsent } from './consent.js';
 import { ContentWorld } from './content.js';
 import { EmulatorWorld } from './emulators.js';
-import { engineConsoleErrors, FIRESTORE_COMMIT_RETRIED, FIRESTORE_NETWORK_PROBE, GOOGLE_RESOURCE_ABSENT, PROBE_REFUSED } from './test.js';
+import {
+    engineConsoleErrors,
+    FIRESTORE_COMMIT_RETRIED,
+    FIRESTORE_NETWORK_PROBE,
+    FIRESTORE_STREAM_CLOSED,
+    GOOGLE_RESOURCE_ABSENT,
+    PROBE_REFUSED,
+} from './test.js';
 import { UpstreamControl } from './upstream.js';
 
 /**
@@ -30,6 +37,7 @@ export const test = base.extend<ContentFixtures>({
             GOOGLE_RESOURCE_ABSENT,
             FIRESTORE_COMMIT_RETRIED,
             FIRESTORE_NETWORK_PROBE,
+            FIRESTORE_STREAM_CLOSED,
             ...engineConsoleErrors(browserName),
         ]);
     },
