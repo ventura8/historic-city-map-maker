@@ -6,6 +6,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { AREA_ELEMENTS } from '../../../src/admin/areas/contribute.js';
 import type { ContributeIntentsPort, ContributeViewState } from '../../../src/admin/contribute/contribute-port.js';
+import { defineHcmContributePage } from '../../../src/admin/contribute/hcm-contribute-page.js';
 import { FakeArea } from '../editing/fake-area.js';
 import { adminState, cleanup, deep, deepAll, deepText, defineAll, FakeAdminApp, mount, updated } from '../shell/fake-app.js';
 
@@ -141,6 +142,23 @@ describe('<hcm-contribute-page>', () => {
         const { host } = await page(state({ status: 'loading', context: null }));
         expect(deepText(host)).toContain('Loading');
     });
+
+    it('badPath_rendersEmptyWhenAreaMissing', async () => {
+        defineHcmContributePage();
+        const app = new FakeAdminApp(adminState({ route: { id: 'contribute', params: ['bucharest'] } }));
+        app.areas.contribute = null;
+        const host = await mount<HTMLElement>(html`<hcm-contribute-page .app=${app} .state=${app.state}></hcm-contribute-page>`);
+        await updated(host);
+        expect(deepText(host).trim()).toBe('');
+    });
+
+    it('happyPath_refusedWithoutRetryAtAndFallbackCityName', async () => {
+        const refused = { role: 'moderator', status: 'refused' } as const;
+        const city = { ...CONTEXT.city, name: { ro: 'Bacău' } };
+        const { host } = await page(state({ context: { ...CONTEXT, city, request: refused } }));
+        expect(deepText(host)).toContain('Contribute to Bacău');
+        expect(deepAll(host, 'form')).toHaveLength(1);
+    });
 });
 
 describe('<hcm-contribute-page>: a suggestion', () => {
@@ -225,5 +243,18 @@ describe('<hcm-contribute-page>: a suggestion', () => {
         const host = await mount<HTMLElement>(html`<hcm-contribute-page .app=${app} .state=${app.state}></hcm-contribute-page>`);
         await updated(host);
         expect(deepText(host)).toContain('Contribuie la București');
+    });
+
+    it('happyPath_photoTitleFallbackInEnglishAndRomanian', async () => {
+        const roOnlyPhoto = { id: 'p2', title: { ro: 'Fără titlu' }, thumb: PIXEL };
+        const en = await page(state({ context: { ...CONTEXT, photo: roOnlyPhoto } }));
+        expect(deepText(en.host)).toContain('Fără titlu');
+
+        const area = new FakeArea<ContributeViewState, ContributeIntentsPort>(state({ context: { ...CONTEXT, photo: PHOTO } }));
+        const app = new FakeAdminApp(adminState({ locale: 'ro', route: { id: 'contribute', params: ['bucharest', 'p1'] } }));
+        app.areas.contribute = area;
+        const host = await mount<HTMLElement>(html`<hcm-contribute-page .app=${app} .state=${app.state}></hcm-contribute-page>`);
+        await updated(host);
+        expect(deepText(host)).toContain('Unde?');
     });
 });
