@@ -24,7 +24,7 @@ import {
     type ViewerError,
     type ViewerStorePort,
 } from '@hcm/ui';
-import { createViewerMapPort, type ViewerMapPort } from '@hcm/ui/map';
+import { createViewerMapPort, mapboxGeocoder, type GeocoderPort, type ViewerMapPort } from '@hcm/ui/map';
 import type { GamepadSurface } from '@hcm/ui/viewer/gamepad';
 
 import { configFromAttributes, readConfig, type Result } from './config/load.js';
@@ -36,7 +36,6 @@ import type { PreferenceStorage } from './core/preferences.js';
 import { colorSchemeOf, locationOf, storageOf } from './core/page-sources.js';
 import { createViewerStore, type ViewerStore } from './core/store.js';
 import { extraImports } from './extras/imports.js';
-import { mapboxGeocoder, type GeocoderPort } from './geocoding/geocoder.js';
 import { Controller } from './mount-controller.js';
 import { mapboxOf } from './mapbox-global.js';
 import { bootLocale, failBoot, languageOf, unlessFailed, withoutMapbox } from './mount-fail.js';

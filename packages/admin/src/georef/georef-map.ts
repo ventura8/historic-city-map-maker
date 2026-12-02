@@ -17,7 +17,7 @@ import {
     type LngLat,
 } from '@hcm/shared';
 import { PAIR_HIT_RADIUS, type BadgeTone } from '@hcm/ui/admin/georef/marker-badge';
-import type { RasterLayerSpec, Unsubscribe } from '@hcm/ui/map';
+import type { GeocodedPlace, RasterLayerSpec, Unsubscribe } from '@hcm/ui/map';
 import type { DrawChange, MapDrawPort } from '@hcm/ui/map/draw';
 
 import { PictureOverlays } from '../imagery/overlay.js';
@@ -35,6 +35,9 @@ export type { GeorefMapDeps } from './georef-map-deps.js';
 
 /** The georeferencer's map zooms out to about 150 km across a pane, the whole city and its surroundings. */
 const GEOREF_MIN_ZOOM = 8;
+
+/** Where Find a place takes the map: a few streets across, close enough to place a point. */
+const PLACE_ZOOM = 16;
 
 /** The reference's box as the map's frame, widened to the whole city when it is known. */
 export function referenceFrame(version: GeorefVersion | null, city: BBox | null = null): CityFrame | null {
@@ -150,6 +153,17 @@ export class GeorefMap {
     rotateBy(degrees: number | null): void {
         // A jump, as the linked views move it: an animated turn would keep turning the scan after the owner's next press.
         this.#handle?.port.flyTo({ bearing: degrees === null ? 0 : this.bearing - degrees }, { animate: false });
+    }
+
+    /** Places by name within the city (Find a place); rejects without a map. */
+    places(query: string, signal: AbortSignal): Promise<readonly GeocodedPlace[]> {
+        const search = this.#handle?.places?.bind(this.#handle);
+        return search === undefined ? Promise.reject(new Error('no map')) : search(query, signal);
+    }
+
+    /** The map at a place found, close enough to place a point. */
+    goTo(center: readonly [number, number]): void {
+        this.#handle?.port.flyTo({ center: [center[0], center[1]], zoom: PLACE_ZOOM });
     }
 
     zoomBy(delta: number): void {

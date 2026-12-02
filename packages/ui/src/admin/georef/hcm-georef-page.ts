@@ -23,6 +23,7 @@ import { when, withValue } from '../imagery/when.js';
 import { EMPTY } from '../shell/empty.js';
 import { contentText } from '../shell/text.js';
 import { trackAreaFunnels } from '../editing/area-funnel.js';
+import { defineHcmPlaceSearch } from './place-search.js';
 import { enterScreen, FullScreenInert, leaveScreen, screenElement } from './full-screen.js';
 import type { GeorefMenuOpen } from './georef-menu-host.js';
 import type * as GeorefMenuChunk from './georef-menu.js';
@@ -359,6 +360,7 @@ class HcmGeorefPage extends AreaPage<GeorefViewState, GeorefIntentsPort> {
 
 export function defineHcmGeorefPage(registry: CustomElementRegistry = customElements): void {
     defineHcmCompass(registry);
+    defineHcmPlaceSearch(registry);
     if (registry.get(HCM_GEOREF_PAGE_TAG) === undefined) {
         registry.define(HCM_GEOREF_PAGE_TAG, HcmGeorefPage);
     }

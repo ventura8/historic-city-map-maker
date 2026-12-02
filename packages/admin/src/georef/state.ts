@@ -3,7 +3,7 @@
  * reference, whether it takes points), the pairs being edited and the half pair, the transform and its fit, the city's
  * threshold, Save, the reference shown, the warped preview, the map and, on compact windows, which pane shows.
  */
-import type { MapPort } from '@hcm/ui/map';
+import type { GeocodedPlace, MapPort } from '@hcm/ui/map';
 import {
     bboxFromRecord,
     imagerySettingsOf,
@@ -279,4 +279,8 @@ export interface GeorefIntents {
     compassMap?(): MapPort | null;
     /** Turns the map by `degrees` clockwise on the screen; null: north up. */
     rotateMap(degrees: number | null): void;
+    /** Find a place: places by name within the city (Mapbox's geocoder); rejects when the map has none or the search failed. */
+    readonly searchPlaces?: (query: string, signal: AbortSignal) => Promise<readonly GeocodedPlace[]>;
+    /** The map goes to a place found. */
+    goToPlace?(center: readonly [number, number]): void;
 }

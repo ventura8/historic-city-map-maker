@@ -234,6 +234,14 @@ export const IMAGERY_STATES = {
         title: 'Georeferencer: the browser refused full screen, the page fills the window and says to click again or press F11',
         visit: 'specs/imagery/georeferencer.spec.ts',
     },
+    'georef.place-found': {
+        title: 'Georeferencer: Find a place, the places found under the box',
+        visit: 'specs/imagery/georef-map-moves.spec.ts',
+    },
+    'georef.place-none': {
+        title: 'Georeferencer: Find a place found nothing in the city and says what to try',
+        visit: 'specs/imagery/georef-map-moves.spec.ts',
+    },
     'georef.rmse-over': {
         title: 'Georeferencer: an error over the threshold, the warning',
         visit: 'specs/imagery/georeferencer.spec.ts',

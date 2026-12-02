@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { mapboxGeocoder } from '../../src/geocoding/geocoder.js';
+import { mapboxGeocoder } from '../../src/map/geocoder.js';
 
 describe('Mapbox geocoder', () => {
     it('requests temporary results within the city and maps the response', async () => {

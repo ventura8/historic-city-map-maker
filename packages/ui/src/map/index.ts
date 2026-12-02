@@ -48,3 +48,5 @@ export type { MapboxLoaderScope } from './mapbox-loader.js';
 export type { FrameScheduler } from './overlay-registry.js';
 export { browserAdapterEnv } from './env.js';
 export type { AdapterEnv, BrowserScope } from './env.js';
+export { mapboxGeocoder } from './geocoder.js';
+export type { GeocodedPlace, GeocoderPort } from './geocoder.js';

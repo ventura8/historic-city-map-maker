@@ -2,7 +2,7 @@ import { createLogger, type BBox } from '@hcm/shared';
 import { createRecordingSink } from '@hcm/test-support';
 import { FakeMap, FakeMapboxGl } from '@hcm/test-support/fake-map';
 import type { TerraDrawModules } from '@hcm/ui/map/draw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
     ADMIN_MAP_STYLE,
@@ -212,5 +212,32 @@ describe("the georeferencer's map", () => {
         handleOf(await created(target, { noThrow: true, minZoom: 8 }));
         expect(target.gl.map.options.dragPan).toEqual({ maxSpeed: 0 });
         expect(target.gl.map.options.minZoom).toBe(8);
+    });
+
+    it('happyPath_findAPlaceAsksMapboxWithinTheBoundsWithTheMapsToken @S-A16-HAPPY-GEOREF-PLACE-SEARCH', async () => {
+        const urls: URL[] = [];
+        const body = { features: [{ id: 'p1', geometry: { coordinates: [26.1, 44.42] }, properties: { name: 'Piața Unirii' } }] };
+        const target = world({
+            fetch: (url) => {
+                urls.push(url);
+                return Promise.resolve(new Response(JSON.stringify(body)));
+            },
+        });
+        const handle = handleOf(await created(target));
+        const places = await handle.places?.('Unirii', new AbortController().signal);
+        expect(places).toEqual([{ id: 'p1', title: 'Piața Unirii', subtitle: '', center: [26.1, 44.42] }]);
+        expect(urls[0]?.searchParams.get('bbox')).toBe(CITY.flat().join(','));
+        expect(urls[0]?.searchParams.get('access_token')).toBe('pk.admin');
+        expect(urls[0]?.searchParams.get('language')).toBe('ro');
+    });
+
+    it('badPath_aRefusedSearchRejectsAndThePagesFetchIsTheDefault @S-A16-BAD-GEOREF-PLACE-SEARCH-NONE', async () => {
+        const handle = handleOf(await created(world({ fetch: () => Promise.resolve(new Response('', { status: 401 })) })));
+        await expect(handle.places?.('Unirii', new AbortController().signal)).rejects.toThrow('Geocoding failed (401)');
+        const real = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ features: [] })));
+        const plain = handleOf(await created(world()));
+        expect(await plain.places?.('Unirii', new AbortController().signal)).toEqual([]);
+        expect(real).toHaveBeenCalled();
+        real.mockRestore();
     });
 });

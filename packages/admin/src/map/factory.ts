@@ -16,7 +16,7 @@ import {
     type UiLocale,
     type ViewerLocale,
 } from '@hcm/shared';
-import { createMapboxPort, type AdapterEnv, type MapboxGl, type MapPort } from '@hcm/ui/map';
+import { createMapboxPort, mapboxGeocoder, type AdapterEnv, type GeocodedPlace, type MapboxGl, type MapPort } from '@hcm/ui/map';
 import { createClickDrawPort, createTerraDrawPort, type MapDrawPort, type TerraDrawModules } from '@hcm/ui/map/draw';
 
 import { createMapPreview, type MapPreview } from './preview.js';
@@ -58,6 +58,8 @@ export interface AdminMapHandle {
     draw(): Promise<MapDrawPort>;
     /** Removes the map (and the drawing tools); a new page visit creates a new one. */
     destroy(): void;
+    /** Places by name within the map's bounds (Mapbox's forward geocoder with the map's token; never stored). */
+    places?(query: string, signal: AbortSignal): Promise<readonly GeocodedPlace[]>;
 }
 
 export type AdminMapResult =
@@ -79,6 +81,15 @@ export interface AdminMapDeps {
     /** The browser parts of the adapter (the node tests pass fakes); the page's `window` by default. */
     readonly env: AdapterEnv;
     readonly log: Logger;
+    /** The network for the place search; the page's `fetch` by default. */
+    readonly fetch?: (url: URL, init: { signal: AbortSignal }) => Promise<Response>;
+}
+
+/** What the place search asks with: the map's token, bounds and language. */
+interface PlaceScope {
+    readonly token: string;
+    readonly bounds: BBox;
+    readonly locale: UiLocale;
 }
 
 class Handle implements AdminMapHandle {
@@ -89,10 +100,19 @@ class Handle implements AdminMapHandle {
     /** The drawing tools once made: they leave the map before it is removed. */
     #tools: MapDrawPort | null = null;
 
-    constructor(port: ProjectableMapPort, deps: AdminMapDeps) {
+    readonly #scope: PlaceScope;
+
+    constructor(port: ProjectableMapPort, deps: AdminMapDeps, scope: PlaceScope) {
         this.port = port;
         this.#deps = deps;
+        this.#scope = scope;
         this.preview = createMapPreview(port, deps.env.frames);
+    }
+
+    places(query: string, signal: AbortSignal): Promise<readonly GeocodedPlace[]> {
+        const fetcher = this.#deps.fetch ?? ((url: URL, init: { signal: AbortSignal }) => globalThis.fetch(url, init));
+        const { token, bounds, locale } = this.#scope;
+        return mapboxGeocoder(fetcher).search({ query, bounds, token, locale: mapLocale(locale), signal });
     }
 
     draw(): Promise<MapDrawPort> {
@@ -213,7 +233,7 @@ class Factory implements AdminMapFactory {
             port.destroy();
             return { ok: false, reason: failure };
         }
-        return { ok: true, map: new Handle(port, this.#deps) };
+        return { ok: true, map: new Handle(port, this.#deps, { token, bounds: options.bounds, locale: options.locale }) };
     }
 }
 

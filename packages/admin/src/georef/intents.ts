@@ -248,6 +248,10 @@ function pageIntents(actions: GeorefIntentActions): Pick<GeorefIntents, PageInte
         zoomBy: (delta) => {
             actions.map.zoomBy(delta);
         },
+        searchPlaces: (query, signal) => actions.map.places(query, signal),
+        goToPlace: (center) => {
+            actions.map.goTo(center);
+        },
         setMapFocus: (focused) => {
             actions.map.setCrosshair(focused);
         },

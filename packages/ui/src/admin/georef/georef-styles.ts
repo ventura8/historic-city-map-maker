@@ -110,6 +110,12 @@ export const georefStyles = [
             max-inline-size: 100%;
         }
 
+        /* Find a place: the rest of the toggles' row (its own line on a phone). */
+        hcm-place-search {
+            flex: 1 1 18rem;
+            max-inline-size: 32rem;
+        }
+
         hcm-scan-viewer,
         hcm-admin-map {
             grid-row: 2;

@@ -1,7 +1,10 @@
-/** Display-only forward geocoding; callers own debounce, cancellation and result lifetime. */
+/**
+ * Display-only forward geocoding (the viewer's search and the georeferencer's Find a place); callers own debounce, cancellation and
+ * result lifetime.
+ */
 import type { BBox, LngLat, ViewerLocale } from '@hcm/shared';
 
-interface GeocodingResult {
+export interface GeocodedPlace {
     readonly id: string;
     readonly title: string;
     readonly subtitle: string;
@@ -17,7 +20,7 @@ interface GeocodingQuery {
 }
 
 export interface GeocoderPort {
-    search(query: GeocodingQuery): Promise<readonly GeocodingResult[]>;
+    search(query: GeocodingQuery): Promise<readonly GeocodedPlace[]>;
 }
 
 interface Feature {

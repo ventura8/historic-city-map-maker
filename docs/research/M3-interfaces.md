@@ -1532,3 +1532,7 @@ Older versions may have no measurement. To audit an offline city snapshot with N
 `node scripts/dev/resolution-shortfalls.mjs < city-snapshot.json`. Supply a `layers` array
 with each layer's id, currentVersion and maxzoom, and a `versions` object keyed by version id.
 Each output row gives the layer, version, published zoom and supported zoom.
+
+### Addendum (2026-12-02): Find a place on the reference map
+
+The georeferencer's map has **Find a place** in the row of the panes' toggles (`<hcm-place-search>`, `packages/ui/src/admin/georef/place-search.ts`). A name and Find (or Enter) ask Mapbox's forward geocoder (`mapboxGeocoder`, moved from the engine to `@hcm/ui/map` so the viewer and the admin share it) within the map's bounds, in the admin's language, with the admin map's token (`AdminMapHandle.places`); the answers are shown, never stored, and one picked flies the map there at zoom 16. Nothing found, a search that does not answer, and no map each say so in `ro` and `en`. No new function: `api.mapbox.com` is already in the admin's CSP. S-A16-HAPPY-GEOREF-PLACE-SEARCH, S-A16-BAD-GEOREF-PLACE-SEARCH-NONE; tour states `georef.place-found`, `georef.place-none`.

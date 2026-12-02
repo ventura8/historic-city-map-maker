@@ -138,6 +138,10 @@ export interface GeorefIntentsPort {
     compassMap?(): MapPort | null;
     /** Turns the map by `degrees` clockwise on the screen; null: north up. */
     rotateMap(degrees: number | null): void;
+    /** Find a place: places by name within the city; rejects when the search failed. */
+    readonly searchPlaces?: (query: string, signal: AbortSignal) => Promise<readonly PlaceFoundPort[]>;
+    /** The map goes to a place found. */
+    goToPlace?(center: readonly [number, number]): void;
     toggle(id: string): void;
     cancelHalf(): void;
     /** The context menu's Add a point here: Add pairs on, then that end exactly as a click there. */
@@ -167,4 +171,12 @@ export interface GeorefIntentsPort {
     nudgeMap(dx: number, dy: number): void;
     setLinked(linked: boolean): void;
     scanMoved(camera: ScanCameraPort): void;
+}
+
+/** A place Find a place found (Mapbox's geocoder, never stored). */
+export interface PlaceFoundPort {
+    readonly id: string;
+    readonly title: string;
+    readonly subtitle: string;
+    readonly center: readonly [number, number];
 }

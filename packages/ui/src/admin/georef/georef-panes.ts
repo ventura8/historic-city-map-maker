@@ -387,7 +387,24 @@ function linkToggle(context: GeorefContext): TemplateResult {
         >
         ${deleteSelected(context)}
         ${when(!fitted, () => html`<span class="note" data-state="link-no-fit">${contentText(locale, 'adminContent.georef.linkViewsNoFit')}</span>`)}
+        ${placeSearch(context)}
     </div>`;
+}
+
+/**
+ * Find a place, in the row of the panes' toggles: in the panes' shared first row it squeezed a phone's map to a strip, and in a row
+ * of its own it pushed the panes down (2026-12-02).
+ */
+function placeSearch(context: GeorefContext): TemplateResult {
+    const { locale, view, intents } = context;
+    return html`<hcm-place-search
+        class="places"
+        .locale=${locale}
+        .search=${view.map === 'ready' ? intents?.searchPlaces : undefined}
+        @hcm-place=${(event: Detail<{ center: readonly [number, number] }>) => {
+            intents?.goToPlace?.(event.detail.center);
+        }}
+    ></hcm-place-search>`;
 }
 
 export function panes(context: GeorefContext): TemplateResult {

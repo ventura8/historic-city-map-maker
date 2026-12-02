@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test';
 
+import { expectStateSound } from '../../../support/state-check.js';
 import { mapFacts, mapIdle } from '../../../support/map.js';
+import { adminVisit } from '../../../tour/states.js';
 import { ADMIN_LOCK, expect, test } from '../../support/test.js';
 import { georefText, openGeoreferencer, removePair, showPane } from './georef.js';
 import { readyImagery } from './world.js';
@@ -51,6 +53,8 @@ test(
             adminWorld.accounts.owner.uid,
         );
         await imagery.script({ attempts: [{ outcome: 'no-match' }] });
+        // A mouse drag, as on a desktop (the phone's one pane at a time is S-A122's).
+        await page.setViewportSize({ width: 1440, height: 900 });
         await openGeoreferencer(page, lang);
         await showPane(page, lang, 'map');
         await page.locator('.map-pane').scrollIntoViewIfNeeded();
@@ -131,5 +135,70 @@ test(
             window.scrollTo(0, 0);
         });
         expect((await page.locator('.panes').boundingBox())?.y ?? 768).toBeLessThan(768 - 120);
+    },
+);
+
+const GEOCODER = '**/search/geocode/v6/forward?**';
+
+test(
+    'Find a place takes the map to a street found in the city',
+    { tag: ['@S-A16-HAPPY-GEOREF-PLACE-SEARCH', '@S-A16-BAD-GEOREF-PLACE-SEARCH-NONE'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const imagery = await readyImagery(
+            { emulators: adminWorld.emulators, api: mockApiRequest, upstream },
+            adminWorld.accounts.owner.uid,
+        );
+        await imagery.script({ attempts: [{ outcome: 'no-match' }] });
+        const asked: URL[] = [];
+        let answer: 'found' | 'none' | 'down' = 'found';
+        // Mapbox's geocoder is an external boundary: mocked, never reached.
+        await page.route(GEOCODER, (route) => {
+            asked.push(new URL(route.request().url()));
+            if (answer === 'down') {
+                // An answer that is not the geocoder's (a captive portal, a proxy page): the search failed.
+                return route.fulfill({ status: 200, contentType: 'text/html', body: '<p>offline</p>' });
+            }
+            const features =
+                answer === 'none'
+                    ? []
+                    : [
+                          {
+                              id: 'unirii',
+                              geometry: { coordinates: [26.1027, 44.4268] },
+                              properties: { name: 'Piața Unirii', place_formatted: 'București' },
+                          },
+                      ];
+            return route.fulfill({ json: { features } });
+        });
+        await openGeoreferencer(page, lang);
+        await showPane(page, lang, 'map');
+        await mapIdle(page);
+        const box = page.getByRole('searchbox', { name: georefText(lang, 'adminContent.georef.place.label') });
+        const find = page.getByRole('button', { name: georefText(lang, 'adminContent.georef.place.find'), exact: true });
+
+        await box.fill('Piața Unirii');
+        await find.click();
+        const found = page.getByRole('button', { name: 'Piața Unirii, București' });
+        await expect(found).toBeVisible();
+        // Within the city's box, in the admin's language, with the admin map's token.
+        expect(asked[0]?.searchParams.get('bbox')?.split(',').map(Number)).toHaveLength(4);
+        expect(asked[0]?.searchParams.get('language')).toBe(lang);
+        await expectStateSound(page, adminVisit('georef.place-found', lang));
+        await found.click();
+        await mapIdle(page);
+        const facts = await mapFacts(page);
+        expect(facts.center[0]).toBeCloseTo(26.1027, 3);
+        expect(facts.center[1]).toBeCloseTo(44.4268, 3);
+        expect(facts.zoom).toBe(16);
+
+        // Bad: a name not in the city says what to try; a search that does not answer says to check the connection.
+        answer = 'none';
+        await box.fill('Atlantis');
+        await box.press('Enter');
+        await expect(page.getByText(georefText(lang, 'adminContent.georef.place.none', { query: 'Atlantis' }))).toBeVisible();
+        await expectStateSound(page, adminVisit('georef.place-none', lang));
+        answer = 'down';
+        await find.click();
+        await expect(page.getByText(georefText(lang, 'adminContent.georef.place.failed'))).toBeVisible();
     },
 );
