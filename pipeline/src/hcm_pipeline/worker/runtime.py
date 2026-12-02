@@ -4,10 +4,13 @@ The job's configuration (its id, the city, the lease owner `worker:<workerId>` t
 documents through `worker.step`, the objects routed between the work folder and signed URLs, USGS through the server,
 no secret at all; the delivery's download, STAC and Overpass as `run` builds them, behind the same address guard (and,
 under `--emulators`, sealed to this machine). The steps are the pipeline's own, unchanged. The bucket's lifecycle has no
-arm on this computer: `housekeeping.py` sweeps the work folder after each claim.
+arm on this computer: `housekeeping.py` sweeps the work folder after each claim. A run's scratch goes in `SCRATCH_DIR` of the work
+folder, on the disk the owner gave the worker, never the container's `/tmp` (a tmpfs held in RAM: 16 GB on the laptop, where a join
+needed 17.2; 2026-12-02); one job runs at a time, so what a crashed run left there goes before the next starts.
 """
 
 import os
+import shutil
 import time
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -42,6 +45,21 @@ EXECUTION: Final = "worker"
 # Mounted by the starter file (`-v hcm-ai-files:/ai/files -v hcm-ai-box:/ai/box`): empty folders of the image otherwise.
 AI_ROOT: Final = Path("/ai")
 StepsFactory = Callable[[], Mapping[str, JobStep]]
+
+
+# The runs' scratch inside the work folder (a dot: no city's id starts so, and the sweep walks only a city's folder).
+SCRATCH_DIR: Final = ".scratch"
+
+
+def clear_scratch(root: Path) -> Path:
+    """`root` made and emptied of what an earlier run left (a crash or a power cut: `TemporaryDirectory` never cleaned up)."""
+    root.mkdir(parents=True, exist_ok=True)
+    for left in root.iterdir():
+        if left.is_dir() and not left.is_symlink():
+            shutil.rmtree(left, ignore_errors=True)
+        else:
+            left.unlink(missing_ok=True)
+    return root
 
 
 class NoSecrets:
@@ -144,5 +162,11 @@ class WorkerRuntime:
         once `asked_to_release` (this computer was paused) does."""
         config = worker_config(self._args, self._worker_id, job_id)
         timing = self._state.timing
-        settings = RunSettings(heartbeat_seconds=timing.heartbeat_seconds, asked_to_stop=asked_to_stop, asked_to_release=asked_to_release)
+        scratch = clear_scratch(self._args.work / SCRATCH_DIR)
+        settings = RunSettings(
+            heartbeat_seconds=timing.heartbeat_seconds,
+            asked_to_stop=asked_to_stop,
+            asked_to_release=asked_to_release,
+            scratch_root=scratch,
+        )
         return JobRunner(config, self.services(config), self._steps(), settings).run()

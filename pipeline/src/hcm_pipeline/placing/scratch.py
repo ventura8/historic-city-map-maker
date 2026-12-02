@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Final
 
 from hcm_pipeline.contract import Errors
-from hcm_pipeline.jobs import StepFailedError
+from hcm_pipeline.jobs import NoRoomError
 
 GIGABYTE: Final = 1_000_000_000
 
@@ -22,13 +22,13 @@ def gigabytes(size: int) -> str:
     return f"{math.ceil(size / GIGABYTE * 10) / 10:.1f}"
 
 
-def no_room(folder: Path, needed: int, free: int) -> StepFailedError:
+def no_room(folder: Path, needed: int, free: int) -> NoRoomError:
     params = {"needed": gigabytes(needed), "free": gigabytes(free), "folder": str(folder)}
-    return StepFailedError(Errors.IMPORT_NO_ROOM, f"{needed} bytes needed to render the series in {folder}, {free} free", params)
+    return NoRoomError(Errors.IMPORT_NO_ROOM, f"{needed} bytes needed to render the series in {folder}, {free} free", params, needed)
 
 
 def require_room(folder: Path, needed: int) -> None:
-    """StepFailedError(`importNoRoom`) when the disk holding `folder` has less than `needed` bytes free."""
+    """NoRoomError(`importNoRoom`) when the disk holding `folder` has less than `needed` bytes free."""
     free = shutil.disk_usage(folder).free
     if free < needed:
         raise no_room(folder, needed, free)

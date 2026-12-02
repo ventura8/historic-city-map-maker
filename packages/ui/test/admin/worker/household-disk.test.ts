@@ -92,6 +92,23 @@ describe('<hcm-worker-household>: the disk', () => {
         expect(await axeViolations(element)).toEqual([]);
     });
 
+    it('badPath_aJobTooBigForTheDiskSaysItWentToAnotherComputerAndTheFix @S-A62-BAD-ROOM-SHORT', async () => {
+        const household = oneComputer({ disk: { workBytes: 2 * GB, freeBytes: 16 * GB, floorBytes: 10 * GB, roomNeedBytes: 17 * GB } });
+        const element = await list(household, 'ro');
+
+        const note = deep(element, '[data-room-short]');
+        expect(note.getAttribute('role')).toBe('status');
+        expect(note.textContent).toContain(t('adminWorkerHousehold.roomShort', { need: '17,0', free: '16,0' }, 'ro'));
+        expect(note.textContent).toContain(t('adminWorkerHousehold.roomShort2', {}, 'ro'));
+        expect(deepAll(element, '[data-low-disk]')).toHaveLength(0);
+        expect(await axeViolations(element)).toEqual([]);
+    });
+
+    it('happyPath_noJobLeftForTheDisk_noRoomNote @S-A62-HAPPY-ROOM-CLAIM', async () => {
+        const element = await list(oneComputer({ disk: { workBytes: 2 * GB, freeBytes: 40 * GB, floorBytes: 10 * GB } }));
+        expect(deepAll(element, '[data-room-short]')).toHaveLength(0);
+    });
+
     it.each([
         ['a worker that never said its disk', { disk: null }],
         ['a computer being removed', { removal: { step: 'asked' as const, docker: false, keep: false } }],

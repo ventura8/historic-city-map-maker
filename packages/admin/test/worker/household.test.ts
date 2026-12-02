@@ -196,6 +196,18 @@ describe('the disk of each computer', () => {
         household.stop();
     });
 
+    it('badPath_aJobLeftForTheDiskShowsItsNeed @S-A62-BAD-ROOM-SHORT', async () => {
+        const world = contentWorld();
+        const seen = before(world, 30);
+        const roomShort = { jobId: 'jn-mx0y3mkc', needBytes: 17 * GB, freeBytes: 4 * GB, at: at(seen) };
+        world.store.docs.set(FIRESTORE_PATHS.worker(CITY, WORKER), workerDoc(seen, { disk: { ...disk, at: at(seen) }, roomShort }));
+        const household = householdOf(world);
+        await settle();
+
+        expect(household.state.computers).toMatchObject([{ id: WORKER, disk: { ...disk, roomNeedBytes: 17 * GB } }]);
+        household.stop();
+    });
+
     it('badPath_anOlderOutcomeDoesNotAnswerANewerRequest @S-A62-BAD-FREE-SPACE', async () => {
         const world = contentWorld();
         world.store.docs.set(

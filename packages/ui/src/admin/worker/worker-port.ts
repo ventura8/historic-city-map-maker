@@ -160,7 +160,13 @@ export interface ComputerViewPort {
     readonly removal: Omit<WorkerRemoval, 'askedAt'> | null;
     readonly revoked: boolean;
     /** Cleanup item 6: the worker's disk (null: not said), "Free space now" pending, and what the last one freed. */
-    readonly disk: { readonly workBytes: number; readonly freeBytes: number; readonly floorBytes: number } | null;
+    readonly disk: {
+        readonly workBytes: number;
+        readonly freeBytes: number;
+        readonly floorBytes: number;
+        /** 2026-12-02: a queued job needs this much room, more than the disk has free: the computer left it to another one. */
+        readonly roomNeedBytes?: number;
+    } | null;
     readonly freeing: boolean;
     readonly freed: { readonly bytes: number; readonly at: string } | null;
     /** M20 §22: the scanned maps it shares with the other computers now, how far, or stopped for today; null otherwise. */

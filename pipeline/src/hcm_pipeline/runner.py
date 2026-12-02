@@ -68,6 +68,7 @@ from hcm_pipeline.jobs import (
     Done,
     JobContext,
     LeaseLostError,
+    NoRoomError,
     PausedRunError,
     ReleasedRunError,
     RunFlags,
@@ -182,6 +183,9 @@ class RunSettings:
     asked_to_release: Callable[[], bool] = lambda: False
     # Each step's wall-time limit in seconds, over `STEP_LIMIT_SECONDS` (the rest keep `DEFAULT_STEP_LIMIT_SECONDS`).
     step_limits: Mapping[str, float] = field(default_factory=dict)
+    # 2026-12-02 (jn-mx0y3mkc): the folder the job's scratch goes in; the worker's is on its disk-backed `/work`, never the container's
+    # `/tmp`, a tmpfs held in RAM (16 GB on the laptop). None: the system's temporary folder (Cloud Run).
+    scratch_root: Path | None = None
 
     def limit_of(self, step: str) -> float:
         return float(self.step_limits.get(step, STEP_LIMIT_SECONDS.get(step, DEFAULT_STEP_LIMIT_SECONDS)))
@@ -208,7 +212,10 @@ class JobRunner:
         flags = RunFlags(self._settings.asked_to_stop, asked_to_release=self._settings.asked_to_release)
         heartbeat = Heartbeat(self._services.store, self._path, self._config.lease_owner, flags, self._services.clock)
         heartbeat.interval = self._settings.heartbeat_seconds or heartbeat.interval
-        with tempfile.TemporaryDirectory(prefix=f"hcm-{self._config.job_id}-") as scratch, heartbeat, sigterm_raises(flags):
+        root = self._settings.scratch_root
+        if root is not None:
+            root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=f"hcm-{self._config.job_id}-", dir=root) as scratch, heartbeat, sigterm_raises(flags):
             return self._leased(decision.record, flags, Path(scratch), only)
 
     def _leased(self, record: Record, flags: RunFlags, scratch: Path, only: str | None) -> RunOutcome:
@@ -230,12 +237,21 @@ class JobRunner:
 
     def _broke(self, ctx: JobContext, error: Exception) -> RunOutcome:
         """A step that failed fails the job, a crash too (with a code), but a full disk on the owner's computer hands it back."""
-        if self._config.execution == "worker" and disk_full(error):
-            return self._disk_full(ctx)
+        handed_back = self._handed_back(ctx, error)
+        if handed_back is not None:
+            return handed_back
         if isinstance(error, StepFailedError):
             return self._failed(ctx, error)
         LOG.exception("job %s crashed in %s", ctx.job.id, ctx.step or "start")
         return self._fail_job(ctx, StepFailedError(Errors.INTERNAL, f"{type(error).__name__}: {error}"))
+
+    def _handed_back(self, ctx: JobContext, error: Exception) -> RunOutcome | None:
+        """On the owner's computer a full disk, or one too small for the job, hands the job back; None elsewhere."""
+        if self._config.execution != "worker":
+            return None
+        if disk_full(error):
+            return self._disk_full(ctx)
+        return self._no_room(ctx, error) if isinstance(error, NoRoomError) else None
 
     def _stopped(self, ctx: JobContext, stop: RunStoppedError) -> RunOutcome:
         if isinstance(stop, LeaseLostError):
@@ -419,6 +435,21 @@ class JobRunner:
         self._log.warn(
             "this computer's disk is full, so the work stopped; the job goes back to the queue without using a try. "
             "Free space on the computer (Free space now on its card in Settings, Computers), then it continues from this step",
+            ctx.step or None,
+        )
+        return RunOutcome.DISK_FULL
+
+    def _no_room(self, ctx: JobContext, error: NoRoomError) -> RunOutcome:
+        """2026-12-02: the step found, before it wrote, that this computer's disk is too small for the job: it records the need
+        (`diskNeedBytes`) and goes back without using an attempt; a computer with that much room plus a margin claims it next."""
+        fields: Record = {"diskNeedBytes": error.need_bytes}
+        if ctx.step and self._current(ctx.step).status == "running":
+            fields = {**fields, **self._pending(ctx, ctx.step)}
+        ctx.update_job(fields)
+        self._log.warn(
+            f"this computer has too little free disk for this job ({error}); the job goes back to the queue without using a try "
+            "and a computer with enough room takes it. To run it here, make room on this computer (Free space now on its card "
+            "in Settings, Computers)",
             ctx.step or None,
         )
         return RunOutcome.DISK_FULL

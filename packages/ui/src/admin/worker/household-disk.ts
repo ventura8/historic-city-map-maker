@@ -18,6 +18,20 @@ function gigabytes(locale: UiLocale, bytes: number): string {
     return new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bytes / GB);
 }
 
+/**
+ * 2026-12-02: a queued job needs more room than this disk has: what happened (the job went to another computer), why (how much it
+ * needs, how much is free) and the fix (Free space now, or room made on the computer, so this one can take such jobs too).
+ */
+function roomWords({ t, locale }: PartContext, disk: NonNullable<ComputerViewPort['disk']>): TemplateResult {
+    if (disk.roomNeedBytes === undefined) {
+        return html``;
+    }
+    const need = gigabytes(locale, disk.roomNeedBytes);
+    return html`<p class="note" role="status" data-room-short>
+        ${t('adminWorkerHousehold.roomShort', { need, free: gigabytes(locale, disk.freeBytes) })} ${t('adminWorkerHousehold.roomShort2')}
+    </p>`;
+}
+
 /** The disk's line and, below its floor, the warning. */
 function diskWords(context: PartContext, disk: NonNullable<ComputerViewPort['disk']>): TemplateResult {
     const { t, locale } = context;
@@ -26,7 +40,7 @@ function diskWords(context: PartContext, disk: NonNullable<ComputerViewPort['dis
         >${t('adminWorkerHousehold.disk', { used: gigabytes(locale, disk.workBytes), free })}</span
     >`;
     if (disk.freeBytes >= disk.floorBytes) {
-        return line;
+        return html`${line}${roomWords(context, disk)}`;
     }
     const floor = gigabytes(locale, disk.floorBytes);
     return html`${line}

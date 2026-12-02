@@ -14088,6 +14088,28 @@
             "notes": "Worker cleanup brief items 1 and 6 (2026-11-14; docs/research/M7-local-worker.md). Tests: functions/test/worker/cleanup.test.ts, e2e/admin/specs/imagery/household.spec.ts (tour state worker.household-low-disk), packages/ui/test/admin/worker/household-disk.test.ts."
         },
         {
+            "id": "S-A62-HAPPY-ROOM-CLAIM",
+            "behaviour": "A62",
+            "area": "admin",
+            "path": "happy",
+            "title": "A computer with room for a job's recorded disk need takes it",
+            "asserts": "worker.claim from a computer whose free disk holds the job's diskNeedBytes plus the 2 GB margin -> the job is taken (starting) and an earlier roomShort on the worker's document is cleared; the computers' list shows no room note",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Join jn-mx0y3mkc of 2026-12-02 (docs/research/M7-local-worker.md, Room before a claim). Tests: functions/test/worker/room.test.ts, packages/ui/test/admin/worker/household-disk.test.ts."
+        },
+        {
+            "id": "S-A62-BAD-ROOM-SHORT",
+            "behaviour": "A62",
+            "area": "admin",
+            "path": "bad",
+            "title": "A computer too small for a job leaves it to another computer and the list says why and the fix",
+            "asserts": "worker.claim from a computer whose free disk is below the job's diskNeedBytes plus the margin -> no job, the job stays queued (a smaller job behind it is still taken), roomShort with the job, its need and the free bytes on the worker's document; the computers' list says the job needs that many GB, this computer has that many, it went to another computer, nothing is lost, and to press Free space now or make room (ro and en)",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Join jn-mx0y3mkc of 2026-12-02 (docs/research/M7-local-worker.md, Room before a claim). Tests: functions/test/worker/room.test.ts, packages/admin/test/worker/household.test.ts, packages/ui/test/admin/worker/household-disk.test.ts."
+        },
+        {
             "id": "S-A62-HAPPY-FREE-SPACE",
             "behaviour": "A62",
             "area": "admin",
@@ -14878,6 +14900,28 @@
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "Resilience audit and cleanup brief of 2026-11-14 (docs/research/M7-local-worker.md, crashes and the worker's disk). Test: pipeline/tests/unit/test_runner_resilience.py."
+        },
+        {
+            "id": "S-P04-HAPPY-ROOM-NEED",
+            "behaviour": "P04",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A disk too small for a job on the owner's computer hands it back with its need",
+            "asserts": "joinNoRoom or importNoRoom found before a step writes on a worker -> the run ends disk-full without using a try, the step is pending, the job records diskNeedBytes and the log says a computer with enough room takes it; the run's scratch is in /work/.scratch on the worker's disk (never the tmpfs /tmp), emptied of a crashed run's leftovers before the next",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Join jn-mx0y3mkc of 2026-12-02: 17.2 GB needed in a 16 GB tmpfs /tmp. Test: pipeline/tests/unit/test_runner_room.py."
+        },
+        {
+            "id": "S-P04-BAD-ROOM-NEED-CLOUD",
+            "behaviour": "P04",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "Too small a disk in Cloud Run still fails the job with the room message",
+            "asserts": "joinNoRoom in a Cloud Run execution -> the job fails with apiError.imagery.joinNoRoom and records no diskNeedBytes",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Join jn-mx0y3mkc of 2026-12-02. Test: pipeline/tests/unit/test_runner_room.py."
         },
         {
             "id": "S-P04-HAPPY-UPLOAD-VERIFIED",

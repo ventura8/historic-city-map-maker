@@ -12,7 +12,7 @@ from pathlib import Path
 
 from hcm_pipeline.contract import Errors
 from hcm_pipeline.geo import MercatorBox, zoom_resolution
-from hcm_pipeline.jobs import JobContext, StepFailedError
+from hcm_pipeline.jobs import JobContext, NoRoomError, StepFailedError
 from hcm_pipeline.join.plan import Part
 from hcm_pipeline.model import JoinParams
 from hcm_pipeline.placing.scratch import gigabytes
@@ -49,11 +49,11 @@ def needed_to_align(sizes: Sequence[int], window: int) -> int:
     return max(sum(sorted(sizes)[-SCANS_AT_ONCE:]), needed_to_merge(sizes, window))
 
 
-def no_room(folder: Path, needed: int, free: int, why: str) -> StepFailedError:
+def no_room(folder: Path, needed: int, free: int, why: str) -> NoRoomError:
     """`joinNoRoom` with how much the join needs and how much is free, the numbers the message shows (the admin links it to the
     worker's disk, where Free space now is)."""
     params = {"needed": gigabytes(needed), "free": gigabytes(free)}
-    return StepFailedError(Errors.JOIN_NO_ROOM, f"{why}: {needed} bytes needed in {folder}, {free} free", params)
+    return NoRoomError(Errors.JOIN_NO_ROOM, f"{why}: {needed} bytes needed in {folder}, {free} free", params, needed)
 
 
 def require_room(ctx: JobContext, needed: int) -> None:

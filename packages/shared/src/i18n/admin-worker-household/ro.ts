@@ -48,6 +48,10 @@ export const ro = {
     'adminWorkerHousehold.lowDisk': 'Discul lui e aproape plin: mai are {free} GB liberi.',
     'adminWorkerHousehold.lowDisk2': 'Nu mai primește lucru nou pentru hartă până nu are cel puțin {floor} GB liberi.',
     'adminWorkerHousehold.lowDisk3': 'Apasă Eliberează spațiu acum ca să șteargă lucrul nefolosit, sau fă loc pe acel calculator.',
+    'adminWorkerHousehold.roomShort':
+        'O lucrare de hartă din coadă are nevoie de {need} GB liberi pe disc, iar acest calculator are {free} GB, așa că a lăsat-o altui calculator.',
+    'adminWorkerHousehold.roomShort2':
+        'Nu se pierde nimic. Ca acest calculator să poată lua și astfel de lucrări, apasă Eliberează spațiu acum sau fă loc pe discul lui.',
     'adminWorkerHousehold.rename': 'Redenumește',
     'adminWorkerHousehold.name': 'Numele calculatorului',
     'adminWorkerHousehold.save': 'Salvează numele',

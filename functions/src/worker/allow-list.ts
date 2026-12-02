@@ -38,6 +38,8 @@ export const WORKER_JOB_FIELDS: ReadonlySet<string> = new Set([
     'step',
     'steps',
     'progress',
+    // 2026-12-02: the disk the run found it needs when this computer had too little (`room.ts`).
+    'diskNeedBytes',
     'updatedAt',
     'updatedBy',
 ]);

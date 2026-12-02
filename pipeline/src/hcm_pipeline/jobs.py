@@ -50,6 +50,15 @@ class StepFailedError(Exception):
         self.params = {key: str(value) for key, value in (params or {}).items()}
 
 
+class NoRoomError(StepFailedError):
+    """The scratch disk holds less than the step needs, found before it writes (`joinNoRoom`, `importNoRoom`). On the owner's computer
+    the job goes back with `diskNeedBytes`, so only a computer with that much room claims it again (2026-12-02)."""
+
+    def __init__(self, code: str, message: str, params: Mapping[str, ParamValue], need_bytes: int) -> None:
+        super().__init__(code, message, params)
+        self.need_bytes = need_bytes
+
+
 class StepTimeLimitError(StepFailedError):
     """A step ran past its wall-time limit (`contract.STEP_LIMIT_SECONDS`): raised at its next checkpoint, so the job fails with one
     clear line instead of holding the computer's queue (live 2026-11-12: an hour in `locate` on a KH-5 frame)."""

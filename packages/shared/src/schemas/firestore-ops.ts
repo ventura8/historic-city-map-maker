@@ -234,6 +234,8 @@ export const jobDocSchema = z.strictObject({
      * waits `LOST_HAND_OVER_MS` before it takes it again, so another computer of the owner's takes it first.
      */
     lostOn: z.array(z.string().regex(WORKER_ID_PATTERN)).max(10).optional(),
+    /** 2026-12-02: the scratch disk the job needs, as a run too short of room estimated it (`functions/src/worker/room.ts`). */
+    diskNeedBytes: z.number().int().min(0).optional(),
     /**
      * M3: how many times the publisher started this job's publish (`PUBLISH_MAX_ATTEMPTS`; every delivery of a start task
      * counts, so a publish that keeps failing ends instead of streaming its COG to Mapbox again and again).

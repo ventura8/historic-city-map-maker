@@ -29,6 +29,7 @@ import { at, leaseOwnerOf, requireGreen, requireWorker, type WorkerCall } from '
 import { automaticHold, holdBack, type HoldBack } from './household.js';
 import { imageState, paired } from './pairing.js';
 import { removalOrder, reportRemoval } from './removal.js';
+import { recordShort, roomFor, shortOf } from './room.js';
 
 export type ClaimDeps = Pick<Ports, 'documents' | 'clock' | 'log' | 'jobs'>;
 
@@ -88,19 +89,20 @@ function handedOver(job: JobDoc, now: Date, workerId: string): boolean {
 function claimable(
     job: JobDoc | undefined,
     now: Date,
-    call: Pick<Claim, 'runs' | 'films' | 'archives' | 'workerId'>,
+    call: Pick<Claim, 'runs' | 'films' | 'archives' | 'workerId' | 'disk'>,
     jobId: string,
 ): job is JobDoc {
     return job !== undefined && CLAIM_RULES.every((rule) => rule(job, now)) && takesHere(job, now, call, jobId);
 }
 
-/** What the claiming worker itself decides: the computers that lost it, the types it runs, the films and archives it holds. */
-function takesHere(job: JobDoc, now: Date, call: Pick<Claim, 'runs' | 'films' | 'archives' | 'workerId'>, jobId: string): boolean {
+/** What the claiming worker itself decides: the computers that lost it, the types it runs, the films and archives it holds, its disk. */
+function takesHere(job: JobDoc, now: Date, call: Pick<Claim, 'runs' | 'films' | 'archives' | 'workerId' | 'disk'>, jobId: string): boolean {
     return (
         handedOver(job, now, call.workerId) &&
         runsHere(call.runs, job.type) &&
         filmHere(job, jobId, call.films) &&
-        archiveHere(job, call.archives)
+        archiveHere(job, call.archives) &&
+        roomFor(job, call.disk)
     );
 }
 
@@ -122,17 +124,26 @@ function claimed(job: JobDoc, call: WorkerCall, now: Date): JobDoc {
 function seen(worker: WorkerDoc, call: WorkerCall & DiskWord & { readonly share?: WorkerShare }, now: Date, jobId?: string): WorkerDoc {
     const state = jobId === undefined ? { state: 'idle' as const } : { state: 'busy' as const, jobId };
     const share = call.share === undefined ? {} : { share: call.share };
-    const previous = omit(worker, ['jobId', 'autoHold', 'share']);
+    const previous = omit(worker, ['jobId', 'autoHold', 'share', 'roomShort']);
     const base = { ...previous, ...share, ...state, lastSeenAt: at(now), updatedBy: call.uid, updatedAt: at(now) };
     return withDisk(base, call, now);
 }
 
 /** The first of the city's claimable jobs this worker takes, or null. */
 async function takeFirst(deps: ClaimDeps, call: Claim, now: Date): Promise<string | null> {
-    for (const jobId of await candidates(deps, call, now)) {
+    const queued = await queuedJobs(deps, call);
+    for (const jobId of queued.filter((job) => claimable(job.data, now, call, job.id)).map((job) => job.id)) {
         if (await take(deps, call, jobId, now)) {
             return jobId;
         }
+    }
+    // 2026-12-02: a job left only for this disk is said on the worker's document (`room.ts`).
+    const short = shortOf(
+        queued.filter((job) => claimable(job.data, now, omit(call, ['disk']), job.id)),
+        call.disk,
+    );
+    if (short !== undefined) {
+        await recordShort(deps, call, short, now);
     }
     return null;
 }
@@ -162,7 +173,7 @@ function take(deps: ClaimDeps, call: Claim, jobId: string, now: Date): Promise<b
 }
 
 /** The oldest queued local jobs of the city, oldest first (index `jobs`: `runOn`, `status`, `createdAt`). */
-async function candidates(deps: ClaimDeps, call: Claim, now: Date): Promise<string[]> {
+async function queuedJobs(deps: ClaimDeps, call: Claim): Promise<{ readonly id: string; readonly data: JobDoc }[]> {
     const found = await deps.documents.query(FIRESTORE_PATHS.jobs(call.cityId), jobDocSchema, {
         where: [
             ['runOn', '==', 'local'],
@@ -171,7 +182,7 @@ async function candidates(deps: ClaimDeps, call: Claim, now: Date): Promise<stri
         orderBy: ['createdAt', 'asc'],
         limit: CLAIM_SCAN,
     });
-    return found.documents.filter((job) => claimable(job.data, now, call, job.id)).map((job) => job.id);
+    return found.documents.map((job) => ({ id: job.id, data: job.data }));
 }
 
 /**
@@ -188,7 +199,8 @@ async function candidates(deps: ClaimDeps, call: Claim, now: Date): Promise<stri
  * answered `paused` with who, when and until when (`pause`); a job the owner paused is taken by nobody.
  * Resilience (2026-11-14, `cleanup.ts`): the job this worker's document says it runs, still in its run, was orphaned by a power cut
  * or a crash of this computer (it claims only when it runs nothing) and is queued again with its attempt given back; a disk below
- * the worker's floor takes no job (`lowDisk`); the held jobs' states (`jobStates`) and the admin's "Free space now" (`freeSpace`)
+ * the worker's floor takes no job (`lowDisk`), and a job whose recorded need (`diskNeedBytes`) the disk cannot hold is left to
+ * another computer (`room.ts`: `roomShort` on the worker's document); the held jobs' states (`jobStates`) and the admin's "Free space now" (`freeSpace`)
  * come with the answer.
  */
 async function workerClaim(

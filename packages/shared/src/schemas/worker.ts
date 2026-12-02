@@ -148,6 +148,11 @@ export const workerDocSchema = z.strictObject({
      * floor under which it takes no job, and when.
      */
     disk: z.strictObject({ workBytes: byteCount, freeBytes: byteCount, floorBytes: byteCount, at: timestampSchema }).optional(),
+    /**
+     * 2026-12-02: the last claim left a queued job to another computer because this disk had too little room for it (the job's
+     * `diskNeedBytes` plus the margin); dropped by the next claim that finds none such.
+     */
+    roomShort: z.strictObject({ jobId: idSchema, needBytes: byteCount, freeBytes: byteCount, at: timestampSchema }).optional(),
     /** "Free space now" (`worker.manage` `freeSpace`): when the admin asked; dropped once the worker said it freed space since. */
     freeSpaceAskedAt: timestampSchema.optional(),
     /** What the worker's last "Free space now" freed, and when (the worker's word, with a claim). */

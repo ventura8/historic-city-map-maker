@@ -1167,3 +1167,22 @@ and can take a job immediately. A quiet worker may still work when it has no cal
 
 Claims and run completion read the worker inside the transaction that updates it. Otherwise a claim or completion begun before Resume
 could write its earlier copy of the owner's pause back afterward.
+
+## Addendum of 2026-12-02: room before a claim (join jn-mx0y3mkc)
+
+The laptop's worker claimed a join and failed at `merge`: 17.2 GB needed, 16.2 GB free in `/tmp`, the container's tmpfs held in RAM,
+while the root disk was 97 % full.
+
+- **Scratch on the work disk.** A run's scratch is a temporary folder in `/work/.scratch` (`worker/runtime.py` `SCRATCH_DIR`,
+  `RunSettings.scratch_root`), on the disk the owner gave the worker, never `/tmp`. One job runs at a time, so what a crashed run left
+  there is deleted before the next run starts. Cloud Run keeps the system's temporary folder.
+- **The need, recorded.** The join's room estimate (`join/room.py`) and an import's canvas (`placing/scratch.py`) raise `NoRoomError`
+  with the bytes needed, before anything is written. On a worker the runner records `diskNeedBytes` on the job (an allowed job field of
+  `worker.step`), sets the step `pending` and ends `disk-full`: `worker.end` `released` with `diskFull` queues the job again with its
+  attempt given back. In Cloud Run the job fails with `joinNoRoom` / `importNoRoom` as before.
+- **The claim.** `worker.claim` (`functions/src/worker/room.ts`) skips a job whose `diskNeedBytes` plus `DISK_NEED_MARGIN_BYTES`
+  (2 GB) is more than the free bytes the claim said; another computer with room takes it. When a job was left only for room, the
+  worker's document gets `roomShort` (job, need, free, when); the next claim clears it. The computers' list says, in ro and en, that a
+  queued job needs N GB, this computer has M GB, it went to another computer, nothing is lost, and to press Free space now or make
+  room (`adminWorkerHousehold.roomShort`, `roomShort2`). Scenarios: `S-A62-HAPPY-ROOM-CLAIM`, `S-A62-BAD-ROOM-SHORT`,
+  `S-P04-HAPPY-ROOM-NEED`, `S-P04-BAD-ROOM-NEED-CLOUD`.
