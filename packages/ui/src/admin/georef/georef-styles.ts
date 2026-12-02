@@ -122,6 +122,11 @@ export const georefStyles = [
             margin: 0;
         }
 
+        /* The hint under the tools keeps its room while empty: a hint that came moved the panes under the pointer (2026-12-02). */
+        p.note.hint {
+            min-block-size: 2lh;
+        }
+
         /* A version without a scan says so where the scan would be. */
         .scan-pane > p.note[data-state='no-scan'] {
             grid-row: 2;

@@ -215,7 +215,7 @@ export { LANDSAT_MAX_CITY_CLOUD_PCT, LANDSAT_MAX_OFFSET_PX, landsatClear } from 
 export { LANDSAT_MONTHS, LANDSAT_SEARCH_MAX_CLOUD, LEAF_ON_MONTHS, USGS_DATASETS } from './schemas/landsat.js';
 export { isLandsatDataset, landsatReportSchema, landsatYearsOf } from './schemas/landsat.js';
 export type * from './schemas/landsat.js';
-export { JOIN_MAX_FRAMES, type CityImagery, type ImagerySettings } from './schemas/imagery-settings.js';
+export { DRAWN_MAP_THRESHOLD_M, JOIN_MAX_FRAMES, type CityImagery, type ImagerySettings } from './schemas/imagery-settings.js';
 export {
     CHECKPOINT_KINDS,
     GCP_ORIGINS,

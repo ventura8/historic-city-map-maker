@@ -11,6 +11,8 @@
  * Once they change, every figure and the preview are a refit through the pairs, and the page says so.
  */
 import {
+    DRAWN_MAP_THRESHOLD_M,
+    mapThresholdM,
     enabledGcps,
     fitTransform,
     GEOREF_TRANSFORMS,
@@ -19,6 +21,7 @@ import {
     type Gcp,
     type Georef,
     type GeorefTransform,
+    type ImagerySettings,
     type LayerVersionDoc,
 } from '@hcm/shared';
 
@@ -128,4 +131,27 @@ export function shownFit(fitted: Fitted, own: OwnFit | null, edited: boolean, th
 export function baseOf(doc: LayerVersionDoc): { readonly pairs: readonly Gcp[]; readonly transform: GeorefTransform } {
     const georef = doc.georef;
     return georef === undefined ? { pairs: [], transform: 'affine' } : { pairs: georef.gcps, transform: georef.transform };
+}
+
+/**
+ * The error a version's fit is held to in the georeferencer (the owner, 2026-11-28: 15 m for surveyed frames and satellites, up to 40 m
+ * for an old hand-drawn plan). A drawn map (an upload or an archive series) earns 1 mm of its paper at its stated scale (`mapThresholdM`,
+ * M20 §5); with no scale, `DRAWN_MAP_THRESHOLD_M`. Never under the city's own threshold. A USGS frame keeps the city's.
+ */
+
+/** True for a map drawn on paper: an archive series or an uploaded scan (a crop or a regeoref of one keeps its source). */
+function drawn(doc: LayerVersionDoc): boolean {
+    return doc.origin === 'archive' || doc.source?.kind === 'upload';
+}
+
+export function versionThresholdM(
+    settings: Pick<ImagerySettings, 'rmseThresholdM' | 'mapThresholdMaxM'>,
+    doc: LayerVersionDoc | null,
+): number {
+    const city = settings.rmseThresholdM;
+    if (doc === null || !drawn(doc)) {
+        return city;
+    }
+    const scaled = mapThresholdM(city, doc.archive?.scaleDenominator, settings.mapThresholdMaxM);
+    return scaled ?? Math.max(city, DRAWN_MAP_THRESHOLD_M);
 }

@@ -83,7 +83,22 @@ export class HcmButton extends LitElement {
                 color: var(--md-sys-color-primary);
             }
 
-            :host([disabled]) button {
+            /* A toggle shows its state (live use, 2026-12-02: a tonal Add pairs looked on while it was off, and clicks added nothing):
+               off, outlined whatever its variant; on, the tonal fill. */
+            :host(:not([variant='text'])) button[aria-pressed='false'] {
+                border: 1px solid var(--md-sys-color-outline-variant);
+                background: none;
+                color: var(--md-sys-color-on-surface-variant);
+            }
+
+            :host(:not([variant='text'])) button[aria-pressed='true'] {
+                border: 1px solid transparent;
+                background: var(--md-sys-color-secondary-container);
+                color: var(--md-sys-color-on-secondary-container);
+            }
+
+            :host([disabled]) button,
+            :host([disabled]:not([variant='text'])) button[aria-pressed] {
                 background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
                 color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
             }

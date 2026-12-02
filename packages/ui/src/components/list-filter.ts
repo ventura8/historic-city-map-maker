@@ -136,7 +136,9 @@ export class HcmListFilter extends LitElement {
 
     protected override updated(changed: PropertyValues<this>): void {
         super.updated(changed);
-        const input = this.renderRoot.querySelector('input');
+        // Only a new value is written into the box: any other redraw (a live list turning `empty` on) left what was typed but not
+        // yet told (a value set by a tool, with only `change`) wiped out, and the Jobs filter "did not stick" (2026-12-02).
+        const input = changed.has('value') ? this.renderRoot.querySelector('input') : null;
         if (input !== null && input.value !== this.value) {
             input.value = this.value;
         }
@@ -153,7 +155,10 @@ export class HcmListFilter extends LitElement {
     }
 
     readonly #input = (event: Event): void => {
-        this.#set((event.target as HTMLInputElement).value);
+        const value = (event.target as HTMLInputElement).value;
+        if (value !== this.value) {
+            this.#set(value);
+        }
     };
 
     readonly #key = (event: KeyboardEvent): void => {
@@ -192,6 +197,7 @@ export class HcmListFilter extends LitElement {
                     spellcheck="false"
                     .value=${this.value}
                     @input=${this.#input}
+                    @change=${this.#input}
                     @keydown=${this.#key}
                 />
                 ${clear}

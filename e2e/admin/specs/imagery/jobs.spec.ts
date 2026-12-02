@@ -294,3 +294,52 @@ test(
         await expect(page.locator('hcm-jobs-page [data-free-space]')).toHaveCount(0);
     },
 );
+
+test(
+    'The Jobs filter keeps what is typed and narrows the list to the job',
+    { tag: ['@S-A18-HAPPY-JOBS-FILTER', '@S-A18-BAD-JOBS-FILTER-NONE'] },
+    async ({ page, lang, content }) => {
+        await seedCity(content, AT);
+        for (const wait of WAITS) {
+            await seedJob(
+                content,
+                wait.id,
+                {
+                    ...IMPORT,
+                    status: wait.status,
+                    waitReason: wait.waitReason,
+                    versionId: wait.id,
+                    retryAt: RETRY_AT,
+                    createdBy: content.uid,
+                },
+                AT,
+            );
+        }
+        await page.goto(content.address(lang, 'jobs', { map: false }));
+        const rows = page.locator('ul.rows > li');
+        await expect(rows).toHaveCount(WAITS.length);
+        const box = page.getByRole('searchbox', { name: text(lang, 'adminContent.common.filterLabel') });
+
+        // Typed key by key, as a person types: the text stays in the box and the list keeps only that job.
+        await box.click();
+        await page.keyboard.type('units');
+        await expect(box).toHaveValue('units');
+        await expect(rows).toHaveCount(1);
+        // A job changes while the filter is on (the list is live): the typed text and the narrowed list stay.
+        await seedJob(content, 'usgs', { ...IMPORT, status: 'running', versionId: 'usgs', createdBy: content.uid, progress: 0.4 }, AT);
+        await expect(page.locator('ul.rows')).toBeVisible();
+        await expect(box).toHaveValue('units');
+        await expect(rows).toHaveCount(1);
+        // Back from a job's page, the box still holds the text.
+        await rows.first().getByRole('link').first().click();
+        await expect(box).toHaveValue('units');
+        await expect(rows).toHaveCount(1);
+
+        // Bad: a text no job has says so and Clear filter brings every job back.
+        await box.fill('nothing-like-this');
+        await expect(page.getByText(text(lang, 'adminContent.common.filterNone', { query: 'nothing-like-this' }))).toBeVisible();
+        await page.getByRole('button', { name: text(lang, 'adminContent.common.filterReset') }).click();
+        await expect(box).toHaveValue('');
+        await expect(rows).toHaveCount(WAITS.length);
+    },
+);

@@ -56,6 +56,24 @@ describe('<hcm-button>', () => {
         expect(shadowPart(button, 'button').getAttribute('aria-pressed')).toBe('false');
     });
 
+    it('happyPath_aTonalToggleLooksOffUntilPressed @S-A16-HAPPY-GEOREF-ADD-PAIRS-STATE', async () => {
+        const button = await fixture<HcmButton>(html`<hcm-button variant="tonal" .pressed=${false}>Add pairs</hcm-button>`);
+        const inner = shadowPart(button, 'button');
+        // Off: outlined, no fill (live use, 2026-12-02: it looked on while clicks added nothing).
+        expect(getComputedStyle(inner).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        button.pressed = true;
+        await button.updateComplete;
+        expect(getComputedStyle(inner).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    });
+
+    it('badPath_aDisabledToggleLooksDisabledOnOrOff @S-A16-BAD-GEOREF-ADD-PAIRS-LOCKED', async () => {
+        const off = await fixture<HcmButton>(html`<hcm-button variant="tonal" disabled .pressed=${false}>Add pairs</hcm-button>`);
+        const plain = await fixture<HcmButton>(html`<hcm-button variant="tonal" disabled>Go</hcm-button>`);
+        expect(getComputedStyle(shadowPart(off, 'button')).backgroundColor).toBe(
+            getComputedStyle(shadowPart(plain, 'button')).backgroundColor,
+        );
+    });
+
     it('badPath_aButtonThatIsNoToggleStatesNoPressedState', async () => {
         const button = await fixture<HcmButton>(html`<hcm-button>Go</hcm-button>`);
 

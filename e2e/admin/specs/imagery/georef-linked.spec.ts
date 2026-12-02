@@ -216,3 +216,34 @@ test(
         await expect(together).toBeDisabled();
     },
 );
+
+test(
+    'Turn left on the whole scan stays turned when the window changes size',
+    { tag: ['@S-A16-HAPPY-GEOREF-TURN-KEPT', '@S-A16-BAD-GEOREF-TURN-KEPT-UPRIGHT'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const imagery = await readyImagery(
+            { emulators: adminWorld.emulators, api: mockApiRequest, upstream },
+            adminWorld.accounts.owner.uid,
+        );
+        await imagery.script({ attempts: [{ outcome: 'no-match' }] });
+        await openGeoreferencer(page, lang);
+        // The whole scan, as a long strip opens: zoomed out to the fit.
+        await scanPane(page, lang).focus();
+        for (let step = 0; step < 12; step += 1) {
+            await page.keyboard.press('-');
+        }
+        const size = page.viewportSize() ?? { width: 1440, height: 900 };
+        // Bad: a resize with the scan upright keeps it upright.
+        await page.setViewportSize({ width: size.width - 30, height: size.height });
+        await expect.poll(() => scanAngle(page)).toBeCloseTo(0, 3);
+
+        await page
+            .getByRole('group', { name: georefText(lang, 'adminContent.georef.turn.scan') })
+            .getByRole('button', { name: georefText(lang, 'adminContent.georef.turn.left') })
+            .click();
+        await expect.poll(() => scanAngle(page)).toBeCloseTo(-15, 3);
+        // A scrollbar or the window changes the pane's size: the turned scan was put back upright (2026-12-02).
+        await page.setViewportSize(size);
+        await expect.poll(() => scanAngle(page)).toBeCloseTo(-15, 3);
+    },
+);

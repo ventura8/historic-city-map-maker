@@ -19,7 +19,7 @@ import { frameOf, type CityFrame } from '../layers/map-session.js';
 import { Store } from '../state/store.js';
 import { loadGeorefExtras, publishedOf, type ExtrasLoader } from './extras.js';
 import { BaseLayers } from './base-layers.js';
-import { baseOf, fitOf, ownFitOf, shownFit, type OwnFit } from './fit-view.js';
+import { baseOf, fitOf, ownFitOf, shownFit, versionThresholdM, type OwnFit } from './fit-view.js';
 import { GeorefMap, referenceFrame } from './georef-map.js';
 import { deviceRatio, georefPicturesOf, type GeorefPictures } from './georef-pictures.js';
 import { showGhost, type GhostDeps } from './ghosts.js';
@@ -272,7 +272,6 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
             this.#cityFrame = frameOf(city);
             this.#suggestions.setCity(this.#cityFrame.bounds);
             this.#frame();
-            this.#cell.update({ thresholdM: imagerySettingsOf(city.imagery).rmseThresholdM });
             this.#refit(this.#cell.state.pairs, this.#cell.state.transform);
         }
     }
@@ -366,10 +365,11 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
 
     #refit(pairs: readonly Gcp[], transform: GeorefTransform): void {
         const dirty = transform !== this.#base.transform || !samePairs(pairs, this.#base.pairs);
-        const { thresholdM } = this.#cell.state;
+        // A hand-drawn plan is held to more than a frame (`versionThresholdM`); the city's settings may come after the version.
+        const thresholdM = versionThresholdM(imagerySettingsOf(this.#city.state.doc?.data.imagery), this.#doc.state.doc?.data ?? null);
         const fitted = shownFit(fitOf(transform, pairs, thresholdM), this.#own, dirty, thresholdM);
         this.#transform = fitted.transform;
-        this.#cell.update({ pairs, transform, fit: fitted.view, dirty, canUndo: this.#history.canUndo, refusal: null });
+        this.#cell.update({ pairs, transform, fit: fitted.view, dirty, canUndo: this.#history.canUndo, refusal: null, thresholdM });
         dropGone(this.#moving, pairs);
         this.#map.showPairs(pairs, this.#cell.state.selected);
         this.#map.setTones(tonesOf(fitted.view.residuals, thresholdM));

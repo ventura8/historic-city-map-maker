@@ -47,6 +47,8 @@ export const AUTO_MIN_MEASURED_PCT = 70;
  * default (1 mm of its paper, never under the city's own), and the bounds an owner may set it to. Here because this module is a leaf.
  */
 export const DEFAULT_MAP_THRESHOLD_MAX_M = 60;
+/** The owner, 2026-11-28: an old hand-drawn plan with no stated scale is held to 40 m in the georeferencer (15 m stays for frames). */
+export const DRAWN_MAP_THRESHOLD_M = 40;
 export const MAP_THRESHOLD_MAX_RANGE = { min: 15, max: 200 } as const;
 
 /**

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import { defineHcmListFilter, hashQuery, withHashQuery, type HcmListFilter } from '../../src/components/list-filter.js';
-import { cleanup, fixture, recordEvents } from '../helpers.js';
+import { cleanup, fixture, recordEvents, shadowPart } from '../helpers.js';
 
 defineHcmListFilter();
 
@@ -47,6 +47,30 @@ describe('<hcm-list-filter>', () => {
         expect(filter.value).toBe('');
         expect(events.at(-1)).toEqual({ query: '' });
         expect(await axeViolations(filter)).toEqual([]);
+    });
+
+    it('happyPath_aValueSetWithOnlyChangeSticksThroughARedraw @S-A18-HAPPY-JOBS-FILTER', async () => {
+        const filter = await filterOf();
+        const events = recordEvents(filter, 'hcm-filter');
+        const input = shadowPart(filter, 'input') as HTMLInputElement;
+        input.value = 'units';
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        filter.empty = true;
+        await filter.updateComplete;
+        expect(input.value).toBe('units');
+        expect(filter.value).toBe('units');
+        // The same value again (input then change) is said once.
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(events).toHaveLength(1);
+    });
+
+    it('badPath_aRedrawWithoutANewValueLeavesTheTypedTextAlone @S-A18-BAD-JOBS-FILTER-NONE', async () => {
+        const filter = await filterOf();
+        const input = shadowPart(filter, 'input') as HTMLInputElement;
+        input.value = 'half typed';
+        filter.empty = true;
+        await filter.updateComplete;
+        expect(input.value).toBe('half typed');
     });
 
     it('happyPath_theQueryLivesInTheHash', async () => {

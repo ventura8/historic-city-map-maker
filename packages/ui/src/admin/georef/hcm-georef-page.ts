@@ -39,6 +39,12 @@ export const HCM_GEOREF_PAGE_TAG = 'hcm-georef-page';
 
 const log = createLogger('georef-page');
 
+/** Why the browser refused full screen, for the logs: a policy or the browser itself, or a click no person made. */
+function refusedLog(gesture: boolean): void {
+    const reason = gesture ? 'fullscreen-denied' : 'fullscreen-no-gesture';
+    log.info('the browser refused full screen; the page fills the window instead', { reason, gesture });
+}
+
 class HcmGeorefPage extends AreaPage<GeorefViewState, GeorefIntentsPort> {
     static override readonly fillsPage: boolean = true;
 
@@ -148,6 +154,8 @@ class HcmGeorefPage extends AreaPage<GeorefViewState, GeorefIntentsPort> {
         }
     }
 
+    #guide: { readonly id: string; readonly open: boolean } | null = null;
+
     /** The version a Save just queued, once (the page then opens it). */
     #newlySaved(): string | null {
         const saved = this.view?.saved ?? null;
@@ -187,12 +195,21 @@ class HcmGeorefPage extends AreaPage<GeorefViewState, GeorefIntentsPort> {
             addAtCentres: () => {
                 this.#addAtCentres();
             },
+            guideOpen: this.#guideOpen(view, version),
             full: this.full,
             fullRefused: this.fullRefused,
             toggleFull: () => {
                 this.#setFull(!this.full);
             },
         };
+    }
+
+    /** The guide's first state for this version (open while it has no pairs), kept while the version stays open. */
+    #guideOpen(view: GeorefViewState, version: GeorefVersionPort): boolean {
+        if (this.#guide?.id !== version.id) {
+            this.#guide = { id: version.id, open: view.pairs.length === 0 };
+        }
+        return this.#guide.open;
     }
 
     /** On: the browser's own full screen on this page, or the in-page maximise when it refuses; off: both left. */
@@ -203,6 +220,8 @@ class HcmGeorefPage extends AreaPage<GeorefViewState, GeorefIntentsPort> {
             void leaveScreen();
             return;
         }
+        // Asked inside the click (a person's press is the browser's condition): a click without one, as an automated tool's, is refused.
+        const gesture = (globalThis.navigator as Partial<Navigator>).userActivation?.isActive ?? true;
         void enterScreen(this).then((shown) => {
             // Left (Esc, its button) while the browser was still entering: leave the browser's full screen too.
             if (shown && !this.full) {
@@ -210,7 +229,7 @@ class HcmGeorefPage extends AreaPage<GeorefViewState, GeorefIntentsPort> {
             }
             this.fullRefused = !shown && this.full;
             if (!shown) {
-                log.info('the browser refused full screen; the page fills the window instead', { reason: 'fullscreen-denied' });
+                refusedLog(gesture);
             }
         });
     }

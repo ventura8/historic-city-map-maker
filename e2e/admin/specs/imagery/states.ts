@@ -231,7 +231,7 @@ export const IMAGERY_STATES = {
         visit: 'specs/imagery/georeferencer.spec.ts',
     },
     'georef.full-screen-refused': {
-        title: 'Georeferencer: the browser refused full screen, the page fills the window and says how to allow it',
+        title: 'Georeferencer: the browser refused full screen, the page fills the window and says to click again or press F11',
         visit: 'specs/imagery/georeferencer.spec.ts',
     },
     'georef.rmse-over': {

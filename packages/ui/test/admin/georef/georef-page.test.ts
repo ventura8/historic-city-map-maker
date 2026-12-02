@@ -134,6 +134,26 @@ describe('<hcm-georef-page>', () => {
     });
 });
 
+describe('<hcm-georef-page>: a steady layout (live use, 2026-12-02)', () => {
+    afterEach(cleanup);
+
+    it('happyPath_theGuideOpenWithNoPairsStaysOpenWhenPairsArrive @S-A16-HAPPY-GEOREF-STEADY-LAYOUT', async () => {
+        const { element, area } = await georefPage(georefState({ pairs: [] }));
+        expect((deep(element, 'details.guide') as HTMLDetailsElement).open).toBe(true);
+        // The pairs arrive after the version (live use, 2026-12-02): the guide does not fold, so Affine below does not move.
+        area.set({ pairs: georefState().pairs });
+        await updated(element);
+        expect((deep(element, 'details.guide') as HTMLDetailsElement).open).toBe(true);
+    });
+
+    it('badPath_anotherVersionDecidesItsGuideAgain @S-A16-BAD-GEOREF-STEADY-LAYOUT', async () => {
+        const { element, area } = await georefPage(georefState({ pairs: [] }));
+        area.set({ version: { ...georefVersion(), id: 'job-1967' }, pairs: georefState().pairs });
+        await updated(element);
+        expect((deep(element, 'details.guide') as HTMLDetailsElement).open).toBe(false);
+    });
+});
+
 describe('<hcm-georef-page>: pairs, saving and states', () => {
     beforeAll(defineImagery);
     afterEach(cleanup);
@@ -304,7 +324,10 @@ describe('<hcm-georef-page>: full screen (M22)', () => {
         click(button(element, 'Full screen'));
         await updated(element);
         const inert = around.map((each) => each.hasAttribute('inert'));
-        click(button(element, 'Leave full screen'));
+        // The test browser refuses its full screen to a scripted click: the page fills the window, and its button says so.
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await updated(element);
+        click(button(element, 'Back from the full window'));
         await updated(element);
         nav.remove();
 
@@ -328,7 +351,7 @@ describe('<hcm-georef-page>: full screen (M22)', () => {
 
         expect(asked).toBe(1);
         expect(deep(element, '.page').hasAttribute('data-full')).toBe(false);
-        expect(deepText(element)).not.toContain('refused full screen');
+        expect(deepText(element)).not.toContain('Full screen did not open');
     });
 
     it('badPath_refusedFullScreenFillsTheWindowAndSaysSo @S-A122-BAD-GEOREF-FULL-SCREEN-REFUSED', async () => {
@@ -343,7 +366,24 @@ describe('<hcm-georef-page>: full screen (M22)', () => {
         await updated(element);
 
         expect(deep(element, '.page').hasAttribute('data-full')).toBe(true);
-        expect(deepText(element)).toContain('refused full screen');
+        expect(deepText(element)).toContain('Full screen did not open');
+        // The button says the real state: the full window, not the browser's full screen.
+        expect(deepText(element)).toContain('Back from the full window');
+        expect(deepText(element)).not.toContain('Leave full screen');
+    });
+
+    it('happyPath_fullScreenIsAskedInsideTheClickOnThePageItself @S-A122-HAPPY-GEOREF-FULL-SCREEN-GESTURE', async () => {
+        const { element } = await georefPage(georefState());
+        vi.spyOn(navigator, 'userActivation', 'get').mockReturnValue({ isActive: true, hasBeenActive: true });
+        const request = vi.spyOn(element, 'requestFullscreen').mockRejectedValue(new TypeError('denied by a policy'));
+
+        click(button(element, 'Full screen'));
+        // Asked in the click itself (the browser's condition), of the georeferencer page, not of an inner element.
+        expect(request).toHaveBeenCalledTimes(1);
+        expect(request.mock.contexts[0]).toBe(element);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await updated(element);
+        expect(deepText(element)).toContain('Full screen did not open');
     });
 
     it('badPath_leftWhileTheBrowserWasStillEnteringLeavesItsFullScreenToo', async () => {

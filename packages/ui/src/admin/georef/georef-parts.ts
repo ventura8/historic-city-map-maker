@@ -30,6 +30,8 @@ export interface GeorefContext {
     /** The browser refused its full screen: the page fills the window instead. */
     readonly fullRefused?: boolean;
     readonly toggleFull: () => void;
+    /** The guide is open: decided once when the version opens (no pairs yet), never by pairs arriving later. */
+    readonly guideOpen?: boolean;
 }
 
 function refusal(context: GeorefContext, reason: 'too-few' | 'degenerate'): TemplateResult {
@@ -132,7 +134,9 @@ const GUIDE_STEPS = [
 /** How to place a map, step by step: open while the version has no pairs yet, a click away after. */
 export function guide(context: GeorefContext): TemplateResult {
     const { locale, view } = context;
-    return html`<details class="guide" ?open=${view.pairs.length === 0}>
+    // Live use, 2026-12-02: the guide closed by itself when the pairs arrived, the radios below moved up, and a click meant for
+    // Affine opened the guide. Its open state is set once per version; only the admin's click changes it afterwards.
+    return html`<details class="guide" ?open=${context.guideOpen ?? view.pairs.length === 0}>
         <summary>${contentText(locale, 'adminContent.georef.guide.title')}</summary>
         <ol>
             ${GUIDE_STEPS.map((step) => html`<li>${contentText(locale, step)}</li>`)}
@@ -240,11 +244,11 @@ export function tools(context: GeorefContext): TemplateResult {
                 .pressed=${context.full}
                 data-action="full-screen"
                 @click=${context.toggleFull}
-                >${contentText(locale, context.full ? 'adminContent.georef.leaveFullScreen' : 'adminContent.georef.fullScreen')}</hcm-button
+                >${contentText(locale, fullLabel(context))}</hcm-button
             >
             ${saveButtons(context)}
         </div>
-        <p class="note" role="status">${halfText(locale, view)}</p>
+        <p class="note hint" role="status">${halfText(locale, view)}</p>
         ${
             context.fullRefused === true
                 ? html`<p class="note" data-state="full-refused">${contentText(locale, 'adminContent.georef.fullScreenRefused')}</p>`
@@ -287,4 +291,14 @@ export function previewControls(context: GeorefContext): TemplateResult {
                 @hcm-change=${set}
             ></hcm-slider>
         </div>`;
+}
+
+/** The full-screen button says what it does now: leave the browser's full screen, leave the full window the page fell back to, or enter. */
+function fullLabel(
+    context: GeorefContext,
+): 'adminContent.georef.fullScreen' | 'adminContent.georef.leaveFullScreen' | 'adminContent.georef.leaveFullWindow' {
+    if (!context.full) {
+        return 'adminContent.georef.fullScreen';
+    }
+    return context.fullRefused === true ? 'adminContent.georef.leaveFullWindow' : 'adminContent.georef.leaveFullScreen';
 }

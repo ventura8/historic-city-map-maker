@@ -397,6 +397,7 @@ test(
             '@S-A122-BAD-GEOREF-FULL-SCREEN-LEFT',
             '@S-A122-BAD-GEOREF-PANES-MISALIGNED',
             '@S-A122-HAPPY-GEOREF-REAL-FULL-SCREEN',
+            '@S-A122-HAPPY-GEOREF-FULL-SCREEN-GESTURE',
         ],
     },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
@@ -433,7 +434,7 @@ test(
 
 test(
     'A browser that refuses full screen: the georeferencer fills the window and says why',
-    { tag: ['@S-A122-BAD-GEOREF-FULL-SCREEN-REFUSED', '@S-A122-BAD-GEOREF-PANES-MISALIGNED'] },
+    { tag: ['@S-A122-BAD-GEOREF-FULL-SCREEN-REFUSED', '@S-A122-BAD-GEOREF-PANES-MISALIGNED', '@S-A122-BAD-GEOREF-FULL-WINDOW-LABEL'] },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
         const imagery = await readyImagery(
             { emulators: adminWorld.emulators, api: mockApiRequest, upstream },
@@ -448,7 +449,9 @@ test(
         await page.getByRole('button', { name: georefText(lang, 'adminContent.georef.fullScreen') }).click();
 
         await expect(page.getByText(georefText(lang, 'adminContent.georef.fullScreenRefused'))).toBeVisible();
-        await expect(page.getByRole('button', { name: georefText(lang, 'adminContent.georef.leaveFullScreen') })).toBeVisible();
+        // The button says the real state: the page fills the window, the browser's full screen is not on (live use, 2026-12-02).
+        await expect(page.getByRole('button', { name: georefText(lang, 'adminContent.georef.leaveFullWindow') })).toBeVisible();
+        await expect(page.getByRole('button', { name: georefText(lang, 'adminContent.georef.leaveFullScreen') })).toHaveCount(0);
         expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
         // The tour's checkers resize the window, which the browser's real full screen does not allow: the full-screen layout is
         // checked here, over the window, where it is the same page with the note.
@@ -457,5 +460,42 @@ test(
         // A tablet on its side, a wide screen and the owner's (about 2000 × 1125): the panes still line up over the window (the
         // browser's real full screen cannot be resized, so the sizes are walked with the page covering the window instead).
         await expectPanesAlignedAtSizes(page, lang);
+    },
+);
+
+test(
+    'Add pairs looks off until pressed and the radios stay put while the version loads',
+    {
+        tag: [
+            '@S-A16-HAPPY-GEOREF-ADD-PAIRS-STATE',
+            '@S-A16-BAD-GEOREF-ADD-PAIRS-LOCKED',
+            '@S-A16-HAPPY-GEOREF-STEADY-LAYOUT',
+            '@S-A16-BAD-GEOREF-STEADY-LAYOUT',
+        ],
+    },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const imagery = await readyImagery(
+            { emulators: adminWorld.emulators, api: mockApiRequest, upstream },
+            adminWorld.accounts.owner.uid,
+        );
+        await imagery.script({ attempts: [{ outcome: 'no-match' }] });
+        await openGeoreferencer(page, lang);
+        const affine = page.getByRole('radio', { name: georefText(lang, 'adminContent.georef.transform.affine') });
+        const before = await affine.boundingBox();
+        const add = page.getByRole('button', { name: georefText(lang, 'adminContent.georef.addPairs') });
+        // The role reaches the inner button, whose fill is the one drawn.
+        const fill = (): Promise<string> => add.evaluate((inner) => getComputedStyle(inner).backgroundColor);
+
+        // Off at the start, and it looks off (live use, 2026-12-02: it looked on while clicks added nothing).
+        await expect(add).toHaveAttribute('aria-pressed', 'false');
+        expect(await fill()).toBe('rgba(0, 0, 0, 0)');
+        // The hint that comes with adding takes the room kept for it: the radios above and the panes below do not move.
+        const panes = await page.locator('.panes').boundingBox();
+        await add.click();
+        await expect(add).toHaveAttribute('aria-pressed', 'true');
+        expect(await fill()).not.toBe('rgba(0, 0, 0, 0)');
+        await expect(page.getByText(georefText(lang, 'adminContent.georef.addingHint'))).toBeVisible();
+        expect((await page.locator('.panes').boundingBox())?.y).toBe(panes?.y);
+        expect((await affine.boundingBox())?.y).toBe(before?.y);
     },
 );

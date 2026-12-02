@@ -74,6 +74,29 @@ describe('the scan pane keeps its zoom', () => {
         expect(element.centre.y).toBeCloseTo(centre.y, 6);
     });
 
+    it('happyPath_aTurnedFittedScanStaysTurnedWhenThePaneResizes @S-A16-HAPPY-GEOREF-TURN-KEPT', async () => {
+        const before = { width: 400, height: 240 };
+        const after = { width: 385, height: 240 };
+        const turned = { ...fitView(before, IMAGE), angle: -Math.PI / 12 };
+        const kept = resizedView(turned, before, after, IMAGE);
+        expect(kept.angle).toBe(-Math.PI / 12);
+        expect(kept.scale).toBe(fitView(after, IMAGE).scale);
+
+        // Turn left on the whole scan, then a scrollbar comes: the scan stays turned (it went back upright, 2026-12-02).
+        const element = await viewer();
+        element.rotateBy(-Math.PI / 12);
+        element.style.inlineSize = '385px';
+        await frames(element);
+        expect(element.view.angle).toBeCloseTo(-Math.PI / 12, 9);
+    });
+
+    it('badPath_anUprightFittedScanStaysUprightWhenThePaneResizes @S-A16-BAD-GEOREF-TURN-KEPT-UPRIGHT', () => {
+        const before = { width: 400, height: 240 };
+        const after = { width: 385, height: 240 };
+        expect(resizedView(fitView(before, IMAGE), before, after, IMAGE)).not.toHaveProperty('angle');
+        expect(resizedView({ ...fitView(before, IMAGE), angle: 0.3 }, { width: 0, height: 0 }, after, IMAGE).angle).toBeCloseTo(0.3, 9);
+    });
+
     it('badPath_aPaneNeverShownOrNeverZoomedFitsTheWholeScan @S-A16-BAD-GEOREF-KEEP-ZOOM-NEVER-SHOWN', async () => {
         const zoomed = { scale: 3, offset: { x: -500, y: -300 } };
         const after = { width: 400, height: 240 };

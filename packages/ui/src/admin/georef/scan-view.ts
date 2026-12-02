@@ -102,11 +102,14 @@ export function rotateView(view: ScanView, delta: number, about: Point): ScanVie
 /**
  * The view after the pane went from `before` to `after` (a scrollbar came, the window changed): still the whole preview when it showed
  * the whole preview (or the pane had never been shown), else the same zoom with the same scan point at the pane's centre, so a pair
- * added below never throws the owner's zoom away (2026-11-12).
+ * added below never throws the owner's zoom away (2026-11-12); a turned view stays turned.
  */
 export function resizedView(view: ScanView, before: Size, after: Size, image: Size): ScanView {
     if (before.width === 0 || before.height === 0 || view.scale <= fitView(before, image).scale) {
-        return fitView(after, image);
+        // Turned by the owner (Turn left, r, Ctrl and a drag): the whole preview again, still turned (a scrollbar that came after
+        // Turn left put a fitted scan back upright, 2026-12-02).
+        const fit = fitView(after, image);
+        return view.angle === undefined ? fit : rotateView(fit, view.angle, { x: after.width / 2, y: after.height / 2 });
     }
     return panView(view, (after.width - before.width) / 2, (after.height - before.height) / 2);
 }
