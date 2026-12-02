@@ -226,6 +226,15 @@ const ROWS: Readonly<Record<string, Row>> = {
         '000',
         () => ({ path: 'x/Thumbs.db', reason: 'not-a-map' }),
     ),
+    // M20 §23: a queued replacement from a file on a worker's disk, server-written (a client-written path would be a request to read
+    // any file of the owner's computer).
+    'cities/{city}/localImports/{item}': serverOwned(FIRESTORE_PATHS.localImports(CITY_ID), 'li-mwzz0000-plan-1911', () => ({
+        layerId: 'plan-1911',
+        path: '/home/owner/Downloads/plan-1911.tif',
+        state: 'queued',
+        createdAt: past(),
+        ...systemStamp('imagery'),
+    })),
     'cities/{city}/grids/{grid}': serverOwned(FIRESTORE_PATHS.grids(CITY_ID), 'bucharest', () => ({
         label: 'Bucharest grid',
         grammar: 'bucharest',

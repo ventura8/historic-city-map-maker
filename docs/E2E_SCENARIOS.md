@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 221 | 2322 | 1012 | 1310 | 2258 | 64 | 606 |
+| 222 | 2326 | 1013 | 1313 | 2262 | 64 | 607 |
 
 ## Viewer
 
@@ -1235,6 +1235,10 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-A235-BAD-JOBS-NO-MATCH` | A235 | bad | A filter that matches no job says so and offers Clear filter | type nimic -> no job row, 'Nothing in the list matches' with Clear filter | e2e-admin | planned | - |
 | `S-A235-BAD-NO-MATCH` | A235 | bad | A filter that matches no layer says so and Clear filter brings every row back | type nimic -> no row, 'Nothing in the list matches' with Clear filter; Clear filter -> every row again; Escape clears too | e2e-admin | planned | - |
 | `S-A235-BAD-STORIES-NO-MATCH` | A235 | bad | A filter that matches no story says so and offers Clear filter | type nimic -> no story row, 'Nothing in the list matches' with Clear filter | e2e-admin | planned | - |
+| `S-A236-HAPPY-QUEUE` | A236 | happy | Queued replacements become server-owned items with an audit in each layer's History | two rows -> two localImports items, queued, the machine kept when given; each layer's History has an update entry naming its item; the answer lists the items' ids | functions | exists | `functions/test/imagery/queue-local.test.ts` |
+| `S-A236-BAD-QUEUE-FULL` | A236 | bad | More than fifty waiting replacements per city are refused | fifty items waiting -> apiError.imagery.localQueueFull | functions | exists | `functions/test/imagery/queue-local.test.ts` |
+| `S-A236-BAD-QUEUE-LAYER` | A236 | bad | A replacement of a missing or busy layer queues nothing | a missing layer -> not-found; a version waiting or a job running -> apiError.layers.busy; no item and no History entry | functions | exists | `functions/test/imagery/queue-local.test.ts` |
+| `S-A236-BAD-QUEUE-TWICE` | A236 | bad | A layer already queued or named twice is refused | an item still reading for the layer -> apiError.imagery.localQueued; the layer twice in one call -> invalid-argument; nothing more is queued | functions | exists | `functions/test/imagery/queue-local.test.ts` |
 | `S-A24-HAPPY` | A24 | happy | A crash report from the site reaches Cloud Error Reporting, redacted | POST text/plain from an allowed origin -> 204; one ERROR log entry of type ReportedErrorEvent with service viewer (admin for the admin origin), the release and a report location; no query, token or e-mail address in it | functions | exists | `functions/test/telemetry/report-error.test.ts` |
 | `S-A24-HAPPY-CLIENT-LABEL` | A24 | happy | A crash report names the browser and device class, never the User-Agent, and the route | a report from Firefox for iOS with route photo -> the logged event's httpRequest.userAgent is 'Firefox 145 mobile' and hcm.route is photo; the full User-Agent string is nowhere in it | functions | exists | `functions/test/telemetry/report-error.test.ts` |
 | `S-A24-HAPPY-SAME-ORIGIN` | A24 | happy | On one origin the page's path tells the admin's crash from the viewer's | a report from a page under /admin/ -> logged as the admin's; from / or a city path -> the viewer's | functions | exists | `functions/test/telemetry/report-error.test.ts` |

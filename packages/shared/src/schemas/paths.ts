@@ -147,6 +147,9 @@ export const FIRESTORE_PATHS = {
     archives: (cityId: string) => `${cityPath(cityId)}/archives`,
     archive: (cityId: string, archiveId: string) => child(cityId, 'archives', archiveId),
     archiveIssues: (cityId: string, archiveId: string) => `${child(cityId, 'archives', archiveId)}/issues`,
+    /** M20 §23: the queued replacements of a layer from a file on a worker's own disk (`localImports/{item}`). */
+    localImports: (cityId: string) => `${cityPath(cityId)}/localImports`,
+    localImport: (cityId: string, itemId: string) => child(cityId, 'localImports', itemId),
     /** M20 (§2.3): a city's sheet grids, learnt once from a series and confirmed by its owner. */
     grids: (cityId: string) => `${cityPath(cityId)}/grids`,
     grid: (cityId: string, gridId: string) => child(cityId, 'grids', gridId),

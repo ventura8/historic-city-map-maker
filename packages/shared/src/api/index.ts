@@ -23,6 +23,14 @@ export {
 } from './archive.js';
 export type { ImageryArchiveImportRequest, WorkerArchiveReportRequest } from './archive.js';
 export {
+    imageryQueueLocalReplaceRequestSchema,
+    imageryQueueLocalReplaceResponseSchema,
+    localImportClaimSchema,
+    workerLocalImportFailedRequestSchema,
+    workerLocalImportFailedResponseSchema,
+} from './local-import.js';
+export type { ImageryQueueLocalReplaceRequest, LocalImportClaim } from './local-import.js';
+export {
     imageryAcceptLayoutRequestSchema,
     imageryLayoutResponseSchema,
     imageryRelayoutRequestSchema,

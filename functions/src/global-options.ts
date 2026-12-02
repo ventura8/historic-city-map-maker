@@ -81,6 +81,7 @@ export const RUNTIME_ACCOUNTS: Readonly<Record<FunctionName, RuntimeAccount>> = 
     'imagery.runOn': 'fn-admin',
     'imagery.pause': 'fn-admin',
     'imagery.archiveImport': 'fn-admin',
+    'imagery.queueLocalReplace': 'fn-admin',
     'imagery.probeTiles': 'fn-admin',
     'imagery.resumeGuard': 'fn-admin',
     // M4 orders (docs/research/M4-interfaces.md §1.4): the order card's callables, as every callable, fn-admin@ (USGS secrets).

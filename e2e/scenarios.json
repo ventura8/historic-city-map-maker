@@ -1499,6 +1499,13 @@
             "name": "An admin list is filtered by typed words, ignoring case and diacritics, the query kept in the address",
             "milestone": "M32",
             "source": "the owner, 2026-11-28: list filters, Layers first (typing 1982 shows kh-9-hexagon-29-iunie-1982); every layer drawn up to MAX_LAYERS"
+        },
+        {
+            "id": "A236",
+            "area": "admin",
+            "name": "Replace layers from files on a computer: queued in the admin, read by the worker only inside its allowed folders, imported over the layer, waiting for approval",
+            "milestone": "M20",
+            "source": "the owner's 46 full-resolution re-imports, 2026-12-02: docs/research/M20-import-local.md §23"
         }
     ],
     "scenarios": [
@@ -27041,6 +27048,50 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Tests: e2e/admin/specs/imagery/fix-tiles.spec.ts."
+        },
+        {
+            "id": "S-A236-HAPPY-QUEUE",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "happy",
+            "title": "Queued replacements become server-owned items with an audit in each layer's History",
+            "asserts": "two rows -> two localImports items, queued, the machine kept when given; each layer's History has an update entry naming its item; the answer lists the items' ids",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §23. Tests: functions/test/imagery/queue-local.test.ts."
+        },
+        {
+            "id": "S-A236-BAD-QUEUE-LAYER",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "bad",
+            "title": "A replacement of a missing or busy layer queues nothing",
+            "asserts": "a missing layer -> not-found; a version waiting or a job running -> apiError.layers.busy; no item and no History entry",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §23. Tests: functions/test/imagery/queue-local.test.ts."
+        },
+        {
+            "id": "S-A236-BAD-QUEUE-TWICE",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "bad",
+            "title": "A layer already queued or named twice is refused",
+            "asserts": "an item still reading for the layer -> apiError.imagery.localQueued; the layer twice in one call -> invalid-argument; nothing more is queued",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §23. Tests: functions/test/imagery/queue-local.test.ts."
+        },
+        {
+            "id": "S-A236-BAD-QUEUE-FULL",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "bad",
+            "title": "More than fifty waiting replacements per city are refused",
+            "asserts": "fifty items waiting -> apiError.imagery.localQueueFull",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §23. Tests: functions/test/imagery/queue-local.test.ts."
         }
     ]
 }

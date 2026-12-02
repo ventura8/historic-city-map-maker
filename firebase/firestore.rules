@@ -956,6 +956,13 @@ service cloud.firestore {
                 allow read: if isCityMember(city);
             }
 
+            // M20 §23 (docs/research/M20-import-local.md §23): a queued replacement of a layer from a file on a worker's disk, written
+            // by imagery.queueLocalReplace and the worker's callables only; the Imagery area's card reads it. No client writes: a path
+            // a client could write would be a request to read any file of the owner's computer (the worker's guard still holds).
+            match /localImports/{item} {
+                allow read: if isCityMember(city);
+            }
+
             // M9 (docs/research/M9-calibration.md §2): imageryPasses/{key} has no client rule. imagery.onJobWrite writes a pass's last
             // proved model and only the pipeline reads it, through the Admin SDK or worker.step.
 

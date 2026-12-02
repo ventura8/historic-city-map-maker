@@ -1219,7 +1219,7 @@ New archive runs keep a private native-size JPEG when the working scan is smalle
 
 The matcher uses reduced sheets and grid mosaics. The worker streams a single original into a tiled TIFF. For a series it maps windows of the original sheets through their recorded layout into a native-resolution canvas. The job keeps `stitched.tif` and the version keeps the same pixels in `scan.tif`. Saved pairs use those scan coordinates. The browser reads `scan-preview.jpg` and `scan-tiles.bin`. The warp uses native projected metres per pixel and export derives the archive layer’s deepest zoom from that resolution.
 
-## 23. Replace a layer from a file on the worker's own disk (design, 2026-12-02; not built yet)
+## 23. Replace a layer from a file on the worker's own disk (2026-12-02; built in four steps, DECISIONS §271)
 
 **Why.** The 46 full-resolution re-imports (`reimport-queue.md` in the owner's work folder) each need a browser upload through the
 admin, and only one agent can drive the owner's Chrome. The worker already reads archives on its own computer; this lets it take a
@@ -1262,3 +1262,9 @@ approves.
 **Build steps** (each pushed green): (a) shared schemas, paths, the callable with rules, emulator tests and the History entry;
 (b) the worker's claim, path guard, intake and report (pytest); (c) the server's import on report and the item's states (functions
 tests); (d) the admin card, strings, scenarios and tour states (Vitest, Playwright).
+
+**Built (a).** `packages/shared/src/schemas/local-import.ts` (the item, its states and reasons, the cap), `FIRESTORE_PATHS.localImports`,
+`packages/shared/src/api/local-import.ts`, `functions/src/imagery/queue-local.ts` (`imagery.queueLocalReplace`, `cityEditor`, App Check
+enforced; refusals `apiError.notFound`, `apiError.layers.busy`, `apiError.imagery.localQueued`, `apiError.imagery.localQueueFull`), the
+rule (`localImports/{item}`: staff read, nobody writes) and the audit: one `update` entry in each replaced layer's History naming the
+item (`localImport/<id>`; DECISIONS §271). Tests: `functions/test/imagery/queue-local.test.ts`, the rules' matrix; S-A236-*.
