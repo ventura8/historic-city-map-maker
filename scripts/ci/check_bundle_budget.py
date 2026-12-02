@@ -271,7 +271,11 @@ ADMIN_CHUNK_BUDGETS: Mapping[str, int] = {
     # on 2026-11-13 (the two languages' texts about 2.5 KB) plus about 20 %, rounded up. 10 since 2026-11-20 (§241): disk, sharing
     # and M26 share lines took it to 9.1 KB after moving day-limit constants out of `worker-calls.ts` (lesson 749); measurement
     # plus about 10 %, rounded up. Raising asked by the owner's "finish the tasks and merge them" of that day.
-    "worker-household": 10,
+    # 3 since 2026-12-02: the feed alone, 2.1 KB, once its element moved to `hcm-worker-household` (below); a stricter row.
+    "worker-household": 3,
+    # `<hcm-worker-household>` and its texts (`@hcm/ui/admin/worker/household`), out of `worker-household`, which the WSL governor's
+    # lines took to 10.2 KB of 10 (2026-12-02): fetched together with the feed, 8.45 KB measured, the old row of 10 moved with it.
+    "hcm-worker-household": 10,
     # M8 (docs/research/M8-join-interfaces.md §6): the join's screens (`packages/ui/src/admin/imagery/join/join-card.ts`), fetched
     # when the city has a plan of its dates or a join opens, 2.4 KB measured on 2026-11-06 plus about 20 %, rounded up; and the
     # Upload view (`packages/ui/src/admin/imagery/upload-panel.ts`), out of the Imagery chunk to make room for the plan's feed

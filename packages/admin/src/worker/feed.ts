@@ -245,8 +245,9 @@ export class WorkerFeed {
                 return chunk.createLocal(this.#services, project, this.#cell.state.image ?? null);
             },
             household: async (project) => {
-                const chunk = await import('./worker-household.js');
-                chunk.defineWorkerHousehold();
+                // The feed and the element are two chunks fetched together (`worker-household`, `hcm-worker-household`).
+                const [chunk, element] = await Promise.all([import('./worker-household.js'), import('@hcm/ui/admin/worker/household')]);
+                element.defineWorkerHousehold();
                 return chunk.createHousehold(this.#services, project);
             },
         };
