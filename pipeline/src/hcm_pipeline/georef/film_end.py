@@ -39,21 +39,25 @@ def col0_at_first(each: Assignment, size: tuple[int, int], first: LatLng) -> boo
     return math.hypot(float(x[0]) - vx, float(y[0]) - vy) <= math.hypot(float(x[1]) - vx, float(y[1]) - vy)
 
 
+def _named(
+    orientations: Sequence[Assignment], size: tuple[int, int], footprint: Sequence[LatLng], rule: bool | None
+) -> list[Assignment] | None:
+    """The orientations the camera letter names; None when it names none (no rule, or no footprint)."""
+    if rule is None or not footprint:
+        return None
+    return [each for each in orientations if col0_at_first(each, size, footprint[0]) is rule]
+
+
 def expected_first(
     orientations: Sequence[Assignment], size: tuple[int, int], footprint: Sequence[LatLng], rule: bool | None
 ) -> list[Assignment]:
     """The orientations the camera letter expects first, the rest after (each group as given); all as given with no rule."""
-    if rule is None or not footprint:
-        return list(orientations)
-    expected = [each for each in orientations if col0_at_first(each, size, footprint[0]) is rule]
-    return expected + [each for each in orientations if each not in expected]
+    named = _named(orientations, size, footprint, rule) or []
+    return named + [each for each in orientations if each not in named]
 
 
 def expected_only(
     orientations: Sequence[Assignment], size: tuple[int, int], footprint: Sequence[LatLng], rule: bool | None
 ) -> list[Assignment]:
     """Only the orientations the camera letter expects (all of them with no rule, or when none is expected)."""
-    if rule is None or not footprint:
-        return list(orientations)
-    expected = [each for each in orientations if col0_at_first(each, size, footprint[0]) is rule]
-    return expected or list(orientations)
+    return _named(orientations, size, footprint, rule) or list(orientations)
