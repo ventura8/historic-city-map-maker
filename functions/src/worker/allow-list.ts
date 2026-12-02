@@ -11,12 +11,14 @@ import {
     isId,
     layerJoinParamsSchema,
     regeorefParamsSchema,
+    archiveSeriesParamsSchema,
     passPrefixOf,
     validate,
     type JobDoc,
     type JobStatus,
     type LayerJoinParams,
     type LayerVersionState,
+    type Schema,
 } from '@hcm/shared';
 
 import { ARCHIVE_COPY_FILE, archiveOf } from './archive-host.js';
@@ -187,9 +189,16 @@ function isCityVersion({ cityId }: JobScope, path: string): boolean {
     return path.startsWith(prefix) && isId(path.slice(prefix.length));
 }
 
+/** The job types whose params may name `sheetsFrom` (M20 §24): a regeoref, and a series parked for points resumed sheet by sheet. */
+const SHEET_PARAMS: Partial<Record<JobDoc['type'], Schema<{ readonly sheetsFrom?: string | undefined }>>> = {
+    regeoref: regeorefParamsSchema,
+    'archive-series': archiveSeriesParamsSchema,
+};
+
 /** M20 §24: the version whose sheets a regeoref reads (`params.sheetsFrom`, well-formed parameters only), else undefined. */
 function sheetsFromOf(job: JobDoc): string | undefined {
-    const params = job.type === 'regeoref' ? validate(regeorefParamsSchema, job.params) : undefined;
+    const schema = SHEET_PARAMS[job.type];
+    const params = schema === undefined ? undefined : validate(schema, job.params);
     return params?.ok === true ? params.value.sheetsFrom : undefined;
 }
 

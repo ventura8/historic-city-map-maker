@@ -27517,6 +27517,28 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "M20 §23 step (d). Tests: e2e/admin/specs/imagery/local-replace.spec.ts, packages/admin/test/archive/replace-feed.test.ts, packages/ui/test/admin/archive/local-replace.test.ts."
+        },
+        {
+            "id": "S-A240-HAPPY-PARKED-SHEETS",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "happy",
+            "title": "A series parked for points lists its sheets, then resumes with their own pairs",
+            "asserts": "imagery.applySheets on a needs_gcps archive series with no sheets lists one sheet a part of its parts.json (index, file name, box on the scan) and renders nothing; once sheets have pairs it joins every kept sheet's enabled pairs into a thin-plate georef, sets the version processing and queues the waiting job at place with params.sheetsFrom and one attempt left",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §24. Tests: functions/test/imagery/sheets-parked.test.ts."
+        },
+        {
+            "id": "S-A240-BAD-PARKED-SHEETS",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "bad",
+            "title": "A parked series without a parts record, with too few pairs or every sheet excluded is refused",
+            "asserts": "no parts.json, one that is not JSON or a malformed part answer apiError.imagery.notSeries; fewer than 10 joined pairs apiError.imagery.tooFewGcps; every sheet excluded apiError.imagery.allSheetsExcluded and the job keeps waiting",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §24. Tests: functions/test/imagery/sheets-parked.test.ts."
         }
     ]
 }

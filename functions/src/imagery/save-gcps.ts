@@ -97,7 +97,7 @@ interface Resume {
  * wait (`layout-check`, `docs/research/M20-import-local.md` §19.11) takes no points: its scan is the doubtful low-resolution preview,
  * and points on it would place a mosaic nobody checked (`apiError.imagery.layoutWaits`; the tile-import wizard answers it first).
  */
-function requireWaiting(version: LayerVersionDoc | undefined, job: JobDoc | undefined): readonly [LayerVersionDoc, JobDoc] {
+export function requireWaiting(version: LayerVersionDoc | undefined, job: JobDoc | undefined): readonly [LayerVersionDoc, JobDoc] {
     if (version?.state !== 'needs_gcps' || job?.status !== 'awaiting_gcps') {
         throw new ApiError('apiError.imagery.versionState');
     }
@@ -113,7 +113,7 @@ function refuseWaitingTiles(version: LayerVersionDoc): void {
 }
 
 /** The attempts the job goes on with: the dispatcher starts one more, for the admin's points, whatever the runs before them used. */
-function attemptForPoints(job: JobDoc): Pick<JobDoc, 'attempt'> {
+export function attemptForPoints(job: JobDoc): Pick<JobDoc, 'attempt'> {
     return (job.attempt ?? 0) >= JOB_MAX_ATTEMPTS ? { attempt: JOB_MAX_ATTEMPTS - 1 } : {};
 }
 

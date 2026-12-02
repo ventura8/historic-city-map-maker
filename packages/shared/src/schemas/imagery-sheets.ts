@@ -72,3 +72,27 @@ export function neighbourSheets(ids: readonly string[], current: string): { prev
     const next = at >= 0 ? ids[at + 1] : undefined;
     return { ...(previous === undefined ? {} : { previous }), ...(next === undefined ? {} : { next }) };
 }
+
+const finite = z.number();
+const pointSchema = z.tuple([finite, finite]);
+
+/**
+ * A series' parts record (`rasters/C/L/V/parts.json`, `pipeline/src/hcm_pipeline/placing/fullres.py`): the canvas's size and each part's
+ * original, its box of the original, its 3x3 to canvas pixels and, when the canvas cut it, the canvas polygon it was pasted into.
+ */
+export const partsRecordSchema = z.object({
+    size: z.tuple([finite.positive(), finite.positive()]),
+    parts: z
+        .array(
+            z.object({
+                path: z.string().min(1).max(1000),
+                box: z.tuple([finite, finite, finite, finite]),
+                matrix: z.tuple([z.tuple([finite, finite, finite]), z.tuple([finite, finite, finite]), z.tuple([finite, finite, finite])]),
+                clip: z.array(pointSchema).optional(),
+            }),
+        )
+        .min(1)
+        .max(SHEETS_MAX),
+});
+
+export type PartsRecord = z.infer<typeof partsRecordSchema>;

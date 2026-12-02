@@ -504,6 +504,7 @@ const EXPORTS = {
         'sheetErrorM',
         'insideBox',
         'neighbourSheets',
+        'partsRecordSchema',
         'imagerySearchRequestSchema',
         'imagerySearchResponseSchema',
         'imageryStudioDoneResponseSchema',

@@ -18,28 +18,33 @@ import { gcpsInside } from './geometry.js';
 import { requireCity, requireVersion, stampOf } from './records.js';
 import { startRegeoref, type RegeorefDeps } from './regeoref.js';
 import { refitted } from './save-gcps.js';
+import { applyParked, type ParkedDeps } from './sheets-parked.js';
 
 /**
  * M20 §24 (`docs/research/M20-import-local.md`): per-sheet georeferencing of an archive series whose sheets do not fit one transform.
  * `imagery.saveSheetGcps` keeps one sheet's pairs and fit, `imagery.excludeSheet` leaves a sheet out or brings it back, and
  * `imagery.applySheets` starts a new rendition whose warp reads those sheets (`params.sheetsFrom`). Nothing is rendered until then.
  */
-export type SheetsDeps = RegeorefDeps;
+export type SheetsDeps = RegeorefDeps & ParkedDeps;
 
 type SheetRequest = CallableRequest<'imagery.excludeSheet'>;
 
 /** The states a rendered series' sheets are edited and applied in. */
-const SHEETS_FROM: ReadonlySet<LayerVersionDoc['state']> = new Set<LayerVersionDoc['state']>(['published', 'awaiting_approval']);
+const SHEETS_FROM: ReadonlySet<LayerVersionDoc['state']> = new Set<LayerVersionDoc['state']>([
+    'published',
+    'awaiting_approval',
+    'needs_gcps',
+]);
 
-/** An archive version, rendered, else `apiError.imagery.notSeries` or `apiError.imagery.versionState`. */
-function requireSeries(version: LayerVersionDoc): LayerVersionDoc {
+/** An archive version with its scan, rendered or parked for points, else `apiError.imagery.notSeries` or `versionState`. */
+function requireSeries(version: LayerVersionDoc): LayerVersionDoc & { readonly scan: NonNullable<LayerVersionDoc['scan']> } {
     if (version.source?.kind !== 'archive' || version.scan === undefined) {
         throw new ApiError('apiError.imagery.notSeries');
     }
     if (!SHEETS_FROM.has(version.state)) {
         throw new ApiError('apiError.imagery.versionState');
     }
-    return version;
+    return { ...version, scan: version.scan };
 }
 
 /** The sheet, read with its path, else `apiError.notFound`. */
@@ -102,13 +107,8 @@ async function excludeSheet(
     return { sheetId: request.sheetId, excluded: request.excluded };
 }
 
-/** `apiError.imagery.allSheetsExcluded` when the version has sheets and every one is excluded. */
-async function refuseAllExcluded(deps: SheetsDeps, cityId: string, versionId: string): Promise<void> {
-    const sheets = await deps.documents.query(FIRESTORE_PATHS.versionSheets(cityId, versionId), versionSheetDocSchema);
-    const total = sheets.documents.length;
-    if (total > 0 && sheets.documents.every((found) => found.data.excluded === true)) {
-        throw new ApiError('apiError.imagery.allSheetsExcluded');
-    }
+async function sheetDocs(deps: SheetsDeps, cityId: string, versionId: string) {
+    return (await deps.documents.query(FIRESTORE_PATHS.versionSheets(cityId, versionId), versionSheetDocSchema)).documents;
 }
 
 async function applySheets(
@@ -117,10 +117,16 @@ async function applySheets(
     request: CallableRequest<'imagery.applySheets'>,
 ): Promise<CallableResponse<'imagery.applySheets'>> {
     const version = requireSeries(await requireVersion(deps.documents, request.cityId, request.versionId));
+    const sheets = await sheetDocs(deps, request.cityId, request.versionId);
+    if (version.state === 'needs_gcps') {
+        return applyParked(deps, { cityId: request.cityId, versionId: request.versionId, version, sheets, by: caller.uid });
+    }
     if (version.georef === undefined) {
         throw new ApiError('apiError.imagery.notSeries');
     }
-    await refuseAllExcluded(deps, request.cityId, request.versionId);
+    if (sheets.length > 0 && sheets.every((found) => found.data.excluded === true)) {
+        throw new ApiError('apiError.imagery.allSheetsExcluded');
+    }
     const started = await startRegeoref(deps, {
         cityId: request.cityId,
         base: version,

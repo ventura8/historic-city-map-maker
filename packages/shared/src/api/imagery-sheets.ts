@@ -29,7 +29,13 @@ export const imageryExcludeSheetResponseSchema = z.strictObject({ sheetId: z.str
 
 /**
  * `imagery.applySheets`: a new rendition of an archive composite on the map or waiting for approval, each sheet warped through its
- * own pairs (`params.sheetsFrom`), the excluded ones left out. A version with no sheet documents yet gets them from this render.
+ * own pairs (`params.sheetsFrom`), the excluded ones left out; a version with no sheet documents yet gets them from this render. A
+ * series parked for points lists its sheets from its parts record on the first call, and resumes with its sheets' pairs after.
  */
 export const imageryApplySheetsRequestSchema = z.strictObject({ cityId: cityIdSchema, versionId: idSchema });
-export const imageryApplySheetsResponseSchema = z.strictObject({ jobId: idSchema, versionId: idSchema });
+export const imageryApplySheetsResponseSchema = z.strictObject({
+    jobId: idSchema,
+    versionId: idSchema,
+    /** A series parked for points listed its sheets from its parts record (how many); nothing was rendered yet. */
+    listed: z.number().int().min(0).optional(),
+});
