@@ -603,7 +603,7 @@ describe('<hcm-archive-report>: Replace existing layer', () => {
     it('happyPath_aSeriesReplacesAnExistingLayerPickedFromTheList @S-A120-HAPPY-REPLACE-PICK', async () => {
         const id = SERIES[0]?.seriesId ?? '';
         const base = view();
-        const layers = [{ id: 'plan-1911', label: 'Planul 1911', year: 1911 }];
+        const layers = [{ id: 'plan-1911', label: 'Planul 1911', year: 1911, licence: null, credit: null }];
         const edits = { ...base.edits, [id]: { include: true, title: 'Plan 0', year: '1911', confirmedBy: null, replaces: 'plan-1911' } };
         const host = new FakeHost(view({ layers, edits }));
         const element = await report(host);
@@ -618,6 +618,38 @@ describe('<hcm-archive-report>: Replace existing layer', () => {
         select.value = 'plan-1911';
         select.dispatchEvent(new Event('change'));
         expect(host.feed.calls.slice(2)).toEqual([`replaces ${id} null`, `replaces ${id} plan-1911`]);
+    });
+
+    it('happyPath_aReplacementShowsTheLayersYearCreditAndRightsReadOnlyAndImports @S-A120-HAPPY-REPLACE-RIGHTS', async () => {
+        const series = SERIES.find((each) => each.rights.state === 'needs-confirmation') ?? SERIES[0];
+        const id = series?.seriesId ?? '';
+        const base = view();
+        const layers = [{ id: 'plan-2000', label: 'Bucuresti actual', year: 2000, licence: 'PD' as const, credit: 'Primăria' }];
+        const edits = { [id]: { include: true, title: 'Plan', year: '', confirmedBy: null, replaces: 'plan-2000' } };
+        const element = await report(new FakeHost(view({ layers, edits: { ...base.edits, ...edits } })));
+        const year = deep(element, `#${id}-year`) as HTMLInputElement;
+
+        expect(year.value).toBe('2000');
+        expect(year.readOnly).toBe(true);
+        expect(deepText(element)).toContain(
+            t('adminArchive.replaced.kept', { year: '2000', credit: 'Primăria', licence: t('adminArchive.licence.PD') }),
+        );
+        expect(deepAll(element, '[data-confirm-rights]')).toHaveLength(0);
+        expect((deep(element, '[data-import]') as HTMLButtonElement & { disabled: boolean }).disabled).toBe(false);
+        expect(await axeViolations(element)).toEqual([]);
+    });
+
+    it('badPath_aReplacedLayerWithoutRightsStillAsksForThem @S-A120-BAD-REPLACE-RIGHTS', async () => {
+        const series = SERIES.find((each) => each.rights.state === 'needs-confirmation');
+        const id = series?.seriesId ?? '';
+        const base = view();
+        const layers = [{ id: 'plan-2000', label: 'Bucuresti actual', year: 2000, licence: null, credit: null }];
+        const edits = { [id]: { include: true, title: 'Plan', year: '', confirmedBy: null, replaces: 'plan-2000' } };
+        const element = await report(new FakeHost(view({ layers, edits: { ...base.edits, ...edits } })));
+
+        expect(series).toBeDefined();
+        expect(deepText(element)).toContain(t('adminArchive.replaced.noRights', { year: '2000' }));
+        expect(deepAll(element, '[data-confirm-rights]')).toHaveLength(1);
     });
 
     it('badPath_aCityWithoutLayersOffersNoReplacement @S-A120-BAD-REPLACE-PICK', async () => {

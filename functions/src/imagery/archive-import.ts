@@ -68,9 +68,15 @@ function seriesOf(archive: ArchiveDoc, seriesId: string): ArchiveSeries {
 
 /**
  * The layer's year, or `apiError.imagery.archiveYear` for one a layer cannot show yet: a series the scan could not date (`?`) until
- * the owner types its year, and one before 1500 (a layer shows 1500 to 2100).
+ * the owner types its year, and one before 1500 (a layer shows 1500 to 2100). A replacement needs none: it takes the replaced
+ * layer's year (`versionFields`), so an undated scan of a layer already on the map imports as it is (2026-12-02).
  */
 function yearOf(choice: Choice, series: ArchiveSeries): number {
+    return choice.replaces !== undefined && choice.year === undefined ? series.year : ownYear(choice, series);
+}
+
+/** The year the owner typed, or the report's, when a layer can show it. */
+function ownYear(choice: Choice, series: ArchiveSeries): number {
     const undated = choice.year === undefined && series.yearLabel === UNDATED;
     const year = choice.year ?? series.year;
     if (undated || !yearSchema.safeParse(year).success) {

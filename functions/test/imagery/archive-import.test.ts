@@ -341,6 +341,38 @@ describe('imagery.archiveImport, a sharper scan replacing a layer', () => {
         expect(await readLayer(world, 'planul-1846')).toMatchObject({ currentVersion: 'rg-old', pendingVersion: jobId });
     });
 
+    it('happyPath_anUndatedScanWaitingForRightsReplacesALayerWithItsYearAndRights_noneSent @S-A120-HAPPY-REPLACE-RIGHTS', async () => {
+        const world = await readyWorld();
+        const undated = archiveSeries(0, {
+            year: 2026,
+            yearLabel: '?',
+            rights: { licence: 'unknown', state: 'needs-confirmation', year: '?' },
+        });
+        await seedArchive(world, archiveDoc(1, { series: [undated] }));
+        await seedLayer(world, 'planul-1846', { year: 2000, rights: { licence: 'PD', author: 'Primăria' } });
+
+        const response = await importAll(world, 1, replacing);
+
+        expect(await readVersion(world, response.jobs[0]?.jobId ?? '')).toMatchObject({
+            year: 2000,
+            rights: { licence: 'PD', state: 'clear', year: '2000', author: 'Primăria' },
+        });
+    });
+
+    it('badPath_anUndatedScanReplacingALayerWithoutRightsStillWaitsForTheOwnersConfirmation @S-A120-BAD-REPLACE-RIGHTS', async () => {
+        const world = await readyWorld();
+        const waiting = { licence: 'unknown' as const, state: 'needs-confirmation' as const, year: '?' };
+        await seedArchive(world, archiveDoc(1, { series: [archiveSeries(0, { year: 2026, yearLabel: '?', rights: waiting })] }));
+        await seedLayer(world, 'planul-1846', { year: 2000 });
+
+        const response = await importAll(world, 1, replacing);
+
+        expect(await readVersion(world, response.jobs[0]?.jobId ?? '')).toMatchObject({
+            year: 2000,
+            rights: { state: 'needs-confirmation' },
+        });
+    });
+
     it('badPath_aMissingLayerOrOneWithAVersionPendingIsRefused @S-A120-BAD-REPLACE-LAYER', async () => {
         const world = await readyWorld();
         await seedArchive(world, archiveDoc(1));

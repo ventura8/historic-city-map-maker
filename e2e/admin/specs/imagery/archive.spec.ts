@@ -311,6 +311,49 @@ test(
 );
 
 test(
+    "A replacing series takes the layer's year, credit and rights read-only; a layer without rights still asks for them",
+    { tag: ['@S-A120-HAPPY-REPLACE-RIGHTS', '@S-A120-BAD-REPLACE-RIGHTS'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const owner = adminWorld.accounts.owner.uid;
+        const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
+        const rights = { licence: 'PD', author: 'Primăria' };
+        await seedLayer(imagery.cityWorld, 'actual-2000', NOW, { year: 2000, label: { ro: 'București actual' }, rights });
+        await seedLayer(imagery.cityWorld, 'bare-1990', NOW, { year: 1990, label: { ro: 'Fără drepturi' } });
+        const undated = series(0, { year: NOW.getFullYear(), yearLabel: '?', rights: { ...UNCONFIRMED, year: '?' } });
+        await seedArchive(imagery, owner, { series: [undated, SERIES[1], SERIES[2]] });
+
+        await page.goto(adminPath(lang, `imagery/archive/${ARCHIVE}`));
+        const shown = report(page);
+        await shown.locator(`[data-series="${SID(0)}"] hcm-switch`).click({ timeout: FUNCTIONS_TIMEOUT_MS });
+        await shown.locator(`[data-series="${SID(1)}"] hcm-switch`).click();
+        const one = shown.locator(`[data-series="${SID(0)}"]`);
+        const importButton = shown.getByRole('button', { name: text(lang, 'adminArchive.import') });
+        await expect(importButton).toBeDisabled();
+
+        await one.locator(`#${SID(0)}-replaces`).selectOption('bare-1990');
+        await expect(one.getByText(text(lang, 'adminArchive.replaced.noRights', { year: '1990' }))).toBeVisible();
+        await expect(one.getByRole('button', { name: text(lang, 'adminArchive.rights.confirm') })).toBeVisible();
+
+        await one.locator(`#${SID(0)}-replaces`).selectOption('actual-2000');
+        const licence = text(lang, 'adminArchive.licence.PD');
+        await expect(one.getByText(text(lang, 'adminArchive.replaced.kept', { year: '2000', credit: 'Primăria', licence }))).toBeVisible();
+        await expect(one.locator(`#${SID(0)}-year`)).toHaveValue('2000');
+        await expect(one.locator(`#${SID(0)}-year`)).not.toBeEditable();
+        await expect(one.getByRole('button', { name: text(lang, 'adminArchive.rights.confirm') })).toHaveCount(0);
+        await importButton.click();
+
+        await expect(shown.locator('[data-progress]')).toHaveCount(1, { timeout: FUNCTIONS_TIMEOUT_MS });
+        const archive = await adminWorld.emulators.document(`cities/${imagery.city}/archives/${ARCHIVE}`);
+        const versionId = ((archive?.['jobs'] ?? {}) as Readonly<Record<string, string>>)[SID(0)] ?? '';
+        expect(await imagery.version(versionId)).toMatchObject({
+            layerId: 'actual-2000',
+            year: 2000,
+            rights: { licence: 'PD', state: 'clear', author: 'Primăria' },
+        });
+    },
+);
+
+test(
     'An imported series the placer could not prove waits for points and says why, beside one at work on the computer',
     { tag: ['@S-A121-BAD-LOW-CONFIDENCE', '@S-A121-HAPPY-PROGRESS'] },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {

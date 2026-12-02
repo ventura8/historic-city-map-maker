@@ -17,6 +17,7 @@ import {
     type JobStatus,
     type JobWaitReason,
     type LayerDoc,
+    type LayerRights,
     type LayerVersionDoc,
     type LayerVersionState,
     type Rights,
@@ -47,6 +48,10 @@ export interface LayerChoice {
     readonly id: string;
     readonly label: string;
     readonly year: number;
+    /** Its recorded licence, or null when the layer has no rights yet (a replacement then still asks for them). */
+    readonly licence: LayerRights['licence'] | null;
+    /** Its credit as the owner reads it (author, then source), or null when it names neither. */
+    readonly credit: string | null;
 }
 
 export interface SeriesProgress {
@@ -116,30 +121,58 @@ function yearSent(series: ArchiveSeries, edit: SeriesEdit): { year?: number } {
     return kept ? {} : { year: Number(edit.year) };
 }
 
+/**
+ * The layer a series replaces, when it is one of the city's (§8.9): its year, credit and rights carry over, so the series sends
+ * neither a year nor, when the layer has rights, a confirmation (2026-12-02).
+ */
+export function replacedOf(edit: SeriesEdit, layers: readonly LayerChoice[]): LayerChoice | undefined {
+    return edit.replaces === null ? undefined : layers.find((layer) => layer.id === edit.replaces);
+}
+
+/** A new layer, or a replaced one with no recorded rights: the owner's confirmation is still sent. */
+function asksRights(replaced: LayerChoice | undefined): boolean {
+    return replaced === undefined || replaced.licence === null;
+}
+
+/** The year and rights the request sends: none for a replacement (the layer's), the rights only when the layer has none. */
+function ownFields(series: ArchiveSeries, edit: SeriesEdit, replaced: LayerChoice | undefined): Pick<Choice, 'year' | 'rights'> {
+    const rights = asksRights(replaced) ? rightsOf(series, edit) : undefined;
+    return { ...(replaced === undefined ? yearSent(series, edit) : {}), ...(rights === undefined ? {} : { rights }) };
+}
+
+type Choice = ImageryArchiveImportRequest['series'][number];
+
 /** One series as the request sends it: only what the owner changed. */
-function choiceOf(series: ArchiveSeries, edit: SeriesEdit): ImageryArchiveImportRequest['series'][number] {
+function choiceOf(series: ArchiveSeries, edit: SeriesEdit, layers: readonly LayerChoice[]): Choice {
     const title = edit.title.trim();
-    const rights = rightsOf(series, edit);
     return {
         seriesId: series.seriesId,
         include: true,
         ...(title !== '' && title !== series.title ? { title } : {}),
-        ...yearSent(series, edit),
-        ...(rights === undefined ? {} : { rights }),
+        ...ownFields(series, edit, replacedOf(edit, layers)),
         ...(edit.replaces === null ? {} : { replaces: edit.replaces }),
     };
 }
 
+/** A kept series is ready: it replaces a layer (whose year it takes), or a layer can show its typed year. */
+export function editReady(edit: SeriesEdit, layers: readonly LayerChoice[]): boolean {
+    return replacedOf(edit, layers) !== undefined || yearShown(edit.year);
+}
+
 /** The series to import, or null when none is chosen or a chosen one's year cannot be shown. */
-export function choicesOf(archive: ArchiveDoc, edits: Readonly<Record<string, SeriesEdit>>): ImageryArchiveImportRequest['series'] | null {
+export function choicesOf(
+    archive: ArchiveDoc,
+    edits: Readonly<Record<string, SeriesEdit>>,
+    layers: readonly LayerChoice[] = [],
+): ImageryArchiveImportRequest['series'] | null {
     const chosen = archive.series.flatMap((series) => {
         const edit = edits[series.seriesId];
         return edit?.include === true ? [{ series, edit }] : [];
     });
-    if (chosen.length === 0 || chosen.some(({ edit }) => !yearShown(edit.year))) {
+    if (chosen.length === 0 || chosen.some(({ edit }) => !editReady(edit, layers))) {
         return null;
     }
-    return chosen.map(({ series, edit }) => choiceOf(series, edit));
+    return chosen.map(({ series, edit }) => choiceOf(series, edit, layers));
 }
 
 /** The worker's import page on this computer, with the city's latitude (the scan's ground resolution). */
@@ -195,10 +228,19 @@ function fromJob(doc: Stored<JobDoc>): Partial<SeriesProgress> {
     return { jobStatus: job.status, waitReason: job.waitReason ?? null, step: job.step ?? null, progress: job.progress ?? null };
 }
 
+/** A layer's licence and credit (author, then source) as the list shows them; nulls for a layer without rights. */
+function rightsChoiceOf(rights: LayerDoc['rights']): Pick<LayerChoice, 'licence' | 'credit'> {
+    if (rights === undefined) {
+        return { licence: null, credit: null };
+    }
+    const credit = [rights.author, rights.source?.label].filter((part) => part !== undefined).join(', ');
+    return { licence: rights.licence, credit: credit === '' ? null : credit };
+}
+
 /** A layer as the Replace existing layer list shows it: its English label for an admin who reads English, else its Romanian one. */
 export function layerChoiceOf(doc: Stored<LayerDoc>, locale: string): LayerChoice {
-    const { label, year } = doc.data;
-    return { id: doc.id, label: (locale === 'en' ? label.en : undefined) ?? label.ro, year };
+    const { label, year, rights } = doc.data;
+    return { id: doc.id, label: (locale === 'en' ? label.en : undefined) ?? label.ro, year, ...rightsChoiceOf(rights) };
 }
 
 /** Each imported series' progress, by series id, from the archive's versions and jobs. */

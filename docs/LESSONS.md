@@ -5030,3 +5030,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: Windows' commit limit (62 GB RAM plus a fixed 64 GB page file) filled; the VM could not get more memory and Windows stopped it. Nothing ran `wsl --shutdown` (Tutti's hygiene state had no restart).
 - Fix: the starter reads Windows' free commit memory under WSL and the governor goes quiet, then pauses (`why: host-memory`) under the owner's thresholds, back with a margin (`docs/research/M26-governor.md` §3; S-A141-HAPPY-WSL-COMMIT, S-A141-BAD-WSL-COMMIT). On the PC: WSL capped at 24 GB with `autoMemoryReclaim=dropCache`, the worker at 16 GB.
 - **A VM's memory is Windows' commit: under WSL, watch Windows' free commit memory, not the Linux's `free`, and yield before it runs out.**
+
+### 862. A replacing import asked again for what the layer already had; an unscaled scan's estimate ignored its pixels (2026-12-02)
+
+- Seen: in Import local files, a series with Replace existing layer set (an undated scan of `bucuresti-actual-1-2000-2`) kept Import disabled until a Year was typed, and still offered Permission from and Confirm the rights; its estimate said "Zoom 17, 2.5 MB of tiles, about 1 min" for a 26,500 x 31,000 scan.
+- Cause: the report's checks never looked at the replacement (the server already took the layer's year and rights), and `report._area` counted a fixed 2 km square for any sheet of unknown dpi or scale.
+- Fix: a replacement shows the layer's year, credit and rights read-only and needs no year or rights; the callable takes the layer's year without one sent; an unscaled sheet counts its pixels at zoom 17 (S-A120-*-REPLACE-RIGHTS; M20 §8.9, §6).
+- **When the server already carries a value over, the form must not still ask for it; an estimate built on a stand-in must still scale with the input's size.**

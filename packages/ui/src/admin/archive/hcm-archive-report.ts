@@ -13,7 +13,7 @@ import { html, type PropertyValues, type TemplateResult } from 'lit';
 import { errorTemplate, loadingTemplate } from '../editing/states.js';
 import { EMPTY } from '../shell/empty.js';
 import { noticeOf } from '../shell/text.js';
-import type { ArchiveViewPort, OpenArchivePort, SeriesEditPort, SeriesProgressPort } from './archive-port.js';
+import type { ArchiveViewPort, LayerChoicePort, OpenArchivePort, SeriesEditPort, SeriesProgressPort } from './archive-port.js';
 import { ArchiveElement, count, sizeText } from './archive-element.js';
 import { actionText, chosenOf, estimateText, overallPercent, stateText, totalText, yearShown } from './series-text.js';
 
@@ -27,6 +27,11 @@ function importable(series: ArchiveSeries): boolean {
 }
 
 const RIGHTS_TONE = { clear: 'good', 'needs-confirmation': 'wait', 'do-not-publish': 'error' } as const;
+
+/** The layer a series replaces (§8.9): its year, credit and rights carry over, so they are shown, not asked (2026-12-02). */
+function replacedOf(edit: SeriesEditPort, layers: readonly LayerChoicePort[]): LayerChoicePort | undefined {
+    return edit.replaces === null ? undefined : layers.find((layer) => layer.id === edit.replaces);
+}
 
 export class HcmArchiveReport extends ArchiveElement {
     static override readonly properties = {
@@ -126,7 +131,9 @@ export class HcmArchiveReport extends ArchiveElement {
 
     #plan(view: ArchiveViewPort, rest: readonly ArchiveSeries[]): TemplateResult {
         const chosen = chosenOf(rest, view.edits);
-        const valid = chosen.length > 0 && chosen.every((series) => yearShown(view.edits[series.seriesId]?.year ?? ''));
+        const ready = (edit: SeriesEditPort | undefined): boolean =>
+            edit !== undefined && (replacedOf(edit, view.layers) !== undefined || yearShown(edit.year));
+        const valid = chosen.length > 0 && chosen.every((series) => ready(view.edits[series.seriesId]));
         return html`${rest.map((series) => this.#series(view, series))}
             <p data-total>${totalText(this.locale, chosen)}</p>
             <div class="actions">
@@ -181,14 +188,32 @@ export class HcmArchiveReport extends ArchiveElement {
             ${edit.include ? this.#included(series, edit) : EMPTY}`;
     }
 
-    /** A kept series: its title and year, and its rights when they wait for the owner. */
+    /**
+     * A kept series: its title and year, and its rights when they wait for the owner. A replacement shows the replaced layer's
+     * year, credit and rights read-only, and asks for rights only when that layer has none.
+     */
     #included(series: ArchiveSeries, edit: SeriesEditPort): TemplateResult {
-        return html`${this.#fields(series.seriesId, edit)} ${this.#rights(series, edit)}`;
+        const replaced = replacedOf(edit, this.view?.layers ?? []);
+        const asks = replaced === undefined || replaced.licence === null;
+        return html`${this.#fields(series.seriesId, edit, replaced)} ${asks ? this.#rights(series, edit) : EMPTY}`;
     }
 
-    #fields(id: string, edit: SeriesEditPort): TemplateResult {
+    /** What a replacement takes from its layer, said once under the list. */
+    #carried(id: string, replaced: LayerChoicePort): TemplateResult {
+        const year = String(replaced.year);
+        const noteId = `${id}-carried`;
+        if (replaced.licence === null) {
+            return html`<p class="note" id=${noteId} data-carried="year">${this.t('adminArchive.replaced.noRights', { year })}</p>`;
+        }
+        const credit = replaced.credit ?? this.t('adminArchive.replaced.noCredit');
+        const licence = this.t(`adminArchive.licence.${replaced.licence}`);
+        return html`<p class="note" id=${noteId} data-carried="rights">
+            ${this.t('adminArchive.replaced.kept', { year, credit, licence })}
+        </p>`;
+    }
+
+    #fields(id: string, edit: SeriesEditPort, replaced: LayerChoicePort | undefined): TemplateResult {
         const intents = this.feed?.intents;
-        const invalid = !yearShown(edit.year);
         return html`<div class="field">
                 <label for=${`${id}-title`}>${this.t('adminArchive.fieldTitle')}</label>
                 <input
@@ -198,22 +223,39 @@ export class HcmArchiveReport extends ArchiveElement {
                     @input=${(event: Event) => intents?.setTitle(id, (event.target as HTMLInputElement).value)}
                 />
             </div>
-            <div class="field" ?data-invalid=${invalid}>
-                <label for=${`${id}-year`}>${this.t('adminArchive.fieldYear')}</label>
-                <input
-                    id=${`${id}-year`}
-                    inputmode="numeric"
-                    .value=${edit.year}
-                    ?readonly=${this.readOnly}
-                    aria-invalid=${String(invalid)}
-                    aria-describedby=${`${id}-year-help`}
-                    @input=${(event: Event) => intents?.setYear(id, (event.target as HTMLInputElement).value)}
-                />
-                <span class=${invalid ? 'error' : 'note'} id=${`${id}-year-help`} data-year-help
-                    >${this.t(invalid ? 'adminArchive.yearInvalid' : 'adminArchive.yearHelp')}</span
-                >
-            </div>
-            ${this.#replaces(id, edit)}`;
+            ${replaced === undefined ? this.#year(id, edit) : this.#lockedYear(id, replaced)} ${this.#replaces(id, edit)}
+            ${replaced === undefined ? EMPTY : this.#carried(id, replaced)}`;
+    }
+
+    /** The year the owner types (1500 to 2100). */
+    #year(id: string, edit: SeriesEditPort): TemplateResult {
+        const intents = this.feed?.intents;
+        const invalid = !yearShown(edit.year);
+        return html`<div class="field" ?data-invalid=${invalid}>
+            <label for=${`${id}-year`}>${this.t('adminArchive.fieldYear')}</label>
+            <input
+                id=${`${id}-year`}
+                inputmode="numeric"
+                .value=${edit.year}
+                ?readonly=${this.readOnly}
+                aria-invalid=${String(invalid)}
+                aria-describedby=${`${id}-year-help`}
+                @input=${(event: Event) => intents?.setYear(id, (event.target as HTMLInputElement).value)}
+            />
+            <span class=${invalid ? 'error' : 'note'} id=${`${id}-year-help`} data-year-help
+                >${this.t(invalid ? 'adminArchive.yearInvalid' : 'adminArchive.yearHelp')}</span
+            >
+        </div>`;
+    }
+
+    /** A replacement's year: the replaced layer's, read-only. */
+    #lockedYear(id: string, replaced: LayerChoicePort): TemplateResult {
+        const inputId = `${id}-year`;
+        const noteId = `${id}-carried`;
+        return html`<div class="field">
+            <label for=${inputId}>${this.t('adminArchive.fieldYear')}</label>
+            <input id=${inputId} data-locked .value=${String(replaced.year)} readonly aria-describedby=${noteId} />
+        </div>`;
     }
 
     /** Replace existing layer: a sharper scan of a map already on the site joins that layer instead of a new one beside it. */

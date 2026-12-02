@@ -90,8 +90,41 @@ describe('the archive model', () => {
         const both = stored('plan-1911', layerDoc({ year: 1911, label: { ro: 'Planul 1911', en: 'Plan 1911' } }));
         const roOnly = stored('plan-1846', layerDoc({ year: 1846, label: { ro: 'Borroczyn' } }));
 
-        expect(layerChoiceOf(both, 'en')).toEqual({ id: 'plan-1911', label: 'Plan 1911', year: 1911 });
+        expect(layerChoiceOf(both, 'en')).toEqual({ id: 'plan-1911', label: 'Plan 1911', year: 1911, licence: null, credit: null });
         expect(layerChoiceOf(both, 'ro').label).toBe('Planul 1911');
         expect(layerChoiceOf(roOnly, 'en').label).toBe('Borroczyn');
+    });
+
+    it('happyPath_aReplacementTakesTheLayersYearAndRightsAndSendsNeither @S-A120-HAPPY-REPLACE-RIGHTS', () => {
+        const undated = { ...SERIES, year: 2026, yearLabel: '?', rights: { licence: 'unknown', state: 'needs-confirmation' } };
+        const archive = { series: [undated] } as unknown as ArchiveDoc;
+        const rights = { licence: 'PD' as const, author: 'Primăria', source: { label: 'PMB' } };
+        const layer = layerChoiceOf(stored('plan-2000', layerDoc({ year: 2000, rights })), 'en');
+        const edit = { include: true, title: 'Plan 1911', year: '', confirmedBy: null, replaces: 'plan-2000' };
+
+        expect(layer).toMatchObject({ licence: 'PD', credit: 'Primăria, PMB' });
+        expect(choicesOf(archive, { [SERIES.seriesId]: edit }, [layer])).toEqual([
+            { seriesId: SERIES.seriesId, include: true, replaces: 'plan-2000' },
+        ]);
+        expect(choicesOf(archive, { [SERIES.seriesId]: { ...edit, confirmedBy: 'X' } }, [layer])).toEqual([
+            { seriesId: SERIES.seriesId, include: true, replaces: 'plan-2000' },
+        ]);
+    });
+
+    it('badPath_aReplacedLayerWithoutRightsStillSendsTheOwnersConfirmation @S-A120-BAD-REPLACE-RIGHTS', () => {
+        const archive = { series: [{ ...SERIES, rights: { licence: 'unknown', state: 'needs-confirmation' } }] } as unknown as ArchiveDoc;
+        const layer = layerChoiceOf(stored('plan-2000', layerDoc({ year: 2000 })), 'en');
+        const edit = { include: true, title: 'Plan 1911', year: '', confirmedBy: 'Arhiva', replaces: 'plan-2000' };
+
+        expect(choicesOf(archive, { [SERIES.seriesId]: edit }, [layer])).toEqual([
+            {
+                seriesId: SERIES.seriesId,
+                include: true,
+                replaces: 'plan-2000',
+                rights: { licence: 'permission', state: 'clear', confirmedBy: 'Arhiva' },
+            },
+        ]);
+        // A layer gone from the list is no replacement: the typed year is asked again.
+        expect(choicesOf(archive, { [SERIES.seriesId]: edit }, [])).toBeNull();
     });
 });

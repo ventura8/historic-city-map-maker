@@ -20193,6 +20193,28 @@
             "notes": "M20 §8 item 9. Tests: functions/test/imagery/archive-import.test.ts."
         },
         {
+            "id": "S-A120-HAPPY-REPLACE-RIGHTS",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "happy",
+            "title": "A replacing series takes the replaced layer's year, credit and rights without asking for them",
+            "asserts": "an undated series whose rights wait -> Replace existing layer set to a layer with rights -> the year shows the layer's, read-only, the note names its year, credit and rights 'from the layer being replaced', no Confirm the rights, Import enabled -> the version carries the layer's year and clear rights; the callable accepts the replacement with no year and no rights sent",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M20 §8 item 9 (2026-12-02). Tests: e2e/admin/specs/imagery/archive.spec.ts, packages/ui/test/admin/archive/archive.test.ts, packages/admin/test/archive/model.test.ts, functions/test/imagery/archive-import.test.ts."
+        },
+        {
+            "id": "S-A120-BAD-REPLACE-RIGHTS",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "bad",
+            "title": "A replacement of a layer with no recorded rights still asks for the rights",
+            "asserts": "Replace existing layer set to a layer without rights -> the note says the layer has no recorded rights, the Permission from field and Confirm the rights stay; the version's rights wait for the owner (needs-confirmation)",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M20 §8 item 9 (2026-12-02). Tests: e2e/admin/specs/imagery/archive.spec.ts, packages/ui/test/admin/archive/archive.test.ts, packages/admin/test/archive/model.test.ts, functions/test/imagery/archive-import.test.ts."
+        },
+        {
             "id": "S-A120-HAPPY-REPLACE-PICK",
             "behaviour": "A120",
             "area": "admin",

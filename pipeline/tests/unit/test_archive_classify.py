@@ -266,6 +266,31 @@ def test_happy_path_a_1_500_plan_at_300_dpi_gets_zoom_19_under_the_2_gb_budget()
     assert encoding.ground_m_per_px(None, 500) is None
 
 
+def test_happy_path_a_scan_of_unknown_scale_is_estimated_from_its_pixels() -> None:
+    """Scenarios: S-P20-HAPPY-REPORT (2026-12-02: a 26,500 x 31,000 scan once said 2.5 MB at zoom 17)."""
+    big = Series("big", "single", "big", (row("big.tif", Probe("tiff", 26500, 31000, 1, 8, "grey")),))
+    small = Series("small", "single", "small", (row("small.tif", Probe("tiff", 2000, 2000, 1, 8, "grey")),))
+
+    guess = report.record_of(big, 0, CONTEXT)["estimate"]
+    less = report.record_of(small, 1, CONTEXT)["estimate"]
+
+    assert isinstance(guess, dict)
+    assert isinstance(less, dict)
+    assert guess["maxzoom"] == report.DEFAULT_ZOOM
+    # About 26,500 x 31,000 / 4 output pixels, 256 x 256 a tile, a third more for the pyramid, 22 kB a grey tile: about 90 MB.
+    assert 60e6 < guess["tilesBytes"] < 150e6
+    assert less["tilesBytes"] < guess["tilesBytes"] / 100
+
+
+def test_bad_path_a_sheet_of_unknown_size_still_counts_about_2_km_square() -> None:
+    blind = Series("blind", "single", "blind", (row("blind.pdf", Probe("pdf")),))
+
+    guess = report.record_of(blind, 0, CONTEXT)["estimate"]
+
+    assert isinstance(guess, dict)
+    assert guess["tilesBytes"] > 0
+
+
 def test_happy_path_the_encoding_follows_the_scans_kind() -> None:
     assert encoding.encoding_of([G4, G4, GREY]) == "lineart"
     assert encoding.encoding_of([RGB, Probe("png", 10, 10, 1, 8, "palette")]) == "colour"

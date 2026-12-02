@@ -9,6 +9,7 @@ import type {
     HelpItem,
     JobStatus,
     JobWaitReason,
+    LayerRights,
     LayerVersionState,
     LocalImportReason,
     LocalImportState,
@@ -54,10 +55,14 @@ export interface SeriesEditPort {
 }
 
 /** One of the city's layers a series may replace (Replace existing layer). */
-interface LayerChoicePort {
+export interface LayerChoicePort {
     readonly id: string;
     readonly label: string;
     readonly year: number;
+    /** Its recorded licence, or null when it has no rights yet (a replacement then still asks for them). */
+    readonly licence: LayerRights['licence'] | null;
+    /** Its credit (author, then source), or null when it names neither. */
+    readonly credit: string | null;
 }
 
 /** An imported series as its version and its job say: where it is, why it waits, what it measured. */

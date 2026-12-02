@@ -350,7 +350,7 @@ export class ArchiveFeed {
         if (doc === null || this.#cell.state.importing) {
             return null;
         }
-        const series = choicesOf(doc.data, this.#cell.state.edits);
+        const series = choicesOf(doc.data, this.#cell.state.edits, this.#cell.state.layers);
         return series === null ? null : { archiveId: doc.id, series };
     }
 

@@ -338,9 +338,9 @@ describe('the archive feed: Replace existing layer', () => {
         await feed.intents.import();
 
         expect(feed.state.layers).toEqual([
-            { id: 'plan-1846', label: 'Borroczyn', year: 1846 },
-            { id: 'plan-x', label: 'Plan X', year: 1900 },
-            { id: 'plan-1911', label: 'Planul 1911', year: 1911 },
+            { id: 'plan-1846', label: 'Borroczyn', year: 1846, licence: null, credit: null },
+            { id: 'plan-x', label: 'Plan X', year: 1900, licence: null, credit: null },
+            { id: 'plan-1911', label: 'Planul 1911', year: 1911, licence: null, credit: null },
         ]);
         expect(world.callables.calls.at(-1)?.request).toEqual({
             cityId: CITY,

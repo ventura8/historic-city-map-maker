@@ -7,6 +7,7 @@ series' id is stable across rescans of the same files (`s-` and 12 hex character
 """
 
 import hashlib
+import math
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -110,13 +111,20 @@ def rights_of(series: Series, entry: Entry | None, context: Context) -> Rights:
     return _guarded(found, stated)
 
 
-def _area(series: Series) -> float:
-    """The ground the series covers: its sheets at their scan resolution (a grid sheet's own cell only, `GRID_CELL_SHARE`), or about
-    2 km square a sheet when that is not known."""
+def _unknown_gsd(latitude: float) -> float:
+    """A scan pixel's ground when its dpi or scale is unknown: the drawing goes to `DEFAULT_ZOOM` at about two scan pixels an output
+    pixel (as a redraw does), so a 26,500 x 31,000 scan counts its pixels, not a fixed 2 km square (2026-12-02: it once said 2.5 MB)."""
+    return encoding.EQUATOR_M_PER_PX * math.cos(math.radians(latitude)) / math.ldexp(1.0, DEFAULT_ZOOM) / encoding.SCAN_PX_PER_OUTPUT_PX
+
+
+def _area(series: Series, latitude: float) -> float:
+    """The ground the series covers: its sheets at their scan resolution (a grid sheet's own cell only, `GRID_CELL_SHARE`); a sheet of
+    unknown dpi or scale by its pixels at `_unknown_gsd`, and about 2 km square only when its size is unknown too."""
     total = 0.0
     for row in series.files:
-        gsd = encoding.ground_m_per_px(row.probe.dpi, series.scale)
-        total += row.probe.width * row.probe.height * gsd**2 if gsd else DEFAULT_SHEET_M2
+        gsd = encoding.ground_m_per_px(row.probe.dpi, series.scale) or _unknown_gsd(latitude)
+        pixels = row.probe.width * row.probe.height
+        total += pixels * gsd**2 if pixels > 0 else DEFAULT_SHEET_M2
     return total * GRID_CELL_SHARE if series.series_class == "grid" else total
 
 
@@ -148,7 +156,7 @@ def _year(series: Series, context: Context) -> tuple[int, str | None]:
 
 
 def _estimate(series: Series, chosen: str, latitude: float) -> dict[str, object]:
-    guess = encoding.estimate(_area(series), _zoom(series, latitude), chosen, len(series.files), latitude)
+    guess = encoding.estimate(_area(series, latitude), _zoom(series, latitude), chosen, len(series.files), latitude)
     return {"maxzoom": guess.maxzoom, "tilesBytes": guess.tiles_bytes, "minutes": guess.minutes, "auto": _likelihood(series)}
 
 
