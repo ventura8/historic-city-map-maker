@@ -1,7 +1,7 @@
 // M20 §23 (docs/research/M20-import-local.md §23): `<hcm-local-replace>`, Replace layers from files on a computer, over a fake feed that a
 // fake app's Imagery store hands out, as the admin's `ImageryIntents.localReplace` does.
 import { LOCAL_IMPORT_REASONS } from '@hcm/shared';
-import { translateAdminArchive, type AdminArchiveKey } from '@hcm/shared/admin-archive';
+import { translateAdminArchiveReplace, type AdminArchiveReplaceKey } from '@hcm/shared/admin-archive-replace';
 import { axeViolations } from '@hcm/test-support/axe';
 import { html, type LitElement } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -14,8 +14,8 @@ import { deep, deepAll, deepText, updated } from '../shell/fake-app.js';
 
 await defineArchiveElements();
 
-function t(key: AdminArchiveKey, params?: Readonly<Record<string, string>>, locale: 'ro' | 'en' = 'en'): string {
-    return translateAdminArchive(locale, key, params);
+function t(key: AdminArchiveReplaceKey, params?: Readonly<Record<string, string>>, locale: 'ro' | 'en' = 'en'): string {
+    return translateAdminArchiveReplace(locale, key, params);
 }
 
 function row(id: string, more: Partial<ReplaceRowPort> = {}): ReplaceRowPort {

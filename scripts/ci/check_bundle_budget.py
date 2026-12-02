@@ -346,6 +346,10 @@ ADMIN_CHUNK_BUDGETS: Mapping[str, int] = {
     "storage-sdk": 12,
     "analytics-batch": 1,
     "hcm-archive-report": 4,
+    # Replace layers from files on a computer (M20 §23): `<hcm-local-replace>` and its own texts (`@hcm/shared/admin-archive-replace`),
+    # out of the `archive` chunk, which they took to 11.6 KB (budget 10; 9.1 KB without them), fetched beside the report: 3.5 KB
+    # measured on 2026-12-02 plus about 15 %.
+    "hcm-local-replace": 4,
     "linker": 2,
     "upload": 2,
     "order-actions": 1,

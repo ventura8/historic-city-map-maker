@@ -1,4 +1,4 @@
-import { translateAdminArchive, type AdminArchiveKey } from '@hcm/shared/admin-archive';
+import { translateAdminArchiveReplace, type AdminArchiveReplaceKey } from '@hcm/shared/admin-archive-replace';
 
 import type { Locator, Page } from '@playwright/test';
 
@@ -23,8 +23,8 @@ test.use({ persona: 'owner', mapOwner: 'owner' });
 const NOW = new Date();
 const PATH = '/home/owner/Downloads/plan-1911.tif';
 
-function text(lang: 'ro' | 'en', key: AdminArchiveKey, params?: Readonly<Record<string, string>>): string {
-    return translateAdminArchive(lang, key, params);
+function text(lang: 'ro' | 'en', key: AdminArchiveReplaceKey, params?: Readonly<Record<string, string>>): string {
+    return translateAdminArchiveReplace(lang, key, params);
 }
 
 async function openCard(page: Page, lang: 'ro' | 'en'): Promise<Locator> {

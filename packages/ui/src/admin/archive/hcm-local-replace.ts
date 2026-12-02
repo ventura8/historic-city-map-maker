@@ -5,19 +5,19 @@
  * waiting for approval (a link to it), or failed with what happened and what to do. The computer reads only its Downloads folder.
  */
 import { DEFAULT_LOCALE, type LocalImportReason, type UiLocale } from '@hcm/shared';
-import type { AdminArchiveKey } from '@hcm/shared/admin-archive';
+import { translateAdminArchiveReplace, type AdminArchiveReplaceKey } from '@hcm/shared/admin-archive-replace';
 import { html, LitElement, type PropertyValues, type TemplateResult } from 'lit';
 
 import { errorTemplate, loadingTemplate } from '../editing/states.js';
 import { EMPTY } from '../shell/empty.js';
 import { noticeOf } from '../shell/text.js';
-import { archiveStyles, archiveText, count } from './archive-element.js';
+import { archiveStyles, count } from './archive-element.js';
 import type { ArchiveHostPort, ReplaceFeedPort, ReplaceOutcomePort, ReplaceRowPort, ReplaceViewPort } from './archive-port.js';
 
 export const HCM_LOCAL_REPLACE_TAG = 'hcm-local-replace';
 
 /** What to say of each failure: what happened, and what to do. */
-const WHY: Readonly<Record<LocalImportReason, AdminArchiveKey>> = {
+const WHY: Readonly<Record<LocalImportReason, AdminArchiveReplaceKey>> = {
     'path-parent': 'adminArchive.replace.why.pathParent',
     'path-relative': 'adminArchive.replace.why.pathRelative',
     'outside-folders': 'adminArchive.replace.why.outsideFolders',
@@ -39,7 +39,7 @@ function intentsOf(app: ArchiveHostPort | null) {
 }
 
 /** The words of an item under way (a version waiting without its id says it is being made). */
-const UNDER_WAY: Readonly<Record<'reading' | 'scanned' | 'waiting', AdminArchiveKey>> = {
+const UNDER_WAY: Readonly<Record<'reading' | 'scanned' | 'waiting', AdminArchiveReplaceKey>> = {
     reading: 'adminArchive.replace.state.reading',
     scanned: 'adminArchive.replace.state.scanned',
     waiting: 'adminArchive.replace.state.scanned',
@@ -103,8 +103,8 @@ export class HcmLocalReplace extends LitElement {
         }
     }
 
-    #t(key: AdminArchiveKey, params?: Readonly<Record<string, string>>): string {
-        return archiveText(this.locale, key, params);
+    #t(key: AdminArchiveReplaceKey, params?: Readonly<Record<string, string>>): string {
+        return translateAdminArchiveReplace(this.locale, key, params);
     }
 
     async #follow(): Promise<void> {
