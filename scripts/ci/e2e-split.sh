@@ -15,6 +15,9 @@
 #
 # With none of HCM_SPLIT_HOSTS, HCM_SPLIT_HOST and HCM_SPLIT_PARTS set, the stage splits between this machine, w5090 and
 # the NUC by measured shares (default_hosts).
+# HCM_SPLIT_HERE   auto (the default): when this machine's 1-minute load average reaches half its cores (the owner's live worker,
+#                  a local AI server), it takes no part: its Playwright share goes to the hosts and the last host also runs
+#                  static, tests and build (sonar stays with CI); none always does so, always never does
 # HCM_SPLIT_HOST   one ssh host (empty: this machine only); setting it chooses the one-host form
 # HCM_SPLIT_RSH    the remote shell (default ssh); for a Windows PC whose ssh lands in cmd, a shim that enters WSL:
 #                  `tutti rsh w5090` (Tutti's WSL transport) or `~/Projects/hcm-wt/pc-test.sh --rsh`
@@ -51,6 +54,29 @@ playwright_stages() {
 	all) echo e2e tour-matrix ;;
 	esac
 	return 0
+}
+
+# The stages besides the Playwright ones that a busy machine hands to the last host (`all` keeps sonar here: it reads this
+# machine's token and the CI job runs it too).
+lead_stages() {
+	case "$1" in
+	quality | all) echo static tests build ;;
+	esac
+	return 0
+}
+
+# Whether this machine is too busy to take a part (the owner's live worker, a local AI server, 2026-12-02): HCM_SPLIT_HERE=none
+# always, =always never, else (auto) when its 1-minute load average reaches half its cores. HCM_SPLIT_LOADAVG and HCM_SPLIT_CPUS
+# stand in for /proc/loadavg and nproc in the tests.
+local_busy() {
+	case ${HCM_SPLIT_HERE:-auto} in
+	none) return 0 ;;
+	always) return 1 ;;
+	esac
+	local load cpus
+	read -r load _ <"${HCM_SPLIT_LOADAVG:-/proc/loadavg}" || return 1
+	cpus=${HCM_SPLIT_CPUS:-$(nproc)}
+	((${load%%.*} * 2 >= cpus))
 }
 
 default_parts() {
@@ -186,7 +212,9 @@ admin_parts() {
 # The remote part: each Playwright stage with the remote's shard and admin part, every stage even after a failure. The
 # remote shell splits the arguments again, so E2E_TIER travels as `tier=<value>` (an empty value would vanish).
 run_remote() {
-	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" "$1" "$remote_admin" "tier=${E2E_TIER:-}" "${stages[@]}" <<'REMOTE'
+	local shard=$1
+	shift
+	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" "$shard" "$remote_admin" "tier=${E2E_TIER:-}" "$@" <<'REMOTE'
 dir=$1 shard=$2 admin=$3 tier=${4#tier=}
 shift 4
 cd -- "$dir" || exit 2
@@ -202,10 +230,20 @@ run_local() {
 	PIPELINE_STAGE=$stage E2E_SHARD=$local_shard E2E_ADMIN_PART=$local_admin bash "$root/scripts/ci/run-all-checks.sh"
 }
 
-# A remote's part (shard `$1`) on this machine, after a dropped connection.
+# The stages remote `$1` (its index) runs: the Playwright ones, after the busy machine's others for the last host.
+stages_of() {
+	if (($1 == ${#hosts[@]} - 1)); then
+		echo "${lead_extra[*]} ${stages[*]}"
+	else
+		echo "${stages[*]}"
+	fi
+	return 0
+}
+
+# A remote's part (shard `$1`, stages `$2`) on this machine, after a dropped connection.
 run_remote_here() {
 	local rc=0 part
-	for part in "${stages[@]}"; do
+	for part in $2; do
 		PIPELINE_STAGE=$part E2E_SHARD=$1 E2E_ADMIN_PART=$remote_admin bash "$root/scripts/ci/run-all-checks.sh" || rc=1
 	done
 	return "$rc"
@@ -339,7 +377,8 @@ assign_shards() {
 		shards+=("$(shard_range "$first" $((first + weights[index] - 1)) "$total")")
 		first=$((first + weights[index]))
 	done
-	local_shard=$(shard_range "$first" "$total" "$total")
+	local_shard=
+	((here == 0)) || local_shard=$(shard_range "$first" "$total" "$total")
 	return 0
 }
 
@@ -351,16 +390,19 @@ run_parts() {
 		use_host "$index"
 		(
 			rc=0
-			run_remote "${shards[$index]}" 2>&1 | prefix "$host" || rc=${PIPESTATUS[0]}
+			read -ra own <<<"$(stages_of "$index")"
+			run_remote "${shards[$index]}" "${own[@]}" 2>&1 | prefix "$host" || rc=${PIPESTATUS[0]}
 			say "$host: exit $rc after $((SECONDS - started)) s"
 			exit "$rc"
 		) &
 		pids+=($!)
 	done
 	local_rc=0 remote_rc=0
-	run_local 2>&1 | prefix local || local_rc=${PIPESTATUS[0]}
-	say "here: exit $local_rc after $((SECONDS - started)) s"
-	keep_blobs "$root/reports/blob"
+	if [[ -n $local_shard ]]; then
+		run_local 2>&1 | prefix local || local_rc=${PIPESTATUS[0]}
+		say "here: exit $local_rc after $((SECONDS - started)) s"
+		keep_blobs "$root/reports/blob"
+	fi
 	for index in "${!hosts[@]}"; do
 		use_host "$index"
 		rc=0
@@ -371,7 +413,7 @@ run_parts() {
 		if ((rc == SSH_FAILED)); then
 			say "the connection to $host dropped: running its part (${shards[$index]}) here"
 			rc=0
-			run_remote_here "${shards[$index]}" 2>&1 | prefix local || rc=${PIPESTATUS[0]}
+			run_remote_here "${shards[$index]}" "$(stages_of "$index")" 2>&1 | prefix local || rc=${PIPESTATUS[0]}
 			keep_blobs "$root/reports/blob"
 		else
 			keep_blobs "$root/reports/split/$label/blob"
@@ -415,6 +457,12 @@ main() {
 	fi
 	trap release_all EXIT
 	read -r local_admin remote_admin <<<"$(admin_parts)"
+	lead_extra=()
+	if local_busy; then
+		here=0
+		read -ra lead_extra <<<"$(lead_stages "$stage")"
+		say "this machine is busy (load $(cut -d' ' -f1 "${HCM_SPLIT_LOADAVG:-/proc/loadavg}"), HCM_SPLIT_HERE=${HCM_SPLIT_HERE:-auto}): its part goes to the hosts, ${hosts[-1]} also runs ${lead_extra[*]:-no other stage}"
+	fi
 	assign_shards
 	merge_root="$root/reports/split/merge"
 	rm -rf "$merge_root"
@@ -434,7 +482,8 @@ main() {
 		echo "${places[*]}"
 	)
 	where=${where//,/, }
-	say "stage '$stage': $local_shard here, $where (${stages[*]}; admin part $local_admin here, $remote_admin there)"
+	local mine=${local_shard:-nothing}
+	say "stage '$stage': $mine here, $where (${stages[*]}; admin part $local_admin here, $remote_admin there)"
 
 	local started=$SECONDS failed_hosts=()
 	run_parts
@@ -443,7 +492,7 @@ main() {
 	merge_reports "$html" 2>&1 | prefix merge || merge_rc=${PIPESTATUS[0]}
 	local marker="reports/pipeline/green-$stage.json"
 	if ((local_rc == 0 && remote_rc == 0 && merge_rc == 0)); then
-		echo "[SUCCESS] stage '$stage' passed ($marker; Playwright split: $local_shard here, $where, $((SECONDS - started)) s)"
+		echo "[SUCCESS] stage '$stage' passed ($marker; Playwright split: $mine here, $where, $((SECONDS - started)) s)"
 		return 0
 	fi
 	rm -f "$root/$marker"

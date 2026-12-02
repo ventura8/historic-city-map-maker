@@ -114,7 +114,11 @@ def split(tmp_path: Path) -> Split:
     for name, text in (("ssh", FAKE_SSH), ("rsync", FAKE_RSYNC), ("docker", FAKE_DOCKER), ("tutti", FAKE_TUTTI)):
         executable(tmp_path / "bin" / name, text)
     (tmp_path / "remote").mkdir()
+    # A quiet machine unless a test says otherwise (local_busy reads these instead of /proc/loadavg and nproc).
+    (tmp_path / "quiet-loadavg").write_text("0.50 0.50 0.50 1/100 1\n", encoding="utf-8")
     env = {
+        "HCM_SPLIT_LOADAVG": str(tmp_path / "quiet-loadavg"),
+        "HCM_SPLIT_CPUS": "16",
         "PATH": f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}",
         "HOME": str(tmp_path),
         "SPLIT_LOG": str(tmp_path / "split.log"),
@@ -323,3 +327,48 @@ def test_bad_path_by_default_a_refused_host_takes_no_part_and_the_others_share_t
 
     assert "[split] another split holds w5090 (hcm-ci.split-lock): it takes no part" in result.stdout
     assert "no host of HCM_SPLIT_HOSTS can take a part" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("load", "here", "busy"),
+    [("8.10", "auto", True), ("7.99", "auto", False), ("0.50", "none", True), ("30.0", "always", False)],
+)
+def test_happy_path_a_machine_at_half_its_cores_or_told_so_is_busy(tmp_path: Path, load: str, here: str, busy: bool) -> None:
+    loadavg = tmp_path / "loadavg"
+    loadavg.write_text(f"{load} 1.00 1.00 1/100 1\n", encoding="utf-8")
+    command = f'source "{SCRIPT}" && local_busy'
+    env = {**os.environ, "HCM_SPLIT_LOADAVG": str(loadavg), "HCM_SPLIT_CPUS": "16", "HCM_SPLIT_HERE": here}
+
+    result = subprocess.run(["bash", "-c", command], env=env, check=False)
+
+    assert (result.returncode == 0) == busy
+
+
+def test_happy_path_a_busy_machine_hands_its_part_and_its_other_stages_to_the_last_host(split: Split, tmp_path: Path) -> None:
+    loadavg = tmp_path / "loadavg"
+    loadavg.write_text("12.00 9.00 8.00 1/100 1\n", encoding="utf-8")
+
+    result = split.run(
+        PIPELINE_STAGE="all", HCM_SPLIT_HOSTS="w5090:10 nuc:9", HCM_SPLIT_PARTS="5:1", HCM_SPLIT_LOADAVG=str(loadavg), HCM_SPLIT_CPUS="16"
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (
+        "[split] this machine is busy (load 12.00, HCM_SPLIT_HERE=auto): its part goes to the hosts, nuc also runs static tests build"
+        in result.stdout
+    )
+    assert "[split] stage 'all': nothing here, 1-10/19 on w5090, 11-19/19 on nuc" in result.stdout
+    calls = split.calls()
+    assert not any(call.startswith("local ") for call in calls)
+    assert f"{SSH} w5090 bash -s -- hcm-ci 1-10/19 duration tier= e2e tour-matrix" in calls
+    assert f"{SSH} nuc bash -s -- hcm-ci 11-19/19 duration tier= static tests build e2e tour-matrix" in calls
+
+
+def test_bad_path_a_quiet_machine_keeps_its_part(split: Split, tmp_path: Path) -> None:
+    loadavg = tmp_path / "loadavg"
+    loadavg.write_text("1.00 1.00 1.00 1/100 1\n", encoding="utf-8")
+
+    result = split.run(PIPELINE_STAGE="e2e", HCM_SPLIT_LOADAVG=str(loadavg), HCM_SPLIT_CPUS="16")
+
+    assert "busy" not in result.stdout
+    assert "local e2e 4-5/5  duration" in split.calls()
