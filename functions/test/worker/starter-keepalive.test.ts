@@ -59,7 +59,13 @@ async function keepalive(world: KeepaliveWorld): Promise<{ readonly calls: reado
     writeFileSync(script, (await file('linux', 'install')).body);
     const run = spawnSync('/bin/sh', [script, 'keepalive'], {
         encoding: 'utf8',
-        env: { PATH: `${bin}:/usr/bin:/bin`, HOME: folder, HCM_PROC_VERSION: proc, HCM_WSL_INTEROP_ROOT: root, HCM_WINDOWS_WAITFOR: waitfor },
+        env: {
+            PATH: `${bin}:/usr/bin:/bin`,
+            HOME: folder,
+            HCM_PROC_VERSION: proc,
+            HCM_WSL_INTEROP_ROOT: root,
+            HCM_WINDOWS_WAITFOR: waitfor,
+        },
         timeout: 20_000,
     });
     return { calls: existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : [], output: run.stdout };
