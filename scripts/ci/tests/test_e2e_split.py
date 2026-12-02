@@ -435,9 +435,17 @@ def test_bad_path_a_part_that_finished_with_a_failed_test_is_not_run_again(split
     assert result.returncode == 1
 
 
-@pytest.mark.parametrize(("rc", "copied", "finished", "dropped"), [
-    ("0", "1", False, False), ("0", "0", True, True), ("255", "1", True, True), ("1", "0", True, True), ("1", "1", False, True), ("1", "1", True, False),
-])
+@pytest.mark.parametrize(
+    ("rc", "copied", "finished", "dropped"),
+    [
+        ("0", "1", False, False),
+        ("0", "0", True, True),
+        ("255", "1", True, True),
+        ("1", "0", True, True),
+        ("1", "1", False, True),
+        ("1", "1", True, False),
+    ],
+)
 def test_happy_path_a_lost_part_is_told_from_a_failed_one(tmp_path: Path, rc: str, copied: str, finished: bool, dropped: bool) -> None:
     if finished:
         (tmp_path / "split-finished").write_text("1\n", encoding="utf-8")
