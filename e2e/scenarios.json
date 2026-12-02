@@ -1501,6 +1501,13 @@
             "source": "the owner, 2026-11-28: list filters, Layers first (typing 1982 shows kh-9-hexagon-29-iunie-1982); every layer drawn up to MAX_LAYERS"
         },
         {
+            "id": "A240",
+            "area": "admin",
+            "name": "An archive series is georeferenced sheet by sheet: each sheet its own pairs and fit, a sheet excluded, the series rendered with each sheet's transform",
+            "milestone": "M20",
+            "source": "the owner, 2026-12-02: the 1969 atlas (144 sheets) fits 94 m as one map against the 40 m of a hand-drawn plan"
+        },
+        {
             "id": "A236",
             "area": "admin",
             "name": "Replace layers from files on a computer: queued in the admin, read by the worker only inside its allowed folders, imported over the layer, waiting for approval",
@@ -15775,6 +15782,28 @@
             "notes": "2026-11-30 (a 1990 join asked for 421 GB of 84 GB free; docs/LESSONS.md). Test: pipeline/tests/integration/test_join_streamed.py."
         },
         {
+            "id": "S-P05-BAD-JOIN-FILM-RIM",
+            "behaviour": "P05",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A join's parts keep no black film rim, sprocket strip or holes",
+            "asserts": "two synthetic frames, each with a black sprocket strip and bright holes at its edge -> the strip and its holes cut from each part's alpha, the other part shows over a part's strip, a strip nothing else covers is no data, no black pixel under alpha",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-02 (1 July 1967 went live with black wedges and sprocket strips; docs/LESSONS.md). Test: pipeline/tests/unit/test_join_film_rim.py."
+        },
+        {
+            "id": "S-P05-BAD-JOIN-UNPLACED-PART",
+            "behaviour": "P05",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A join refuses a frame calibration never placed",
+            "asserts": "a part whose calibration was refused and whose points are all corner stand-ins -> the job fails with apiError.imagery.joinPartMissing naming the frame; proved corners or matched points still take part",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-02 (22 August 1967: A044's whole film strip stretched over the city as a smear of columns; docs/LESSONS.md). Test: pipeline/tests/unit/test_join_plan.py."
+        },
+        {
             "id": "S-P05-BAD-NO-FRAMES",
             "behaviour": "P05",
             "area": "pipeline",
@@ -22793,6 +22822,72 @@
             "notes": "Live 2026-11-12 (harti.zip and the local worker, track/workerfix). Tests: pipeline/tests/unit/test_step_limits.py."
         },
         {
+            "id": "S-P06-HAPPY-PROOF-GRACE",
+            "behaviour": "P06",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A local AI's proposals are proved even when they arrive near the end of the search",
+            "asserts": "proposals at 590 s of a 600 s search -> their proofs get MATCHER_PROOF_GRACE_SECONDS more, once; 35 min and the grace stay inside locate's 45 min limit",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: the 1966 KH-7 frame (docs/research/M9-calibration.md §18). Tests: pipeline/tests/unit/test_step_limits.py."
+        },
+        {
+            "id": "S-P06-BAD-PROOF-GRACE-ONCE",
+            "behaviour": "P06",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "The proofs' grace is given once, and a search past it ends",
+            "asserts": "a second ask for grace after the first ran out -> no more time; the search ends not found and the frame waits for points",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: the 1966 KH-7 frame (docs/research/M9-calibration.md §18). Tests: pipeline/tests/unit/test_step_limits.py."
+        },
+        {
+            "id": "S-P06-HAPPY-FILM-END",
+            "behaviour": "P06",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A Corona strip's city end comes from its camera letter and footprint, not from texture",
+            "asserts": "a forward (F) frame whose city lies at one end -> its windows are searched from the end the film's first column is not at, and with nothing proved the crop is that end; an aft (A) frame -> the other end",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: DS1026-2088DF095 was cut at the Danube, 250 km from the city (docs/research/M9-calibration.md §19). Tests: pipeline/tests/unit/test_film_end.py."
+        },
+        {
+            "id": "S-P06-BAD-FILM-END-UNKNOWN",
+            "behaviour": "P06",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A strip with no camera letter keeps both ends",
+            "asserts": "an id with no F or A, a KH-7 frame or no footprint -> both ends stay candidates in their old order, and a rule no orientation meets drops none",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: DS1026-2088DF095 was cut at the Danube, 250 km from the city (docs/research/M9-calibration.md §19). Tests: pipeline/tests/unit/test_film_end.py."
+        },
+        {
+            "id": "S-P07-HAPPY-PROOF-GRACE",
+            "behaviour": "P07",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "The chain asks for the proofs' grace when a local matcher proposes",
+            "asserts": "a matcher that proposes a map -> the chain calls grace once before proving it",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: the 1966 KH-7 frame (docs/research/M9-calibration.md §18). Tests: pipeline/tests/unit/test_matcher_chain.py."
+        },
+        {
+            "id": "S-P07-BAD-PROOF-GRACE-NOTHING",
+            "behaviour": "P07",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A local matcher with nothing to propose asks for no more time",
+            "asserts": "a matcher that proposes nothing -> grace is never called",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: the 1966 KH-7 frame (docs/research/M9-calibration.md §18). Tests: pipeline/tests/unit/test_matcher_chain.py."
+        },
+        {
             "id": "S-P06-HAPPY-WHOLE-STRIP",
             "behaviour": "P06",
             "area": "pipeline",
@@ -27048,6 +27143,83 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Tests: e2e/admin/specs/imagery/fix-tiles.spec.ts."
+        },
+        {
+            "id": "S-A240-HAPPY-SHEET-POINTS",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "happy",
+            "title": "One sheet's pairs are refitted and kept on the sheet",
+            "asserts": "imagery.saveSheetGcps refits the pairs with fitTransform and writes the georef to cities/{c}/layerVersions/{v}/sheets/{s}, keeping the whole-map figure; the version is not resumed",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/sheets.test.ts."
+        },
+        {
+            "id": "S-A240-BAD-SHEET-POINT-OUTSIDE",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "bad",
+            "title": "A pair outside its sheet, an unknown sheet or a version that is not a rendered series is refused",
+            "asserts": "a pair outside the sheet's box answers apiError.imagery.gcpOutsideSheet and nothing is saved; an unknown sheet apiError.notFound; a version with no archive source apiError.imagery.notSeries; a version still processing apiError.imagery.versionState",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/sheets.test.ts."
+        },
+        {
+            "id": "S-A240-HAPPY-EXCLUDE-SHEET",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "happy",
+            "title": "A sheet is excluded from the mosaic and brought back",
+            "asserts": "imagery.excludeSheet writes excluded: true, and false removes the field",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/sheets.test.ts."
+        },
+        {
+            "id": "S-A240-HAPPY-APPLY-SHEETS",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "happy",
+            "title": "The series is rendered again with each sheet's own transform",
+            "asserts": "imagery.applySheets starts a regeoref on the owner's computer whose params name sheetsFrom, the base version; a series with no sheets yet is rendered to make them",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/sheets.test.ts."
+        },
+        {
+            "id": "S-A240-BAD-EXCLUDE-ALL",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "bad",
+            "title": "Every sheet excluded, or a series with no fit, draws nothing",
+            "asserts": "imagery.applySheets answers apiError.imagery.allSheetsExcluded when every sheet is excluded, apiError.imagery.notSeries without a whole-map fit and apiError.imagery.versionState for a parked version; an unknown sheet's exclusion is apiError.notFound",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/sheets.test.ts."
+        },
+        {
+            "id": "S-P20-HAPPY-SHEET-TRANSFORMS",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A composite is warped with each sheet's own transform, an excluded sheet left out, and its sheets listed",
+            "asserts": "a regeoref naming sheetsFrom reads that version's sheets: a sheet with its own pairs is placed through them (the output widens when its pairs move east), an excluded sheet is not drawn; one sheet document per part is written for the new version with its box on the canvas, its own pairs and exclusion carried over and wholeMapErrorM; the log names how many sheets have their own points and where the whole map is furthest off",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M20 §24. Tests: pipeline/tests/unit/test_placing_sheets.py."
+        },
+        {
+            "id": "S-P20-BAD-SHEET-TRANSFORMS",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "Unreadable sheets, too many sheets or no parts record keep the whole map",
+            "asserts": "a sheet whose georef the pipeline cannot read and a sheet with no index keep the whole map's transform; more than SHEETS_MAX parts list no sheet and say the series keeps one transform; a picture with no parts record that fits is warped and says its sheets cannot be listed; a job without sheetsFrom reads none",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M20 §24. Tests: pipeline/tests/unit/test_placing_sheets.py."
         },
         {
             "id": "S-A236-HAPPY-QUEUE",

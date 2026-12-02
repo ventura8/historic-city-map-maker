@@ -17,6 +17,14 @@ import {
     imagerySaveLayoutRequestSchema,
 } from './imagery-tiles.js';
 import {
+    imageryApplySheetsRequestSchema,
+    imageryApplySheetsResponseSchema,
+    imageryExcludeSheetRequestSchema,
+    imageryExcludeSheetResponseSchema,
+    imagerySaveSheetGcpsRequestSchema,
+    imagerySaveSheetGcpsResponseSchema,
+} from './imagery-sheets.js';
+import {
     claimRequestSchema,
     claimResponseSchema,
     inviteResponseSchema,
@@ -292,6 +300,10 @@ export const ADMIN_CALLABLES = {
     'imagery.acceptLayout': cityEditor('fn-imagery', imageryAcceptLayoutRequestSchema, imageryLayoutResponseSchema),
     // M20 §19.13: Fix the tiles, a new version of a placed archive series reopened at its tile layout.
     'imagery.relayout': cityEditor('fn-imagery', imageryRelayoutRequestSchema, imageryLayoutResponseSchema),
+    // M20 §24: per-sheet georeferencing of a series whose sheets do not fit one transform.
+    'imagery.saveSheetGcps': cityEditor('fn-imagery', imagerySaveSheetGcpsRequestSchema, imagerySaveSheetGcpsResponseSchema),
+    'imagery.excludeSheet': cityEditor('fn-imagery', imageryExcludeSheetRequestSchema, imageryExcludeSheetResponseSchema),
+    'imagery.applySheets': cityEditor('fn-imagery', imageryApplySheetsRequestSchema, imageryApplySheetsResponseSchema),
     // M12 (docs/research/M12-own-tiles.md): the private archive, signed for an hour, so an image is seen before it is approved.
     'imagery.previewUrl': cityEditor('fn-imagery', imageryVersionRequestSchema, imageryPreviewUrlResponseSchema),
     // M16 (docs/research/M16-recalibrate.md): Refine automatically, or the admin's rough points snapped, on a published layer.

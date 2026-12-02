@@ -9,6 +9,7 @@ import {
     layerVersionDocSchema,
     usgsSceneDocSchema,
     validate,
+    versionSheetDocSchema,
     type CallableRequest,
     type CallableResponse,
     type JobLogDoc,
@@ -23,6 +24,7 @@ import { InvalidDocumentError, UpstreamError } from '../ports/errors.js';
 import type { DocumentTransaction, VersionedDocument } from '../ports/documents.js';
 import type { Ports } from '../ports/index.js';
 import { documentTarget, isCityVersions, isJobLog, logLineOf, type DocumentTarget, type JobScope } from './allow-list.js';
+import { createSheet, isSheetPath, sheetIds } from './step-sheets.js';
 import { storable, toWire } from './fields.js';
 import { PIPELINE_WRITER, at, requireHeld, type WorkerCall } from './holder.js';
 import { paired } from './pairing.js';
@@ -47,6 +49,7 @@ const SCHEMAS: Readonly<Record<DocumentTarget, Schema<unknown>>> = {
     scene: usgsSceneDocSchema,
     pass: imageryPassDocSchema,
     held: layerVersionDocSchema,
+    sheet: versionSheetDocSchema,
 };
 
 function refused(): ApiError {
@@ -142,6 +145,10 @@ async function listIds(deps: StepDeps, call: WorkerCall, jobId: string, collecti
     if (isCityVersions(scope, collection)) {
         return versionIds(deps, collection);
     }
+    const sheets = await sheetIds(deps, scope, collection);
+    if (sheets !== undefined) {
+        return sheets;
+    }
     throw refused();
 }
 
@@ -169,7 +176,11 @@ function logLine(scope: JobScope, path: string, data: Readonly<Record<string, un
 
 /** `create {path, data}`: one of the job's log lines, never over an existing one (`created: false`). */
 async function createLine(deps: StepDeps, call: WorkerCall, jobId: string, op: Extract<Op, { op: 'create' }>): Promise<Response> {
-    const line = logLine(await heldScope(deps, call, jobId), op.path, op.data, deps.clock.now());
+    const scope = await heldScope(deps, call, jobId);
+    if (isSheetPath(scope, op.path)) {
+        return createSheet(deps, op.path, op.data);
+    }
+    const line = logLine(scope, op.path, op.data, deps.clock.now());
     try {
         await deps.documents.create(op.path, jobLogDocSchema, line);
         return { created: true };

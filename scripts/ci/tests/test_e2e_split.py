@@ -35,14 +35,28 @@ exit "${FAKE_LOCAL_RC:-0}"
 FAKE_SSH = """#!/usr/bin/env bash
 script=$(cat)
 printf 'ssh %s\\n' "$*" >>"$SPLIT_LOG"
+if [[ -z "$script" && "${*: -1}" == true ]]; then
+    [[ " $* " == *" ${FAKE_HANG_HOST:-none} "* ]] && exit 255
+    exit 0
+fi
 case "$script" in
 *"command -v docker"*)
     [[ " $* " == *" down "* ]] && exit 255
     exit "${FAKE_PREPARE_RC:-0}"
     ;;
 *run-all-checks.sh*)
+    args=" $* "
+    host=${args%% bash -s *} host=${host##* }
+    rm -f "$FAKE_REMOTE/finished-$host"
     echo "remote line"
     mkdir -p "$FAKE_REMOTE/reports/blob/e2e" && echo remote >"$FAKE_REMOTE/reports/blob/e2e/report-1.zip"
+    if [[ "$host" == "${FAKE_HANG_HOST:-}" ]]; then
+        sleep 30
+    fi
+    if [[ "$host" == "${FAKE_VANISH_HOST:-}" ]]; then
+        exit 1
+    fi
+    echo "${FAKE_RUN_RC:-0}" >"$FAKE_REMOTE/finished-$host"
     exit "${FAKE_RUN_RC:-0}"
     ;;
 *) exit 0 ;;
@@ -53,7 +67,12 @@ FAKE_RSYNC = """#!/usr/bin/env bash
 printf 'rsync %s\\n' "${*: -2}" >>"$SPLIT_LOG"
 source=${*: -2:1}
 if [[ "$source" == *:*/reports/ ]]; then
+    [[ "${source%%:*}" == "${FAKE_RSYNC_FAIL_HOST:-}" ]] && exit 12
     cp -r "$FAKE_REMOTE/reports/." "${*: -1}"
+    rm -f "${*: -1}/split-finished"
+    if [[ -f "$FAKE_REMOTE/finished-${source%%:*}" ]]; then
+        cp "$FAKE_REMOTE/finished-${source%%:*}" "${*: -1}/split-finished"
+    fi
 fi
 """
 
@@ -235,7 +254,8 @@ def test_bad_path_a_dropped_connection_runs_the_remote_part_here(split: Split) -
     result = split.run(PIPELINE_STAGE="e2e", FAKE_RUN_RC="255")
 
     assert result.returncode == 0, result.stdout
-    assert "[split] the connection to nuc dropped: running its part (1-3/5) here" in result.stdout
+    assert "[split] nuc dropped out (exit 255, no finished part came back): its part (1-3/5) runs again" in result.stdout
+    assert "[split] running the part of nuc (1-3/5) here" in result.stdout
     assert [call for call in split.calls() if call.startswith("local")] == ["local e2e 4-5/5  duration", "local e2e 1-3/5  duration"]
     merge = split.calls().index(f"docker junit {split.root}/reports/split/merge/e2e")
     assert sorted(split.calls()[merge + 1 : merge + 3]) == ["report-1.zip", "report-4.zip"]
@@ -372,3 +392,65 @@ def test_bad_path_a_quiet_machine_keeps_its_part(split: Split, tmp_path: Path) -
 
     assert "busy" not in result.stdout
     assert "local e2e 4-5/5  duration" in split.calls()
+
+
+def test_bad_path_a_host_whose_vm_stopped_mid_run_has_its_part_run_on_a_host_that_finished(split: Split) -> None:
+    result = split.run(PIPELINE_STAGE="e2e", HCM_SPLIT_HOSTS="pc:4 nuc", FAKE_VANISH_HOST="pc")
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "[split] pc dropped out (exit 1, no finished part came back): its part (1-4/7) runs again" in result.stdout
+    assert "[split] running the part of pc (1-4/7) on nuc" in result.stdout
+    assert split.calls().count(f"{SSH} nuc bash -s -- hcm-ci 1-4/7 duration tier= e2e") == 1
+    assert (split.root / "reports/split/nuc-for-pc/split-finished").exists()
+    assert result.stdout.splitlines()[-1].startswith("[SUCCESS] stage 'e2e' passed")
+
+
+def test_bad_path_a_host_whose_reports_cannot_come_back_has_its_part_run_here(split: Split) -> None:
+    result = split.run(PIPELINE_STAGE="e2e", FAKE_RSYNC_FAIL_HOST="nuc")
+
+    assert "[split] could not copy the reports of nuc" in result.stderr
+    assert "[split] running the part of nuc (1-3/5) here" in result.stdout
+    assert [call for call in split.calls() if call.startswith("local")] == ["local e2e 4-5/5  duration", "local e2e 1-3/5  duration"]
+    assert result.returncode == 0, result.stdout
+
+
+def test_bad_path_a_silent_host_is_stopped_by_its_probes_and_its_part_runs_elsewhere(split: Split) -> None:
+    result = split.run(
+        PIPELINE_STAGE="e2e",
+        HCM_SPLIT_HOSTS="pc:4 nuc",
+        FAKE_HANG_HOST="pc",
+        HCM_SPLIT_PROBE_EVERY="0.2",
+        HCM_SPLIT_PROBE_MISSES="2",
+    )
+
+    assert "[split] pc has not answered 2 probes in a row: stopping its part" in result.stdout
+    assert "[split] running the part of pc (1-4/7) on nuc" in result.stdout
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_bad_path_a_part_that_finished_with_a_failed_test_is_not_run_again(split: Split) -> None:
+    result = split.run(PIPELINE_STAGE="e2e", HCM_SPLIT_HOSTS="pc:4 nuc", FAKE_RUN_RC="1")
+
+    assert "runs again" not in result.stdout
+    assert result.returncode == 1
+
+
+@pytest.mark.parametrize(
+    ("rc", "copied", "finished", "dropped"),
+    [
+        ("0", "1", False, False),
+        ("0", "0", True, True),
+        ("255", "1", True, True),
+        ("1", "0", True, True),
+        ("1", "1", False, True),
+        ("1", "1", True, False),
+    ],
+)
+def test_happy_path_a_lost_part_is_told_from_a_failed_one(tmp_path: Path, rc: str, copied: str, finished: bool, dropped: bool) -> None:
+    if finished:
+        (tmp_path / "split-finished").write_text("1\n", encoding="utf-8")
+    command = f'source "{SCRIPT}" && host_dropped "$@" && echo dropped || echo kept'
+
+    result = subprocess.run(["bash", "-c", command, "bash", rc, str(tmp_path), copied], capture_output=True, text=True, check=True)
+
+    assert result.stdout.strip() == ("dropped" if dropped else "kept")

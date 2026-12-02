@@ -85,7 +85,7 @@ def test_happy_path_a_search_within_its_budget_answers_what_the_chain_found(worl
     """Scenarios: S-P06-HAPPY-SEARCH-BUDGET"""
     found = Found(None, "votes", None, (12, 20), None, ())
 
-    def chain(_search: FrameSearch, tick: Callable[[], None], _say: object) -> Found:
+    def chain(_search: FrameSearch, tick: Callable[[], None], _say: object, _grace: object = None) -> Found:
         world.clock.now += 60
         tick()
         return found
@@ -104,7 +104,7 @@ def test_bad_path_a_search_past_its_budget_ends_not_found_and_searches_no_more_w
     """Scenarios: S-P06-BAD-SEARCH-BUDGET"""
     calls: list[int] = []
 
-    def endless(_search: FrameSearch, tick: Callable[[], None], _say: object) -> Found:
+    def endless(_search: FrameSearch, tick: Callable[[], None], _say: object, _grace: object = None) -> Found:
         calls.append(1)
         while True:
             world.clock.now += 120
@@ -123,3 +123,40 @@ def test_bad_path_a_search_past_its_budget_ends_not_found_and_searches_no_more_w
     assert first.votes == (0, 0)
     assert calls == [1]
     assert said == ["the search ran out of its 10 min: the remaining windows were not searched"]
+
+
+def test_happy_path_a_matchers_proposals_are_proved_past_the_search_time(world: PipelineWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Scenarios: S-P06-HAPPY-PROOF-GRACE"""
+    found = Found(None, "local-ai", None, (0, 0), None, ())
+
+    def late(_search: FrameSearch, tick: Callable[[], None], _say: object, grace: Callable[[], None]) -> Found:
+        world.clock.now += 590
+        grace()
+        grace()
+        world.clock.now += locate.MATCHER_PROOF_GRACE_SECONDS - 1
+        tick()
+        return found
+
+    monkeypatch.setattr(locate, "find_frame", late)
+    budget, _ticks = _budget(world, 600)
+
+    assert budget.find(SEARCH, lambda _line: None) is found
+    assert not budget.timed_out
+    assert SENSOR_SPECS["KH-7"].search_seconds + locate.MATCHER_PROOF_GRACE_SECONDS < RunSettings().limit_of("locate") - 60
+
+
+def test_bad_path_the_grace_is_given_once_and_then_the_search_ends(world: PipelineWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Scenarios: S-P06-BAD-PROOF-GRACE-ONCE"""
+
+    def greedy(_search: FrameSearch, tick: Callable[[], None], _say: object, grace: Callable[[], None]) -> Found:
+        grace()
+        world.clock.now += locate.MATCHER_PROOF_GRACE_SECONDS + 1
+        grace()
+        tick()
+        return Found(None, "local-ai", None, (0, 0), None, ())
+
+    monkeypatch.setattr(locate, "find_frame", greedy)
+    budget, _ticks = _budget(world, 60)
+
+    assert budget.find(SEARCH, lambda _line: None).how == "none"
+    assert budget.timed_out

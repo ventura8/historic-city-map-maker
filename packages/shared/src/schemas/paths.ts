@@ -131,6 +131,9 @@ export const FIRESTORE_PATHS = {
     /** M3: the layer versions (drafts on their way to a layer; `docs/research/M3-interfaces.md` §4.4). */
     layerVersions: (cityId: string) => `${cityPath(cityId)}/layerVersions`,
     layerVersion: (cityId: string, versionId: string) => child(cityId, 'layerVersions', versionId),
+    /** M20 §24: an archive version's sheets, each with its own pairs (`imagery-sheets.ts`). */
+    versionSheets: (cityId: string, versionId: string) => `${child(cityId, 'layerVersions', versionId)}/sheets`,
+    versionSheet: (cityId: string, versionId: string, sheetId: string) => `${child(cityId, 'layerVersions', versionId)}/sheets/${sheetId}`,
     /** M13 (`docs/research/M13-roles.md` §6): role requests (by account), suggestion groups, each account's count and block. */
     roleRequests: (cityId: string) => `${cityPath(cityId)}/roleRequests`,
     roleRequest: (cityId: string, uid: string) => `${cityPath(cityId)}/roleRequests/${uid}`,

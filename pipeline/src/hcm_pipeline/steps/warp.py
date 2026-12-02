@@ -35,10 +35,11 @@ from hcm_pipeline.georef.transforms import enabled_gcps, fit_transform
 from hcm_pipeline.jobs import JobContext, StepFailedError, StepResult
 from hcm_pipeline.join.canvas import aligned_box
 from hcm_pipeline.native_resolution import publish_warped
-from hcm_pipeline.placing import fullres
+from hcm_pipeline.placing import fullres, sheets_io
 from hcm_pipeline.placing.original import based_original
 from hcm_pipeline.placing.raster_io import Pair, WarpPlan
 from hcm_pipeline.placing.redraw_layout import layout_of, rebuilt_record
+from hcm_pipeline.placing.sheet_plan import SheetPlans
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.rasters import GTIFF_OPTIONS, warp_memory_mb
 from hcm_pipeline.steps.common import city_window, gdal_step
@@ -246,7 +247,25 @@ def composite_originals(ctx: JobContext, scan: Path, georef: GeorefInfo) -> Path
     deeper = originals_zoom(ctx, scan, plan, maxzoom)
     plan = replace(plan, resolution=zoom_resolution(deeper))
     target = ctx.local("warped.tif")
-    return gdal_step(ctx, lambda: fullres.warp_composite(scan, target, plan, lambda line: ctx.log.info(line, ctx.step)), "warp the parts")
+    sheets = sheets_io.read_sheets(ctx)
+
+    def log(line: str) -> None:
+        ctx.log.info(line, ctx.step)
+
+    warped = gdal_step(ctx, lambda: fullres.warp_composite(scan, target, plan, log, sheets[0]), "warp the parts")
+    if sheets_io.sheets_from(ctx) is not None:
+        gdal_step(ctx, lambda: _list_sheets(ctx, scan, plan, sheets), "list the sheets")
+    return warped
+
+
+def _list_sheets(ctx: JobContext, scan: Path, plan: WarpPlan, sheets: tuple[SheetPlans, dict[int, sheets_io.Record]]) -> int:
+    """M20 §24: the version's sheets, one a part of its parts record (none without one that fits the scan)."""
+    size = scan_size(scan)
+    recorded = fullres.read_parts(scan)
+    if recorded is None or not fullres.same_shape(recorded.size, size):
+        ctx.log.warn(f"no parts record fits the picture of {ctx.version.id}: its sheets cannot be listed", ctx.step)
+        return 0
+    return sheets_io.write_sheets(ctx, recorded.on(size), plan, size, sheets)
 
 
 def originals_zoom(ctx: JobContext, scan: Path, plan: WarpPlan, published: int) -> int:

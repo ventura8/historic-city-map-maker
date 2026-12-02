@@ -910,6 +910,12 @@ service cloud.firestore {
             // functions and the raster pipeline only; admins read them (the Imagery area, the georeferencer).
             match /layerVersions/{version} {
                 allow read: if isCityMember(city);
+
+                // M20 §23 (docs/research/M20-import-local.md): an archive version's sheets, each with its own pairs, written by
+                // imagery.saveSheetGcps, imagery.excludeSheet and the pipeline only; the georeferencer and the approval map read them.
+                match /sheets/{sheet} {
+                    allow read: if isCityMember(city);
+                }
             }
 
             // M5 (docs/research/M5-interfaces.md §1.8): the city's month-to-date counters beside the project's, written by

@@ -51,6 +51,15 @@ def _scan_with_points(version: Version, entity_id: str) -> tuple[ScanInfo, Geore
     return version.scan, version.georef
 
 
+def _unplaced(georef: GeorefInfo, record: Mapping[str, object]) -> bool:
+    """A frame calibration refused, held only by its corners' stand-ins (`origin: 'corner'`): no point of it was ever matched. Its
+    whole film strip stretched over the city drew 22 August 1967 as a smear of columns (LESSONS 2026-12-02)."""
+    if optional_record(record.get("calibration")).get("refusal") is None:
+        return False
+    origins = {gcp.origin for gcp in georef.gcps if gcp.enabled}
+    return origins == {"corner"}
+
+
 def part_of(version_id: str, record: Mapping[str, object] | None) -> Part:
     """A part from its document."""
     if record is None:
@@ -58,6 +67,8 @@ def part_of(version_id: str, record: Mapping[str, object] | None) -> Part:
     version = Version.of(version_id, record)
     entity_id = str(version.source.get("entityId") or version_id)
     scan, georef = _scan_with_points(version, entity_id)
+    if _unplaced(georef, record):
+        raise _missing(entity_id, "was never placed: calibration found no match for it")
     raw = optional_record(record.get("georef"))
     return Part(version, scan, georef, entity_id, _number(raw, "checkpointRmseM"), int(_number(raw, "checkpointCount") or 0))
 

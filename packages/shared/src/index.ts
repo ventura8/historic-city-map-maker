@@ -305,8 +305,7 @@ export * from './schemas/imagery-recalibration.js';
 export * from './schemas/imagery-join.js';
 export { layerVersionReadSchema, salvageLayerVersion, setupStatusReadSchema, type SalvagedVersion } from './schemas/legacy-reads.js';
 export * from './schemas/imagery-plan.js';
-// M20 (docs/research/M20-import-local.md): a local archive's report, its series, rights, the map threshold. By name, not
-// `export *`: the star cost the engine's IIFE 19 bytes gzip of module glue it never uses (DECISIONS-for-review.md §137j).
+// M20: a local archive's report, series, rights, threshold; by name, not `export *` (19 bytes gzip of engine glue, DECISIONS §137j).
 export { DEFAULT_MAP_THRESHOLD_MAX_M, archiveSeriesParamsSchema, ARCHIVE_AUTO_LIKELIHOODS, creditLine } from './schemas/imagery-archive.js';
 export { ARCHIVE_SERIES_MAX_BYTES, MAP_THRESHOLD_MAX_RANGE, ARCHIVE_SERIES_CLASSES, ARCHIVE_ENCODINGS } from './schemas/imagery-archive.js';
 export { MAP_PAPER_TOLERANCE_MM, ARCHIVE_PLACE_METHODS, LAYER_RIGHTS_LICENCES, ARCHIVE_SKIP_REASONS } from './schemas/imagery-archive.js';
@@ -319,8 +318,7 @@ export type * from './schemas/imagery-archive.js';
 export { helpFlagsOf, relayoutable, restitchable, STITCH_METHODS, STITCHED_PREVIEW_MAX_PX } from './schemas/imagery-help.js';
 export { stitchedSchema, type HelpFlags, type RestitchInput, type Stitched } from './schemas/imagery-help.js';
 export * from './schemas/imagery-tiles.js';
-// M5 (docs/research/M5-interfaces.md): many cities in one project, the static export, engine releases on jsDelivr (every
-// export of these modules is public; `test/index.test.ts` lists them).
+// M5: many cities, the static export, engine releases on jsDelivr (every export public; `test/index.test.ts` lists them).
 export * from './schemas/cities.js';
 export * from './schemas/city-export.js';
 export * from './schemas/engine-release.js';

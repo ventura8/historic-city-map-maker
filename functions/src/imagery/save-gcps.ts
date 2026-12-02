@@ -57,13 +57,15 @@ function withResiduals(gcps: readonly Gcp[], residuals: ReadonlyMap<string, numb
 }
 
 /** The code of each refusal of `fitTransform` (the request schema already counts the enabled pairs, as the page does). */
-const REFUSALS: Readonly<Record<FitRefusal, (request: Request) => ApiError>> = {
+type Points = Pick<Request, 'transform' | 'gcps'>;
+
+const REFUSALS: Readonly<Record<FitRefusal, (request: Points) => ApiError>> = {
     'too-few': (request) => new ApiError('apiError.imagery.tooFewGcps', { min: String(MIN_GCPS[request.transform]) }),
     degenerate: () => new ApiError('apiError.imagery.degenerateGcps'),
 };
 
-/** The points refitted: the transform's errors and every pair's residual, or the refusal the page also shows. */
-function refitted(request: Request): Georef {
+/** The points refitted: the transform's errors and every pair's residual, or the refusal the page also shows (also M20 §24's sheets). */
+export function refitted(request: Points): Georef {
     const fit = fitTransform(request.transform, request.gcps);
     if (!fit.ok) {
         throw REFUSALS[fit.reason](request);

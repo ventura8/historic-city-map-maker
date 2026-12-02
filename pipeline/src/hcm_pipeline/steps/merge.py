@@ -98,6 +98,7 @@ def _layers(ctx: JobContext, owner: UInt8Array, plan: JoinPlan, small: Sequence[
             Tone(tone.line, numpy.asarray(spilled(ctx.local(f"tone-{index}.npy"), tone.field), numpy.float32)),
             numpy.asarray(spilled(ctx.local(f"weight-{index}.npy"), weight_of(owner, index, widths, cell_m)), numpy.float32),
             numpy.asarray(spilled(ctx.local(f"covers-{index}.npy"), kept.covers), numpy.bool_),
+            None if kept.keep is None else numpy.asarray(spilled(ctx.local(f"keep-{index}.npy"), kept.keep), numpy.float32),
         )
         for index, (kept, tone) in enumerate(zip(small, tones, strict=True))
     ]
@@ -134,7 +135,8 @@ class MergeStep:
     def _measured(self, ctx: JobContext, plan: JoinPlan, file: Path) -> Small:
         """The first pass: a part's small levels kept, the part itself deleted (`join/streamed.py`)."""
         tone_grid, owner_grid = level_grid(plan.box, TONE_ZOOM), level_grid(plan.box, OWNER_ZOOM)
-        return gdal_step(ctx, lambda: measured(file, tone_grid, owner_grid), "measure a warped frame")
+        cell_m = zoom_resolution(OWNER_ZOOM) * ground_scale(plan.box.bounds().middle_lat)
+        return gdal_step(ctx, lambda: measured(file, tone_grid, owner_grid, cell_m), "measure a warped frame")
 
     def _piece_file(self, ctx: JobContext) -> Callable[[int, int], Path]:
         def piece(block: int, part: int) -> Path:

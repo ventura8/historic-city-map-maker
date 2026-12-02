@@ -6,6 +6,7 @@
 import {
     FIRESTORE_PATHS,
     RASTER_PATHS,
+    SHEET_ID_PATTERN,
     VERSION_FILES,
     isId,
     layerJoinParamsSchema,
@@ -92,7 +93,7 @@ export const WORKER_VERSION_STATES: ReadonlySet<LayerVersionState> = new Set<Lay
 ]);
 
 /** What a document path is to the job: one of the documents of §2.5 (`held`: another version of its city, read-only, M15). */
-export type DocumentTarget = 'city' | 'job' | 'version' | 'base' | 'layer' | 'scene' | 'pass' | 'held';
+export type DocumentTarget = 'city' | 'job' | 'version' | 'base' | 'layer' | 'scene' | 'pass' | 'held' | 'sheet';
 
 /** The job a worker holds, with the ids its allow-lists name. */
 export interface JobScope {
@@ -186,9 +187,41 @@ function isCityVersion({ cityId }: JobScope, path: string): boolean {
     return path.startsWith(prefix) && isId(path.slice(prefix.length));
 }
 
+/** M20 §24: the version whose sheets a regeoref reads (`params.sheetsFrom`, well-formed parameters only), else undefined. */
+function sheetsFromOf(job: JobDoc): string | undefined {
+    const params = job.type === 'regeoref' ? validate(regeorefParamsSchema, job.params) : undefined;
+    return params?.ok === true ? params.value.sheetsFrom : undefined;
+}
+
+/** The sheet collections a run may read: its own version's and, for a regeoref that names one, `sheetsFrom`'s. */
+function sheetCollectionsOf(scope: JobScope): string[] {
+    const from = sheetsFromOf(scope.job);
+    const own = FIRESTORE_PATHS.versionSheets(scope.cityId, scope.versionId);
+    return from === undefined ? [own] : [own, FIRESTORE_PATHS.versionSheets(scope.cityId, from)];
+}
+
+/** M20 §24: true when `collection` is a sheet collection the run reads. */
+export function isSheetCollection(scope: JobScope, collection: string): boolean {
+    return sheetCollectionsOf(scope).includes(collection);
+}
+
+/** M20 §24: a sheet of the run's own version (`s0007`), the only sheets a run writes. */
+export function isOwnSheet(scope: JobScope, path: string): boolean {
+    const prefix = `${FIRESTORE_PATHS.versionSheets(scope.cityId, scope.versionId)}/`;
+    return path.startsWith(prefix) && SHEET_ID_PATTERN.test(path.slice(prefix.length));
+}
+
+function isReadableSheet(scope: JobScope, path: string): boolean {
+    const slash = path.lastIndexOf('/');
+    return slash > 0 && isSheetCollection(scope, path.slice(0, slash)) && SHEET_ID_PATTERN.test(path.slice(slash + 1));
+}
+
 function readOnlyTarget(scope: JobScope, path: string): DocumentTarget | undefined {
     if (isOwnPass(scope, path)) {
         return 'pass';
+    }
+    if (isReadableSheet(scope, path)) {
+        return 'sheet';
     }
     return isCityVersion(scope, path) ? 'held' : undefined;
 }
