@@ -219,5 +219,13 @@ export const imageryStyles = [
             font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
             line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
         }
+
+        /* M20 §24: Fit sheet by sheet is a link a finger can hit (48 x 48 on a compact window). */
+        a.sheets-link {
+            display: inline-flex;
+            align-items: center;
+            min-block-size: 48px;
+            padding-inline: 8px;
+        }
     `,
 ];
