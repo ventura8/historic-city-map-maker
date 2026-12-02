@@ -21958,7 +21958,7 @@
             "asserts": "the panel open while the worker restarts on a new release: the worker's document says the new version -> setup.status is asked again and the card's installed digest is the new one; Versions says the worker matches the installed release",
             "tier": "e2e-admin",
             "status": "exists",
-            "notes": "The beta.2 deploy, 2026-12-02: after Update the map Setup's Your computer card still compared the worker with the old release while Jobs showed beta.2; the installed digest was read once when the panel opened. Tests: packages/admin/test/worker/feed.test.ts."
+            "notes": "The beta.2 deploy, 2026-12-02: after Update the map Setup's Your computer card still compared the worker with the old release while Jobs showed beta.2; the installed digest was read once when the panel opened. Tests: e2e/admin/specs/imagery/worker-run.spec.ts, packages/admin/test/worker/feed.test.ts, packages/ui/test/admin/worker/worker.test.ts."
         },
         {
             "id": "S-A142-BAD-RELEASE-UNCHANGED",
@@ -21969,7 +21969,7 @@
             "asserts": "a heartbeat or claim that only moves lastSeenAt -> no second setup.status call; the card keeps its installed digest",
             "tier": "e2e-admin",
             "status": "exists",
-            "notes": "The beta.2 deploy, 2026-12-02: after Update the map Setup's Your computer card still compared the worker with the old release while Jobs showed beta.2; the installed digest was read once when the panel opened. Tests: packages/admin/test/worker/feed.test.ts."
+            "notes": "The beta.2 deploy, 2026-12-02: after Update the map Setup's Your computer card still compared the worker with the old release while Jobs showed beta.2; the installed digest was read once when the panel opened. Tests: e2e/admin/specs/imagery/worker-run.spec.ts, packages/admin/test/worker/feed.test.ts, packages/ui/test/admin/worker/worker.test.ts."
         },
         {
             "id": "S-P20-HAPPY-PDF-ATLAS",

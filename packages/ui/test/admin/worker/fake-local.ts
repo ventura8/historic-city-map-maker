@@ -17,6 +17,8 @@ export function linksOf(os: WorkerOsPort): LocalViewPort['files'] {
 
 export class FakeLocal implements LocalPort {
     readonly calls: string[] = [];
+    /** The installed digests the panel handed over, in order. */
+    readonly installed: (string | null)[] = [];
     readonly #listeners = new Set<(state: LocalViewPort) => void>();
     state: LocalViewPort = {
         os: 'linux',
@@ -60,6 +62,10 @@ export class FakeLocal implements LocalPort {
         return () => {
             this.#listeners.delete(listener);
         };
+    }
+
+    useInstalled(installed: string | null): void {
+        this.installed.push(installed);
     }
 
     start(): void {

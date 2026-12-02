@@ -83,6 +83,10 @@ export class HcmWorkerPanel extends WorkerElement {
             this.#localAsked = true;
             void this.#askLocal();
         }
+        // The feed reads the installed digest again when the worker says another release (Update the map): Versions follows.
+        if (changed.has('view') && typeof this.view?.image === 'string') {
+            this.local?.useInstalled(this.view.image);
+        }
     }
 
     /** The card's funnel (§200): what changed since the last render, as codes. */

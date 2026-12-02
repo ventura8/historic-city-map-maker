@@ -136,6 +136,8 @@ export interface LocalPort {
         command(): Promise<void>;
         profile(choice: WorkerProfileChoice): Promise<void>;
     };
+    /** The installed pipeline digest the Versions line compares with, read again after Update the map. */
+    useInstalled(installed: string | null): void;
     start(): void;
     stop(): void;
 }
