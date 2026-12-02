@@ -1324,8 +1324,12 @@ Shipped in steps (model and rules, callables, pipeline, UI), each pushed to `fea
   `global-options.ts` rows, the codes `apiError.imagery.notSeries`, `gcpOutsideSheet`, `allSheetsExcluded` (ro, en). A regeoref
   carries `params.sheetsFrom` (`regeorefParamsSchema`, the pipeline's `RegeorefParams`). `worker.step` lists and reads the sheets
   of its own version and of `sheetsFrom` and writes its own version's sheets only (`functions/src/worker/step-sheets.ts`,
-  `allow-list.ts` target `sheet`). As built, `applySheets` takes a version on the map or waiting for approval; a series parked
-  for points is not resumed by it. Tests `functions/test/imagery/sheets.test.ts`, `functions/test/worker/step-sheets.test.ts`;
+  `allow-list.ts` target `sheet`). A series parked for points (the 1969 atlas) is taken too
+  (`functions/src/imagery/sheets-parked.ts`, `sheet-boxes.ts`): the first call lists its sheets from its parts record (`parts.json`,
+  each part's box carried by its matrix onto the scan, `partsRecordSchema`) and renders nothing; a later one joins every kept sheet's
+  enabled pairs into a thin-plate georef (at most `MAX_GCPS`, at least `MIN_GCPS.tps`) and resumes the waiting job at `place` with
+  `params.sheetsFrom` (`archiveSeriesParamsSchema` and the pipeline's params take it; `worker.step` lets that job read its own
+  sheets). Scenarios `S-A240-*-PARKED-SHEETS`. Tests `functions/test/imagery/sheets.test.ts`, `functions/test/worker/step-sheets.test.ts`;
   scenarios `S-A240-*`.
 - Step 3, the pipeline: `placing/sheet_plan.py` (`SheetFit`, `SheetPlans`), `placing/sheets_io.py` (`read_sheets`,
   `write_sheets`, `whole_map_error_m`), `fullres.warp_parts` / `warp_composite` taking the plans (a `Placer` per sheet, of the
@@ -1333,4 +1337,17 @@ Shipped in steps (model and rules, callables, pipeline, UI), each pushed to `fea
   `sheetsFrom`. A canvas warped without its originals falls back to the whole map and says the sheets' points need the originals.
   More than `SHEETS_MAX` (1,000, one `worker.step` list) parts list no sheet. Tests `pipeline/tests/unit/test_placing_sheets.py`;
   scenarios `S-P20-HAPPY-SHEET-TRANSFORMS`, `S-P20-BAD-SHEET-TRANSFORMS`.
-- Step 4, the UI (the georeferencer's sheet mode, the outlines on the version's map, Exclude sheet): not built yet.
+- Step 4, the UI. The georeferencer on one sheet, `#/georef/<version>/<sheet>` (`packages/admin/src/georef/sheet-doc.ts`): the
+  version's live document shown with the sheet's own pairs in place of the version's, so the store edits, fits, undoes and saves them
+  as a whole map (`persist.ts` sends `imagery.saveSheetGcps` when a sheet is open); the scan pane opens on the sheet's box; the
+  sheet bar (`packages/ui/src/admin/georef/sheet-bar.ts`) says which sheet of how many, its error against the threshold
+  (`sheetErrorM`), Previous and Next sheet as links, and Exclude sheet / Include sheet; an address naming a sheet not listed yet says
+  so and offers List the sheets (`imagery.applySheets`). The version page of a series on the map, waiting for approval or parked for
+  points offers Fit sheet by sheet (its first sheet) and Draw with each sheet's points (`packages/ui/src/admin/imagery/sheet-actions.ts`).
+  Texts in `ro` and `en` (`admin-georef`). The error shows per sheet in the bar; outlines of every sheet drawn on the map pane are
+  **not built**. OpenAPI rows in `docs/openapi.yaml`. Tests `packages/admin/test/georef/sheets.test.ts`,
+  `packages/ui/test/admin/georef/sheet-bar.test.ts`, `packages/ui/test/admin/imagery/sheet-actions.test.ts`,
+  `e2e/admin/specs/imagery/sheets.spec.ts`; tour states `georef.sheet`, `georef.sheets-missing`; scenarios `S-A240-*-SHEET-GEOREF`.
+- The 1969 atlas, sheet by sheet: its version page, Fit sheet by sheet, List the sheets; on each sheet that is off, at least three
+  pairs and Save (Exclude sheet for one that cannot be placed); then Draw with each sheet's points on the version page, which resumes
+  its job with the sheets' pairs on the owner's computer.
