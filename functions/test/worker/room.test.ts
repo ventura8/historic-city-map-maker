@@ -75,7 +75,7 @@ describe('roomFor and shortOf', () => {
         const world = await workerWorld();
         const short = { jobId: 'j-big', needBytes: NEED, freeBytes: SMALL.freeBytes };
 
-        await recordShort(world.deps, { cityId: CITY, workerId: WORKER, uid: 'u-worker' }, short, NOW);
+        await recordShort(world.deps, { cityId: CITY, workerId: WORKER, uid: 'u-worker' }, short, new Date(NOW));
 
         await expect(readWorker(world)).resolves.toBeUndefined();
     });

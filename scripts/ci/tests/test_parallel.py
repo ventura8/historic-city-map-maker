@@ -129,7 +129,7 @@ def test_happy_path_the_command_prints_one_number(caplog: pytest.LogCaptureFixtu
 @pytest.mark.parametrize("argv", [[], ["lint", "gates"], ["everything"]])
 def test_bad_path_an_unknown_kind_is_a_usage_error(argv: list[str], caplog: pytest.LogCaptureFixture) -> None:
     assert parallel.main(argv) == parallel.EXIT_USAGE
-    assert caplog.messages == ["usage: parallel.py <lint|gates|vitest|playwright>"]
+    assert caplog.messages == ["usage: parallel.py <lint|gates|vitest|playwright|pytest>"]
 
 
 def test_happy_path_the_script_runs_as_a_program(monkeypatch: pytest.MonkeyPatch) -> None:

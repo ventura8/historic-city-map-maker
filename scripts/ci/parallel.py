@@ -13,9 +13,9 @@
 | `pytest` | the CPUs, one per 2 GiB available | `HCM_PYTEST_WORKERS`: the pipeline's pytest-xdist workers (`pipeline-pytest`) |
 
 Always at least one. `HCM_MAX_PARALLEL=<n>` caps every kind; `HCM_LOW_MEM=1` is the low-memory mode (gates one at a time, one lint
-group, two Vitest and two Playwright workers, four pytest workers); `HCM_LINT_WORKERS=<n>` sets the lint groups outright. No gate is dropped or relaxed:
-only how many things run side by side changes. `/proc/meminfo` inside a container is the host's, so the available memory is also
-capped by the container's own limit (cgroup v2 `memory.max` less `memory.current`): a run under `q.sh`'s 8 GB cap counts 8 GB at
+group, two Vitest and two Playwright workers, four pytest workers); `HCM_LINT_WORKERS=<n>` sets the lint groups outright.
+No gate is dropped or relaxed: only how many things run side by side changes. `/proc/meminfo` inside a container is the host's,
+so the available memory is also capped by the container's own limit (cgroup v2 `memory.max` less `memory.current`): a run under `q.sh`'s 8 GB cap counts 8 GB at
 most, not the host's free memory.
 
 ESLint measured on the NUC (16 threads, the container's `memory.peak`, 2026-11-12): the whole tree in one process held all 21
