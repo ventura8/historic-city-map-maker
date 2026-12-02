@@ -81,9 +81,18 @@ export interface MapboxMapOptions {
     readonly config?: Readonly<Record<string, Readonly<Record<string, string | number | boolean>>>>;
     readonly attributionControl: true;
     readonly performanceMetricsCollection: false;
+    /** Mapbox's drag-pan options: `maxSpeed` 0 is a drag with no inertia after it. */
+    readonly dragPan?: { readonly maxSpeed: number };
+}
+
+/** Mapbox's drag-pan handler: its options are the inertia after a drag. */
+interface MapboxDragPan {
+    enable(options?: { readonly maxSpeed: number }): void;
 }
 
 export interface MapboxMap {
+    /** Absent from the unit tests' fake map. */
+    readonly dragPan?: MapboxDragPan;
     _update?(styleDirty: boolean): unknown;
     readonly style?: StreetStyle;
     on(type: string, listener: MapboxListener): unknown;

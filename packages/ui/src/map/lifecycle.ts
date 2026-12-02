@@ -101,9 +101,29 @@ function localizeText(node: Node, locale: ViewerLocale): void {
     }
 }
 
+/** A drag with no inertia after it. */
+const NO_THROW = { maxSpeed: 0 } as const;
+
+/**
+ * Terra Draw turns drag-pan off and on again around a drawing mode, with no options, which brought the throw back (2026-12-02): a map
+ * that must not throw keeps its options whenever drag-pan is turned on.
+ */
+export function keepNoThrow(map: MapboxMap, options: Pick<MapOptions, 'noThrow'>): void {
+    const pan = map.dragPan;
+    if (options.noThrow !== true || pan === undefined) {
+        return;
+    }
+    const enable = pan.enable.bind(pan);
+    pan.enable = (given) => {
+        enable(given ?? NO_THROW);
+    };
+}
+
 export function mapboxOptions(container: HTMLElement, options: MapOptions): MapboxMapOptions {
     const config = options.config === undefined ? {} : { config: { basemap: options.config } };
     const maxBounds = options.maxBounds === undefined ? {} : { maxBounds: options.maxBounds };
+    // A long drag on the georeferencer's map threw it tens of kilometres on (live use, 2026-12-02): there, no inertia.
+    const dragPan = options.noThrow === true ? { dragPan: NO_THROW } : {};
     return {
         container,
         style: options.style,
@@ -118,6 +138,7 @@ export function mapboxOptions(container: HTMLElement, options: MapOptions): Mapb
         attributionControl: true,
         performanceMetricsCollection: false,
         ...maxBounds,
+        ...dragPan,
         ...config,
     };
 }

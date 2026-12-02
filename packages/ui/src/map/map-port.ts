@@ -117,6 +117,8 @@ export interface MapOptions {
     readonly locale: ViewerLocale;
     /** True with `prefers-reduced-motion: reduce` at mount: a flyTo without `animate` jumps instead of animating. */
     readonly reducedMotion: boolean;
+    /** A drag moves the map as far as the pointer went, with no throw after it (the georeferencer, 2026-12-02). */
+    readonly noThrow?: boolean;
 }
 
 export type MapErrorKind = 'style' | 'source' | 'tile' | 'webgl' | 'unknown';

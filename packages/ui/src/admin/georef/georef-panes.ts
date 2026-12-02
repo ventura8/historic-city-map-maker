@@ -12,7 +12,7 @@ import { when, withValue } from '../imagery/when.js';
 import { contentText } from '../shell/text.js';
 import type { GeorefContext } from './georef-parts.js';
 import type { GeorefViewState, HalfPairPort, PixelPositionPort, ReferenceKindPort, ScanCameraPort } from './georef-port.js';
-import { badgeToneOf } from './marker-badge.js';
+import { badgeToneOf, errorTagOf } from './marker-badge.js';
 import type { ScanMarker } from './scan-draw.js';
 
 const ATTRIBUTION = {
@@ -28,7 +28,14 @@ function markersOf(view: GeorefViewState): readonly ScanMarker[] {
         pixel: pair.pixel,
         enabled: pair.enabled,
         tone: badgeToneOf(view.fit.residuals[pair.id], view.thresholdM),
+        ...withError(view.fit.residuals[pair.id]),
     }));
+}
+
+/** The pair's error beside its pin, when the fit measured one. */
+function withError(metres: number | undefined): { readonly error?: string } {
+    const error = errorTagOf(metres);
+    return error === undefined ? {} : { error };
 }
 
 /** The matcher's suggestions still to decide, labelled `a1`, `a2`, … as in their list (drawn dashed, M4 §2.5). */

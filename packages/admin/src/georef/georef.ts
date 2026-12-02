@@ -32,7 +32,7 @@ import { dropGone, dropped, putBack, type MovingHost } from './moving.js';
 import { PlacingMark } from './placing.js';
 import { georefVersionOf, INITIAL_GEOREF, type GeorefIntents, type GeorefState, type GeorefVersion, type ReferenceKind } from './state.js';
 import { Suggestions } from './suggestions.js';
-import { tonesOf } from './tones.js';
+import { errorsOf, tonesOf } from './tones.js';
 
 /** No scan read yet: a pixel is only rounded. */
 const UNBOUNDED = { width: Number.MAX_SAFE_INTEGER, height: Number.MAX_SAFE_INTEGER } as const;
@@ -260,7 +260,7 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
     }
 
     #frame(): void {
-        const frame = referenceFrame(this.#cell.state.version) ?? this.#cityFrame;
+        const frame = referenceFrame(this.#cell.state.version, this.#cityFrame?.bounds ?? null) ?? this.#cityFrame;
         if (frame !== null) {
             this.#map.setFrame(frame);
         }
@@ -372,7 +372,7 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
         this.#cell.update({ pairs, transform, fit: fitted.view, dirty, canUndo: this.#history.canUndo, refusal: null, thresholdM });
         dropGone(this.#moving, pairs);
         this.#map.showPairs(pairs, this.#cell.state.selected);
-        this.#map.setTones(tonesOf(fitted.view.residuals, thresholdM));
+        this.#map.setTones(tonesOf(fitted.view.residuals, thresholdM), errorsOf(fitted.view.residuals));
         this.#syncHalf();
         this.#showSuggestions();
         this.#warp();

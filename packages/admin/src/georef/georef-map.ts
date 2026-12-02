@@ -6,11 +6,13 @@
  */
 import {
     bboxCenter,
+    bboxOf,
     bboxExpand,
     MAX_GEOMETRY_VERTICES,
     MAX_POLYGON_RINGS,
     PHOTO_LOCATION_SLACK_DEG,
     roundTo,
+    type BBox,
     type Gcp,
     type LngLat,
 } from '@hcm/shared';
@@ -31,10 +33,23 @@ import type { SuggestionRow } from './suggestions.js';
 
 export type { GeorefMapDeps } from './georef-map-deps.js';
 
-/** The reference's box as the map's frame. */
-export function referenceFrame(version: GeorefVersion | null): CityFrame | null {
-    const bounds = version?.reference?.bounds ?? null;
-    return bounds === null ? null : { bounds, view: { center: bboxCenter(bounds), zoom: 13, bearing: 0 } };
+/** The georeferencer's map zooms out to about 150 km across a pane, the whole city and its surroundings. */
+const GEOREF_MIN_ZOOM = 8;
+
+/** The reference's box as the map's frame, widened to the whole city when it is known. */
+export function referenceFrame(version: GeorefVersion | null, city: BBox | null = null): CityFrame | null {
+    const own = referenceBounds(version);
+    return own === null ? null : { bounds: withCity(own, city), view: { center: bboxCenter(own), zoom: 13, bearing: 0 } };
+}
+
+/** The version's reference window, or null without one. */
+function referenceBounds(version: GeorefVersion | null): BBox | null {
+    return version?.reference?.bounds ?? null;
+}
+
+/** The reference window and the whole city (the camera may reach both; 2026-12-02), or the window alone. */
+function withCity(own: BBox, city: BBox | null): BBox {
+    return city === null ? own : (bboxOf([...own, ...city]) ?? own);
 }
 
 export class GeorefMap {
@@ -54,6 +69,7 @@ export class GeorefMap {
     #ghost: GeoPosition | null = null;
     #crosshair = false;
     #tones: Readonly<Record<string, BadgeTone>> = {};
+    #errors: Readonly<Record<string, string>> = {};
     #adding = false;
     /** The published layer under the pairs (null: none). */
     #base: RasterLayerSpec | null = null;
@@ -144,8 +160,9 @@ export class GeorefMap {
     }
 
     /** Residual tones for both panes' badges. */
-    setTones(tones: Readonly<Record<string, BadgeTone>>): void {
+    setTones(tones: Readonly<Record<string, BadgeTone>>, errors: Readonly<Record<string, string>> = {}): void {
         this.#tones = tones;
+        this.#errors = errors;
         this.#paintBadges();
     }
 
@@ -269,6 +286,7 @@ export class GeorefMap {
             ghost: this.#ghost,
             crosshair: this.#crosshair,
             tones: this.#tones,
+            errors: this.#errors,
         });
     }
 
@@ -292,7 +310,9 @@ export class GeorefMap {
         const { container, frame, maps } = request;
         const generation = this.#generation;
         this.#deps.status('loading');
-        const result = await maps.create(container, { bounds: frame.bounds, view: frame.view, locale: this.#deps.locale() });
+        // Out to the whole city and its surroundings (the − stopped before Bucharest fitted, 2026-12-02); a drag never throws the map on.
+        const options = { bounds: frame.bounds, view: frame.view, locale: this.#deps.locale(), minZoom: GEOREF_MIN_ZOOM, noThrow: true };
+        const result = await maps.create(container, options);
         await this.#created(result, frame, generation);
     }
 

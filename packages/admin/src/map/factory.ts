@@ -43,6 +43,8 @@ export interface AdminMapOptions {
     readonly locale: UiLocale;
     /** M5 (`docs/research/M5-interfaces.md` §1.6): the New city map zooms out further; 9 by default. */
     readonly minZoom?: number;
+    /** A drag with no throw after it (the georeferencer's reference map). */
+    readonly noThrow?: boolean;
     /** M13: the city whose public token serves an account that cannot read Setup's (`docs/research/M13-roles.md` §8). */
     readonly cityId?: string;
     /** M13: a token the page already has (the Contribute page's visitor reads no Firestore). */
@@ -154,6 +156,11 @@ interface Mounting {
     readonly token: string;
 }
 
+/** A map whose drag never throws it on asks for that; any other leaves the default. */
+function noThrowOf(options: AdminMapOptions): { readonly noThrow?: true } {
+    return options.noThrow === true ? { noThrow: true } : {};
+}
+
 /** Mounts the map; the reason it could not be, or null. */
 async function mount(port: MapPort, mounting: Mounting, deps: AdminMapDeps): Promise<'no-webgl' | 'failed' | null> {
     const { container, options, token } = mounting;
@@ -168,6 +175,7 @@ async function mount(port: MapPort, mounting: Mounting, deps: AdminMapDeps): Pro
             maxBounds: bboxExpand(options.bounds, PHOTO_LOCATION_SLACK_DEG),
             locale: mapLocale(options.locale),
             reducedMotion: deps.reducedMotion(),
+            ...noThrowOf(options),
         });
         return null;
     } catch (error) {

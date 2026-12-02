@@ -12,6 +12,8 @@ export interface BadgeMarker {
     readonly label: string;
     readonly enabled: boolean;
     readonly tone?: BadgeTone;
+    /** The pair's error, shown beside its pin (`12 m`; live use, 2026-12-02: it was only in the table). */
+    readonly error?: string;
 }
 
 export type BadgeTone = 'plain' | 'ok' | 'warn' | 'bad';
@@ -107,6 +109,29 @@ export function paintPairBadge(context: CanvasRenderingContext2D, at: BadgePoint
         context.fillStyle = palette.outline;
     }
     label(context, at, item.label, 12);
+    if (item.error !== undefined) {
+        errorTag(context, at, item.error, { fill, text: palette.onMarker });
+    }
+}
+
+/** A pair's error in metres as its pin shows it, or none before a fit. */
+export function errorTagOf(metres: number | undefined): string | undefined {
+    return metres === undefined || !Number.isFinite(metres) ? undefined : `${String(Math.round(metres))} m`;
+}
+
+/** The error in a small tag right of the badge, in the badge's own colours (its contrast is the badge's). */
+function errorTag(context: CanvasRenderingContext2D, at: BadgePoint, text: string, colours: { fill: string; text: string }): void {
+    context.font = '600 11px sans-serif';
+    const width = context.measureText(text).width + 8;
+    const x = at.x + BADGE_SELECTED_RADIUS + 3;
+    context.beginPath();
+    context.roundRect(x, at.y - 8, width, 16, 4);
+    context.fillStyle = colours.fill;
+    context.fill();
+    context.fillStyle = colours.text;
+    context.textAlign = 'left';
+    context.textBaseline = 'middle';
+    context.fillText(text, x + 4, at.y);
 }
 
 /** Suggestion: dashed ring with its label (`a1`). */

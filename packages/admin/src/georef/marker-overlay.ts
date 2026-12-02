@@ -30,13 +30,17 @@ export interface MarkerOverlayScene {
     readonly ghost: GeoPosition | null;
     readonly crosshair: boolean;
     readonly tones: Readonly<Record<string, BadgeTone>>;
+    /** Each pair's error beside its pin (`12 m`). */
+    readonly errors?: Readonly<Record<string, string>>;
 }
 
 /** Transparent hit targets under the badges (Terra Draw still receives drags). */
 export const DRAW_HIT_COLOR = 'rgba(0,0,0,.01)';
 
-function pairBadge(pair: Gcp, index: number, tones: Readonly<Record<string, BadgeTone>>): BadgeMarker {
-    return { id: pair.id, label: String(index + 1), enabled: pair.enabled, tone: tones[pair.id] ?? 'plain' };
+function pairBadge(pair: Gcp, index: number, scene: Pick<MarkerOverlayScene, 'tones' | 'errors'>): BadgeMarker {
+    const badge = { id: pair.id, label: String(index + 1), enabled: pair.enabled, tone: scene.tones[pair.id] ?? 'plain' };
+    const error = scene.errors?.[pair.id];
+    return error === undefined ? badge : { ...badge, error };
 }
 
 function projected(
@@ -47,7 +51,7 @@ function projected(
 }
 
 function paintMarkers(context: CanvasRenderingContext2D, port: ProjectableMapPort, scene: MarkerOverlayScene, palette: BadgePalette): void {
-    const { pairs, selected, suggestions, selectedSuggestion, tones } = scene;
+    const { pairs, selected, suggestions, selectedSuggestion } = scene;
     for (const row of suggestions) {
         const at = projected(port, row.pair.geo);
         if (at !== null) {
@@ -65,7 +69,7 @@ function paintMarkers(context: CanvasRenderingContext2D, port: ProjectableMapPor
     for (const [index, pair] of pairs.entries()) {
         const at = projected(port, pair.geo);
         if (at !== null) {
-            paintPairBadge(context, at, pairBadge(pair, index, tones), { selected: pair.id === selected, palette });
+            paintPairBadge(context, at, pairBadge(pair, index, scene), { selected: pair.id === selected, palette });
         }
     }
 }

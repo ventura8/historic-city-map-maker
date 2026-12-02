@@ -213,12 +213,14 @@ function saveButtons(context: GeorefContext): TemplateResult {
  * push the panes down or up between a pointer's press and release, and the point landed where the pane had moved (~290 m off).
  */
 function failure(context: GeorefContext): TemplateResult {
+    // The hint shares the alert's kept room (2026-12-02: a row of its own pushed the panes below the fold); an alert takes its place.
+    const notice = context.view.refusal;
     return html`<div class="alert-slot" data-state="alert-slot">
-        ${withValue(
-            context.view.refusal,
-            (notice) =>
-                html`<p class="alert" role="alert"><hcm-icon name="error"></hcm-icon><span>${noticeOf(context.locale, notice)}</span></p>`,
-        )}
+        ${
+            notice === null
+                ? html`<p class="note hint" role="status">${halfText(context.locale, context.view)}</p>`
+                : html`<p class="alert" role="alert"><hcm-icon name="error"></hcm-icon><span>${noticeOf(context.locale, notice)}</span></p>`
+        }
     </div>`;
 }
 
@@ -248,7 +250,6 @@ export function tools(context: GeorefContext): TemplateResult {
             >
             ${saveButtons(context)}
         </div>
-        <p class="note hint" role="status">${halfText(locale, view)}</p>
         ${
             context.fullRefused === true
                 ? html`<p class="note" data-state="full-refused">${contentText(locale, 'adminContent.georef.fullScreenRefused')}</p>`

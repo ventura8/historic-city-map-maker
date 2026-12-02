@@ -30,7 +30,7 @@ import {
     type VectorOverlaySpec,
 } from './map-port.js';
 import { guardContextRestore } from './context-restore.js';
-import { classifyError, mapboxLanguage, mapboxOptions, relabelMapbox, removeWhenSettled, whenLoaded } from './lifecycle.js';
+import { classifyError, keepNoThrow, mapboxLanguage, mapboxOptions, relabelMapbox, removeWhenSettled, whenLoaded } from './lifecycle.js';
 import type { MapboxEvent, MapboxGl, MapboxMap } from './mapbox-types.js';
 import { OverlayRegistry } from './overlay-registry.js';
 import {
@@ -120,6 +120,7 @@ class MapboxPort implements MapPort {
         let map: MapboxMap;
         try {
             map = new gl.Map(mapboxOptions(container, options));
+            keepNoThrow(map, options);
         } catch (error) {
             throw new Error('webgl', { cause: error });
         }

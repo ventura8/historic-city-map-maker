@@ -17,6 +17,13 @@ export const georefStyles = [
             min-block-size: 3.5rem;
         }
 
+        /* A phone wraps the hint on three lines: the kept room holds them, so a hint that comes moves nothing. */
+        @media (width < 600px) {
+            .alert-slot {
+                min-block-size: 5rem;
+            }
+        }
+
         .alert-slot > .alert {
             margin: 0;
         }
@@ -122,9 +129,9 @@ export const georefStyles = [
             margin: 0;
         }
 
-        /* The hint under the tools keeps its room while empty: a hint that came moved the panes under the pointer (2026-12-02). */
-        p.note.hint {
-            min-block-size: 2lh;
+        /* The hint under the tools sits in the alert's kept room, so one that comes never moves the panes (2026-12-02). */
+        .alert-slot > p.note.hint {
+            margin: 0;
         }
 
         /* A version without a scan says so where the scan would be. */

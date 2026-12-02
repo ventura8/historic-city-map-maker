@@ -481,7 +481,14 @@ test(
         await imagery.script({ attempts: [{ outcome: 'no-match' }] });
         await openGeoreferencer(page, lang);
         const affine = page.getByRole('radio', { name: georefText(lang, 'adminContent.georef.transform.affine') });
-        const before = await affine.boundingBox();
+        // Where an element sits in the georeferencer's page, not in the window: a phone's shell bar may fold as the page scrolls.
+        const onPage = (locator: typeof affine): Promise<number> =>
+            locator.evaluate((element) => {
+                const root = element.getRootNode() as ShadowRoot;
+                const top = (root.querySelector('.page') ?? element).getBoundingClientRect().y;
+                return Math.round(element.getBoundingClientRect().y - top);
+            });
+        const before = await onPage(affine);
         const add = page.getByRole('button', { name: georefText(lang, 'adminContent.georef.addPairs') });
         // The role reaches the inner button, whose fill is the one drawn.
         const fill = (): Promise<string> => add.evaluate((inner) => getComputedStyle(inner).backgroundColor);
@@ -490,12 +497,12 @@ test(
         await expect(add).toHaveAttribute('aria-pressed', 'false');
         expect(await fill()).toBe('rgba(0, 0, 0, 0)');
         // The hint that comes with adding takes the room kept for it: the radios above and the panes below do not move.
-        const panes = await page.locator('.panes').boundingBox();
+        const panes = await onPage(page.locator('.panes'));
         await add.click();
         await expect(add).toHaveAttribute('aria-pressed', 'true');
         expect(await fill()).not.toBe('rgba(0, 0, 0, 0)');
         await expect(page.getByText(georefText(lang, 'adminContent.georef.addingHint'))).toBeVisible();
-        expect((await page.locator('.panes').boundingBox())?.y).toBe(panes?.y);
-        expect((await affine.boundingBox())?.y).toBe(before?.y);
+        expect(await onPage(page.locator('.panes'))).toBe(panes);
+        expect(await onPage(affine)).toBe(before);
     },
 );

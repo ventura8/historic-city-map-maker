@@ -332,6 +332,7 @@ test(
         await expect(rows).toHaveCount(1);
         // Back from a job's page, the box still holds the text.
         await rows.first().getByRole('link').first().click();
+        await page.goBack();
         await expect(box).toHaveValue('units');
         await expect(rows).toHaveCount(1);
 

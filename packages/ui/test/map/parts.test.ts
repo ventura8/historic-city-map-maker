@@ -17,7 +17,7 @@ import {
     SYMBOL_FONT_FAMILY,
     type IconScope,
 } from '../../src/map/icons.js';
-import { classifyError, mapboxOptions, whenLoaded } from '../../src/map/lifecycle.js';
+import { classifyError, keepNoThrow, mapboxOptions, whenLoaded } from '../../src/map/lifecycle.js';
 import type { MapOptions } from '../../src/map/map-port.js';
 import { attachPointer, firstSelection, KEYBOARD_PICK_RADIUS, selectionOf, type Selection } from '../../src/map/pointer.js';
 import { fakeIconEnv, settle } from './support.js';
@@ -351,6 +351,21 @@ describe('map lifecycle', () => {
             config: { basemap: { lightPreset: 'dusk' } },
         });
         expect(mapboxOptions(container, OPTIONS)).not.toHaveProperty('config');
+        // The georeferencer's map: a drag with no throw after it (S-A16-HAPPY-GEOREF-MAP-STEADY-DRAG); any other map keeps inertia.
+        expect(mapboxOptions(container, { ...OPTIONS, noThrow: true }).dragPan).toEqual({ maxSpeed: 0 });
+        expect(mapboxOptions(container, OPTIONS)).not.toHaveProperty('dragPan');
+        // Terra Draw turns drag-pan on again with no options: the map that must not throw keeps them.
+        const given: unknown[] = [];
+        const map = { dragPan: { enable: (options?: unknown) => given.push(options) } } as unknown as Parameters<typeof keepNoThrow>[0];
+        keepNoThrow(map, { noThrow: true });
+        map.dragPan?.enable();
+        map.dragPan?.enable({ maxSpeed: 5 });
+        expect(given).toEqual([{ maxSpeed: 0 }, { maxSpeed: 5 }]);
+        const other = { dragPan: { enable: (options?: unknown) => given.push(options) } } as unknown as Parameters<typeof keepNoThrow>[0];
+        keepNoThrow(other, {});
+        keepNoThrow({} as Parameters<typeof keepNoThrow>[0], { noThrow: true });
+        other.dragPan?.enable();
+        expect(given.at(-1)).toBeUndefined();
     });
 
     it('happyPath_errorsAreClassifiedAndTokensStripped', () => {

@@ -43,8 +43,8 @@ function world(overrides: Partial<AdminMapDeps> = {}, gl = new FakeMapboxGl()): 
 }
 
 /** Creates the map and plays Mapbox's `load` once the map exists. */
-async function created(target: World): Promise<AdminMapResult> {
-    const creating = createAdminMapFactory(target.deps).create({} as HTMLElement, OPTIONS);
+async function created(target: World, extra: Partial<AdminMapOptions> = {}): Promise<AdminMapResult> {
+    const creating = createAdminMapFactory(target.deps).create({} as HTMLElement, { ...OPTIONS, ...extra });
     for (let round = 0; round < 20 && target.gl.maps.length === 0; round += 1) {
         await Promise.resolve();
     }
@@ -76,6 +76,7 @@ describe('the admin map factory', () => {
         ]);
         expect(options.language).toBe('ro');
         expect(options.performanceMetricsCollection).toBe(false);
+        expect(options.dragPan).toBeUndefined();
         expect(handle.port.mapLoadCount).toBe(1);
         handle.port.flyTo({ zoom: 15 });
         expect(target.gl.map.callsOf('jumpTo')).toEqual([[{ zoom: 15 }]]);
@@ -202,5 +203,14 @@ describe('the admin map factory', () => {
         expect(at === null ? null : handle.port.unproject(at)).toEqual([26.1, 44.43]);
         handle.destroy();
         expect(handle.port.project([26.1, 44.43])).toBeNull();
+    });
+});
+
+describe("the georeferencer's map", () => {
+    it('happyPath_theGeoreferencersMapAsksForADragWithNoThrow @S-A16-HAPPY-GEOREF-MAP-STEADY-DRAG', async () => {
+        const target = world({ reducedMotion: () => true });
+        handleOf(await created(target, { noThrow: true, minZoom: 8 }));
+        expect(target.gl.map.options.dragPan).toEqual({ maxSpeed: 0 });
+        expect(target.gl.map.options.minZoom).toBe(8);
     });
 });
