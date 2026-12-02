@@ -22611,6 +22611,28 @@
             "notes": "docs/research/M7-local-worker.md, Household computers. Tests: functions/test/worker/starter-household.test.ts."
         },
         {
+            "id": "S-A143-HAPPY-WSL-KEEPALIVE",
+            "behaviour": "A143",
+            "area": "admin",
+            "path": "happy",
+            "title": "A worker in WSL keeps its Linux running when the last remote session closes",
+            "asserts": "under WSL the POSIX starter keeps waitfor.exe waiting through the first interop socket that runs it, pass after pass, so WSL never stops the Linux, its Docker and the job",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "docs/research/M7-local-worker.md, The keep-alive. Tests: functions/test/worker/starter-keepalive.test.ts."
+        },
+        {
+            "id": "S-A143-BAD-WSL-KEEPALIVE",
+            "behaviour": "A143",
+            "area": "admin",
+            "path": "bad",
+            "title": "A worker in WSL that cannot start a Windows program says WSL may stop it; off WSL nothing starts",
+            "asserts": "with only sockets Windows refuses the starter says WSL may stop the worker and tries again after 60 seconds; on plain Linux no waitfor.exe is ever started",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "docs/research/M7-local-worker.md, The keep-alive. Tests: functions/test/worker/starter-keepalive.test.ts."
+        },
+        {
             "id": "S-A143-HAPPY-WINDOWS-WSL",
             "behaviour": "A143",
             "area": "admin",

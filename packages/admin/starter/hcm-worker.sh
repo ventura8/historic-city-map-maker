@@ -32,7 +32,7 @@ set -u
 
 # This file's version: the first 12 hex digits of the SHA-256 of both starter templates with this line emptied
 # (scripts/site/src/admin/starter.ts; a test fails when the files change and it does not). The worker gets it as HCM_STARTER.
-STARTER_VERSION=e0afe8c32568
+STARTER_VERSION=fd7be6942a9f
 
 HCM_PROJECT='__HCM_PROJECT__'
 HCM_CITY='__HCM_CITY__'
@@ -83,6 +83,9 @@ HINTS=/work/host-hints.json
 WSL_IDLE_SECONDS=30
 WSL_INTEROP_ROOT=${HCM_WSL_INTEROP_ROOT:-/run/WSL}
 WINDOWS_POWERSHELL=${HCM_WINDOWS_POWERSHELL:-/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe}
+# Under WSL: the Windows program whose wait keeps this Linux running, and how long one wait lasts (run_keepalive).
+WINDOWS_WAITFOR=${HCM_WINDOWS_WAITFOR:-/mnt/c/Windows/System32/waitfor.exe}
+KEEPALIVE_SECONDS=600
 # The worker's share of the memory Docker has, and its weight against other containers (Docker's default is 1024).
 WORKER_MEMORY_PCT=60
 WORKER_CPU_SHARES=256
@@ -739,6 +742,32 @@ run_governor() {
 	done
 }
 
+# Under WSL, beside the worker: WSL stops a Linux about 15 seconds after the last Windows program using it ends (a remote session
+# closing, the owner's PC, 2026-12-02), whatever systemd runs inside and even with instanceIdleTimeout=-1 in the wrong section of
+# .wslconfig; the Linux, its Docker and the job then restart. A Windows program started through interop counts as one using it, so
+# the supervisor keeps one waiting: waitfor.exe for KEEPALIVE_SECONDS, again and again, through the first interop socket that runs it.
+run_keepalive() {
+	is_wsl || return 0
+	supervisor=$$
+	while kill -0 "$supervisor" 2>/dev/null; do
+		keepalive_pass || sleep 60
+	done
+}
+
+# One wait through the first socket that lasts; fails at once when no socket runs Windows programs.
+keepalive_pass() {
+	for socket in "${WSL_INTEROP:-}" "$WSL_INTEROP_ROOT"/*_interop; do
+		[ -e "$socket" ] || continue
+		began=$(date +%s)
+		WSL_INTEROP=$socket "$WINDOWS_WAITFOR" /t "$KEEPALIVE_SECONDS" HcmWorkerKeepAlive >/dev/null 2>&1
+		if [ $(($(date +%s) - began)) -ge 5 ]; then
+			return 0
+		fi
+	done
+	say 'keep-alive: no Windows program could start through WSL, so WSL may stop this worker when no window uses it.'
+	return 1
+}
+
 # The machine Docker runs on, whatever an emulated image reads from inside (the worker refuses the AI on arm64).
 docker_arch() {
 	docker version --format '{{.Server.Arch}}' 2>/dev/null
@@ -864,7 +893,7 @@ run_updater() {
 
 # This process becomes the newer file: the loops beside the worker go first (the file starts its own).
 starter_restart() {
-	kill "$matcher_pid" "$governor_pid" "$updater_pid" 2>/dev/null || true
+	kill "$matcher_pid" "$governor_pid" "$updater_pid" "$keepalive_pid" 2>/dev/null || true
 	say 'starter: starting the updated file'
 	exec /bin/sh "$0" run
 }
@@ -903,6 +932,8 @@ run_worker() {
 	governor_pid=$!
 	run_updater &
 	updater_pid=$!
+	run_keepalive &
+	keepalive_pid=$!
 	wait_seconds=10
 	refused=0
 	active_image=''
@@ -1159,7 +1190,7 @@ remove_docker() {
 remove_by_order() {
 	flags=$(($1 - REMOVE_EXIT))
 	say 'The admin asked to remove this computer: cleaning up.'
-	kill "$matcher_pid" "$governor_pid" "$updater_pid" >/dev/null 2>&1 || true
+	kill "$matcher_pid" "$governor_pid" "$updater_pid" "$keepalive_pid" >/dev/null 2>&1 || true
 	remove_ai
 	marker=$(cat "$(home_dir)/$DOCKER_MARKER" 2>/dev/null) || marker=''
 	# Docker goes only when asked and this helper installed it; with no password to give here it stays, and the admin says so.
@@ -1213,6 +1244,7 @@ case "${1:-$HCM_ACTION}" in
 run) run_worker ;;
 matcher) run_matcher ;;
 governor) run_governor ;;
+keepalive) run_keepalive ;;
 update)
 	starter_update
 	say "$update_said"

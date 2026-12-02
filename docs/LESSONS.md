@@ -4391,3 +4391,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: lesson 730 capped `imagery.browse` at two requests an instance but kept 256 MiB; one KH-9 panoramic strip's fetched bytes (up to 30 MB) plus its decoded pixels for the shrink and the cloud estimate already fill most of it, so two at once pass the limit.
 - Fix: `CALLABLE_MEMORY` gives `imagery.browse` 512 MiB beside the concurrency of 2 (`functions/src/api/callable.ts`, S-A11-BAD-BROWSE-MEMORY).
 - **A concurrency cap only helps when one request fits the memory with room to spare; size the memory for the largest single input first, then cap the concurrency.**
+
+### 774. WSL stopped the PC worker's Linux each time a remote session closed (2026-12-02)
+
+- Seen: the 5090 PC's worker lost its georef job at 16:29:34: `hcm-worker` stopped under `systemd[402]` and started 17 s later under `systemd[425]`, with `Linger=yes` and `instanceIdleTimeout=-1` in `.wslconfig`.
+- Cause: not the user manager alone but the whole WSL Linux (a new PID 1, a new journal boot): WSL stops a Linux soon after the last Windows program using it ends, and a systemd service does not count. The `instanceIdleTimeout=-1` sat under `[wsl2]`, where WSL ignores it (it belongs under `[general]`). The container's `--restart unless-stopped` cannot help when its Docker stops too.
+- Fix: the POSIX starter's `run_keepalive` keeps `waitfor.exe` waiting through an interop socket under WSL (`docs/research/M7-local-worker.md` → *The POSIX starter under WSL keeps its Linux running too*; S-A143-HAPPY-WSL-KEEPALIVE, S-A143-BAD-WSL-KEEPALIVE); on the PC the setting also moved to `[general]`. The first try named its signal `hcm-worker-keepalive`, which waitfor.exe refuses at once: the signal is `HcmWorkerKeepAlive`, letters only.
+- **Under WSL, "the service survives" needs a Windows program holding the Linux: check PID 1's start time, not only the unit, when a worker restarts.**

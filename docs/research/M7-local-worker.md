@@ -1030,6 +1030,18 @@ the helper's Docker). Tests: the file's structure (`functions/test/worker/starte
 PowerShell). **UNVERIFIED** until a real Windows computer runs it: `wsl --install --name` (WSL 2.4.4 or later), the RunOnce resume,
 the localhost forwarding of a port Docker publishes on WSL's loopback, the keep-alive under the task at logon.
 
+**The POSIX starter under WSL keeps its Linux running too** (the owner's PC, 2026-12-02). A worker installed with `hcm-worker.sh`
+inside the owner's own WSL Linux runs as a systemd user service, which WSL does not count as use: about 15 to 30 seconds after the
+last remote or terminal session closed, WSL stopped the whole Linux (a new PID 1, a new journal boot, `systemd[402]` then
+`systemd[425]`), and its Docker and the running job with it, though `loginctl` said `Linger=yes`. `instanceIdleTimeout=-1` written
+under `[wsl2]` in `.wslconfig` is ignored (WSL reads it under `[general]`). The fix is the starter's, so every owner gets it: under
+WSL (`/proc/version` says microsoft) the supervisor starts `run_keepalive` beside the governor, which keeps
+`waitfor.exe /t 600 HcmWorkerKeepAlive` waiting (a signal name of letters only: waitfor.exe refuses `hcm-worker-keepalive` at once) through the first interop socket that runs it (`$WSL_INTEROP`, then
+`/run/WSL/*_interop`; a systemd service has no `WSL_INTEROP`, and `/run/WSL/1_interop` does start a plain Windows program), pass
+after pass; a Windows program started through interop is one that uses the Linux. With no socket that works it says so in the
+journal and tries again every 60 seconds. Verified on the PC: the Linux's PID 1 and the container's uptime kept growing through
+closed sessions. Tests: `functions/test/worker/starter-keepalive.test.ts`.
+
 ### §10, the security review of household computers (added)
 
 1. **The code of the headless line (§10.23).** Same entropy and storage as §10.8 (130 bits, stored as its SHA-256 prefix, one use);
