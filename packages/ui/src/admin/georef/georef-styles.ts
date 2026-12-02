@@ -369,5 +369,14 @@ export const georefStyles = [
         .slider-row hcm-slider {
             grid-column: 1 / -1;
         }
+
+        /* M20 §24: Previous and Next sheet are links a finger can hit (48 x 48 on a compact window). */
+        .sheet-bar .sheet-link {
+            display: inline-flex;
+            align-items: center;
+            min-block-size: 48px;
+            min-inline-size: 48px;
+            padding-inline: 8px;
+        }
     `,
 ];

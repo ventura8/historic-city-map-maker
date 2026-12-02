@@ -1,6 +1,7 @@
 import { translateAdminContent, translateApiError } from '@hcm/shared';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import sharp from 'sharp';
 
 import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
@@ -47,6 +48,10 @@ async function seedAtlas(world: ContentWorld, origin: 'archive' | 'usgs'): Promi
             matrix: IDENTITY.map((row, i) => (i === 0 ? [1, 0, n * 200] : row)),
         })),
     };
+    // The version page's picture and the georeferencer's scan, so neither page asks for a file that is not there.
+    const grey = sharp({ create: { width: 64, height: 48, channels: 3, background: { r: 180, g: 180, b: 170 } } });
+    await uploadObject(`${folder}/preview.png`, new Uint8Array(await grey.clone().png().toBuffer()), 'image/png');
+    await uploadObject(`${folder}/scan-preview.jpg`, new Uint8Array(await grey.clone().jpeg().toBuffer()), 'image/jpeg');
     await uploadObject(`${folder}/parts.json`, new TextEncoder().encode(JSON.stringify(parts)), 'application/json');
     await seedCity(world, AT);
     await seedJob(
@@ -61,9 +66,12 @@ async function seedAtlas(world: ContentWorld, origin: 'archive' | 'usgs'): Promi
         AT,
     );
     const kept = Object.fromEntries(Object.entries(golden).filter(([key]) => !['sensor', 'georef'].includes(key)));
+    // No sharper scan: zooming onto a sheet then stays on the preview this spec uploads.
+    const scan = Object.fromEntries(Object.entries(golden['scan'] as Record<string, unknown>).filter(([key]) => !key.startsWith('detail')));
     const archive = { kind: 'archive', archiveId: 'ar-0123456789abcdef', seriesId: 's-b250f2e03a5f', sheetCount: 2 };
     await world.emulators.setDocument(`cities/${world.city}/layerVersions/${SERIES}`, {
         ...kept,
+        scan,
         ...{ layerId: LAYER, jobId: SERIES, origin, label: { ro: 'București hartă 1969' }, year: 1969, state: 'needs_gcps' },
         ...(origin === 'archive' ? { source: archive } : {}),
         help: { reason: 'low-confidence', note: 'n', at: AT },
@@ -107,7 +115,7 @@ test(
 test(
     'A frame that is not a series cannot be fitted sheet by sheet',
     { tag: ['@S-A240-BAD-SHEET-GEOREF', '@S-A240-BAD-PARKED-SHEETS'] },
-    async ({ page, lang, content }) => {
+    async ({ page, lang, content, consoleErrors }) => {
         await seedAtlas(content, 'usgs');
         await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
         await expect(page.getByRole('heading').first()).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
@@ -116,5 +124,7 @@ test(
         await page.goto(content.address(lang, `georef/${SERIES}/s0000`, { map: false }));
         await page.getByRole('button', { name: text(lang, 'adminContent.georef.sheet.list') }).click();
         await expect(page.getByText(translateApiError(lang, 'apiError.imagery.notSeries'))).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+        // The refusal is the callable's 400, which the browser logs.
+        expect(consoleErrors.takeMatching(/status of 400 .*imagery-applySheets/)).toHaveLength(1);
     },
 );
