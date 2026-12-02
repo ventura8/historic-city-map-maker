@@ -676,3 +676,15 @@ Measured on the 1966 KH-7 frame as in §21 (laptop, 4 cores, the local worker's 
 | Time | 555 s | 931 s, inside the 35 min search |
 
 The film itself reaches 21 % of the city's bounds: a KH-7 strip is 20 km wide, so no join covers more. The checkpoints (34 m) are worse than the hand points: they lie at cells the pieces' edges and seams pass through. With a dropped check the frame waits for one click (§11).
+
+## 23. The scans waiting for points, tried offline (2026-12-02)
+
+The admin's 25 versions waiting for points (`needs_gcps`): 18 are archive maps (plans of 1846 to 1971), which `placing/` fits and this chain never reads; 7 are USGS frames: KH-4A DF084, DF085 (1964), DF045 (1966), DF094, DF095 (1965), DF028 (1968) and KH-9 F039 (1972, an earlier crop, not tried). Each Corona's stored scan is the city segment `locate` cut (its job log names the film columns), so the offline run (the product's strip windows, votes and proof on that segment, the rest of the film blank, against the city's 2026-08-17 Sentinel-2 at 10 m) searches that segment only.
+
+| Frame | Product chain | With pieces turned on for Corona (an experiment, not kept) |
+| --- | --- | --- |
+| DF085, DF084 | not proved, no vote, 91 to 93 s | not proved, no piece proved, 724 to 798 s |
+| DF028, DF045 | not proved, no vote, 57 to 60 s | not run (stopped: two frames showed nothing for 13 min each) |
+| DF094, DF095 | not proved, no vote, 44 to 46 s | not run: their stored segments are the far end, 250 km from the city (§19); only a new Locate, with the camera letter's end, gives the right film |
+
+**None of the 7 is found now.** The pieces stay KH-7 only. The Corona frames wait for points as before; DF094 and DF095 should be located again so that their scan is the city's end. The downloaded data (3 GB) was deleted from the laptop afterwards.
