@@ -8,6 +8,7 @@ import { axeViolations } from '@hcm/test-support/axe';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { datasetText } from '../../../src/admin/imagery/imagery-text.js';
+import { LANDSAT_REPORT_CHUNK } from '../../../src/admin/imagery/lazy-landsat.js';
 import { cleanup, deep, deepAll } from '../shell/fake-app.js';
 import { click, defineImagery, imageryPage, imageryState, nth, versionPage, versionView } from './fixtures.js';
 
@@ -25,7 +26,10 @@ async function card(report: LandsatReport) {
 }
 
 describe('<hcm-imagery-page>: Landsat', () => {
-    beforeAll(defineImagery);
+    beforeAll(async () => {
+        await defineImagery();
+        await LANDSAT_REPORT_CHUNK.load();
+    });
     afterEach(cleanup);
 
     it('happyPath_oneLandsatChipFiltersEveryLandsatDataset @S-A130-HAPPY', async () => {

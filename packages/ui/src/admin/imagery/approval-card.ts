@@ -10,7 +10,7 @@
  * The city guard (`docs/LESSONS.md`, the 1974 archive maps): a version whose footprint lies mostly outside the city's bounds says so
  * plainly, and Approve asks first (`approveOutside`): a low checkpoint error only says the pairs agree, not that they are in the city.
  */
-import { landsatClear, landsInCity, recalibrationVerdict, type LandsatReport, type UiLocale } from '@hcm/shared';
+import { landsInCity, recalibrationVerdict, type UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { EMPTY } from '../shell/empty.js';
@@ -21,6 +21,7 @@ import { ownCost } from './image-view.js';
 import { numberText } from './imagery-text.js';
 import { lazyJoin } from './join/lazy-card.js';
 import { lazyMapboxChoices } from './lazy-approval.js';
+import { lazyLandsat } from './lazy-landsat.js';
 import type { Guard } from './mapbox-choices.js';
 import { withValue } from './when.js';
 
@@ -66,43 +67,9 @@ function namesReport(context: ImageryContext, version: VersionViewPort): Templat
     </p>`;
 }
 
-const CORRECTION_KEYS = {
-    applied: 'adminContent.imagery.landsat.moved',
-    implausible: 'adminContent.imagery.landsat.implausible',
-    unconfirmed: 'adminContent.imagery.landsat.unconfirmed',
-} as const;
-
-/** Lesson 727: what was done about a systematic scene's shift (moved onto Sentinel-2, or why not); nothing for any other scene. */
-function correctionText(locale: UiLocale, report: LandsatReport): TemplateResult {
-    return withValue(report.correction, (correction) => {
-        const kind = correction.state === 'applied' ? 'applied' : (correction.reason ?? 'unconfirmed');
-        const metres = numberText(locale, Math.round(Math.hypot(correction.eastM, correction.northM)));
-        const hint = kind === 'applied' ? '' : ` ${contentText(locale, 'adminContent.imagery.landsat.rejectHint')}`;
-        return html`<p class="note" data-correction=${kind}>${contentText(locale, CORRECTION_KEYS[kind], { metres })}${hint}</p>`;
-    });
-}
-
-/** M25: a Landsat scene's shift from Sentinel-2 and the city's cloud, and why it waits when it is not clear. */
-function landsatText(locale: UiLocale, report: LandsatReport): TemplateResult {
-    const offset =
-        report.offsetPx === undefined || report.offsetM === undefined
-            ? contentText(locale, 'adminContent.imagery.landsat.unchecked')
-            : contentText(locale, 'adminContent.imagery.landsat.offset', {
-                  pixels: numberText(locale, report.offsetPx),
-                  metres: numberText(locale, report.offsetM),
-              });
-    const clear = landsatClear(report);
-    const cloud = contentText(locale, 'adminContent.imagery.landsat.cloud', { percent: numberText(locale, report.cityCloudPct) });
-    const held = clear ? '' : html`<p class="alert">${contentText(locale, 'adminContent.imagery.landsat.held')}</p>`;
-    return html`<p data-landsat=${clear ? 'clear' : 'held'}>${offset}</p>
-        ${correctionText(locale, report)}
-        <p class="note">${cloud}</p>
-        ${held}`;
-}
-
 function rmseText(context: ImageryContext, version: VersionViewPort): TemplateResult {
     if (version.landsat !== null) {
-        return landsatText(context.locale, version.landsat);
+        return lazyLandsat(context, version.landsat);
     }
     const rmse = checkpointOf(version);
     return rmse === null
