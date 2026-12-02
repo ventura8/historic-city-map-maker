@@ -37,7 +37,10 @@
 #
 # When the host does not answer within 5 s (ssh BatchMode), lacks docker or rsync, or another split holds it (a lock
 # folder next to HCM_SPLIT_DIR, stale after two hours), the stage runs here only, exactly as run-all-checks.sh runs it.
-# When the connection drops during the run (ssh exit 255), this machine runs the remote's part itself afterwards.
+# When a host drops out during the run (ssh exit 255, its reports cannot be copied back, its part never wrote
+# reports/split-finished because its WSL VM stopped, or it misses three probes in a row and its silent shell is killed:
+# watch_host), its part runs again on a host whose own part passed, else on this machine, so one dropout does not fail
+# the stage (docs/CI_PIPELINE.md).
 # When Tutti is installed here and refuses the host (`tutti may-run <host>`: paused by its owner or the heat guard, too hot,
 # limited hours, no free slot), the host is never touched and the stage runs here only, with Tutti's reason.
 set -euo pipefail
@@ -218,10 +221,12 @@ run_remote() {
 dir=$1 shard=$2 admin=$3 tier=${4#tier=}
 shift 4
 cd -- "$dir" || exit 2
+rm -f reports/split-finished
 rc=0
 for stage in "$@"; do
 	PIPELINE_STAGE=$stage E2E_SHARD=$shard E2E_ADMIN_PART=$admin E2E_TIER=$tier bash scripts/ci/run-all-checks.sh </dev/null || rc=1
 done
+mkdir -p reports && echo "$rc" >reports/split-finished
 exit "$rc"
 REMOTE
 }
@@ -382,10 +387,92 @@ assign_shards() {
 	return 0
 }
 
-# Runs every remote's part in the background and this machine's here; then copies the remotes' reports back and runs
-# the part of a remote whose connection dropped here. Sets local_rc and remote_rc.
+# Kills process `$1` and every descendant (a remote shell's pipeline and its local helpers).
+kill_tree() {
+	local child
+	for child in $(pgrep -P "$1" 2>/dev/null); do
+		kill_tree "$child"
+	done
+	kill "$1" 2>/dev/null || true
+	return 0
+}
+
+# Watches the host of the current RSH while process `$1` (its part) runs: every HCM_SPLIT_PROBE_EVERY seconds (60) a probe
+# (`true` within HCM_SPLIT_PROBE_TIMEOUT, 30 s); after HCM_SPLIT_PROBE_MISSES (3) missed probes in a row the host is gone
+# (its WSL VM stopped, the machine asleep) and its part is killed, so the run does not wait forever on a silent shell.
+watch_host() {
+	local pid=$1 misses=0
+	while kill -0 "$pid" 2>/dev/null; do
+		sleep "${HCM_SPLIT_PROBE_EVERY:-60}"
+		kill -0 "$pid" 2>/dev/null || return 0
+		if timeout "${HCM_SPLIT_PROBE_TIMEOUT:-30}" "${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" true </dev/null >/dev/null 2>&1; then
+			misses=0
+			continue
+		fi
+		misses=$((misses + 1))
+		((misses >= ${HCM_SPLIT_PROBE_MISSES:-3})) || continue
+		say "$host has not answered $misses probes in a row: stopping its part"
+		kill_tree "$pid"
+		return 0
+	done
+	return 0
+}
+
+# Whether a remote part (exit `$1`, its reports copied to `$2` when `$3` is 1) was lost with its host rather than failed:
+# the reports could not be copied (even after a pass: its blobs are missing), the connection dropped (ssh 255), or the part never wrote reports/split-finished (the
+# host's VM stopped mid-run, the watchdog killed a silent shell). A part that finished says so even when a test failed.
+host_dropped() {
+	(($3 == 1)) || return 0
+	(($1 != 0)) || return 1
+	(($1 != SSH_FAILED)) || return 0
+	[[ ! -f $2/split-finished ]]
+}
+
+# Copies the reports of the current host to reports/split/`$1`/; prints 1 when they came back, 0 when not.
+copy_reports() {
+	mkdir -p "$root/reports/split/$1"
+	if rsync -a -e "${RSH[*]} ${SSH_OPTIONS[*]}" "$host:$dir/reports/" "$root/reports/split/$1/" >&2; then
+		echo 1
+	else
+		say "could not copy the reports of $host" >&2
+		echo 0
+	fi
+	return 0
+}
+
+# Runs the part of dropped remote `$1` (its index) again: on the first remote whose own part finished, else here. Sets
+# rc_of_rerun.
+rerun_part() {
+	local index=$1 shard=${shards[$1]} lost=${hosts[$1]} own target rc copied label
+	read -ra own <<<"$(stages_of "$index")"
+	for target in "${finished[@]}"; do
+		use_host "$target"
+		say "running the part of $lost ($shard) on $host"
+		rc=0
+		run_remote "$shard" "${own[@]}" 2>&1 | prefix "$host" || rc=${PIPESTATUS[0]}
+		label=${host//[^A-Za-z0-9._-]/_}-for-${lost//[^A-Za-z0-9._-]/_}
+		copied=$(copy_reports "$label")
+		if ! host_dropped "$rc" "$root/reports/split/$label" "$copied"; then
+			keep_blobs "$root/reports/split/$label/blob"
+			rc_of_rerun=$rc
+			return 0
+		fi
+		say "$host dropped out too (exit $rc)"
+	done
+	say "running the part of $lost ($shard) here"
+	rc=0
+	run_remote_here "$shard" "${own[*]}" 2>&1 | prefix local || rc=${PIPESTATUS[0]}
+	keep_blobs "$root/reports/blob"
+	rc_of_rerun=$rc
+	return 0
+}
+
+# Runs every remote's part in the background, each watched by watch_host, and this machine's here; then copies the
+# remotes' reports back. A remote lost with its host (host_dropped) has its part run again by rerun_part, on a remote
+# that finished or here, so one host dropping out does not fail the stage. Sets local_rc and remote_rc.
 run_parts() {
-	local started=$SECONDS index pids=() rc label
+	local started=$SECONDS index pids=() watchers=() rc label copied dropped=() rc_of_rerun
+	finished=()
 	for index in "${!hosts[@]}"; do
 		use_host "$index"
 		(
@@ -396,6 +483,8 @@ run_parts() {
 			exit "$rc"
 		) &
 		pids+=($!)
+		watch_host "${pids[-1]}" &
+		watchers+=($!)
 	done
 	local_rc=0 remote_rc=0
 	if [[ -n $local_shard ]]; then
@@ -407,18 +496,24 @@ run_parts() {
 		use_host "$index"
 		rc=0
 		wait "${pids[$index]}" || rc=$?
+		kill_tree "${watchers[$index]}"
 		label=${host//[^A-Za-z0-9._-]/_}
-		mkdir -p "$root/reports/split/$label"
-		rsync -a -e "${RSH[*]} ${SSH_OPTIONS[*]}" "$host:$dir/reports/" "$root/reports/split/$label/" || say "could not copy the reports of $host"
-		if ((rc == SSH_FAILED)); then
-			say "the connection to $host dropped: running its part (${shards[$index]}) here"
-			rc=0
-			run_remote_here "${shards[$index]}" "$(stages_of "$index")" 2>&1 | prefix local || rc=${PIPESTATUS[0]}
-			keep_blobs "$root/reports/blob"
-		else
-			keep_blobs "$root/reports/split/$label/blob"
+		copied=$(copy_reports "$label")
+		if host_dropped "$rc" "$root/reports/split/$label" "$copied"; then
+			say "$host dropped out (exit $rc, no finished part came back): its part (${shards[$index]}) runs again"
+			dropped+=("$index")
+			continue
 		fi
-		((rc == 0)) || remote_rc=$rc failed_hosts+=("$host")
+		keep_blobs "$root/reports/split/$label/blob"
+		if ((rc == 0)); then
+			finished+=("$index")
+		else
+			remote_rc=$rc failed_hosts+=("$host")
+		fi
+	done
+	for index in "${dropped[@]}"; do
+		rerun_part "$index"
+		((rc_of_rerun == 0)) || remote_rc=$rc_of_rerun failed_hosts+=("${hosts[$index]}")
 	done
 	return 0
 }
