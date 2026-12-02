@@ -299,7 +299,7 @@ export const ADMIN_CALLABLES = {
     'imagery.acceptLayout': cityEditor('fn-imagery', imageryAcceptLayoutRequestSchema, imageryLayoutResponseSchema),
     // M20 §19.13: Fix the tiles, a new version of a placed archive series reopened at its tile layout.
     'imagery.relayout': cityEditor('fn-imagery', imageryRelayoutRequestSchema, imageryLayoutResponseSchema),
-    // M20 §23: per-sheet georeferencing of a series whose sheets do not fit one transform.
+    // M20 §24: per-sheet georeferencing of a series whose sheets do not fit one transform.
     'imagery.saveSheetGcps': cityEditor('fn-imagery', imagerySaveSheetGcpsRequestSchema, imagerySaveSheetGcpsResponseSchema),
     'imagery.excludeSheet': cityEditor('fn-imagery', imageryExcludeSheetRequestSchema, imageryExcludeSheetResponseSchema),
     'imagery.applySheets': cityEditor('fn-imagery', imageryApplySheetsRequestSchema, imageryApplySheetsResponseSchema),

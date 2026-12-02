@@ -27201,7 +27201,7 @@
             "asserts": "a regeoref naming sheetsFrom reads that version's sheets: a sheet with its own pairs is placed through them (the output widens when its pairs move east), an excluded sheet is not drawn; one sheet document per part is written for the new version with its box on the canvas, its own pairs and exclusion carried over and wholeMapErrorM; the log names how many sheets have their own points and where the whole map is furthest off",
             "tier": "e2e-pipeline",
             "status": "exists",
-            "notes": "M20 §23. Tests: pipeline/tests/unit/test_placing_sheets.py."
+            "notes": "M20 §24. Tests: pipeline/tests/unit/test_placing_sheets.py."
         },
         {
             "id": "S-P20-BAD-SHEET-TRANSFORMS",
@@ -27212,7 +27212,7 @@
             "asserts": "a sheet whose georef the pipeline cannot read and a sheet with no index keep the whole map's transform; more than SHEETS_MAX parts list no sheet and say the series keeps one transform; a picture with no parts record that fits is warped and says its sheets cannot be listed; a job without sheetsFrom reads none",
             "tier": "e2e-pipeline",
             "status": "exists",
-            "notes": "M20 §23. Tests: pipeline/tests/unit/test_placing_sheets.py."
+            "notes": "M20 §24. Tests: pipeline/tests/unit/test_placing_sheets.py."
         }
     ]
 }

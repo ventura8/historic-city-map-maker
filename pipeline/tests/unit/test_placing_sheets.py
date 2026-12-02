@@ -1,4 +1,4 @@
-"""M20 §23: per-sheet georeferencing of a composite (`placing/sheet_plan.py`, `placing/sheets_io.py`, `placing/fullres.py`,
+"""M20 §24: per-sheet georeferencing of a composite (`placing/sheet_plan.py`, `placing/sheets_io.py`, `placing/fullres.py`,
 `steps/warp.composite_originals`): each sheet warped through its own pairs, an excluded sheet left out, and the sheets listed for the
 version with how far the whole map's transform puts each sheet's own pairs."""
 

@@ -328,7 +328,7 @@ def _box_area(box: Box) -> int:
 
 
 def _placer_of(index: int, whole: Placer, sheets: SheetPlans, size: tuple[int, int]) -> Placer:
-    """M20 §23: a sheet fitted on its own is placed through its own pairs, any other through the canvas's."""
+    """M20 §24: a sheet fitted on its own is placed through its own pairs, any other through the canvas's."""
     fit = sheets.own.get(index)
     return whole if fit is None else Placer(WarpPlan(fit.pairs, 1.0, fit.tps), size, fit.order)
 
@@ -349,7 +349,7 @@ def _resampling(plan: WarpPlan, parts: Sequence[Part], placed: Sequence[Placed])
 
 
 def warp_parts(parts: Sequence[Part], canvas_size: tuple[int, int], target: Path, plan: WarpPlan, sheets: SheetPlans = NO_SHEETS) -> Path:
-    """Every part's original warped into one GeoTIFF at the plan's resolution, each inside its own cell, an alpha band last; M20 §23:
+    """Every part's original warped into one GeoTIFF at the plan's resolution, each inside its own cell, an alpha band last; M20 §24:
     a sheet with its own pairs through them, an excluded sheet left out."""
     bands = max(_bands(part.path) for part in parts)
     placer = Placer(plan, canvas_size)
@@ -409,7 +409,7 @@ def native_plan(source: Path, pairs: Sequence[Pair], tps: bool, nearest: bool) -
 
 
 def _lost(sheets: SheetPlans) -> str:
-    """M20 §23: what the reduced canvas loses when the sheets had their own points or exclusions."""
+    """M20 §24: what the reduced canvas loses when the sheets had their own points or exclusions."""
     return _SHEETS_LOST if sheets.own or sheets.excluded else ""
 
 

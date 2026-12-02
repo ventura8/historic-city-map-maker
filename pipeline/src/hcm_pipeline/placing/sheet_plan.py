@@ -1,4 +1,4 @@
-"""M20 §23 (docs/research/M20-import-local.md): what a composite's warp knows of its sheets. A sheet is a part of the canvas's parts
+"""M20 §24 (docs/research/M20-import-local.md): what a composite's warp knows of its sheets. A sheet is a part of the canvas's parts
 record, by its index; it may have its own pairs (scan pixels to EPSG:3857 metres, rendered as a thin-plate spline or a polynomial of
 its own transform's order) or be left out. A part neither names is warped through the whole canvas's pairs, as before."""
 

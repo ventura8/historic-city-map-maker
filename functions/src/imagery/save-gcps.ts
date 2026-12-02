@@ -64,7 +64,7 @@ const REFUSALS: Readonly<Record<FitRefusal, (request: Points) => ApiError>> = {
     degenerate: () => new ApiError('apiError.imagery.degenerateGcps'),
 };
 
-/** The points refitted: the transform's errors and every pair's residual, or the refusal the page also shows (also M20 §23's sheets). */
+/** The points refitted: the transform's errors and every pair's residual, or the refusal the page also shows (also M20 §24's sheets). */
 export function refitted(request: Points): Georef {
     const fit = fitTransform(request.transform, request.gcps);
     if (!fit.ok) {

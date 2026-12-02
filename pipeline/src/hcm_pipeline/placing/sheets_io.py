@@ -1,4 +1,4 @@
-"""M20 §23 (docs/research/M20-import-local.md): a composite's sheets in Firestore. A regeoref that names `sheetsFrom` reads that
+"""M20 §24 (docs/research/M20-import-local.md): a composite's sheets in Firestore. A regeoref that names `sheetsFrom` reads that
 version's sheets (`cities/{c}/layerVersions/{v}/sheets/{s}`: each sheet's own pairs, the excluded ones) for the warp, and writes one
 sheet document per part of the parts record for its own version: the part's index, its original's name, its cell's box on the
 canvas, its own pairs and exclusion carried over, and how far the whole map's transform puts its own pairs (`wholeMapErrorM`), so

@@ -54,7 +54,7 @@ export interface Regeoref {
     readonly recalibration?: Recalibration;
     /** 2026-11-24: Redraw at full resolution: the pipeline must warp the originals, or fail with `apiError.imagery.originalMissing`. */
     readonly fullResolution?: boolean;
-    /** M20 §23: the version whose sheet documents the warp reads (each sheet through its own pairs, the excluded left out). */
+    /** M20 §24: the version whose sheet documents the warp reads (each sheet through its own pairs, the excluded left out). */
     readonly sheetsFrom?: string;
 }
 
@@ -231,7 +231,7 @@ async function paramsOf(deps: RegeorefDeps, regeoref: Regeoref): Promise<Record<
     };
 }
 
-/** M20 §23: the version whose sheets the warp reads, when one is named. */
+/** M20 §24: the version whose sheets the warp reads, when one is named. */
 function sheetsOf(regeoref: Regeoref): { readonly sheetsFrom?: string } {
     return regeoref.sheetsFrom === undefined ? {} : { sheetsFrom: regeoref.sheetsFrom };
 }

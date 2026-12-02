@@ -187,7 +187,7 @@ function isCityVersion({ cityId }: JobScope, path: string): boolean {
     return path.startsWith(prefix) && isId(path.slice(prefix.length));
 }
 
-/** M20 §23: the version whose sheets a regeoref reads (`params.sheetsFrom`, well-formed parameters only), else undefined. */
+/** M20 §24: the version whose sheets a regeoref reads (`params.sheetsFrom`, well-formed parameters only), else undefined. */
 function sheetsFromOf(job: JobDoc): string | undefined {
     const params = job.type === 'regeoref' ? validate(regeorefParamsSchema, job.params) : undefined;
     return params?.ok === true ? params.value.sheetsFrom : undefined;
@@ -200,12 +200,12 @@ function sheetCollectionsOf(scope: JobScope): string[] {
     return from === undefined ? [own] : [own, FIRESTORE_PATHS.versionSheets(scope.cityId, from)];
 }
 
-/** M20 §23: true when `collection` is a sheet collection the run reads. */
+/** M20 §24: true when `collection` is a sheet collection the run reads. */
 export function isSheetCollection(scope: JobScope, collection: string): boolean {
     return sheetCollectionsOf(scope).includes(collection);
 }
 
-/** M20 §23: a sheet of the run's own version (`s0007`), the only sheets a run writes. */
+/** M20 §24: a sheet of the run's own version (`s0007`), the only sheets a run writes. */
 export function isOwnSheet(scope: JobScope, path: string): boolean {
     const prefix = `${FIRESTORE_PATHS.versionSheets(scope.cityId, scope.versionId)}/`;
     return path.startsWith(prefix) && SHEET_ID_PATTERN.test(path.slice(prefix.length));

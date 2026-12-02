@@ -1,5 +1,5 @@
 /**
- * M20 §23 (`functions/src/imagery/sheets.ts`): per-sheet georeferencing of an archive series. One sheet's pairs are refitted and kept
+ * M20 §24 (`functions/src/imagery/sheets.ts`): per-sheet georeferencing of an archive series. One sheet's pairs are refitted and kept
  * on the sheet, a sheet is excluded and brought back, and the series is rendered again with each sheet's own transform.
  */
 import { FIRESTORE_PATHS, versionSheetDocSchema, type LayerVersionDoc, type VersionSheetDoc } from '@hcm/shared';

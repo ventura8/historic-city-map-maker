@@ -20,7 +20,7 @@ import { startRegeoref, type RegeorefDeps } from './regeoref.js';
 import { refitted } from './save-gcps.js';
 
 /**
- * M20 §23 (`docs/research/M20-import-local.md`): per-sheet georeferencing of an archive series whose sheets do not fit one transform.
+ * M20 §24 (`docs/research/M20-import-local.md`): per-sheet georeferencing of an archive series whose sheets do not fit one transform.
  * `imagery.saveSheetGcps` keeps one sheet's pairs and fit, `imagery.excludeSheet` leaves a sheet out or brings it back, and
  * `imagery.applySheets` starts a new rendition whose warp reads those sheets (`params.sheetsFrom`). Nothing is rendered until then.
  */

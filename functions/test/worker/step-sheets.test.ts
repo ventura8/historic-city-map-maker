@@ -1,5 +1,5 @@
 /**
- * M20 §23 (`functions/src/worker/step-sheets.ts`): a run lists and reads the sheets of its own version and of the version it renders
+ * M20 §24 (`functions/src/worker/step-sheets.ts`): a run lists and reads the sheets of its own version and of the version it renders
  * them from (`params.sheetsFrom`), and writes its own sheets alone, stamped and checked; any other sheet is off its allow-list.
  */
 import { FIRESTORE_PATHS, WORKER_DELETE_FIELD, versionSheetDocSchema, type CallableResponse, type JobDoc } from '@hcm/shared';
@@ -35,7 +35,7 @@ function codeOf(promise: Promise<unknown>): Promise<unknown> {
     return failureOf(promise).then((failure) => (failure.details as { code?: unknown } | undefined)?.code);
 }
 
-describe('worker.step and a series sheet by sheet (M20 §23)', () => {
+describe('worker.step and a series sheet by sheet (M20 §24)', () => {
     it('happyPath_aRunReadsTheSheetsItRendersFromAndWritesItsOwn @S-A240-HAPPY-APPLY-SHEETS', async () => {
         const world = await held();
         const from = FIRESTORE_PATHS.versionSheets(CITY, FROM);

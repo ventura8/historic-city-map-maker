@@ -1,5 +1,5 @@
 /**
- * M20 §23 (`docs/research/M20-import-local.md`): the callables of per-sheet georeferencing (`functions/src/imagery/sheets.ts`). A city
+ * M20 §24 (`docs/research/M20-import-local.md`): the callables of per-sheet georeferencing (`functions/src/imagery/sheets.ts`). A city
  * editor saves one sheet's pairs, excludes or brings back a sheet, and renders the series with each sheet's own transform.
  */
 import { z } from 'zod';

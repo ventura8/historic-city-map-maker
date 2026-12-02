@@ -29,7 +29,7 @@ export {
     imagerySaveLayoutRequestSchema,
 } from './imagery-tiles.js';
 export * from './imagery-sheets.js';
-// M20 §23: the sheet documents those callables edit (exported here: the package index is at its length limit).
+// M20 §24: the sheet documents those callables edit (exported here: the package index is at its length limit).
 export * from '../schemas/imagery-sheets.js';
 export { emptyRequestSchema, googleAccessTokenSchema, healthViewFields, isoTimeSchema } from './common.js';
 export {

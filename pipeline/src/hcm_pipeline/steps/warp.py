@@ -259,7 +259,7 @@ def composite_originals(ctx: JobContext, scan: Path, georef: GeorefInfo) -> Path
 
 
 def _list_sheets(ctx: JobContext, scan: Path, plan: WarpPlan, sheets: tuple[SheetPlans, dict[int, sheets_io.Record]]) -> int:
-    """M20 §23: the version's sheets, one a part of its parts record (none without one that fits the scan)."""
+    """M20 §24: the version's sheets, one a part of its parts record (none without one that fits the scan)."""
     size = scan_size(scan)
     recorded = fullres.read_parts(scan)
     if recorded is None or not fullres.same_shape(recorded.size, size):

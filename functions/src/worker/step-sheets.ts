@@ -1,5 +1,5 @@
 /**
- * M20 §23 (`docs/research/M20-import-local.md`): `worker.step` for an archive series' sheets. A run lists and reads the sheets of its
+ * M20 §24 (`docs/research/M20-import-local.md`): `worker.step` for an archive series' sheets. A run lists and reads the sheets of its
  * own version and of the version it renders them from (`params.sheetsFrom`), and writes its own version's sheets alone, stamped
  * `system:pipeline` at the server's time and checked against `versionSheetDocSchema`.
  */

@@ -213,7 +213,7 @@ describe('the deployment', () => {
         // `imagery.acceptLayout`. The owner's not-useful mark `imagery.markScene`. M20 (2026-11-13): `worker.archiveCopy`.
         // Household computers' `worker.manage`; Pause's `imagery.pause` (2026-11-13). M20 §19.13: Fix the tiles' `imagery.relayout`.
         // M31: the Wikipedia overlay's `wikipedia.manage`. Lesson 759: `imagery.makeLive`. The map picture's `imagery.keepMapPicture`.
-        // M20 §23: per-sheet georeferencing's `imagery.saveSheetGcps`, `imagery.excludeSheet` and `imagery.applySheets`.
+        // M20 §24: per-sheet georeferencing's `imagery.saveSheetGcps`, `imagery.excludeSheet` and `imagery.applySheets`.
         expect(expected).toHaveLength(113);
         expect(expected).toEqual(
             expect.arrayContaining([

@@ -171,7 +171,7 @@ export const API_ERRORS: Readonly<Record<ApiErrorCode, ApiErrorSpec>> = {
     'apiError.imagery.locateFilesElsewhere': spec('failed-precondition'),
     'apiError.imagery.layoutStale': spec('failed-precondition'),
     'apiError.imagery.layoutWaits': spec('failed-precondition'),
-    // M20 §23: per-sheet georeferencing.
+    // M20 §24: per-sheet georeferencing.
     'apiError.imagery.notSeries': spec('failed-precondition'),
     'apiError.imagery.gcpOutsideSheet': spec('invalid-argument'),
     'apiError.imagery.allSheetsExcluded': spec('failed-precondition'),

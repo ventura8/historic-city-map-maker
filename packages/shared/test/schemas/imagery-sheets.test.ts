@@ -1,5 +1,5 @@
 /**
- * M20 §23 (`docs/research/M20-import-local.md`): an archive version's sheets, each with its own pairs. The document's shape, the
+ * M20 §24 (`docs/research/M20-import-local.md`): an archive version's sheets, each with its own pairs. The document's shape, the
  * sheet's error in order of trust, a pixel inside its box, and the next and previous sheet.
  */
 import { describe, expect, it } from 'vitest';

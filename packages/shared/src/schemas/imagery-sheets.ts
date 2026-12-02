@@ -1,5 +1,5 @@
 /**
- * M20 §23 (`docs/research/M20-import-local.md`): per-sheet georeferencing of an archive series. A series whose sheets do not fit
+ * M20 §24 (`docs/research/M20-import-local.md`): per-sheet georeferencing of an archive series. A series whose sheets do not fit
  * one transform (the 1969 atlas: 144 sheets, best whole-map fit 94 m against the 40 m of a hand-drawn plan) gives each sheet its own
  * pairs and fit. A sheet is a box of the version's own scan (the stitched picture the georeferencer shows), so its pairs are scan
  * pixels inside that box, and the warp renders each sheet's original through its own transform (`placing/fullres.py`).

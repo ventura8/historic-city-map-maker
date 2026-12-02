@@ -175,7 +175,7 @@ const ROWS: Readonly<Record<string, Row>> = {
         allowed: { ...readOnly, update: ADMIN_ONLY },
     },
     'cities/{city}/layerVersions/{version}': serverOwned(FIRESTORE_PATHS.layerVersions(CITY_ID), 'job-1966', layerVersionDoc),
-    // M20 §23: an archive version's sheets, each with its own pairs, server-written.
+    // M20 §24: an archive version's sheets, each with its own pairs, server-written.
     'cities/{city}/layerVersions/{version}/sheets/{sheet}': serverOwned(
         FIRESTORE_PATHS.versionSheets(CITY_ID, 'job-1966'),
         's0007',
