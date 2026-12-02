@@ -1218,3 +1218,47 @@ New archive runs keep a private native-size JPEG when the working scan is smalle
 ## Native scan pixels on import
 
 The matcher uses reduced sheets and grid mosaics. The worker streams a single original into a tiled TIFF. For a series it maps windows of the original sheets through their recorded layout into a native-resolution canvas. The job keeps `stitched.tif` and the version keeps the same pixels in `scan.tif`. Saved pairs use those scan coordinates. The browser reads `scan-preview.jpg` and `scan-tiles.bin`. The warp uses native projected metres per pixel and export derives the archive layer’s deepest zoom from that resolution.
+
+## 23. Replace a layer from a file on the worker's own disk (design, 2026-12-02; not built yet)
+
+**Why.** The 46 full-resolution re-imports (`reimport-queue.md` in the owner's work folder) each need a browser upload through the
+admin, and only one agent can drive the owner's Chrome. The worker already reads archives on its own computer; this lets it take a
+queued "replace layer `L` with the file at `P`" and run it itself, with the replacing import of §8.9 (layer id and live credit kept,
+no duplicate layer, nothing published before approval).
+
+**Flow.**
+
+1. **Queue** (`imagery.queueLocalReplace {cityId, items: [{layerId, path, machine?}]}`, the city's owner and admins). Each layer must
+   exist, have no `pendingVersion` and no job under way; a layer named twice in the batch or already queued is refused; at most 50
+   items wait per city (`apiError.imagery.localQueueFull`). Each item is `cities/{c}/localImports/{id}` (`queued`), written only by
+   the server; admins read it. The call writes an audit entry in History (who queued which layers from which paths).
+2. **Claim.** A worker's loop claims the next queued item for its machine (no `machine`, or its own name) and marks it `reading`.
+3. **Read, on the worker's side only** (the threat below). The path is resolved fully (`realpath`, every symlink followed) and must
+   lie inside an allowed folder: the owner's Downloads by default, more added on the worker page (a local setting, never from the
+   cloud). Refused, each logged with its reason: a path with a `..` part, one outside the allowed folders after resolving, a device
+   file, a socket or a FIFO, a missing or unreadable file, a type other than a picture (JPEG, TIFF, PNG) or a zip; `archive.zip:entry`
+   reads the entry in place through the zip guard (`zipread.py`). The item ends `failed` with that code.
+4. **Scan and import.** The file becomes an archive in the worker's store and is scanned as if chosen on the import page (no browser
+   upload). Its report reaches `worker.archiveReport` with the item's id; with exactly one series the server imports it at once with
+   `replaces: layerId` (§8.9), the item becomes `waiting` with its version id; none or several series, or a layer busy meanwhile, end
+   it `failed` with the reason. Approval stays the owner's.
+5. **Admin.** Imagery → **Replace layers from files on a computer**: one row per line (`layerId<TAB>path[<TAB>machine]`), Queue, and
+   each item's state live (queued, reading, scanned, waiting for approval with its version, failed with what to do), `ro` and `en`.
+
+**Security note: a cloud request naming a local path.** The queue lives in Firestore, so anyone who can write an item (a stolen admin
+session, a rules bug, a compromised function) could name any file on the worker's computer, and its bytes would end up as a map layer
+in the project's bucket (a way to read `~/.ssh`, browser profiles or tax files out of the owner's machine). The defence is entirely on
+the worker: the path from the cloud is only a request; the worker resolves it itself and reads only inside folders the owner set on
+the worker page (Downloads by default), never a device, socket or FIFO, never a path with `..`, and only picture or zip types it
+sniffs from the bytes (`archive/magic.py`), not from the name. Every refusal is logged with its reason and the item fails visibly.
+The cloud never widens the allowed folders. The callable adds the usual guards (owner and admins only, App Check, the per-city cap,
+the History entry), but the worker's check is the one that holds when they fail.
+
+**How the import agent drives it.** Open Imagery → Replace layers from files on a computer once, paste the 46 rows of the queue file
+(layer id, path, machine NUC or w5090), Queue. The workers drain their own items one at a time; the agent then checks each version
+waiting for approval: its credit against the queue's *Credit (live)* column, and its size against *original px*, before the owner
+approves.
+
+**Build steps** (each pushed green): (a) shared schemas, paths, the callable with rules, emulator tests and the History entry;
+(b) the worker's claim, path guard, intake and report (pytest); (c) the server's import on report and the item's states (functions
+tests); (d) the admin card, strings, scenarios and tour states (Vitest, Playwright).
