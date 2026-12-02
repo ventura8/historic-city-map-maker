@@ -53,7 +53,7 @@ function fakeShell() {
     return { shell, call, google, move, published, latest: () => published.at(-1) };
 }
 
-function options(): SetupModuleOptions {
+function options() {
     const { cloud, importer, installer, sources } = createHarness();
     return {
         ...{
@@ -66,7 +66,7 @@ function options(): SetupModuleOptions {
             cityBBox: null,
         },
         ...{ installer, release: '1.0.0+abc1234', releaseTime: 1_761_955_200, siteAddress: 'https://demo-hcm.web.app/' },
-    };
+    } satisfies SetupModuleOptions;
 }
 
 describe('createSetupModule', () => {
@@ -123,6 +123,29 @@ describe('createSetupModule', () => {
         await flush();
 
         expect(call).not.toHaveBeenCalledWith('setup.status', {});
+    });
+
+    it('reads project status without probing a primary city the Photos editor cannot administer', async () => {
+        const { shell, move, call, latest } = fakeShell();
+        const config = options();
+        const intents = createSetupModule(config).create(shell);
+        move({ auth: 'admin', cities: [{ id: 'bacau', role: 'owner' }], route: { id: 'photos', params: [] } });
+        await flush();
+
+        expect(call).toHaveBeenCalledWith('setup.status', {});
+        expect(config.sources.read).not.toHaveBeenCalled();
+        expect(config.importer.detect).not.toHaveBeenCalled();
+        expect(latest()?.steps.legacyImport.detail).toEqual({ key: 'adminSetup.cityAccess', params: { city: 'bucharest' } });
+        await intents.saveSources();
+        await intents.importLegacy();
+        expect(config.sources.save).not.toHaveBeenCalled();
+        expect(config.importer.run).not.toHaveBeenCalled();
+
+        move({ cities: [{ id: 'bucharest', role: 'editor' }] });
+        await intents.recheck('sources');
+        await intents.recheck('legacyImport');
+        expect(config.sources.read).toHaveBeenCalledOnce();
+        expect(config.importer.detect).toHaveBeenCalledOnce();
     });
 
     it('happyPath_anAdminSessionStartsInNormalModeAtTheAddressedStep', async () => {
