@@ -241,7 +241,8 @@ jobs:
                 # NUC beside every other tier): the per-push tour takes about 4,150 s since the admin's editor journeys
                 # joined it (about 2,900 s of it, docs/research/DECISIONS-for-review.md §37b), so it has three count
                 # shards, the largest frames first; the admin tier (the locked chain and the content specs, about
-                # 3,100 s) has two, which share the smoke, a11y and no-WebGL tiers. Every tour and admin job starts the
+                # 3,100 s) has four (two reached their deadline on the first beta, DECISIONS §267), which share the smoke,
+                # a11y and no-WebGL tiers. Every tour and admin job starts the
                 # admin server and the Firebase emulators. Rebalance from the per-project times of reports/junit/e2e.xml
                 # whenever a tier grows.
                 include:
@@ -263,12 +264,18 @@ jobs:
                     - part: tour 3/3
                       tier: tour
                       shard: 3/3
-                    - part: admin, smoke, a11y, no-WebGL 1/2
+                    - part: admin, smoke, a11y, no-WebGL 1/4
                       tier: admin,smoke,a11y,nogl
-                      shard: 1/2
-                    - part: admin, smoke, a11y, no-WebGL 2/2
+                      shard: 1/4
+                    - part: admin, smoke, a11y, no-WebGL 2/4
                       tier: admin,smoke,a11y,nogl
-                      shard: 2/2
+                      shard: 2/4
+                    - part: admin, smoke, a11y, no-WebGL 3/4
+                      tier: admin,smoke,a11y,nogl
+                      shard: 3/4
+                    - part: admin, smoke, a11y, no-WebGL 4/4
+                      tier: admin,smoke,a11y,nogl
+                      shard: 4/4
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:

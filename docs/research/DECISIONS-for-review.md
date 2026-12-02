@@ -7453,3 +7453,7 @@ The owner (2026-12-01): `PIPELINE_STAGE=all` through `scripts/ci/e2e-split.sh` t
 
 The engine and admin both ship a third-party notices file, fonts and translations, and GitHub release attachments share one filename namespace, so attaching both `dist/` folders flat collided. `release-pack` now runs `scripts/release/pack-assets.sh`, which packs each build directory into a versioned archive (`hcm-engine-<version>.tar.gz`, `hcm-admin-<version>.tar.gz`, reproducible: sorted, mtime 0, numeric owner) beside the CLI tarball, and `.github/workflows/release.yml` uploads those three files.
 
+## 267. Four admin shards on hosted CI, without longer deadlines (2026-12-02) — APPLIED (pre-approved: keeps the gate; ported in part from master's b316673cf of 2026-11-26)
+
+On the first beta's release pull requests the two `admin,smoke,a11y,nogl` shards reached their 40-minute deadline with 531 and 740 of about 1,156 cases started. `ci.yml` and `nightly.yml` now run that tier in four shards (the same tests, each job half the share). Master's commit also raised the job deadlines (`tests` 20 to 60 minutes, `e2e` 40 to 75, nightly 45 to 75); those raises are **not** ported: a longer deadline relaxes a gate, and the one-behaviour-per-project speedup (§265) cuts the admin tier's time instead.
+
