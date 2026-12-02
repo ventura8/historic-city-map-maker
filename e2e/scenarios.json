@@ -27213,6 +27213,28 @@
             "tier": "functions",
             "status": "exists",
             "notes": "M20 §23 step 4. Tests: functions/test/worker/local-report.test.ts."
+        },
+        {
+            "id": "S-A236-HAPPY-CARD",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "happy",
+            "title": "Imagery, Upload: pasted layers and files are queued and each item says where it is, live",
+            "asserts": "a line 'layer, Tab, path, Tab, computer' and Queue -> '1 queued', the item waiting for that computer with its path; the worker's moves show live (reading, read); a version waiting is a link to its page; ro and en; the tour's checks pass",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M20 §23 step (d). Tests: e2e/admin/specs/imagery/local-replace.spec.ts, packages/admin/test/archive/replace-feed.test.ts, packages/ui/test/admin/archive/local-replace.test.ts."
+        },
+        {
+            "id": "S-A236-BAD-CARD",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "bad",
+            "title": "Lines that do not parse queue nothing, a refusal is said, and a failed item says what happened and what to do",
+            "asserts": "a line without a Tab -> the line's number and nothing queued; a busy layer -> the server's refusal in the alert, the text kept; every failure reason in plain words with what to do, never its code",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M20 §23 step (d). Tests: e2e/admin/specs/imagery/local-replace.spec.ts, packages/admin/test/archive/replace-feed.test.ts, packages/ui/test/admin/archive/local-replace.test.ts."
         }
     ]
 }

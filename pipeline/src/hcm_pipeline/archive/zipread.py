@@ -73,15 +73,19 @@ def _check_bomb(info: zipfile.ZipInfo, limits: ZipLimits) -> None:
         raise ZipRefusedError(f"entry {entry_name(info)!r} expands too much ({info.file_size} bytes)")
 
 
+def _wanted_entries(every: list[zipfile.ZipInfo], limits: ZipLimits, wanted: Callable[[str], bool] | None) -> list[zipfile.ZipInfo]:
+    """The whole directory within the entry cap, then only the `wanted` entries (all of them when no filter is given)."""
+    if len(every) > limits.max_entries:
+        raise ZipRefusedError(f"{len(every)} entries, more than {limits.max_entries}")
+    return every if wanted is None else [info for info in every if wanted(entry_name(info))]
+
+
 def check_directory(
     archive: zipfile.ZipFile, limits: ZipLimits, free_bytes: int, wanted: Callable[[str], bool] | None = None
 ) -> list[zipfile.ZipInfo]:
     """The entries (only the `wanted` ones, by name, when given), once the directory passed the limits; `ZipRefusedError` otherwise.
     M20 §23: a replacement reads one entry, or one folder, of a large archive, so only those count against the free space."""
-    every = archive.infolist()
-    if len(every) > limits.max_entries:
-        raise ZipRefusedError(f"{len(every)} entries, more than {limits.max_entries}")
-    entries = every if wanted is None else [info for info in every if wanted(entry_name(info))]
+    entries = _wanted_entries(archive.infolist(), limits, wanted)
     for info in entries:
         _check_bomb(info, limits)
     total = sum(info.file_size for info in entries)

@@ -146,10 +146,8 @@ export const ro = {
     'apiError.imagery.filmMissing': 'Filmul cadrului nu mai e pe niciun calculator: alege Localizează din nou sau importă iar cadrul.',
     'apiError.imagery.archiveImported': 'Arhiva aceasta a fost deja importată.',
     'apiError.imagery.archiveYear': 'Scrie mai întâi anul hărții. Hărțile de dinainte de 1500 nu pot fi importate încă.',
-    'apiError.imagery.localQueueFull':
-        '50 înlocuiri așteaptă deja calculatoarele. Așteaptă să se termine câteva (Imagini → Înlocuiește straturi din fișiere de pe un calculator), apoi pune restul în coadă.',
-    'apiError.imagery.localQueued':
-        'Unul dintre aceste straturi așteaptă deja un fișier de pe un calculator. Scoate-l din listă sau așteaptă până se termină ori eșuează înlocuirea lui.',
+    'apiError.imagery.localQueueFull': '50 înlocuiri așteaptă deja. Pune restul după ce se termină câteva (Imagini, Încărcare).',
+    'apiError.imagery.localQueued': 'Un strat așteaptă deja un fișier. Scoate-i rândul sau așteaptă să se termine.',
     'apiError.imagery.notPausable': 'Nu se poate pune pe pauză: s-a terminat sau așteaptă USGS, punctele ori aprobarea ta.',
     'apiError.imagery.pauseUntil': 'Pauza ține cel mult două zile. Alege Timp de o oră, Până mâine sau Până reiau eu.',
     'apiError.imagery.missingBand': 'Livrarea Landsat nu are banda {band}: nu iese imaginea color. Alege altă scenă din acel an.',

@@ -12,7 +12,7 @@ describe('M20 §23 local replacements', () => {
         ]) {
             expect(localImportPathSchema.safeParse(path).success).toBe(true);
         }
-        expect([...LOCAL_IMPORT_PENDING].sort()).toEqual(['queued', 'reading', 'scanned']);
+        expect(new Set(LOCAL_IMPORT_PENDING)).toEqual(new Set(['queued', 'reading', 'scanned']));
     });
 
     it('badPath_aControlCharacterDelOrNothingIsRefused', () => {

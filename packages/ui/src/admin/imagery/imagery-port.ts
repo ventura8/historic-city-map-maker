@@ -30,7 +30,7 @@ import type {
 } from '@hcm/shared';
 import type { Rights } from '@hcm/shared';
 
-import type { ArchiveFeedPort } from '../archive/archive-port.js';
+import type { ArchiveFeedPort, ReplaceFeedPort } from '../archive/archive-port.js';
 import type { DocStatePort, ListStatePort, StoreFailurePort } from '../area-port.js';
 import type { AdminNoticeInputPort } from '../notice-port.js';
 import type { GuardPort } from './guard-port.js';
@@ -458,5 +458,7 @@ export interface ImageryIntentsPort {
     addTargetYear(year: number): Promise<boolean>;
     /** M20 (`docs/research/M20-import-local.md` §8): Import local files' feed and elements, from the lazy `archive` chunk. */
     archive(): Promise<ArchiveFeedPort>;
+    /** M20 §23: Replace layers from files on a computer. */
+    localReplace(): Promise<ReplaceFeedPort>;
     archiveElements(): Promise<void>;
 }

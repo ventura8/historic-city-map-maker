@@ -125,13 +125,13 @@ export function moved(item: LocalImportDoc, change: Partial<LocalImportDoc>, by:
 }
 
 /** Which item fails, and why. */
-export interface ItemFailure {
+interface ItemFailure {
     readonly itemId: string;
     readonly reason: LocalImportReason;
 }
 
 /** Ends the item `failed` with its reason, inside the caller's transaction. */
-export async function failItem(transaction: DocumentTransaction, call: WorkerCall, failure: ItemFailure, now: Date): Promise<void> {
+async function failItem(transaction: DocumentTransaction, call: WorkerCall, failure: ItemFailure, now: Date): Promise<void> {
     const item = await requireReading(transaction, call, failure.itemId, FAILABLE);
     const path = FIRESTORE_PATHS.localImport(call.cityId, failure.itemId);
     await transaction.set(path, localImportDocSchema, moved(item, { state: 'failed', reason: failure.reason }, call.uid, now));

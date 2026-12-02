@@ -4,4 +4,5 @@
  * local files' feed and the elements of `@hcm/ui/admin/archive` (the Upload view's card, an archive's report) with their texts.
  */
 export { createArchiveFeed } from './feed.js';
+export { createReplaceFeed } from './replace-feed.js';
 export { defineArchiveElements } from '@hcm/ui/admin/archive';

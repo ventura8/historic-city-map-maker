@@ -1284,3 +1284,12 @@ series (`action: import`, or skipped as too small) goes through the same import 
 item becomes `waiting` with the job id. None or several series (`no-series`, `several-series`), a layer gone (`layer-missing`) or busy
 (`layer-busy`), or another refusal such as the budget guard (`import-refused`, its code in the logs) end it `failed`; a store failure leaves it
 `scanned` and the report call fails (the worker then fails the item `scan-failed`). Tests: `functions/test/worker/local-report.test.ts`.
+
+**Built (d).** Imagery → Upload → Import local files ends with **Replace layers from files on a computer** (`<hcm-local-replace>`,
+`packages/ui/src/admin/archive/hcm-local-replace.ts`, in the lazy `archive` chunk; its feed `packages/admin/src/archive/replace-feed.ts`
+through `ImageryIntents.localReplace`): a text box for one line a layer (`layerId<TAB>path[<TAB>computer]`, blank and `#` lines skipped;
+`replace-model.ts` names the lines that do not parse and queues nothing then), Queue, and the city's items live, newest first: waiting for
+a computer, being read, read, the new version waiting for approval (a link to `#/imagery/version/<id>`), or not replaced with what happened
+and what to do (one sentence per reason, `ro` and `en`). Tests: `packages/admin/test/archive/replace-feed.test.ts`,
+`packages/ui/test/admin/archive/local-replace.test.ts`, `e2e/admin/specs/imagery/local-replace.spec.ts`; tour states
+`archive.replace-queued`, `archive.replace-failed`; S-A236-*-CARD.

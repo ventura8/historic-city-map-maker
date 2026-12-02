@@ -28,6 +28,15 @@ export const ARCHIVE_STATES = {
         title: 'An imported archive: a series at work on the computer, one waiting for points and why',
         visit: 'specs/imagery/archive.spec.ts',
     },
+    // M20 §23: Replace layers from files on a computer (specs/imagery/local-replace.spec.ts).
+    'archive.replace-queued': {
+        title: 'Historical imagery, Upload: Replace layers from files on a computer, the rows queued and each one waiting, read or waiting for approval',
+        visit: 'specs/imagery/local-replace.spec.ts',
+    },
+    'archive.replace-failed': {
+        title: 'Historical imagery, Upload: Replace layers from files on a computer, lines that do not parse and a file the computer refused, with what to do',
+        visit: 'specs/imagery/local-replace.spec.ts',
+    },
     'archive.settings-maps': {
         title: "Settings, Historical imagery: drawn maps publish themselves within their scaled threshold, the cap's field",
         visit: 'specs/imagery/archive.spec.ts',

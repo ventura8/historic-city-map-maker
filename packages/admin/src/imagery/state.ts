@@ -15,6 +15,7 @@ import {
 import { sourcesOf, type SourceChoices } from '@hcm/shared/sources';
 
 import type { ArchiveFeed } from '../archive/feed.js';
+import type { ReplaceFeed } from '../archive/replace-feed.js';
 import { LOADING_LIST, type ListState } from '../content/list.js';
 import type { MapStatus } from '../layers/map-session.js';
 import type { NoticeInput } from '../state/state.js';
@@ -182,6 +183,8 @@ export interface ImageryIntents {
     addTargetYear(year: number): Promise<boolean>;
     /** M20 (`docs/research/M20-import-local.md` §8): Import local files' feed, from the lazy `archive` chunk. */
     archive(): Promise<ArchiveFeed>;
+    /** M20 §23: Replace layers from files on a computer, its feed from the same chunk. */
+    localReplace(): Promise<ReplaceFeed>;
     /** M20: registers the `archive` chunk's elements (the Upload view's card, an archive's report). */
     archiveElements(): Promise<void>;
 }

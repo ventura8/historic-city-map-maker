@@ -30,7 +30,7 @@ type Request = CallableRequest<'imagery.queueLocalReplace'>;
 type Item = Request['items'][number];
 
 /** The audit's field name in the layer's History entry: which queued item, whose document names the path and the computer. */
-export const LOCAL_IMPORT_FIELD = 'localImport';
+const LOCAL_IMPORT_FIELD = 'localImport';
 
 /** The city's items still waiting for a worker (queued, reading or scanned): the cap and the layers they hold. */
 async function pendingItems(documents: Ports['documents'], cityId: string): Promise<LocalImportDoc[]> {

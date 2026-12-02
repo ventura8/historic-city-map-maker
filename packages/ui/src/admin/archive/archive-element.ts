@@ -33,7 +33,7 @@ export function sizeText(locale: UiLocale, bytes: number): string {
     return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'short', maximumFractionDigits: 1 }).format(bytes / scale);
 }
 
-const archiveStyles = [
+export const archiveStyles = [
     ...editingStyles,
     css`
         /* Choose a folder or zip: a link drawn as a filled button (the worker's page opens in a new tab). */

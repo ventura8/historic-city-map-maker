@@ -179,6 +179,7 @@ class ImageryStore implements AreaStore<ImageryState, ImageryIntents> {
             ...{ joinFrames: (entityIds: readonly string[]) => this.#join.join(entityIds), ...archiveJoinIntents(this.#services) },
             ...{ addTargetYear: (year: number) => this.#addYear(year), removeVersion: removeIntent(this.#services) },
             archive: async () => (await import('../archive/archive.js')).createArchiveFeed(this.#services),
+            localReplace: async () => (await import('../archive/archive.js')).createReplaceFeed(this.#services),
             archiveElements: async () => {
                 await (await import('../archive/archive.js')).defineArchiveElements();
             },

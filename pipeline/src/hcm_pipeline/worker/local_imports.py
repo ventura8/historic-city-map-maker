@@ -33,6 +33,8 @@ from hcm_pipeline.worker.imports import DEFAULT_LATITUDE, chunks_of, report_body
 LOG = get_logger("worker.local_imports")
 # How long the thread waits between two asks when nothing was queued (an item found is followed by the next ask at once).
 IDLE_SECONDS: Final = 60.0
+# The fields of a claimed item in `worker.hello`'s answer, in `Claim`'s order.
+CLAIM_KEYS: Final = ("id", "layerId", "path")
 
 # What a call may raise: a refusal, a revoked computer, or the network.
 CALL_ERRORS: Final = (WorkerApiError, LeaseLostError, httpx.HTTPError)
@@ -57,15 +59,17 @@ class Claim:
     path: str
 
 
+def _texts(item: Mapping[str, object]) -> list[str] | None:
+    """The item's id, layer and path, when each is text."""
+    texts = [value for value in (item.get(key) for key in CLAIM_KEYS) if isinstance(value, str)]
+    return texts if len(texts) == len(CLAIM_KEYS) else None
+
+
 def claim_of(answer: Mapping[str, object]) -> Claim | None:
     """The item in `worker.hello`'s answer, or None."""
     item = answer.get("localImport")
-    if not isinstance(item, Mapping):
-        return None
-    item_id, layer_id, path = (item.get(key) for key in ("id", "layerId", "path"))
-    if not (isinstance(item_id, str) and isinstance(layer_id, str) and isinstance(path, str)):
-        return None
-    return Claim(item_id, layer_id, path)
+    texts = _texts(item) if isinstance(item, Mapping) else None
+    return None if texts is None else Claim(*texts)
 
 
 def _wanted(entry: str) -> Callable[[str], bool]:

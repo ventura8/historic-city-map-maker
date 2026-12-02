@@ -4,7 +4,15 @@
  * elements get their feed from the Imagery area's store (`ImageryIntentsPort.archive`), which the Imagery page they sit on hands
  * them through the app (`ArchiveHostPort`).
  */
-import type { ArchiveSeries, HelpItem, JobStatus, JobWaitReason, LayerVersionState } from '@hcm/shared';
+import type {
+    ArchiveSeries,
+    HelpItem,
+    JobStatus,
+    JobWaitReason,
+    LayerVersionState,
+    LocalImportReason,
+    LocalImportState,
+} from '@hcm/shared';
 
 import type { LoadStatusPort, StoreFailurePort } from '../area-port.js';
 import type { AdminNoticeInputPort } from '../notice-port.js';
@@ -125,9 +133,47 @@ export interface ArchiveFeedPort {
     stop(): void;
 }
 
+/** M20 §23: one queued replacement of a layer from a file on a computer, as the card lists it. */
+export interface ReplaceRowPort {
+    readonly id: string;
+    readonly layerId: string;
+    readonly path: string;
+    readonly machine: string | null;
+    readonly state: LocalImportState;
+    readonly reason: LocalImportReason | null;
+    readonly versionId: string | null;
+}
+
+/** What Queue last said. */
+export type ReplaceOutcomePort =
+    | { readonly kind: 'queued'; readonly count: number }
+    | { readonly kind: 'badLines'; readonly lines: readonly number[] }
+    | { readonly kind: 'tooMany'; readonly count: number }
+    | { readonly kind: 'empty' };
+
+export interface ReplaceViewPort {
+    readonly status: LoadStatusPort;
+    readonly failure: StoreFailurePort | null;
+    readonly rows: readonly ReplaceRowPort[];
+    readonly queueing: boolean;
+    readonly outcome: ReplaceOutcomePort | null;
+    readonly refusal: AdminNoticeInputPort | null;
+}
+
+/** M20 §23: Replace layers from files on a computer, its feed (`packages/admin/src/archive/replace-feed.ts`). */
+export interface ReplaceFeedPort {
+    readonly state: ReplaceViewPort;
+    subscribe(listener: (state: ReplaceViewPort) => void): () => void;
+    readonly intents: { queue(text: string): Promise<boolean>; retry(): void };
+    start(): void;
+    stop(): void;
+}
+
 /** What the elements need of the admin app: the Imagery area's store, which hands out feeds and registers the elements. */
 export interface ArchiveHostPort {
     readonly content: {
-        readonly imagery: { readonly intents: { archive?(): Promise<ArchiveFeedPort> } } | null;
+        readonly imagery: {
+            readonly intents: { archive?(): Promise<ArchiveFeedPort>; localReplace?(): Promise<ReplaceFeedPort> };
+        } | null;
     };
 }

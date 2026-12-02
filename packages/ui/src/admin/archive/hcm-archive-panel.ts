@@ -82,7 +82,8 @@ export class HcmArchivePanel extends ArchiveElement {
         if (view.status === 'error') {
             return errorTemplate(this.locale, view.failure, () => this.feed?.intents.retry());
         }
-        return html`${this.#choose(view)} ${this.#archives(view)}`;
+        return html`${this.#choose(view)} ${this.#archives(view)}
+            <hcm-local-replace .app=${this.app} .locale=${this.locale}></hcm-local-replace>`;
     }
 
     #choose(view: ArchiveViewPort): TemplateResult {
