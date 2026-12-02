@@ -628,3 +628,20 @@ Tried on the KH-7 frame and **not kept**, since none gave a single proposal: an 
 | `locate._segment_candidates` | With nothing proved, only the named end is a candidate for the city segment; texture chooses only among those. DF095: the east end instead of the Danube at the west end |
 
 Tests: `pipeline/tests/unit/test_film_end.py` (S-P06-HAPPY-FILM-END, S-P06-BAD-FILM-END-UNKNOWN). Only two Corona frames had a recorded model; a Corona camera whose film runs the other way would be searched second, not dropped, but cut at the wrong end when nothing proves it.
+
+## 20. The KH-7 strip searched piece by piece (2026-12-02, a probe, not built)
+
+The probe (`~/hcm-calib/kh7probe/piece.py`, `refine.py` on the NUC, run on the laptop's quality image while the NUC was too hot): the 1966 frame's preview (about 15 m a pixel), the footprint's map under rotation 3 as the start, pieces of about 10 km along the film (14,492 columns, every 5,000), each with its own similarity from tiles of the edge-direction filter (§14) at 30 m cells, 48-cell tiles, ±4 km search; judged at the 8 hand points.
+
+| Piece (film columns) | Tiles agreeing | Hand points, median |
+| --- | --- | --- |
+| 60,000 to 74,492 | 8 of 393 | outside the piece |
+| 65,000 to 79,492 | 10 of 393 | outside the piece |
+| **70,000 to 84,492** | **17 of 392** | **2,230 m to 294 m** |
+| 75,000 to 89,492 | 12 of 393 | 2,230 m to 479 m |
+| 80,000 to 94,492 | 15 of 392 | 2,230 m to 2,159 m |
+| 85,000 to 104,492 (three pieces) | 13 to 16 | outside |
+
+Finer rounds from the best piece's map do not converge: 15 m cells at ±800, ±300 and ±150 m, an affine on the last two, agree on 0.4 to 2.3 % of the tiles and leave the hand points 509, 241 and 348 m off. **The preview cannot place this film:** even under the hand points' own map about a quarter of the tiles near them match, and almost none beyond 5 km (§18). Piecewise search moves a piece from 2.2 km to about 0.3 km, a start the proof's ±600 m reaches, but the proof then has to read the film at full resolution against 10 m Sentinel-2, and that was not run here: no automatic point was gained on this frame, and the frame still needs its 8 hand points.
+
+**Next, if pursued:** in `calibrate/strip.py`, a KH-7 strip's footprint window split into 10 km pieces, each voted as above and handed to the existing proof (`dense.py`, 900 m tiles, poly2) over that piece alone; a piece proved only by its own gates, the pieces' pairs joined for `georef` as a piecewise map (`tps` stays manual).
