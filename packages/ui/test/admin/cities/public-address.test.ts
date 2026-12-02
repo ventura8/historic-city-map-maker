@@ -2,7 +2,7 @@ import type { CityDoc } from '@hcm/shared';
 import { render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { publicAddressLink, publicCityAddress } from '../../../src/admin/cities/public-address.js';
+import { publicAddressLink, publicAddressStyles, publicCityAddress } from '../../../src/admin/cities/public-address.js';
 import { publishSection } from '../../../src/admin/settings/publish-section.js';
 import type { SectionContext } from '../../../src/admin/settings/section-parts.js';
 import { cityDoc, draftOf, settingsState } from '../layers/fixtures.js';
@@ -58,6 +58,7 @@ describe('the public address of a city', () => {
         const link = shown(publicAddressLink('ro', 'bacau', 'https://bucurestiul-disparut.web.app/admin/')).querySelector('a');
 
         expect(link?.getAttribute('href')).toBe('https://bucurestiul-disparut.web.app/bacau/');
+        expect(link?.getAttribute('target')).toBe('_blank');
         expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
         expect(link?.textContent).toContain('https://bucurestiul-disparut.web.app/bacau/');
         expect(link?.querySelector('.visually-hidden')?.textContent).toContain('filă nouă');
@@ -76,6 +77,12 @@ describe('the public address of a city', () => {
 
         expect(fromShell?.getAttribute('href')).toBe(new URL('/bacau/', document.baseURI).href);
         expect(fromDoc?.getAttribute('href')).toBe(new URL('/cluj/', document.baseURI).href);
+    });
+
+    it('happyPath_stylesGiveTheLinkA48PxTargetAndWrapLongAddresses', () => {
+        expect(publicAddressStyles.cssText).toContain('a.public-address');
+        expect(publicAddressStyles.cssText).toContain('min-block-size: 48px');
+        expect(publicAddressStyles.cssText).toContain('overflow-wrap: anywhere');
     });
 
     it('badPath_withNoCityIdPublishingShowsNoAddress', () => {
