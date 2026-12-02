@@ -64,6 +64,10 @@ exit "$FAKE_TUTTI_RC"
 """
 
 FAKE_DOCKER = """#!/usr/bin/env bash
+if [[ "$1 $2" == "image inspect" ]]; then
+    printf '%s\\n' "${FAKE_LABEL:-}"
+    exit 0
+fi
 printf 'docker %s %s\\n' "${*: -2:1}" "${*: -1}" >>"$SPLIT_LOG"
 ls "${*: -1}" >>"$SPLIT_LOG"
 exit "${FAKE_DOCKER_RC:-0}"
@@ -102,6 +106,7 @@ def split(tmp_path: Path) -> Split:
     (root / "scripts/ci").mkdir(parents=True)
     shutil.copy(SCRIPT, root / "scripts/ci/e2e-split.sh")
     executable(root / "scripts/ci/run-all-checks.sh", STUB_RUN_ALL_CHECKS)
+    executable(root / "scripts/ci/build-and-test.sh", 'printf "build\\n" >>"$SPLIT_LOG"\n')
     for name, text in (("ssh", FAKE_SSH), ("rsync", FAKE_RSYNC), ("docker", FAKE_DOCKER), ("tutti", FAKE_TUTTI)):
         executable(tmp_path / "bin" / name, text)
     (tmp_path / "remote").mkdir()
@@ -144,7 +149,8 @@ def test_happy_path_the_split_runs_one_part_here_and_the_other_on_the_host(split
     assert "[nuc] remote line" in lines
     calls = split.calls()
     assert calls[0] == f"{SSH} nuc bash -s -- hcm-ci"
-    assert calls[1] == f"rsync {split.root}/ nuc:hcm-ci/"
+    assert calls[1] == "build"
+    assert calls[2] == f"rsync {split.root}/ nuc:hcm-ci/"
     assert "local e2e 4-5/5 fn,tour duration" in calls
     assert f"{SSH} nuc bash -s -- hcm-ci 1-3/5 duration tier=fn,tour e2e" in calls
     merge = calls.index(f"docker junit {split.root}/reports/split/merge/e2e")
@@ -272,3 +278,21 @@ def test_bad_path_a_failed_host_of_several_is_named_in_the_verdict(split: Split)
 
     assert result.returncode == 1
     assert result.stdout.splitlines()[-1].startswith("[FAILURE] stage 'e2e' failed: here (exit 0), pc nuc (exit 1), report merge (exit 0)")
+
+
+def test_happy_path_the_image_is_built_here_and_copied_to_a_host_whose_label_differs(split: Split) -> None:
+    result = split.run(PIPELINE_STAGE="e2e", FAKE_LABEL="abc")
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "[split] copying hcm-quality:local to nuc (its label none, here abc)" in result.stdout
+    calls = split.calls()
+    assert calls.index("build") < calls.index("docker save hcm-quality:local")
+    assert f"{SSH} nuc gunzip | docker load" in calls
+
+
+def test_bad_path_without_a_labelled_image_here_nothing_is_copied(split: Split) -> None:
+    result = split.run(PIPELINE_STAGE="e2e")
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "copying" not in result.stdout
+    assert "docker save hcm-quality:local" not in split.calls()

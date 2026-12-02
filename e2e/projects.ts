@@ -2,7 +2,7 @@ import { devices, type PlaywrightTestOptions, type PlaywrightWorkerOptions, type
 
 import { ADMIN_ORIGIN } from './admin/world.js';
 import { inPart, type ShardRange } from './split.js';
-import { FORCE_DARK, GL_ARGS, HOST_RULES } from './support/chromium-args.js';
+import { FORCE_DARK, GL_ARGS, HOST_RULES, SOFTWARE_COMPOSITING } from './support/chromium-args.js';
 import type { WorkerOptions } from './support/test.js';
 
 /**
@@ -251,6 +251,11 @@ function runsAdminTourOnPush(variant: TourVariant): boolean {
     return variant.scheme === 'light' && variant.lang === 'ro';
 }
 
+/** The Chromium switches of a tour variant: CPU compositing (`SOFTWARE_COMPOSITING`), and Chrome's dark theme with a dark scheme. */
+function tourArgs({ scheme }: TourVariant): string[] {
+    return [...GL_ARGS, SOFTWARE_COMPOSITING, ...(scheme === 'dark' ? [FORCE_DARK] : [])];
+}
+
 function tourProject(
     tier: 'tour' | 'tour-matrix',
     variant: TourVariant,
@@ -262,7 +267,7 @@ function tourProject(
         `tour-${viewport}-${scheme}-${lang}${files.suffix}`,
         files.match,
         // A dark system on Android turns on Chrome's dark theme for sites: the dark tours run with it (P2 of the Pixel review).
-        { ...chromium(viewport, lang, scheme === 'dark' ? [...GL_ARGS, FORCE_DARK] : GL_ARGS), colorScheme: scheme },
+        { ...chromium(viewport, lang, tourArgs(variant)), colorScheme: scheme },
         // Up to seven states per test, each through both generic checkers (axe, a full Tab round, the text-spacing and
         // reflow variants): a 3840 px frame under SwiftShader took 90 s on a loaded laptop (2026-10-17), so 240 s.
         { testDir: 'tour', timeout: 240_000 },

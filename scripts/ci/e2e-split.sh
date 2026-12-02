@@ -134,6 +134,35 @@ release_all() {
 	return 0
 }
 
+# The quality image's `hcm.inputs` label (scripts/ci/build-and-test.sh) here, or on the host with `remote`; empty when none.
+image_label() {
+	local format='{{ index .Config.Labels "hcm.inputs" }}'
+	if [[ ${1:-} != remote ]]; then
+		docker image inspect --format "$format" "$image" 2>/dev/null || true
+		return 0
+	fi
+	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$image" "$format" <<'REMOTE' || true
+docker image inspect --format "$2" "$1" 2>/dev/null
+exit 0
+REMOTE
+	return 0
+}
+
+# Copies this machine's quality image to the host when their labels differ, so a host that cannot build it as fast
+# (w5090 has no buildx) never builds it: `docker save | gzip | <rsh> 'gunzip | docker load'`. A failed copy is said and
+# the host builds its own, as before.
+ship_image() {
+	local mine theirs
+	mine=$(image_label)
+	[[ -n $mine ]] || return 0
+	theirs=$(image_label remote)
+	[[ $theirs != "$mine" ]] || return 0
+	say "copying $image to $host (its label ${theirs:-none}, here $mine)"
+	docker save "$image" | gzip -1 | "${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" 'gunzip | docker load' >/dev/null ||
+		say "could not copy $image to $host: it builds its own"
+	return 0
+}
+
 sync_tree() {
 	rsync -a --delete -e "${RSH[*]} ${SSH_OPTIONS[*]}" --exclude .git --exclude node_modules --exclude reports \
 		--exclude '.docker-build-cache*' --filter=':- .gitignore' "$root/" "$host:$dir/"
@@ -227,7 +256,7 @@ local_only() {
 	exec bash "$root/scripts/ci/run-all-checks.sh"
 }
 
-# The remotes and their weights: HCM_SPLIT_HOSTS ("host[:weight] ...", e.g. "w5090:5 nuc:2"), else HCM_SPLIT_HOST
+# The remotes and their weights: HCM_SPLIT_HOSTS ("host[:weight] ...", e.g. "w5090:10 nuc:9" with HCM_SPLIT_PARTS=5:1), else HCM_SPLIT_HOST
 # (default nuc) with the remote's side of HCM_SPLIT_PARTS. Sets hosts, weights and here (this machine's weight).
 read_hosts() {
 	local parts entry
@@ -364,11 +393,14 @@ main() {
 	assign_shards
 	merge_root="$root/reports/split/merge"
 	rm -rf "$merge_root"
+	# This machine's image first, current for this tree, so the hosts can take a copy of it.
+	bash "$root/scripts/ci/build-and-test.sh"
 	local index places=()
 	for index in "${!hosts[@]}"; do
 		use_host "$index"
 		rm -rf "$root/reports/split/${host//[^A-Za-z0-9._-]/_}"
 		sync_tree
+		ship_image
 		places+=("${shards[$index]} on $host")
 	done
 	local where
