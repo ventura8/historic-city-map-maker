@@ -219,7 +219,7 @@ def best_of(windows: Sequence[Windowed], chain: Callable[[FrameSearch], Found], 
             break
     kept, found = tried[-1] if tried[-1][1].proof is not None else max(tried, key=lambda entry: entry[1].votes[0])
     _say_window(kept, "strip window kept", say)
-    return kept.search, found
+    return found.narrowed or kept.search, found
 
 
 def _say_window(each: Windowed, what: str, say: Callable[[str], None]) -> None:

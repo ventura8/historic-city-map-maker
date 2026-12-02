@@ -644,4 +644,19 @@ The probe (`~/hcm-calib/kh7probe/piece.py`, `refine.py` on the NUC, run on the l
 
 Finer rounds from the best piece's map do not converge: 15 m cells at ±800, ±300 and ±150 m, an affine on the last two, agree on 0.4 to 2.3 % of the tiles and leave the hand points 509, 241 and 348 m off. **The preview cannot place this film:** even under the hand points' own map about a quarter of the tiles near them match, and almost none beyond 5 km (§18). Piecewise search moves a piece from 2.2 km to about 0.3 km, a start the proof's ±600 m reaches, but the proof then has to read the film at full resolution against 10 m Sentinel-2, and that was not run here: no automatic point was gained on this frame, and the frame still needs its 8 hand points.
 
-**Next, if pursued:** in `calibrate/strip.py`, a KH-7 strip's footprint window split into 10 km pieces, each voted as above and handed to the existing proof (`dense.py`, 900 m tiles, poly2) over that piece alone; a piece proved only by its own gates, the pieces' pairs joined for `georef` as a piecewise map (`tps` stays manual).
+**Built:** §21.
+
+## 21. Pieces of a strip, each proved over its own ground (2026-12-02, built)
+
+`calibrate/pieces.py`, called by `find_frame` after the frame-wide votes found nothing and before the local AI, for `PIECE_SENSORS` (KH-7). The film is cut into pieces of 10 km along it, every 1.7 km, whose middle lies on the city window; each piece's own similarity comes from 48-cell tiles of the edge-direction filter at 30 m, searched ±4 km around the footprint's map (8 agreeing at least, scale within 12 %, rotation within 5°); the pieces most tiles agree on go first to the **unchanged proof** (`dense.py` on the film at 5 m against 10 m Sentinel-2, every gate), over 20 km around the piece; at most 16 proofs, ending at 3 proved; the proved piece with most agreeing tiles is kept, `Found.narrowed` carries the search cut to its 20 km, and `locate` crops that ground. `how` stays `votes`.
+
+**Measured on the 1966 KH-7 frame** (`DZB00403100090H018002`): the product chain on its preview, its full-resolution scan (2.5 GB, from the bucket) and the job's own Sentinel-2 scene (S2C 2026-08-17, four tiles warped to 10 m over the city window from the public COGs), on the laptop at 4 cores, judged by the 8 hand points:
+
+| | Automatic pairs | Hand points (median / RMS / max) |
+| --- | --- | --- |
+| Before (live) | 0, waits for points | the owner's affine: 14 m leave-one-out |
+| After | proved: 486 of 585 tiles, checked 19.0 m at 65 places | 15.7 / 19.7 / 34.0 m |
+
+Five pieces were proved or refused in turn (186, 423 and 486 tiles proved; two refused); 555 s in all, inside the 35 min search. Probe sides: 15 km proved 4 of 11 pieces, 20 km 6 of 11; 30 km read too much of the bent strip. With the cached 10 m scene of another date (2026-11-01's window, 42 km across) no piece reached 8 agreeing tiles: the coarse step depends on the scene, the proof does not soften.
+
+**Not done:** the proved pieces are not joined into one map; one piece (20 by 20 km, the middle and east of the city on this frame) is the crop, so the frame covers that much of the city. Joining them for `georef` (pairs of every proved piece, a piecewise map) is the next step. The live job has not been re-run.
