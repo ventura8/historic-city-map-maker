@@ -125,7 +125,7 @@ function yearSent(series: ArchiveSeries, edit: SeriesEdit): { year?: number } {
  * The layer a series replaces, when it is one of the city's (§8.9): its year, credit and rights carry over, so the series sends
  * neither a year nor, when the layer has rights, a confirmation (2026-12-02).
  */
-export function replacedOf(edit: SeriesEdit, layers: readonly LayerChoice[]): LayerChoice | undefined {
+function replacedOf(edit: SeriesEdit, layers: readonly LayerChoice[]): LayerChoice | undefined {
     return edit.replaces === null ? undefined : layers.find((layer) => layer.id === edit.replaces);
 }
 
@@ -155,7 +155,7 @@ function choiceOf(series: ArchiveSeries, edit: SeriesEdit, layers: readonly Laye
 }
 
 /** A kept series is ready: it replaces a layer (whose year it takes), or a layer can show its typed year. */
-export function editReady(edit: SeriesEdit, layers: readonly LayerChoice[]): boolean {
+function editReady(edit: SeriesEdit, layers: readonly LayerChoice[]): boolean {
     return replacedOf(edit, layers) !== undefined || yearShown(edit.year);
 }
 

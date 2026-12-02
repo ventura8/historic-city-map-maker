@@ -72,10 +72,9 @@ export const fr: Readonly<Partial<Record<AdminArchiveKey, string>>> = {
     'adminArchive.fieldReplaces': 'Remplacer une couche existante',
     'adminArchive.replacesNone': 'Aucune : une nouvelle couche',
     'adminArchive.replacesHelp': 'Un scan plus net d’une carte du site : la couche reste jusqu’à votre approbation.',
-    'adminArchive.replaced.kept': 'De la couche remplacée : année {year}, crédit {credit}, droits {licence}. Ils passent au nouveau scan.',
+    'adminArchive.replaced.kept': 'De la couche remplacée : année {year}, crédit {credit}, droits {licence}. Ils sont repris.',
     'adminArchive.replaced.noCredit': 'aucun nommé',
-    'adminArchive.replaced.noRights':
-        'De la couche remplacée : année {year}. La couche n’a pas de droits enregistrés : confirmez-les ci-dessous.',
+    'adminArchive.replaced.noRights': 'De la couche remplacée : année {year}. Aucun droit enregistré : confirmez-les ci-dessous.',
     'adminArchive.licence.PD': 'domaine public',
     'adminArchive.licence.CC0': 'CC0',
     'adminArchive.licence.CC-BY-4.0': 'CC BY 4.0',

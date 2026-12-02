@@ -267,7 +267,8 @@ def test_happy_path_a_1_500_plan_at_300_dpi_gets_zoom_19_under_the_2_gb_budget()
 
 
 def test_happy_path_a_scan_of_unknown_scale_is_estimated_from_its_pixels() -> None:
-    """Scenarios: S-P20-HAPPY-REPORT (2026-12-02: a 26,500 x 31,000 scan once said 2.5 MB at zoom 17)."""
+    """Scenarios: S-P20-HAPPY-REPORT"""
+    # 2026-12-02: a 26,500 x 31,000 scan once said 2.5 MB at zoom 17.
     big = Series("big", "single", "big", (row("big.tif", Probe("tiff", 26500, 31000, 1, 8, "grey")),))
     small = Series("small", "single", "small", (row("small.tif", Probe("tiff", 2000, 2000, 1, 8, "grey")),))
 

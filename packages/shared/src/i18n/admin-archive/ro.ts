@@ -71,10 +71,9 @@ export const ro = {
     'adminArchive.fieldReplaces': 'Înlocuiește un strat existent',
     'adminArchive.replacesNone': 'Niciunul: un strat nou',
     'adminArchive.replacesHelp': 'O scanare mai clară a unei hărți de pe site: stratul rămâne până aprobați noua versiune.',
-    'adminArchive.replaced.kept': 'Din stratul înlocuit: anul {year}, credit {credit}, drepturi {licence}. Trec la noua scanare.',
+    'adminArchive.replaced.kept': 'Din stratul înlocuit: anul {year}, credit {credit}, drepturi {licence}. Se păstrează.',
     'adminArchive.replaced.noCredit': 'nenumit',
-    'adminArchive.replaced.noRights':
-        'Din stratul înlocuit: anul {year}. Stratul nu are drepturi înregistrate, așa că confirmați-le mai jos.',
+    'adminArchive.replaced.noRights': 'Din stratul înlocuit: anul {year}. Nu are drepturi înregistrate: confirmați-le mai jos.',
     'adminArchive.licence.PD': 'domeniu public',
     'adminArchive.licence.CC0': 'CC0',
     'adminArchive.licence.CC-BY-4.0': 'CC BY 4.0',
