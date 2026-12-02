@@ -5037,3 +5037,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: the report's checks never looked at the replacement (the server already took the layer's year and rights), and `report._area` counted a fixed 2 km square for any sheet of unknown dpi or scale.
 - Fix: a replacement shows the layer's year, credit and rights read-only and needs no year or rights; the callable takes the layer's year without one sent; an unscaled sheet counts its pixels at zoom 17 (S-A120-*-REPLACE-RIGHTS; M20 §8.9, §6).
 - **When the server already carries a value over, the form must not still ask for it; an estimate built on a stand-in must still scale with the input's size.**
+
+### 863. The tests stage on the NUC failed from memory, hiding one stale export list (2026-12-02)
+
+- Seen: `PIPELINE_STAGE=tests` in a 12 GB container on the NUC failed with 50+ Vitest timeouts, crashed pytest-xdist workers, a Firestore emulator killed by SIGKILL and browser sessions that never connected; every named test passed when run alone.
+- Cause: the gates ran side by side and the container's cgroup limit killed the emulator and pytest workers (kernel `Memory cgroup out of memory`); the wall-clock `spawnSync` timeouts of the starter tests cut their loops short. Behind the noise, `packages/ui/test/map/index.test.ts` still listed the map entry's exports without `mapboxGeocoder`, added by `63a1b659b`.
+- Fix: the export list names `mapboxGeocoder`; under a container memory cap the stage runs with `HCM_LOW_MEM=1` (one gate at a time).
+- **Under a memory cap run `HCM_LOW_MEM=1` before reading a failure list: OOM kills look like a hundred unrelated failures and hide the one real one.**

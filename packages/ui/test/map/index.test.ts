@@ -20,6 +20,7 @@ describe('the map entries', () => {
                 'createViewerMapPort',
                 'nativeMap',
                 'loadMapboxGl',
+                'mapboxGeocoder',
             ]),
         );
     });
