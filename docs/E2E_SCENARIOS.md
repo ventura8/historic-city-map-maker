@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 222 | 2335 | 1019 | 1316 | 2271 | 64 | 610 |
+| 222 | 2337 | 1019 | 1318 | 2273 | 64 | 612 |
 
 ## Viewer
 
@@ -2070,7 +2070,9 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-P05-HAPPY-THREE` | P05 | happy | Three frames: two seams whose fields add | 3 frames -> two seams, each closed; the middle frame carries both fields | e2e-pipeline | exists | `pipeline/tests/integration/test_join_job.py` |
 | `S-P05-HAPPY-WORKER` | P05 | happy | The join runs under the worker allow-lists | the local worker -> reads the part versions and each scan, writes only the join's own files | e2e-pipeline | exists | `pipeline/tests/integration/test_join_job.py` |
 | `S-P05-BAD-JOIN-COLOUR` | P05 | bad | A join of grey frames stays one grey band and alpha | all-grey parts compose to two bands, so USGS joins stay small; a colour block of grey parts repeats the grey | e2e-pipeline | exists | `pipeline/tests/unit/test_join_compose.py` |
+| `S-P05-BAD-JOIN-FILM-RIM` | P05 | bad | A join's parts keep no black film rim, sprocket strip or holes | two synthetic frames, each with a black sprocket strip and bright holes at its edge -> the strip and its holes cut from each part's alpha, the other part shows over a part's strip, a strip nothing else covers is no data, no black pixel under alpha | e2e-pipeline | exists | `pipeline/tests/unit/test_join_film_rim.py` |
 | `S-P05-BAD-JOIN-FULLRES-COPY` | P05 | bad | A join part whose original cannot be reached is warped from its stored copy | an original gone, unreadable, on another computer or a part without points warps the stored copy, the job goes on and the log says 'part X warped on its 220 px copy (original missing)' | e2e-pipeline | exists | `pipeline/tests/unit/test_join_fullres.py` |
+| `S-P05-BAD-JOIN-UNPLACED-PART` | P05 | bad | A join refuses a frame calibration never placed | a part whose calibration was refused and whose points are all corner stand-ins -> the job fails with apiError.imagery.joinPartMissing naming the frame; proved corners or matched points still take part | e2e-pipeline | exists | `pipeline/tests/unit/test_join_plan.py` |
 | `S-P05-BAD-JOIN-ZOOM` | P05 | bad | A join whose originals cannot be measured keeps its zoom | no original, one pair or pairs on one pixel: the join keeps the zoom it was asked | e2e-pipeline | exists | `pipeline/tests/unit/test_join_fullres.py` |
 | `S-P05-BAD-NO-FRAMES` | P05 | bad | Fewer than two useful frames fail | fewer than two frames owning at least 1 % -> apiError.imagery.joinNoFrames | e2e-pipeline | exists | `pipeline/tests/integration/test_join_job.py` |
 | `S-P05-BAD-NO-OVERLAP` | P05 | bad | Frames with no overlap render without a seam | no overlap -> rendered, no seams, never auto-published | e2e-pipeline | exists | `pipeline/tests/integration/test_join_job.py` |
