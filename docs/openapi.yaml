@@ -2389,6 +2389,177 @@ paths:
                     $ref: '#/components/responses/PermissionDeniedError'
                 '500':
                     $ref: '#/components/responses/InternalError'
+    /imagery-saveSheetGcps:
+        post:
+            tags:
+                - Imagery
+            summary: imagery.saveSheetGcps
+            operationId: imagery_saveSheetGcps
+            description: 'Save one sheet''s own ground control points of an archive series, refitted on the server (M20 §24); nothing is rendered.
+
+
+                - **Callable Name**: `imagery.saveSheetGcps`
+
+                - **Access Role**: `cityEditor`
+
+                - **App Check**: `enforce`
+
+                - **Max Instances**: `3`
+
+                - **Workstream Owner**: `fn-imagery`'
+            x-function-name: imagery.saveSheetGcps
+            x-access-role: cityEditor
+            x-app-check: enforce
+            x-max-instances: 3
+            x-owner: fn-imagery
+            security:
+                - FirebaseAuth: []
+                  AppCheck: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - data
+                            properties:
+                                data:
+                                    $ref: '#/components/schemas/ImagerySaveSheetGcpsRequest'
+            responses:
+                '200':
+                    description: Successful callable response.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - result
+                                properties:
+                                    result:
+                                        $ref: '#/components/schemas/ImagerySaveSheetGcpsResponse'
+                '400':
+                    $ref: '#/components/responses/InvalidArgumentError'
+                '401':
+                    $ref: '#/components/responses/UnauthenticatedError'
+                '403':
+                    $ref: '#/components/responses/PermissionDeniedError'
+                '500':
+                    $ref: '#/components/responses/InternalError'
+    /imagery-excludeSheet:
+        post:
+            tags:
+                - Imagery
+            summary: imagery.excludeSheet
+            operationId: imagery_excludeSheet
+            description: 'Leave one sheet of an archive series out of its mosaic, or bring it back (M20 §24).
+
+
+                - **Callable Name**: `imagery.excludeSheet`
+
+                - **Access Role**: `cityEditor`
+
+                - **App Check**: `enforce`
+
+                - **Max Instances**: `3`
+
+                - **Workstream Owner**: `fn-imagery`'
+            x-function-name: imagery.excludeSheet
+            x-access-role: cityEditor
+            x-app-check: enforce
+            x-max-instances: 3
+            x-owner: fn-imagery
+            security:
+                - FirebaseAuth: []
+                  AppCheck: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - data
+                            properties:
+                                data:
+                                    $ref: '#/components/schemas/ImageryExcludeSheetRequest'
+            responses:
+                '200':
+                    description: Successful callable response.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - result
+                                properties:
+                                    result:
+                                        $ref: '#/components/schemas/ImageryExcludeSheetResponse'
+                '400':
+                    $ref: '#/components/responses/InvalidArgumentError'
+                '401':
+                    $ref: '#/components/responses/UnauthenticatedError'
+                '403':
+                    $ref: '#/components/responses/PermissionDeniedError'
+                '500':
+                    $ref: '#/components/responses/InternalError'
+    /imagery-applySheets:
+        post:
+            tags:
+                - Imagery
+            summary: imagery.applySheets
+            operationId: imagery_applySheets
+            description: 'Render an archive series with each sheet''s own transform (M20 §24); a series parked for points first lists its sheets, then resumes with their pairs.
+
+
+                - **Callable Name**: `imagery.applySheets`
+
+                - **Access Role**: `cityEditor`
+
+                - **App Check**: `enforce`
+
+                - **Max Instances**: `3`
+
+                - **Workstream Owner**: `fn-imagery`'
+            x-function-name: imagery.applySheets
+            x-access-role: cityEditor
+            x-app-check: enforce
+            x-max-instances: 3
+            x-owner: fn-imagery
+            security:
+                - FirebaseAuth: []
+                  AppCheck: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - data
+                            properties:
+                                data:
+                                    $ref: '#/components/schemas/ImageryApplySheetsRequest'
+            responses:
+                '200':
+                    description: Successful callable response.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - result
+                                properties:
+                                    result:
+                                        $ref: '#/components/schemas/ImageryApplySheetsResponse'
+                '400':
+                    $ref: '#/components/responses/InvalidArgumentError'
+                '401':
+                    $ref: '#/components/responses/UnauthenticatedError'
+                '403':
+                    $ref: '#/components/responses/PermissionDeniedError'
+                '500':
+                    $ref: '#/components/responses/InternalError'
     /imagery-previewUrl:
         post:
             tags:
@@ -8648,6 +8819,98 @@ components:
                     $ref: '#/components/schemas/CityId'
                 versionId:
                     $ref: '#/components/schemas/Id'
+        ImagerySaveSheetGcpsRequest:
+            type: object
+            additionalProperties: false
+            required:
+                - cityId
+                - versionId
+                - sheetId
+                - transform
+                - gcps
+            properties:
+                cityId:
+                    $ref: '#/components/schemas/CityId'
+                versionId:
+                    $ref: '#/components/schemas/Id'
+                sheetId:
+                    type: string
+                    pattern: '^s\d{4}$'
+                transform:
+                    type: string
+                    enum:
+                        - affine
+                        - poly2
+                        - tps
+                gcps:
+                    type: array
+                    maxItems: 300
+                    items:
+                        type: object
+        ImagerySaveSheetGcpsResponse:
+            type: object
+            required:
+                - sheetId
+                - fitRmseM
+            properties:
+                sheetId:
+                    type: string
+                fitRmseM:
+                    type: number
+                checkpointRmseM:
+                    type: number
+        ImageryExcludeSheetRequest:
+            type: object
+            additionalProperties: false
+            required:
+                - cityId
+                - versionId
+                - sheetId
+                - excluded
+            properties:
+                cityId:
+                    $ref: '#/components/schemas/CityId'
+                versionId:
+                    $ref: '#/components/schemas/Id'
+                sheetId:
+                    type: string
+                    pattern: '^s\d{4}$'
+                excluded:
+                    type: boolean
+        ImageryExcludeSheetResponse:
+            type: object
+            required:
+                - sheetId
+                - excluded
+            properties:
+                sheetId:
+                    type: string
+                excluded:
+                    type: boolean
+        ImageryApplySheetsRequest:
+            type: object
+            additionalProperties: false
+            required:
+                - cityId
+                - versionId
+            properties:
+                cityId:
+                    $ref: '#/components/schemas/CityId'
+                versionId:
+                    $ref: '#/components/schemas/Id'
+        ImageryApplySheetsResponse:
+            type: object
+            required:
+                - jobId
+                - versionId
+            properties:
+                jobId:
+                    $ref: '#/components/schemas/Id'
+                versionId:
+                    $ref: '#/components/schemas/Id'
+                listed:
+                    type: integer
+                    minimum: 0
         WikipediaLanguage:
             type: string
             enum:
