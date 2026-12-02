@@ -1262,3 +1262,28 @@ approves.
 **Build steps** (each pushed green): (a) shared schemas, paths, the callable with rules, emulator tests and the History entry;
 (b) the worker's claim, path guard, intake and report (pytest); (c) the server's import on report and the item's states (functions
 tests); (d) the admin card, strings, scenarios and tour states (Vitest, Playwright).
+## 24. Per-sheet georeferencing of a series (2026-12-02)
+
+Why: some series do not fit one transform. The 1969 atlas (`ar-mwqyrtp8-bucuresti-harta-1969`, 144 sheets) fits at best 94 m as
+one map against the 40 m of a hand-drawn plan (`versionThresholdM`): each page was drawn, cut and scanned on its own, so the
+stitched picture bends from page to page. The answer is a transform per sheet, which §16 listed as not built.
+
+**The sheet is a box of the version's scan.** The version keeps the stitched picture at native pixels as `scan.tif` and its parts
+record (`parts.json`, §19.18): each part's original and its cell on that canvas. A sheet is that cell, so its pairs are scan pixels
+inside its box, the georeferencer shows it from the scan it already loads (`scan-preview.jpg`, `scan-tiles.bin`) zoomed to the box,
+and nothing new is uploaded (§2.4's local-only rule holds).
+
+| Part | Contract |
+| --- | --- |
+| Model | `cities/{c}/layerVersions/{v}/sheets/{s}` (`packages/shared/src/schemas/imagery-sheets.ts`, `versionSheetDocSchema`): `index` (the part's index in `parts.json`), `name`, `box` (scan pixels), `georef?` (the sheet's own pairs and fit, `georefSchema`), `wholeMapErrorM?` (the whole-map transform's error over the sheet, the pipeline's), `excluded?`, stamps. The id is `s` and four digits (`sheetIdOf`). Written by the imagery functions and the pipeline only; city members read them (`firestore.rules`, the matrix row in `firebase/rules-tests/test/matrix.test.ts`). |
+| Callables | `imagery.saveSheetGcps {cityId, versionId, sheetId, transform, gcps}`: every pair inside the sheet's box, refitted with `fitTransform` as `imagery.saveGcps` does, written to the sheet; the version is not resumed by it. `imagery.excludeSheet {cityId, versionId, sheetId, excluded}`. `imagery.applySheets {cityId, versionId}` starts the render: a `regeoref` of the version (`startRegeoref`, `params.perSheet: true`) for a published or waiting version, or the waiting job resumed at `place` for `needs_gcps`. Editors of the city; a version that is not an archive composite answers `apiError.imagery.notSeries`, a pair outside its sheet `apiError.imagery.gcpOutsideSheet`, every sheet excluded `apiError.imagery.allSheetsExcluded`. |
+| Pipeline | `place` writes one sheet document a part of the record (box and name) with `wholeMapErrorM` from the version's pairs inside each box. The warp (`steps/warp.composite_originals`, `placing/fullres.warp_parts`) reads the sheets: an excluded sheet is left out, a sheet with its own georef is warped through its own pairs, the others through the version's. The version's `georef.checkpointRmseM` becomes the median of the sheets' errors, with the worst five named in the log. |
+| UI | The georeferencer at `#/imagery/<v>/georef?sheet=<s>`: the scan pane zoomed to the sheet's box, the sheet's own pairs, its fit and residual table, Save (to `imagery.saveSheetGcps`), Previous and Next sheet, Exclude sheet. The version's page shows the sheet outlines on its map coloured by `sheetErrorM` against the threshold, each opening the sheet, and **Render with each sheet's points** (`imagery.applySheets`). Texts in `ro` and `en`. |
+
+Shipped in steps (model and rules, callables, pipeline, UI), each pushed to `feat/engine-rewrite` once its targeted checks pass.
+
+### 24.1 As built
+
+- Step 1, the model and the rules: `imagery-sheets.ts` (schema, `sheetIdOf`, `sheetErrorM`, `insideBox`, `neighbourSheets`),
+  `FIRESTORE_PATHS.versionSheets` / `versionSheet`, the read-only `sheets` rule under `layerVersions`, the matrix row; tests
+  `packages/shared/test/schemas/imagery-sheets.test.ts`.

@@ -312,6 +312,8 @@ export { ARCHIVE_SERIES_MAX_BYTES, MAP_THRESHOLD_MAX_RANGE, ARCHIVE_SERIES_CLASS
 export { MAP_PAPER_TOLERANCE_MM, ARCHIVE_PLACE_METHODS, LAYER_RIGHTS_LICENCES, ARCHIVE_SKIP_REASONS } from './schemas/imagery-archive.js';
 export { archiveReportSchema, archiveSeriesSchema, archiveSourceSchema, ARCHIVE_ID_PATTERN } from './schemas/imagery-archive.js';
 export { ARCHIVE_ISSUES_MAX, ARCHIVE_MAX_SERIES, archiveIssueSchema, rightsAllowPublish, HELP_REASONS } from './schemas/imagery-archive.js';
+export { SHEET_ID_PATTERN, SHEETS_MAX, sheetIdOf, sheetBoxSchema, versionSheetDocSchema, sheetErrorM, insideBox, neighbourSheets } from './schemas/imagery-sheets.js';
+export type { SheetBox, VersionSheetDoc } from './schemas/imagery-sheets.js';
 export { SERIES_ID_PATTERN, layerRightsSchema, opsDailyDocSchema, ARCHIVE_MIN_YEAR, archiveDocSchema } from './schemas/imagery-archive.js';
 export { ARCHIVE_ACTIONS, RIGHTS_LICENCES, LAYER_LICENSES, helpItemSchema, UNCLEAR_CREDIT } from './schemas/imagery-archive.js';
 export { RIGHTS_STATES, gridDocSchema, layerRightsOf, mapThresholdM, rightsSchema } from './schemas/imagery-archive.js';
