@@ -23020,6 +23020,28 @@
             "notes": "Live 2026-12-02: the 1966 KH-7 frame DZB00403100090H018002, proved piecewise at 15.7 m median on its 8 hand points (docs/research/M9-calibration.md §21). Tests: pipeline/tests/unit/test_calibrate_pieces.py."
         },
         {
+            "id": "S-P06-HAPPY-FOOTPRINT-REACH",
+            "behaviour": "P06",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A frame nothing proved says how much of the city its footprint holds",
+            "asserts": "a footprint over the whole city -> the log says it holds 100 % of the city window and how far inside its edge the middle lies",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: four Corona frames of Bucharest with no tile vote (docs/research/M9-calibration.md §24). Tests: pipeline/tests/unit/test_footprint_reach.py."
+        },
+        {
+            "id": "S-P06-BAD-FOOTPRINT-REACH",
+            "behaviour": "P06",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A strip past the city says its middle lies outside",
+            "asserts": "a Corona strip that only grazes the city -> the log names the share it holds and how many km outside the frame's edge the city's middle lies",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: four Corona frames of Bucharest with no tile vote (docs/research/M9-calibration.md §24). Tests: pipeline/tests/unit/test_footprint_reach.py."
+        },
+        {
             "id": "S-P07-HAPPY-PROOF-GRACE",
             "behaviour": "P07",
             "area": "pipeline",

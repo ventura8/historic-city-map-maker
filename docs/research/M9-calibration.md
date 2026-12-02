@@ -688,3 +688,23 @@ The admin's 25 versions waiting for points (`needs_gcps`): 18 are archive maps (
 | DF094, DF095 | not proved, no vote, 44 to 46 s | not run: their stored segments are the far end, 250 km from the city (§19); only a new Locate, with the camera letter's end, gives the right film |
 
 **None of the 7 is found now.** The pieces stay KH-7 only. The Corona frames wait for points as before; DF094 and DF095 should be located again so that their scan is the city's end. The downloaded data (3 GB) was deleted from the laptop afterwards.
+
+## 24. Why four Corona frames get no vote at all (2026-12-02)
+
+DF084, DF085 (1964-10-07), DF045 (1966-08-18) and DF028 (1968-05-05), read from their footprints, their stored city segments (`scan-preview.jpg`) and USGS's whole-frame browse images (read-only):
+
+| Frame | Footprint holds of the city window | City's middle (26.10° E, 44.43° N) | Stored segment shows |
+| --- | --- | --- | --- |
+| DF084 | 30 % | 0.7 km outside the strip's long edge | fields; no city |
+| DF085 | 30 % | 1.7 km inside the edge | a cloud bank over its first third, fields |
+| DF045 | 24 % | 13.8 km outside | fields and forest |
+| DF028 | 24 % | 9.5 km outside | fields, scattered clouds |
+
+- **The camera-letter end is not the cause:** all four are forward frames whose segment already lies at the end the rule names (§19).
+- **Rotation and scale are not the cause:** the city is not on these films to be matched; every orientation's window lies over the strip's edge or beyond it.
+- **Clouds** cover DF085's segment where the city would be nearest; **season** (October, May, August against an August scene) is not what fails: §14's winter F040 was proved against a summer scene.
+- **The cause:** the frames graze the city. A Corona strip is about 17 km across; these pass along its southern or northern edge, so at best a fringe of the city lies on the film. No matcher change can find what the film does not hold; the frames wait for points correctly.
+
+**Built:** when nothing proves a frame, `locate` now logs how much of the city window the footprint holds and how far the city's middle lies inside or outside the frame's edge (`georef/footprint_reach.py`; S-P06-HAPPY-FOOTPRINT-REACH, S-P06-BAD-FOOTPRINT-REACH), so the owner reads why, in numbers, rather than a bare `no-votes`. **Suggested, not built:** M29's census or the import could leave out a frame whose footprint holds under about a third of the city and puts its middle outside the strip.
+
+**KH-9 F039 (1972-02-02)** was not tried: its pending version's film (delivery) was on a worker's disk that filled up, and the bucket holds only a 28-times shrunk whole-frame scan; its pass prior (`D3C1202-200149-F-1972-02-02`, from the proved F040) exists, so a new Locate on a worker with room is the next step.

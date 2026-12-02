@@ -55,6 +55,7 @@ from hcm_pipeline.georef.corners import (
 )
 from hcm_pipeline.georef.film_edge import exposed_area, trimmed
 from hcm_pipeline.georef.film_end import expected_first, expected_only, starts_at_first
+from hcm_pipeline.georef.footprint_reach import footprint_note
 from hcm_pipeline.georef.panoramic import PanoramicCamera
 from hcm_pipeline.georef.strip_crop import MIN_ASPECT, SENSORS, SegmentGuess, choose_segment, predicted
 from hcm_pipeline.georef.transforms import Gcp
@@ -324,6 +325,7 @@ class LocateStep:
         say = self._say(ctx)
         budget = SearchBudget(ctx, SENSOR_SPECS[sensor].search_seconds)
         search, found = gdal_step(ctx, lambda: best_of(windows, lambda each: budget.find(each, say), say), "search the frame")
+        _say_footprint(ctx, scene, window, found)
         if strip and found.proof is None:
             return self._segment(ctx, layout, preview, (scene, window, found), sensor)
         return self._cropped(ctx, search, found, layout, budget.timed_out)
@@ -450,6 +452,12 @@ class LocateStep:
         ctx.update_version({"scan": scan.as_record(), "georef": georef.as_record(), "calibration": record})
         ctx.log.warn(_not_proved_line(found, located), self.name)
         return Done(ctx.services.objects.stat(scan.path), scan.sha256)
+
+
+def _say_footprint(ctx: JobContext, scene: Scene, window: MercatorBox, found: Found) -> None:
+    """When nothing proved the frame, how much of the city its footprint holds (`georef/footprint_reach.py`)."""
+    if found.proof is None:
+        ctx.log.info(footprint_note(scene.footprint, window), LocateStep.name)
 
 
 def stored_rows(found: Found) -> tuple[FloatArray, tuple[StoredPiece, ...]]:
