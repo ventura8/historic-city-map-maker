@@ -81,9 +81,13 @@ class Split:
     env: dict[str, str]
 
     def run(self, **env: str) -> subprocess.CompletedProcess[str]:
+        return self.run_without("", **env)
+
+    def run_without(self, unset: str, **env: str) -> subprocess.CompletedProcess[str]:
+        """Runs the script with `env`, and without the variable `unset` (empty: none)."""
         return subprocess.run(
             ["bash", str(self.root / "scripts/ci/e2e-split.sh")],
-            env={**self.env, **env},
+            env={name: value for name, value in {**self.env, **env}.items() if name != unset},
             capture_output=True,
             text=True,
             check=False,
@@ -115,6 +119,7 @@ def split(tmp_path: Path) -> Split:
         "HOME": str(tmp_path),
         "SPLIT_LOG": str(tmp_path / "split.log"),
         "FAKE_REMOTE": str(tmp_path / "remote"),
+        "HCM_SPLIT_HOST": "nuc",
     }
     return Split(root=root, log=tmp_path / "split.log", env=env)
 
@@ -296,3 +301,25 @@ def test_bad_path_without_a_labelled_image_here_nothing_is_copied(split: Split) 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "copying" not in result.stdout
     assert "docker save hcm-quality:local" not in split.calls()
+
+
+@pytest.mark.parametrize(
+    ("stage", "line"),
+    [
+        ("all", "[split] stage 'all': 20-24/24 here, 1-10/24 on w5090, 11-19/24 on nuc (e2e tour-matrix;"),
+        ("e2e", "[split] stage 'e2e': 21-28/28 here, 1-10/28 on w5090, 11-20/28 on nuc (e2e;"),
+    ],
+)
+def test_happy_path_by_default_the_stage_splits_with_w5090_and_the_nuc_by_measured_shares(split: Split, stage: str, line: str) -> None:
+    result = split.run_without("HCM_SPLIT_HOST", PIPELINE_STAGE=stage)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert line in result.stdout
+    assert f"[SUCCESS] stage '{stage}' passed" in result.stdout
+
+
+def test_bad_path_by_default_a_refused_host_takes_no_part_and_the_others_share_the_run(split: Split) -> None:
+    result = split.run_without("HCM_SPLIT_HOST", PIPELINE_STAGE="all", HCM_SPLIT_RSH_w5090="ssh", FAKE_PREPARE_RC="4")
+
+    assert "[split] another split holds w5090 (hcm-ci.split-lock): it takes no part" in result.stdout
+    assert "no host of HCM_SPLIT_HOSTS can take a part" in result.stdout

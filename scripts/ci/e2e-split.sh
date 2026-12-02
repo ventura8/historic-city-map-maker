@@ -13,7 +13,9 @@
 # `[SUCCESS] stage '<x>' passed` only when both parts and the merge passed; otherwise `[FAILURE] ...`, exit 1, and the
 # stage's green marker is removed.
 #
-# HCM_SPLIT_HOST   the ssh host (default nuc; empty: this machine only)
+# With none of HCM_SPLIT_HOSTS, HCM_SPLIT_HOST and HCM_SPLIT_PARTS set, the stage splits between this machine, w5090 and
+# the NUC by measured shares (default_hosts).
+# HCM_SPLIT_HOST   one ssh host (empty: this machine only); setting it chooses the one-host form
 # HCM_SPLIT_RSH    the remote shell (default ssh); for a Windows PC whose ssh lands in cmd, a shim that enters WSL:
 #                  `tutti rsh w5090` (Tutti's WSL transport) or `~/Projects/hcm-wt/pc-test.sh --rsh`
 # HCM_SPLIT_DIR    the tree's folder on it, under its home (default hcm-ci; a git clone, or created)
@@ -256,14 +258,37 @@ local_only() {
 	exec bash "$root/scripts/ci/run-all-checks.sh"
 }
 
+# The default machines of a stage and their shares, "<here weight> <host:weight ...>": this machine, w5090 (through
+# `tutti rsh w5090`) and the NUC, weighted so the three finish together. Measured on the `all` of 2026-12-02 (split27):
+# one share in eight of the Playwright time cost about 1,126 s here, 948 s on w5090 and 898 s on the NUC, and this
+# machine also runs static, tests and build (about 905 s) in `quality` and `all`. Each share is a share of the measured
+# test time of e2e/timings.json, read at run time by e2e/split-reporter.ts; a host that is refused or does not answer
+# takes no part and the others share its part by the same weights.
+default_hosts() {
+	case "$1" in
+	e2e | tour-matrix | repeat) echo "8 w5090:10 nuc:10" ;;
+	*) echo "5 w5090:10 nuc:9" ;;
+	esac
+	return 0
+}
+
 # The remotes and their weights: HCM_SPLIT_HOSTS ("host[:weight] ...", e.g. "w5090:10 nuc:9" with HCM_SPLIT_PARTS=5:1), else HCM_SPLIT_HOST
 # (default nuc) with the remote's side of HCM_SPLIT_PARTS. Sets hosts, weights and here (this machine's weight).
 read_hosts() {
 	local parts entry
 	hosts=() weights=()
+	if [[ -z ${HCM_SPLIT_HOSTS:-} && -z ${HCM_SPLIT_HOST+set} && -z ${HCM_SPLIT_PARTS:-} ]]; then
+		# Nothing chosen: the default three machines.
+		local defaults
+		read -r here defaults <<<"$(default_hosts "$stage")"
+		HCM_SPLIT_HOSTS=$defaults
+		export HCM_SPLIT_RSH_w5090=${HCM_SPLIT_RSH_w5090:-tutti rsh w5090}
+	else
+		here=
+	fi
 	parts=${HCM_SPLIT_PARTS:-$(default_parts "$stage")}
 	[[ $parts =~ ^([1-9][0-9]*):([1-9][0-9]*)$ ]] || local_only "HCM_SPLIT_PARTS must be <here>:<remote>, got '$parts'"
-	here=${BASH_REMATCH[1]}
+	here=${here:-${BASH_REMATCH[1]}}
 	if [[ -z ${HCM_SPLIT_HOSTS:-} ]]; then
 		host=${HCM_SPLIT_HOST-nuc}
 		[[ -n $host ]] || local_only "HCM_SPLIT_HOST is empty"
