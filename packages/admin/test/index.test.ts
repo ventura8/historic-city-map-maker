@@ -132,15 +132,16 @@ describe('the entry', () => {
         expect(projectOf(E2E_WEB_CONFIG)).toEqual({ projectId: 'demo-hcm', cities: ['bucharest'] });
     });
 
-    it('happyPath_everyEditorRouteLoadsItsOwnPage', async () => {
+    // One test per route (2026-12-02): every chunk in one test is a cold transform of each area under the same 5 s, which a
+    // loaded machine missed; each route's own load and registration is what this proves.
+    it.each(ADMIN_ROUTES.filter((id) => id !== 'setup'))('happyPath_theEditorRoute_%s_LoadsItsOwnPage', async (id) => {
         // The loaders the entry's sections register (a test that swaps one puts it back when it ends).
         const deps = browserDeps(browserParts(fakeWindow().win, E2E, testLog().log))(CONFIG, { release: 'e2e' }, null);
-        const editors = ADMIN_ROUTES.filter((id) => id !== 'setup');
 
         // Each area's page is a lazy chunk (DECISIONS-for-review.md §34b): loading it registers its store module and its element.
-        await expect(Promise.all(editors.map((id) => deps.pages.load(id)))).resolves.toEqual(editors.map((id) => PAGE_TAGS[id]));
-        expect(new Set(Object.keys(deps.content?.modules ?? {}))).toEqual(new Set(editors));
-        expect(globalThis.customElements.get('hcm-photos-page')).toBeDefined();
+        await expect(deps.pages.load(id)).resolves.toBe(PAGE_TAGS[id]);
+        expect(Object.keys(deps.content?.modules ?? {})).toContain(id);
+        expect(globalThis.customElements.get(PAGE_TAGS[id])).toBeDefined();
     });
 
     it('happyPath_leavingThePageWithAnUnsavedEditAsksTheBrowsersQuestion', () => {

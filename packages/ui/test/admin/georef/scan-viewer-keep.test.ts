@@ -160,6 +160,9 @@ describe('the ghost and the sharper scan on the scan pane', () => {
         element.ghost = { x: 1000, y: 600 };
         // The 2000 × 1200 scan at its own pixels in tiles of 256 px: 8 columns by 5 rows.
         element.detail = { file: tilesFile(2000, 1200, 256), scale: 1 };
+        // The tiles open through a lazy chunk: a fixed wait missed it on a loaded machine (lesson, 2026-12-02).
+        await updated(element);
+        await element.detailOpened;
         await frames(element);
         expect(dashed).toHaveBeenCalled();
         // The whole scan fits the pane: the preview is enough, no tile is decoded.

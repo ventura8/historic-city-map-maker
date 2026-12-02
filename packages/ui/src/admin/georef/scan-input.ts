@@ -104,13 +104,15 @@ const NOTHING = (): void => undefined;
 export class DetailTiles {
     #wanted: ScanDetailFile | null = null;
     #opened: OpenDetail | null = null;
+    /** Settles once the last `load` opened its file or gave up (the lazy chunk and the header read are not instant). */
+    opening: Promise<void> = Promise.resolve();
 
     /** Opens `detail` (null: none); `changed` hears it open and each tile decoded. */
     load(detail: ScanDetailFile | null, changed: () => void): void {
         this.drop();
         this.#wanted = detail;
         if (detail !== null) {
-            void import('./scan-tiles.js')
+            this.opening = import('./scan-tiles.js')
                 .then(async ({ openDetail }) => openDetail(detail, changed))
                 .then((opened) => {
                     this.#keep(detail, opened);

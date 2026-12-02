@@ -103,6 +103,11 @@ export class HcmScanViewer extends LitElement {
     declare focused: boolean;
     #image: HTMLImageElement | null = null;
     readonly #tiles = new DetailTiles();
+
+    /** Settles once the sharper scan set last is open (or refused): its tiles are drawn from the next draw on. */
+    get detailOpened(): Promise<void> {
+        return this.#tiles.opening;
+    }
     #view: ScanView | null = null;
     #gesture: Gesture | null = null;
     #pinch: Pinch | null = null;
