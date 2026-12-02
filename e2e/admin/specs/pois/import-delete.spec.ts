@@ -118,7 +118,7 @@ test.describe('with the server cut', () => {
             await expect(exporting).toBeDisabled();
             await page.clock.fastForward(30_000);
 
-            await expect(page.getByText(poisText(lang, 'adminContent.pois.exportFailed'))).toBeVisible();
+            await expect(page.locator('hcm-snackbar .message').getByText(poisText(lang, 'adminContent.pois.exportFailed'))).toBeVisible();
             await expect(exporting).toBeEnabled();
             expect(saved).toBe(0);
             await page.context().setOffline(false);

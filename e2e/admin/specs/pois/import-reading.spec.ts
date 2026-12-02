@@ -51,7 +51,9 @@ test(
         const saved = await (await download).path();
         const exported = JSON.parse(await readFile(saved, 'utf8')) as { features: { id: string }[] };
         expect(exported.features.map((item) => item.id)).not.toContain('stricat');
-        await expect(page.getByText(poisText(lang, 'adminContent.pois.exportPartial', { count: '1' }))).toBeVisible();
+        // The snackbar's message, not its live region: that one gets the same text a moment later.
+        const partial = poisText(lang, 'adminContent.pois.exportPartial', { count: '1' });
+        await expect(page.locator('hcm-snackbar .message').getByText(partial)).toBeVisible();
 
         const named = { ...feature(point(26.1, 44.43), { title: { ro: 'Loc stricat' }, category: 'monuments' }), id: 'stricat' };
         await chooseImport(page, geojson('stricat.geojson', [named]));
