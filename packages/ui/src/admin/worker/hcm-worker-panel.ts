@@ -179,7 +179,7 @@ export class HcmWorkerPanel extends WorkerElement {
             const version = worker.outdated
                 ? EMPTY_LINE
                 : html`<p data-worker-version>${this.t('adminWorker.version', { version: worker.version })}</p>`;
-            return html`<p>${this.t('adminWorker.connected', { when })}</p>
+            return html`<p data-seen=${worker.seenAt}>${this.t('adminWorker.connected', { when })}</p>
                 ${version}`;
         }
         if (worker.state === 'busy' && worker.jobId !== null) {

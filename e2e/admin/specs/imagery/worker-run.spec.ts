@@ -139,18 +139,23 @@ async function installRelease(emulators: Emulators, workerPath: string, installe
     await emulators.updateFields(workerPath, { version }, ['version']);
 }
 
-async function installAnother(emulators: Emulators, city: string, pipeline: Readonly<Record<string, unknown>>, card: Locator) {
+async function installAnother(emulators: Emulators, city: string, pipeline: Readonly<Record<string, unknown>>, panel: Locator) {
     const ids = Object.keys(await emulators.collection(`cities/${city}/workers`)).filter((id) => id !== 'choice');
     const workerPath = `cities/${city}/workers/${ids[0] ?? ''}`;
-    const shown = card.locator('[data-versions-worker]');
+    const shown = panel.locator('hcm-worker-machine [data-versions-worker]');
     await installRelease(emulators, workerPath, { ...pipeline, release: '1.0.1', image: `sha256:${'e'.repeat(64)}` }, '1.0.1');
     await expect(shown).toHaveAttribute('data-versions-worker', 'old', { timeout: FUNCTIONS_TIMEOUT_MS });
     await installRelease(emulators, workerPath, pipeline, '1.0.2');
     await expect(shown).toHaveAttribute('data-versions-worker', 'current', { timeout: FUNCTIONS_TIMEOUT_MS });
     // S-A142-BAD-RELEASE-UNCHANGED: seen again on the same release, the worker does not make the card read the digest again.
+    // The panel's `data-seen` changing proves the workers' listener ran after the digest changed; the command keeps the digest it had.
+    const seen = panel.locator('[data-seen]');
+    const before = await seen.getAttribute('data-seen');
     await installRelease(emulators, workerPath, { ...pipeline, image: `sha256:${'f'.repeat(64)}` }, '1.0.2');
     await emulators.updateFields(workerPath, { lastSeenAt: new Date() }, ['lastSeenAt']);
-    await expect(shown).toHaveAttribute('data-versions-worker', 'current');
+    await expect(seen).not.toHaveAttribute('data-seen', before ?? '', { timeout: FUNCTIONS_TIMEOUT_MS });
+    await expect(panel.locator('hcm-worker-local pre')).toContainText(String(pipeline['image']));
+    await expect(panel.locator('hcm-worker-local pre')).not.toContainText('f'.repeat(64));
     await emulators.updateFields('setup/status', { install: { pipeline } }, ['install']);
 }
 
@@ -239,7 +244,7 @@ test(
             await expect(card.locator('[data-versions-worker]')).toHaveAttribute('data-versions-worker', 'current');
             // S-A142-HAPPY-RELEASE-REREAD: Update the map installs another release while the panel is open; the worker's document
             // then says a new version, and the card compares with the new installed digest (beta.2 deploy, 2026-12-02).
-            await installAnother(emulators, imagery.city, pipeline, card);
+            await installAnother(emulators, imagery.city, pipeline, shown);
             await expect(card.locator('[data-versions-starter]')).toHaveText(local(lang, 'adminWorkerLocal.versions.byCommand'));
             await expectStateSound(page, adminVisit('worker.local-machine', lang));
             // The session is kept in the work folder (the named volume), readable by the worker's user only.
