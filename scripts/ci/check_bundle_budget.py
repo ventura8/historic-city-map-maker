@@ -157,6 +157,9 @@ ADMIN_CHUNK_BUDGETS: Mapping[str, int] = {
     # `georef-badges`: `georef` was at 19.9 KB with them (budget 19) and stays 19.
     # 4.2 KB measured on 2026-11-12 with the turning and the scan pane's drawing (out of `georef-badges`), plus about 20 %, rounded up.
     "georef-panes": 6,
+    # The version's own fit and its threshold (2026-12-02, DECISIONS-for-review.md §270): out of `georef` (20.0 KB of its 20, which
+    # stays 20); 3.1 KB measured with the shared fit code it takes along, plus about 20 %, rounded up.
+    "georef-fit": 4,
     "layer-geometry": 3,
     # M20 §19.11: the tile-import wizard's route `#/help/<versionId>/tiles` (`packages/admin/src/tiles/`), its own lazy chunk:
     # 11.6 KB measured on 2026-11-13 when track/tilewizard merged, plus about 15 %, rounded up (DECISIONS-for-review.md §183).

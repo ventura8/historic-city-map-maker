@@ -331,7 +331,9 @@ test(
         await expect(box).toHaveValue('units');
         await expect(rows).toHaveCount(1);
         // Back from a job's page, the box still holds the text.
+        // The job's page first, then back: a Back sent before the click's address change went one entry too far (the NUC, 2026-12-02).
         await rows.first().getByRole('link').first().click();
+        await expect(page).toHaveURL(/jobs\/[^/?#]+/);
         await page.goBack();
         await expect(box).toHaveValue('units');
         await expect(rows).toHaveCount(1);

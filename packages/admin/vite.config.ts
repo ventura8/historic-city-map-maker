@@ -113,9 +113,16 @@ const GEOREF_BADGE_MODULES =
     /packages[\\/](?:ui[\\/]src[\\/]admin[\\/]georef[\\/](?:marker-badge|full-screen)|admin[\\/]src[\\/]georef[\\/](?:marker-overlay|pairs|history|tones))\.ts$/;
 
 /**
+ * The version's own fit and its threshold (`fit-view.ts`, 2026-12-02: 1 mm of a hand-drawn plan's paper or 40 m): only `@hcm/shared`
+ * at run time. It took `georef` to 20.0 KB of 20, and `georef-panes` has no room for it, so it is a group of its own that loads with
+ * the georeferencer's page, like `georef-badges`: it relocates code, it defers none.
+ */
+const GEOREF_FIT_MODULES = /packages[\\/]admin[\\/]src[\\/]georef[\\/]fit-view\.ts$/;
+
+/**
  * The georeferencer's panes and what the beta.1 requests added beside them (2026-11-12; DECISIONS-for-review.md §172, §173): the two
  * panes' template with the list of what the map shows and Delete pair N (`georef-panes.ts`), the scan pane's gestures and the holder
- * of its sharper scan's tiles (`scan-input.ts`), removing a pair with Undo (`removing.ts`), the scan pane's view arithmetic and drawing (`scan-view.ts`, `scan-draw.ts`, out of `georef-badges`, which was at 3.1 KB of 3 with the turned drawing) and the panes' turning together (`rotation.ts`). None imports a module of the `georef` chunk at run time. Like `georef-badges`, this group loads with the
+ * of its sharper scan's tiles (`scan-input.ts`), removing a pair with Undo (`removing.ts`), the scan pane's view arithmetic and drawing (`scan-view.ts`, `scan-draw.ts`, out of `georef-badges`, which was at 3.1 KB of 3 with the turned drawing) and the panes' turning together (`rotation.ts`) None imports a module of the `georef` chunk at run time. Like `georef-badges`, this group loads with the
  * georeferencer's page: it relocates code so that `georef` stays within its 19 KB, it defers none.
  */
 const GEOREF_PANE_MODULES =
@@ -202,6 +209,7 @@ export default defineConfig({
                         { name: 'assist', test: ASSIST_MODULES, priority: 2 },
                         { name: 'georef-badges', test: GEOREF_BADGE_MODULES, priority: 2 },
                         { name: 'georef-panes', test: GEOREF_PANE_MODULES, priority: 2 },
+                        { name: 'georef-fit', test: GEOREF_FIT_MODULES, priority: 2 },
                         { name: 'legacy-reads', test: LEGACY_READ_MODULES, priority: 2 },
                         { name: 'analytics-batch', test: ANALYTICS_BATCH_MODULES, priority: 2 },
                         { name: 'funnels', test: FUNNEL_MODULES, priority: 2 },
