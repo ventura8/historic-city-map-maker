@@ -1,3 +1,4 @@
+import { CLOUD_ESTIMATE_VERSION, RANKING_VERSION } from '@hcm/shared';
 import type { Page } from '@playwright/test';
 
 import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
@@ -27,29 +28,30 @@ const ONE_DAY = '1966-07-12';
 
 async function seeded(world: ImageryWorld): Promise<void> {
     for (const entityId of SCENES) {
-        await world.seedScene(entityId, FRESH_HARVEST, { acquisitionDate: ONE_DAY });
+        // Measured already (a cloud estimate, a rank of the current version, a browse copy): no preview the server measures
+        // meanwhile ranks a scene again, so the only rank change is the test's own (2ddf61a14 of master, t866).
+        await world.seedScene(entityId, FRESH_HARVEST, {
+            acquisitionDate: ONE_DAY,
+            cloudEstimate: { percent: 0, version: CLOUD_ESTIMATE_VERSION },
+            rank: { score: 50, reasons: [], version: RANKING_VERSION },
+        });
+        await world.seedBrowse(entityId, FRESH_HARVEST);
     }
 }
 
 /** The server ranks `entityId` first, with a coverage of `percent` as its first reason. */
 async function rankFirst(world: ImageryWorld, entityId: string, percent: string): Promise<void> {
     const path = `cities/${world.city}/usgsScenes/${entityId}`;
-    const scene = await world.cityWorld.emulators.document(path);
-    const version = (scene?.['rank'] as { version?: number } | undefined)?.version ?? 1;
-    const rank = { score: 100, reasons: [{ code: 'coverage', params: { percent } }], version };
+    const rank = { score: 100, reasons: [{ code: 'coverage', params: { percent } }], version: RANKING_VERSION };
     await world.cityWorld.emulators.updateFields(path, { rank }, ['rank']);
 }
 
-/**
- * `rankFirst` until the page shows it: a browse copy measured meanwhile ranks its scene again on the server and overwrote the
- * test's rank on a loaded run (2026-11-30), so the rank is written again until its reason is on the card.
- */
+/** `rankFirst`, then the page shows its reason on the card. */
 async function rankedFirst(page: Page, lang: 'ro' | 'en', world: ImageryWorld, entityId: string, percent: string): Promise<void> {
-    const reason = imageryText(lang, 'adminContent.imagery.reason.coverage', { percent });
-    await expect(async () => {
-        await rankFirst(world, entityId, percent);
-        await expect(card(page, lang, entityId)).toContainText(reason, { timeout: 5_000 });
-    }).toPass({ timeout: FUNCTIONS_TIMEOUT_MS });
+    await rankFirst(world, entityId, percent);
+    await expect(card(page, lang, entityId)).toContainText(imageryText(lang, 'adminContent.imagery.reason.coverage', { percent }), {
+        timeout: FUNCTIONS_TIMEOUT_MS,
+    });
 }
 
 function card(page: Page, lang: 'ro' | 'en', entityId: string) {
