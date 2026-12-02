@@ -1,11 +1,11 @@
 /**
  * Georeferencer page intents wired from the store's private actions (`docs/research/M3-interfaces.md` §10.4).
  */
-import { clamp, type Gcp, type GeorefTransform, type LayerVersionDoc } from '@hcm/shared';
+import { clamp, type Gcp, type GeorefTransform } from '@hcm/shared';
 
 import { nativeMap } from '@hcm/ui/map';
 
-import type { LiveDoc } from '../content/doc.js';
+import type { SheetDoc } from './sheet-doc.js';
 import type { BaseLayers } from './base-layers.js';
 import type { Store } from '../state/store.js';
 import type { GeorefMap } from './georef-map.js';
@@ -28,7 +28,9 @@ export interface GeorefIntentActions {
     readonly map: GeorefMap;
     readonly pictures: GeorefPictures;
     readonly history: PairHistory;
-    readonly doc: LiveDoc<LayerVersionDoc>;
+    readonly doc: Pick<SheetDoc, 'retry'>;
+    readonly excludeSheet: (excluded: boolean) => Promise<boolean>;
+    readonly listSheets: () => Promise<boolean>;
     readonly suggestions: Suggestions;
     readonly link: LinkedPanes;
     base(): PersistBase;
@@ -227,6 +229,8 @@ function pageIntents(actions: GeorefIntentActions): Pick<GeorefIntents, PageInte
         },
         save: () => actions.save(),
         snap: () => actions.snap(),
+        excludeSheet: (excluded) => actions.excludeSheet(excluded),
+        listSheets: () => actions.listSheets(),
         discard: () => {
             const base = actions.base();
             actions.history.clear();

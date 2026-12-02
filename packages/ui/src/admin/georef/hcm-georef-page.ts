@@ -28,6 +28,7 @@ import { enterScreen, FullScreenInert, leaveScreen, screenElement } from './full
 import type { GeorefMenuOpen } from './georef-menu-host.js';
 import type * as GeorefMenuChunk from './georef-menu.js';
 import { panes } from './georef-panes.js';
+import { sheetBar } from './sheet-bar.js';
 import { guide, previewControls, summary, tools, transforms, type GeorefContext } from './georef-parts.js';
 import type { GeorefIntentsPort, GeorefVersionPort, GeorefViewState } from './georef-port.js';
 import { georefStyles } from './georef-styles.js';
@@ -279,9 +280,9 @@ class HcmGeorefPage extends AreaPage<GeorefViewState, GeorefIntentsPort> {
         return html`<div class="page" data-state=${view.adding ? 'adding' : 'editing'} ?data-full=${context.full}>
             ${heading}
             <h2 tabindex="-1" data-detail-heading>${title}</h2>
-            ${reconnectingStatus(locale, view.doc.reconnecting)} ${readOnlyNote} ${publishedNote} ${summary(context)} ${guide(context)}
-            ${transforms(context)} ${tools(context)} ${panes(context)} ${previewControls(context)} ${this.#suggestions(context)}
-            ${this.#menuTemplate(context)}
+            ${reconnectingStatus(locale, view.doc.reconnecting)} ${readOnlyNote} ${publishedNote} ${sheetBar(context)} ${summary(context)}
+            ${guide(context)} ${transforms(context)} ${tools(context)} ${panes(context)} ${previewControls(context)}
+            ${this.#suggestions(context)} ${this.#menuTemplate(context)}
             <h3>${contentText(locale, 'adminContent.georef.pairs')}</h3>
             ${residualTable({
                 ...{ locale, pairs: view.pairs, residuals: view.fit.residuals, selected: view.selected, sort: context.sort },

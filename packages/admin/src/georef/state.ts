@@ -104,13 +104,18 @@ function pictureOf(version: LayerVersionDoc, series: GeorefVersion['series']): P
     return { scan: scanOf(version.scan), editable: EDITABLE_STATES.includes(version.state) };
 }
 
-export function georefVersionOf(id: string, version: LayerVersionDoc): GeorefVersion {
+function openingOf(version: LayerVersionDoc, box: GeorefVersion['opening']): GeorefVersion['opening'] {
+    return box ?? version.calibration?.expected?.[0] ?? null;
+}
+
+/** M20 §24: the scan pane opens on the sheet being fitted (`sheet-doc.ts`), else where the city likely lies. */
+export function georefVersionOf(id: string, version: LayerVersionDoc, box: GeorefVersion['opening'] = null): GeorefVersion {
     const series = seriesOf(version);
     return {
         ...{ id, layerId: version.layerId, label: version.label, state: version.state },
         ...pictureOf(version, series.series),
         ...{ reference: referenceOf(version.reference), crop: version.crop ?? null },
-        opening: version.calibration?.expected?.[0] ?? null,
+        opening: openingOf(version, box),
         ...series,
     };
 }
@@ -196,6 +201,24 @@ export interface GeorefState {
     /** The published layer the map pane shows under the pairs (null: the reference alone); kept while the admin is open. */
     readonly osmStreets: boolean;
     readonly base: string | null;
+    /** M20 §24: the sheet of a series being fitted on its own (`#/georef/<version>/<sheet>`); null: the whole map. */
+    readonly sheet: SheetView | null;
+    /** M20 §24: the route names a sheet the series has not listed yet (List the sheets lists them). */
+    readonly sheetMissing: boolean;
+}
+
+/** M20 §24: the sheet the georeferencer fits, its place among the series' sheets and its error. */
+export interface SheetView {
+    readonly id: string;
+    readonly index: number;
+    readonly name: string;
+    readonly excluded: boolean;
+    /** Its own fit's error, else the whole map's over it (metres); null: none known. */
+    readonly errorM: number | null;
+    readonly position: number;
+    readonly total: number;
+    readonly previous: string | null;
+    readonly next: string | null;
 }
 
 const EMPTY_FIT: FitView = {
@@ -216,7 +239,17 @@ export const INITIAL_GEOREF: GeorefState = {
         refusal: null,
     },
     ...{ transform: 'affine', saved: null, showPreview: true, previewOpacity: 0.7, map: 'none', pane: 'scan', suggestions: NO_SUGGESTIONS },
-    ...{ linked: true, scanFollow: null, baseLayers: [], osmStreets: false, base: null, rotateLinked: true, scanAngle: 0 },
+    ...{
+        linked: true,
+        scanFollow: null,
+        baseLayers: [],
+        osmStreets: false,
+        base: null,
+        rotateLinked: true,
+        scanAngle: 0,
+        sheet: null,
+        sheetMissing: false,
+    },
 };
 
 export interface GeorefIntents {
@@ -261,6 +294,10 @@ export interface GeorefIntents {
     save(): Promise<boolean>;
     /** M16: Snap my points (`snap.ts`). */
     snap(): Promise<boolean>;
+    /** M20 §24: Exclude sheet (or bring it back) on the sheet being fitted; true when the server took it. */
+    excludeSheet(excluded: boolean): Promise<boolean>;
+    /** M20 §24: List the sheets (`imagery.applySheets` on a series with none listed). */
+    listSheets(): Promise<boolean>;
     discard(): void;
     /** The last change to the pairs taken back, one step at a time. */
     undo(): void;

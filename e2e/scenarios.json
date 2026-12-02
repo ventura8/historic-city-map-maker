@@ -27527,7 +27527,7 @@
             "asserts": "imagery.applySheets on a needs_gcps archive series with no sheets lists one sheet a part of its parts.json (index, file name, box on the scan) and renders nothing; once sheets have pairs it joins every kept sheet's enabled pairs into a thin-plate georef, sets the version processing and queues the waiting job at place with params.sheetsFrom and one attempt left",
             "tier": "functions",
             "status": "exists",
-            "notes": "M20 §24. Tests: functions/test/imagery/sheets-parked.test.ts."
+            "notes": "M20 §24. Tests: functions/test/imagery/sheets-parked.test.ts, e2e/admin/specs/imagery/sheets.spec.ts, packages/ui/test/admin/imagery/sheet-actions.test.ts."
         },
         {
             "id": "S-A240-BAD-PARKED-SHEETS",
@@ -27538,7 +27538,29 @@
             "asserts": "no parts.json, one that is not JSON or a malformed part answer apiError.imagery.notSeries; fewer than 10 joined pairs apiError.imagery.tooFewGcps; every sheet excluded apiError.imagery.allSheetsExcluded and the job keeps waiting",
             "tier": "functions",
             "status": "exists",
-            "notes": "M20 §24. Tests: functions/test/imagery/sheets-parked.test.ts."
+            "notes": "M20 §24. Tests: functions/test/imagery/sheets-parked.test.ts, e2e/admin/specs/imagery/sheets.spec.ts, packages/ui/test/admin/imagery/sheet-actions.test.ts."
+        },
+        {
+            "id": "S-A240-HAPPY-SHEET-GEOREF",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "happy",
+            "title": "The georeferencer opens one sheet of a series with its own pairs, its place and error, Previous, Next and Exclude sheet",
+            "asserts": "the version page of a series offers Fit sheet by sheet, which opens #/georef/<version>/s0000; List the sheets lists a parked series' sheets; the page shows 'Sheet 1 of 2: pag-001.tif', the sheet's own pairs and the scan opened on its box, its error against the threshold; Next opens the next sheet; Save sends imagery.saveSheetGcps; Exclude sheet writes excluded and shows Include sheet",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M20 §24. Tests: e2e/admin/specs/imagery/sheets.spec.ts, packages/admin/test/georef/sheets.test.ts, packages/ui/test/admin/georef/sheet-bar.test.ts."
+        },
+        {
+            "id": "S-A240-BAD-SHEET-GEOREF",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "bad",
+            "title": "A sheet not listed, a refused save or exclusion, or a frame that is not a series says why",
+            "asserts": "a frame's version page offers no Fit sheet by sheet; on its georeferencer List the sheets answers in plain words that only a map of several sheets is fitted sheet by sheet; a refused Save or Exclude sheet shows the refusal and keeps the pairs unsaved",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M20 §24. Tests: e2e/admin/specs/imagery/sheets.spec.ts, packages/admin/test/georef/sheets.test.ts, packages/ui/test/admin/georef/sheet-bar.test.ts."
         }
     ]
 }

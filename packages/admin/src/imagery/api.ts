@@ -24,6 +24,9 @@ import {
     imageryMapPictureResponseSchema,
     imageryRetryResponseSchema,
     imagerySaveGcpsResponseSchema,
+    imagerySaveSheetGcpsResponseSchema,
+    imageryExcludeSheetResponseSchema,
+    imageryApplySheetsResponseSchema,
     imagerySearchResponseSchema,
     imageryStudioDoneResponseSchema,
 } from '@hcm/shared';
@@ -43,6 +46,9 @@ import type {
     imageryResumeGuardRequestSchema,
     imageryRetryRequestSchema,
     imagerySaveGcpsRequestSchema,
+    imagerySaveSheetGcpsRequestSchema,
+    imageryExcludeSheetRequestSchema,
+    imageryApplySheetsRequestSchema,
     imagerySearchRequestSchema,
     imageryVersionRequestSchema,
 } from '@hcm/shared';
@@ -77,6 +83,10 @@ const IMAGERY_RESPONSES = {
     'imagery.saveLayout': imageryLayoutResponseSchema,
     'imagery.acceptLayout': imageryLayoutResponseSchema,
     'imagery.relayout': imageryLayoutResponseSchema,
+    // M20 §24: per-sheet georeferencing of a series.
+    'imagery.saveSheetGcps': imagerySaveSheetGcpsResponseSchema,
+    'imagery.excludeSheet': imageryExcludeSheetResponseSchema,
+    'imagery.applySheets': imageryApplySheetsResponseSchema,
 } as const;
 
 /**
@@ -107,6 +117,9 @@ interface ImageryRequests {
     'imagery.saveLayout': typeof imagerySaveLayoutRequestSchema;
     'imagery.acceptLayout': typeof imageryAcceptLayoutRequestSchema;
     'imagery.relayout': typeof imageryRelayoutRequestSchema;
+    'imagery.saveSheetGcps': typeof imagerySaveSheetGcpsRequestSchema;
+    'imagery.excludeSheet': typeof imageryExcludeSheetRequestSchema;
+    'imagery.applySheets': typeof imageryApplySheetsRequestSchema;
 }
 
 export type ImageryCallName = keyof typeof IMAGERY_RESPONSES;

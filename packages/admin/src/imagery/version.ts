@@ -44,6 +44,7 @@ export type VersionAction =
     | 'keepMapPicture'
     | 'locate'
     | 'fixTiles'
+    | 'sheets'
     | 'redraw'
     | 'cancel'
     | 'recalibrate';
@@ -314,6 +315,13 @@ export class VersionPage {
     fixTiles(): Promise<boolean> {
         return this.#act('fixTiles', 'imagery.relayout', (id) => ({ cityId: this.#services.cityId, versionId: id }), {
             key: 'adminContent.imagery.notice.fixingTiles',
+        });
+    }
+
+    /** M20 §24: Draw with each sheet's points (`imagery.applySheets`): the series again, each sheet through its own pairs. */
+    drawSheets(): Promise<boolean> {
+        return this.#act('sheets', 'imagery.applySheets', (id) => ({ cityId: this.#services.cityId, versionId: id }), {
+            key: 'adminContent.imagery.notice.drawingSheets',
         });
     }
 

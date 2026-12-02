@@ -312,6 +312,7 @@ type VersionActionPort =
     | 'keepMapPicture'
     | 'locate'
     | 'fixTiles'
+    | 'sheets'
     | 'redraw'
     | 'cancel'
     | 'recalibrate';
@@ -424,6 +425,8 @@ export interface ImageryIntentsPort {
     locateAgain(): Promise<boolean>;
     /** M20 §19.13: `imagery.relayout` of the open version, an archive series on the map or waiting for approval. */
     fixTiles?(): Promise<boolean>;
+    /** M20 §24: Draw with each sheet's points. */
+    drawSheets?(): Promise<boolean>;
     /** 2026-11-23: Redraw at full resolution, a new version warped from the original with the version's own points. */
     redraw?(): Promise<boolean>;
     cancelJob(): Promise<boolean>;

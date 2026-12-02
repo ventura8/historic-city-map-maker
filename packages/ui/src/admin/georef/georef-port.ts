@@ -119,6 +119,22 @@ export interface GeorefViewState {
     readonly scanFollow: ScanCameraPort | null;
     /** The panes turn together once a fit exists. */
     readonly rotateLinked: boolean;
+    /** M20 §24: the sheet of a series fitted on its own; absent or null: the whole map. */
+    readonly sheet?: SheetPort | null;
+    /** M20 §24: the route names a sheet not listed yet. */
+    readonly sheetMissing?: boolean;
+}
+
+/** M20 §24: the sheet being fitted, its place in the series and its error (metres; null: none known). */
+export interface SheetPort {
+    readonly id: string;
+    readonly name: string;
+    readonly excluded: boolean;
+    readonly errorM: number | null;
+    readonly position: number;
+    readonly total: number;
+    readonly previous: string | null;
+    readonly next: string | null;
 }
 
 export interface GeorefIntentsPort {
@@ -162,6 +178,10 @@ export interface GeorefIntentsPort {
     save(): Promise<boolean>;
     /** M16: the points placed since the page opened, snapped into a new version of a published or waiting one. */
     snap(): Promise<boolean>;
+    /** M20 §24: Exclude sheet, or bring it back. */
+    excludeSheet?(excluded: boolean): Promise<boolean>;
+    /** M20 §24: List the sheets. */
+    listSheets?(): Promise<boolean>;
     discard(): void;
     /** The last change to the pairs taken back (an add, a move, a removal), one step at a time. */
     undo(): void;

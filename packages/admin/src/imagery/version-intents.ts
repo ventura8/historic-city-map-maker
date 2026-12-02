@@ -23,6 +23,7 @@ export type VersionPageIntents = Pick<
     | 'keepMapPicture'
     | 'locateAgain'
     | 'fixTiles'
+    | 'drawSheets'
     | 'redraw'
     | 'cancelJob'
 >;
@@ -45,6 +46,7 @@ export function versionPageIntents(version: VersionPage): VersionPageIntents {
         keepMapPicture: () => version.keepMapPicture(),
         locateAgain: () => version.locateAgain(),
         fixTiles: () => version.fixTiles(),
+        drawSheets: () => version.drawSheets(),
         cancelJob: () => version.cancel(),
     };
 }

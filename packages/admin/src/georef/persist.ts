@@ -4,7 +4,7 @@
 import type { Gcp, GeorefTransform } from '@hcm/shared';
 
 import type { ContentServices } from '../content/services.js';
-import { callImagery, refusalOf } from '../imagery/api.js';
+import { callImagery, refusalOf, type ImageryRequest } from '../imagery/api.js';
 import type { Store } from '../state/store.js';
 import { snapOf, type ExtrasLoader } from './extras.js';
 import type { OwnFit } from './fit-view.js';
@@ -35,6 +35,16 @@ export async function saveGeoref(host: PersistHost): Promise<boolean> {
     if (request === null) {
         return false;
     }
+    const sheet = host.cell.state.sheet;
+    if (sheet !== null) {
+        return saveSheet(host, {
+            cityId: request.cityId,
+            versionId: request.versionId,
+            sheetId: sheet.id,
+            transform: request.transform,
+            gcps: request.gcps,
+        });
+    }
     host.cell.update({ saving: true, refusal: null });
     try {
         const answer = await callImagery(host.services.callables, 'imagery.saveGcps', request);
@@ -60,4 +70,21 @@ export async function snapGeoref(host: PersistHost): Promise<boolean> {
     }
     host.cell.update({ saving: false, ...outcome });
     return outcome.saved !== null;
+}
+
+/** M20 §24: a sheet's own pairs (`imagery.saveSheetGcps`); nothing renders, the page stays on the sheet. */
+async function saveSheet(host: PersistHost, request: ImageryRequest<'imagery.saveSheetGcps'>): Promise<boolean> {
+    host.cell.update({ saving: true, refusal: null });
+    try {
+        await callImagery(host.services.callables, 'imagery.saveSheetGcps', request);
+        host.setBase({ pairs: host.cell.state.pairs, transform: request.transform });
+        host.setOwn(null);
+        host.history.clear();
+        host.cell.update({ saving: false, dirty: false, canUndo: false });
+        host.services.notify({ key: 'adminContent.georef.sheet.saved' });
+        return true;
+    } catch (error) {
+        host.cell.update({ saving: false, refusal: refusalOf(error) });
+        return false;
+    }
 }

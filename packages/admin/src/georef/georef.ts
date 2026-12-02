@@ -5,7 +5,6 @@ import {
     FIRESTORE_PATHS,
     imagerySettingsOf,
     isId,
-    layerVersionDocSchema,
     type CityDoc,
     type FittedTransform,
     type Gcp,
@@ -28,6 +27,7 @@ import { moveGeo, movePixel, roundPixel, samePairs, withPair, type GeoPosition, 
 import { georefIntentsOf, type GeorefIntentActions } from './intents.js';
 import { ANIMATION_FRAME, linkedPanesOf, type FrameScheduler, type LinkedPanes } from './link.js';
 import { saveGeoref, snapGeoref, type PersistHost } from './persist.js';
+import { SheetDoc } from './sheet-doc.js';
 import { dropGone, dropped, putBack, type MovingHost } from './moving.js';
 import { PlacingMark } from './placing.js';
 import { georefVersionOf, INITIAL_GEOREF, type GeorefIntents, type GeorefState, type GeorefVersion, type ReferenceKind } from './state.js';
@@ -40,7 +40,7 @@ const UNBOUNDED = { width: Number.MAX_SAFE_INTEGER, height: Number.MAX_SAFE_INTE
 class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
     readonly #services: ContentServices;
     readonly #cell: Store<GeorefState>;
-    readonly #doc: LiveDoc<LayerVersionDoc>;
+    readonly #doc: SheetDoc;
     readonly #city: LiveDoc<CityDoc>;
     readonly #map: GeorefMap;
     readonly #pictures: GeorefPictures;
@@ -70,11 +70,9 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
         this.#extras = extras;
         this.#cell = new Store<GeorefState>(INITIAL_GEOREF, services.log);
         const { store, clock, denied } = services;
-        this.#doc = new LiveDoc({
-            store,
-            clock,
-            denied,
-            schema: layerVersionDocSchema,
+        this.#doc = new SheetDoc({
+            services,
+            cell: this.#cell,
             changed: (state) => {
                 this.#docChanged(state);
             },
@@ -134,7 +132,7 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
 
     open(params: readonly string[]): void {
         const id = params[0] ?? '';
-        if (id === this.#cell.state.versionId) {
+        if (id === this.#cell.state.versionId && this.#doc.same(params[1])) {
             return;
         }
         this.close();
@@ -142,7 +140,7 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
         this.#bases.open();
         if (isId(id)) {
             this.#cell.update({ versionId: id });
-            this.#doc.show(FIRESTORE_PATHS.layerVersion(this.#services.cityId, id));
+            this.#doc.show(FIRESTORE_PATHS.layerVersion(this.#services.cityId, id), params[1]);
         } else {
             this.#cell.update({ versionId: id, notFound: true, doc: { status: 'ready', reconnecting: false, failure: null } });
         }
@@ -223,12 +221,14 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
             },
             save: () => this.#save(),
             snap: () => this.#snap(),
+            excludeSheet: (excluded) => this.#doc.exclude(excluded),
+            listSheets: () => this.#doc.list(),
         };
     }
 
     #docChanged(state: DocState<LayerVersionDoc>): void {
         const doc = state.doc;
-        const version = doc === null ? null : georefVersionOf(doc.id, doc.data);
+        const version = doc === null ? null : georefVersionOf(doc.id, doc.data, this.#doc.box);
         const { status, reconnecting, failure } = state;
         this.#cell.update({ doc: { status, reconnecting, failure }, version, notFound: status === 'ready' && doc === null });
         if (doc !== null && version !== null) {

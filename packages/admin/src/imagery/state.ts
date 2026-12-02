@@ -147,6 +147,8 @@ export interface ImageryIntents {
     locateAgain(): Promise<boolean>;
     /** `imagery.relayout` of the open version (Fix the tiles). */
     fixTiles(): Promise<boolean>;
+    /** M20 §24: Draw with each sheet's points. */
+    drawSheets(): Promise<boolean>;
     /** `imagery.saveGcps` of the open version with its own points (Redraw at full resolution). */
     redraw(): Promise<boolean>;
     /** Turns the budget guard green again (`imagery.resumeGuard`); true once it is. */

@@ -6,6 +6,15 @@
  * `visit` at the admin tier's five projects (the Jobs page's in a city of its own, the others behind the tier's lock).
  */
 export const IMAGERY_STATES = {
+    // M20 §24: the georeferencer on one sheet of a series, and on a sheet the series has not listed yet.
+    'georef.sheet': {
+        title: 'The georeferencer on one sheet of a series: which sheet, its error, Previous, Next and Exclude sheet',
+        visit: 'specs/imagery/sheets.spec.ts',
+    },
+    'georef.sheets-missing': {
+        title: 'The georeferencer on a sheet the series has not listed: why, and List the sheets',
+        visit: 'specs/imagery/sheets.spec.ts',
+    },
     'imagery.resolution-legacy': {
         title: 'A legacy version reports that its resolution has not been measured',
         visit: 'specs/imagery/fix-tiles.spec.ts',

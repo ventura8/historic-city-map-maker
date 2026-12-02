@@ -19,6 +19,7 @@ import { contentText, noticeOf } from '../shell/text.js';
 import { approvalCard, guardStop } from './approval-card.js';
 import type { ImageryContext } from './context.js';
 import { imageView as imageControls } from './image-view.js';
+import { sheetButtons } from './sheet-actions.js';
 import type { AdminNoticeInputPort } from '../notice-port.js';
 import type { JobViewPort, VersionPagePort, VersionViewPort } from './imagery-port.js';
 import { labelText, numberText, versionStateText, waitText, wordedWait } from './imagery-text.js';
@@ -487,9 +488,10 @@ function body(shown: Shown): TemplateResult {
         ${heading(shown)} ${withValue(version, (known) => resolutionDetails(locale, known))} ${reconnectingStatus(locale, reconnecting)}
         ${progress(locale, job)} ${failure(shown)}
         <div class="actions">
-            ${pictureButton(shown)} ${retryButton(shown)} ${locateButton(shown)} ${fixTilesButton(shown)} ${redrawButton(shown)}
-            ${uploadAnother(shown)} ${mapboxSetupLink(shown)} ${tilesLink(shown)} ${georefLink(shown)} ${deleteVersionButton(shown)}
-            ${makeLiveAction(shown.context, shown.page, shown.version)}
+            ${pictureButton(shown)} ${retryButton(shown)} ${locateButton(shown)} ${fixTilesButton(shown)}
+            ${sheetButtons(shown.context.locale, shown.version, (offered) => action(shown, { offered, icon: 'grid_view', label: 'adminContent.imagery.drawSheets' }, () => shown.context.intents?.drawSheets?.()))}
+            ${redrawButton(shown)} ${uploadAnother(shown)} ${mapboxSetupLink(shown)} ${tilesLink(shown)} ${georefLink(shown)}
+            ${deleteVersionButton(shown)} ${makeLiveAction(shown.context, shown.page, shown.version)}
         </div>
         ${versionRunAgain(context, version)} ${runPlace(shown)} ${refusal(shown)}
         ${withValue(version, (known) => lazyJoin(context, known, (chunk) => chunk.versionJoin(context, known, job)))} ${imageView(shown)}

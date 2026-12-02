@@ -142,6 +142,22 @@ export const ro = {
     'adminContent.georef.linkViews': 'Leagă vederile',
     'adminContent.georef.linkViewsNoFit': 'Vederile se leagă când perechile dau o potrivire: muți una și cealaltă vine în același loc.',
     // [end georef]
+    'adminContent.georef.sheet.place': 'Foaia {position} din {total}: {name}',
+    'adminContent.georef.sheet.noError': 'Încă nu sunt puncte pe foaie: adaugă cel puțin 3 și Salvează.',
+    'adminContent.georef.sheet.errorWithin': 'Eroare {error} m, în limita de {threshold} m',
+    'adminContent.georef.sheet.errorOver': 'Eroare {error} m, peste limita de {threshold} m: adaugă sau mută puncte pe foaie',
+    'adminContent.georef.sheet.previous': 'Foaia anterioară',
+    'adminContent.georef.sheet.next': 'Foaia următoare',
+    'adminContent.georef.sheet.exclude': 'Exclude foaia',
+    'adminContent.georef.sheet.include': 'Include foaia',
+    'adminContent.georef.sheet.excludedNote': 'Foaia e lăsată în afara hărții. Include foaia o readuce.',
+    'adminContent.georef.sheet.saved': 'Punctele foii s-au salvat. Când foile sunt gata, folosește Desenează cu punctele fiecărei foi.',
+    'adminContent.georef.sheet.missing': 'Foile acestei serii nu sunt încă listate. Listează foile le citește din imaginea îmbinată.',
+    'adminContent.georef.sheet.list': 'Listează foile',
+    'adminContent.georef.sheet.listing': 'Foile se listează. Foaia 1 se deschide aici când e gata.',
+    'adminContent.imagery.fitSheets': 'Potrivește foaie cu foaie',
+    'adminContent.imagery.drawSheets': 'Desenează cu punctele fiecărei foi',
+    'adminContent.imagery.notice.drawingSheets': 'Seria se desenează din nou cu punctele fiecărei foi. Apare la Lucru.',
 } as const;
 
 export type AdminGeorefKey = keyof typeof ro;
