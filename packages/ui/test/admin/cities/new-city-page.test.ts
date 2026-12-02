@@ -244,6 +244,7 @@ describe('<hcm-new-city-page>: the city found, the id and the done screen', () =
     it.each([
         ['validation.tooSmall', 'too small'],
         ['validation.tooBig', 'too large'],
+        ['validation.bounds', 'West must be less than east'],
     ] as const)('badPath_aRectangleThatIs %s SaysWhyAndCreateWaits @S-A50-BAD-AREA', async (problem, words) => {
         const { element } = await newCityPage(cityState({ nameRo: 'Cluj', cityId: 'cluj', bounds: AREA, problem }));
 
