@@ -220,7 +220,6 @@ async function paramsOf(deps: RegeorefDeps, regeoref: Regeoref): Promise<Record<
     const recordFrom = await recordChain(deps.documents, regeoref.cityId, base);
     const layout = regeoref.fullResolution === true ? await redrawLayout(deps.documents, regeoref.cityId, recordFrom) : undefined;
     const laid = layout === undefined ? {} : { layout };
-    const sheets = regeoref.sheetsFrom === undefined ? {} : { sheetsFrom: regeoref.sheetsFrom };
     return {
         basedOn: base.jobId,
         originalArchiveId: archive.archiveId,
@@ -228,7 +227,7 @@ async function paramsOf(deps: RegeorefDeps, regeoref: Regeoref): Promise<Record<
         recordFrom,
         ...full,
         ...laid,
-        ...sheets,
+        ...sheetsOf(regeoref),
     };
 }
 

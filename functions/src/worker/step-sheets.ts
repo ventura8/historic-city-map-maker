@@ -30,15 +30,12 @@ export async function sheetIds(deps: SheetDeps, scope: JobScope, collection: str
 
 /** `create {path, data}` of the run's own sheet: written whole (a run again writes it again), refused when it fails its schema. */
 export async function createSheet(deps: SheetDeps, path: string, data: Readonly<Record<string, unknown>>): Promise<Response> {
-    const result = storable(data)
-        ? validate(versionSheetDocSchema, { ...data, updatedBy: PIPELINE_WRITER, updatedAt: at(deps.clock.now()) })
-        : undefined;
-    if (result?.ok !== true) {
-        throw new ApiError(
-            'apiError.invalidRequest',
-            undefined,
-            result?.ok === false ? result.issues : [{ path: 'data', code: 'validation.value' }],
-        );
+    if (!storable(data)) {
+        throw new ApiError('apiError.invalidRequest', undefined, [{ path: 'data', code: 'validation.value' }]);
+    }
+    const result = validate(versionSheetDocSchema, { ...data, updatedBy: PIPELINE_WRITER, updatedAt: at(deps.clock.now()) });
+    if (!result.ok) {
+        throw new ApiError('apiError.invalidRequest', undefined, result.issues);
     }
     await deps.documents.set(path, versionSheetDocSchema, result.value);
     return { created: true };

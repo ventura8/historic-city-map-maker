@@ -188,7 +188,7 @@ function isCityVersion({ cityId }: JobScope, path: string): boolean {
 }
 
 /** M20 §23: the version whose sheets a regeoref reads (`params.sheetsFrom`, well-formed parameters only), else undefined. */
-export function sheetsFromOf(job: JobDoc): string | undefined {
+function sheetsFromOf(job: JobDoc): string | undefined {
     const params = job.type === 'regeoref' ? validate(regeorefParamsSchema, job.params) : undefined;
     return params?.ok === true ? params.value.sheetsFrom : undefined;
 }

@@ -112,10 +112,9 @@ export const en: ApiMessages = {
     'apiError.imagery.locateFilesElsewhere': 'The working files stayed where this frame ran. Move it back, or add points.',
     'apiError.imagery.layoutStale': 'The app laid the tiles out again meanwhile. Your changes were not saved: look at the new layout.',
     'apiError.imagery.layoutWaits': "Arrange this series' tiles first, then add points to the joined picture.",
-    'apiError.imagery.notSeries': 'Only a map made of several sheets can be fitted sheet by sheet. Use Save points for this map instead.',
+    'apiError.imagery.notSeries': 'Only a map of several sheets is fitted sheet by sheet. For this map, use Save points.',
     'apiError.imagery.gcpOutsideSheet': 'A point lies outside this sheet. Move it onto the sheet, or open the sheet it belongs to.',
-    'apiError.imagery.allSheetsExcluded':
-        'Every sheet is excluded, so there is nothing to draw. Bring back at least one sheet with Include sheet.',
+    'apiError.imagery.allSheetsExcluded': 'Every sheet is excluded, so nothing is drawn. Bring one back with Include sheet.',
     'apiError.imagery.mapboxFinishing': 'Mapbox is already processing the layer: it can no longer be cancelled.',
     'apiError.imagery.workerLost': 'Your computer stopped again, so this try counts. Keep it on and plugged in: the job resumes then.',
     'apiError.imagery.workerLostAgain': 'This computer stopped again here (low memory?). Other computers go first; else retry in 15 min.',

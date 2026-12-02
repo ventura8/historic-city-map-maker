@@ -68,14 +68,20 @@ def _records(ctx: JobContext, collection: str) -> dict[int, Record]:
     return records
 
 
+def _plans(records: Mapping[int, Record]) -> tuple[dict[int, SheetFit], frozenset[int]]:
+    """The sheets with their own fit, and the excluded ones."""
+    fits = {index: _fit(record) for index, record in records.items()}
+    own = {index: fit for index, fit in fits.items() if fit is not None}
+    return own, frozenset(index for index, record in records.items() if record.get("excluded") is True)
+
+
 def read_sheets(ctx: JobContext) -> tuple[SheetPlans, dict[int, Record]]:
     """The sheets of `sheetsFrom` as warp plans, and their records by index (to carry their pairs and exclusions over)."""
     version_id = sheets_from(ctx)
     if version_id is None:
         return SheetPlans(), {}
     records = _records(ctx, _collection(ctx, version_id))
-    own = {index: fit for index, record in records.items() if (fit := _fit(record)) is not None}
-    excluded = frozenset(index for index, record in records.items() if record.get("excluded") is True)
+    own, excluded = _plans(records)
     ctx.log.info(f"the sheets of {version_id}: {len(own)} with their own points, {len(excluded)} left out", ctx.step)
     return SheetPlans(own, excluded), records
 

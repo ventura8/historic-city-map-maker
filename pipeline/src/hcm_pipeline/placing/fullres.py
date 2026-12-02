@@ -408,6 +408,11 @@ def native_plan(source: Path, pairs: Sequence[Pair], tps: bool, nearest: bool) -
     return WarpPlan(pairs, min(_source_m(part, placer) for part in parts), tps, nearest)
 
 
+def _lost(sheets: SheetPlans) -> str:
+    """M20 §23: what the reduced canvas loses when the sheets had their own points or exclusions."""
+    return _SHEETS_LOST if sheets.own or sheets.excluded else ""
+
+
 def warp_composite(source: Path, target: Path, plan: WarpPlan, log: Callable[[str], None], sheets: SheetPlans = NO_SHEETS) -> Path:
     """`source` (a canvas, or any picture) warped by the plan: from its parts' originals when it records them and they can be read,
     else the picture itself, the reason logged (`log`)."""
@@ -423,5 +428,5 @@ def warp_composite(source: Path, target: Path, plan: WarpPlan, log: Callable[[st
             return warp_parts(parts, size, target, plan, sheets)
         except RuntimeError as error:
             reason = f"warping the originals failed ({error})"
-    log(f"{reason}: the reduced canvas is warped instead{_SHEETS_LOST if sheets.own or sheets.excluded else ''}")
+    log(f"{reason}: the reduced canvas is warped instead{_lost(sheets)}")
     return warp_by_pairs(source, target, plan)

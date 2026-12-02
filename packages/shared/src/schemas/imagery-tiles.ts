@@ -281,6 +281,3 @@ export function helpItemsOf(versions: readonly HelpVersionInput[]): readonly Hel
     const items = versions.filter((version) => version.state === 'needs_gcps').map(helpItemOf);
     return [...items].sort((left, right) => HELP_ITEM_CODES.indexOf(left.code) - HELP_ITEM_CODES.indexOf(right.code));
 }
-
-/** M20 §23: a series' sheets, each with its own pairs, beside the tiles of the series they are cut from. */
-export * from './imagery-sheets.js';
