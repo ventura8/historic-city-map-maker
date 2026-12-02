@@ -176,12 +176,16 @@ const ROWS: Readonly<Record<string, Row>> = {
     },
     'cities/{city}/layerVersions/{version}': serverOwned(FIRESTORE_PATHS.layerVersions(CITY_ID), 'job-1966', layerVersionDoc),
     // M20 §23: an archive version's sheets, each with its own pairs, server-written.
-    'cities/{city}/layerVersions/{version}/sheets/{sheet}': serverOwned(FIRESTORE_PATHS.versionSheets(CITY_ID, 'job-1966'), 's0007', () => ({
-        index: 7,
-        name: 'Atlas/pag-008.tif',
-        box: { x: 0, y: 0, width: 400, height: 600 },
-        ...systemStamp('imagery'),
-    })),
+    'cities/{city}/layerVersions/{version}/sheets/{sheet}': serverOwned(
+        FIRESTORE_PATHS.versionSheets(CITY_ID, 'job-1966'),
+        's0007',
+        () => ({
+            index: 7,
+            name: 'Atlas/pag-008.tif',
+            box: { x: 0, y: 0, width: 400, height: 600 },
+            ...systemStamp('imagery'),
+        }),
+    ),
     'cities/{city}/jobs/{job}/logs/{line}': serverOwned(FIRESTORE_PATHS.jobLogs(CITY_ID, 'j1'), '000001', jobLogDoc),
     'cities/{city}/usgsScenes/{scene}': {
         collection: FIRESTORE_PATHS.usgsScenes(CITY_ID),

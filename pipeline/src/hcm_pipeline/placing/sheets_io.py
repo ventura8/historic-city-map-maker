@@ -70,9 +70,15 @@ def _records(ctx: JobContext, collection: str) -> dict[int, Record]:
 
 def _plans(records: Mapping[int, Record]) -> tuple[dict[int, SheetFit], frozenset[int]]:
     """The sheets with their own fit, and the excluded ones."""
-    fits = {index: _fit(record) for index, record in records.items()}
-    own = {index: fit for index, fit in fits.items() if fit is not None}
-    return own, frozenset(index for index, record in records.items() if record.get("excluded") is True)
+    own: dict[int, SheetFit] = {}
+    excluded: set[int] = set()
+    for index, record in records.items():
+        fit = _fit(record)
+        if fit is not None:
+            own[index] = fit
+        if record.get("excluded") is True:
+            excluded.add(index)
+    return own, frozenset(excluded)
 
 
 def read_sheets(ctx: JobContext) -> tuple[SheetPlans, dict[int, Record]]:

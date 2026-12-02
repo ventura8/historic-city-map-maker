@@ -318,7 +318,6 @@ export type * from './schemas/imagery-archive.js';
 export { helpFlagsOf, relayoutable, restitchable, STITCH_METHODS, STITCHED_PREVIEW_MAX_PX } from './schemas/imagery-help.js';
 export { stitchedSchema, type HelpFlags, type RestitchInput, type Stitched } from './schemas/imagery-help.js';
 export * from './schemas/imagery-tiles.js';
-export * from './schemas/imagery-sheets.js';
 // M5: many cities, the static export, engine releases on jsDelivr (every export public; `test/index.test.ts` lists them).
 export * from './schemas/cities.js';
 export * from './schemas/city-export.js';
