@@ -127,6 +127,26 @@ describe('provision: run', () => {
         expect(harness.backend.recordCloud).toHaveBeenCalledTimes(1);
     });
 
+    it('badPath_aRefusedItemKeepsItsRowWhenTheServerStillHoldsItOk', async () => {
+        const { harness, ctx, flow } = setup('normal');
+        // The server never receives the refused item: its status holds the item's older state, here `ok`.
+        harness.backend.recordCloud.mockResolvedValueOnce({
+            status: statusView({ provision: { state: 'ok', checkedAt: null, items: provisionedItems() } }),
+        });
+        harness.cloud.provision.mockImplementationOnce(
+            reporting([
+                { id: 'apis', state: 'ok' },
+                { id: 'secrets', state: 'invalid', detail: 'adminShell.session.googleExpired' },
+            ]),
+        );
+
+        await flow.run();
+
+        expect(ctx.state().provision.items.find((item) => item.id === 'secrets')?.state).toBe('invalid');
+        expect(ctx.state().provision.items.find((item) => item.id === 'apis')?.state).toBe('ok');
+        expect(ctx.state().steps.provision.needsContinue).toBe(true);
+    });
+
     it('badPath_aClosedPopupRunsNothing', async () => {
         const { harness, flow } = setup();
         harness.google.answer = () => Promise.resolve(null);

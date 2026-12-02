@@ -188,6 +188,7 @@ class Provision implements ProvisionFlow {
             this.settle(true);
             await mode.recordAfter;
             await this.record([...reported.values()]);
+            this.keepRefused([...reported.values()], mode.doctor);
             this.ctx.patchStep('provision', { busy: false });
             this.failIfExpired([...reported.values()]);
         } catch (error) {
@@ -204,6 +205,16 @@ class Provision implements ProvisionFlow {
         if (reported.some(refused)) {
             this.ctx.fail('provision', googleFailure({ kind: 'unauthorized' }));
         }
+    }
+
+    /**
+     * The rows Google refused (401) keep this run's result after the record: the server never receives a refused item, so
+     * its status holds the item's older state, which may be `ok` (S-A04-BAD-TOKEN-EXPIRED-MID-RUN, 2026-12-02).
+     */
+    private keepRefused(reported: readonly ProvisionItemResult[], doctor: boolean): void {
+        reported.filter(refused).forEach((item) => {
+            this.onItem(item, doctor);
+        });
     }
 
     /** An item's result on its row; the doctor's 401 is no news of the item (finding 34): its row keeps what it showed. */
