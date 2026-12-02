@@ -4,6 +4,7 @@ import {
     FIRESTORE_PATHS,
     archiveDocSchema,
     archiveIssueSchema,
+    localImportDocSchema,
     type ArchiveDoc,
     type CallableRequest,
     type CallableResponse,
@@ -15,6 +16,7 @@ import { defineCallable, type CallableDeps } from '../api/callable.js';
 import type { DocumentTransaction } from '../ports/documents.js';
 import type { Ports } from '../ports/index.js';
 import { at, requireWorker, type WorkerCall } from './holder.js';
+import { moved, requireReading } from './local-import.js';
 import { paired } from './pairing.js';
 
 export type ArchiveReportDeps = Pick<Ports, 'documents' | 'clock' | 'log'>;
@@ -55,10 +57,24 @@ async function writeReport(transaction: DocumentTransaction, request: Request, c
     await requireWorker(transaction, call);
     const path = FIRESTORE_PATHS.archive(request.cityId, request.archiveId);
     const before = await transaction.get(path, archiveDocSchema);
+    const scanned = await scannedItem(transaction, request, call, now);
     if (before?.jobs !== undefined) {
         throw new ApiError('apiError.imagery.archiveImported');
     }
     await transaction.set(path, archiveDocSchema, reportOf(request, call, before, now));
+    if (scanned !== undefined) {
+        await transaction.set(FIRESTORE_PATHS.localImport(request.cityId, scanned.id), localImportDocSchema, scanned.item);
+    }
+}
+
+/** M20 §23: the queued replacement this archive was read for, as it becomes once reported (`scanned`, with the archive's id). */
+async function scannedItem(transaction: DocumentTransaction, request: Request, call: WorkerCall, now: Date) {
+    const id = request.localImportId;
+    if (id === undefined) {
+        return undefined;
+    }
+    const item = await requireReading(transaction, call, id);
+    return { id, item: moved(item, { state: 'scanned', archiveId: request.archiveId }, call.uid, now) };
 }
 
 /** The sample of skipped paths, after the report: the last scan's rows beyond this one's are removed (a sample, not a record). */

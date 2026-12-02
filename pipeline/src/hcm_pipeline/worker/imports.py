@@ -158,18 +158,23 @@ class ImportRoutes:
     def scanned(self, archive_id: str, body: Mapping[str, object]) -> dict[str, object]:
         context = report.Context(_latitude(body.get("latitude")), self.now().year, Sidecar())
         made = self.store.scan(archive_id, context, self._progress(archive_id))
-        sent: dict[str, object] = {
-            "archiveId": archive_id,
-            "name": str(body.get("name") or archive_id)[:200],
-            "source": "zip" if body.get("source") == "zip" else "folder",
-            "fileCount": sum(made.skipped.values()) + sum(int(str(each["files"])) for each in made.series),
-            "bytes": made.total_bytes,
-            "series": made.series,
-            "skipped": made.skipped,
-            "issues": made.issues,
-        }
-        self.report(sent)
+        name = str(body.get("name") or archive_id)
+        self.report(report_body(archive_id, name, "zip" if body.get("source") == "zip" else "folder", made))
         return {"state": "reported", "series": len(made.series), "skipped": made.skipped}
+
+
+def report_body(archive_id: str, name: str, source: str, made: report.Report) -> dict[str, object]:
+    """`worker.archiveReport`'s body for a scanned archive (the caller adds the city and the worker)."""
+    return {
+        "archiveId": archive_id,
+        "name": name[:200],
+        "source": source,
+        "fileCount": sum(made.skipped.values()) + sum(int(str(each["files"])) for each in made.series),
+        "bytes": made.total_bytes,
+        "series": made.series,
+        "skipped": made.skipped,
+        "issues": made.issues,
+    }
 
 
 def _latitude(value: object) -> float:

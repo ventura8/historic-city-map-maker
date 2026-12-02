@@ -32,7 +32,7 @@ set -u
 
 # This file's version: the first 12 hex digits of the SHA-256 of both starter templates with this line emptied
 # (scripts/site/src/admin/starter.ts; a test fails when the files change and it does not). The worker gets it as HCM_STARTER.
-STARTER_VERSION=e0afe8c32568
+STARTER_VERSION=aae6950d88e1
 
 HCM_PROJECT='__HCM_PROJECT__'
 HCM_CITY='__HCM_CITY__'
@@ -762,9 +762,21 @@ worker_memory() {
 	printf '%s' "$((total * WORKER_MEMORY_PCT / 100))"
 }
 
+# M20 §23: the owner's Downloads, the one folder a queued "replace a layer from a file" may read, mounted read-only (the worker's
+# own guard refuses everything outside it, archive/localpath.py). Empty when there is none, or its name would break the mount.
+downloads_dir() {
+	dir=$(xdg-user-dir DOWNLOAD 2>/dev/null || true)
+	[ -n "$dir" ] && [ "$dir" != "$HOME" ] || dir="$HOME/Downloads"
+	case "$dir" in
+	*[,=\;:]*) return ;;
+	/*) [ -d "$dir" ] && printf '%s' "$dir" ;;
+	esac
+}
+
 # The worker in the foreground, from the image $1: capped in memory (no swap beyond it), light against other containers.
 start_worker() {
 	image=$1
+	downloads=$(downloads_dir)
 	set -- --cpu-shares "$WORKER_CPU_SHARES"
 	memory=$(worker_memory)
 	if [ -n "$memory" ]; then
@@ -774,7 +786,9 @@ start_worker() {
 		set -- "$@" -e "GDAL_NUM_THREADS=$HCM_WORKER_THREADS"
 	fi
 	docker run --restart unless-stopped --name "$NAME" "$@" -p "127.0.0.1:$PORT:$PORT" -v "$NAME:/work" \
-		-v "$AI_FILES:/ai/files" -v "$AI_BOX:/ai/box" -e HCM_STARTER="$STARTER_VERSION" -e HCM_STARTER_UPDATE="$update_said" \
+		-v "$AI_FILES:/ai/files" -v "$AI_BOX:/ai/box" ${downloads:+--mount} ${downloads:+"type=bind,src=$downloads,dst=/host/downloads,readonly"} \
+		${downloads:+-e} ${downloads:+"HCM_LOCAL_FOLDERS=$downloads=/host/downloads"} \
+		-e HCM_STARTER="$STARTER_VERSION" -e HCM_STARTER_UPDATE="$update_said" \
 		-e HCM_DOCKER_ARCH="$(docker_arch)" -e HCM_AI_VARIANT="$(ai_variant)" -e HCM_HOST_NAME="$(host_name)" \
 		-e HCM_HOST_OS="$(host_os)" -e HCM_REMOVABLE=1 "$image" \
 		worker --city "$HCM_CITY" --project "$HCM_PROJECT" --supervised --image "sha256:${image##*@sha256:}"

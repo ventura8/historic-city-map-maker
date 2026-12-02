@@ -78,7 +78,7 @@ describe('the function registry', () => {
 
         // Finding 72: `worker.image` too, which the starter file's supervisor asks (it reads one record, writes nothing).
         expect(none.map(([name]) => name)).toEqual(['worker.device', 'worker.pair', 'worker.image']);
-        // M20: the scan's report, which the paired worker sends for its archive.
+        // M20: the scan's report, which the paired worker sends for its archive; §23: a local replacement it refused.
         expect(paired.map(([name]) => name)).toEqual([
             'worker.hello',
             'worker.claim',
@@ -87,6 +87,7 @@ describe('the function registry', () => {
             'worker.end',
             'worker.archiveReport',
             'worker.archiveCopy',
+            'worker.localImportFailed',
         ]);
     });
 

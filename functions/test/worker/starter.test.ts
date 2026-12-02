@@ -238,6 +238,28 @@ describe('the supervisor (finding 74 of 2026-11-03)', () => {
         expect(free.runs[0]).not.toContain('--memory');
     });
 
+    it('happyPath_theOwnersDownloadsIsTheOneFolderAReplacementMayReadMountedReadOnly @S-A236-HAPPY-DOWNLOADS', async () => {
+        const home = mkdtempSync(join(tmpdir(), 'hcm-home-'));
+        mkdirSync(join(home, 'Downloads'));
+
+        const { runs } = await supervise(WORKER_OUTDATED_EXIT, { HOME: home }, { 'xdg-user-dir': 'exit 1' });
+
+        const downloads = join(home, 'Downloads');
+        expect(runs[0]).toContain(
+            `--mount type=bind,src=${downloads},dst=/host/downloads,readonly -e HCM_LOCAL_FOLDERS=${downloads}=/host/downloads`,
+        );
+    });
+
+    it('badPath_noDownloadsOrANameThatWouldBreakTheMountMountsNothing @S-A236-BAD-DOWNLOADS', async () => {
+        const none = await supervise(WORKER_OUTDATED_EXIT, {}, { 'xdg-user-dir': 'exit 1' });
+        const odd = await supervise(WORKER_OUTDATED_EXIT, {}, { 'xdg-user-dir': "printf '%s' /tmp/a,b" });
+
+        for (const { runs } of [none, odd]) {
+            expect(runs[0]).not.toContain('--mount');
+            expect(runs[0]).not.toContain('HCM_LOCAL_FOLDERS');
+        }
+    });
+
     it('happyPath_theWorkerIsToldWhichSidecarThisComputerGetsByItsNvidiaCard @S-P07-HAPPY-CPU-IMAGE', async () => {
         const none = await supervise(WORKER_OUTDATED_EXIT, {}, { 'nvidia-smi': 'exit 127' });
         const card = await supervise(

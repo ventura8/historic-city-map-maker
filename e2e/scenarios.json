@@ -27092,6 +27092,105 @@
             "tier": "functions",
             "status": "exists",
             "notes": "M20 §23. Tests: functions/test/imagery/queue-local.test.ts."
+        },
+        {
+            "id": "S-A236-HAPPY-CLAIM",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "happy",
+            "title": "A worker's hello claims the oldest queued replacement of its own computer",
+            "asserts": "a claimLocal hello from nuc gets the oldest item naming nuc or no computer, marked reading for it; an item of another computer stays queued; a worker that restarted gets its own reading item again",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §23. Tests: functions/test/worker/local-import.test.ts."
+        },
+        {
+            "id": "S-A236-BAD-CLAIM-OTHER",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "bad",
+            "title": "Another computer's item, one another worker reads, or a hello that does not ask claims nothing",
+            "asserts": "an item for w5090 is not claimed by nuc; an item reading for another worker or failed is not offered; a hello without claimLocal claims nothing",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §23. Tests: functions/test/worker/local-import.test.ts."
+        },
+        {
+            "id": "S-A236-BAD-WORKER-REFUSED",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "bad",
+            "title": "A path the worker refused ends its item failed with the reason",
+            "asserts": "worker.localImportFailed outside-folders -> the item failed with that reason; another worker's item -> notHolder; a missing item -> notFound; a server reason -> invalid-argument",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §23. Tests: functions/test/worker/local-import.test.ts."
+        },
+        {
+            "id": "S-A236-HAPPY-DOWNLOADS",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "happy",
+            "title": "The starter mounts the owner's Downloads read-only as the one folder a replacement may read",
+            "asserts": "a home with Downloads -> --mount type=bind,...,dst=/host/downloads,readonly and HCM_LOCAL_FOLDERS=<Downloads>=/host/downloads",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §23. Tests: functions/test/worker/starter.test.ts."
+        },
+        {
+            "id": "S-A236-BAD-DOWNLOADS",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "bad",
+            "title": "No Downloads, or a name that would break the mount, mounts nothing",
+            "asserts": "no Downloads folder, or one whose name has a comma -> no --mount and no HCM_LOCAL_FOLDERS",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §23. Tests: functions/test/worker/starter.test.ts."
+        },
+        {
+            "id": "S-P20-HAPPY-LOCAL-GUARD",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A path inside the allowed folders is read as a picture or a zip judged by its bytes",
+            "asserts": "a JPEG, a TIFF named .368 and a PNG with no extension in Downloads are picked; a zip's entry or folder is picked with its plain entry; a link that stays inside is followed",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M20 §23. Tests: pipeline/tests/unit/test_localpath.py."
+        },
+        {
+            "id": "S-P20-BAD-LOCAL-GUARD",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A path the cloud names outside the allowed folders, through a link, with .., to a device or of the wrong type is never read",
+            "asserts": "~/.ssh, /etc/passwd, a sibling folder -> outside-folders; .. or a relative or Windows path -> path-parent or path-relative; a symlink to a secret or out of the folder -> outside-folders; a FIFO, a socket, a folder, /dev/zero -> not-a-file; a key named .jpg, a PDF named .tif, an empty file -> wrong-type",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M20 §23. Tests: pipeline/tests/unit/test_localpath.py."
+        },
+        {
+            "id": "S-P20-HAPPY-LOCAL-REPLACE",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A claimed replacement is copied in, scanned and reported with its item",
+            "asserts": "the hello asks claimLocal; a picture becomes an archive whose report names the item; a zip folder is read in place for its entries only",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M20 §23. Tests: pipeline/tests/unit/test_local_imports.py."
+        },
+        {
+            "id": "S-P20-BAD-LOCAL-REPLACE",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A refused path, an empty entry or a broken scan fails the item and leaves nothing",
+            "asserts": "a path outside the folders -> worker.localImportFailed outside-folders, no archive; an entry that names nothing -> zip-entry and the archive's folder removed; a broken zip -> unreadable; a refused report or a broken scan -> scan-failed",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M20 §23. Tests: pipeline/tests/unit/test_local_imports.py."
         }
     ]
 }

@@ -50,5 +50,7 @@ export const workerLocalImportFailedRequestSchema = z.strictObject({
 });
 export const workerLocalImportFailedResponseSchema = z.strictObject({ itemId: localImportIdSchema });
 
+export * from '../schemas/local-import.js';
+
 export type ImageryQueueLocalReplaceRequest = z.infer<typeof imageryQueueLocalReplaceRequestSchema>;
 export type LocalImportClaim = z.infer<typeof localImportClaimSchema>;

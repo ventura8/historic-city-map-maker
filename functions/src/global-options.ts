@@ -139,6 +139,7 @@ export const RUNTIME_ACCOUNTS: Readonly<Record<FunctionName, RuntimeAccount>> = 
     // Finding 73: the starter file itself, filled from the templates beside the bundle (no Google call).
     'worker.starter': 'fn-admin',
     'worker.archiveReport': 'fn-admin',
+    'worker.localImportFailed': 'fn-admin',
     'worker.archiveCopy': 'fn-admin',
 };
 

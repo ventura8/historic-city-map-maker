@@ -79,10 +79,12 @@ class ArchiveStore:
         _write(target, chunks, length)
         return relative
 
-    def extract(self, archive_id: str, zip_path: Path, limits: zipread.ZipLimits | None = None) -> zipread.ZipResult:
-        """A zip the owner chose, read in place and written under `x/` (every entry checked)."""
+    def extract(
+        self, archive_id: str, zip_path: Path, limits: zipread.ZipLimits | None = None, wanted: Callable[[str], bool] | None = None
+    ) -> zipread.ZipResult:
+        """A zip the owner chose, read in place and written under `x/` (every entry checked; only the `wanted` ones when given)."""
         root = self.files(archive_id)
-        return zipread.extract(zip_path, root, shutil.disk_usage(root).free, limits)
+        return zipread.extract(zip_path, root, shutil.disk_usage(root).free, limits, wanted)
 
     def rows(self, archive_id: str, progress: Progress | None = None) -> list[FileRow]:
         """Every regular file under `x/` (links are never followed), probed; batch 4: `progress(read, total)` after each."""

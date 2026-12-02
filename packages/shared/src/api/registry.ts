@@ -354,6 +354,7 @@ export const WORKER_CALLABLE_NAMES = [
     'worker.end',
     'worker.archiveReport',
     'worker.archiveCopy',
+    'worker.localImportFailed',
     'worker.device',
     'worker.pair',
     'worker.image',

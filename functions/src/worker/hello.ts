@@ -14,10 +14,20 @@ import {
 import type { VerifiedCaller } from '../api/access.js';
 import { defineCallable, type CallableDeps } from '../api/callable.js';
 import type { Ports } from '../ports/index.js';
-import { at, ownWorker, requireGreen } from './holder.js';
+import { at, ownWorker, requireGreen, type WorkerCall } from './holder.js';
+import { claimLocalImport } from './local-import.js';
 import { imageState, paired, type ImageState } from './pairing.js';
 
 export type HelloDeps = Pick<Ports, 'documents' | 'clock' | 'log' | 'jobs'>;
+
+/** M20 §23: a hello that asks (`claimLocal`) also claims the next queued replacement of this computer. */
+async function localFields(deps: HelloDeps, call: WorkerCall, request: CallableRequest<'worker.hello'>) {
+    if (request.claimLocal !== true) {
+        return {};
+    }
+    const claimed = await claimLocalImport(deps, call, request.host?.name);
+    return claimed === undefined ? {} : { localImport: claimed };
+}
 
 /**
  * `worker.hello` (`docs/research/M7-local-worker.md` §1.2, §2.4): a worker process introduces itself before it claims
@@ -28,7 +38,8 @@ export type HelloDeps = Pick<Ports, 'documents' | 'clock' | 'log' | 'jobs'>;
  * and whether the worker's is outdated (it then claims nothing until the owner runs the admin's new command). Finding 72:
  * a worker the starter's supervisor runs names its image (`image`), which is then the one compared (and recorded). M10: it also says
  * its local AI's state (`ai`), again whenever that changes; `<hcm-worker-panel>` shows it. W5: the computer's name and starter
- * version (`host`), for the admin's list of the city's computers.
+ * version (`host`), for the admin's list of the city's computers. M20 §23: a hello with `claimLocal` (the worker's local-imports
+ * thread) is also answered with the next queued replacement of this computer (`localImport`), already `reading` for it.
  */
 async function workerHello(
     deps: HelloDeps,
@@ -36,7 +47,7 @@ async function workerHello(
     request: CallableRequest<'worker.hello'>,
 ): Promise<CallableResponse<'worker.hello'>> {
     await requireGreen(deps.documents);
-    const call = { cityId: request.cityId, workerId: request.workerId, uid: caller.uid };
+    const call: WorkerCall = { cityId: request.cityId, workerId: request.workerId, uid: caller.uid };
     const now = at(deps.clock.now());
     const path = FIRESTORE_PATHS.worker(request.cityId, request.workerId);
     const images = await imageState(deps, caller, request.cityId, request.image);
@@ -64,7 +75,7 @@ async function workerHello(
     });
     const image = images.installed === undefined ? {} : { image: images.installed };
     const timing = { pollSeconds: WORKER_POLL_SECONDS, idlePollSeconds: WORKER_IDLE_POLL_SECONDS, heartbeatSeconds: HEARTBEAT_SECONDS };
-    return { ...timing, ...image, outdated: images.outdated };
+    return { ...timing, ...image, outdated: images.outdated, ...(await localFields(deps, call, request)) };
 }
 
 /** A paired worker's document names its pairing, its image and whether that is still the installed one (finding 67). */

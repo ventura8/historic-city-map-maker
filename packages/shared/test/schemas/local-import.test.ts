@@ -5,7 +5,11 @@ import { LOCAL_IMPORT_PENDING, localImportPathSchema } from '../../src/schemas/l
 
 describe('M20 §23 local replacements', () => {
     it('happyPath_aHostPathOrAZipEntryIsARequestThePathSchemaTakes', () => {
-        for (const path of ['/home/owner/Downloads/Bucuresti 1852.jpg', '/home/owner/Downloads/harti.zip:Harti/1895/', 'C:\\Users\\o\\a.tif']) {
+        for (const path of [
+            '/home/owner/Downloads/Bucuresti 1852.jpg',
+            '/home/owner/Downloads/harti.zip:Harti/1895/',
+            'C:\\Users\\o\\a.tif',
+        ]) {
             expect(localImportPathSchema.safeParse(path).success).toBe(true);
         }
         expect([...LOCAL_IMPORT_PENDING].sort()).toEqual(['queued', 'reading', 'scanned']);

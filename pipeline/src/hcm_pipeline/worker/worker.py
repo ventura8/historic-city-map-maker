@@ -17,6 +17,7 @@ import cv2
 import httpx
 
 from hcm_pipeline.archive.intake import ArchiveStore
+from hcm_pipeline.archive.localpath import allowed_folders
 from hcm_pipeline.governor.actuate import Actuators, idle_io
 from hcm_pipeline.governor.budget import Budget
 from hcm_pipeline.governor.governor import Governor, owner_threads
@@ -33,6 +34,7 @@ from hcm_pipeline.worker.device import DevicePairing
 from hcm_pipeline.worker.household import host_on_hello, share_of
 from hcm_pipeline.worker.housekeeping import Housekeeping
 from hcm_pipeline.worker.imports import ImportRoutes
+from hcm_pipeline.worker.local_imports import LocalImports
 from hcm_pipeline.worker.local_store import LocalObjectStore, held_films
 from hcm_pipeline.worker.loop import WorkerLoop
 from hcm_pipeline.worker.page import PageSettings, content_security_policy
@@ -68,6 +70,18 @@ def sharing_thread(
     sharing.profile = lambda: profile_of(governor.budget)
     loop.shares = True
     return sharing
+
+
+def local_imports_of(
+    caller: tuple[WorkerApi, Mapping[str, str]], session: Session, actions: PageActions, store: ArchiveStore
+) -> LocalImports:
+    """M20 §23: the queued replacements of this computer, read only inside the folders its starter allowed (`HCM_LOCAL_FOLDERS`)."""
+    api, ids = caller
+    folders = allowed_folders(os.environ)
+    LOG.info("local replacements read only inside: %s", ", ".join(str(folder.host) for folder in folders) or "no folder (none allowed)")
+    imports = LocalImports(store, folders, lambda name, body: api.call(name, {**ids, **body}), actions.introduction)
+    imports.signed_in = lambda: session.active
+    return imports
 
 
 def new_worker_id() -> str:
@@ -142,6 +156,7 @@ class Worker:
     governor: Governor
     governing: threading.Event
     sharer: Sharer
+    local_imports: LocalImports
 
     @classmethod
     def build(
@@ -197,6 +212,7 @@ class Worker:
         return cls(
             *(session, api, state, actions, server, loop, runtime, client, worker_id, connector, governor, threading.Event()),
             sharing_thread(args, (api, worker_id), (session, governor, loop), archives),
+            local_imports_of((api, ids), session, actions, archives),
         )
 
     def govern(self, lower: Callable[[], None] = idle_io) -> None:
@@ -210,6 +226,7 @@ class Worker:
         """The page in a thread, the loop here, until SIGTERM or Ctrl-C."""
         self.server.start()
         threading.Thread(target=self.sharer.run, name="sharing", daemon=True).start()
+        threading.Thread(target=self.local_imports.run, name="local-imports", daemon=True).start()
         LOG.info(
             "worker %s: open http://localhost:%d/ to see what it does (the admin's command signs it in)", self.worker_id, self.server.port
         )
@@ -223,6 +240,7 @@ class Worker:
         """The page's socket and every client closed (the tokens go with the process)."""
         self.governing.set()
         self.sharer.stop()
+        self.local_imports.stop()
         self.server.stop()
         self.runtime.close()
         self.client.close()

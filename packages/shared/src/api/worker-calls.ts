@@ -12,6 +12,7 @@ import { WORKER_HOST_PATTERN, WORKER_REMOVAL_WHYS, workerAiSchema, workerShareSc
 import { JOB_STATUSES, WORKER_ID_PATTERN } from '../schemas/firestore-ops.js';
 import { ARCHIVE_ID_PATTERN } from '../schemas/imagery-archive.js';
 import { workerArchiveReportRequestSchema, workerArchiveReportResponseSchema } from './archive.js';
+import { localImportClaimSchema, workerLocalImportFailedRequestSchema, workerLocalImportFailedResponseSchema } from './local-import.js';
 import { isoTimeSchema } from './common.js';
 import type { CallableSpec, WorkerCallableName } from './registry.js';
 import {
@@ -72,6 +73,8 @@ export const workerHelloRequestSchema = z.strictObject({
                 .optional(),
         })
         .optional(),
+    /** M20 §23: also claim the next queued replacement of this computer (the worker's local-imports thread asks so). */
+    claimLocal: z.literal(true).optional(),
 });
 export const workerHelloResponseSchema = z.strictObject({
     pollSeconds: z.number().int().min(1),
@@ -82,6 +85,8 @@ export const workerHelloResponseSchema = z.strictObject({
     image: digestSchema.optional(),
     /** A paired worker whose image is not the installed one: it claims nothing until it runs the new command. */
     outdated: z.boolean().optional(),
+    /** M20 §23: the item a `claimLocal` hello claimed, already `reading` for this worker. */
+    localImport: localImportClaimSchema.optional(),
 });
 
 /**
@@ -355,6 +360,8 @@ export const WORKER_CALLABLES = {
     'worker.archiveReport': workerCallable(workerArchiveReportRequestSchema, workerArchiveReportResponseSchema),
     // M20 (2026-11-13): a series' sheets copied through the bucket for another worker; bound to a job the computer does not hold.
     'worker.archiveCopy': workerCallable(workerArchiveCopyRequestSchema, workerArchiveCopyResponseSchema),
+    // M20 §23: a local replacement the worker refused before it became an archive (its path guard, or the read).
+    'worker.localImportFailed': workerCallable(workerLocalImportFailedRequestSchema, workerLocalImportFailedResponseSchema),
     // Finding 67: no sign-in; the one-time code is the credential, the attempts are limited per city.
     'worker.device': {
         access: 'none',

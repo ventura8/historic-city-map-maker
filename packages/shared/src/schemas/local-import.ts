@@ -66,10 +66,13 @@ export const LOCAL_IMPORT_WORKER_REASONS = [
 /** Control characters never belong in a path; the worker refuses everything else it does not like itself. */
 /** True when no character is a control character (below U+0020, or DEL). */
 function printable(text: string): boolean {
-    return [...text].every((char) => {
-        const code = char.codePointAt(0) ?? 0;
-        return code >= 0x20 && code !== 0x7f;
-    });
+    for (let index = 0; index < text.length; index += 1) {
+        const code = text.charCodeAt(index);
+        if (code < 0x20 || code === 0x7f) {
+            return false;
+        }
+    }
+    return true;
 }
 
 export const localImportPathSchema = plainText(LOCAL_IMPORT_PATH_MAX).refine(printable, coded('validation.value'));

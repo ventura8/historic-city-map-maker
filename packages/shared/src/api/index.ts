@@ -22,14 +22,8 @@ export {
     workerArchiveReportResponseSchema,
 } from './archive.js';
 export type { ImageryArchiveImportRequest, WorkerArchiveReportRequest } from './archive.js';
-export {
-    imageryQueueLocalReplaceRequestSchema,
-    imageryQueueLocalReplaceResponseSchema,
-    localImportClaimSchema,
-    workerLocalImportFailedRequestSchema,
-    workerLocalImportFailedResponseSchema,
-} from './local-import.js';
-export type { ImageryQueueLocalReplaceRequest, LocalImportClaim } from './local-import.js';
+// M20 §23: replace a layer from a file on a worker's disk (its schemas and callables).
+export * from './local-import.js';
 export {
     imageryAcceptLayoutRequestSchema,
     imageryLayoutResponseSchema,

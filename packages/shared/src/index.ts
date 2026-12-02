@@ -316,7 +316,6 @@ export { SERIES_ID_PATTERN, layerRightsSchema, opsDailyDocSchema, ARCHIVE_MIN_YE
 export { ARCHIVE_ACTIONS, RIGHTS_LICENCES, LAYER_LICENSES, helpItemSchema, UNCLEAR_CREDIT } from './schemas/imagery-archive.js';
 export { RIGHTS_STATES, gridDocSchema, layerRightsOf, mapThresholdM, rightsSchema } from './schemas/imagery-archive.js';
 export type * from './schemas/imagery-archive.js';
-export * from './schemas/local-import.js';
 export { helpFlagsOf, relayoutable, restitchable, STITCH_METHODS, STITCHED_PREVIEW_MAX_PX } from './schemas/imagery-help.js';
 export { stitchedSchema, type HelpFlags, type RestitchInput, type Stitched } from './schemas/imagery-help.js';
 export * from './schemas/imagery-tiles.js';

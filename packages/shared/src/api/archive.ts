@@ -17,6 +17,7 @@ import {
     archiveSeriesSchema,
     rightsSchema,
 } from '../schemas/imagery-archive.js';
+import { localImportIdSchema } from '../schemas/local-import.js';
 import { cityIdSchema } from '../schemas/paths.js';
 import { coded, idSchema, plainText } from '../schemas/primitives.js';
 
@@ -35,6 +36,8 @@ export const workerArchiveReportRequestSchema = z.strictObject({
     series: z.array(archiveSeriesSchema).max(ARCHIVE_MAX_SERIES),
     skipped: z.partialRecord(z.enum(ARCHIVE_SKIP_REASONS), z.number().int().min(1)),
     issues: z.array(archiveIssueSchema).max(ARCHIVE_ISSUES_MAX),
+    /** M20 §23: the queued replacement this archive was read for (the server then imports its one series over the layer). */
+    localImportId: localImportIdSchema.optional(),
 });
 export const workerArchiveReportResponseSchema = z.strictObject({ archiveId: archiveIdSchema, series: z.number().int().min(0) });
 

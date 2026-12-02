@@ -31,6 +31,8 @@ PAIR: Final = "worker-pair"
 # M20 (docs/research/M20-import-local.md §2.4): a local archive's scan report.
 ARCHIVE_REPORT: Final = "worker-archiveReport"
 ARCHIVE_COPY: Final = "worker-archiveCopy"
+# M20 §23: a local replacement refused before its file became an archive.
+LOCAL_IMPORT_FAILED: Final = "worker-localImportFailed"
 NOT_HOLDER: Final = "apiError.worker.notHolder"
 REFUSED: Final = "apiError.worker.refused"
 REVOKED: Final = "apiError.worker.revoked"

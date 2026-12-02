@@ -1268,3 +1268,12 @@ tests); (d) the admin card, strings, scenarios and tour states (Vitest, Playwrig
 enforced; refusals `apiError.notFound`, `apiError.layers.busy`, `apiError.imagery.localQueued`, `apiError.imagery.localQueueFull`), the
 rule (`localImports/{item}`: staff read, nobody writes) and the audit: one `update` entry in each replaced layer's History naming the
 item (`localImport/<id>`; DECISIONS §271). Tests: `functions/test/imagery/queue-local.test.ts`, the rules' matrix; S-A236-*.
+
+**Built (b).** The worker: `worker/local_imports.py` (a thread beside the job loop asks `worker.hello` with `claimLocal`; one item at a time),
+`archive/localpath.py` (the guard of the security note, with the reasons of `LOCAL_IMPORT_WORKER_REASONS`), `zipread.extract(..., wanted)`
+(an entry, or a folder of entries, read in place; only those count against the free space), and the report's `localImportId`. The server:
+`worker.hello`'s `claimLocal` and `localImport` (`functions/src/worker/local-import.ts`: the oldest item of this computer, `machine` compared
+without case with the starter's host name, marked `reading` in a transaction), `worker.localImportFailed`, and `worker.archiveReport` marking
+the item `scanned`. The allowed folder is the owner's Downloads, mounted read-only by the POSIX starter (`HCM_LOCAL_FOLDERS`; DECISIONS §271).
+Tests: `pipeline/tests/unit/test_localpath.py` (symlinks out, `..`, FIFOs, sockets, devices, folders, wrong bytes, outside paths),
+`pipeline/tests/unit/test_local_imports.py`, `functions/test/worker/local-import.test.ts`, `functions/test/worker/starter.test.ts`.

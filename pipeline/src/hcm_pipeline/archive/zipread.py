@@ -10,7 +10,7 @@ specification says.
 
 import stat
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -73,11 +73,15 @@ def _check_bomb(info: zipfile.ZipInfo, limits: ZipLimits) -> None:
         raise ZipRefusedError(f"entry {entry_name(info)!r} expands too much ({info.file_size} bytes)")
 
 
-def check_directory(archive: zipfile.ZipFile, limits: ZipLimits, free_bytes: int) -> list[zipfile.ZipInfo]:
-    """The entries, once the whole directory passed the limits; `ZipRefusedError` otherwise."""
-    entries = archive.infolist()
-    if len(entries) > limits.max_entries:
-        raise ZipRefusedError(f"{len(entries)} entries, more than {limits.max_entries}")
+def check_directory(
+    archive: zipfile.ZipFile, limits: ZipLimits, free_bytes: int, wanted: Callable[[str], bool] | None = None
+) -> list[zipfile.ZipInfo]:
+    """The entries (only the `wanted` ones, by name, when given), once the directory passed the limits; `ZipRefusedError` otherwise.
+    M20 §23: a replacement reads one entry, or one folder, of a large archive, so only those count against the free space."""
+    every = archive.infolist()
+    if len(every) > limits.max_entries:
+        raise ZipRefusedError(f"{len(every)} entries, more than {limits.max_entries}")
+    entries = every if wanted is None else [info for info in every if wanted(entry_name(info))]
     for info in entries:
         _check_bomb(info, limits)
     total = sum(info.file_size for info in entries)
@@ -116,13 +120,15 @@ def _not_itself(target: tuple[str, Path] | None, itself: Path) -> tuple[str, Pat
     return None if target is None or target[1].resolve() == itself else target
 
 
-def extract(zip_path: Path, root: Path, free_bytes: int, limits: ZipLimits | None = None) -> ZipResult:
+def extract(
+    zip_path: Path, root: Path, free_bytes: int, limits: ZipLimits | None = None, wanted: Callable[[str], bool] | None = None
+) -> ZipResult:
     """Every safe entry of `zip_path` written under `root`; the unsafe ones named in `refused`, directories left out. An entry that
     would land on the zip itself (it lies under `root` while it is read) is refused, never written over the zip."""
     written, refused = list[str](), list[str]()
     itself = zip_path.resolve()
     with zipfile.ZipFile(zip_path) as archive:
-        for info in check_directory(archive, limits or ZipLimits(), free_bytes):
+        for info in check_directory(archive, limits or ZipLimits(), free_bytes, wanted):
             target = _not_itself(_target(info, root), itself)
             if target is None:
                 refused.extend([] if info.is_dir() else [entry_name(info)])
