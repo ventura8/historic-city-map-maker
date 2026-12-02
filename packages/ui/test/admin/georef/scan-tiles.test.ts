@@ -110,15 +110,19 @@ describe('the scan pane holds its sharper scan', () => {
             expect(holder.scene(view, pane, 0.25)).toEqual({ scale: 1, pieces: [] });
         });
         // Not a tiles file: nothing to draw. Dropped while it opens: closed when it arrives.
+        // Each waits for the load it started to settle (`opening`), not a fixed 50 ms, which failed under load (2026-12-02).
         holder.load({ file: new Blob(['short']), scale: 1 }, changed);
-        await new Promise((resolve) => setTimeout(resolve, 50));
+        await holder.opening;
         expect(holder.scene(view, pane, 0.25)).toBeNull();
         holder.load(tiles(), changed);
+        const dropped = holder.opening;
         holder.drop();
         holder.load(null, changed);
-        await new Promise((resolve) => setTimeout(resolve, 50));
+        await dropped;
         expect(holder.scene(view, pane, 0.25)).toBeNull();
-        expect(changes).toBe(4);
+        await vi.waitFor(() => {
+            expect(changes).toBe(4);
+        });
     });
 });
 
