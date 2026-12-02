@@ -90,7 +90,9 @@ def test_happy_path_the_bounded_composite_is_pixel_identical_and_holds_one_part_
     for folder in (store, old, new):
         folder.mkdir()
     stored = [_part(store / f"part-{index}.tif", index) for index in range(PARTS)]
-    small = [measured(Path(shutil.copy(file, new / f"{index}-warped.tif")), TONE_GRID, OWNER_GRID) for index, file in enumerate(stored)]
+    small = [
+        measured(Path(shutil.copy(file, new / f"{index}-warped.tif")), TONE_GRID, OWNER_GRID, 13.6) for index, file in enumerate(stored)
+    ]
     assert list(new.iterdir()) == []
 
     def whole() -> None:

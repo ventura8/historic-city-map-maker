@@ -73,6 +73,34 @@ def test_bad_path_a_frame_with_no_scan_or_points_is_missing(document: dict[str, 
     assert caught.value.params == {"frame": frame}
 
 
+CORNER = {**GCP, "origin": "corner"}
+STAND_IN = {"method": "gcps", "transform": "affine", "gcps": [CORNER] * 4}
+REFUSED = {"refusal": "no-votes", "how": "none"}
+
+
+def test_bad_path_a_frame_calibration_refused_held_by_corner_stand_ins_is_refused() -> None:
+    """22 August 1967: A044's whole film strip was stretched over the city by four corner stand-ins (LESSONS 2026-12-02).
+
+    Scenarios: S-P05-BAD-JOIN-UNPLACED-PART"""
+    with pytest.raises(StepFailedError) as caught:
+        part_of("v", record(georef=STAND_IN, calibration=REFUSED))
+
+    assert caught.value.code == Errors.JOIN_PART_MISSING
+    assert caught.value.params == {"frame": "F039"}
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"georef": STAND_IN},
+        {"georef": {**STAND_IN, "gcps": [CORNER, GCP]}, "calibration": REFUSED},
+        {"georef": {**STAND_IN, "gcps": []}, "calibration": REFUSED},
+    ],
+)
+def test_happy_path_proved_corners_or_matched_points_take_part(fields: dict[str, object]) -> None:
+    assert part_of("v", record(**fields)).entity_id == "F039"
+
+
 def test_happy_path_a_plan_survives_its_file(tmp_path: Path) -> None:
     seam = JoinSeam("a", "b", True, True, 12, 2, 7.5, 40.0, 3.25)
     bare = JoinSeam("b", "c", False, False, 1, 0, 0.0)

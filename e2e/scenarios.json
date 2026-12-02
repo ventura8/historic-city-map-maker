@@ -15768,6 +15768,28 @@
             "notes": "2026-11-30 (a 1990 join asked for 421 GB of 84 GB free; docs/LESSONS.md). Test: pipeline/tests/integration/test_join_streamed.py."
         },
         {
+            "id": "S-P05-BAD-JOIN-FILM-RIM",
+            "behaviour": "P05",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A join's parts keep no black film rim, sprocket strip or holes",
+            "asserts": "two synthetic frames, each with a black sprocket strip and bright holes at its edge -> the strip and its holes cut from each part's alpha, the other part shows over a part's strip, a strip nothing else covers is no data, no black pixel under alpha",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-02 (1 July 1967 went live with black wedges and sprocket strips; docs/LESSONS.md). Test: pipeline/tests/unit/test_join_film_rim.py."
+        },
+        {
+            "id": "S-P05-BAD-JOIN-UNPLACED-PART",
+            "behaviour": "P05",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A join refuses a frame calibration never placed",
+            "asserts": "a part whose calibration was refused and whose points are all corner stand-ins -> the job fails with apiError.imagery.joinPartMissing naming the frame; proved corners or matched points still take part",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-02 (22 August 1967: A044's whole film strip stretched over the city as a smear of columns; docs/LESSONS.md). Test: pipeline/tests/unit/test_join_plan.py."
+        },
+        {
             "id": "S-P05-BAD-NO-FRAMES",
             "behaviour": "P05",
             "area": "pipeline",

@@ -35,6 +35,7 @@ BLEND_HALF_WIDTH_M: Final = 48.0
 CUT_HALF_WIDTH_M: Final = 12.0
 CLOSED_SEAM_M: Final = 15.0
 FULL_ALPHA: Final = 255.0
+KEEP_ALL: Final = 0.999
 FloatImage = numpy.typing.NDArray[numpy.float32]
 
 
@@ -88,6 +89,8 @@ class Layer:
     tone: Tone
     weight: FloatImage
     covers: numpy.typing.NDArray[numpy.bool_]
+    # 1 where the part's pixels count, 0 on its film rim (`join/film_rim.py`), on the owner grid; None keeps every pixel.
+    keep: FloatImage | None = None
 
 
 @dataclass(frozen=True)
@@ -121,6 +124,15 @@ def _read(source: TileSource, box: PixelBox, colour: bool) -> tuple[Patch, UInt8
     return patch, patch.colour if patch.colour is not None else numpy.dstack([patch.grey] * 3)
 
 
+def _kept(layer: Layer, alpha: UInt8Array, box: PixelBox, levels: Levels) -> UInt8Array:
+    """The part's alpha with its film rim cut: a rim pixel is no data, never black (LESSONS 2026-12-02)."""
+    if layer.keep is None:
+        return alpha
+    # Any share of a rim cell cuts the pixel: half a cell of scene lost beats a line of black (LESSONS 2026-12-02).
+    keep = upsampled(layer.keep, levels.owner_ratio, box) >= KEEP_ALL
+    return as_uint8(numpy.where(keep, alpha, 0))
+
+
 @dataclass
 class Totals:
     """A block's running sums: one band, or three for a colour mosaic."""
@@ -141,11 +153,12 @@ class Totals:
     def add(self, layer: Layer, weight: FloatImage) -> None:
         """The part's valid pixels with `weight`."""
         patch, bands = _read(layer.source, self.box, self.colour)
-        counted = weight * (patch.alpha.astype(numpy.float32) / float(FULL_ALPHA))
+        alpha = _kept(layer, patch.alpha, self.box, self.levels)
+        counted = weight * (alpha.astype(numpy.float32) / float(FULL_ALPHA))
         toned = _toned(layer, bands, self.box, self.levels)
         self.total += (counted[:, :, None] if self.colour else counted) * toned
         self.weights += counted
-        self.any_alpha |= patch.alpha > 0
+        self.any_alpha |= alpha > 0
 
     def result(self) -> tuple[UInt8Array, UInt8Array]:
         """The block's bands (grey, or a last axis of red, green and blue) and its alpha."""

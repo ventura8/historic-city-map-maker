@@ -31,6 +31,7 @@ from hcm_pipeline.join.compose import (
     weight_touches,
     write_block,
 )
+from hcm_pipeline.join.film_rim import keep_of
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.rasters import GTIFF_OPTIONS
 
@@ -44,13 +45,17 @@ class Small:
     tone: Raster
     covers: numpy.typing.NDArray[numpy.bool_]
     colour: bool
+    keep: numpy.typing.NDArray[numpy.float32] | None = None
 
 
-def measured(file: Path, tone_grid: Grid, owner_grid: Grid) -> Small:
-    """A warped part's small levels, read the way the whole-file merge read them; the part is deleted."""
+def measured(file: Path, tone_grid: Grid, owner_grid: Grid, cell_m: float) -> Small:
+    """A warped part's small levels, read the way the whole-file merge read them, and its film rim (`join/film_rim.py`); the part
+    is deleted. The rim is no cover: a cell only the rim covered is no data."""
     source = DatasetSource(file)
     try:
-        return Small(source.averaged(tone_grid), source.averaged(owner_grid).alpha > 0, source.colour)
+        owner = source.averaged(owner_grid)
+        keep = keep_of(owner.grey, owner.alpha, cell_m)
+        return Small(source.averaged(tone_grid), (owner.alpha > 0) & (keep > 0), source.colour, keep)
     finally:
         source.close()
         file.unlink(missing_ok=True)
