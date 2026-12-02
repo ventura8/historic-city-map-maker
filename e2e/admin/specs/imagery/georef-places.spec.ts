@@ -1,0 +1,164 @@
+import { readFile } from 'node:fs/promises';
+import type { Page } from '@playwright/test';
+
+import { mapIdle, renderedFeatureIds } from '../../../support/map.js';
+import { expectStateSound } from '../../../support/state-check.js';
+import { adminVisit } from '../../../tour/states.js';
+import { ADMIN_LOCK, expect, test } from '../../support/test.js';
+import { georefText, openGeoreferencer, pairRows, removePair, showPane } from './georef.js';
+import { readyImagery } from './world.js';
+
+// One admin test at a time: the import that needs points runs in the server's world and reads setup/status.
+test.describe.configure({ lock: ADMIN_LOCK });
+test.use({ persona: 'owner', mapOwner: 'owner' });
+
+/**
+ * Placing points on old Bucharest plans (the owner, 2026-12-02): the reference map names churches and landmarks from zoom 13,
+ * "Discard your changes?" is a real modal over full screen, and the page that fills the window gives the panes its height.
+ */
+
+interface ZoomMap {
+    jumpTo(options: { zoom: number }): void;
+}
+
+async function zoomTo(page: Page, zoom: number): Promise<void> {
+    await page.evaluate((to) => {
+        (window as unknown as { __hcmE2e: { maps: ZoomMap[] } }).__hcmE2e.maps.at(-1)?.jumpTo({ zoom: to });
+    }, zoom);
+    await mapIdle(page);
+}
+
+/** Mapbox Streets v8 answered by the synthetic tile (a street, a river, a church and a shop on every tile). */
+async function routeStreets(page: Page): Promise<void> {
+    const tile = await readFile(new URL('../../../fixtures/osm-landmarks.mvt', import.meta.url));
+    await page.route('**/v4/mapbox.mapbox-streets-v8.json*', (route) =>
+        route.fulfill({
+            json: {
+                tilejson: '2.2.0',
+                tiles: ['https://api.mapbox.com/v4/georef-fixture/{z}/{x}/{y}.vector.pbf'],
+                vector_layers: ['road', 'waterway', 'poi_label'].map((id) => ({ id, fields: {} })),
+            },
+        }),
+    );
+    await page.route('**/v4/georef-fixture/**', (route) => route.fulfill({ body: tile, contentType: 'application/x-protobuf' }));
+}
+
+test(
+    'The reference map names churches and landmarks from zoom 13, never shops',
+    { tag: ['@S-A16-HAPPY-GEOREF-LANDMARKS', '@S-A16-BAD-GEOREF-LANDMARKS-FAR'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const imagery = await readyImagery(
+            { emulators: adminWorld.emulators, api: mockApiRequest, upstream },
+            adminWorld.accounts.owner.uid,
+        );
+        await imagery.script({ attempts: [{ outcome: 'no-match' }] });
+        await routeStreets(page);
+        await openGeoreferencer(page, lang);
+        await showPane(page, lang, 'map');
+
+        await zoomTo(page, 14);
+        // The church is drawn (its dot and its name), the shop on the same tile is not.
+        await expect.poll(() => renderedFeatureIds(page, 'georef-landmarks-')).toEqual(['church']);
+        await expectStateSound(page, adminVisit('georef.landmarks', lang));
+
+        // Bad: further out than the whole city's streets, no landmark crowds the map.
+        await zoomTo(page, 12);
+        await expect.poll(() => renderedFeatureIds(page, 'georef-landmarks-')).toEqual([]);
+    },
+);
+
+/** The shell's "Discard your changes?" and its Keep editing. */
+function discardDialog(page: Page, lang: 'ro' | 'en'): ReturnType<Page['getByRole']> {
+    return page.getByRole('dialog', { name: georefText(lang, 'adminContent.common.unsavedTitle') });
+}
+
+/** The dialog is the topmost thing at its own centre and holds the keyboard's focus. */
+async function expectOnTopWithFocus(page: Page, lang: 'ro' | 'en'): Promise<void> {
+    const dialog = discardDialog(page, lang);
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toBeInViewport({ ratio: 1 });
+    const onTop = await dialog.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        let hit: Element | null = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        while (hit?.shadowRoot) {
+            const inner = hit.shadowRoot.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+            if (inner === null || inner === hit) {
+                break;
+            }
+            hit = inner;
+        }
+        return hit !== null && (element === hit || element.contains(hit));
+    });
+    expect(onTop, 'the dialog is above the panes').toBe(true);
+    expect(await page.locator('hcm-dialog[open] :focus').count(), 'the focus is in the dialog').toBeGreaterThan(0);
+}
+
+test(
+    '"Discard your changes?" from full screen is a modal on top with the focus',
+    { tag: ['@S-A16-HAPPY-GEOREF-FULL-DISCARD', '@S-A16-BAD-GEOREF-FULL-DISCARD-KEEP'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const imagery = await readyImagery(
+            { emulators: adminWorld.emulators, api: mockApiRequest, upstream },
+            adminWorld.accounts.owner.uid,
+        );
+        await imagery.script({ attempts: [{ outcome: 'no-match' }] });
+        await openGeoreferencer(page, lang);
+        await removePair(page, lang, 1);
+        await expect(pairRows(page, lang)).toHaveCount(3);
+        const address = page.url();
+        await page.getByRole('button', { name: georefText(lang, 'adminContent.georef.fullScreen') }).click();
+        await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
+
+        // The browser's Back with a pair removed and not saved: full screen leaves, the question is on top and takes the keyboard.
+        await page.goBack();
+        await expectOnTopWithFocus(page, lang);
+        await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
+        await expectStateSound(page, adminVisit('georef.full-discard', lang));
+
+        // Bad: Keep editing stays on the page with the change still there.
+        await page
+            .locator('hcm-dialog[open]')
+            .getByRole('button', { name: georefText(lang, 'adminContent.common.keepEditing') })
+            .click();
+        await expect(discardDialog(page, lang)).toHaveCount(0);
+        expect(page.url()).toBe(address);
+        await expect(pairRows(page, lang)).toHaveCount(3);
+    },
+);
+
+/** The panes' box against the window's height. */
+async function panesFill(page: Page): Promise<{ readonly bottomGap: number; readonly share: number }> {
+    const box = await page.locator('.panes').boundingBox();
+    const height = page.viewportSize()?.height ?? 0;
+    return { bottomGap: height - ((box?.y ?? 0) + (box?.height ?? 0)), share: (box?.height ?? 0) / height };
+}
+
+test(
+    'A page that fills the window gives the scan and the map its full height',
+    { tag: ['@S-A16-HAPPY-GEOREF-FULL-WINDOW-HEIGHT', '@S-A16-BAD-GEOREF-FULL-WINDOW-RESIZED'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const imagery = await readyImagery(
+            { emulators: adminWorld.emulators, api: mockApiRequest, upstream },
+            adminWorld.accounts.owner.uid,
+        );
+        await imagery.script({ attempts: [{ outcome: 'no-match' }] });
+        await page.addInitScript(() => {
+            Element.prototype.requestFullscreen = () => Promise.reject(new TypeError('denied by a policy'));
+        });
+        await page.setViewportSize({ width: 1600, height: 1000 });
+        await openGeoreferencer(page, lang);
+        await page.getByRole('button', { name: georefText(lang, 'adminContent.georef.fullScreen') }).click();
+        await expect(page.getByText(georefText(lang, 'adminContent.georef.fullScreenRefused'))).toBeVisible();
+
+        // The panes reach down to the window's bottom edge and take most of it (they ran 280 px below it).
+        await expect.poll(async () => (await panesFill(page)).share).toBeGreaterThan(0.45);
+        const filled = await panesFill(page);
+        expect(filled.bottomGap).toBeGreaterThanOrEqual(0);
+        expect(filled.bottomGap).toBeLessThanOrEqual(24);
+
+        // Bad: the window made shorter keeps the panes inside it, still to its bottom.
+        await page.setViewportSize({ width: 1600, height: 900 });
+        await expect.poll(async () => (await panesFill(page)).bottomGap).toBeLessThanOrEqual(24);
+        expect((await panesFill(page)).bottomGap).toBeGreaterThanOrEqual(0);
+    },
+);

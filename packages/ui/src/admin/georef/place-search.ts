@@ -58,10 +58,11 @@ export class HcmPlaceSearch extends LitElement {
                 font: inherit;
             }
 
+            /* Rows 8 px apart: a 40 px button's 48 px touch target would overlap the next row's at 4 px (two places found). */
             ul {
                 display: flex;
                 flex-wrap: wrap;
-                gap: 4px 8px;
+                gap: 8px;
                 margin: 8px 0 0;
                 padding: 0;
                 list-style: none;

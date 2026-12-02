@@ -238,6 +238,18 @@ export const IMAGERY_STATES = {
         title: 'Georeferencer: Find a place, the places found under the box',
         visit: 'specs/imagery/georef-map-moves.spec.ts',
     },
+    'georef.place-landmark': {
+        title: 'Georeferencer: Find a place found a museum by its own name, beside the street named after it',
+        visit: 'specs/imagery/georef-map-moves.spec.ts',
+    },
+    'georef.landmarks': {
+        title: 'Georeferencer: the reference map names churches and landmarks from zoom 13, a dot and the name',
+        visit: 'specs/imagery/georef-places.spec.ts',
+    },
+    'georef.full-discard': {
+        title: 'Georeferencer: Back from full screen with points unsaved, "Discard your changes?" on top with the focus',
+        visit: 'specs/imagery/georef-places.spec.ts',
+    },
     'georef.place-none': {
         title: 'Georeferencer: Find a place found nothing in the city and says what to try',
         visit: 'specs/imagery/georef-map-moves.spec.ts',

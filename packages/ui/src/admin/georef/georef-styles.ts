@@ -72,8 +72,15 @@ export const georefStyles = [
             background: var(--md-sys-color-surface, Canvas);
         }
 
+        /* The panes reach the window's bottom from where the actions leave them (\`--panes-top\`, measured by the page; they stayed
+           800 px tall under 480 px of actions and ran below the window, live use 2026-12-02). */
         .page[data-full] .panes {
             block-size: max(320px, calc(100dvh - 200px));
+        }
+
+        /* Wide enough for both panes side by side; a compact window keeps the room above (its actions are taller than it). */
+        .page[data-full] .panes:not([data-compact]) {
+            block-size: max(320px, calc(100dvh - var(--panes-top, 200px) - 16px));
         }
 
         .scan-pane,

@@ -131,7 +131,22 @@ function tileResponse(colour: Rgb, match: RegExpExecArray, size: number, format:
     }));
 }
 
+/** Mapbox Streets v8 (the georeferencer's landmarks and OSM lines): a vector tileset whose tiles are empty unless a test routes its own. */
+const STREETS_TILESET = 'mapbox.mapbox-streets-v8';
+const VECTOR_TILE_PATH = /^\/v4\/mapbox\.mapbox-streets-v8\/\d+\/\d+\/\d+\.vector\.pbf$/;
+const STREETS_TILEJSON: MockResponse = json({
+    tilejson: '2.2.0',
+    id: STREETS_TILESET,
+    minzoom: 0,
+    maxzoom: 16,
+    tiles: [`https://api.mapbox.com/v4/${STREETS_TILESET}/{z}/{x}/{y}.vector.pbf`],
+    vector_layers: ['road', 'waterway', 'poi_label'].map((id) => ({ id, fields: {} })),
+});
+
 function tileJson(tilesetId: string): MockResponse {
+    if (tilesetId === STREETS_TILESET) {
+        return STREETS_TILEJSON;
+    }
     const known = tilesetColour(tilesetId) !== undefined || tilesetId === E2E_BROKEN_TILESET;
     return known
         ? json({
@@ -185,6 +200,7 @@ const MAPBOX_ROUTES: readonly Route[] = [
     [ICONSET_PATH, () => ({ status: 200, type: 'application/x-protobuf', body: new Uint8Array(0) })],
     [FONT_PATH, font],
     [TILEJSON_PATH, (match) => tileJson(String(match[1]))],
+    [VECTOR_TILE_PATH, () => ({ status: 200, type: 'application/x-protobuf', body: new Uint8Array(0) })],
     [TILE_PATH, mapboxTile],
     // Mapbox GL's map-load session (a billed map load), next to the `map.load` event on events.mapbox.com.
     [/^\/map-sessions\/v1$/, () => json({})],

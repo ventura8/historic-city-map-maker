@@ -8293,6 +8293,94 @@
             "notes": "The coordinator, 2026-12-02 (the reference map had no place search). Tests: e2e/admin/specs/imagery/georef-map-moves.spec.ts, packages/ui/test/admin/georef/place-search.test.ts, packages/admin/test/georef/place-search.test.ts, packages/admin/test/map/factory.test.ts."
         },
         {
+            "id": "S-A16-HAPPY-GEOREF-PLACE-LANDMARK",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "happy",
+            "title": "Find a place finds a landmark by its own name",
+            "asserts": "the search asks Mapbox's Search Box (mocked) with poi among its types; 'Muzeul Național Cotroceni' comes back as the museum, not as Șoseaua Cotroceni, and picking it flies the map there",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The owner, 2026-12-02 (placing points on old Bucharest plans). Tests: e2e/admin/specs/imagery/georef-map-moves.spec.ts, packages/ui/test/map/geocoder.test.ts."
+        },
+        {
+            "id": "S-A16-BAD-GEOREF-PLACE-LANDMARK-NO-ADDRESS",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "bad",
+            "title": "A landmark found without an address is listed by its name alone",
+            "asserts": "a Search Box feature with only mapbox_id and no formatted place -> one button named by the landmark alone, still picked and flown to",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The owner, 2026-12-02 (placing points on old Bucharest plans). Tests: e2e/admin/specs/imagery/georef-map-moves.spec.ts, packages/ui/test/map/geocoder.test.ts."
+        },
+        {
+            "id": "S-A16-HAPPY-GEOREF-LANDMARKS",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "happy",
+            "title": "The reference map names churches and landmarks from zoom 13",
+            "asserts": "at zoom 14 the georeferencer's map draws places of worship, monuments, palaces and museums (a dot and the name) from Mapbox Streets v8 (mocked tile), never a shop",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The owner, 2026-12-02 (placing points on old Bucharest plans). Tests: e2e/admin/specs/imagery/georef-places.spec.ts, packages/admin/test/georef/landmarks.test.ts."
+        },
+        {
+            "id": "S-A16-BAD-GEOREF-LANDMARKS-FAR",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "bad",
+            "title": "Far out, the landmarks leave the map clear",
+            "asserts": "at zoom 12, under the landmarks' zoom 13, none is drawn; a second call on the same map adds nothing",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The owner, 2026-12-02 (placing points on old Bucharest plans). Tests: e2e/admin/specs/imagery/georef-places.spec.ts, packages/admin/test/georef/landmarks.test.ts."
+        },
+        {
+            "id": "S-A16-HAPPY-GEOREF-FULL-DISCARD",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "happy",
+            "title": "'Discard your changes?' from full screen is a modal on top with the focus",
+            "asserts": "a pair removed, full screen on, the browser's Back -> full screen leaves, the dialog is fully on screen, topmost at its centre, and the focus is inside it",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The owner, 2026-12-02 (placing points on old Bucharest plans). Tests: e2e/admin/specs/imagery/georef-places.spec.ts, packages/ui/test/admin/georef/georef-page.test.ts."
+        },
+        {
+            "id": "S-A16-BAD-GEOREF-FULL-DISCARD-KEEP",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "bad",
+            "title": "Keep editing after Back from full screen keeps the change",
+            "asserts": "Keep editing closes the dialog; the address and the unsaved pair removal stay",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The owner, 2026-12-02 (placing points on old Bucharest plans). Tests: e2e/admin/specs/imagery/georef-places.spec.ts."
+        },
+        {
+            "id": "S-A16-HAPPY-GEOREF-FULL-WINDOW-HEIGHT",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "happy",
+            "title": "A page that fills the window gives the panes its height",
+            "asserts": "the browser refuses full screen -> the page fills the window and the scan and the map reach its bottom edge, what the actions above leave, over 45 % of a 1000 px window (they ran 280 px below it)",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The owner, 2026-12-02 (placing points on old Bucharest plans). Tests: e2e/admin/specs/imagery/georef-places.spec.ts."
+        },
+        {
+            "id": "S-A16-BAD-GEOREF-FULL-WINDOW-RESIZED",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "bad",
+            "title": "A shorter window keeps the filling panes inside it",
+            "asserts": "the window made shorter while the page fills it -> the panes end at its bottom edge, not below it",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The owner, 2026-12-02 (placing points on old Bucharest plans). Tests: e2e/admin/specs/imagery/georef-places.spec.ts."
+        },
+        {
             "id": "S-A16-HAPPY-GEOREF-PANES-IN-VIEW",
             "behaviour": "A16",
             "area": "admin",
@@ -26072,7 +26160,7 @@
             "area": "viewer",
             "path": "happy",
             "title": "Current places appear below map matches",
-            "asserts": "Picking a present-day street flies the map to its location and marks it temporarily.",
+            "asserts": "Picking a present-day street flies the map to its location and marks it temporarily.; the lookup asks Mapbox's Search Box with poi among its types and lists a landmark (a museum) by its own name",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Test: e2e/specs/viewer/search.spec.ts."

@@ -10,7 +10,7 @@ export interface SearchTour {
 
 async function searchToday({ page, lang }: SearchTour, failed: boolean): Promise<void> {
     const search = viewer(page).locator('hcm-search');
-    await page.route('**/search/geocode/v6/forward?**', (route) =>
+    await page.route('**/search/searchbox/v1/forward?**', (route) =>
         route.fulfill({
             json: failed
                 ? {}

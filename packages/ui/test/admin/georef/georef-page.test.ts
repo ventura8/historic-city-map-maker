@@ -403,4 +403,37 @@ describe('<hcm-georef-page>: full screen (M22)', () => {
         expect(exit).toHaveBeenCalled();
         expect(deep(element, '.page').hasAttribute('data-full')).toBe(false);
     });
+
+    it('happyPath_theShellAskingToDiscardLeavesFullScreenSoItsDialogIsOnTop @S-A16-HAPPY-GEOREF-FULL-DISCARD', async () => {
+        const { element } = await georefPage(georefState());
+        const nav = document.createElement('nav');
+        document.body.prepend(nav);
+        vi.spyOn(element, 'requestFullscreen').mockRejectedValue(new TypeError('denied'));
+
+        click(button(element, 'Full screen'));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await updated(element);
+        const inertBefore = nav.hasAttribute('inert');
+        const page = element as unknown as { state: { leaving?: unknown } | null };
+        page.state = { ...page.state, leaving: { kind: 'signOut' } };
+        await updated(element);
+        nav.remove();
+
+        expect(inertBefore).toBe(true);
+        expect(deep(element, '.page').hasAttribute('data-full')).toBe(false);
+        expect(document.querySelectorAll('[inert]')).toHaveLength(0);
+    });
+
+    it('badPath_noQuestionLeavesFullScreenOn @S-A16-BAD-GEOREF-FULL-DISCARD-KEEP', async () => {
+        const { element } = await georefPage(georefState());
+        vi.spyOn(element, 'requestFullscreen').mockRejectedValue(new TypeError('denied'));
+
+        click(button(element, 'Full screen'));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        const page = element as unknown as { state: { leaving?: unknown } | null };
+        page.state = { ...page.state, leaving: null };
+        await updated(element);
+
+        expect(deep(element, '.page').hasAttribute('data-full')).toBe(true);
+    });
 });

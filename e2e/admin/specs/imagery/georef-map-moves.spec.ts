@@ -138,11 +138,31 @@ test(
     },
 );
 
-const GEOCODER = '**/search/geocode/v6/forward?**';
+const GEOCODER = '**/search/searchbox/v1/forward?**';
+/** What Mapbox's Search Box answers: a square, or a landmark by its own name (a Search Box feature has only `mapbox_id`). */
+const PLACES = {
+    found: [
+        { id: 'unirii', geometry: { coordinates: [26.1027, 44.4268] }, properties: { name: 'Piața Unirii', place_formatted: 'București' } },
+    ],
+    landmark: [
+        { geometry: { coordinates: [26.0717, 44.4318] }, properties: { name: 'Muzeul Național Cotroceni', mapbox_id: 'poi.cotroceni' } },
+        {
+            geometry: { coordinates: [26.0742, 44.4335] },
+            properties: { name: 'Șoseaua Cotroceni', mapbox_id: 'street.cotroceni', place_formatted: 'București' },
+        },
+    ],
+} as const;
 
 test(
     'Find a place takes the map to a street found in the city',
-    { tag: ['@S-A16-HAPPY-GEOREF-PLACE-SEARCH', '@S-A16-BAD-GEOREF-PLACE-SEARCH-NONE'] },
+    {
+        tag: [
+            '@S-A16-HAPPY-GEOREF-PLACE-SEARCH',
+            '@S-A16-BAD-GEOREF-PLACE-SEARCH-NONE',
+            '@S-A16-HAPPY-GEOREF-PLACE-LANDMARK',
+            '@S-A16-BAD-GEOREF-PLACE-LANDMARK-NO-ADDRESS',
+        ],
+    },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
         const imagery = await readyImagery(
             { emulators: adminWorld.emulators, api: mockApiRequest, upstream },
@@ -150,7 +170,7 @@ test(
         );
         await imagery.script({ attempts: [{ outcome: 'no-match' }] });
         const asked: URL[] = [];
-        let answer: 'found' | 'none' | 'down' = 'found';
+        let answer: 'found' | 'landmark' | 'none' | 'down' = 'found';
         // Mapbox's geocoder is an external boundary: mocked, never reached.
         await page.route(GEOCODER, (route) => {
             asked.push(new URL(route.request().url()));
@@ -158,17 +178,7 @@ test(
                 // An answer that is not the geocoder's (a captive portal, a proxy page): the search failed.
                 return route.fulfill({ status: 200, contentType: 'text/html', body: '<p>offline</p>' });
             }
-            const features =
-                answer === 'none'
-                    ? []
-                    : [
-                          {
-                              id: 'unirii',
-                              geometry: { coordinates: [26.1027, 44.4268] },
-                              properties: { name: 'Piața Unirii', place_formatted: 'București' },
-                          },
-                      ];
-            return route.fulfill({ json: { features } });
+            return route.fulfill({ json: { features: answer === 'none' ? [] : PLACES[answer] } });
         });
         await openGeoreferencer(page, lang);
         await showPane(page, lang, 'map');
@@ -190,6 +200,19 @@ test(
         expect(facts.center[0]).toBeCloseTo(26.1027, 3);
         expect(facts.center[1]).toBeCloseTo(44.4268, 3);
         expect(facts.zoom).toBe(16);
+
+        // A landmark is found by its own name, not as the street named after it (the owner, 2026-12-02), and listed by its name
+        // alone when the answer has no formatted place.
+        expect(asked[0]?.searchParams.get('types')?.split(',')).toContain('poi');
+        answer = 'landmark';
+        await box.fill('Muzeul Național Cotroceni');
+        await find.click();
+        const museum = page.getByRole('button', { name: 'Muzeul Național Cotroceni', exact: true });
+        await expect(museum).toBeVisible();
+        await expectStateSound(page, adminVisit('georef.place-landmark', lang));
+        await museum.click();
+        await mapIdle(page);
+        expect((await mapFacts(page)).center[1]).toBeCloseTo(44.4318, 3);
 
         // Bad: a name not in the city says what to try; a search that does not answer says to check the connection.
         answer = 'none';

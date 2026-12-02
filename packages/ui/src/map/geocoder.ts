@@ -24,24 +24,36 @@ export interface GeocoderPort {
 }
 
 interface Feature {
-    readonly id: string;
+    readonly id?: string;
     readonly geometry: { readonly coordinates: LngLat };
-    readonly properties: { readonly name: string; readonly full_address?: string; readonly place_formatted?: string };
+    readonly properties: {
+        readonly name: string;
+        readonly mapbox_id?: string;
+        readonly full_address?: string;
+        readonly place_formatted?: string;
+    };
 }
 
-/** Mapbox Geocoding v6 adapter. Responses are temporary and must not be persisted. */
+/**
+ * Landmarks as well as streets (the owner, 2026-12-02): Geocoding v6 has no points of interest, so "Muzeul Național Cotroceni"
+ * came back as Șoseaua Cotroceni and a church as its street. The Search Box API's forward search finds museums, churches and
+ * palaces by name beside addresses, streets, places and neighbourhoods.
+ */
+const GEOCODER_URL = 'https://api.mapbox.com/search/searchbox/v1/forward';
+const GEOCODER_TYPES = 'poi,address,street,place,neighborhood';
+
+/** Mapbox Search Box forward adapter. Responses are temporary and must not be persisted. */
 export function mapboxGeocoder(fetcher: (url: URL, init: { signal: AbortSignal }) => Promise<Response>): GeocoderPort {
     return {
         async search(request) {
-            const url = new URL('https://api.mapbox.com/search/geocode/v6/forward');
+            const url = new URL(GEOCODER_URL);
             url.search = new URLSearchParams({
                 q: request.query,
                 access_token: request.token,
                 bbox: request.bounds.flat().join(','),
                 language: request.locale,
-                types: 'address,street,place,neighborhood',
-                limit: '5',
-                permanent: 'false',
+                types: GEOCODER_TYPES,
+                limit: '8',
             }).toString();
             const response = await fetcher(url, { signal: request.signal });
             if (!response.ok) {
@@ -49,7 +61,7 @@ export function mapboxGeocoder(fetcher: (url: URL, init: { signal: AbortSignal }
             }
             const body = (await response.json()) as { readonly features: readonly Feature[] };
             return body.features.map((feature) => ({
-                id: feature.id,
+                id: feature.properties.mapbox_id ?? feature.id ?? feature.properties.name,
                 title: feature.properties.name,
                 subtitle: feature.properties.full_address ?? feature.properties.place_formatted ?? '',
                 center: feature.geometry.coordinates,

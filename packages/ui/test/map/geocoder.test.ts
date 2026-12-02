@@ -25,15 +25,14 @@ describe('Mapbox geocoder', () => {
             signal,
         });
         const [url, init] = fetcher.mock.calls[0] as [URL, RequestInit];
-        expect(url.origin + url.pathname).toBe('https://api.mapbox.com/search/geocode/v6/forward');
+        expect(url.origin + url.pathname).toBe('https://api.mapbox.com/search/searchbox/v1/forward');
         expect(Object.fromEntries(url.searchParams)).toEqual({
             q: 'street',
             access_token: 'test-public-token',
             bbox: '25,43,27,45',
             language: 'en',
-            types: 'address,street,place,neighborhood',
-            limit: '5',
-            permanent: 'false',
+            types: 'poi,address,street,place,neighborhood',
+            limit: '8',
         });
         expect(init.signal).toBe(signal);
         expect(results).toEqual([{ id: 'one', title: 'Street', subtitle: 'Street, City', center: [26, 44] }]);
@@ -59,10 +58,15 @@ describe('Mapbox geocoder', () => {
                     features: [
                         { id: 'a', geometry: { coordinates: [26, 44] }, properties: { name: 'A', place_formatted: 'City' } },
                         { id: 'b', geometry: { coordinates: [26, 44] }, properties: { name: 'B' } },
+                        { geometry: { coordinates: [26, 44] }, properties: { name: 'C', mapbox_id: 'poi.c' } },
+                        { geometry: { coordinates: [26, 44] }, properties: { name: 'D' } },
                     ],
                 }),
             ),
         );
-        expect((await mapboxGeocoder(fetcher).search(request)).map((result) => result.subtitle)).toEqual(['City', '']);
+        const found = await mapboxGeocoder(fetcher).search(request);
+        expect(found.map((result) => result.subtitle)).toEqual(['City', '', '', '']);
+        // A Search Box feature carries its id as mapbox_id; one with neither falls back to its name.
+        expect(found.map((result) => result.id)).toEqual(['a', 'b', 'poi.c', 'D']);
     });
 });

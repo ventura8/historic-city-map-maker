@@ -105,13 +105,25 @@ class HcmGeorefPage extends AreaPage<GeorefViewState, GeorefIntentsPort> {
         }
     };
 
+    /** Full screen: where the panes start under the actions, so they take the window's height from there (`--panes-top`). */
+    readonly #fitPanes = (): void => {
+        const page = this.renderRoot.querySelector<HTMLElement>('.page[data-full]');
+        const panes = page?.querySelector<HTMLElement>('.panes');
+        if (page && panes) {
+            const top = panes.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+            page.style.setProperty('--panes-top', `${String(Math.round(top))}px`);
+        }
+    };
+
     override connectedCallback(): void {
         super.connectedCallback();
+        window.addEventListener('resize', this.#fitPanes);
         document.addEventListener('fullscreenchange', this.#onScreenChange);
         document.addEventListener('webkitfullscreenchange', this.#onScreenChange);
     }
 
     override disconnectedCallback(): void {
+        window.removeEventListener('resize', this.#fitPanes);
         document.removeEventListener('fullscreenchange', this.#onScreenChange);
         document.removeEventListener('webkitfullscreenchange', this.#onScreenChange);
         void leaveScreen();
@@ -139,10 +151,22 @@ class HcmGeorefPage extends AreaPage<GeorefViewState, GeorefIntentsPort> {
         return import('./georef-menu.js');
     }
 
+    /**
+     * "Discard your changes?" (the shell's, as on the browser's Back) is asked outside this page: full screen leaves first, so the
+     * question is a real modal on top, the panes not over it and nothing around made inert under it (live use, 2026-12-02).
+     */
+    protected override willUpdate(): void {
+        super.willUpdate();
+        if (this.full && (this.state?.leaving ?? null) !== null) {
+            this.#setFull(false);
+        }
+    }
+
     protected override updated(changed: PropertyValues<this>): void {
         // The wizard's funnel (§200): what changed since the last render, as codes.
         trackAreaFunnels(this, this.view, (view) => [georefFunnel(view)]);
         super.updated(changed);
+        this.#fitPanes();
         if (changed.has('full')) {
             this.#inert.cover(this, this.full);
             // Both panes (the scan and the Mapbox map) follow the new size.

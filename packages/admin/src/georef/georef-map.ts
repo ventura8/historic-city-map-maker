@@ -17,7 +17,7 @@ import {
     type LngLat,
 } from '@hcm/shared';
 import { PAIR_HIT_RADIUS, type BadgeTone } from '@hcm/ui/admin/georef/marker-badge';
-import type { GeocodedPlace, RasterLayerSpec, Unsubscribe } from '@hcm/ui/map';
+import { nativeMap, type GeocodedPlace, type RasterLayerSpec, type Unsubscribe } from '@hcm/ui/map';
 import type { DrawChange, MapDrawPort } from '@hcm/ui/map/draw';
 
 import { PictureOverlays } from '../imagery/overlay.js';
@@ -25,6 +25,7 @@ import type { CityFrame } from '../layers/map-session.js';
 import type { AdminMapFactory, AdminMapHandle, AdminMapResult } from '../map/factory.js';
 import type { ProjectableMapPort } from '../map/projection.js';
 import type { GeorefMapDeps } from './georef-map-deps.js';
+import { showLandmarks } from './landmarks.js';
 import { DRAW_HIT_COLOR, GeorefMarkerOverlay } from './marker-overlay.js';
 import { roundGeo, type GeoPosition } from './pairs.js';
 import type { MapCamera } from './linked-views.js';
@@ -359,6 +360,8 @@ export class GeorefMap {
         this.#handle = result.map;
         // Before the pictures (the status brings them): they stay above the layer.
         this.showBase(this.#base);
+        // Churches, monuments, palaces and museums named from zoom 13 (Standard names them only from 17).
+        showLandmarks(nativeMap(result.map.port));
         this.#deps.status('ready');
         this.#listeners.push(
             result.map.port.onMapClick(([lng, lat]) => {

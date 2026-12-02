@@ -58,7 +58,7 @@ function searchClear(page: Page, lang: Locale): Locator {
     return searchBox(page).getByRole('button', { name: t(lang, 'search.clear'), exact: true });
 }
 
-const GEOCODER = '**/search/geocode/v6/forward?**';
+const GEOCODER = '**/search/searchbox/v1/forward?**';
 
 test.beforeEach(async ({ page }) => {
     await page.route(GEOCODER, (route) => route.fulfill({ json: { features: [] } }));
@@ -205,9 +205,17 @@ test('Current places appear below map matches and can be picked', { tag: '@S-V78
         const params = new URL(route.request().url()).searchParams;
         expect(params.get('language')).toBe(lang);
         expect(params.get('q')).toBe('strada');
+        // Landmarks too (the owner, 2026-12-02): a museum or a church is found by its own name, not as its street.
+        expect(params.get('types')?.split(',')).toContain('poi');
         return route.fulfill({
             json: {
-                features: [{ id: 'street', geometry: { coordinates: BUILDING_CENTER }, properties: { name: 'Strada Lalelelor' } }],
+                features: [
+                    { id: 'street', geometry: { coordinates: BUILDING_CENTER }, properties: { name: 'Strada Lalelelor' } },
+                    {
+                        geometry: { coordinates: BUILDING_CENTER },
+                        properties: { name: 'Muzeul Național Cotroceni', mapbox_id: 'poi.cotroceni', place_formatted: 'București' },
+                    },
+                ],
             },
         });
     });
@@ -217,6 +225,7 @@ test('Current places appear below map matches and can be picked', { tag: '@S-V78
     const list = searchListbox(page, lang);
     await expect(list.getByRole('option').filter({ hasText: STREET_TITLE })).toContainText(STREET_TITLE);
     const group = list.getByRole('group', { name: t(lang, 'search.today') });
+    await expect(group.getByRole('option').filter({ hasText: 'Muzeul Național Cotroceni' })).toHaveCount(1);
     await group.getByRole('option').filter({ hasText: 'Strada Lalelelor' }).click();
     await expect(list).toBeHidden();
     await expect.poll(() => renderedPoints(page, 'hcm-search-mark')).toHaveLength(1);

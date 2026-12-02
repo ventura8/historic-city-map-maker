@@ -652,7 +652,7 @@ A release is a tag `vX.Y.Z` of this repository ([releases/README.md](releases/RE
 
 ## Search
 
-The viewer includes a floating search box (`<hcm-search>`, `packages/ui/src/viewer/hcm-search.ts`, `packages/ui/src/viewer/viewer-search.ts`, scenario V78, `e2e/specs/viewer/search.spec.ts`) that searches the already-loaded static manifest immediately. After three characters and a 300 ms pause, Mapbox Geocoding v6 also searches the city bounds in the viewer language using the city’s public token. Current places appear below historical matches. Picking one flies there and marks it for five seconds. Editing the query cancels the previous lookup. A lookup failure leaves historical matches available.
+The viewer includes a floating search box (`<hcm-search>`, `packages/ui/src/viewer/hcm-search.ts`, `packages/ui/src/viewer/viewer-search.ts`, scenario V78, `e2e/specs/viewer/search.spec.ts`) that searches the already-loaded static manifest immediately. After three characters and a 300 ms pause, Mapbox's Search Box forward search also searches the city bounds (points of interest such as museums, churches and palaces beside addresses, streets, places and neighbourhoods) in the viewer language using the city’s public token. Current places appear below historical matches. Picking one flies there and marks it for five seconds. Editing the query cancels the previous lookup. A lookup failure leaves historical matches available.
 
 - Matches places, POIs, disappeared streets, photos and stories by title across both Romanian (`ro`) and English (`en`), diacritics-insensitively, ranking prefix matches ahead of substring matches.
 - Picking a result (by click or `ArrowUp`/`ArrowDown` + `Enter`) flies the map to the item's coordinates (when it has any), enables a hidden POI category overlay (such as disappeared streets) if needed, and opens its detail sheet.
@@ -664,4 +664,4 @@ The viewer includes a floating search box (`<hcm-search>`, `packages/ui/src/view
 - Only https URLs and the URL-restricted Mapbox public token reach the page; a secret token cannot pass the schema.
 - The page's meta CSP and headers: [research/design-review-security-cost.md](research/design-review-security-cost.md) §1.8. Analytics hosts join the CSP only for the consent-gated SDKs.
 
-The engine contains a preparatory display-only Mapbox forward geocoding adapter. It is not yet connected to viewer search and does not change the public search behaviour.
+The display-only forward geocoding adapter (`mapboxGeocoder`, `packages/ui/src/map/geocoder.ts`) asks Mapbox's Search Box forward search, points of interest included, and is shared by the viewer's search and the georeferencer's Find a place.
