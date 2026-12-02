@@ -30,6 +30,7 @@ import { automaticHold, holdBack, type HoldBack } from './household.js';
 import { imageState, paired } from './pairing.js';
 import { removalOrder, reportRemoval } from './removal.js';
 import { recordShort, roomFor, shortOf } from './room.js';
+import { weightFits } from './weight.js';
 
 export type ClaimDeps = Pick<Ports, 'documents' | 'clock' | 'log' | 'jobs'>;
 
@@ -89,21 +90,34 @@ function handedOver(job: JobDoc, now: Date, workerId: string): boolean {
 function claimable(
     job: JobDoc | undefined,
     now: Date,
-    call: Pick<Claim, 'runs' | 'films' | 'archives' | 'workerId' | 'disk'>,
+    call: Pick<Claim, 'runs' | 'films' | 'archives' | 'workerId' | 'disk' | 'share'>,
     jobId: string,
 ): job is JobDoc {
     return job !== undefined && CLAIM_RULES.every((rule) => rule(job, now)) && takesHere(job, now, call, jobId);
 }
 
-/** What the claiming worker itself decides: the computers that lost it, the types it runs, the films and archives it holds, its disk. */
-function takesHere(job: JobDoc, now: Date, call: Pick<Claim, 'runs' | 'films' | 'archives' | 'workerId' | 'disk'>, jobId: string): boolean {
+/**
+ * What the claiming worker itself decides: the computers that lost it, the types it runs, the films and archives it holds, its disk,
+ * and the job's weight against its share (`weight.ts`).
+ */
+function takesHere(
+    job: JobDoc,
+    now: Date,
+    call: Pick<Claim, 'runs' | 'films' | 'archives' | 'workerId' | 'disk' | 'share'>,
+    jobId: string,
+): boolean {
     return (
         handedOver(job, now, call.workerId) &&
         runsHere(call.runs, job.type) &&
         filmHere(job, jobId, call.films) &&
         archiveHere(job, call.archives) &&
-        roomFor(job, call.disk)
+        suits(job, call)
     );
+}
+
+/** The computer's room and its share: the job's disk need and its weight. */
+function suits(job: JobDoc, call: Pick<Claim, 'disk' | 'share'>): boolean {
+    return roomFor(job, call.disk) && weightFits(job, call.share);
 }
 
 /** The job as the worker takes it: `starting`, one more attempt, leased to the worker, no Cloud Run machine. */

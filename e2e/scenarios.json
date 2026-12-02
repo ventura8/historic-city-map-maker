@@ -14110,6 +14110,28 @@
             "notes": "Join jn-mx0y3mkc of 2026-12-02 (docs/research/M7-local-worker.md, Room before a claim). Tests: functions/test/worker/room.test.ts, packages/admin/test/worker/household.test.ts, packages/ui/test/admin/worker/household-disk.test.ts."
         },
         {
+            "id": "S-A62-HAPPY-LIGHT-ONLY",
+            "behaviour": "A62",
+            "area": "admin",
+            "path": "happy",
+            "title": "A computer set to Quiet takes the light job and leaves the heavy one for another computer",
+            "asserts": "a claim whose share is the owner's Quiet takes a layer-tiles job queued behind an older join, and the join stays queued",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "docs/research/M7-local-worker.md, Light work only. Tests: functions/test/worker/weight.test.ts."
+        },
+        {
+            "id": "S-A62-BAD-LIGHT-ONLY",
+            "behaviour": "A62",
+            "area": "admin",
+            "path": "bad",
+            "title": "A computer set to Quiet or short of Windows' memory with only heavy jobs takes none; an older worker takes anything",
+            "asserts": "with only an import queued, a quiet or host-memory claim gets no job and the import stays queued; a claim with no share takes it",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "docs/research/M7-local-worker.md, Light work only. Tests: functions/test/worker/weight.test.ts."
+        },
+        {
             "id": "S-A62-HAPPY-FREE-SPACE",
             "behaviour": "A62",
             "area": "admin",

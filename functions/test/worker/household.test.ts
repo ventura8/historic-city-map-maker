@@ -211,11 +211,13 @@ describe('the governor across computers', () => {
         await expect(callAs(world, claimFunction, { workerId: WORKER, share: CALM })).resolves.toEqual({ job: null, paused: true });
     });
 
-    it('happyPath_theOwnersQuietChoiceIsNotPressure', async () => {
+    it('happyPath_theOwnersQuietChoiceIsNotPressure_butItTakesOnlyLightWork', async () => {
         const world = await twoComputers({});
+        await seedJob(world, 'j-tiles', localJob({ type: 'layer-tiles', params: { versionId: 'v-small' }, createdAt: minutes(-5) }));
 
+        // Not a yield to the calm peer: the light job is taken; the heavy import stays for a computer at full (weight.ts).
         await expect(callAs(world, claimFunction, { workerId: WORKER, share: { ...BUSY, why: 'owner' } })).resolves.toEqual({
-            job: { jobId: 'j-next' },
+            job: { jobId: 'j-tiles' },
         });
     });
 });

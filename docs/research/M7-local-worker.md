@@ -1186,3 +1186,16 @@ while the root disk was 97 % full.
   queued job needs N GB, this computer has M GB, it went to another computer, nothing is lost, and to press Free space now or make
   room (`adminWorkerHousehold.roomShort`, `roomShort2`, `roomShort3`). Scenarios: `S-A62-HAPPY-ROOM-CLAIM`, `S-A62-BAD-ROOM-SHORT`,
   `S-P04-HAPPY-ROOM-NEED`, `S-P04-BAD-ROOM-NEED-CLOUD`.
+
+## Addendum of 2026-12-02: light work only
+
+The owner, about the 5090 PC beside a VHS restorer: "only use pc for light work. let vhs restorer cook". `worker.claim` weighs each
+queued job (`functions/src/worker/weight.ts`): **heavy** are `layer-join`, `usgs-import`, `geotiff-import`, `archive-series` and
+`regeoref` (big scans, the matcher on the graphics card, the local AI, a warp), and any job whose recorded `diskNeedBytes` is over
+4 GB (`HEAVY_DISK_BYTES`); the rest is **light** (`layer-delete`, `layer-tiles` of a small version). The weight is derived from the
+job, so every job already queued has one; no field is stored. A computer whose claim's share says the owner's Quiet (`profile:
+quiet`, `why: owner`), or that holds back for Windows' memory (`why: host-memory`, `docs/research/M26-governor.md` §3), takes only
+light jobs; the heavy ones stay queued for a computer at full. Auto's own quiet (its person works, other programs, heat) is the
+household's yield and unchanged: a lone busy computer still takes the job. A claim with no share (an older worker) takes anything.
+Scenarios `S-A62-HAPPY-LIGHT-ONLY`, `S-A62-BAD-LIGHT-ONLY` (`functions/test/worker/weight.test.ts`). Not done: the computers' list
+does not yet say that a heavy job was left for this reason.
