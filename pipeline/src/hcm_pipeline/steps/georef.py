@@ -28,12 +28,12 @@ import numpy
 
 from hcm_pipeline.calibrate.dense import PROOF_SEARCH_GROUND_M, dense_grid, nothing_measured, read_film
 from hcm_pipeline.calibrate.joining import Proved, joined_calibration
-from hcm_pipeline.calibrate.pairs import Calibrated, ScanBox, calibrated
+from hcm_pipeline.calibrate.pairs import Calibrated, ScanBox, calibrated, piecewise_calibrated
 from hcm_pipeline.calibrate.poly import MatrixMap, PlaceMap
 from hcm_pipeline.calibrate.proof import Proof, no_film
 from hcm_pipeline.calibrate.reach import measured_pct
 from hcm_pipeline.calibrate.rival import proved
-from hcm_pipeline.calibrate.stored import StoredTiles
+from hcm_pipeline.calibrate.stored import StoredTiles, piecewise_of
 from hcm_pipeline.contract import MIN_GCPS, Errors
 from hcm_pipeline.documents import GeorefInfo, ScanInfo, TerrainInfo
 from hcm_pipeline.frames import Segment
@@ -256,6 +256,21 @@ def measured_on_scan(ctx: JobContext, start: PlaceMap, scan: ScanInfo, search_gr
     return proved(start, reference, film, job_seed(ctx), ctx.checkpoint)
 
 
+def _fit_of(ctx: JobContext, proved: Proved) -> Calibrated | None:
+    """The joined pieces' fit of a strip proved piece by piece, else the frame's own fit."""
+    return _pieced(ctx, proved) or joined_calibration(proved, job_seed(ctx))
+
+
+def _pieced(ctx: JobContext, proved: Proved) -> Calibrated | None:
+    """A strip proved piece by piece (`calibrate/pieces.py`): its joined map, when `locate` stored one."""
+    stored = _stored(ctx)
+    mapping = None if stored is None else piecewise_of(stored.pieces)
+    if mapping is None:
+        return None
+    ctx.log.info(f"the strip's {len(mapping.pieces)} proved pieces joined into one map", "georef")
+    return piecewise_calibrated(proved.rows, mapping.to_places, proved.scan, proved.middle_lat)
+
+
 def _stored(ctx: JobContext) -> StoredTiles | None:
     """The proof's tiles `locate` left, when the work folder still holds them."""
     path = ctx.work_file(CALIBRATION_FILE)
@@ -340,7 +355,7 @@ class GeorefStep:
     def _first_fit(self, ctx: JobContext, corners: GeorefInfo, scan: ScanInfo) -> tuple[Proved, Calibrated] | None:
         """The proved frame's tiles and its fit alone; None when it has none or they do not fit."""
         proved = self._stored_tiles(ctx, scan) or self._remeasured_tiles(ctx, corners, scan)
-        found = None if proved is None else joined_calibration(proved, job_seed(ctx))
+        found = None if proved is None else _fit_of(ctx, proved)
         return None if proved is None or found is None else (proved, found)
 
     def _stored_tiles(self, ctx: JobContext, scan: ScanInfo) -> Proved | None:

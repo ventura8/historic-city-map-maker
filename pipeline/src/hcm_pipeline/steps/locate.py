@@ -20,23 +20,24 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final
+from typing import Final, cast
 
 import numpy
 
 from hcm_pipeline.calibrate.camera import PANORAMIC_MAP_SENSORS
 from hcm_pipeline.calibrate.chain import Found, FrameSearch, find_frame
-from hcm_pipeline.calibrate.dense import Box
-from hcm_pipeline.calibrate.poly import PlaceMap
+from hcm_pipeline.calibrate.dense import ROW_COLUMNS, Box, FilmWindow
+from hcm_pipeline.calibrate.pieces import PieceProof
+from hcm_pipeline.calibrate.poly import PlaceMap, Poly
 from hcm_pipeline.calibrate.prior import MeasuredModel, pass_key
 from hcm_pipeline.calibrate.proof import Proof
 from hcm_pipeline.calibrate.reach import measured_pct, outline, proved_box, reach_of
-from hcm_pipeline.calibrate.stored import StoredTiles
+from hcm_pipeline.calibrate.stored import StoredPiece, StoredTiles
 from hcm_pipeline.calibrate.strip import Windowed, best_of, searches
 from hcm_pipeline.contract import MAX_SCAN_PIXELS, SENSOR_SPECS, Errors, SensorSpec
 from hcm_pipeline.documents import GeorefInfo, Scene, city_bounds
 from hcm_pipeline.frames import FRAME_JSON, FRAME_PREVIEW, FrameLayout, Placement, Segment
-from hcm_pipeline.geo import Grid, MercatorBox, fnv1a, to_lnglat, to_mercator
+from hcm_pipeline.geo import FloatArray, Grid, MercatorBox, fnv1a, to_lnglat, to_mercator
 from hcm_pipeline.georef.corners import (
     Assignment,
     CityNotFoundError,
@@ -359,7 +360,7 @@ class LocateStep:
             proof = found.proof
             if proof is None or proof.mapping is None or proof.forward is None:
                 return self._unproved(ctx, search, found, layout, timed_out)
-            return self._proved(ctx, search, found, Proved(proof, proof.mapping, proof.forward.order), layout)
+            return self._proved(ctx, search, found, Proved(proof, _mapping_of(found, proof.mapping), proof.forward.order), layout)
         except CityNotFoundError as error:
             raise StepFailedError(Errors.CITY_NOT_FOUND, str(error)) from error
 
@@ -428,7 +429,8 @@ class LocateStep:
         located = Crop(box[0], box[1], box[2] - box[0], box[3] - box[1], proved_gcps(mapping, box))
         local = gdal_step(ctx, lambda: write_crop(ctx, layout, within_limits(located), ctx.local("scan.tif")), "crop the frame")
         camera = rad_per_px(search.sensor, layout)
-        stored = StoredTiles(proved.proof.measured.rows, proved.order, box[0], box[1], window.bounds().middle_lat, camera)
+        rows, pieces = stored_rows(found)
+        stored = StoredTiles(rows, proved.order, box[0], box[1], window.bounds().middle_lat, camera, pieces)
         ctx.publish(stored.write(ctx.local(CALIBRATION_FILE)), ctx.work_file(CALIBRATION_FILE), "application/json")
         scan = gdal_step(ctx, lambda: publish_scan(ctx, local), "read the crop")
         record = _calibration(ctx, found, mapping, limits)
@@ -448,6 +450,23 @@ class LocateStep:
         ctx.update_version({"scan": scan.as_record(), "georef": georef.as_record(), "calibration": record})
         ctx.log.warn(_not_proved_line(found, located), self.name)
         return Done(ctx.services.objects.stat(scan.path), scan.sha256)
+
+
+def stored_rows(found: Found) -> tuple[FloatArray, tuple[StoredPiece, ...]]:
+    """The tiles `georef` fits on: the proof's, or every joined piece's with the pieces themselves (`calibrate/pieces.py`)."""
+    if found.pieces:
+        return numpy.vstack([each.proof.measured.rows for each in found.pieces]), tuple(_stored_piece(each) for each in found.pieces)
+    return (numpy.zeros((0, ROW_COLUMNS)) if found.proof is None else found.proof.measured.rows), ()
+
+
+def _mapping_of(found: Found, proved: PlaceMap) -> PlaceMap:
+    """The joined pieces' map, else the proof's."""
+    return proved if found.piecewise is None else found.piecewise
+
+
+def _stored_piece(found: PieceProof) -> StoredPiece:
+    film = cast(FilmWindow, found.proof.measured.film)
+    return StoredPiece(found.piece.columns, cast(Poly, found.proof.forward), film.box)
 
 
 # The reach is measured at 60 m or so: a share, not a place.

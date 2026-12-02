@@ -659,4 +659,20 @@ Finer rounds from the best piece's map do not converge: 15 m cells at ±800, ±3
 
 Five pieces were proved or refused in turn (186, 423 and 486 tiles proved; two refused); 555 s in all, inside the 35 min search. Probe sides: 15 km proved 4 of 11 pieces, 20 km 6 of 11; 30 km read too much of the bent strip. With the cached 10 m scene of another date (2026-11-01's window, 42 km across) no piece reached 8 agreeing tiles: the coarse step depends on the scene, the proof does not soften.
 
-**Not done:** the proved pieces are not joined into one map; one piece (20 by 20 km, the middle and east of the city on this frame) is the crop, so the frame covers that much of the city. Joining them for `georef` (pairs of every proved piece, a piecewise map) is the next step. The live job has not been re-run.
+**Joined since (§22).** The live job has not been re-run.
+
+## 22. The proved pieces joined into one map (2026-12-02, built)
+
+`calibrate/pieces.py` now proves the pieces along the strip's whole run over the city (most agreeing tiles first, at most 16 read, none whose middle lies within a quarter piece of a proved one's) and `joined` keeps each proved piece that adds film and agrees with every kept piece it overlaps within `SEAM_MAX_GROUND_M` = 50 m (the proof's 25 m RANSAC twice), the one more tiles hold first. `PiecewiseMap` places a film point by the kept pieces over its column, each weighted by a tent over its columns, so neighbours blend across their overlap; a place goes back through its nearest piece and three corrections. `locate` crops the union of the kept pieces' ground and stores every piece's polynomial in `calibration.json` (`StoredPiece`); `georef` rebuilds the map (`piecewise_of`) and `pairs.piecewise_calibrated` takes each cell's strongest tile within 25 m of it as a pair, every fifth cell a check, and sends the map to the warp as a 17 by 17 lattice (model `polynomial`, no schema change). There is no blocked figure: the pieces were fitted on every tile, the held cells' too.
+
+Measured on the 1966 KH-7 frame as in §21 (laptop, 4 cores, the local worker's matcher running beside it):
+
+| | Best piece alone (§21) | Joined |
+| --- | --- | --- |
+| Pieces | 1 | 4 of 5 proved (58,368 to 99,427 of the film's columns); one dropped, 391 m off its neighbours at a seam |
+| Hand points (median / RMS / max) | 15.7 / 19.7 / 34.0 m | 19.0 / 19.8 / 33.3 m |
+| Crop | 20 by 20 km | 21.8 by 35.4 km: about 85 % of the film's run over the city (columns 53,504 to 101,858), against about 30 % |
+| `georef` | | 58 pairs and checks, fit 12.2 m, checkpoints 34.2 m at 10 (1 dropped over 100 m) |
+| Time | 555 s | 931 s, inside the 35 min search |
+
+The film itself reaches 21 % of the city's bounds: a KH-7 strip is 20 km wide, so no join covers more. The checkpoints (34 m) are worse than the hand points: they lie at cells the pieces' edges and seams pass through. With a dropped check the frame waits for one click (§11).

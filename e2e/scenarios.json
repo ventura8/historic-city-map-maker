@@ -22959,7 +22959,7 @@
             "area": "pipeline",
             "path": "happy",
             "title": "A KH-7 strip the frame-wide votes miss is found and proved piece by piece",
-            "asserts": "no frame-wide vote -> 10 km pieces along the film each find their own similarity from a start kilometres off, the unchanged proof decides over 20 km around each, the proved piece with most agreeing tiles is kept and the crop is its ground",
+            "asserts": "no frame-wide vote -> 10 km pieces along the film each find their own similarity from a start kilometres off, the unchanged proof decides over 20 km around each, the proved pieces are joined into one map blended across their overlaps, the crop is their ground, and georef fits the stored pieces as a lattice",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "Live 2026-12-02: the 1966 KH-7 frame DZB00403100090H018002, proved piecewise at 15.7 m median on its 8 hand points (docs/research/M9-calibration.md §21). Tests: pipeline/tests/unit/test_calibrate_pieces.py."
@@ -22970,7 +22970,7 @@
             "area": "pipeline",
             "path": "bad",
             "title": "Pieces that agree on nothing prove nothing",
-            "asserts": "a piece over another place, a blank preview, or every proof refused -> no piece is kept, at most PIECE_MAX_PROOFS proofs are read, and the chain goes on to the local AI or waits for points",
+            "asserts": "a piece over another place, a blank preview, or every proof refused -> no piece is kept, at most PIECE_MAX_PROOFS proofs are read, and the chain goes on to the local AI or waits for points; a piece that disagrees over 50 m at a seam is dropped; no stored pieces or too few tiles give no joined fit",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "Live 2026-12-02: the 1966 KH-7 frame DZB00403100090H018002, proved piecewise at 15.7 m median on its 8 hand points (docs/research/M9-calibration.md §21). Tests: pipeline/tests/unit/test_calibrate_pieces.py."

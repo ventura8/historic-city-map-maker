@@ -42,6 +42,8 @@ PEAK_TO_SCORE: Final = 2.0
 # one that failed holds far fewer. "At least as many" sent 9 of those 500 back to the poly2 of ~100 pairs, 20 to 30 m off (M15).
 CAMERA_MIN_KEPT_SHARE: Final = 0.9
 HELD_EVERY: Final = round(1 / AUTO_GCP_CHECKPOINT_SHARE)
+# `georefSchema`'s lattice model a joined strip's map is stored as: a polynomial per piece, blended (`LATTICE_MODELS`).
+PIECEWISE_MODEL: Final = "polynomial"
 
 
 def _cell_size(rows: FloatArray, middle_lat: float) -> float:
@@ -293,3 +295,23 @@ def _in_scan(to_places: PlaceFn, offset: FloatArray) -> Callable[[FloatArray, Fl
 def inside(rows: FloatArray, scan: ScanBox) -> Mask:
     x, y = rows[:, 0] - scan.left, rows[:, 1] - scan.top
     return numpy.asarray((x >= 0) & (x <= scan.width) & (y >= 0) & (y <= scan.height), numpy.bool_)
+
+
+def piecewise_calibrated(rows: FloatArray, to_places: PlaceFn, scan: ScanBox, middle_lat: float) -> Calibrated | None:
+    """A strip joined from proved pieces (`calibrate/pieces.py`): pairs are each cell's strongest tile within `PROOF_RANSAC_M` of the
+    joined map, every fifth cell a check, and the map goes to the warp as a lattice, which no single polynomial of its pairs rebuilds.
+    No blocked figure: the pieces were fitted on every tile, the held cells' too, so none is honest; None with too few pairs."""
+    rows = rows[inside(rows, scan)]
+    if len(rows) == 0:
+        return None
+    good = ground_errors(to_places(rows[:, :2]), rows[:, 2:4]) < PROOF_RANSAC_M
+    cells = cells_of(rows[:, 2:4], _cell_size(rows, middle_lat))
+    held = numpy.unique(cells)[::HELD_EVERY]
+    rest = ~numpy.isin(cells, held)
+    pairs = _per_cell(rows[rest & good], cells[rest & good])
+    if len(pairs) < MIN_GCPS["poly2"]:
+        return None
+    checks = strongest_checks(rows, cells, held)
+    gross = _gross(to_places, checks)
+    chosen = Chosen(pairs, checks[~gross], int(numpy.count_nonzero(gross)), rows[rest], int(numpy.count_nonzero(rest & good)))
+    return mapped_calibration(chosen, scan, Mapped(to_places, PIECEWISE_MODEL, None), middle_lat)

@@ -3,8 +3,9 @@
 The 1966 KH-7 strip is not one similarity over a city: its hand points' affine holds within about 5 km and the frame-wide votes agree
 on nothing, even under the true map. Here the film is cut into pieces of `PIECE_ALONG_GROUND_M` along it, every `PIECE_STEP_GROUND_M`;
 each piece's own similarity comes from tiles of the edge-direction filter on the preview, searched `PIECE_SEARCH_GROUND_M` around the
-footprint's map, and then the unchanged proof (`dense.py`, every gate) decides over `PIECE_PROOF_SIDE_GROUND_M` around the piece. Of the
-pieces proved, the one with most agreeing tiles is kept: its map holds over its own ground, and the crop is that ground.
+footprint's map, and then the unchanged proof (`dense.py`, every gate) decides over `PIECE_PROOF_SIDE_GROUND_M` around the piece. The
+pieces proved along the strip's run over the city are joined (`joined`, `PiecewiseMap`): each kept only where it adds film and agrees
+with its neighbours at the seams, their maps blended across the overlaps; the crop is their ground.
 """
 
 import math
@@ -14,8 +15,9 @@ from typing import Final
 
 import cv2
 import numpy
+from numpy.typing import NDArray
 
-from hcm_pipeline.calibrate.poly import Image
+from hcm_pipeline.calibrate.poly import Image, MatrixMap, PlaceMap
 from hcm_pipeline.calibrate.proof import Proof
 from hcm_pipeline.geo import FloatArray, Grid, MercatorBox
 from hcm_pipeline.georef.corners import Assignment, Frame, apply, warp_onto
@@ -32,9 +34,15 @@ PIECE_RANSAC_CELLS: Final = 3.0
 PIECE_MIN_AGREE: Final = 8
 PIECE_SCALE_TOLERANCE: Final = 0.12
 PIECE_ROTATION_DEG: Final = 5.0
-# How many pieces the proof may read at most, and how many proved end the search.
+# How many pieces the proof may read at most; a piece whose middle lies within a quarter piece of a proved one's is not read.
 PIECE_MAX_PROOFS: Final = 16
-PIECE_ENOUGH_PROVED: Final = 3
+# Two proved pieces whose maps disagree by more than this where they share film cannot both be kept (a proof's 25 m RANSAC, twice).
+SEAM_MAX_GROUND_M: Final = 50.0
+SEAM_SAMPLES: Final = 7
+# A place goes back to the film through its nearest piece, then this many corrections through the blend.
+INVERSE_ROUNDS: Final = 3
+# The nearest piece's weight is never nothing: a column past every tent keeps the piece nearest it.
+TENT_FLOOR: Final = 1e-6
 TILE_MIN_COVER: Final = 0.99
 FLAT: Final = 1e-3
 BLUR_CELLS: Final = 1.0
@@ -197,19 +205,130 @@ def found_pieces(
     return sorted(pieces, key=lambda each: -each.agreed)
 
 
-def best_proved(pieces: Sequence[Piece], prove: Callable[[Piece], PieceProof | None], say: Callable[[str], None]) -> PieceProof | None:
-    """The proved piece with most agreeing tiles, of at most `PIECE_MAX_PROOFS` read, stopping at `PIECE_ENOUGH_PROVED`."""
+def proved_pieces(pieces: Sequence[Piece], prove: Callable[[Piece], PieceProof | None], say: Callable[[str], None]) -> list[PieceProof]:
+    """Every piece proved along the strip's run over the city, most agreeing tiles first, at most `PIECE_MAX_PROOFS` read; a piece
+    whose middle lies within a quarter piece of one already proved is not read again."""
     proved: list[PieceProof] = []
-    for piece in pieces[:PIECE_MAX_PROOFS]:
+    read = 0
+    for piece in pieces:
+        if read >= PIECE_MAX_PROOFS or not _adds(piece, proved):
+            continue
+        read += 1
         found = prove(piece)
         say(_line(piece, found))
         if found is not None:
             proved.append(found)
-            if len(proved) >= PIECE_ENOUGH_PROVED:
-                break
-    return max(proved, key=lambda each: each.proof.inliers, default=None)
+    return proved
 
 
 def _line(piece: Piece, found: PieceProof | None) -> str:
     verdict = "not proved" if found is None else f"proved: {found.proof.inliers} of {found.proof.tried} tiles agree"
     return f"strip piece: film columns {piece.columns[0]} to {piece.columns[1]}, {piece.agreed} tiles agree, {verdict}"
+
+
+@dataclass(frozen=True)
+class PieceMap:
+    """One proved piece of the film: its columns and its map."""
+
+    columns: tuple[int, int]
+    mapping: PlaceMap
+
+
+@dataclass(frozen=True)
+class PiecewiseMap:
+    """The proved pieces as one map: each film point placed by the pieces over its column, weighted by how near their middle it lies
+    (a tent over each piece), so two pieces blend across their overlap; a place goes back to the film through the nearest piece, then
+    a few corrections through the blend."""
+
+    pieces: tuple[PieceMap, ...]
+
+    def to_places(self, film: FloatArray) -> FloatArray:
+        weights = self._weights(film[:, 0])
+        placed = numpy.zeros((len(film), 2), numpy.float64)
+        for weight, piece in zip(weights, self.pieces, strict=True):
+            placed += weight[:, None] * piece.mapping.to_places(film)
+        return placed
+
+    def to_film(self, places: FloatArray) -> FloatArray:
+        nearest = self._nearest(places)
+        film = numpy.zeros((len(places), 2), numpy.float64)
+        for index, piece in enumerate(self.pieces):
+            film[nearest == index] = piece.mapping.to_film(places[nearest == index])
+        for _ in range(INVERSE_ROUNDS):
+            film += self._through_nearest(places, nearest) - self._through_nearest(self.to_places(film), nearest)
+        return film
+
+    def _through_nearest(self, places: FloatArray, nearest: NDArray[numpy.int64]) -> FloatArray:
+        film = numpy.zeros((len(places), 2), numpy.float64)
+        for index, piece in enumerate(self.pieces):
+            film[nearest == index] = piece.mapping.to_film(places[nearest == index])
+        return film
+
+    def _weights(self, columns: FloatArray) -> FloatArray:
+        middles = numpy.array([(each.columns[0] + each.columns[1]) / 2 for each in self.pieces])
+        halves = numpy.array([(each.columns[1] - each.columns[0]) / 2 for each in self.pieces])
+        tents = numpy.maximum(1 - numpy.abs(columns[None, :] - middles[:, None]) / halves[:, None], 0.0)
+        nearest = numpy.abs(columns[None, :] - middles[:, None]).argmin(axis=0)
+        tents[nearest, numpy.arange(len(columns))] += TENT_FLOOR
+        return numpy.asarray(tents / tents.sum(axis=0), numpy.float64)
+
+    def _nearest(self, places: FloatArray) -> NDArray[numpy.int64]:
+        middles = numpy.array([self._middle(each) for each in self.pieces])
+        return numpy.asarray(numpy.hypot(*(places[None, :, :] - middles[:, None, :]).transpose(2, 0, 1)).argmin(axis=0), numpy.int64)
+
+    @staticmethod
+    def _middle(piece: PieceMap) -> FloatArray:
+        film = numpy.array([[(piece.columns[0] + piece.columns[1]) / 2, 0.0]])
+        return numpy.asarray(piece.mapping.to_places(film)[0], numpy.float64)
+
+
+def seam_m(first: PieceMap, second: PieceMap, height: int, ground: float) -> float | None:
+    """The largest ground metres the two pieces' maps disagree by over the film they share; None when they share none."""
+    left, right = max(first.columns[0], second.columns[0]), min(first.columns[1], second.columns[1])
+    if right <= left:
+        return None
+    u, v = numpy.meshgrid(numpy.linspace(left, right, SEAM_SAMPLES), numpy.linspace(0, height, SEAM_SAMPLES))
+    film = numpy.column_stack((u.ravel(), v.ravel()))
+    return float(numpy.hypot(*(first.mapping.to_places(film) - second.mapping.to_places(film)).T).max()) * ground
+
+
+def joined(proved: Sequence[PieceProof], height: int, ground: float, say: Callable[[str], None]) -> list[PieceProof]:
+    """The proved pieces most tiles agree on first, each kept only when it adds film and agrees with every kept piece it overlaps within
+    `SEAM_MAX_GROUND_M`: two maps that disagree more cannot both be right, and the one fewer tiles hold goes."""
+    kept: list[PieceProof] = []
+    for each in sorted(proved, key=lambda found: -found.proof.inliers):
+        if _adds(each.piece, kept) and _agrees(each, kept, height, ground, say):
+            kept.append(each)
+    return sorted(kept, key=lambda found: found.piece.columns[0])
+
+
+def piece_map(found: PieceProof) -> PieceMap:
+    mapping = found.proof.mapping
+    return PieceMap(found.piece.columns, mapping if mapping is not None else _matrix_map(found.piece.matrix))
+
+
+def piecewise(kept: Sequence[PieceProof]) -> PiecewiseMap:
+    return PiecewiseMap(tuple(piece_map(each) for each in kept))
+
+
+def _adds(piece: Piece, kept: Sequence[PieceProof]) -> bool:
+    """Whether the piece's middle lies at least a quarter piece from every kept piece's."""
+    middle = (piece.columns[0] + piece.columns[1]) / 2
+    return all(abs(middle - (each.piece.columns[0] + each.piece.columns[1]) / 2) >= _quarter(each) for each in kept)
+
+
+def _quarter(found: PieceProof) -> float:
+    return (found.piece.columns[1] - found.piece.columns[0]) / 4
+
+
+def _agrees(found: PieceProof, kept: Sequence[PieceProof], height: int, ground: float, say: Callable[[str], None]) -> bool:
+    seams = [seam_m(piece_map(found), piece_map(each), height, ground) for each in kept]
+    worst = max((each for each in seams if each is not None), default=0.0)
+    if worst > SEAM_MAX_GROUND_M:
+        say(f"strip piece dropped: film columns {found.piece.columns[0]} to {found.piece.columns[1]} disagree {worst:.0f} m at a seam")
+        return False
+    return True
+
+
+def _matrix_map(matrix: FloatArray) -> PlaceMap:
+    return MatrixMap(matrix)

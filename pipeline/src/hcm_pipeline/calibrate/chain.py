@@ -7,14 +7,25 @@ them.
 """
 
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Final
 
 import numpy
 
 from hcm_pipeline.calibrate.dense import PROOF_SEARCH_GROUND_M, DenseGrid, FilmReader, dense_grid, nothing_measured, read_film
-from hcm_pipeline.calibrate.pieces import PIECE_SENSORS, Piece, PieceProof, best_proved, coarse_grid, found_pieces, proof_box
+from hcm_pipeline.calibrate.pieces import (
+    PIECE_SENSORS,
+    Piece,
+    PieceProof,
+    PiecewiseMap,
+    coarse_grid,
+    found_pieces,
+    joined,
+    piecewise,
+    proof_box,
+    proved_pieces,
+)
 from hcm_pipeline.calibrate.poly import MatrixMap, PlaceMap
 from hcm_pipeline.calibrate.ports import NO_LOCAL_AI, NullProposalMatcher, Proposal, ProposalMatcher, ProposalRequest, Proposer
 from hcm_pipeline.calibrate.prior import MeasuredModel, measured_model, prior_margin_m
@@ -79,6 +90,9 @@ class Found:
     window_spread: float | None = None
     # A proof over a piece of the window only (`calibrate/pieces.py`): the search narrowed to that piece, whose ground is the crop.
     narrowed: FrameSearch | None = None
+    # The pieces joined into one map, and the pieces themselves (empty for any other proof).
+    piecewise: PiecewiseMap | None = None
+    pieces: tuple[PieceProof, ...] = ()
 
 
 def hypotheses(search: FrameSearch) -> list[Hypothesis]:
@@ -304,20 +318,32 @@ def find_frame(
 
 
 def _from_pieces(search: FrameSearch, run: _Run, tried: Sequence[VoteProposal]) -> Found | None:
-    """A long strip's pieces, each proved over its own ground (`calibrate/pieces.py`), when the frame-wide votes found nothing."""
+    """A long strip's pieces, each proved over its own ground and joined along the strip (`calibrate/pieces.py`), when the frame-wide
+    votes found nothing."""
     if search.sensor not in PIECE_SENSORS:
         return None
     coarse = coarse_grid(search.reference, search.grid, search.ground)
-    found = best_proved(
-        found_pieces(search.frame, search.orientations, coarse, search.window, run.tick),
-        lambda each: _piece_proof(search, each, run),
-        run.say,
-    )
-    if found is None:
+    pieces = found_pieces(search.frame, search.orientations, coarse, search.window, run.tick)
+    proved = proved_pieces(pieces, lambda each: _piece_proof(search, each, run), run.say)
+    kept = joined(proved, search.frame.height, search.ground, run.say)
+    if not kept:
         return None
-    narrowed = _narrowed(search, found.box)
-    spread = _spread_on_window(search, found.proof)
-    return Found(found.proof, "votes", None, (found.piece.agreed, found.proof.tried), None, tuple(tried), None, spread, narrowed)
+    best = max(kept, key=lambda each: each.proof.inliers)
+    narrowed = _narrowed(search, _union(each.box for each in kept))
+    run.say(f"strip pieces joined: {len(kept)} of {len(proved)} proved")
+    spread = _spread_on_window(search, best.proof)
+    votes = (best.piece.agreed, best.proof.tried)
+    return Found(best.proof, "votes", None, votes, None, tuple(tried), None, spread, narrowed, piecewise(kept), tuple(kept))
+
+
+def _union(boxes: Iterable[MercatorBox]) -> MercatorBox:
+    found = list(boxes)
+    return MercatorBox(
+        min(each.left for each in found),
+        min(each.bottom for each in found),
+        max(each.right for each in found),
+        max(each.top for each in found),
+    )
 
 
 def _piece_proof(search: FrameSearch, piece: Piece, run: _Run) -> PieceProof | None:
