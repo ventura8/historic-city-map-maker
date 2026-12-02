@@ -1262,6 +1262,7 @@ approves.
 **Build steps** (each pushed green): (a) shared schemas, paths, the callable with rules, emulator tests and the History entry;
 (b) the worker's claim, path guard, intake and report (pytest); (c) the server's import on report and the item's states (functions
 tests); (d) the admin card, strings, scenarios and tour states (Vitest, Playwright).
+
 ## 24. Per-sheet georeferencing of a series (2026-12-02)
 
 Why: some series do not fit one transform. The 1969 atlas (`ar-mwqyrtp8-bucuresti-harta-1969`, 144 sheets) fits at best 94 m as
