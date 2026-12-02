@@ -321,7 +321,7 @@ export class VersionPage {
     /** M20 §24: Draw with each sheet's points (`imagery.applySheets`): the series again, each sheet through its own pairs. */
     drawSheets(): Promise<boolean> {
         return this.#act('sheets', 'imagery.applySheets', (id) => ({ cityId: this.#services.cityId, versionId: id }), {
-            key: 'adminContent.imagery.notice.drawingSheets',
+            key: 'adminContent.georef.sheet.drawing',
         });
     }
 

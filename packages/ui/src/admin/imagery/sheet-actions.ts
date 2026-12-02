@@ -28,7 +28,7 @@ export function sheetButtons(
     }
     const href = '#/georef/' + encodeURIComponent(version.id) + '/s0000';
     const open = html`<a class="sheets-link" href=${href} data-action="fit-sheets"
-        >${contentText(locale, 'adminContent.imagery.fitSheets')}</a
+        >${contentText(locale, 'adminContent.georef.sheet.fitSheets')}</a
     >`;
     return html`${open} ${draw(true)}`;
 }

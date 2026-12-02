@@ -489,7 +489,7 @@ function body(shown: Shown): TemplateResult {
         ${progress(locale, job)} ${failure(shown)}
         <div class="actions">
             ${pictureButton(shown)} ${retryButton(shown)} ${locateButton(shown)} ${fixTilesButton(shown)}
-            ${sheetButtons(shown.context.locale, shown.version, (offered) => action(shown, { offered, icon: 'grid_view', label: 'adminContent.imagery.drawSheets' }, () => shown.context.intents?.drawSheets?.()))}
+            ${sheetButtons(shown.context.locale, shown.version, (offered) => action(shown, { offered, icon: 'tune', label: 'adminContent.georef.sheet.drawSheets' }, () => shown.context.intents?.drawSheets?.()))}
             ${redrawButton(shown)} ${uploadAnother(shown)} ${mapboxSetupLink(shown)} ${tilesLink(shown)} ${georefLink(shown)}
             ${deleteVersionButton(shown)} ${makeLiveAction(shown.context, shown.page, shown.version)}
         </div>

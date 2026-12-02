@@ -2395,7 +2395,8 @@ paths:
                 - Imagery
             summary: imagery.saveSheetGcps
             operationId: imagery_saveSheetGcps
-            description: 'Save one sheet''s own ground control points of an archive series, refitted on the server (M20 §24); nothing is rendered.
+            description:
+                "Save one sheet's own ground control points of an archive series, refitted on the server (M20 §24); nothing is rendered.
 
 
                 - **Callable Name**: `imagery.saveSheetGcps`
@@ -2406,7 +2407,7 @@ paths:
 
                 - **Max Instances**: `3`
 
-                - **Workstream Owner**: `fn-imagery`'
+                - **Workstream Owner**: `fn-imagery`"
             x-function-name: imagery.saveSheetGcps
             x-access-role: cityEditor
             x-app-check: enforce
@@ -2509,7 +2510,8 @@ paths:
                 - Imagery
             summary: imagery.applySheets
             operationId: imagery_applySheets
-            description: 'Render an archive series with each sheet''s own transform (M20 §24); a series parked for points first lists its sheets, then resumes with their pairs.
+            description: "Render an archive series with each sheet's own transform (M20 §24); a series parked for points
+                first lists its sheets, then resumes with their pairs.
 
 
                 - **Callable Name**: `imagery.applySheets`
@@ -2520,7 +2522,7 @@ paths:
 
                 - **Max Instances**: `3`
 
-                - **Workstream Owner**: `fn-imagery`'
+                - **Workstream Owner**: `fn-imagery`"
             x-function-name: imagery.applySheets
             x-access-role: cityEditor
             x-app-check: enforce

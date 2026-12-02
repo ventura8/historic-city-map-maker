@@ -140,7 +140,6 @@ export const en: Readonly<Record<AdminGeorefKey, string>> = {
     'adminContent.georef.turn.keys': 'r and R turn the scan, n sets it upright; Ctrl and a drag turns it too.',
     'adminContent.georef.linkViews': 'Link the views',
     'adminContent.georef.linkViewsNoFit': 'The views link once the pairs give a fit: moving one then moves the other to the same place.',
-    // [end georef]
     'adminContent.georef.sheet.place': 'Sheet {position} of {total}: {name}',
     'adminContent.georef.sheet.noError': 'No points on this sheet yet: add at least 3 and Save.',
     'adminContent.georef.sheet.errorWithin': 'Error {error} m, within the {threshold} m limit',
@@ -154,7 +153,8 @@ export const en: Readonly<Record<AdminGeorefKey, string>> = {
     'adminContent.georef.sheet.missing': "This series' sheets are not listed yet. List the sheets reads them from the joined picture.",
     'adminContent.georef.sheet.list': 'List the sheets',
     'adminContent.georef.sheet.listing': 'The sheets are being listed. Sheet 1 opens here when it is ready.',
-    'adminContent.imagery.fitSheets': 'Fit sheet by sheet',
-    'adminContent.imagery.drawSheets': "Draw with each sheet's points",
-    'adminContent.imagery.notice.drawingSheets': "The series is drawn again with each sheet's points. It shows under Work.",
+    'adminContent.georef.sheet.fitSheets': 'Fit sheet by sheet',
+    'adminContent.georef.sheet.drawSheets': "Draw with each sheet's points",
+    'adminContent.georef.sheet.drawing': "The series is drawn again with each sheet's points. It shows under Work.",
+    // [end georef]
 };

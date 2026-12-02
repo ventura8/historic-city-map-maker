@@ -87,7 +87,7 @@ test(
         const sheets = await seedAtlas(content, 'archive');
         await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
 
-        await page.getByRole('link', { name: text(lang, 'adminContent.imagery.fitSheets') }).click();
+        await page.getByRole('link', { name: text(lang, 'adminContent.georef.sheet.fitSheets') }).click();
         await expect(page.getByRole('button', { name: text(lang, 'adminContent.georef.sheet.list') })).toBeVisible({
             timeout: FUNCTIONS_TIMEOUT_MS,
         });
@@ -119,7 +119,7 @@ test(
         await seedAtlas(content, 'usgs');
         await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
         await expect(page.getByRole('heading').first()).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
-        await expect(page.getByRole('link', { name: text(lang, 'adminContent.imagery.fitSheets') })).toHaveCount(0);
+        await expect(page.getByRole('link', { name: text(lang, 'adminContent.georef.sheet.fitSheets') })).toHaveCount(0);
 
         await page.goto(content.address(lang, `georef/${SERIES}/s0000`, { map: false }));
         await page.getByRole('button', { name: text(lang, 'adminContent.georef.sheet.list') }).click();
