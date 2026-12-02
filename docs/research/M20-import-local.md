@@ -1277,3 +1277,10 @@ without case with the starter's host name, marked `reading` in a transaction), `
 the item `scanned`. The allowed folder is the owner's Downloads, mounted read-only by the POSIX starter (`HCM_LOCAL_FOLDERS`; DECISIONS §271).
 Tests: `pipeline/tests/unit/test_localpath.py` (symlinks out, `..`, FIFOs, sockets, devices, folders, wrong bytes, outside paths),
 `pipeline/tests/unit/test_local_imports.py`, `functions/test/worker/local-import.test.ts`, `functions/test/worker/starter.test.ts`.
+
+**Built (c).** `functions/src/worker/local-report.ts`: after the report (and the item `scanned`, in its transaction), the one importable
+series (`action: import`, or skipped as too small) goes through the same import as the admin's (`importArchive`, exported from
+`archive-import.ts`) with `replaces: layerId` and the layer's own year, as the item's creator and never as the owner confirming rights; the
+item becomes `waiting` with the job id. None or several series (`no-series`, `several-series`), a layer gone (`layer-missing`) or busy
+(`layer-busy`), or another refusal such as the budget guard (`import-refused`, its code in the logs) end it `failed`; a store failure leaves it
+`scanned` and the report call fails (the worker then fails the item `scan-failed`). Tests: `functions/test/worker/local-report.test.ts`.

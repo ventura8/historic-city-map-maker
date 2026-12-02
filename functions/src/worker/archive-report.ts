@@ -17,6 +17,7 @@ import type { DocumentTransaction } from '../ports/documents.js';
 import type { Ports } from '../ports/index.js';
 import { at, requireWorker, type WorkerCall } from './holder.js';
 import { moved, requireReading } from './local-import.js';
+import { importLocalReplacement } from './local-report.js';
 import { paired } from './pairing.js';
 
 export type ArchiveReportDeps = Pick<Ports, 'documents' | 'clock' | 'log'>;
@@ -94,7 +95,9 @@ async function writeIssues(documents: Ports['documents'], request: Request): Pro
  * `worker.archiveReport` (`docs/research/M20-import-local.md` §2.4; S-A120-HAPPY-REPORT): the owner's worker reports what its scan of a
  * local archive found: `cities/{city}/archives/{archive}` with at most 200 series and the skipped counts, and up to 500 skipped files'
  * relative paths in `archives/{archive}/issues`. Only relative paths reach it (the schemas refuse nothing else of the host: the worker
- * never sends one). The scan is free: no daily count, no budget guard; a report of an archive already imported is refused.
+ * never sends one). The scan is free: no daily count, no budget guard; a report of an archive already imported is refused. M20 §23: a
+ * report that names a queued replacement (`localImportId`) marks it `scanned` with the report, then imports its one series over the
+ * layer (`local-report.ts`).
  */
 async function workerArchiveReport(
     deps: ArchiveReportDeps,
@@ -106,6 +109,7 @@ async function workerArchiveReport(
     const now = deps.clock.now();
     await deps.documents.transaction((transaction) => writeReport(transaction, request, call, now));
     await writeIssues(deps.documents, request);
+    await importLocalReplacement(deps, request, call);
     deps.log.info('archive reported', { cityId: request.cityId, archiveId: request.archiveId, series: request.series.length });
     return { archiveId: request.archiveId, series: request.series.length };
 }

@@ -27191,6 +27191,28 @@
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "M20 §23. Tests: pipeline/tests/unit/test_local_imports.py."
+        },
+        {
+            "id": "S-A236-HAPPY-IMPORT",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "happy",
+            "title": "A replacement's report imports its one series over the layer, which waits for approval",
+            "asserts": "the report names the item -> one local archive-series job on the layer, created by who queued it, its version with the layer's year, the layer's pendingVersion; the item waiting with that job id",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §23 step 4. Tests: functions/test/worker/local-report.test.ts."
+        },
+        {
+            "id": "S-A236-BAD-IMPORT",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "bad",
+            "title": "A report with no series or several, or a layer busy, gone or guarded meanwhile, fails its item with why",
+            "asserts": "no importable series -> no-series; two -> several-series; a running job or a pending version -> layer-busy; the guard red -> import-refused; no job and no pending version; a store failure leaves the item scanned",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M20 §23 step 4. Tests: functions/test/worker/local-report.test.ts."
         }
     ]
 }

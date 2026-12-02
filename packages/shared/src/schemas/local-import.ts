@@ -32,7 +32,7 @@ export const LOCAL_IMPORT_STATES = ['queued', 'reading', 'scanned', 'waiting', '
  * (`missing`), no permission to read (`unreadable`), bytes that are neither a picture (JPEG, TIFF, PNG) nor a zip (`wrong-type`),
  * a zip entry that is not there or not safe (`zip-entry`), a scan that broke (`scan-failed`). The server's: the scan found no
  * series to import (`no-series`) or several (`several-series`), the layer was deleted (`layer-missing`) or got busy meanwhile
- * (`layer-busy`).
+ * (`layer-busy`), or the import refused for another reason, such as the budget guard (`import-refused`; the logs name it).
  */
 export const LOCAL_IMPORT_REASONS = [
     'path-parent',
@@ -48,6 +48,7 @@ export const LOCAL_IMPORT_REASONS = [
     'several-series',
     'layer-missing',
     'layer-busy',
+    'import-refused',
 ] as const;
 
 /** The reasons a worker sends with `worker.localImportFailed` (the server's own are never the worker's to say). */

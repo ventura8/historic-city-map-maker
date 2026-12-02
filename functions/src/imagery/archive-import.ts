@@ -53,7 +53,7 @@ interface Kept {
 }
 
 /** A skipped series may be imported only when it was skipped as too small (the owner insists: it is imported at the zoom it supports). */
-function importable(series: ArchiveSeries): boolean {
+export function importable(series: ArchiveSeries): boolean {
     return series.action === 'import' || series.reason === 'too-small';
 }
 
@@ -300,8 +300,20 @@ async function archiveImport(
     request: Request,
 ): Promise<CallableResponse<'imagery.archiveImport'>> {
     await requireCity(deps.documents, request.cityId);
-    const start = { uid: caller.uid, now: deps.clock.now() };
-    const importer = { owner: caller.membership?.roleIn(request.cityId) === 'owner', cityId: request.cityId, now: start.now };
+    return importArchive(deps, request, { uid: caller.uid, owner: caller.membership?.roleIn(request.cityId) === 'owner' });
+}
+
+/**
+ * The import itself, for the callable and for M20 §23's report of a local replacement (`worker.archiveReport`, which imports its one
+ * series over the queued layer as the item's creator would, never as the owner confirming rights).
+ */
+export async function importArchive(
+    deps: ArchiveImportDeps,
+    request: Request,
+    by: { readonly uid: string; readonly owner: boolean },
+): Promise<CallableResponse<'imagery.archiveImport'>> {
+    const start = { uid: by.uid, now: deps.clock.now() };
+    const importer = { owner: by.owner, cityId: request.cityId, now: start.now };
     const kept = keptInOrder(await requireFresh(deps.documents, request), request, importer);
     await refuseWhileGuardRed(deps.documents);
     for (const each of kept) {
@@ -312,7 +324,7 @@ async function archiveImport(
     const planned = await writeAll(deps, request, kept, start);
     const waiting = planned.filter((each) => each.waiting).length;
     deps.log.info('archive imported', {
-        uid: caller.uid,
+        uid: by.uid,
         cityId: request.cityId,
         archiveId: request.archiveId,
         today: planned.length - waiting,

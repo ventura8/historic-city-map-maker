@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 222 | 2335 | 1017 | 1318 | 2271 | 64 | 610 |
+| 222 | 2337 | 1018 | 1319 | 2273 | 64 | 611 |
 
 ## Viewer
 
@@ -1237,9 +1237,11 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-A235-BAD-STORIES-NO-MATCH` | A235 | bad | A filter that matches no story says so and offers Clear filter | type nimic -> no story row, 'Nothing in the list matches' with Clear filter | e2e-admin | planned | - |
 | `S-A236-HAPPY-CLAIM` | A236 | happy | A worker's hello claims the oldest queued replacement of its own computer | a claimLocal hello from nuc gets the oldest item naming nuc or no computer, marked reading for it; an item of another computer stays queued; a worker that restarted gets its own reading item again | functions | exists | `functions/test/worker/local-import.test.ts` |
 | `S-A236-HAPPY-DOWNLOADS` | A236 | happy | The starter mounts the owner's Downloads read-only as the one folder a replacement may read | a home with Downloads -> --mount type=bind,...,dst=/host/downloads,readonly and HCM_LOCAL_FOLDERS=<Downloads>=/host/downloads | functions | exists | `functions/test/worker/starter.test.ts` |
+| `S-A236-HAPPY-IMPORT` | A236 | happy | A replacement's report imports its one series over the layer, which waits for approval | the report names the item -> one local archive-series job on the layer, created by who queued it, its version with the layer's year, the layer's pendingVersion; the item waiting with that job id | functions | exists | `functions/test/worker/local-report.test.ts` |
 | `S-A236-HAPPY-QUEUE` | A236 | happy | Queued replacements become server-owned items with an audit in each layer's History | two rows -> two localImports items, queued, the machine kept when given; each layer's History has an update entry naming its item; the answer lists the items' ids | functions | exists | `functions/test/imagery/queue-local.test.ts` |
 | `S-A236-BAD-CLAIM-OTHER` | A236 | bad | Another computer's item, one another worker reads, or a hello that does not ask claims nothing | an item for w5090 is not claimed by nuc; an item reading for another worker or failed is not offered; a hello without claimLocal claims nothing | functions | exists | `functions/test/worker/local-import.test.ts` |
 | `S-A236-BAD-DOWNLOADS` | A236 | bad | No Downloads, or a name that would break the mount, mounts nothing | no Downloads folder, or one whose name has a comma -> no --mount and no HCM_LOCAL_FOLDERS | functions | exists | `functions/test/worker/starter.test.ts` |
+| `S-A236-BAD-IMPORT` | A236 | bad | A report with no series or several, or a layer busy, gone or guarded meanwhile, fails its item with why | no importable series -> no-series; two -> several-series; a running job or a pending version -> layer-busy; the guard red -> import-refused; no job and no pending version; a store failure leaves the item scanned | functions | exists | `functions/test/worker/local-report.test.ts` |
 | `S-A236-BAD-QUEUE-FULL` | A236 | bad | More than fifty waiting replacements per city are refused | fifty items waiting -> apiError.imagery.localQueueFull | functions | exists | `functions/test/imagery/queue-local.test.ts` |
 | `S-A236-BAD-QUEUE-LAYER` | A236 | bad | A replacement of a missing or busy layer queues nothing | a missing layer -> not-found; a version waiting or a job running -> apiError.layers.busy; no item and no History entry | functions | exists | `functions/test/imagery/queue-local.test.ts` |
 | `S-A236-BAD-QUEUE-TWICE` | A236 | bad | A layer already queued or named twice is refused | an item still reading for the layer -> apiError.imagery.localQueued; the layer twice in one call -> invalid-argument; nothing more is queued | functions | exists | `functions/test/imagery/queue-local.test.ts` |

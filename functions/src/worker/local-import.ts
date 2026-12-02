@@ -20,6 +20,10 @@ import { paired } from './pairing.js';
 
 export type LocalImportDeps = Pick<Ports, 'documents' | 'clock' | 'log'>;
 
+/** The states a worker's report finds its item in; a refusal may also end one whose report was recorded but whose import broke. */
+const READING: ReadonlySet<LocalImportDoc['state']> = new Set(['reading']);
+const FAILABLE: ReadonlySet<LocalImportDoc['state']> = new Set(['reading', 'scanned']);
+
 /** How many of the city's items one claim looks at (the cap of waiting items is 50). */
 const CLAIM_SCAN = 60;
 
@@ -99,12 +103,17 @@ export async function claimLocalImport(
  * The item this worker is reading, or `apiError.notFound` (no such item) / `apiError.worker.notHolder` (another worker's, or no
  * longer `reading`).
  */
-export async function requireReading(transaction: DocumentTransaction, call: WorkerCall, itemId: string): Promise<LocalImportDoc> {
+export async function requireReading(
+    transaction: DocumentTransaction,
+    call: WorkerCall,
+    itemId: string,
+    states: ReadonlySet<LocalImportDoc['state']> = READING,
+): Promise<LocalImportDoc> {
     const item = await transaction.get(FIRESTORE_PATHS.localImport(call.cityId, itemId), localImportDocSchema);
     if (item === undefined) {
         throw new ApiError('apiError.notFound');
     }
-    if (item.state !== 'reading' || item.workerId !== call.workerId) {
+    if (!states.has(item.state) || item.workerId !== call.workerId) {
         throw new ApiError('apiError.worker.notHolder');
     }
     return item;
@@ -123,7 +132,7 @@ export interface ItemFailure {
 
 /** Ends the item `failed` with its reason, inside the caller's transaction. */
 export async function failItem(transaction: DocumentTransaction, call: WorkerCall, failure: ItemFailure, now: Date): Promise<void> {
-    const item = await requireReading(transaction, call, failure.itemId);
+    const item = await requireReading(transaction, call, failure.itemId, FAILABLE);
     const path = FIRESTORE_PATHS.localImport(call.cityId, failure.itemId);
     await transaction.set(path, localImportDocSchema, moved(item, { state: 'failed', reason: failure.reason }, call.uid, now));
 }

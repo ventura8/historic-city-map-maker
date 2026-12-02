@@ -10,6 +10,7 @@ import { archiveReportFunction } from '../../src/worker/archive-report.js';
 import { helloFunction } from '../../src/worker/hello.js';
 import { localImportFailedFunction } from '../../src/worker/local-import.js';
 import { failureOf } from '../admin/world.js';
+import { adminCall } from '../publish/fakes.js';
 import { ARCHIVE, archiveDoc } from '../imagery/archive-world.js';
 import { CITY, NOW, OTHER_WORKER, WORKER, at, callAs, minutes, seedWorker, workerWorld, type WorkerWorld } from './world.js';
 
@@ -76,6 +77,34 @@ describe('worker.hello claimLocal', () => {
         expect(await readItem(world, 'li-c-other-pc')).toMatchObject({ state: 'queued' });
     });
 
+    it('badPath_anItemAnotherWorkerTookBetweenTheLookAndTheClaimIsSkipped', async () => {
+        const world = await workerWorld();
+        await seedItem(world, ITEM);
+        await seedItem(world, 'li-b-second', { createdAt: minutes(-10) });
+        const { documents } = world.deps;
+        let calls = 0;
+        // Another worker claims the oldest item after this one's query and before its transaction (Firestore would retry the
+        // transaction and find it taken; the fake store runs it after the other's write).
+        const racing: typeof documents = {
+            ...documents,
+            transaction: async (work) => {
+                calls += 1;
+                // The hello's own write of the worker comes first; the second transaction is the first claim.
+                if (calls === 2) {
+                    await seedItem(world, 'li-b-second', { state: 'reading', workerId: OTHER_WORKER, createdAt: minutes(-10) });
+                }
+                return documents.transaction(work);
+            },
+        };
+
+        const answer = await helloFunction(() => ({ ...world.deps, documents: racing })).run(
+            adminCall({ cityId: CITY, workerId: WORKER, version: '1.0.0', claimLocal: true }),
+        );
+
+        expect(answer.localImport?.id).toBe(ITEM);
+        expect(await readItem(world, 'li-b-second')).toMatchObject({ workerId: OTHER_WORKER });
+    });
+
     it('happyPath_aWorkerThatRestartedWhileReadingGetsItsOwnItemAgain', async () => {
         const world = await workerWorld();
         await seedItem(world, ITEM, { state: 'reading', workerId: WORKER });
@@ -117,6 +146,16 @@ describe('worker.localImportFailed', () => {
         expect(await readItem(world)).toMatchObject({ state: 'failed', reason: 'outside-folders', updatedAt: at(NOW) });
     });
 
+    it('happyPath_anItemWhoseImportBrokeAfterItsReportMayStillBeFailed', async () => {
+        const world = await workerWorld();
+        await seedWorker(world);
+        await seedItem(world, ITEM, { state: 'scanned', workerId: WORKER, archiveId: ARCHIVE });
+
+        await callAs(world, localImportFailedFunction, { workerId: WORKER, itemId: ITEM, reason: 'scan-failed' });
+
+        expect(await readItem(world)).toMatchObject({ state: 'failed', reason: 'scan-failed', archiveId: ARCHIVE });
+    });
+
     it('badPath_onlyTheWorkerReadingTheItemMayFailIt', async () => {
         const world = await workerWorld();
         await seedWorker(world);
@@ -131,14 +170,15 @@ describe('worker.localImportFailed', () => {
 });
 
 describe('worker.archiveReport for a local replacement', () => {
-    it('happyPath_theReportNamesItsItemWhichBecomesScannedWithItsArchive', async () => {
+    it('happyPath_theReportNamesItsItemWhichKeepsItsArchive', async () => {
         const world = await workerWorld();
         await seedWorker(world);
         await seedItem(world, ITEM, { state: 'reading', workerId: WORKER });
 
         await expect(report(world, { localImportId: ITEM })).resolves.toEqual({ archiveId: ARCHIVE, series: 1 });
 
-        expect(await readItem(world)).toMatchObject({ state: 'scanned', archiveId: ARCHIVE });
+        // No layer to replace in this world: the item keeps its archive and fails `layer-missing` (local-report.test.ts imports one).
+        expect(await readItem(world)).toMatchObject({ state: 'failed', reason: 'layer-missing', archiveId: ARCHIVE });
     });
 
     it('badPath_aReportForAnItemThisWorkerDoesNotReadWritesNothing', async () => {
