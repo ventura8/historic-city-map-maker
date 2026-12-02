@@ -21,6 +21,7 @@ import {
     type AdminScope,
     type AdminWindow,
 } from '../src/index.js';
+import { AREA_CHUNKS } from '../src/routing/area-pages.js';
 import { ADMIN_ROUTES, type AdminRouteId } from '../src/routing/routes.js';
 import { E2E_WEB_CONFIG, settle, testLog } from './app/fakes.js';
 
@@ -130,6 +131,11 @@ describe('the entry', () => {
     it('happyPath_importingItInNodeStartsNothing', () => {
         expect(E2E_KIT).toBeNull();
         expect(projectOf(E2E_WEB_CONFIG)).toEqual({ projectId: 'demo-hcm', cities: ['bucharest'] });
+    });
+
+    it('happyPath_theEditorsModulesAreExactlyTheEditorRoutes', () => {
+        // Every editor route has its area chunk (whose store module joins the editors' modules when loaded), and no other area.
+        expect(new Set(Object.keys(AREA_CHUNKS))).toEqual(new Set(ADMIN_ROUTES.filter((id) => id !== 'setup')));
     });
 
     // One test per route (2026-12-02): every chunk in one test is a cold transform of each area under the same 5 s, which a
