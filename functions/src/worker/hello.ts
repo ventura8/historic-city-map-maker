@@ -20,9 +20,12 @@ import { imageState, paired, type ImageState } from './pairing.js';
 
 export type HelloDeps = Pick<Ports, 'documents' | 'clock' | 'log' | 'jobs'>;
 
-/** M20 §23: a hello that asks (`claimLocal`) also claims the next queued replacement of this computer. */
-async function localFields(deps: HelloDeps, call: WorkerCall, request: CallableRequest<'worker.hello'>) {
-    if (request.claimLocal !== true) {
+/**
+ * M20 §23: a hello that asks (`claimLocal`) also claims the next queued replacement of this computer; an outdated worker claims
+ * nothing, as with jobs (finding 67), until it runs the installed image.
+ */
+async function localFields(deps: HelloDeps, call: WorkerCall, request: CallableRequest<'worker.hello'>, outdated: boolean) {
+    if (request.claimLocal !== true || outdated) {
         return {};
     }
     const claimed = await claimLocalImport(deps, call, request.host?.name);
@@ -75,7 +78,7 @@ async function workerHello(
     });
     const image = images.installed === undefined ? {} : { image: images.installed };
     const timing = { pollSeconds: WORKER_POLL_SECONDS, idlePollSeconds: WORKER_IDLE_POLL_SECONDS, heartbeatSeconds: HEARTBEAT_SECONDS };
-    return { ...timing, ...image, outdated: images.outdated, ...(await localFields(deps, call, request)) };
+    return { ...timing, ...image, outdated: images.outdated, ...(await localFields(deps, call, request, images.outdated)) };
 }
 
 /** A paired worker's document names its pairing, its image and whether that is still the installed one (finding 67). */

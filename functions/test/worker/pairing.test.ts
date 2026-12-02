@@ -12,6 +12,7 @@ import {
     WORKER_PAIR_SECONDS,
     workerPairingDocSchema,
     type WorkerPairingDoc,
+    localImportDocSchema,
 } from '@hcm/shared';
 import type { CallableFunction, CallableRequest } from 'firebase-functions/https';
 import { describe, expect, it } from 'vitest';
@@ -254,6 +255,21 @@ describe('a paired worker', () => {
         await expect(asPaired(world, claimFunction, { workerId: WORKER })).resolves.toEqual({ job: null, outdated: true });
         await expect(readWorker(world)).resolves.toMatchObject({ state: 'idle', outdated: true });
         await expect(readJob(world, JOB)).resolves.toMatchObject({ status: 'queued' });
+    });
+
+    it('badPath_anOutdatedWorkerClaimsNoLocalReplacementEither', async () => {
+        const world = await workerWorld();
+        await installed(world, NEWER);
+        await seedPairing(world, { pairedAt: minutes(-1) });
+        await world.deps.documents.set(FIRESTORE_PATHS.localImport(CITY, 'li-mwzz0000-plan'), localImportDocSchema, {
+            ...{ layerId: 'plan', path: '/home/o/Downloads/plan.tif', state: 'queued', createdBy: OWNER, createdAt: minutes(-5) },
+            ...{ updatedBy: OWNER, updatedAt: minutes(-5) },
+        });
+
+        const answer = await asPaired(world, helloFunction, { workerId: WORKER, version: '1.0.0', image: IMAGE, claimLocal: true });
+
+        expect(answer).toMatchObject({ outdated: true });
+        expect(answer).not.toHaveProperty('localImport');
     });
 
     it('badPath_anOutdatedWorkerTakesNoJobUntilItRunsTheNewCommand', async () => {
