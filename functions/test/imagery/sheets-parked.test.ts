@@ -217,4 +217,23 @@ describe('imagery.applySheets on a series parked for points', () => {
             ]),
         ).toEqual([]);
     });
+
+    it('boxes_aMatrixWithNoPerspectiveRowIsTakenAsAffine', () => {
+        const flat = [
+            [1, 0, 0],
+            [0, 1, 0],
+            [0, 0, 0],
+        ];
+        const { size, parts } = parseParts(
+            new TextEncoder().encode(JSON.stringify({ size: [100, 100], parts: [{ path: 'a.tif', box: [0, 0, 10, 20], matrix: flat }] })),
+        );
+        const [part] = parts;
+
+        expect(part === undefined ? undefined : boxOn(part, size, { width: 200, height: 200 })).toEqual({
+            x: 0,
+            y: 0,
+            width: 20,
+            height: 40,
+        });
+    });
 });

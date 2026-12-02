@@ -6,9 +6,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { claimFunction } from '../../src/worker/claim.js';
-import { DISK_NEED_MARGIN_BYTES, roomFor, shortOf } from '../../src/worker/room.js';
+import { DISK_NEED_MARGIN_BYTES, recordShort, roomFor, shortOf } from '../../src/worker/room.js';
 import { readJob, seedJob } from '../imagery/world.js';
-import { NOW, WORKER, at, callAs, localJob, minutes, readWorker, seedWorker, workerWorld, type WorkerWorld } from './world.js';
+import { CITY, NOW, WORKER, at, callAs, localJob, minutes, readWorker, seedWorker, workerWorld, type WorkerWorld } from './world.js';
 
 const GB = 1_000_000_000;
 const NEED = 17 * GB;
@@ -69,5 +69,14 @@ describe('roomFor and shortOf', () => {
         expect(shortOf(jobs, undefined)).toBeUndefined();
         expect(shortOf(jobs, ROOMY)).toBeUndefined();
         expect(shortOf(jobs, SMALL)).toEqual({ jobId: 'j-big', needBytes: NEED, freeBytes: SMALL.freeBytes });
+    });
+
+    it('badPath_aShortForAWorkerWithNoDocumentWritesNothing', async () => {
+        const world = await workerWorld();
+        const short = { jobId: 'j-big', needBytes: NEED, freeBytes: SMALL.freeBytes };
+
+        await recordShort(world.deps, { cityId: CITY, workerId: WORKER, uid: 'u-worker' }, short, NOW);
+
+        await expect(readWorker(world)).resolves.toBeUndefined();
     });
 });

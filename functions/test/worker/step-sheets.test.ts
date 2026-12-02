@@ -28,6 +28,11 @@ async function held(params: Record<string, unknown> = { basedOn: FROM, sheetsFro
         excluded: true,
         ...stamp,
     });
+    await world.deps.documents.set(FIRESTORE_PATHS.versionSheet(CITY, FROM, 's0003'), versionSheetDocSchema, {
+        ...SHEET,
+        index: 3,
+        ...stamp,
+    });
     return world;
 }
 
@@ -40,7 +45,7 @@ describe('worker.step and a series sheet by sheet (M20 §24)', () => {
         const world = await held();
         const from = FIRESTORE_PATHS.versionSheets(CITY, FROM);
 
-        await expect(step(world, { op: 'list', collection: from })).resolves.toEqual({ ids: ['s0007'] });
+        await expect(step(world, { op: 'list', collection: from })).resolves.toEqual({ ids: ['s0003', 's0007'] });
         await expect(step(world, { op: 'get', path: `${from}/s0007` })).resolves.toMatchObject({ data: { excluded: true } });
         const own = FIRESTORE_PATHS.versionSheet(CITY, JOB, 's0007');
         await expect(step(world, { op: 'create', path: own, data: { ...SHEET, wholeMapErrorM: 94 } })).resolves.toEqual({ created: true });

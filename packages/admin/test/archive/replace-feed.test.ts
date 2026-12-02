@@ -85,4 +85,42 @@ describe('the replacements feed', () => {
         feed.intents.retry();
         feed.stop();
     });
+
+    it('badPath_tooManyOrNoRowsQueueNothing_aDeniedReadIsSaid_andListenersHearEachChange', async () => {
+        const world = contentWorld();
+        const feed = createReplaceFeed(world.services);
+        const heard: unknown[] = [];
+        const unsubscribe = feed.subscribe((state) => heard.push(state.outcome));
+        feed.start();
+        world.store.fail(FIRESTORE_PATHS.localImports(CITY), { kind: 'denied', code: 'permission-denied' });
+        await settle();
+
+        expect(world.denials.count).toBeGreaterThan(0);
+        const many = Array.from({ length: 51 }, (_, n) => `layer-${String(n)}\t${DOWNLOADS}/${String(n)}.tif`).join('\n');
+        await expect(feed.intents.queue(many)).resolves.toBe(false);
+        expect(feed.state.outcome).toEqual({ kind: 'tooMany', count: 51 });
+        await expect(feed.intents.queue('# nothing\n')).resolves.toBe(false);
+        expect(feed.state.outcome).toEqual({ kind: 'empty' });
+        expect(heard).toContainEqual({ kind: 'tooMany', count: 51 });
+        expect(world.callables.calls.filter((call) => call.name === 'imagery.queueLocalReplace')).toHaveLength(0);
+        unsubscribe();
+        feed.stop();
+    });
+
+    it('badPath_aSecondQueueWhileTheFirstIsSentWaits', async () => {
+        const world = contentWorld();
+        let release = (): void => undefined;
+        const sent = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        world.callables.answer('imagery.queueLocalReplace', () => sent.then(() => ({ items: [] })));
+        const feed = createReplaceFeed(world.services);
+        const row = `plan-1911\t${DOWNLOADS}/a.tif`;
+
+        const first = feed.intents.queue(row);
+        await expect(feed.intents.queue(row)).resolves.toBe(false);
+        release();
+        await expect(first).resolves.toBe(true);
+        expect(world.callables.calls.filter((call) => call.name === 'imagery.queueLocalReplace')).toHaveLength(1);
+    });
 });
