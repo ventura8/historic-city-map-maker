@@ -64,6 +64,7 @@ adopted (`packages/ui/README.md` → *Decisions*). (`firebase`,
 | `gaxios@6.7.1` → `uuid` 11.1.1 | GHSA-w5hq-g745-h8pq; gaxios only calls `v4()`; uuid 11 is the last CJS-compatible line |
 | `glob` → 14.0.7 | GHSA-3g3m-2fjr-6pw4 (9.0.0–14.0.1), GHSA-qxr8-q827-836c (13.0.5–14.0.5): `rimraf` 5 and `gaxios` 7 (also in `functions/deploy-lock`), `archiver-utils`, `exegesis`, `firebase-tools`, `htmlhint`; every one calls `glob`, `sync` or `globSync`, which 14 keeps (§74) |
 | `cross-spawn` → 7.1.2 | GHSA-ghv9-86vm-4v8m (7.0.0–7.0.6, batch files on Windows): `execa`, `foreground-child` and the dev tools that spawn; 7.1 keeps the `spawn` and `sync` API |
+| `fast-xml-parser` → 5.12.1 | GHSA-7cfw-w2rf-f3jc (up to 5.12.0, a quadratic attribute scan in `XMLValidator`): `@google-cloud/storage` and the Firebase tools (also in `functions/deploy-lock`); a patch release, the same API |
 | `katex` → 0.19.1 | GHSA-238p-pmpm-9mq7 (markdownlint math extension) |
 | `tar` → 8.0.4 | GHSA-25mm-r35j-6hgm (7.5.22 up to 8.0.0, high): `node-gyp` 13 under `re2` and `firebase-tools` (also in `functions/deploy-lock`); both `require("tar")` and call `create` and `extract`, which 8 keeps for CommonJS |
 | `re2js` → 2.9.1 | GHSA-gg6h-894w-4m9c (2.2.0–2.8.6): `markdownlint@0.42.0` pins 2.8.6, `@firebase/firestore` takes `^2.8.3` (§72c, §74) |
