@@ -47,10 +47,9 @@ export const en: Readonly<Record<AdminWorkerHouseholdKey, string>> = {
     'adminWorkerHousehold.lowDisk': 'Its disk is almost full: {free} GB free.',
     'adminWorkerHousehold.lowDisk2': 'It takes no new map work until it has at least {floor} GB free.',
     'adminWorkerHousehold.lowDisk3': 'Press Free space now to delete the work no map needs any more, or make room on that computer.',
-    'adminWorkerHousehold.roomShort':
-        'A map job waiting in the queue needs {need} GB of free disk and this computer has {free} GB, so it left the job to another computer.',
-    'adminWorkerHousehold.roomShort2':
-        'Nothing is lost. To let this computer take such jobs too, press Free space now or make room on its disk.',
+    'adminWorkerHousehold.roomShort': 'A map job waiting in the queue needs {need} GB of free disk; this computer has {free} GB.',
+    'adminWorkerHousehold.roomShort2': 'So this computer left the job to another one. Nothing is lost.',
+    'adminWorkerHousehold.roomShort3': 'To let it take such jobs too, press Free space now or make room on its disk.',
     'adminWorkerHousehold.rename': 'Rename',
     'adminWorkerHousehold.name': "The computer's name",
     'adminWorkerHousehold.save': 'Save the name',

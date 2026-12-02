@@ -100,6 +100,7 @@ describe('<hcm-worker-household>: the disk', () => {
         expect(note.getAttribute('role')).toBe('status');
         expect(note.textContent).toContain(t('adminWorkerHousehold.roomShort', { need: '17,0', free: '16,0' }, 'ro'));
         expect(note.textContent).toContain(t('adminWorkerHousehold.roomShort2', {}, 'ro'));
+        expect(note.textContent).toContain(t('adminWorkerHousehold.roomShort3', {}, 'ro'));
         expect(deepAll(element, '[data-low-disk]')).toHaveLength(0);
         expect(await axeViolations(element)).toEqual([]);
     });

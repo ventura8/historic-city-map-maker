@@ -29,6 +29,7 @@ function roomWords({ t, locale }: PartContext, disk: NonNullable<ComputerViewPor
     const need = gigabytes(locale, disk.roomNeedBytes);
     return html`<p class="note" role="status" data-room-short>
         ${t('adminWorkerHousehold.roomShort', { need, free: gigabytes(locale, disk.freeBytes) })} ${t('adminWorkerHousehold.roomShort2')}
+        ${t('adminWorkerHousehold.roomShort3')}
     </p>`;
 }
 

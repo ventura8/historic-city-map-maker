@@ -23,6 +23,7 @@ import {
     type ValidationCode,
 } from './primitives.js';
 import { isValidationCode } from './validation.js';
+import { jobRunFields } from './job-run.js';
 
 export { USGS_SCENE_STATUSES, usgsSceneDocSchema, type UsgsSceneDoc } from './usgs-scene.js';
 
@@ -224,18 +225,7 @@ export const jobDocSchema = z.strictObject({
     executionName: z.string().max(500).optional(),
     machine: z.enum(JOB_MACHINES).optional(),
     attempt: z.number().int().min(0).max(10).optional(),
-    /**
-     * P0-1 (2026-11-14): how many lost local runs (the computer stopped: a power cut or a crash) gave their attempt back
-     * (`LOST_RUN_REFUNDS` at most; then a lost run counts as any other attempt).
-     */
-    lostRuns: z.number().int().min(0).max(10).optional(),
-    /**
-     * Finding of 2026-11-14 (1923 plan-ghid): the computers whose runs of this job were lost, oldest first. A computer that lost it
-     * waits `LOST_HAND_OVER_MS` before it takes it again, so another computer of the owner's takes it first.
-     */
-    lostOn: z.array(z.string().regex(WORKER_ID_PATTERN)).max(10).optional(),
-    /** 2026-12-02: the scratch disk the job needs, as a run too short of room estimated it (`functions/src/worker/room.ts`). */
-    diskNeedBytes: z.number().int().min(0).optional(),
+    ...jobRunFields,
     /**
      * M3: how many times the publisher started this job's publish (`PUBLISH_MAX_ATTEMPTS`; every delivery of a start task
      * counts, so a publish that keeps failing ends instead of streaming its COG to Mapbox again and again).

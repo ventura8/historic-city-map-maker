@@ -1184,5 +1184,5 @@ while the root disk was 97 % full.
   (2 GB) is more than the free bytes the claim said; another computer with room takes it. When a job was left only for room, the
   worker's document gets `roomShort` (job, need, free, when); the next claim clears it. The computers' list says, in ro and en, that a
   queued job needs N GB, this computer has M GB, it went to another computer, nothing is lost, and to press Free space now or make
-  room (`adminWorkerHousehold.roomShort`, `roomShort2`). Scenarios: `S-A62-HAPPY-ROOM-CLAIM`, `S-A62-BAD-ROOM-SHORT`,
+  room (`adminWorkerHousehold.roomShort`, `roomShort2`, `roomShort3`). Scenarios: `S-A62-HAPPY-ROOM-CLAIM`, `S-A62-BAD-ROOM-SHORT`,
   `S-P04-HAPPY-ROOM-NEED`, `S-P04-BAD-ROOM-NEED-CLOUD`.
