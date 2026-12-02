@@ -28,6 +28,8 @@ SCRIPT = Path(parallel.__file__)
         ("playwright", Machine(16, 30), 8),
         ("playwright", LAPTOP, 4),
         ("playwright", Machine(16, None), 8),
+        ("pytest", Machine(16, 12), 6),
+        ("pytest", Machine(16, None), 16),
     ],
 )
 def test_happy_path_the_count_is_the_smaller_of_what_cores_and_free_memory_allow(name: str, machine: Machine, expected: int) -> None:
@@ -38,7 +40,7 @@ def test_happy_path_the_low_memory_mode_runs_gates_one_at_a_time_with_one_lint_w
     low = {parallel.LOW_VARIABLE: "1"}
     roomy = Machine(32, 64)
 
-    assert [parallel.workers(name, low, roomy) for name in ("gates", "lint", "vitest", "playwright")] == [1, 1, 2, 2]
+    assert [parallel.workers(name, low, roomy) for name in ("gates", "lint", "vitest", "playwright", "pytest")] == [1, 1, 2, 2, 4]
 
 
 def test_happy_path_overrides_cap_every_kind_and_set_the_lint_workers() -> None:
@@ -56,8 +58,17 @@ def test_bad_path_an_unusable_override_is_ignored(value: str) -> None:
 
 
 def test_happy_path_the_tools_get_their_counts_unless_already_told() -> None:
-    assert parallel.tool_variables({}, LAPTOP) == {"HCM_LINT_WORKERS": "2", "VITEST_MAX_WORKERS": "4", "HCM_E2E_WORKERS": "4"}
-    assert parallel.tool_variables({"HCM_E2E_WORKERS": "1"}, LAPTOP) == {"HCM_LINT_WORKERS": "2", "VITEST_MAX_WORKERS": "4"}
+    assert parallel.tool_variables({}, LAPTOP) == {
+        "HCM_LINT_WORKERS": "2",
+        "VITEST_MAX_WORKERS": "4",
+        "HCM_E2E_WORKERS": "4",
+        "HCM_PYTEST_WORKERS": "4",
+    }
+    assert parallel.tool_variables({"HCM_E2E_WORKERS": "1"}, LAPTOP) == {
+        "HCM_LINT_WORKERS": "2",
+        "VITEST_MAX_WORKERS": "4",
+        "HCM_PYTEST_WORKERS": "4",
+    }
 
 
 def test_happy_path_the_free_memory_is_read_in_whole_gib(tmp_path: Path) -> None:

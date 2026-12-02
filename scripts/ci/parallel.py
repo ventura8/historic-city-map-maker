@@ -2,7 +2,7 @@
 """How much runs at once, from the memory that is free as well as the cores (the owner, 2026-11-12: ESLint on four workers took
 12 GB on a 31 GB laptop and the desktop ran out of memory).
 
-    python3 scripts/ci/parallel.py <lint|gates|vitest|playwright>      prints one number
+    python3 scripts/ci/parallel.py <lint|gates|vitest|playwright|pytest>      prints one number
 
 | kind | default | what it sets |
 | --- | --- | --- |
@@ -10,9 +10,10 @@
 | `gates` | the CPUs, one per 2 GiB available | how many gates of a stage run at once (`PIPELINE_JOBS` still wins) |
 | `vitest` | the CPUs, one per 2 GiB available | `VITEST_MAX_WORKERS` |
 | `playwright` | half the CPUs, one per 2 GiB available | `HCM_E2E_WORKERS` (`e2e/playwright.config.ts`) |
+| `pytest` | the CPUs, one per 2 GiB available | `HCM_PYTEST_WORKERS`: the pipeline's pytest-xdist workers (`pipeline-pytest`) |
 
 Always at least one. `HCM_MAX_PARALLEL=<n>` caps every kind; `HCM_LOW_MEM=1` is the low-memory mode (gates one at a time, one lint
-group, two Vitest and two Playwright workers); `HCM_LINT_WORKERS=<n>` sets the lint groups outright. No gate is dropped or relaxed:
+group, two Vitest and two Playwright workers, four pytest workers); `HCM_LINT_WORKERS=<n>` sets the lint groups outright. No gate is dropped or relaxed:
 only how many things run side by side changes. `/proc/meminfo` inside a container is the host's, so the available memory is also
 capped by the container's own limit (cgroup v2 `memory.max` less `memory.current`): a run under `q.sh`'s 8 GB cap counts 8 GB at
 most, not the host's free memory.
@@ -55,9 +56,17 @@ KINDS: Mapping[str, Kind] = {
     "gates": Kind(cpus_each=1, gib_each=2, low=1),
     "vitest": Kind(cpus_each=1, gib_each=2, low=2),
     "playwright": Kind(cpus_each=2, gib_each=2, low=2),
+    # pytest-xdist's `-n auto` counted the host's 16 cores inside a 12 GB container on the NUC (2026-12-02): the kernel killed a
+    # worker in every run and the memory-budget probes timed out.
+    "pytest": Kind(cpus_each=1, gib_each=2, low=4),
 }
 # The variable each kind's count is handed to the tools in (the gates' count stays inside the pipeline).
-VARIABLES: Mapping[str, str] = {"lint": LINT_VARIABLE, "vitest": "VITEST_MAX_WORKERS", "playwright": "HCM_E2E_WORKERS"}
+VARIABLES: Mapping[str, str] = {
+    "lint": LINT_VARIABLE,
+    "vitest": "VITEST_MAX_WORKERS",
+    "playwright": "HCM_E2E_WORKERS",
+    "pytest": "HCM_PYTEST_WORKERS",
+}
 
 
 @dataclass(frozen=True)
