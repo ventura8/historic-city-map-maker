@@ -83,7 +83,11 @@ export class HcmWorkerPanel extends WorkerElement {
             this.#localAsked = true;
             void this.#askLocal();
         }
-        // The feed reads the installed digest again when the worker says another release (Update the map): Versions follows.
+        this.#followInstalled(changed);
+    }
+
+    /** The feed reads the installed digest again when the worker says another release (Update the map): Versions follows. */
+    #followInstalled(changed: PropertyValues): void {
         if (changed.has('view') && typeof this.view?.image === 'string') {
             this.local?.useInstalled(this.view.image);
         }

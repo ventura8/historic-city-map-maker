@@ -290,6 +290,13 @@ export class WorkerFeed {
         }
     }
 
+    /** The panel's worker on another release than before: the installed digest is read again. */
+    #reread(worker: WorkerSeen | null): void {
+        if (this.#panel && releaseChanged(this.#cell.state.worker, worker)) {
+            void this.#askImage();
+        }
+    }
+
     /** The panel's worker busy with a job: that job followed live (its step and progress). */
     #follow(worker: WorkerSeen | null): void {
         const jobId = this.#busyJob(worker);
@@ -374,9 +381,7 @@ export class WorkerFeed {
                 this.#cell.update({ connected: false });
             }, left);
         }
-        if (this.#panel && releaseChanged(this.#cell.state.worker, worker)) {
-            void this.#askImage();
-        }
+        this.#reread(worker);
         this.#cell.update({ status: list.status, failure: list.failure, worker, connected: left > 0 });
         this.#follow(worker);
     }

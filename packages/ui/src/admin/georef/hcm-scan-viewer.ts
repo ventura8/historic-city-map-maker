@@ -102,12 +102,8 @@ export class HcmScanViewer extends LitElement {
     declare zoomOutLabel: string;
     declare focused: boolean;
     #image: HTMLImageElement | null = null;
-    readonly #tiles = new DetailTiles();
-
-    /** Settles once the sharper scan set last is open (or refused): its tiles are drawn from the next draw on. */
-    get detailOpened(): Promise<void> {
-        return this.#tiles.opening;
-    }
+    /** The sharper scan's tiles; `detailTiles.opening` settles once the last one set is open (or refused). */
+    readonly detailTiles = new DetailTiles();
     #view: ScanView | null = null;
     #gesture: Gesture | null = null;
     #pinch: Pinch | null = null;
@@ -145,14 +141,14 @@ export class HcmScanViewer extends LitElement {
         });
         this.#observer.observe(this);
         // Back on the page: the tiles closed when it left are opened again.
-        this.#tiles.load(this.detail, this.#redraw);
+        this.detailTiles.load(this.detail, this.#redraw);
     }
 
     override disconnectedCallback(): void {
         super.disconnectedCallback();
         this.#observer?.disconnect();
         this.#observer = null;
-        this.#tiles.drop();
+        this.detailTiles.drop();
     }
 
     /**
@@ -194,7 +190,7 @@ export class HcmScanViewer extends LitElement {
             this.#load();
         }
         if (changed.has('detail')) {
-            this.#tiles.load(this.detail, this.#redraw);
+            this.detailTiles.load(this.detail, this.#redraw);
         }
         if (changed.has('follow')) {
             this.#followMap();
@@ -293,7 +289,7 @@ export class HcmScanViewer extends LitElement {
                 ...{ image: this.#image, view: this.#currentView(), previewScale: this.previewScale, markers: this.markers },
                 ...{ selected: this.selected, half: this.half, crosshair: this.focused, dragged: this.#dragged() },
                 ...{ suggestions: this.suggestions, selectedSuggestion: this.selectedSuggestion, ghost: this.ghost },
-                detail: this.#tiles.scene(this.#currentView(), this.#pane, this.previewScale),
+                detail: this.detailTiles.scene(this.#currentView(), this.#pane, this.previewScale),
             });
         }
     }

@@ -107,7 +107,7 @@ describe('the local worker feed', () => {
         feed.stop();
     });
 
-    it('happyPath_aWorkerOnANewReleaseAfterUpdateTheMapAsksForTheInstalledDigestAgain', async () => {
+    it('happyPath_aWorkerOnANewReleaseAfterUpdateTheMapAsksForTheInstalledDigestAgain @S-A142-HAPPY-RELEASE-REREAD', async () => {
         const world = contentWorld();
         const NEW = `sha256:${'b'.repeat(64)}`;
         let installed = DIGEST;
@@ -126,7 +126,7 @@ describe('the local worker feed', () => {
         feed.stop();
     });
 
-    it('badPath_aWorkerSeenAgainOnTheSameReleaseDoesNotAskForTheDigestAgain', async () => {
+    it('badPath_aWorkerSeenAgainOnTheSameReleaseDoesNotAskForTheDigestAgain @S-A142-BAD-RELEASE-UNCHANGED', async () => {
         const world = contentWorld();
         world.callables.answer('setup.status', () => status(DIGEST));
         world.store.docs.set(FIRESTORE_PATHS.worker(CITY, WORKER), workerDoc(before(world, 60)));

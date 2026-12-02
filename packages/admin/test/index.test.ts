@@ -133,11 +133,6 @@ describe('the entry', () => {
         expect(projectOf(E2E_WEB_CONFIG)).toEqual({ projectId: 'demo-hcm', cities: ['bucharest'] });
     });
 
-    it('happyPath_theEditorsModulesAreExactlyTheEditorRoutes', () => {
-        // Every editor route has its area chunk (whose store module joins the editors' modules when loaded), and no other area.
-        expect(new Set(Object.keys(AREA_CHUNKS))).toEqual(new Set(ADMIN_ROUTES.filter((id) => id !== 'setup')));
-    });
-
     // One test per route (2026-12-02): every chunk in one test is a cold transform of each area under the same 5 s, which a
     // loaded machine missed; each route's own load and registration is what this proves.
     it.each(ADMIN_ROUTES.filter((id) => id !== 'setup'))('happyPath_theEditorRoute_%s_LoadsItsOwnPage', async (id) => {
@@ -458,5 +453,12 @@ describe("the Imagery area's automatic search in each build", () => {
         const deps = contentDepsFor(parts, { firestore: () => ({}), auth: { currentUser: null } } as never, fetch, { release: 'dev' });
 
         expect(deps.areas.autoSearch).toBe(true);
+    });
+});
+
+describe('the beta.2 deploy fixes', () => {
+    it('happyPath_theEditorsModulesAreExactlyTheEditorRoutes', () => {
+        // Every editor route has its area chunk (whose store module joins the editors' modules when loaded), and no other area.
+        expect(new Set(Object.keys(AREA_CHUNKS))).toEqual(new Set(ADMIN_ROUTES.filter((id) => id !== 'setup')));
     });
 });

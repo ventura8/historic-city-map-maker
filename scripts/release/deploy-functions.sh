@@ -58,7 +58,7 @@ BATCHES=(
 	"functions:setup,functions:admin,functions:admins,functions:cities,functions:contribute,functions:contributors,functions:assist,functions:usgs"
 )
 if [ -n "$ONLY_GROUPS" ]; then
-	BATCHES=("$(echo "$ONLY_GROUPS" | sed 's/\([^,]*\)/functions:\1/g')")
+	BATCHES=("functions:${ONLY_GROUPS//,/,functions:}")
 fi
 first=1
 for batch in "${BATCHES[@]}"; do

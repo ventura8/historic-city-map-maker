@@ -4,9 +4,9 @@ import { join, relative } from 'node:path';
 import { WORKER_PORT } from '@hcm/shared';
 import { translateAdminWorker, type AdminWorkerKey } from '@hcm/shared/admin-worker';
 import { translateAdminWorkerLocal, type AdminWorkerLocalKey } from '@hcm/shared/admin-worker-local';
-import type { APIRequestContext, Page, TestInfo } from '@playwright/test';
+import type { APIRequestContext, Locator, Page, TestInfo } from '@playwright/test';
 
-import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
+import { FUNCTIONS_TIMEOUT_MS, type EmulatorWorld as Emulators } from '../../support/emulators.js';
 import { REPO_ROOT } from '../../support/imagery-runner.js';
 import { LocalWorker } from '../../support/imagery-worker.js';
 import { expectStateSound } from '../../../support/state-check.js';
@@ -133,6 +133,27 @@ async function advancedCodeWorksOnce(
     }
 }
 
+/** S-A142-HAPPY-RELEASE-REREAD: Update the map under an open panel; the worker says a new version, the card compares anew. */
+async function installRelease(emulators: Emulators, workerPath: string, installed: Readonly<Record<string, unknown>>, version: string) {
+    await emulators.updateFields('setup/status', { install: { pipeline: installed } }, ['install']);
+    await emulators.updateFields(workerPath, { version }, ['version']);
+}
+
+async function installAnother(emulators: Emulators, city: string, pipeline: Readonly<Record<string, unknown>>, card: Locator) {
+    const ids = Object.keys(await emulators.collection(`cities/${city}/workers`)).filter((id) => id !== 'choice');
+    const workerPath = `cities/${city}/workers/${ids[0] ?? ''}`;
+    const shown = card.locator('[data-versions-worker]');
+    await installRelease(emulators, workerPath, { ...pipeline, release: '1.0.1', image: `sha256:${'e'.repeat(64)}` }, '1.0.1');
+    await expect(shown).toHaveAttribute('data-versions-worker', 'old', { timeout: FUNCTIONS_TIMEOUT_MS });
+    await installRelease(emulators, workerPath, pipeline, '1.0.2');
+    await expect(shown).toHaveAttribute('data-versions-worker', 'current', { timeout: FUNCTIONS_TIMEOUT_MS });
+    // S-A142-BAD-RELEASE-UNCHANGED: seen again on the same release, the worker does not make the card read the digest again.
+    await installRelease(emulators, workerPath, { ...pipeline, image: `sha256:${'f'.repeat(64)}` }, '1.0.2');
+    await emulators.updateFields(workerPath, { lastSeenAt: new Date() }, ['lastSeenAt']);
+    await expect(shown).toHaveAttribute('data-versions-worker', 'current');
+    await emulators.updateFields('setup/status', { install: { pipeline } }, ['install']);
+}
+
 test(
     "The real worker on the owner's computer claims a local import, runs it and keeps the raw scan local",
     {
@@ -143,6 +164,7 @@ test(
             '@S-A62-HAPPY-AUTO-PAIR',
             '@S-A142-HAPPY-VERSIONS',
             '@S-A142-HAPPY-RELEASE-REREAD',
+            '@S-A142-BAD-RELEASE-UNCHANGED',
         ],
     },
     async ({ page, lang, adminWorld, mockApiRequest, upstream, request, consoleErrors }, testInfo) => {
@@ -217,20 +239,7 @@ test(
             await expect(card.locator('[data-versions-worker]')).toHaveAttribute('data-versions-worker', 'current');
             // S-A142-HAPPY-RELEASE-REREAD: Update the map installs another release while the panel is open; the worker's document
             // then says a new version, and the card compares with the new installed digest (beta.2 deploy, 2026-12-02).
-            const workerIds = Object.keys(await emulators.collection(`cities/${imagery.city}/workers`)).filter((id) => id !== 'choice');
-            const workerPath = `cities/${imagery.city}/workers/${workerIds[0] ?? ''}`;
-            const updated = { ...pipeline, release: '1.0.1', image: `sha256:${'e'.repeat(64)}` };
-            await emulators.updateFields('setup/status', { install: { pipeline: updated } }, ['install']);
-            await emulators.updateFields(workerPath, { version: '1.0.1' }, ['version']);
-            await expect(card.locator('[data-versions-worker]')).toHaveAttribute('data-versions-worker', 'old', {
-                timeout: FUNCTIONS_TIMEOUT_MS,
-            });
-            // S-A142-BAD-RELEASE-UNCHANGED's opposite: the installed digest back, and a new version read again: current once more.
-            await emulators.updateFields('setup/status', { install: { pipeline } }, ['install']);
-            await emulators.updateFields(workerPath, { version: '1.0.2' }, ['version']);
-            await expect(card.locator('[data-versions-worker]')).toHaveAttribute('data-versions-worker', 'current', {
-                timeout: FUNCTIONS_TIMEOUT_MS,
-            });
+            await installAnother(emulators, imagery.city, pipeline, card);
             await expect(card.locator('[data-versions-starter]')).toHaveText(local(lang, 'adminWorkerLocal.versions.byCommand'));
             await expectStateSound(page, adminVisit('worker.local-machine', lang));
             // The session is kept in the work folder (the named volume), readable by the worker's user only.
@@ -340,6 +349,8 @@ test(
             });
             await stateOnce(request, origin, 'signedIn', true);
             await expect(shown.getByRole('link', { name: local(lang, 'adminWorkerLocal.getDocker') })).toHaveCount(0);
+            // The panel probes the worker's /state every few seconds: one in flight while the worker stops is reset (2026-12-02).
+            await page.goto('about:blank');
         } finally {
             expect(await worker.stop()).toBe('exit 0');
         }

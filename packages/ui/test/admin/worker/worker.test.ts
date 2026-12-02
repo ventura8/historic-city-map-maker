@@ -220,18 +220,6 @@ describe('<hcm-worker-panel>', () => {
         expect(host.feed.locals[0]?.calls).toEqual(['start', 'stop']);
     });
 
-    it('happyPath_aNewInstalledDigestAfterUpdateTheMapReachesThisComputersVersions @S-A142-HAPPY-RELEASE-REREAD', async () => {
-        const host = new FakeHost(view({ connected: true, worker: seen() }));
-        const element = await panel(host);
-        await updated(element);
-        const NEW = `sha256:${'c'.repeat(64)}`;
-
-        host.feed.set({ image: NEW, worker: seen({ version: '1.0.1' }) });
-        await updated(element);
-
-        expect(host.feed.locals[0]?.installed.at(-1)).toBe(NEW);
-    });
-
     it('badPath_aComputersPartThatDoesNotLoadLeavesThePanelWithoutIt', async () => {
         const host = new FakeHost();
         host.localFails = true;
@@ -565,5 +553,21 @@ describe('the worker chunk around its elements', () => {
         expect(
             versionDetail('en', version, { waitReason: 'worker', retryAt: null, progress: null } as Parameters<typeof versionDetail>[2]),
         ).toBe('Processing');
+    });
+});
+
+describe('the beta.2 deploy fixes', () => {
+    afterEach(cleanup);
+
+    it('happyPath_aNewInstalledDigestAfterUpdateTheMapReachesThisComputersVersions @S-A142-HAPPY-RELEASE-REREAD', async () => {
+        const host = new FakeHost(view({ connected: true, worker: seen() }));
+        const element = await panel(host);
+        await updated(element);
+        const NEW = `sha256:${'c'.repeat(64)}`;
+
+        host.feed.set({ image: NEW, worker: seen({ version: '1.0.1' }) });
+        await updated(element);
+
+        expect(host.feed.locals[0]?.installed.at(-1)).toBe(NEW);
     });
 });
