@@ -126,7 +126,7 @@ def test_bad_path_a_search_past_its_budget_ends_not_found_and_searches_no_more_w
 
 
 def test_happy_path_a_matchers_proposals_are_proved_past_the_search_time(world: PipelineWorld, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Scenarios: S-P06-HAPPY-PROOF-GRACE (live 2026-12-02: the KH-7 frame's 6 proposals came at 1,743 s and none was proved)"""
+    """Scenarios: S-P06-HAPPY-PROOF-GRACE"""
     found = Found(None, "local-ai", None, (0, 0), None, ())
 
     def late(_search: FrameSearch, tick: Callable[[], None], _say: object, grace: Callable[[], None]) -> Found:
