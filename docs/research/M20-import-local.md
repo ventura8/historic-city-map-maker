@@ -1287,3 +1287,18 @@ Shipped in steps (model and rules, callables, pipeline, UI), each pushed to `fea
 - Step 1, the model and the rules: `imagery-sheets.ts` (schema, `sheetIdOf`, `sheetErrorM`, `insideBox`, `neighbourSheets`),
   `FIRESTORE_PATHS.versionSheets` / `versionSheet`, the read-only `sheets` rule under `layerVersions`, the matrix row; tests
   `packages/shared/test/schemas/imagery-sheets.test.ts`.
+- Step 2, the callables: `functions/src/imagery/sheets.ts` (`imagery.saveSheetGcps`, `imagery.excludeSheet`,
+  `imagery.applySheets`; `refitted` shared with `save-gcps.ts`), `packages/shared/src/api/imagery-sheets.ts`, the registry and
+  `global-options.ts` rows, the codes `apiError.imagery.notSeries`, `gcpOutsideSheet`, `allSheetsExcluded` (ro, en). A regeoref
+  carries `params.sheetsFrom` (`regeorefParamsSchema`, the pipeline's `RegeorefParams`). `worker.step` lists and reads the sheets
+  of its own version and of `sheetsFrom` and writes its own version's sheets only (`functions/src/worker/step-sheets.ts`,
+  `allow-list.ts` target `sheet`). As built, `applySheets` takes a version on the map or waiting for approval; a series parked
+  for points is not resumed by it. Tests `functions/test/imagery/sheets.test.ts`, `functions/test/worker/step-sheets.test.ts`;
+  scenarios `S-A240-*`.
+- Step 3, the pipeline: `placing/sheet_plan.py` (`SheetFit`, `SheetPlans`), `placing/sheets_io.py` (`read_sheets`,
+  `write_sheets`, `whole_map_error_m`), `fullres.warp_parts` / `warp_composite` taking the plans (a `Placer` per sheet, of the
+  sheet's polynomial order or a spline), `steps/warp.composite_originals` reading them and listing the sheets when the job names
+  `sheetsFrom`. A canvas warped without its originals falls back to the whole map and says the sheets' points need the originals.
+  More than `SHEETS_MAX` (1,000, one `worker.step` list) parts list no sheet. Tests `pipeline/tests/unit/test_placing_sheets.py`;
+  scenarios `S-P20-HAPPY-SHEET-TRANSFORMS`, `S-P20-BAD-SHEET-TRANSFORMS`.
+- Step 4, the UI (the georeferencer's sheet mode, the outlines on the version's map, Exclude sheet): not built yet.
