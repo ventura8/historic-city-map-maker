@@ -22786,6 +22786,50 @@
             "notes": "Live 2026-11-12 (harti.zip and the local worker, track/workerfix). Tests: pipeline/tests/unit/test_step_limits.py."
         },
         {
+            "id": "S-P06-HAPPY-PROOF-GRACE",
+            "behaviour": "P06",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A local AI's proposals are proved even when they arrive near the end of the search",
+            "asserts": "proposals at 590 s of a 600 s search -> their proofs get MATCHER_PROOF_GRACE_SECONDS more, once; 35 min and the grace stay inside locate's 45 min limit",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: the 1966 KH-7 frame (docs/research/M9-calibration.md §18). Tests: pipeline/tests/unit/test_step_limits.py."
+        },
+        {
+            "id": "S-P06-BAD-PROOF-GRACE-ONCE",
+            "behaviour": "P06",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "The proofs' grace is given once, and a search past it ends",
+            "asserts": "a second ask for grace after the first ran out -> no more time; the search ends not found and the frame waits for points",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: the 1966 KH-7 frame (docs/research/M9-calibration.md §18). Tests: pipeline/tests/unit/test_step_limits.py."
+        },
+        {
+            "id": "S-P07-HAPPY-PROOF-GRACE",
+            "behaviour": "P07",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "The chain asks for the proofs' grace when a local matcher proposes",
+            "asserts": "a matcher that proposes a map -> the chain calls grace once before proving it",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: the 1966 KH-7 frame (docs/research/M9-calibration.md §18). Tests: pipeline/tests/unit/test_matcher_chain.py."
+        },
+        {
+            "id": "S-P07-BAD-PROOF-GRACE-NOTHING",
+            "behaviour": "P07",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A local matcher with nothing to propose asks for no more time",
+            "asserts": "a matcher that proposes nothing -> grace is never called",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: the 1966 KH-7 frame (docs/research/M9-calibration.md §18). Tests: pipeline/tests/unit/test_matcher_chain.py."
+        },
+        {
             "id": "S-P06-HAPPY-WHOLE-STRIP",
             "behaviour": "P06",
             "area": "pipeline",

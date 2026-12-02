@@ -274,3 +274,22 @@ def test_bad_path_cloud_run_has_no_ai_and_says_so() -> None:
 
     assert found.how == "none"
     assert NO_LOCAL_AI in lines
+
+
+def test_happy_path_a_matchers_proposals_ask_for_time_to_be_proved() -> None:
+    """Scenarios: S-P07-HAPPY-PROOF-GRACE"""
+    scene = scene_of()
+    asked: list[int] = []
+
+    find_frame(votes_blind(scene, Matcher(scene.truth)), nothing, list[str]().append, lambda: asked.append(1))
+
+    assert asked == [1]
+
+
+def test_bad_path_a_matcher_with_nothing_to_propose_asks_for_no_more_time() -> None:
+    """Scenarios: S-P07-BAD-PROOF-GRACE-NOTHING"""
+    asked: list[int] = []
+
+    find_frame(votes_blind(scene_of(), Matcher()), nothing, list[str]().append, lambda: asked.append(1))
+
+    assert asked == []

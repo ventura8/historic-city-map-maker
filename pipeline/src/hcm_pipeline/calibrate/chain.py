@@ -102,6 +102,8 @@ class _Run:
     tick: Callable[[], None]
     say: Callable[[str], None]
     left: int = PROOF_MAX_PROPOSALS
+    # Called once a local matcher has proposed, before its proofs: the caller's clock may give them time of their own.
+    grace: Callable[[], None] = field(default=lambda: None)
     accepted: Proof | None = None
     refused: Proof | None = None
 
@@ -276,13 +278,18 @@ def _from_matcher(search: FrameSearch, run: _Run, tried: list[VoteProposal]) -> 
         run.say(NO_LOCAL_AI if isinstance(search.matcher, NullProposalMatcher) else NOT_ASKED)
         return None
     proposals = search.matcher.propose(_request(search, run, tried))
+    if proposals:
+        run.grace()
     return _proved_by_matcher(search, run, proposals, tried) if proposals else None
 
 
-def find_frame(search: FrameSearch, tick: Callable[[], None], say: Callable[[str], None]) -> Found:
-    """The frame found and proved, else the refusal to log; a refusal is a result, not an exception."""
+def find_frame(
+    search: FrameSearch, tick: Callable[[], None], say: Callable[[str], None], grace: Callable[[], None] = lambda: None
+) -> Found:
+    """The frame found and proved, else the refusal to log; a refusal is a result, not an exception. `grace` is called when a local
+    matcher's proposals are about to be proved."""
     margin = search.search.margin_ground_m / search.ground
-    run = _Run(search, dense_grid(search.reference, search.grid), tick, say)
+    run = _Run(search, dense_grid(search.reference, search.grid), tick, say, grace=grace)
     grid, tried = vote_grid(search.reference, search.grid, margin * search.ground), list[VoteProposal]()
     winner = _vote_all(search, run, grid, tried) or _weak_ones(search, run, tried)
     if winner is not None:

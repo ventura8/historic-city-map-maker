@@ -67,6 +67,9 @@ from hcm_pipeline.store import DELETE
 
 # The frame is shrunk until a pixel is about this many metres before the votes read it.
 SCORING_PIXEL_M: Final = 30.0
+# What the proofs of a local matcher's proposals may still take past the search's own time: 35 min of search and this stay inside
+# `locate`'s 45 min limit (`STEP_LIMIT_SECONDS`) with room to cut the crop.
+MATCHER_PROOF_GRACE_SECONDS: Final = 7 * 60.0
 # The step whose output is the USGS delivery, and the prefix every delivery lives under (`paths.usgs_raw`).
 DELIVERY_STEP: Final = "fetch"
 USGS_RAW_PREFIX: Final = "usgs-raw/"
@@ -262,7 +265,16 @@ class SearchBudget:
         self._ctx = ctx
         self._seconds = seconds
         self._ends_at = ctx.services.clock() + seconds
+        self._graced = False
         self.timed_out = False
+
+    def grace(self) -> None:
+        """Once a local matcher has proposed, its proofs get at least `MATCHER_PROOF_GRACE_SECONDS` more, once a search: live
+        2026-12-02, the 1966 KH-7 frame's local AI proposed 6 places after 1,743 s on the CPU and the 35 min ran out before any was
+        proved, so the frame waited for 8 hand points."""
+        if not self._graced:
+            self._graced = True
+            self._ends_at = max(self._ends_at, self._ctx.services.clock() + MATCHER_PROOF_GRACE_SECONDS)
 
     def tick(self) -> None:
         self._ctx.checkpoint()
@@ -272,7 +284,7 @@ class SearchBudget:
     def find(self, search: FrameSearch, say: Callable[[str], None]) -> Found:
         if not self.timed_out:
             try:
-                return find_frame(search, self.tick, say)
+                return find_frame(search, self.tick, say, self.grace)
             except SearchTimeUpError:
                 self.timed_out = True
                 say(f"the search ran out of its {round(self._seconds / 60)} min: the remaining windows were not searched")
