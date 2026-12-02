@@ -116,6 +116,11 @@ export const ro = {
     'apiError.imagery.locateFilesElsewhere': 'Fișierele de lucru au rămas unde a rulat cadrul. Mută-l înapoi sau adaugă puncte.',
     'apiError.imagery.layoutStale': 'Aplicația a așezat din nou foile cât ai lucrat. Modificările nu s-au salvat: uită-te la noua așezare.',
     'apiError.imagery.layoutWaits': 'Așază întâi foile acestei serii, apoi adaugă puncte pe imaginea îmbinată.',
+    'apiError.imagery.notSeries':
+        'Doar o hartă din mai multe foi se poate potrivi foaie cu foaie. Pentru această hartă folosește Salvează punctele.',
+    'apiError.imagery.gcpOutsideSheet': 'Un punct este în afara acestei foi. Mută-l pe foaie sau deschide foaia căreia îi aparține.',
+    'apiError.imagery.allSheetsExcluded':
+        'Toate foile sunt excluse, deci nu este nimic de desenat. Readu cel puțin o foaie cu Include foaia.',
     'apiError.imagery.mapboxFinishing': 'Mapbox procesează deja stratul: nu mai poate fi anulat.',
     'apiError.imagery.workerLost': 'Calculatorul s-a oprit iar: încercarea se numără. Ține-l pornit și în priză: sarcina se reia apoi.',
     'apiError.imagery.workerLostAgain': 'Calculatorul s-a oprit iar (memorie?). Întâi alt calculator; altfel reîncearcă peste 15 min.',

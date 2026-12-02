@@ -54,6 +54,8 @@ export interface Regeoref {
     readonly recalibration?: Recalibration;
     /** 2026-11-24: Redraw at full resolution: the pipeline must warp the originals, or fail with `apiError.imagery.originalMissing`. */
     readonly fullResolution?: boolean;
+    /** M20 §23: the version whose sheet documents the warp reads (each sheet through its own pairs, the excluded left out). */
+    readonly sheetsFrom?: string;
 }
 
 type Fields = Parameters<typeof createWork>[2];
@@ -218,7 +220,16 @@ async function paramsOf(deps: RegeorefDeps, regeoref: Regeoref): Promise<Record<
     const recordFrom = await recordChain(deps.documents, regeoref.cityId, base);
     const layout = regeoref.fullResolution === true ? await redrawLayout(deps.documents, regeoref.cityId, recordFrom) : undefined;
     const laid = layout === undefined ? {} : { layout };
-    return { basedOn: base.jobId, originalArchiveId: archive.archiveId, originalSeriesId: archive.seriesId, recordFrom, ...full, ...laid };
+    const sheets = regeoref.sheetsFrom === undefined ? {} : { sheetsFrom: regeoref.sheetsFrom };
+    return {
+        basedOn: base.jobId,
+        originalArchiveId: archive.archiveId,
+        originalSeriesId: archive.seriesId,
+        recordFrom,
+        ...full,
+        ...laid,
+        ...sheets,
+    };
 }
 
 /** M20 §19.18: a regeoref of an archive version warps its originals, which only the owner's computers have. */

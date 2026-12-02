@@ -171,6 +171,10 @@ export const API_ERRORS: Readonly<Record<ApiErrorCode, ApiErrorSpec>> = {
     'apiError.imagery.locateFilesElsewhere': spec('failed-precondition'),
     'apiError.imagery.layoutStale': spec('failed-precondition'),
     'apiError.imagery.layoutWaits': spec('failed-precondition'),
+    // M20 §23: per-sheet georeferencing.
+    'apiError.imagery.notSeries': spec('failed-precondition'),
+    'apiError.imagery.gcpOutsideSheet': spec('invalid-argument'),
+    'apiError.imagery.allSheetsExcluded': spec('failed-precondition'),
     'apiError.imagery.mapboxFinishing': spec('failed-precondition'),
     'apiError.imagery.workerLost': spec('unavailable'),
     // P0-1 (2026-11-14): a lost local run whose attempt was given back (the computer stopped: a power cut or a crash).

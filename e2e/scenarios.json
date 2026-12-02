@@ -1499,6 +1499,13 @@
             "name": "An admin list is filtered by typed words, ignoring case and diacritics, the query kept in the address",
             "milestone": "M32",
             "source": "the owner, 2026-11-28: list filters, Layers first (typing 1982 shows kh-9-hexagon-29-iunie-1982); every layer drawn up to MAX_LAYERS"
+        },
+        {
+            "id": "A240",
+            "area": "admin",
+            "name": "An archive series is georeferenced sheet by sheet: each sheet its own pairs and fit, a sheet excluded, the series rendered with each sheet's transform",
+            "milestone": "M20",
+            "source": "the owner, 2026-12-02: the 1969 atlas (144 sheets) fits 94 m as one map against the 40 m of a hand-drawn plan"
         }
     ],
     "scenarios": [
@@ -27129,6 +27136,83 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Tests: e2e/admin/specs/imagery/fix-tiles.spec.ts."
+        },
+        {
+            "id": "S-A240-HAPPY-SHEET-POINTS",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "happy",
+            "title": "One sheet's pairs are refitted and kept on the sheet",
+            "asserts": "imagery.saveSheetGcps refits the pairs with fitTransform and writes the georef to cities/{c}/layerVersions/{v}/sheets/{s}, keeping the whole-map figure; the version is not resumed",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/sheets.test.ts."
+        },
+        {
+            "id": "S-A240-BAD-SHEET-POINT-OUTSIDE",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "bad",
+            "title": "A pair outside its sheet, an unknown sheet or a version that is not a rendered series is refused",
+            "asserts": "a pair outside the sheet's box answers apiError.imagery.gcpOutsideSheet and nothing is saved; an unknown sheet apiError.notFound; a version with no archive source apiError.imagery.notSeries; a version still processing apiError.imagery.versionState",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/sheets.test.ts."
+        },
+        {
+            "id": "S-A240-HAPPY-EXCLUDE-SHEET",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "happy",
+            "title": "A sheet is excluded from the mosaic and brought back",
+            "asserts": "imagery.excludeSheet writes excluded: true, and false removes the field",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/sheets.test.ts."
+        },
+        {
+            "id": "S-A240-HAPPY-APPLY-SHEETS",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "happy",
+            "title": "The series is rendered again with each sheet's own transform",
+            "asserts": "imagery.applySheets starts a regeoref on the owner's computer whose params name sheetsFrom, the base version; a series with no sheets yet is rendered to make them",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/sheets.test.ts."
+        },
+        {
+            "id": "S-A240-BAD-EXCLUDE-ALL",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "bad",
+            "title": "Every sheet excluded, or a series with no fit, draws nothing",
+            "asserts": "imagery.applySheets answers apiError.imagery.allSheetsExcluded when every sheet is excluded, apiError.imagery.notSeries without a whole-map fit and apiError.imagery.versionState for a parked version; an unknown sheet's exclusion is apiError.notFound",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/sheets.test.ts."
+        },
+        {
+            "id": "S-P20-HAPPY-SHEET-TRANSFORMS",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A composite is warped with each sheet's own transform, an excluded sheet left out, and its sheets listed",
+            "asserts": "a regeoref naming sheetsFrom reads that version's sheets: a sheet with its own pairs is placed through them (the output widens when its pairs move east), an excluded sheet is not drawn; one sheet document per part is written for the new version with its box on the canvas, its own pairs and exclusion carried over and wholeMapErrorM; the log names how many sheets have their own points and where the whole map is furthest off",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M20 §23. Tests: pipeline/tests/unit/test_placing_sheets.py."
+        },
+        {
+            "id": "S-P20-BAD-SHEET-TRANSFORMS",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "Unreadable sheets, too many sheets or no parts record keep the whole map",
+            "asserts": "a sheet whose georef the pipeline cannot read and a sheet with no index keep the whole map's transform; more than SHEETS_MAX parts list no sheet and say the series keeps one transform; a picture with no parts record that fits is warped and says its sheets cannot be listed; a job without sheetsFrom reads none",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M20 §23. Tests: pipeline/tests/unit/test_placing_sheets.py."
         }
     ]
 }

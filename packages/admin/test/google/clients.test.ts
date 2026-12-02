@@ -213,7 +213,8 @@ describe('the deployment', () => {
         // `imagery.acceptLayout`. The owner's not-useful mark `imagery.markScene`. M20 (2026-11-13): `worker.archiveCopy`.
         // Household computers' `worker.manage`; Pause's `imagery.pause` (2026-11-13). M20 §19.13: Fix the tiles' `imagery.relayout`.
         // M31: the Wikipedia overlay's `wikipedia.manage`. Lesson 759: `imagery.makeLive`. The map picture's `imagery.keepMapPicture`.
-        expect(expected).toHaveLength(110);
+        // M20 §23: per-sheet georeferencing's `imagery.saveSheetGcps`, `imagery.excludeSheet` and `imagery.applySheets`.
+        expect(expected).toHaveLength(113);
         expect(expected).toEqual(
             expect.arrayContaining([
                 'worker-hello',
@@ -236,7 +237,7 @@ describe('the deployment', () => {
                 'imagery-markScene',
             ]),
         );
-        expect(deploymentStatus(active)).toEqual({ state: 'ok', ready: 110, total: 110, failed: [] });
+        expect(deploymentStatus(active)).toEqual({ state: 'ok', ready: 113, total: 113, failed: [] });
     });
 
     it('badPath_someMissingIsPendingAndOneFailedIsInvalid', () => {

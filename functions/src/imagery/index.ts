@@ -29,6 +29,7 @@ import { retryFunction } from './retry.js';
 import { pauseFunction } from './pause.js';
 import { runOnFunction } from './run-on.js';
 import { saveGcpsFunction } from './save-gcps.js';
+import { applySheetsFunction, excludeSheetFunction, saveSheetGcpsFunction } from './sheets.js';
 import { saveLayoutFunction } from './save-layout.js';
 import { acceptLayoutFunction } from './accept-layout.js';
 import { relayoutFunction } from './relayout.js';
@@ -54,6 +55,9 @@ export function imageryFunctions(getDeps: () => ImageryFamilyDeps, bucket?: stri
         choose: chooseFunction(getDeps),
         studioDone: studioDoneFunction(getDeps),
         saveGcps: saveGcpsFunction(getDeps),
+        saveSheetGcps: saveSheetGcpsFunction(getDeps),
+        excludeSheet: excludeSheetFunction(getDeps),
+        applySheets: applySheetsFunction(getDeps),
         crop: cropFunction(getDeps),
         join: joinFunction(getDeps),
         retry: retryFunction(getDeps),

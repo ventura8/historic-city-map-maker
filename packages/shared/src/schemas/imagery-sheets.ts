@@ -15,8 +15,8 @@ import { plainText } from './primitives.js';
 /** A sheet's id: `s` and its index in the series' parts record, four digits (`s0007`). */
 export const SHEET_ID_PATTERN = /^s\d{4}$/;
 
-/** At most this many sheets per version (the parts record's index). */
-export const SHEETS_MAX = 10_000;
+/** At most this many sheets per version: what one `worker.step` list returns (a larger series keeps one transform). */
+export const SHEETS_MAX = 1000;
 
 /** The sheet's id from its index in the parts record. */
 export function sheetIdOf(index: number): string {
@@ -35,7 +35,11 @@ export type SheetBox = z.infer<typeof sheetBoxSchema>;
 
 /** `cities/{city}/layerVersions/{version}/sheets/{sheet}`. */
 export const versionSheetDocSchema = z.strictObject({
-    index: z.number().int().min(0).max(SHEETS_MAX - 1),
+    index: z
+        .number()
+        .int()
+        .min(0)
+        .max(SHEETS_MAX - 1),
     /** The sheet's file name in the archive, as the scan report shows it. */
     name: plainText(200),
     box: sheetBoxSchema,

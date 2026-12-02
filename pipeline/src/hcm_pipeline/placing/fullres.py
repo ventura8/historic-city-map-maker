@@ -28,6 +28,7 @@ from hcm_pipeline.jobs import JobContext
 from hcm_pipeline.placing import inking
 from hcm_pipeline.placing.geometry import FloatArray
 from hcm_pipeline.placing.raster_io import RGB, WARP_MEMORY_MB, Pair, WarpPlan, normalised, warp_by_pairs
+from hcm_pipeline.placing.sheet_plan import SheetPlans
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.rasters import GTIFF_OPTIONS, WEB_MERCATOR, driver_of, srs_wkt, warp_memory_mb
 
@@ -36,6 +37,8 @@ LATTICE: Final = 9
 EDGE_STEPS: Final = 8
 CACHE_BYTES: Final = 128 * 1024 * 1024
 SHAPE_SLACK: Final = 0.01
+_SHEETS_LOST: Final = ", through the whole map's points: each sheet's own points and the excluded sheets need the originals"
+NO_SHEETS: Final = SheetPlans()
 Box = tuple[int, int, int, int]
 
 
@@ -212,11 +215,11 @@ def _readable(path: Path) -> bool:
 class Placer:
     """The canvas's georeference (its pairs, in canvas pixels) as GDAL's transformer: canvas pixels to EPSG:3857 metres."""
 
-    def __init__(self, plan: WarpPlan, size: tuple[int, int]) -> None:
+    def __init__(self, plan: WarpPlan, size: tuple[int, int], order: int = 1) -> None:
         self.memory = driver_of("VRT").Create("", size[0], size[1], 1, gdal.GDT_Byte)
         gcps = [gdal.GCP(pair.mx, pair.my, 0.0, pair.px, pair.py) for pair in plan.pairs]
         self.memory.SetGCPs(gcps, srs_wkt(WEB_MERCATOR))
-        options = ["METHOD=GCP_TPS"] if plan.tps else ["METHOD=GCP_POLYNOMIAL", "MAX_GCP_ORDER=1"]
+        options = ["METHOD=GCP_TPS"] if plan.tps else ["METHOD=GCP_POLYNOMIAL", f"MAX_GCP_ORDER={order}"]
         self.transformer = gdal.Transformer(self.memory, None, options)
 
     def places(self, pixels: FloatArray) -> FloatArray:
@@ -324,11 +327,19 @@ def _box_area(box: Box) -> int:
     return (box[2] - box[0]) * (box[3] - box[1])
 
 
-def _placed(parts: Sequence[Part], placer: Placer, bands: int) -> list[Placed]:
+def _placer_of(index: int, whole: Placer, sheets: SheetPlans, size: tuple[int, int]) -> Placer:
+    """M20 §23: a sheet fitted on its own is placed through its own pairs, any other through the canvas's."""
+    fit = sheets.own.get(index)
+    return whole if fit is None else Placer(WarpPlan(fit.pairs, 1.0, fit.tps), size, fit.order)
+
+
+def _placed(parts: Sequence[Part], placer: Placer, bands: int, sheets: SheetPlans = NO_SHEETS) -> list[Placed]:
     found = []
-    for part, cell in zip(parts, cells(parts), strict=True):
-        if len(cell) >= RGB:
-            found.append(Placed(_source(part, placer, bands), placer.places(_dense(cell)), _source_m(part, placer)))
+    size = (int(placer.memory.RasterXSize), int(placer.memory.RasterYSize))
+    for index, (part, cell) in enumerate(zip(parts, cells(parts), strict=True)):
+        if len(cell) >= RGB and sheets.keeps(index):
+            own = _placer_of(index, placer, sheets, size)
+            found.append(Placed(_source(part, own, bands), own.places(_dense(cell)), _source_m(part, own)))
     return found
 
 
@@ -337,11 +348,12 @@ def _resampling(plan: WarpPlan, parts: Sequence[Part], placed: Sequence[Placed])
     return inking.chosen(plan, [part.path for part in parts], [found.source_m for found in placed])
 
 
-def warp_parts(parts: Sequence[Part], canvas_size: tuple[int, int], target: Path, plan: WarpPlan) -> Path:
-    """Every part's original warped into one GeoTIFF at the plan's resolution, each inside its own cell, an alpha band last."""
+def warp_parts(parts: Sequence[Part], canvas_size: tuple[int, int], target: Path, plan: WarpPlan, sheets: SheetPlans = NO_SHEETS) -> Path:
+    """Every part's original warped into one GeoTIFF at the plan's resolution, each inside its own cell, an alpha band last; M20 §23:
+    a sheet with its own pairs through them, an excluded sheet left out."""
     bands = max(_bands(part.path) for part in parts)
     placer = Placer(plan, canvas_size)
-    placed = _placed(parts, placer, bands)
+    placed = _placed(parts, placer, bands, sheets)
     previous = gdal.GetCacheMax()
     gdal.SetCacheMax(min(previous, CACHE_BYTES))
     algorithm, ratio = _resampling(plan, parts, placed)
@@ -396,7 +408,7 @@ def native_plan(source: Path, pairs: Sequence[Pair], tps: bool, nearest: bool) -
     return WarpPlan(pairs, min(_source_m(part, placer) for part in parts), tps, nearest)
 
 
-def warp_composite(source: Path, target: Path, plan: WarpPlan, log: Callable[[str], None]) -> Path:
+def warp_composite(source: Path, target: Path, plan: WarpPlan, log: Callable[[str], None], sheets: SheetPlans = NO_SHEETS) -> Path:
     """`source` (a canvas, or any picture) warped by the plan: from its parts' originals when it records them and they can be read,
     else the picture itself, the reason logged (`log`)."""
     recorded = read_parts(source)
@@ -408,8 +420,8 @@ def warp_composite(source: Path, target: Path, plan: WarpPlan, log: Callable[[st
     if reason is None:
         try:
             log(f"the {len(parts)} parts are warped from their originals at full resolution")
-            return warp_parts(parts, size, target, plan)
+            return warp_parts(parts, size, target, plan, sheets)
         except RuntimeError as error:
             reason = f"warping the originals failed ({error})"
-    log(f"{reason}: the reduced canvas is warped instead")
+    log(f"{reason}: the reduced canvas is warped instead{_SHEETS_LOST if sheets.own or sheets.excluded else ''}")
     return warp_by_pairs(source, target, plan)
