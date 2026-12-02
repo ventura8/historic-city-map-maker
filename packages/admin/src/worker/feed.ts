@@ -152,13 +152,8 @@ function jobOf(doc: Stored<JobDoc> | null): WorkerJob | null {
     }
     const job = doc.data;
     return {
-        id: doc.id,
-        status: job.status,
-        runOn: job.runOn ?? null,
-        waitReason: job.waitReason ?? null,
-        estimate: estimateCloudRun(job),
-        paused: pausedOf(job.paused),
-        ...runOf(job),
+        ...{ id: doc.id, status: job.status, runOn: job.runOn ?? null, waitReason: job.waitReason ?? null },
+        ...{ estimate: estimateCloudRun(job), paused: pausedOf(job.paused), ...runOf(job) },
     };
 }
 
@@ -171,6 +166,11 @@ function runOf(job: JobDoc): Pick<WorkerJob, 'step' | 'progress' | 'overdue' | '
 /** The worker as shown: a pause whose end passed is over (the worker's next claim drops it). */
 function withoutEnded(worker: WorkerSeen | null, now: number): WorkerSeen | null {
     return worker !== null && pauseEnded(worker.paused, now) ? { ...worker, paused: null } : worker;
+}
+
+/** Whether the worker now says another release (Update the map, beta.2): the installed digest read at start is stale then. */
+function releaseChanged(before: WorkerSeen | null, now: WorkerSeen | null): boolean {
+    return before !== null && now !== null && before.version !== now.version;
 }
 
 /** The pipeline image's digest `setup.status` names, or null. */
@@ -333,12 +333,9 @@ export class WorkerFeed {
 
     async #pauseComputer(length: PauseLength | null): Promise<boolean> {
         const worker = this.#cell.state.worker;
-        if (worker === null) {
-            return false;
-        }
         const until = length === null ? undefined : pauseUntil(length, new Date(this.#services.clock.now()));
         const timed = until === undefined ? {} : { until };
-        return this.#pause({ action: length === null ? 'resume' : 'pause', workerId: worker.id, ...timed });
+        return worker !== null && this.#pause({ action: length === null ? 'resume' : 'pause', workerId: worker.id, ...timed });
     }
 
     async #pause(request: {
@@ -376,6 +373,9 @@ export class WorkerFeed {
             this.#stale = clock.setTimeout(() => {
                 this.#cell.update({ connected: false });
             }, left);
+        }
+        if (this.#panel && releaseChanged(this.#cell.state.worker, worker)) {
+            void this.#askImage();
         }
         this.#cell.update({ status: list.status, failure: list.failure, worker, connected: left > 0 });
         this.#follow(worker);

@@ -21950,6 +21950,28 @@
             "notes": "The owner, 2026-11-13 (docs/research/M7-local-worker.md, The starter updates itself). Tests: functions/test/worker/starter-update.test.ts, pipeline/tests/unit/test_worker_app.py."
         },
         {
+            "id": "S-A142-HAPPY-RELEASE-REREAD",
+            "behaviour": "A142",
+            "area": "admin",
+            "path": "happy",
+            "title": "After Update the map, the computer's card compares the worker with the new installed release",
+            "asserts": "the panel open while the worker restarts on a new release: the worker's document says the new version -> setup.status is asked again and the card's installed digest is the new one; Versions says the worker matches the installed release",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The beta.2 deploy, 2026-12-02: after Update the map Setup's Your computer card still compared the worker with the old release while Jobs showed beta.2; the installed digest was read once when the panel opened. Tests: packages/admin/test/worker/feed.test.ts."
+        },
+        {
+            "id": "S-A142-BAD-RELEASE-UNCHANGED",
+            "behaviour": "A142",
+            "area": "admin",
+            "path": "bad",
+            "title": "A worker seen again on the same release does not ask for the installed release again",
+            "asserts": "a heartbeat or claim that only moves lastSeenAt -> no second setup.status call; the card keeps its installed digest",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The beta.2 deploy, 2026-12-02: after Update the map Setup's Your computer card still compared the worker with the old release while Jobs showed beta.2; the installed digest was read once when the panel opened. Tests: packages/admin/test/worker/feed.test.ts."
+        },
+        {
             "id": "S-P20-HAPPY-PDF-ATLAS",
             "behaviour": "P20",
             "area": "pipeline",

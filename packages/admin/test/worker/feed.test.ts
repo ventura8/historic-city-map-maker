@@ -107,6 +107,38 @@ describe('the local worker feed', () => {
         feed.stop();
     });
 
+    it('happyPath_aWorkerOnANewReleaseAfterUpdateTheMapAsksForTheInstalledDigestAgain', async () => {
+        const world = contentWorld();
+        const NEW = `sha256:${'b'.repeat(64)}`;
+        let installed = DIGEST;
+        world.callables.answer('setup.status', () => status(installed));
+        world.store.docs.set(FIRESTORE_PATHS.worker(CITY, WORKER), workerDoc(before(world, 60), { version: '1.0.0-beta.1' }));
+        const { feed } = feedOf(world);
+        await settle();
+        expect(feed.state).toMatchObject({ image: DIGEST, worker: { version: '1.0.0-beta.1' } });
+
+        installed = NEW;
+        world.store.put(FIRESTORE_PATHS.worker(CITY, WORKER), workerDoc(before(world, 1), { version: '1.0.0-beta.2' }));
+        await settle();
+
+        expect(feed.state).toMatchObject({ image: NEW, worker: { version: '1.0.0-beta.2' } });
+        expect(world.callables.named('setup.status')).toBe(2);
+        feed.stop();
+    });
+
+    it('badPath_aWorkerSeenAgainOnTheSameReleaseDoesNotAskForTheDigestAgain', async () => {
+        const world = contentWorld();
+        world.callables.answer('setup.status', () => status(DIGEST));
+        world.store.docs.set(FIRESTORE_PATHS.worker(CITY, WORKER), workerDoc(before(world, 60)));
+        const { feed } = feedOf(world);
+        await settle();
+        world.store.put(FIRESTORE_PATHS.worker(CITY, WORKER), workerDoc(before(world, 1)));
+        await settle();
+
+        expect(world.callables.named('setup.status')).toBe(1);
+        feed.stop();
+    });
+
     it('badPath_noWorkerNoChoiceNoUsageAndNoImageReadAsNoneAutoZeroAndNull', async () => {
         const world = contentWorld();
         world.callables.answer('setup.status', () => status());
