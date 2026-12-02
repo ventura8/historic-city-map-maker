@@ -17,7 +17,16 @@ export const WORKER_CHOSEN = [...WORKER_PROFILE_CHOICES, 'paused'] as const;
 /** The profile in force. */
 export const WORKER_PROFILES = ['full', 'quiet', 'paused'] as const;
 /** Why the governor chose it. */
-export const WORKER_PROFILE_WHYS = ['idle', 'user-active', 'others-busy', 'battery', 'thermal', 'gpu-busy', 'owner'] as const;
+export const WORKER_PROFILE_WHYS = [
+    'idle',
+    'user-active',
+    'others-busy',
+    'battery',
+    'thermal',
+    'gpu-busy',
+    'owner',
+    'host-memory',
+] as const;
 /** Where the matcher runs: a graphics card through CUDA, ROCm or OpenVINO, the NPU through OpenVINO, the processor, or nowhere. */
 export const WORKER_MATCHERS = ['cuda', 'rocm', 'openvino-gpu', 'openvino-npu', 'cpu', 'off'] as const;
 /** The runtimes that can reach a card or an NPU from the sidecar's container. */

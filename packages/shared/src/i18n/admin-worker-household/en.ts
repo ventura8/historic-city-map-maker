@@ -25,6 +25,7 @@ export const en: Readonly<Record<AdminWorkerHouseholdKey, string>> = {
     'adminWorkerHousehold.why.battery': 'It runs on battery: it leaves the work to other computers.',
     'adminWorkerHousehold.why.thermal': 'It got hot: it leaves the work to others until it cools.',
     'adminWorkerHousehold.why.gpu-busy': 'Other programs hold its graphics card.',
+    'adminWorkerHousehold.why.host-memory': 'Windows is short of memory: it leaves the work to others until there is room.',
     'adminWorkerHousehold.why.owner': 'You chose this on that computer.',
     'adminWorkerHousehold.versions': 'Helper {starter}, processing {version}',
     'adminWorkerHousehold.starterCurrent': 'up to date',

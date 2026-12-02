@@ -52,6 +52,7 @@ export const ro = {
     'adminWorkerLocal.machine.why.battery': 'Calculatorul merge pe baterie.',
     'adminWorkerLocal.machine.why.thermal': 'Calculatorul e fierbinte: lucrează mai încet până se răcește.',
     'adminWorkerLocal.machine.why.gpu-busy': 'Placa video e ocupată de alte programe: IA locală folosește procesorul.',
+    'adminWorkerLocal.machine.why.host-memory': 'Windows are prea puțină memorie: încetinește sau așteaptă. Închideți un program mare.',
     'adminWorkerLocal.machine.why.owner': 'Așa ai ales.',
     'adminWorkerLocal.machine.matcher.cuda': 'IA locală: pe placa video (CUDA).',
     'adminWorkerLocal.machine.matcher.rocm': 'IA locală: pe placa video (ROCm).',

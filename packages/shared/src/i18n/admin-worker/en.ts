@@ -64,6 +64,7 @@ export const en: Readonly<Record<AdminWorkerKey, string>> = {
     'adminWorker.pause.battery': 'Automatically paused because this computer is on battery power. Work resumes automatically.',
     'adminWorker.pause.thermal': 'Automatically paused because this computer is hot. Work resumes automatically.',
     'adminWorker.pause.gpu-busy': 'Automatically paused because other programs need the graphics card. Work resumes automatically.',
+    'adminWorker.pause.host-memory': 'Paused: Windows is short of memory. It resumes when there is room; close a large program.',
     'adminWorker.pause.unknown': 'This computer is paused.',
     'adminWorker.pause.byYou': 'Paused by you.',
     'adminWorker.pause.byComputer': 'Paused at the computer itself.',

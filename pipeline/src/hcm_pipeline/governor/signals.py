@@ -8,7 +8,7 @@ Via = Literal["cuda", "rocm", "openvino"]
 Profile = Literal["full", "quiet", "paused"]
 # `paused` (the owner's request of 2026-11-13): Pause this computer, from the admin or its own page; never from the profile switch.
 Chosen = Literal["auto", "quiet", "full", "paused"]
-Why = Literal["idle", "user-active", "others-busy", "battery", "thermal", "gpu-busy", "owner"]
+Why = Literal["idle", "user-active", "others-busy", "battery", "thermal", "gpu-busy", "owner", "host-memory"]
 
 MB: Final = 1024 * 1024
 
@@ -72,6 +72,19 @@ class Usage:
     memory_mb: int = 0
 
 
+DEFAULT_QUIET_MB: Final = 12 * 1024
+DEFAULT_PAUSE_MB: Final = 6 * 1024
+
+
+@dataclass(frozen=True)
+class Commit:
+    """Windows' free commit memory now, and the owner's thresholds, in MiB (`commit.py`)."""
+
+    free_mb: int
+    quiet_mb: int = DEFAULT_QUIET_MB
+    pause_mb: int = DEFAULT_PAUSE_MB
+
+
 @dataclass(frozen=True)
 class Signals:
     """One tick's reading. `idle_s`: seconds since the last keyboard or mouse input on the host (None: unknown, never "active")."""
@@ -83,3 +96,5 @@ class Signals:
     npus: tuple[Npu, ...] = ()
     usage: Usage = field(default_factory=Usage)
     idle_s: float | None = None
+    # Windows' free commit memory and the owner's thresholds, under WSL only (`commit.py`); None elsewhere.
+    commit: Commit | None = None

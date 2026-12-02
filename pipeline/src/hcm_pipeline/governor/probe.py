@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, Protocol
 
-from hcm_pipeline.governor.signals import Gpu, Npu, Power, PowerSource, Signals, Via
+from hcm_pipeline.governor.signals import DEFAULT_PAUSE_MB, DEFAULT_QUIET_MB, Commit, Gpu, Npu, Power, PowerSource, Signals, Via
 
 HINTS_FILE: Final = "host-hints.json"
 HINTS_STALE_S: Final = 60.0
@@ -32,6 +32,7 @@ class HostHints:
     power: Power | None = None
     gpus: tuple[Gpu, ...] = ()
     npus: tuple[Npu, ...] = ()
+    commit: Commit | None = None
 
 
 def _number(value: object) -> float | None:
@@ -89,6 +90,18 @@ def _npu(record: Mapping[str, object]) -> Npu:
     return Npu(_text(record, "vendor", "unknown"), _text(record, "name", "unknown"), _via(record), _text(record, "why") or None)
 
 
+def _commit(value: object) -> Commit | None:
+    """`commit` of the hints: Windows' free commit memory and the thresholds (missing ones: the defaults); None without a number."""
+    if not isinstance(value, dict):
+        return None
+    free = _number(value.get("freeMb"))
+    if free is None:
+        return None
+    quiet = _number(value.get("quietMb"))
+    pause = _number(value.get("pauseMb"))
+    return Commit(int(free), DEFAULT_QUIET_MB if quiet is None else int(quiet), DEFAULT_PAUSE_MB if pause is None else int(pause))
+
+
 def _records(value: object) -> list[Mapping[str, object]]:
     return [each for each in value if isinstance(each, dict)] if isinstance(value, list) else []
 
@@ -100,7 +113,7 @@ def parse_hints(raw: Mapping[str, object], now: float) -> HostHints:
         return HostHints()
     gpus = tuple(_gpu(each) for each in filter(_named, _records(raw.get("gpus"))))
     npus = tuple(_npu(each) for each in _records(raw.get("npus")))
-    return HostHints(_number(raw.get("idleS")), _power(raw.get("power")), gpus, npus)
+    return HostHints(_number(raw.get("idleS")), _power(raw.get("power")), gpus, npus, _commit(raw.get("commit")))
 
 
 def read_hints(folder: Path, clock: Callable[[], float]) -> HostHints:

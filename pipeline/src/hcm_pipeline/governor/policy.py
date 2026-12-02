@@ -6,6 +6,8 @@
 - Below `LOW_BATTERY_PCT` on battery it pauses, unless the owner allowed work on battery.
 - The owner's `paused` (Pause this computer, 2026-11-13) is a choice like the others and a claim block (`worker/pausing.py`): paused,
   `why: owner`, whatever the heat or the battery say (nothing makes it less paused).
+- Windows' memory under WSL (`commit.py`): under the owner's thresholds of free commit memory, at most quiet, then paused, `why:
+  host-memory`, back up only with a margin; the owner's own pause stays theirs.
 - Thermal: at `CPU_HOT_C` on the processor or `GPU_HOT_C` on a graphics card it steps down one level (full to quiet, quiet to paused),
   and steps back up only `COOL_MARGIN_C` below both. Before that the budget's threads already shrink with the heat (`budget.py`,
   from `WARM_C`), so the worker's own load seldom takes the processor there.
@@ -14,6 +16,7 @@
 from dataclasses import dataclass, replace
 from typing import Final
 
+from hcm_pipeline.governor.commit import commit_cap, lower
 from hcm_pipeline.governor.signals import Chosen, Profile, Signals, Why
 
 TICK_S: Final = 5.0
@@ -54,6 +57,8 @@ class PolicyState:
     calm_since: float | None = None
     hot: bool = False
     hot_since: float | None = None
+    # The cap Windows' memory set at the last tick (`commit.py`; None: none).
+    short: Profile | None = None
 
 
 def _hottest_gpu(signals: Signals) -> float:
@@ -123,8 +128,17 @@ def decide(signals: Signals, choice: Choice, before: PolicyState, now: float) ->
     hot, hot_since = _held_hot(signals, before, now)
     state = replace(_chosen(signals, choice, before, now), hot=hot, hot_since=hot_since)
     if _battery_low(signals, choice) and choice.chosen != "paused":
-        return replace(state, active="paused", why="battery")
-    return state
+        state = replace(state, active="paused", why="battery")
+    return _memory(signals, choice, state, before.short)
+
+
+def _memory(signals: Signals, choice: Choice, state: PolicyState, was: Profile | None) -> PolicyState:
+    """At most the cap Windows' free commit memory sets (`commit.py`), whatever the owner chose; their own pause stays theirs."""
+    short = commit_cap(signals.commit, was)
+    state = replace(state, short=short)
+    if short is None or choice.chosen == "paused" or lower(state.active, short) == state.active:
+        return state
+    return replace(state, active=short, why="host-memory", calm_since=None)
 
 
 def effective(state: PolicyState) -> tuple[Profile, Why]:

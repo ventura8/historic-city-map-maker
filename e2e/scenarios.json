@@ -22294,6 +22294,28 @@
             "notes": "Tests: functions/test/worker/starter-governor.test.ts."
         },
         {
+            "id": "S-A141-HAPPY-WSL-COMMIT",
+            "behaviour": "A141",
+            "area": "admin",
+            "path": "happy",
+            "title": "A worker in WSL slows down, then waits, before Windows runs out of memory, and comes back when there is room",
+            "asserts": "the starter puts Windows' free commit memory and the owner's thresholds in the hints; under the quiet threshold the profile is quiet, under the pause threshold paused, why host-memory, and it steps back up only 2048 MiB above each threshold",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "docs/research/M26-governor.md, section 3, Windows' memory under WSL. Tests: functions/test/worker/starter-governor.test.ts, pipeline/tests/unit/test_governor_commit.py."
+        },
+        {
+            "id": "S-A141-BAD-WSL-COMMIT",
+            "behaviour": "A141",
+            "area": "admin",
+            "path": "bad",
+            "title": "A worker in WSL with no memory reading or a mistyped threshold keeps the defaults, never more than the owner's own pause",
+            "asserts": "no reading puts no commit in the hints and limits nothing; a threshold that is not a number is left out for the default; low memory caps even Full but never lifts the owner's pause; on plain Linux nothing is asked of Windows",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "docs/research/M26-governor.md, section 3, Windows' memory under WSL. Tests: functions/test/worker/starter-governor.test.ts, pipeline/tests/unit/test_governor_commit.py."
+        },
+        {
             "id": "S-A142-HAPPY-VERSIONS",
             "behaviour": "A142",
             "area": "admin",

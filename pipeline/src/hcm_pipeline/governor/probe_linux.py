@@ -189,4 +189,4 @@ class LinuxProbe:
 def merge(signals: Signals, hints: HostHints) -> Signals:
     """The host's word where the container knows nothing: idle time, cards, NPUs, and the power of a computer it cannot see."""
     power = hints.power if hints.power is not None and signals.power.source == "unknown" else signals.power
-    return replace(signals, power=power, gpus=hints.gpus, npus=hints.npus, idle_s=hints.idle_s)
+    return replace(signals, power=power, gpus=hints.gpus, npus=hints.npus, idle_s=hints.idle_s, commit=hints.commit)

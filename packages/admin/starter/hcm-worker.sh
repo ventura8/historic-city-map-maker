@@ -28,11 +28,13 @@
 # (an out-of-memory run ends the job, not the desktop) and yields the processor to everything else. To change that, set
 # in the service's environment: HCM_WORKER_MEMORY (a Docker size as 8g, or none for no limit) and HCM_WORKER_THREADS
 # (how many threads GDAL uses; the worker's own choice is the cores but one).
+# Under WSL also HCM_COMMIT_QUIET_MB and HCM_COMMIT_PAUSE_MB: below that much free Windows commit memory (MiB) the worker
+# slows down, then waits, so Windows never runs out and stops WSL (defaults 12288 and 6144).
 set -u
 
 # This file's version: the first 12 hex digits of the SHA-256 of both starter templates with this line emptied
 # (scripts/site/src/admin/starter.ts; a test fails when the files change and it does not). The worker gets it as HCM_STARTER.
-STARTER_VERSION=0c72da3ac7a9
+STARTER_VERSION=74ca042fe494
 
 HCM_PROJECT='__HCM_PROJECT__'
 HCM_CITY='__HCM_CITY__'
@@ -81,6 +83,9 @@ GOVERN_SECONDS=5
 HINTS=/work/host-hints.json
 # Under WSL: Windows' idle reading at most this often, the interop sockets and powershell.exe when PATH has no /mnt/c (windows_idle).
 WSL_IDLE_SECONDS=30
+# Under WSL: Windows' free commit memory read at most this often (windows_commit); the governor steps down under the owner's
+# HCM_COMMIT_QUIET_MB and HCM_COMMIT_PAUSE_MB (MiB, the service's environment; empty: the worker's defaults, 12288 and 6144).
+WSL_COMMIT_SECONDS=10
 WSL_INTEROP_ROOT=${HCM_WSL_INTEROP_ROOT:-/run/WSL}
 WINDOWS_POWERSHELL=${HCM_WINDOWS_POWERSHELL:-/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe}
 # Under WSL: the Windows program whose wait keeps this Linux running, and how long one wait lasts (run_keepalive).
@@ -714,11 +719,54 @@ host_power() {
 		END { printf ",\"power\":{\"source\":\"%s\",\"percent\":%d}", (b ? "battery" : "ac"), p }'
 }
 
+# Under WSL: `,"commit":{"freeMb":…}` with the owner's thresholds when set, else nothing. When Windows runs out of commit memory
+# (RAM plus the page file; the owner's PC, 2026-12-02: a VHS restorer beside the worker) it stops WSL's Linux and the job with it.
+host_commit() {
+	is_wsl || return 0
+	free=$(windows_commit)
+	case "$free" in '' | *[!0-9]*) return 0 ;; esac
+	printf ',"commit":{"freeMb":%s%s%s}' "$free" "$(mb_field quietMb "${HCM_COMMIT_QUIET_MB:-}")" "$(mb_field pauseMb "${HCM_COMMIT_PAUSE_MB:-}")"
+}
+
+# `,"<name>":<MiB>` for a whole number, else nothing (an owner's typo leaves the worker's default).
+mb_field() {
+	case "$2" in '' | *[!0-9]*) ;; *) printf ',"%s":%s' "$1" "$2" ;; esac
+}
+
+# Windows' free commit memory in MiB, cached as "<when> <MiB or ->" in the install folder, refreshed when older than WSL_COMMIT_SECONDS.
+windows_commit() {
+	cache="$(home_dir)/windows-commit"
+	read -r at free 2>/dev/null <"$cache" || at=0
+	case "$at" in '' | *[!0-9]*) at=0 ;; esac
+	now=$(date +%s)
+	if [ $((now - at)) -ge "$WSL_COMMIT_SECONDS" ] || [ "$now" -lt "$at" ]; then
+		free=$(windows_commit_read)
+		mkdir -p "$(dirname "$cache")" && printf '%s %s\n' "$now" "${free:--}" >"$cache"
+	fi
+	case "$free" in '' | *[!0-9]*) ;; *) printf '%s' "$free" ;; esac
+}
+
+# Through the first interop socket whose powershell.exe answers: any session will do, the commit is the computer's.
+windows_commit_read() {
+	powershell=$(command -v powershell.exe || printf '%s' "$WINDOWS_POWERSHELL")
+	[ -x "$powershell" ] || return 0
+	for socket in "${WSL_INTEROP:-}" "$WSL_INTEROP_ROOT"/*_interop; do
+		[ -e "$socket" ] || continue
+		free=$(WSL_INTEROP=$socket timeout 15 "$powershell" -NoProfile -NonInteractive -Command \
+			'[int64]((Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory / 1024)' 2>/dev/null | tr -d '\r' |
+			awk 'NF == 1 && $1 ~ /^[0-9]+$/ { print $1; exit }')
+		if [ -n "$free" ]; then
+			printf '%s' "$free"
+			return
+		fi
+	done
+}
+
 # The hints in the worker's volume, by a rename, through the worker's own container (this file never mounts its volume).
 write_hints() {
 	idle=$(idle_seconds)
 	gpus=$(host_gpus | sed 's/^,//')
-	json=$(printf '{"at":%s,"idleS":%s,"gpus":[%s],"npus":[%s]%s}' "$(date +%s)" "${idle:-null}" "$gpus" "$(host_npus)" "$(host_power)")
+	json=$(printf '{"at":%s,"idleS":%s,"gpus":[%s],"npus":[%s]%s}' "$(date +%s)" "${idle:-null}" "$gpus" "$(host_npus)" "$(host_power)$(host_commit)")
 	printf '%s' "$json" | docker exec -i "$NAME" sh -c "cat > $HINTS.part && mv $HINTS.part $HINTS" >/dev/null 2>&1 || true
 }
 

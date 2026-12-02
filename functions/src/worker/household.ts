@@ -32,6 +32,7 @@ const PRESSED_WHYS: ReadonlySet<WorkerShare['why']> = new Set<WorkerShare['why']
     'battery',
     'thermal',
     'gpu-busy',
+    'host-memory',
 ]);
 
 /** True when the computer's governor holds it back for its person (or its heat), not by the owner's choice. */

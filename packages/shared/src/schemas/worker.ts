@@ -57,7 +57,7 @@ export const workerShareSchema = z.strictObject({
     // `WORKER_PROFILES` and `WORKER_PROFILE_WHYS` of api/worker-machine.ts, repeated: importing that module would put the whole
     // machine schema into every chunk that reads a worker document (`packages/shared/test` holds them equal).
     profile: z.enum(['full', 'quiet', 'paused']),
-    why: z.enum(['idle', 'user-active', 'others-busy', 'battery', 'thermal', 'gpu-busy', 'owner']),
+    why: z.enum(['idle', 'user-active', 'others-busy', 'battery', 'thermal', 'gpu-busy', 'owner', 'host-memory']),
     cores: z.number().int().min(1).max(1024),
     threads: z.number().int().min(0).max(1024),
     memoryMb: z.number().int().min(0),
@@ -130,7 +130,7 @@ export const workerDocSchema = z.strictObject({
         .optional(),
     share: workerShareSchema.optional(),
     /** W5: Pause in the computers' list: the worker is given no job until Resume. */
-    autoHold: z.enum(['user-active', 'others-busy', 'battery', 'thermal', 'gpu-busy']).optional(),
+    autoHold: z.enum(['user-active', 'others-busy', 'battery', 'thermal', 'gpu-busy', 'host-memory']).optional(),
     pausedAt: timestampSchema.optional(),
     /** W5: Remove this computer, and how far it got. */
     removal: workerRemovalSchema.optional(),

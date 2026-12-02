@@ -26,6 +26,7 @@ export const ro = {
     'adminWorkerHousehold.why.battery': 'Merge pe baterie: lasă lucrul altor calculatoare.',
     'adminWorkerHousehold.why.thermal': 'S-a încălzit: lasă lucrul altora până se răcește.',
     'adminWorkerHousehold.why.gpu-busy': 'Placa video e ocupată de alte programe.',
+    'adminWorkerHousehold.why.host-memory': 'Windows are prea puțină memorie: lasă lucrul altora până se face loc.',
     'adminWorkerHousehold.why.owner': 'Așa ai ales pe acel calculator.',
     'adminWorkerHousehold.versions': 'Ajutorul {starter}, procesarea {version}',
     'adminWorkerHousehold.starterCurrent': 'la zi',

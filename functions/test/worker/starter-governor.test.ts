@@ -24,7 +24,14 @@ interface GovernorWorld {
     readonly drm?: readonly string[];
     /** Under WSL: each interop socket in /run/WSL and what powershell.exe prints through it ("<session> <seconds>"; null: Windows
      * refuses the socket); `interop: false` has no powershell.exe at all. logind then always says `IdleHint=no`. */
-    readonly wsl?: { readonly sockets: Readonly<Record<string, string | null>>; readonly interop?: boolean };
+    readonly wsl?: {
+        readonly sockets: Readonly<Record<string, string | null>>;
+        readonly interop?: boolean;
+        /** Windows' free commit memory in MiB that powershell.exe prints (null: it prints nothing). */
+        readonly commitMb?: number | null;
+    };
+    /** The owner's thresholds in the service's environment. */
+    readonly commitEnv?: Readonly<Record<string, string>>;
 }
 
 const NVIDIA_FAILURE = "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver.";
@@ -70,6 +77,7 @@ function lspci(folder: string): string {
 /** powershell.exe through $WSL_INTEROP: the socket's answer, or Windows' refusal. */
 function powershell(folder: string, log: string): string {
     return [
+        `case "$*" in *FreeVirtualMemory*) echo "commit $(basename "$WSL_INTEROP")" >>"${log}"; cat "${folder}/commit" 2>/dev/null; exit 0 ;; esac`,
         `echo "powershell $(basename "$WSL_INTEROP")" >>"${log}"`,
         `answer="${folder}/answers/$(basename "$WSL_INTEROP")"`,
         '[ -f "$answer" ] || { echo "powershell.exe: Invalid argument" >&2; exit 1; }',
@@ -92,6 +100,9 @@ function fakeWsl(folder: string, log: string, wsl: GovernorWorld['wsl']): Record
         if (answer !== null) {
             writeFileSync(join(folder, 'answers', socket), answer);
         }
+    }
+    if (wsl?.commitMb !== undefined && wsl.commitMb !== null) {
+        writeFileSync(join(folder, 'commit'), `${String(wsl.commitMb)}\r\n`);
     }
     const interop = wsl?.interop ?? true;
     return { HCM_PROC_VERSION: proc, HCM_WSL_INTEROP_ROOT: root, HCM_WINDOWS_POWERSHELL: interop ? exe : join(folder, 'none.exe') };
@@ -146,7 +157,7 @@ async function governorLoop(
     const wsl = fakeWsl(folder, log, world.wsl);
     const run = spawnSync('/bin/sh', [script, 'governor'], {
         encoding: 'utf8',
-        env: { PATH: `${bin}:/usr/bin:/bin`, HOME: folder, HCM_DRM_ROOT: roots.drm, HCM_DEV_ROOT: roots.dev, ...wsl },
+        env: { PATH: `${bin}:/usr/bin:/bin`, HOME: folder, HCM_DRM_ROOT: roots.drm, HCM_DEV_ROOT: roots.dev, ...wsl, ...world.commitEnv },
         timeout: 20_000,
     });
     return {
@@ -244,6 +255,36 @@ describe("the governor's loop in the starter (M26)", () => {
         const sessionZero = await governorLoop({ threads: [4], wsl: { sockets: { '1_interop': null, '200714_interop': '0 82209' } } });
 
         expect(sessionZero.hints).toMatchObject({ idleS: null });
+    });
+
+    it('happyPath_underWslWindowsFreeCommitMemoryAndTheOwnersThresholdsReachTheHints @S-A141-HAPPY-WSL-COMMIT', async () => {
+        const { calls, hints } = await governorLoop({
+            threads: [4, 4],
+            wsl: { sockets: { '1_interop': null }, commitMb: 9000 },
+            commitEnv: { HCM_COMMIT_QUIET_MB: '20000', HCM_COMMIT_PAUSE_MB: '8000' },
+        });
+
+        expect(hints).toMatchObject({ commit: { freeMb: 9000, quietMb: 20000, pauseMb: 8000 } });
+        // Read once per WSL_COMMIT_SECONDS, through a socket any session answers on (the commit is the computer's).
+        expect(calls.filter((call) => call.startsWith('commit '))).toEqual(['commit 1_interop']);
+    });
+
+    it('badPath_noCommitReadingOrATypoLeavesTheWorkersDefaultsAndOffWslNothingIsAsked @S-A141-BAD-WSL-COMMIT', async () => {
+        const typo = await governorLoop({
+            threads: [4],
+            wsl: { sockets: { '1_interop': null }, commitMb: 9000 },
+            commitEnv: { HCM_COMMIT_QUIET_MB: '12 GB', HCM_COMMIT_PAUSE_MB: '' },
+        });
+
+        expect(typo.hints).toMatchObject({ commit: { freeMb: 9000 } });
+        expect(JSON.stringify(typo.hints)).not.toContain('quietMb');
+        const silent = await governorLoop({ threads: [4], wsl: { sockets: { '1_interop': null }, commitMb: null } });
+
+        expect(JSON.stringify(silent.hints)).not.toContain('commit');
+        const linux = await governorLoop({ threads: [4] });
+
+        expect(linux.calls.filter((call) => call.startsWith('commit '))).toEqual([]);
+        expect(JSON.stringify(linux.hints)).not.toContain('commit');
     });
 
     it('happyPath_theWindowsFileHasTheSameLoop', async () => {

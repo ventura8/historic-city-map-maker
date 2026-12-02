@@ -94,6 +94,20 @@ One pure function, `decide(signals, choice, before, now) -> PolicyState`, and `e
   left to 95 (14 threads at 80, 9 at 85, 4 at 90, 1 at 93), so the worker's own load seldom takes the processor to the step-down,
   and a resume at 90 runs on the one or few threads the heat leaves, not on a full profile.
 - A card the matcher must leave (§5) reads `why: gpu-busy` while the profile stays full for the processor.
+- **Windows' memory under WSL** (`commit.py`; the owner's PC, 2026-12-02). WSL's Linux is a VM whose memory Windows commits as it
+  is used; when the computer's other programs (a VHS restorer's processes at 14 GB each) and the VM reach Windows' commit limit
+  (RAM plus the page file), Windows stops the VM and the job with it (System log: Resource-Exhaustion-Detector 2004, then the
+  Hyper-V switch port deleted). The starter reads Windows' free commit memory (`Win32_OperatingSystem.FreeVirtualMemory` through
+  `powershell.exe`, any interop socket, at most every 10 s, `WSL_COMMIT_SECONDS`, cached in `windows-commit`) and puts it in the hints
+  as `commit: {freeMb, quietMb?, pauseMb?}`; the thresholds are the owner's `HCM_COMMIT_QUIET_MB` and `HCM_COMMIT_PAUSE_MB` in the
+  service's environment (a drop-in as `caps.conf`), else 12288 and 6144. Under the quiet threshold the profile is at most quiet,
+  under the pause threshold paused, `why: host-memory`, whatever the owner chose (Full included), except their own pause; it steps
+  back up only 2048 MiB above a threshold (`RESUME_MARGIN_MB`), then to full by the calm timer. Quiet gives memory back: its budget
+  has a smaller GDAL cache and warp memory (§4); paused, the running step waits at the gate and grows no further (its memory stays
+  held). With `autoMemoryReclaim=dropCache` in `.wslconfig` the VM also returns its page cache to Windows. The household's claim
+  (`functions/src/worker/household.ts`) counts `host-memory` as a pressed computer and leaves the job to a calmer one. Scenarios
+  `S-A141-HAPPY-WSL-COMMIT`, `S-A141-BAD-WSL-COMMIT` (`functions/test/worker/starter-governor.test.ts`,
+  `pipeline/tests/unit/test_governor_commit.py`).
 
 ## 4. Budget (`budget.py`) and actuators (`actuate.py`)
 

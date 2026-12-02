@@ -64,6 +64,7 @@ export const ro = {
     'adminWorker.pause.battery': 'Pauză automată deoarece calculatorul funcționează pe baterie. Lucrul se reia automat.',
     'adminWorker.pause.thermal': 'Pauză automată deoarece calculatorul este prea cald. Lucrul se reia automat.',
     'adminWorker.pause.gpu-busy': 'Pauză automată deoarece alte programe folosesc placa video. Lucrul se reia automat.',
+    'adminWorker.pause.host-memory': 'Pauză: Windows are prea puțină memorie. Se reia când e loc; închideți un program mare.',
     'adminWorker.pause.unknown': 'Calculatorul este pus pe pauză.',
     'adminWorker.pause.byYou': 'Pus pe pauză de tine.',
     'adminWorker.pause.byComputer': 'Pus pe pauză de la calculator.',
