@@ -99,8 +99,19 @@ export const sectionStyles = css`
         flex-direction: column;
     }
 
+    /*
+     * An expanded section's header stays at the top of the panel's scroller while its rows scroll under it, and leaves
+     * with the section's last row, when the next header takes its place (the owner, 2026-12-02: long lists). One 48 px
+     * row, opaque on the panel's own surface (the docked pane and the modal sheet both use surface-container-low), above
+     * the rows' switches and sliders. The scrollers keep this height as their scroll padding (layer-panel-styles.ts), so a
+     * row the focus or a year's reveal scrolls to lands under the header, never behind it (docs/LESSONS.md 618, 637).
+     */
     .section-heading {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
         margin: 0;
+        background: var(--md-sys-color-surface-container-low);
     }
 
     .section-toggle {

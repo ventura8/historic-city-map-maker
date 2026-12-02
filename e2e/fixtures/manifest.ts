@@ -120,3 +120,27 @@ export function twoDatesOf1980(): Json {
     Object.assign(xyz, { date: '1980-08-02', opacity: 1 });
     return manifest;
 }
+
+/**
+ * The site's manifest with `count` more aerial photos (copies of the xyz layer, off at first, one a year from 1940): a long
+ * Aerial and satellite photos section, for the sticky section header (the owner, 2026-12-02).
+ */
+export function manyAerialPhotos(count: number): Json {
+    const manifest = siteManifestData();
+    const layers = manifest['layers'] as [Json, Json];
+    const [, xyz] = layers;
+    const copies = Array.from({ length: count }, (_, index) => {
+        const year = 1940 + index;
+        const label = `Aerial ${String(year)} (e2e)`;
+        return {
+            ...xyz,
+            id: `e2e-aerial-${String(year)}`,
+            year,
+            label: { ro: label, en: label },
+            order: 3 + index,
+            date: undefined,
+            defaultVisible: false,
+        };
+    });
+    return { ...manifest, layers: [...layers, ...copies] };
+}

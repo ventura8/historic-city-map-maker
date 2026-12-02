@@ -4927,6 +4927,28 @@
             "notes": "Owner 2026-11-22. Tests: e2e/specs/viewer/layer-sections.spec.ts, packages/ui/test/viewer/layer-panel-sections.test.ts."
         },
         {
+            "id": "S-V03-HAPPY-LAYERS-STICKY-HEADER",
+            "behaviour": "V03",
+            "area": "viewer",
+            "path": "happy",
+            "title": "An expanded section's header stays at the top of the Layers panel while its long list scrolls",
+            "asserts": "30 more aerial photos -> Aerial and satellite photos expanded, the list scrolled deep into it -> its header sits at the scroller's top and is the topmost element at its centre; the Places header has scrolled away with its last row; Enter on the stuck header still collapses it and keeps the focus",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Owner 2026-12-02 (long lists). Tests: e2e/specs/viewer/layers-sticky-header.spec.ts, packages/ui/test/viewer/layer-panel-sections.test.ts."
+        },
+        {
+            "id": "S-V03-BAD-LAYERS-STICKY-HEADER-FOCUS",
+            "behaviour": "V03",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A row the keyboard reaches under a stuck header is not hidden behind it",
+            "asserts": "long list scrolled to its end, focus moved to an earlier row's switch -> the switch is focused, scrolled to just below the stuck header (its top at or below the header's bottom), the header still on top",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Owner 2026-12-02 (long lists). Tests: e2e/specs/viewer/layers-sticky-header.spec.ts, packages/ui/test/viewer/layer-panel-sections.test.ts."
+        },
+        {
             "id": "S-V03-HAPPY-LAYERS-PINNED",
             "behaviour": "V03",
             "area": "viewer",

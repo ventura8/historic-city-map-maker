@@ -223,6 +223,9 @@ export class HcmSheet extends LitElement {
                 overflow: auto;
                 overscroll-behavior: contain;
 
+                /* A sticky header in the content (the Layers panel's sections) sets how far a focused row stays below the top. */
+                scroll-padding-block-start: var(--hcm-sheet-scroll-inset, 0);
+
                 /* M3 thin scrollbar, themed with the tokens (light and dark). */
                 scrollbar-width: thin;
                 scrollbar-color: var(--md-sys-color-outline-variant) transparent;

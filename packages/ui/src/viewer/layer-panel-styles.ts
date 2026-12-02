@@ -24,6 +24,18 @@ export const panelStyles = css`
         font-size: var(--md-sys-typescale-label-large-size);
     }
 
+    /*
+     * The sticky section header's 48 px (layer-panel-sections.ts) plus 8 px: the scroll padding of the docked pane's
+     * scroller and of the modal sheet's (\`--hcm-sheet-scroll-inset\`), so a focused or revealed row is never under it.
+     */
+    .docked > .body {
+        scroll-padding-block-start: 56px;
+    }
+
+    hcm-sheet {
+        --hcm-sheet-scroll-inset: 56px;
+    }
+
     .content {
         display: flex;
         flex-direction: column;

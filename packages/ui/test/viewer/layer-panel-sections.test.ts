@@ -2,7 +2,13 @@ import { overlaysFromManifest } from '@hcm/shared';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { HCM_LAYER_PANEL_TAG, defineHcmLayerPanel, type HcmLayerPanel } from '../../src/viewer/hcm-layer-panel.js';
-import { DEFAULT_SECTIONS, SECTIONS_STORAGE_KEY, loadSections, saveSections } from '../../src/viewer/layer-panel-sections.js';
+import {
+    DEFAULT_SECTIONS,
+    SECTIONS_STORAGE_KEY,
+    loadSections,
+    saveSections,
+    sectionStyles,
+} from '../../src/viewer/layer-panel-sections.js';
 import { defineKitDoubles, mountElement, shadowQuery, shadowQueryAll } from './doubles.js';
 import { testManifest } from './fixtures.js';
 
@@ -86,6 +92,18 @@ describe('layer panel sections', () => {
         await element.updateComplete;
         expect(toggle(element, 'layers').getAttribute('aria-expanded')).toBe('true');
         expect(toggle(element, 'aerial').getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('happyPath_headersStickToTheTopOnAnOpaqueSurface_andTheScrollersKeepRoomUnderThem', async () => {
+        const element = await panel();
+        const heading = shadowQuery(element, '[data-section="places"] .section-heading');
+        const style = getComputedStyle(heading);
+        expect(style.position).toBe('sticky');
+        expect(style.top).toBe('0px');
+        expect(Number(style.zIndex)).toBeGreaterThan(0);
+        expect(sectionStyles.cssText).toMatch(/\.section-heading \{[^}]*background: var\(--md-sys-color-surface-container-low\)/u);
+        const sheet = shadowQuery(element, 'hcm-sheet');
+        expect(getComputedStyle(sheet).getPropertyValue('--hcm-sheet-scroll-inset').trim()).toBe('56px');
     });
 
     it('happyPath_switchesAreCompact', async () => {
