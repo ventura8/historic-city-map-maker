@@ -232,6 +232,11 @@ async function paramsOf(deps: RegeorefDeps, regeoref: Regeoref): Promise<Record<
     };
 }
 
+/** M20 §23: the version whose sheets the warp reads, when one is named. */
+function sheetsOf(regeoref: Regeoref): { readonly sheetsFrom?: string } {
+    return regeoref.sheetsFrom === undefined ? {} : { sheetsFrom: regeoref.sheetsFrom };
+}
+
 /** M20 §19.18: a regeoref of an archive version warps its originals, which only the owner's computers have. */
 function localOf(base: LayerVersionDoc): Pick<NewWork, 'runOn' | 'localOnly'> {
     return base.source?.kind === 'archive' ? { runOn: 'local', localOnly: true } : {};

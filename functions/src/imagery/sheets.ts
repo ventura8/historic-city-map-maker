@@ -53,12 +53,8 @@ async function requireSheet(deps: SheetsDeps, request: SheetRequest | CallableRe
     return { path, sheet };
 }
 
-async function saveSheetGcps(
-    deps: SheetsDeps,
-    caller: VerifiedCaller,
-    request: CallableRequest<'imagery.saveSheetGcps'>,
-): Promise<CallableResponse<'imagery.saveSheetGcps'>> {
-    const { path, sheet } = await requireSheet(deps, request);
+/** Every pair inside the sheet (`gcpOutsideSheet`), on the scan and in the city (`gcpOutside`). */
+async function requireInside(deps: SheetsDeps, request: CallableRequest<'imagery.saveSheetGcps'>, sheet: VersionSheetDoc): Promise<void> {
     if (!request.gcps.every((gcp) => insideBox(sheet.box, gcp.pixel))) {
         throw new ApiError('apiError.imagery.gcpOutsideSheet');
     }
@@ -67,6 +63,15 @@ async function saveSheetGcps(
     if (version.scan === undefined || !gcpsInside(request.gcps, version.scan, city.bounds)) {
         throw new ApiError('apiError.imagery.gcpOutside');
     }
+}
+
+async function saveSheetGcps(
+    deps: SheetsDeps,
+    caller: VerifiedCaller,
+    request: CallableRequest<'imagery.saveSheetGcps'>,
+): Promise<CallableResponse<'imagery.saveSheetGcps'>> {
+    const { path, sheet } = await requireSheet(deps, request);
+    await requireInside(deps, request, sheet);
     const georef = refitted(request);
     await deps.documents.set(path, versionSheetDocSchema, { ...sheet, georef, ...stampOf(caller.uid, deps.clock.now()) });
     deps.log.info('sheet points saved', {

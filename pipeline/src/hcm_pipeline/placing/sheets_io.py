@@ -10,11 +10,11 @@ from typing import Final
 
 import numpy
 
-from hcm_pipeline.documents import DocumentError, GeorefInfo
+from hcm_pipeline.documents import GeorefInfo
 from hcm_pipeline.geo import to_mercator
 from hcm_pipeline.georef.transforms import enabled_gcps
 from hcm_pipeline.jobs import JobContext
-from hcm_pipeline.model import stamp
+from hcm_pipeline.model import DocumentError, stamp
 from hcm_pipeline.placing import fullres
 from hcm_pipeline.placing.raster_io import Pair, WarpPlan
 from hcm_pipeline.placing.sheet_plan import SheetFit, SheetPlans
@@ -52,18 +52,28 @@ def _fit(record: Record) -> SheetFit | None:
     return None if georef is None else SheetFit(_pairs(georef), georef.transform)
 
 
+def _indexed(record: Record | None) -> int | None:
+    index = None if record is None else record.get("index")
+    return index if isinstance(index, int) else None
+
+
+def _records(ctx: JobContext, collection: str) -> dict[int, Record]:
+    """The collection's sheets by index (a sheet with no index is skipped)."""
+    records: dict[int, Record] = {}
+    for found in ctx.services.store.list_ids(collection):
+        record = ctx.services.store.get(f"{collection}/{found}")
+        index = _indexed(record)
+        if record is not None and index is not None:
+            records[index] = record
+    return records
+
+
 def read_sheets(ctx: JobContext) -> tuple[SheetPlans, dict[int, Record]]:
     """The sheets of `sheetsFrom` as warp plans, and their records by index (to carry their pairs and exclusions over)."""
     version_id = sheets_from(ctx)
     if version_id is None:
         return SheetPlans(), {}
-    collection = _collection(ctx, version_id)
-    records: dict[int, Record] = {}
-    for found in ctx.services.store.list_ids(collection):
-        record = ctx.services.store.get(f"{collection}/{found}")
-        index = record.get("index") if record is not None else None
-        if record is not None and isinstance(index, int):
-            records[index] = record
+    records = _records(ctx, _collection(ctx, version_id))
     own = {index: fit for index, record in records.items() if (fit := _fit(record)) is not None}
     excluded = frozenset(index for index, record in records.items() if record.get("excluded") is True)
     ctx.log.info(f"the sheets of {version_id}: {len(own)} with their own points, {len(excluded)} left out", ctx.step)
@@ -114,7 +124,12 @@ def write_sheets(
         ctx.services.store.create(
             f"{collection}/{sheet_id(index)}", {**_document(part, index, cell, records.get(index), error), **stamp(ctx.now())}
         )
+    ctx.log.info(f"{len(parts)} sheets listed{_worst(sheets, placer)}", ctx.step)
+    return len(parts)
+
+
+def _worst(sheets: SheetPlans, placer: fullres.Placer) -> str:
+    """The five sheets the whole map is furthest off on, for the log; empty when no sheet has its own points."""
     worst = sorted(((whole_map_error_m(fit, placer) or 0.0, index) for index, fit in sheets.own.items()), reverse=True)[:5]
     named = ", ".join(f"{sheet_id(index)} {error:.0f} m" for error, index in worst)
-    ctx.log.info(f"{len(parts)} sheets listed{f'; the whole map is furthest off on {named}' if named else ''}", ctx.step)
-    return len(parts)
+    return f"; the whole map is furthest off on {named}" if named else ""
