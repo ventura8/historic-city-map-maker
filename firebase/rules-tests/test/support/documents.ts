@@ -281,6 +281,7 @@ export function jobDoc(creator: string, status = 'running'): Data {
         step: 'fetch',
         progress: 0.25,
         retryAt: later(),
+        diskNeedBytes: 12_000_000_000,
         dispatchAt: past(),
         executionName: 'projects/demo-hcm/locations/us-central1/jobs/raster-std/executions/raster-std-abc',
         machine: 'std',
