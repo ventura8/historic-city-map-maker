@@ -160,7 +160,7 @@ export class HcmLocalReplace extends LitElement {
             <div class="actions">
                 <hcm-button
                     variant="filled"
-                    icon="playlist_add"
+                    icon="schedule"
                     data-replace-queue
                     ?disabled=${view.queueing}
                     @click=${() => {

@@ -79,7 +79,7 @@ test(
     {
         tag: ['@S-A236-BAD-CARD', '@S-A236-BAD-QUEUE-LAYER'],
     },
-    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+    async ({ page, lang, adminWorld, mockApiRequest, upstream, consoleErrors }) => {
         const owner = adminWorld.accounts.owner.uid;
         const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
         await seedLayer(imagery.cityWorld, 'plan-1911', NOW, { pendingVersion: 'rg-other' });
@@ -102,6 +102,8 @@ test(
         await queue.click();
         await expect(card.getByRole('alert')).toContainText(/\S/, { timeout: FUNCTIONS_TIMEOUT_MS });
         await expect(rows).toHaveValue(`plan-1911\t${PATH}`);
+    // The refusal is the callable's 400, which the browser logs; it is the point of this step.
+    expect(consoleErrors.takeMatching(/imagery-queueLocalReplace/)).toHaveLength(1);
         expect(await itemIds(imagery)).toEqual(['li-mwzz0000-plan-1895']);
         await expectStateSound(page, adminVisit('archive.replace-failed', lang));
     },
