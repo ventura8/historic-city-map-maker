@@ -617,3 +617,14 @@ Tried on the KH-7 frame and **not kept**, since none gave a single proposal: an 
 **Kept:** a local matcher's proposals get their proofs: once they arrive, the search gets `MATCHER_PROOF_GRACE_SECONDS` (7 min) more, once (`SearchBudget.grace`, `find_frame`'s `grace`; S-P06-HAPPY-PROOF-GRACE, S-P06-BAD-PROOF-GRACE-ONCE, S-P07-HAPPY-PROOF-GRACE, S-P07-BAD-PROOF-GRACE-NOTHING). Not measured on the real frame: the AI's proposals were not stored.
 
 **Open:** a strip whose map bends by kilometres over a city needs a local search (proposals per 10 km piece, proved piecewise) or the KH-7 camera model of M15; a Corona strip whose city lies at one end should try the end the footprint's longitude names before texture decides.
+
+## 19. Which end of a strip the film starts at (2026-12-02)
+
+`georef/film_end.py`. A panoramic frame's id ends in its camera's letter. On every proved frame of Bucharest that recorded its model (36 KH-9 pan, KH-4A `DS1043-2232DA043`, KH-4B `DS1103-1058DF026`; `calibration.model`, read-only) and on `DS1026-2088DF095` read by eye, the film's first column lies at the footprint's **first vertex's** end for a forward camera (F) and at the **other** end for an aft one (A), never mirrored: 38 of 38, plus DF095. KH-7 (`H`) and frames with no such letter keep the old order.
+
+| Where | What changes |
+| --- | --- |
+| `locate._search` | The orientations the letter names go first, so their strip windows are searched first (`strip._windows` orders windows by their best orientation; of equals, along the film) |
+| `locate._segment_candidates` | With nothing proved, only the named end is a candidate for the city segment; texture chooses only among those. DF095: the east end instead of the Danube at the west end |
+
+Tests: `pipeline/tests/unit/test_film_end.py` (S-P06-HAPPY-FILM-END, S-P06-BAD-FILM-END-UNKNOWN). Only two Corona frames had a recorded model; a Corona camera whose film runs the other way would be searched second, not dropped, but cut at the wrong end when nothing proves it.

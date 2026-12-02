@@ -192,7 +192,14 @@ def _windows(search: FrameSearch, reach: Reach) -> list[Windowed]:
     found = [each for each in (_in_window(search, window, reach) for window in windows) if each is not None]
     if not found:
         raise CityNotFoundError
-    return found
+    return sorted(found, key=lambda each: _rank(search.orientations, each.search.orientations))
+
+
+def _rank(firsts: Sequence[Assignment], inside: Sequence[Assignment]) -> int:
+    """Where a window's best orientation stands among the frame's, so the end the camera letter names is searched first
+    (`georef/film_end.py`); of equals, the windows keep their order along the film."""
+    keys = [(each.rotation, each.mirrored) for each in firsts]
+    return min((keys.index((each.rotation, each.mirrored)) for each in inside if (each.rotation, each.mirrored) in keys), default=len(keys))
 
 
 def searches(search: FrameSearch, strip: bool, reach: Reach) -> list[Windowed]:

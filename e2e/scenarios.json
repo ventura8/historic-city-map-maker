@@ -22808,6 +22808,28 @@
             "notes": "Live 2026-12-02: the 1966 KH-7 frame (docs/research/M9-calibration.md §18). Tests: pipeline/tests/unit/test_step_limits.py."
         },
         {
+            "id": "S-P06-HAPPY-FILM-END",
+            "behaviour": "P06",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A Corona strip's city end comes from its camera letter and footprint, not from texture",
+            "asserts": "a forward (F) frame whose city lies at one end -> its windows are searched from the end the film's first column is not at, and with nothing proved the crop is that end; an aft (A) frame -> the other end",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: DS1026-2088DF095 was cut at the Danube, 250 km from the city (docs/research/M9-calibration.md §19). Tests: pipeline/tests/unit/test_film_end.py."
+        },
+        {
+            "id": "S-P06-BAD-FILM-END-UNKNOWN",
+            "behaviour": "P06",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A strip with no camera letter keeps both ends",
+            "asserts": "an id with no F or A, a KH-7 frame or no footprint -> both ends stay candidates in their old order, and a rule no orientation meets drops none",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Live 2026-12-02: DS1026-2088DF095 was cut at the Danube, 250 km from the city (docs/research/M9-calibration.md §19). Tests: pipeline/tests/unit/test_film_end.py."
+        },
+        {
             "id": "S-P07-HAPPY-PROOF-GRACE",
             "behaviour": "P07",
             "area": "pipeline",
