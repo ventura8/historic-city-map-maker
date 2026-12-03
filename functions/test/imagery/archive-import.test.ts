@@ -359,6 +359,41 @@ describe('imagery.archiveImport, a sharper scan replacing a layer', () => {
         });
     });
 
+    it('happyPath_aLayerPublishedWithPermissionNamesItsCreditAsTheConfirmation @S-A120-HAPPY-REPLACE-PERMISSION', async () => {
+        const world = await readyWorld();
+        const undated = archiveSeries(0, {
+            year: 2026,
+            yearLabel: '?',
+            rights: { licence: 'unknown', state: 'needs-confirmation', year: '?' },
+        });
+        await seedArchive(world, archiveDoc(1, { series: [undated] }));
+        await seedLayer(world, 'planul-1846', {
+            year: 1994,
+            attribution: 'Institutul Proiect București',
+            rights: { licence: 'permission' },
+        });
+
+        const response = await importAll(world, 1, replacing);
+
+        expect((await readVersion(world, response.jobs[0]?.jobId ?? ''))?.rights).toEqual({
+            licence: 'permission',
+            state: 'clear',
+            year: '1994',
+            confirmedBy: 'Institutul Proiect București',
+        });
+        expect(await readLayer(world, 'planul-1846')).toMatchObject({ pendingVersion: response.jobs[0]?.jobId });
+    });
+
+    it('badPath_aPermissionLayerWithNoCreditStillImports_itsNameStandsForTheConfirmation @S-A120-BAD-REPLACE-PERMISSION', async () => {
+        const world = await readyWorld();
+        await seedArchive(world, archiveDoc(1));
+        await seedLayer(world, 'planul-1846', { label: { ro: 'Planul 1846' }, year: 1846, rights: { licence: 'permission' } });
+
+        const response = await importAll(world, 1, replacing);
+
+        expect((await readVersion(world, response.jobs[0]?.jobId ?? ''))?.rights).toMatchObject({ confirmedBy: 'Planul 1846' });
+    });
+
     it('badPath_anUndatedScanReplacingALayerWithoutRightsStillWaitsForTheOwnersConfirmation @S-A120-BAD-REPLACE-RIGHTS', async () => {
         const world = await readyWorld();
         const waiting = { licence: 'unknown' as const, state: 'needs-confirmation' as const, year: '?' };

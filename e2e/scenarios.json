@@ -20259,6 +20259,28 @@
             "notes": "M20 §8 item 9 (2026-12-02). Tests: e2e/admin/specs/imagery/archive.spec.ts, packages/ui/test/admin/archive/archive.test.ts, packages/admin/test/archive/model.test.ts, functions/test/imagery/archive-import.test.ts."
         },
         {
+            "id": "S-A120-HAPPY-REPLACE-PERMISSION",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "happy",
+            "title": "A replacement of a layer published with permission imports",
+            "asserts": "Replace existing layer set to a layer whose licence is permission -> the import starts, the new version's rights are clear with the layer's credit as who confirmed the permission, and the layer shows the version as pending",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Field fault of 2026-12-03 (bucuresti-actual-1-2000-2): a version's permission licence needs confirmedBy. Tests: functions/test/imagery/archive-import.test.ts."
+        },
+        {
+            "id": "S-A120-BAD-REPLACE-PERMISSION",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "bad",
+            "title": "A replacement of a permission layer with no credit does not fail on the server",
+            "asserts": "Replace existing layer set to a permission layer with no attribution, author or source -> the import still starts (no fault message); the layer's name stands as who confirmed the permission",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Field fault of 2026-12-03 (bucuresti-actual-1-2000-2): a version's permission licence needs confirmedBy. Tests: functions/test/imagery/archive-import.test.ts."
+        },
+        {
             "id": "S-A120-HAPPY-REPLACE-PICK",
             "behaviour": "A120",
             "area": "admin",

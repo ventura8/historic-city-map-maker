@@ -5056,3 +5056,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: the layers' `LiveList` kept the default page size (`PAGE_SIZE`, 50) with no More; `layerChoiceOf` read the credit from `rights` alone, never the layer's `attribution`, which a replacement keeps.
 - Fix: the list asks for `MAX_LAYERS`; the choice shows `attribution`, else the rights' author and source.
 - **A picker is a whole list: give every `LiveList` behind a select its real maximum, and show the credit the map shows.**
+
+### 865. Replacing a layer published with permission failed with a server fault (2026-12-03)
+
+- Seen (2026-12-03): Import local files → *Import this series* with *Replace existing layer* `bucuresti-actual-1-2000-2` answered twice "a fault on our side"; the layer's rights were `{ licence: 'permission' }`.
+- Cause: `rightsFrom` in `functions/src/imagery/archive-import.ts` copied the layer's licence into the version's `rights`, but `rightsSchema` requires `confirmedBy` for a `permission` licence; the version failed its schema inside the transaction. The tests seeded only `PD` layers.
+- Fix: a replacing version names the layer's credit (attribution, else author, else source, else its name) as `confirmedBy`; rows S-A120-HAPPY/BAD-REPLACE-PERMISSION.
+- **When a value moves from one schema to another, test every enum value whose refinement asks for more (here `permission` → `confirmedBy`).**

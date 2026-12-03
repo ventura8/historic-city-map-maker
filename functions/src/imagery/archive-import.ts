@@ -240,7 +240,25 @@ function rightsFrom(layer: LayerDoc | undefined, own: Rights): Rights {
         year: String(layer.year),
         ...pickDefined(rights, ['author']),
         ...sourceFields(rights.source),
+        ...confirmedFields(layer),
     };
+}
+
+/**
+ * Who confirmed a `permission` licence, which a version's rights must name (`rightsSchema`): the replaced layer was published
+ * under that permission, so its credit (or author, or source) stands for the owner's word. Without it the version failed its
+ * schema inside the transaction and the import answered with a fault (2026-12-03, `bucuresti-actual-1-2000-2`).
+ */
+function confirmedFields(layer: LayerDoc): Pick<Rights, 'confirmedBy'> {
+    if (layer.rights?.licence !== 'permission') {
+        return {};
+    }
+    return { confirmedBy: creditOf(layer, layer.rights).slice(0, 200) };
+}
+
+/** The words a layer is credited with: its attribution, its author, its source, or at least its name. */
+function creditOf(layer: LayerDoc, rights: NonNullable<LayerDoc['rights']>): string {
+    return layer.attribution ?? rights.author ?? rights.source?.label ?? layer.label.ro;
 }
 
 /** A layer's source as a version's rights name it. */
