@@ -88,13 +88,12 @@ export const fr: Readonly<Partial<Record<AdminArchiveKey, string>>> = {
     'adminArchive.delete': 'Supprimer l’archive',
     'adminArchive.deleting': 'Suppression…',
     'adminArchive.delete.title': 'Supprimer l’archive {name} ?',
-    'adminArchive.delete.body':
-        'Cela supprime de l’admin l’enregistrement du scan de {name}, et la copie de ses fichiers sur l’ordinateur qui l’a scannée (son dossier /work/import/{id}), au prochain nettoyage de cet ordinateur, dans l’heure. Votre dossier ou zip d’origine n’est pas touché, et aucune couche ni version ne change. C’est définitif : pour utiliser ces cartes plus tard, importez-les de nouveau.',
+    'adminArchive.delete.body': 'Son relevé de scan est supprimé, et sa copie dans /work/import/{id} sur l’ordinateur, dans l’heure.',
+    'adminArchive.delete.kept': 'Vos fichiers d’origine, couches et versions restent. Pour réutiliser ces cartes, réimportez-les.',
     'adminArchive.delete.confirm': 'Supprimer l’archive',
     'adminArchive.delete.cancel': 'La garder',
     'adminArchive.delete.close': 'Fermer',
-    'adminArchive.delete.imported':
-        'Cette archive ne peut pas être supprimée : certaines de ses cartes ont été importées, et leurs couches ont besoin de ses scans.',
+    'adminArchive.delete.imported': 'Suppression impossible : des cartes ont été importées et leurs couches utilisent ces scans.',
     'adminArchive.imported': '{today}, le traitement de cette série commence sur cet ordinateur.',
     'adminArchive.progressTitle': 'Les séries importées.',
     'adminArchive.state.daily': "Waiting for a later day's share",

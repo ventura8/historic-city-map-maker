@@ -87,13 +87,12 @@ export const ro = {
     'adminArchive.delete': 'Șterge arhiva',
     'adminArchive.deleting': 'Se șterge…',
     'adminArchive.delete.title': 'Ștergi arhiva {name}?',
-    'adminArchive.delete.body':
-        'Se șterge din admin înregistrarea scanării lui {name} și copia fișierelor ei de pe calculatorul care a scanat-o (dosarul /work/import/{id}), la următoarea curățenie a acelui calculator, în cel mult o oră. Dosarul sau arhiva zip originală nu se atinge și niciun strat sau versiune nu se schimbă. Nu se poate anula: ca să folosești hărțile mai târziu, importă-le din nou.',
+    'adminArchive.delete.body': 'Se șterg înregistrarea scanării și copia din /work/import/{id} de pe calculator, într-o oră.',
+    'adminArchive.delete.kept': 'Fișierele originale, straturile și versiunile rămân. Ca să le folosești, importă-le din nou.',
     'adminArchive.delete.confirm': 'Șterge arhiva',
     'adminArchive.delete.cancel': 'Păstreaz-o',
     'adminArchive.delete.close': 'Închide',
-    'adminArchive.delete.imported':
-        'Arhiva aceasta nu poate fi ștearsă: unele dintre hărțile ei au fost importate, iar straturile lor au nevoie de scanările ei.',
+    'adminArchive.delete.imported': 'Nu se poate șterge: unele hărți au fost importate și straturile lor folosesc scanările.',
     'adminArchive.imported': '{today} serii pornesc pe acest calculator.',
     'adminArchive.progressTitle': 'Seriile importate',
     'adminArchive.state.daily': 'Așteaptă porția unei zile următoare',

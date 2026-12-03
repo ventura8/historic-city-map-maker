@@ -133,7 +133,7 @@ export class HcmArchiveReport extends ArchiveElement {
                 destructive
                 .open=${this.asking}
                 .headline=${this.t('adminArchive.delete.title', params)}
-                .body=${this.t('adminArchive.delete.body', params)}
+                .body=${`${this.t('adminArchive.delete.body', params)} ${this.t('adminArchive.delete.kept')}`}
                 .confirmLabel=${this.t('adminArchive.delete.confirm')}
                 .cancelLabel=${this.t('adminArchive.delete.cancel')}
                 .closeLabel=${this.t('adminArchive.delete.close')}

@@ -148,8 +148,7 @@ export const ro = {
     'apiError.imagery.originalMissing': 'Scanarea completă lipsește: pornește calculatorul care a importat hărțile, apoi redesenează.',
     'apiError.imagery.filmMissing': 'Filmul cadrului nu mai e pe niciun calculator: alege Localizează din nou sau importă iar cadrul.',
     'apiError.imagery.archiveImported': 'Arhiva aceasta a fost deja importată.',
-    'apiError.imagery.archiveInUse':
-        'Arhiva nu a fost ștearsă: unele dintre hărțile ei au fost importate, iar straturile lor au nevoie de scanările ei. Ca să scoți o hartă care nu a ajuns pe site, șterge-i versiunea din pagina versiunii, apoi șterge arhiva.',
+    'apiError.imagery.archiveInUse': 'Nu s-a șters: unele hărți au fost importate. Șterge întâi versiunea neafișată, din pagina ei.',
     'apiError.imagery.archiveYear': 'Scrie mai întâi anul hărții. Hărțile de dinainte de 1500 nu pot fi importate încă.',
     'apiError.imagery.localQueueFull': '50 înlocuiri așteaptă deja. Pune restul după ce se termină câteva (Imagini, Încărcare).',
     'apiError.imagery.localQueued': 'Un strat așteaptă deja un fișier. Scoate-i rândul sau așteaptă să se termine.',

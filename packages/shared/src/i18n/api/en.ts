@@ -144,8 +144,7 @@ export const en: ApiMessages = {
     'apiError.imagery.originalMissing': 'The full-size scan was not found: turn on the computer that imported the maps, then redraw.',
     'apiError.imagery.filmMissing': 'The film of this frame is no longer on any computer: choose Locate again, or import the frame again.',
     'apiError.imagery.archiveImported': 'This archive was already imported.',
-    'apiError.imagery.archiveInUse':
-        'This archive was not deleted: some of its maps were imported, and their layers need its scans. To remove a map that never reached the site, delete its version on the version’s page, then delete the archive.',
+    'apiError.imagery.archiveInUse': 'Not deleted: some maps were imported. Delete a version never shown on its page first.',
     'apiError.imagery.archiveYear': 'Type this map’s year first. Maps from before 1500 cannot be imported yet.',
     'apiError.imagery.localQueueFull': '50 replacements already wait. Queue the rest once some finish (Imagery, Upload).',
     'apiError.imagery.localQueued': 'A layer already waits for a file. Remove its line, or wait until it ends.',
