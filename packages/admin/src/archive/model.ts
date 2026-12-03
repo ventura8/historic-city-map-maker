@@ -244,15 +244,13 @@ function rightsChoiceOf(rights: LayerDoc['rights']): Pick<LayerChoice, 'licence'
  */
 export function layerChoiceOf(doc: Stored<LayerDoc>, locale: string): LayerChoice {
     const { label, year, rights, attribution } = doc.data;
+    return { id: doc.id, label: (locale === 'en' ? label.en : undefined) ?? label.ro, year, ...creditChoiceOf(rights, attribution) };
+}
+
+/** The licence, and the credit the map shows: a non-blank `attribution`, else the rights' author and source. */
+function creditChoiceOf(rights: LayerDoc['rights'], attribution: string | undefined): Pick<LayerChoice, 'licence' | 'credit'> {
     const fromRights = rightsChoiceOf(rights);
-    const credit = attribution?.trim() === '' ? undefined : attribution;
-    return {
-        id: doc.id,
-        label: (locale === 'en' ? label.en : undefined) ?? label.ro,
-        year,
-        ...fromRights,
-        credit: credit ?? fromRights.credit,
-    };
+    return attribution === undefined || attribution.trim() === '' ? fromRights : { ...fromRights, credit: attribution };
 }
 
 /** Each imported series' progress, by series id, from the archive's versions and jobs. */
