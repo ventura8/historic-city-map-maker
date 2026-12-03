@@ -12776,7 +12776,7 @@
             "asserts": "setup/status records the server newerInstalled while Google now runs this admin's release -> Update the map (or Check again on the server's card) looks with its token, the server card says installed and the pipeline's update is submitted",
             "tier": "e2e-admin",
             "status": "planned",
-            "notes": "Live finding of 2026-12-03 (docs/LESSONS.md): a server recorded newer than the admin, from functions built without their commit, was never looked at again. Unit test: packages/admin/test/setup/install.test.ts; the Playwright spec is planned in e2e/admin/steps/install/update.spec.ts."
+            "notes": "Live finding of 2026-12-03 (docs/LESSONS.md): a server recorded newer than the admin, from functions built without their commit, was never looked at again. Unit test: packages/admin/test/setup/install-newer.test.ts; the Playwright spec is planned in e2e/admin/steps/install/update.spec.ts."
         },
         {
             "id": "S-A55-BAD-RECHECK-NEWER",
@@ -12787,7 +12787,7 @@
             "asserts": "Check again on the server's card while Google still runs a newer release -> the card keeps \"This page is older than the installed version\" with Install this release anyway, and no build is submitted",
             "tier": "e2e-admin",
             "status": "planned",
-            "notes": "Live finding of 2026-12-03 (docs/LESSONS.md): a server recorded newer than the admin, from functions built without their commit, was never looked at again. Unit test: packages/admin/test/setup/install.test.ts; the Playwright spec is planned in e2e/admin/steps/install/update.spec.ts."
+            "notes": "Live finding of 2026-12-03 (docs/LESSONS.md): a server recorded newer than the admin, from functions built without their commit, was never looked at again. Unit test: packages/admin/test/setup/install-newer.test.ts; the Playwright spec is planned in e2e/admin/steps/install/update.spec.ts."
         },
         {
             "id": "S-A55-HAPPY-UPDATE-STALE-RECORD",
