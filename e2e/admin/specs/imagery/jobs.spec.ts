@@ -291,7 +291,7 @@ test(
 
         await page.goto(content.address(lang, 'jobs/corrupt', { map: false }));
         await expect(page.locator('hcm-jobs-page .alert')).toBeVisible();
-        await expect(page.locator('hcm-jobs-page [data-free-space]')).toHaveCount(0);
+        await expect(page.locator('hcm-jobs-page [data-to-computer="delete"]')).toHaveCount(0);
     },
 );
 
@@ -344,5 +344,40 @@ test(
         await page.getByRole('button', { name: text(lang, 'adminContent.common.filterReset') }).click();
         await expect(box).toHaveValue('');
         await expect(rows).toHaveCount(WAITS.length);
+    },
+);
+
+// 2026-12-03: 15 heavy jobs waited a day while every computer was on Quiet, and nothing said why; Jobs said "32 running".
+test(
+    'A heavy job waiting while every computer is on Quiet says so and opens the Computers card; a deletion reads scheduled',
+    { tag: ['@S-A186-HAPPY-HEAVY-QUIET', '@S-A186-BAD-HEAVY-QUIET-NONE'] },
+    async ({ page, lang, content }) => {
+        await seedCity(content, AT);
+        const join = { type: 'layer-join', params: { parts: [{ layerId: 'aerial-1974' }] }, layerId: 'aerial-1974', versionId: 'quiet' };
+        const queued = { status: 'queued', runOn: 'local', attempt: 0, createdBy: content.uid };
+        await seedJob(content, 'quiet', { ...join, ...queued, waitReason: 'heavy-quiet' }, AT);
+        await seedJob(content, 'plain', { ...IMPORT, ...queued, versionId: 'plain', waitReason: 'worker' }, AT);
+        await seedJob(content, 'deletion', { type: 'layer-delete', params: { layerId: 'old' }, ...queued, dispatchAt: RETRY_AT }, AT);
+
+        await page.goto(content.address(lang, 'jobs/quiet', { map: false }));
+        await expect(page.locator('hcm-jobs-page [data-wait="heavy-quiet"]')).toHaveText(
+            text(lang, 'adminContent.imagery.wait.heavyQuiet'),
+        );
+        await expect(page.locator('hcm-jobs-page .pane .chips .tag')).toContainText(text(lang, 'adminContent.jobs.status.queued'));
+        const card = page.locator('hcm-jobs-page details[data-computer]');
+        await card.evaluate((details: HTMLDetailsElement) => {
+            details.open = false;
+        });
+        await page.getByRole('button', { name: text(lang, 'adminContent.jobs.openComputers') }).click();
+        await expect(card).toHaveAttribute('open', '');
+        await expectStateSound(page, adminVisit('imagery.job-heavy-quiet', lang));
+
+        // Waiting for a computer as usual: no Quiet line, no button; the deletion waiting for its date reads scheduled.
+        await page.goto(content.address(lang, 'jobs/plain', { map: false }));
+        await expect(page.getByRole('heading', { name: text(lang, 'adminContent.jobs.type.usgsImport') })).toBeVisible();
+        await expect(page.locator('hcm-jobs-page [data-wait="heavy-quiet"]')).toHaveCount(0);
+        await expect(page.locator('hcm-jobs-page [data-to-computer="tune"]')).toHaveCount(0);
+        await page.goto(content.address(lang, 'jobs/deletion', { map: false }));
+        await expect(page.locator('hcm-jobs-page .pane .chips .tag')).toContainText(text(lang, 'adminContent.jobs.status.scheduledDelete'));
     },
 );

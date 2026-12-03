@@ -41,6 +41,8 @@ const WAITING: readonly Tile[] = [
     { count: 'rightsReviews', href: '#/photos' },
     { count: 'unpublishedPhotos', href: '#/photos' },
     { count: 'activeJobs', href: '#/jobs' },
+    { count: 'waitingJobs', href: '#/jobs' },
+    { count: 'scheduledDeletions', href: '#/jobs' },
     // M3 (admin-imagery): the scans waiting for points, on the Imagery page. M18: the failed jobs and the layer versions to
     // approve are in What needs you (`NEEDS`), shown only while there are some.
     { count: 'versionsNeedingPoints', href: '#/imagery' },

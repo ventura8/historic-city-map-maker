@@ -22,6 +22,10 @@ function seeded() {
         [`${FIRESTORE_PATHS.pois(CITY)}/z`, { published: false, reviewStatus: 'pending' }],
         [`${FIRESTORE_PATHS.jobs(CITY)}/j1`, { status: 'running' }],
         [`${FIRESTORE_PATHS.jobs(CITY)}/j2`, { status: 'failed' }],
+        // 2026-12-03: a queued job waits for a computer, a queued deletion for its date, one awaiting points runs nowhere.
+        [`${FIRESTORE_PATHS.jobs(CITY)}/j3`, { status: 'queued', type: 'usgs-import' }],
+        [`${FIRESTORE_PATHS.jobs(CITY)}/j4`, { status: 'queued', type: 'layer-delete' }],
+        [`${FIRESTORE_PATHS.jobs(CITY)}/j5`, { status: 'awaiting_gcps', type: 'usgs-import' }],
         [
             FIRESTORE_PATHS.setupStatus,
             {
@@ -69,7 +73,7 @@ describe('the dashboard', () => {
         home.open([]);
         await settled();
 
-        expect(home.state.counts).toEqual({
+        expect(home.state.counts).toMatchObject({
             photos: 3,
             pois: 3,
             categories: 0,
@@ -216,5 +220,15 @@ describe('the dashboard: what the role may count', () => {
         expect([moderator.state.counts?.photosToReview, moderator.state.counts?.placesToReview]).toEqual([1, 2]);
         expect([unknown.state.counts?.roleRequests, unknown.state.counts?.failedJobs]).toEqual([null, null]);
         expect(moderator.state.counts?.failedJobs).toBeNull();
+    });
+});
+
+// 2026-12-03: Home said 32 running while none ran; running is only what a computer runs, the waiting ones counted apart.
+describe('the job counts', () => {
+    it('happyPath_runningWaitingAndScheduledDeletionsApart', async () => {
+        const home = HOME_MODULE.create(seeded().services);
+        home.open([]);
+        await settled();
+        expect(home.state.counts).toMatchObject({ activeJobs: 1, waitingJobs: 1, scheduledDeletions: 1, failedJobs: 1 });
     });
 });

@@ -68,14 +68,9 @@ export const PLACING_POINTS_HOLD_MS = 2 * 60 * 60 * 1000;
  * reason, so no worker claims it before they are ready. M20 (`docs/research/M20-import-local.md` §1.3): an archive series beyond
  * today's share of new layers, born with `daily`; `imagery.tick` releases it, in the archive's order, as a day's count frees.
  */
+const SERVICE_WAITS = ['usgs-preparing', 'usgs-maintenance', 'rate-limited', 'capacity', 'guard', 'gcps', 'approval'] as const;
 export const JOB_WAIT_REASONS = [
-    'usgs-preparing',
-    'usgs-maintenance',
-    'rate-limited',
-    'capacity',
-    'guard',
-    'gcps',
-    'approval',
+    ...SERVICE_WAITS,
     'compute-units',
     'deferred',
     'mapbox',
@@ -87,6 +82,8 @@ export const JOB_WAIT_REASONS = [
     'archive-copy',
     // 2026-11-13: a job whose stitched film is on the computer that stitched it, waiting for that computer to claim it.
     'film-copy',
+    // 2026-12-03: a heavy job every live computer leaves, each on the owner's Quiet (light work only); a claim writes it.
+    'heavy-quiet',
 ] as const;
 /** M7 (`docs/research/M7-local-worker.md` §3): where a raster job runs, the owner's computer or Cloud Run. */
 export const RUN_PLACES = ['local', 'cloud'] as const;

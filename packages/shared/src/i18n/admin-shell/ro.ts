@@ -126,6 +126,8 @@ export const ro = {
     'adminShell.home.count.rightsReviews': 'Fotografii de verificat pentru drepturi',
     'adminShell.home.count.unpublishedPhotos': 'Fotografii nepublicate',
     'adminShell.home.count.activeJobs': 'Procesări în lucru',
+    'adminShell.home.count.waitingJobs': 'Procesări care așteaptă un calculator',
+    'adminShell.home.count.scheduledDeletions': 'Ștergeri de straturi programate',
     'adminShell.home.count.failedJobs': 'Procesări eșuate',
     'adminShell.home.count.versionsToApprove': 'Imagini istorice de aprobat',
     'adminShell.home.count.versionsNeedingPoints': 'Scanări care așteaptă puncte de georeferențiere',

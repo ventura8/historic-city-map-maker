@@ -96,6 +96,7 @@ const LEVELS: Readonly<Record<JobLogLinePort['level'], AdminContentKey>> = {
 
 export const FILTERS: Readonly<Record<JobFilterPort, AdminContentKey>> = {
     all: 'adminContent.jobs.filter.all',
+    running: 'adminContent.jobs.filter.running',
     active: 'adminContent.jobs.filter.active',
     failed: 'adminContent.jobs.filter.failed',
     done: 'adminContent.jobs.filter.done',
@@ -107,6 +108,15 @@ export function jobTypeText(locale: UiLocale, type: string): string {
 
 export function jobStatusText(locale: UiLocale, status: JobStatusPort): string {
     return contentText(locale, STATUSES[status]);
+}
+
+/**
+ * A job's state in words (2026-12-03): a layer's deletion that waits for its grace period reads "Scheduled deletion", not "Waiting for
+ * a computer"; the rest by their status.
+ */
+export function jobStateText(locale: UiLocale, job: Pick<JobItemPort, 'type' | 'status' | 'dispatchAt'>): string {
+    const scheduled = job.type === 'layer-delete' && job.status === 'queued' && job.dispatchAt !== null;
+    return scheduled ? contentText(locale, 'adminContent.jobs.status.scheduledDelete') : jobStatusText(locale, job.status);
 }
 
 export function stepStateText(locale: UiLocale, state: string): string {
@@ -142,7 +152,7 @@ export function jobRowDetail(locale: UiLocale, job: JobItemPort): string {
         return contentText(locale, 'adminContent.jobs.replaced');
     }
     const percent = percentOf(job);
-    const status = job.paused ? contentText(locale, 'adminContent.jobs.status.paused') : jobStatusText(locale, job.status);
+    const status = job.paused ? contentText(locale, 'adminContent.jobs.status.paused') : jobStateText(locale, job);
     return percent === null || job.finished
         ? status
         : contentText(locale, 'adminContent.jobs.statusPercent', { status, percent: String(percent) });

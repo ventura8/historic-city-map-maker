@@ -242,7 +242,7 @@ test(
 
 test(
     "The dashboard counts the city, says what waits, and shows each service's state",
-    { tag: ['@S-A40-HAPPY', '@S-A40-BAD-SERVICE-NEEDS-ATTENTION'] },
+    { tag: ['@S-A40-HAPPY', '@S-A40-BAD-SERVICE-NEEDS-ATTENTION', '@S-A40-HAPPY-JOB-COUNTS-SPLIT', '@S-A40-BAD-QUEUED-NOT-RUNNING'] },
     async ({ page, lang, adminWorld }) => {
         const { emulators } = adminWorld;
         const city = projectCity(emulators, adminWorld.accounts.owner.uid);
@@ -264,11 +264,18 @@ test(
             updatedAt: AT,
         });
         await seedJob(city, 'scan-1', { type: 'usgs-import', status: 'running', createdBy: city.uid }, AT);
+        // 2026-12-03: a layer's deletion waiting for its date is not running; it is counted apart, as scheduled.
+        const later = new Date('2100-01-01T00:00:00Z');
+        await seedJob(city, 'delete-1', { type: 'layer-delete', status: 'queued', dispatchAt: later, createdBy: city.uid }, AT);
         await seedPlace(city, 'gara', 'Gara de Nord', AT);
         await page.goto(adminPath(lang, 'home'));
 
         const jobs = page.getByRole('link', { name: new RegExp(`1\\s+${shellText(lang, 'adminShell.home.count.activeJobs')}`) });
         await expect(jobs).toBeVisible();
+        const scheduled = shellText(lang, 'adminShell.home.count.scheduledDeletions');
+        await expect(page.getByRole('link', { name: new RegExp(`1\\s+${scheduled}`) })).toBeVisible();
+        const waiting = shellText(lang, 'adminShell.home.count.waitingJobs');
+        await expect(page.getByRole('link', { name: new RegExp(`0\\s+${waiting}`) })).toBeVisible();
         await expect(page.getByRole('link', { name: new RegExp(`1\\s+${shellText(lang, 'adminShell.home.count.pois')}`) })).toBeVisible();
         await expect(page.getByText(new RegExp(`Mapbox: ${shellText(lang, 'adminShell.home.state.invalid')}`))).toBeVisible();
         await expect(page.getByRole('link', { name: shellText(lang, 'adminShell.home.openSetup'), exact: true })).toHaveAttribute(

@@ -223,6 +223,10 @@ export const IMAGERY_STATES = {
         title: 'Jobs: a failed import, every step by its name, Run it again',
         visit: 'specs/imagery/jobs.spec.ts',
     },
+    'imagery.job-heavy-quiet': {
+        title: 'Jobs: a heavy job waiting while every computer is on Quiet, with the button to the Computers card',
+        visit: 'specs/imagery/jobs.spec.ts',
+    },
     'imagery.job-points': {
         title: 'Jobs: an import waiting for points, with the georeferencer',
         visit: 'specs/imagery/jobs.spec.ts',

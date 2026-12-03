@@ -28,7 +28,8 @@
         "parts",
         "daily",
         "archive-copy",
-        "film-copy"
+        "film-copy",
+        "heavy-quiet"
     ],
     "JOB_STEP_STATES": ["pending", "running", "done", "failed", "skipped"],
     "PIPELINE_STEPS": [

@@ -16,15 +16,27 @@ import { LiveList, LOADING_LIST, type ListState } from '../content/list.js';
 import type { ContentQuery, ContentServices, WriteOutcome } from '../content/services.js';
 import { GuardFeed, resumeGuard, type GuardView } from '../imagery/guard.js';
 import { Store } from '../state/store.js';
-import { ACTIVE_JOB_STATUSES, jobItemOf, jobLogLineOf, markReplaced, type JobItem, type JobLogLine } from './job-items.js';
+import {
+    ACTIVE_JOB_STATUSES,
+    RUNNING_JOB_STATUSES,
+    jobItemOf,
+    jobLogLineOf,
+    markReplaced,
+    type JobItem,
+    type JobLogLine,
+} from './job-items.js';
 import { pauseAllJobs, retryRasterJob, runSceneAgain } from './raster.js';
 import { readReplacedJobIds } from './replaced.js';
 import type { WorkerFeed } from '../worker/feed.js';
 
-/** The list's status chips: every job, the unfinished ones, the failed ones, the others that ended. */
-export type JobFilter = 'all' | 'active' | 'failed' | 'done';
+/**
+ * The list's status chips: every job, the ones a computer runs now, the unfinished ones (waiting included), the failed ones, the
+ * others that ended. 2026-12-03: "Running" counted the queued and the waiting ones too (32 "running" while none ran).
+ */
+export type JobFilter = 'all' | 'running' | 'active' | 'failed' | 'done';
 
 const FILTER_STATUSES: Readonly<Record<Exclude<JobFilter, 'all'>, readonly JobStatus[]>> = {
+    running: RUNNING_JOB_STATUSES,
     active: ACTIVE_JOB_STATUSES,
     failed: ['failed'],
     done: ['succeeded', 'cancelled'],

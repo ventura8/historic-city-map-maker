@@ -123,6 +123,8 @@ export const en: AdminShellMessages = {
     'adminShell.home.count.rightsReviews': 'Photos to check for rights',
     'adminShell.home.count.unpublishedPhotos': 'Unpublished photos',
     'adminShell.home.count.activeJobs': 'Jobs running',
+    'adminShell.home.count.waitingJobs': 'Jobs waiting for a computer',
+    'adminShell.home.count.scheduledDeletions': 'Scheduled layer deletions',
     'adminShell.home.count.failedJobs': 'Failed jobs',
     'adminShell.home.count.versionsToApprove': 'Historical images to approve',
     'adminShell.home.count.versionsNeedingPoints': 'Scans waiting for georeferencing points',

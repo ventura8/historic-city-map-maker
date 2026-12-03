@@ -5063,3 +5063,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: `rightsFrom` in `functions/src/imagery/archive-import.ts` copied the layer's licence into the version's `rights`, but `rightsSchema` requires `confirmedBy` for a `permission` licence; the version failed its schema inside the transaction. The tests seeded only `PD` layers.
 - Fix: a replacing version names the layer's credit (attribution, else author, else source, else its name) as `confirmedBy`; rows S-A120-HAPPY/BAD-REPLACE-PERMISSION.
 - **When a value moves from one schema to another, test every enum value whose refinement asks for more (here `permission` → `confirmedBy`).**
+
+### 866. Every computer on Quiet left heavy jobs waiting a day, and the admin said "32 running" (2026-12-03)
+
+- Seen: 15 heavy local jobs sat `queued` with `waitReason: worker` for a day; every paired computer reported `profile: quiet, why: owner`; Home and Jobs said 32 jobs were running while none ran.
+- Cause: `weight.ts` (2026-12-02) made a computer on Quiet leave heavy jobs, but nothing recorded why; the admin's "running" was `ACTIVE_JOB_STATUSES`, which holds queued, awaiting points and awaiting approval.
+- Fix: `quiet-wait.ts` sets `waitReason: heavy-quiet` while every live computer is on the owner's Quiet (log code `worker.heavy_quiet`), and Jobs says so with a button to the Computers card; "running" is only `starting` and `running`, the rest counted by what they wait for.
+- **A rule that makes a worker skip a job must also write why on the job, and a count named "running" must count only what runs.**

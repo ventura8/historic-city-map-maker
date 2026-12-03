@@ -4,7 +4,15 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import type { JobsIntentsPort, JobsViewState } from '../../../src/admin/jobs/jobs-port.js';
-import { jobStatusText, jobTypeText, percentOf, statusTone, stepNameText, stepStateText } from '../../../src/admin/jobs/job-text.js';
+import {
+    jobStateText,
+    jobStatusText,
+    jobTypeText,
+    percentOf,
+    statusTone,
+    stepNameText,
+    stepStateText,
+} from '../../../src/admin/jobs/job-text.js';
 import { FakeArea } from '../editing/fake-area.js';
 import { cleanup, deep, deepAll, deepText, defineAll, updated } from '../shell/fake-app.js';
 import { jobItem, jobsState, LOADING, nth, page, ready, route } from './fixtures.js';
@@ -60,7 +68,7 @@ describe('<hcm-jobs-page>', () => {
         const { element } = await page('jobs', jobs);
 
         const chips = deepAll(element, 'hcm-chip');
-        deep(nth(chips, 2), 'button').click();
+        deep(nth(chips, 3), 'button').click();
         deep(nth(chips, 0), 'button').click();
 
         // The page asks once for the worker chunk's elements (M7: `workerElements`), then nothing but the user's actions.
@@ -363,10 +371,46 @@ describe('<hcm-jobs-page> with no room on the computer', () => {
         expect(card.open).toBe(false);
 
         expect(deep(element, '.alert').textContent).toContain('This join needs 421.0 GB free; the working computer has 84.0 GB');
-        deep(element, '[data-free-space]').click();
+        deep(element, '[data-to-computer="delete"]').click();
         await updated(element);
 
         expect(card.open).toBe(true);
-        expect(deep(element, '[data-free-space]').textContent).toContain("See the computer's free space");
+        expect(deep(element, '[data-to-computer="delete"]').textContent).toContain("See the computer's free space");
+    });
+});
+
+// 2026-12-03: 15 heavy jobs waited a day while every computer was on Quiet, and the admin said "32 running".
+describe('<hcm-jobs-page> with every computer on Quiet', () => {
+    beforeAll(defineAll);
+    afterEach(cleanup);
+
+    it('happyPath_aHeavyJobSaysEveryComputerIsOnQuiet_andItsButtonOpensTheComputersCard', async () => {
+        const waiting = jobItem({ type: 'layer-join', status: 'queued', progress: null, waitReason: 'heavy-quiet' });
+        const jobs = area(jobsState({ list: ready([waiting]), detail: detail(waiting) }));
+        const { element } = await page('jobs', jobs, { params: ['b'] });
+        const card = deep(element, 'details[data-computer]') as HTMLDetailsElement;
+        deep(card, 'summary').click();
+        await updated(element);
+
+        expect(deep(element, '[data-wait="heavy-quiet"]').textContent).toContain('All your computers are on Quiet');
+        expect(deep(element, '.pane .chips .tag').textContent).toContain('Waiting for a computer');
+        deep(element, '[data-to-computer="tune"]').click();
+        await updated(element);
+
+        expect(card.open).toBe(true);
+        expect(deep(element, '[data-to-computer="tune"]').textContent).toContain("Open your computers' settings");
+    });
+
+    it('badPath_aJobWaitingForAComputerHasNoQuietButton_andADeletionReadsScheduled', async () => {
+        const plain = jobItem({ status: 'queued', progress: null, waitReason: 'worker' });
+        const jobs = area(jobsState({ list: ready([plain]), detail: detail(plain) }));
+        const { element } = await page('jobs', jobs, { params: ['b'] });
+
+        expect(deepAll(element, '[data-to-computer="tune"]')).toHaveLength(0);
+        expect(jobStateText('en', { type: 'layer-delete', status: 'queued', dispatchAt: '2026-12-10T00:00:00.000Z' })).toBe(
+            'Scheduled deletion',
+        );
+        expect(jobStateText('ro', { type: 'layer-delete', status: 'queued', dispatchAt: null })).toBe('Așteaptă un calculator');
+        expect(jobStateText('en', { type: 'usgs-import', status: 'awaiting_gcps', dispatchAt: null })).toBe('Needs your points');
     });
 });

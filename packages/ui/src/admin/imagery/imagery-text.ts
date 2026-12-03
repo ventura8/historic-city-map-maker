@@ -37,6 +37,7 @@ const WAITS = {
     daily: 'adminContent.imagery.wait.daily',
     'archive-copy': 'adminContent.imagery.wait.archiveCopy',
     'film-copy': 'adminContent.imagery.wait.filmCopy',
+    'heavy-quiet': 'adminContent.imagery.wait.heavyQuiet',
 } as const satisfies Readonly<Record<WordedWait, string>>;
 
 /**

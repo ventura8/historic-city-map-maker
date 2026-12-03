@@ -226,6 +226,8 @@ export function homeState(overrides: Partial<HomeViewState> = {}): HomeViewState
             rightsReviews: 4,
             unpublishedPhotos: 0,
             activeJobs: 1,
+            waitingJobs: 0,
+            scheduledDeletions: 0,
             failedJobs: null,
             versionsToApprove: 2,
             versionsNeedingPoints: 0,

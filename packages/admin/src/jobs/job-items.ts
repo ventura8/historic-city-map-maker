@@ -19,6 +19,9 @@ export const ACTIVE_JOB_STATUSES: readonly JobStatus[] = [
     'awaiting_gcps',
 ];
 
+/** Statuses of a job a computer runs now (2026-12-03: the admin's "running" counts only these, not the queued or waiting ones). */
+export const RUNNING_JOB_STATUSES: readonly JobStatus[] = ['starting', 'running'];
+
 export interface JobItem extends RasterJobFields {
     readonly id: string;
     readonly type: string;

@@ -10,6 +10,7 @@
  */
 import {
     FIRESTORE_PATHS,
+    JOB_TYPES,
     manifestStateDocSchema,
     SETUP_AREAS,
     setupStatusReadSchema,
@@ -26,7 +27,7 @@ import type { AreaModule, AreaStore } from '../content/areas.js';
 import { LiveDoc, LOADING_DOC, type DocState } from '../content/doc.js';
 import { isoOf, type LoadStatus } from '../content/list.js';
 import type { ContentQuery, ContentServices } from '../content/services.js';
-import { ACTIVE_JOB_STATUSES } from '../jobs/job-items.js';
+import { RUNNING_JOB_STATUSES } from '../jobs/job-items.js';
 import { readReplacedJobIds } from '../jobs/replaced.js';
 import type { NoticeInput } from '../state/state.js';
 import { Store } from '../state/store.js';
@@ -37,6 +38,8 @@ import { remindersOf, type HomeReminder } from './reminders.js';
 /** What the dashboard counts, in the order it shows them. */
 const HOME_COUNTS = [
     ...['photos', 'pois', 'categories', 'layers', 'rightsReviews', 'unpublishedPhotos', 'activeJobs', 'failedJobs'],
+    // 2026-12-03: "running" counts only what a computer runs; the queued jobs and the layers' scheduled deletions apart.
+    ...['waitingJobs', 'scheduledDeletions'],
     // M3 (admin-imagery): the layer versions waiting for an admin, an approval or georeferencing points.
     ...['versionsToApprove', 'versionsNeedingPoints'],
     // M18 item 7 (docs/research/M18-improvements.md): What needs you, with M13's role requests and suggestions (a count the
@@ -49,6 +52,9 @@ const HOME_COUNTS = [
 
 type HomeCount = (typeof HOME_COUNTS)[number];
 
+/** The job types a queued job of which waits for a computer: all but a layer's deletion, which waits for its grace period. */
+const WAITING_JOB_TYPES = JOB_TYPES.filter((type) => type !== 'layer-delete');
+
 /** Each count's collection and condition. */
 const COUNT_QUERIES: Readonly<Record<HomeCount, { readonly collection: (cityId: string) => string; readonly query: ContentQuery }>> = {
     photos: { collection: FIRESTORE_PATHS.photos, query: {} },
@@ -57,7 +63,25 @@ const COUNT_QUERIES: Readonly<Record<HomeCount, { readonly collection: (cityId: 
     layers: { collection: FIRESTORE_PATHS.layers, query: {} },
     rightsReviews: { collection: FIRESTORE_PATHS.photos, query: { where: [['rightsReview', '==', true]] } },
     unpublishedPhotos: { collection: FIRESTORE_PATHS.photos, query: { where: [['published', '==', false]] } },
-    activeJobs: { collection: FIRESTORE_PATHS.jobs, query: { where: [['status', 'in', ACTIVE_JOB_STATUSES]] } },
+    activeJobs: { collection: FIRESTORE_PATHS.jobs, query: { where: [['status', 'in', RUNNING_JOB_STATUSES]] } },
+    waitingJobs: {
+        collection: FIRESTORE_PATHS.jobs,
+        query: {
+            where: [
+                ['status', '==', 'queued'],
+                ['type', 'in', WAITING_JOB_TYPES],
+            ],
+        },
+    },
+    scheduledDeletions: {
+        collection: FIRESTORE_PATHS.jobs,
+        query: {
+            where: [
+                ['status', '==', 'queued'],
+                ['type', '==', 'layer-delete'],
+            ],
+        },
+    },
     failedJobs: { collection: FIRESTORE_PATHS.jobs, query: { where: [['status', '==', 'failed']] } },
     versionsToApprove: { collection: FIRESTORE_PATHS.layerVersions, query: { where: [['state', '==', 'awaiting_approval']] } },
     versionsNeedingPoints: { collection: FIRESTORE_PATHS.layerVersions, query: { where: [['state', '==', 'needs_gcps']] } },

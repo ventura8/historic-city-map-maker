@@ -234,6 +234,8 @@ describe('<hcm-home-page>', () => {
             ['#/photos', '4 Photos to check for rights', true],
             ['#/photos', '0 Unpublished photos', false],
             ['#/jobs', '1 Jobs running', true],
+            ['#/jobs', '0 Jobs waiting for a computer', false],
+            ['#/jobs', '0 Scheduled layer deletions', false],
             ['#/imagery', '0 Scans waiting for georeferencing points', false],
         ]);
         expect(deepAll(element, 'li.tag').map((chip) => [chip.dataset['tone'], chip.textContent.trim()])).toEqual([

@@ -110,6 +110,9 @@ describe('the jobs area', () => {
 
         expect([failed, done, jobs.state.list.items.map((item) => item.id)]).toEqual([['c'], ['a'], ['b']]);
         expect(jobsQuery('all')).toEqual({ where: [], orderBy: [['createdAt', 'desc']] });
+        // 2026-12-03: Running is only what a computer runs; Not finished keeps the queued and the waiting ones.
+        expect(jobsQuery('running').where).toEqual([['status', 'in', ['starting', 'running']]]);
+        expect(jobsQuery('active').where?.[0]?.[2]).toContain('queued');
     });
 
     it('happyPath_aRunningJobIsAskedToStopWithoutAVersionCheck', async () => {

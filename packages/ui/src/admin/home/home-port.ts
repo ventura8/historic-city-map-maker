@@ -15,6 +15,8 @@ export type HomeCountPort =
     | 'rightsReviews'
     | 'unpublishedPhotos'
     | 'activeJobs'
+    | 'waitingJobs'
+    | 'scheduledDeletions'
     | 'failedJobs'
     | 'versionsToApprove'
     | 'versionsNeedingPoints'

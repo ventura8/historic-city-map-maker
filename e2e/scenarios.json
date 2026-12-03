@@ -11107,6 +11107,28 @@
             "notes": "Milestone M2c (CR-M2c-24; owner: ops-screens). A count that cannot be read shows a dash, never a wrong number: packages/ui/test/admin/ops/crashes-home.test.ts."
         },
         {
+            "id": "S-A40-HAPPY-JOB-COUNTS-SPLIT",
+            "behaviour": "A40",
+            "area": "admin",
+            "path": "happy",
+            "title": "Home counts only running jobs as running, and the waiting ones apart",
+            "asserts": "a running import and a scheduled layer deletion -> 1 job running, 1 scheduled layer deletion, 0 jobs waiting for a computer",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-03: Home said 32 running while none ran (queued, awaiting points and approval were counted). Test: e2e/admin/specs/ops/ops.spec.ts; Vitest: packages/admin/test/home/home.test.ts."
+        },
+        {
+            "id": "S-A40-BAD-QUEUED-NOT-RUNNING",
+            "behaviour": "A40",
+            "area": "admin",
+            "path": "bad",
+            "title": "A queued or waiting job is not counted as running",
+            "asserts": "a scheduled deletion beside one running import -> the running count stays 1; Jobs' Running chip asks only starting and running",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-03. Test: e2e/admin/specs/ops/ops.spec.ts; Vitest: packages/admin/test/jobs/jobs.test.ts."
+        },
+        {
             "id": "S-A40-HAPPY-FIRST-SCREEN",
             "behaviour": "A40",
             "area": "admin",
@@ -14174,6 +14196,28 @@
             "tier": "functions",
             "status": "exists",
             "notes": "docs/research/M7-local-worker.md, Light work only. Tests: functions/test/worker/weight.test.ts."
+        },
+        {
+            "id": "S-A62-HAPPY-HEAVY-QUIET",
+            "behaviour": "A62",
+            "area": "admin",
+            "path": "happy",
+            "title": "Heavy jobs left while every live computer is on Quiet say so",
+            "asserts": "a claim on Quiet that leaves a join and an import, with every live computer on the owner's Quiet (an hour-old full one not counted) -> both jobs say waitReason heavy-quiet and the log carries worker.heavy_quiet; switched to Automatic, the computer takes the join and the reason goes",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "2026-12-03: 15 heavy jobs sat queued a day while every computer was on the owner's Quiet, and nothing said why. Tests: functions/test/worker/quiet-wait.test.ts."
+        },
+        {
+            "id": "S-A62-BAD-HEAVY-QUIET-OTHER",
+            "behaviour": "A62",
+            "area": "admin",
+            "path": "bad",
+            "title": "A live computer that takes heavy work keeps the job waiting for a computer",
+            "asserts": "a quiet claim while another live computer is on Automatic -> a heavy job that said heavy-quiet says worker again; a join waiting for its parts keeps parts",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "2026-12-03: 15 heavy jobs sat queued a day while every computer was on the owner's Quiet, and nothing said why. Tests: functions/test/worker/quiet-wait.test.ts."
         },
         {
             "id": "S-A62-HAPPY-FREE-SPACE",
@@ -26054,6 +26098,28 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "2026-11-30 (AGENTS.md: what, why, the fix and a way there). Test: e2e/admin/specs/imagery/jobs.spec.ts; Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
+        },
+        {
+            "id": "S-A186-HAPPY-HEAVY-QUIET",
+            "behaviour": "A186",
+            "area": "admin",
+            "path": "happy",
+            "title": "A heavy job waiting while every computer is on Quiet says so, with a button to the Computers card",
+            "asserts": "a queued join with waitReason heavy-quiet -> Jobs says all your computers are on Quiet and to switch one to Automatic; Open your computers' settings opens the Computers card",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-03: 15 heavy jobs sat queued a day while every computer was on the owner's Quiet, and nothing said why. Test: e2e/admin/specs/imagery/jobs.spec.ts; Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
+        },
+        {
+            "id": "S-A186-BAD-HEAVY-QUIET-NONE",
+            "behaviour": "A186",
+            "area": "admin",
+            "path": "bad",
+            "title": "A job waiting for a computer as usual has no Quiet line; a scheduled deletion reads scheduled",
+            "asserts": "a queued import with waitReason worker -> no Quiet line and no button; a queued layer-delete with a later date reads Scheduled deletion",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-03: 15 heavy jobs sat queued a day while every computer was on the owner's Quiet, and nothing said why. Test: e2e/admin/specs/imagery/jobs.spec.ts."
         },
         {
             "id": "S-A186-BAD-RAW-MESSAGE",

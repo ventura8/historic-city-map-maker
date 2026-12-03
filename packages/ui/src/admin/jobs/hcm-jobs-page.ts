@@ -8,7 +8,7 @@
  * processing, asked first (CR-M3-47, `../imagery/guard-banner.ts`). Pause (2026-11-13): Pause all and Resume all over the list, a paused
  * job's row reads Paused, and the open job has Pause or Resume (`<hcm-job-pause>`, the lazy `worker` chunk).
  */
-import type { UiLocale } from '@hcm/shared';
+import type { AdminContentKey, UiLocale } from '@hcm/shared';
 import { css, html, nothing, type TemplateResult } from 'lit';
 
 import type { AdminRouteIdPort } from '../admin-port.js';
@@ -25,7 +25,7 @@ import {
     freesSpace,
     jobErrorText,
     jobRowDetail,
-    jobStatusText,
+    jobStateText,
     jobTypeText,
     levelText,
     percentOf,
@@ -38,7 +38,7 @@ import { loadWorkerElements } from '../worker/load.js';
 
 export const HCM_JOBS_PAGE_TAG = 'hcm-jobs-page';
 
-const FILTER_ORDER: readonly JobFilterPort[] = ['all', 'active', 'failed', 'done'];
+const FILTER_ORDER: readonly JobFilterPort[] = ['all', 'running', 'active', 'failed', 'done'];
 
 /** The open job's listeners lost the server (the job's or its log's). */
 function isReconnecting(detail: JobsViewState['detail']): boolean {
@@ -288,12 +288,12 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
         return html`<div class="pane">
             <h2 tabindex="-1" data-detail-heading>${jobTypeText(locale, job.type)}</h2>
             <div class="chips">
-                <span class="tag" data-tone=${statusTone(job)}>${jobStatusText(locale, job.status)}</span>
+                <span class="tag" data-tone=${statusTone(job)}>${jobStateText(locale, job)}</span>
                 ${job.paused ? html`<span class="tag" data-paused>${contentText(locale, 'adminContent.jobs.status.paused')}</span>` : nothing}
             </div>
             <p class="note">${started}</p>
-            ${this.#waiting(locale, job)} ${waitLine(locale, job)} ${this.#progress(locale, job)} ${this.#error(locale, job)}
-            ${this.#raster(locale, view, job)} ${this.#place(locale, job)} ${stepsList(locale, job)}
+            ${this.#waiting(locale, job)} ${waitLine(locale, job)} ${this.#quietFix(locale, job)} ${this.#progress(locale, job)}
+            ${this.#error(locale, job)} ${this.#raster(locale, view, job)} ${this.#place(locale, job)} ${stepsList(locale, job)}
             ${reconnectingStatus(locale, isReconnecting(view.detail))}
             <h3>${contentText(locale, 'adminContent.jobs.log')}</h3>
             ${this.#logs(locale, logs.items)} ${this.#cancel(locale, view, job)}
@@ -357,7 +357,7 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
         if (job.error === null) {
             return EMPTY;
         }
-        const fix = freesSpace(job.error) ? this.#toComputer(locale) : nothing;
+        const fix = freesSpace(job.error) ? this.#toComputer(locale, 'delete', 'adminContent.jobs.freeSpace') : nothing;
         return html`<p class="alert">
             <hcm-icon name="error"></hcm-icon
             ><span>${contentText(locale, 'adminContent.jobs.error', { message: jobErrorText(locale, job.error) })}</span>
@@ -365,8 +365,18 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
         </p>`;
     }
 
-    /** No room on the worker's disk: the computer's card opened and shown, where its free space is and Free space now. */
-    #toComputer(locale: UiLocale): TemplateResult {
+    /** 2026-12-03: a heavy job every computer on Quiet leaves: a button to the Computers card, where Quiet is switched to Automatic. */
+    #quietFix(locale: UiLocale, job: JobItemPort): TemplateResult {
+        return !job.finished && job.waitReason === 'heavy-quiet'
+            ? this.#toComputer(locale, 'tune', 'adminContent.jobs.openComputers')
+            : EMPTY;
+    }
+
+    /**
+     * The computer's card opened and shown: no room on the worker's disk (its free space and Free space now), or every computer on
+     * Quiet (its share's choice).
+     */
+    #toComputer(locale: UiLocale, icon: string, label: AdminContentKey): TemplateResult {
         const open = (): void => {
             // Set on the element: Lit's last `?open` may already be true though the admin folded the card.
             const card = this.renderRoot.querySelector<HTMLDetailsElement>('details[data-computer]');
@@ -374,8 +384,8 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
             card?.setAttribute('open', '');
             card?.scrollIntoView();
         };
-        return html`<hcm-button variant="text" icon="delete" data-free-space @click=${open}
-            >${contentText(locale, 'adminContent.jobs.freeSpace')}</hcm-button
+        return html`<hcm-button variant="text" icon=${icon} data-to-computer=${icon} @click=${open}
+            >${contentText(locale, label)}</hcm-button
         >`;
     }
 

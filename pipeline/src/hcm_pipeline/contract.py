@@ -43,6 +43,8 @@ JOB_WAIT_REASONS: Final = (
     "archive-copy",
     # 2026-11-13: a job whose stitched film is on another computer, waiting for that computer to claim it.
     "film-copy",
+    # 2026-12-03: a heavy job every live computer leaves, as each is on the owner's Quiet (light work only).
+    "heavy-quiet",
 )
 JOB_STEP_STATES: Final = ("pending", "running", "done", "failed", "skipped")
 PIPELINE_STEPS: Final = (

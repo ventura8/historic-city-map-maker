@@ -57,6 +57,7 @@ export const ro = {
     'adminContent.imagery.wait.parts': 'Așteaptă cadrele',
     'adminContent.imagery.wait.daily': 'Așteaptă o zi următoare: cota de straturi noi de azi s-a folosit',
     'adminContent.imagery.wait.filmCopy': 'Așteaptă calculatorul care a tăiat cadrul din film: pornește-l, continuă singur.',
+    'adminContent.imagery.wait.heavyQuiet': 'Toate calculatoarele sunt pe Discret, care ia doar lucru ușor: trece unul pe Automat.',
     'adminContent.imagery.wait.archiveCopy': 'Așteaptă copia de la calculatorul cu aceste hărți scanate: pornește-l dacă e oprit.',
     'adminContent.imagery.version.processing': 'În lucru',
     'adminContent.imagery.version.needsGcps': 'Are nevoie de puncte',

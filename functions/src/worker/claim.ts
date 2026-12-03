@@ -30,6 +30,7 @@ import { automaticHold, holdBack, type HoldBack } from './household.js';
 import { imageState, paired } from './pairing.js';
 import { removalOrder, reportRemoval } from './removal.js';
 import { recordShort, roomFor, shortOf } from './room.js';
+import { markQuietWait, ownerQuiet } from './quiet-wait.js';
 import { weightFits } from './weight.js';
 
 export type ClaimDeps = Pick<Ports, 'documents' | 'clock' | 'log' | 'jobs'>;
@@ -151,7 +152,20 @@ async function takeFirst(deps: ClaimDeps, call: Claim, now: Date): Promise<strin
             return jobId;
         }
     }
-    // 2026-12-02: a job left only for this disk is said on the worker's document (`room.ts`).
+    await sayWhyNone(deps, call, queued, now);
+    return null;
+}
+
+/**
+ * Why this computer took none: (2026-12-02) a job left only for its disk is said on the worker's document (`room.ts`); (2026-12-03)
+ * the heavy jobs a computer on the owner's Quiet left say whether every computer is on Quiet (`quiet-wait.ts`).
+ */
+async function sayWhyNone(
+    deps: ClaimDeps,
+    call: Claim,
+    queued: readonly { readonly id: string; readonly data: JobDoc }[],
+    now: Date,
+): Promise<void> {
     const short = shortOf(
         queued.filter((job) => claimable(job.data, now, omit(call, ['disk']), job.id)),
         call.disk,
@@ -159,7 +173,14 @@ async function takeFirst(deps: ClaimDeps, call: Claim, now: Date): Promise<strin
     if (short !== undefined) {
         await recordShort(deps, call, short, now);
     }
-    return null;
+    if (ownerQuiet(call.share)) {
+        await markQuietWait(
+            deps,
+            call,
+            queued.filter((job) => claimable(job.data, now, omit(call, ['share']), job.id)),
+            now,
+        );
+    }
 }
 
 /**

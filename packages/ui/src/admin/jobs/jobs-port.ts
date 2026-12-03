@@ -8,7 +8,7 @@ import type { DocStatePort, ListStatePort } from '../area-port.js';
 import type { GuardPort } from '../imagery/guard-port.js';
 import type { WorkerFeedPort } from '../worker/worker-port.js';
 
-export type JobFilterPort = 'all' | 'active' | 'failed' | 'done';
+export type JobFilterPort = 'all' | 'running' | 'active' | 'failed' | 'done';
 
 export type JobStatusPort =
     | 'queued'

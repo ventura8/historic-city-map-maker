@@ -1197,5 +1197,15 @@ job, so every job already queued has one; no field is stored. A computer whose c
 quiet`, `why: owner`), or that holds back for Windows' memory (`why: host-memory`, `docs/research/M26-governor.md` §3), takes only
 light jobs; the heavy ones stay queued for a computer at full. Auto's own quiet (its person works, other programs, heat) is the
 household's yield and unchanged: a lone busy computer still takes the job. A claim with no share (an older worker) takes anything.
-Scenarios `S-A62-HAPPY-LIGHT-ONLY`, `S-A62-BAD-LIGHT-ONLY` (`functions/test/worker/weight.test.ts`). Not done: the computers' list
-does not yet say that a heavy job was left for this reason.
+Scenarios `S-A62-HAPPY-LIGHT-ONLY`, `S-A62-BAD-LIGHT-ONLY` (`functions/test/worker/weight.test.ts`).
+
+2026-12-03 (15 heavy jobs waited a day with `waitReason: worker` while every computer was on Quiet): a claim on the owner's Quiet
+that took nothing and left heavy jobs looks at the city's live computers (seen within `WORKER_FRESH_SECONDS`, not paused,
+`functions/src/worker/quiet-wait.ts`). When every one is on the owner's Quiet, those jobs say `waitReason: heavy-quiet`, logged
+with their ids, the count and the reason code `worker.heavy_quiet`; when one is not, they say `worker` again. Jobs says "all your
+computers are on Quiet, which takes only light work; switch one to Automatic" with **Open your computers' settings**, which opens
+the Computers card. A claim that takes the job drops the reason. The admin's counts were split the same day: Home's and Jobs'
+"running" is only `starting` and `running`; a queued job is "Waiting for a computer", `awaiting_gcps` "Needs your points", a
+queued `layer-delete` with a date "Scheduled deletion" (Home: *Jobs waiting for a computer*, *Scheduled layer deletions*; Jobs:
+the **Running** chip beside **Not finished**). Scenarios `S-A62-HAPPY-HEAVY-QUIET`, `S-A62-BAD-HEAVY-QUIET-OTHER`,
+`S-A186-HAPPY-HEAVY-QUIET`, `S-A186-BAD-HEAVY-QUIET-NONE`, `S-A40-HAPPY-JOB-COUNTS-SPLIT`, `S-A40-BAD-QUEUED-NOT-RUNNING`.
