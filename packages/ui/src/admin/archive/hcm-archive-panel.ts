@@ -60,12 +60,15 @@ export class HcmArchivePanel extends ArchiveElement {
         this.#known = null;
     }
 
-    /** A new archive not yet imported: the page opens its report. */
+    /**
+     * A new archive not yet imported: the page opens its report. A new scan is the newest, first in the list; an unknown row further
+     * down only came into view (2026-12-03: deleting an archive let the list's next one in, and its report opened instead of the list).
+     */
     #arrived(archives: readonly ArchiveRowPort[]): void {
         const known = this.#known;
         this.#known = new Set(archives.map((row) => row.id));
-        const fresh = known === null ? undefined : archives.find((row) => !known.has(row.id) && !row.imported);
-        if (fresh !== undefined) {
+        const fresh = archives[0];
+        if (known !== null && fresh !== undefined && !known.has(fresh.id) && !fresh.imported) {
             this.dispatchEvent(new CustomEvent('hcm-archive-arrived', { detail: { id: fresh.id }, bubbles: true, composed: true }));
         }
     }

@@ -23,7 +23,8 @@ import {
     type Rights,
 } from '@hcm/shared';
 
-import type { Stored } from '../content/services.js';
+import { isoOf } from '../content/list.js';
+import type { ContentQuery, Stored } from '../content/services.js';
 
 export interface ArchiveRow {
     readonly id: string;
@@ -272,4 +273,22 @@ export function progressOf(
         merge(seriesOfVersion(version.data), fromVersion(version, city));
     }
     return progress;
+}
+
+/**
+ * An imported archive's jobs as a live query: `jobs.params` is exempt from indexing, so `params.archiveId` cannot be asked in
+ * production (LESSONS 867, 868). Its jobs were made after its scan: the jobs since `scannedAt` (indexed), keyed by that time; null
+ * before the archive is read or imported.
+ */
+export function jobsQueryOf(archive: ArchiveDoc | undefined): { readonly key: string; readonly query: ContentQuery } | null {
+    if (archive?.jobs === undefined) {
+        return null;
+    }
+    return { key: isoOf(archive.scannedAt), query: { where: [['createdAt', '>=', archive.scannedAt]], orderBy: [['createdAt', 'asc']] } };
+}
+
+/** The jobs the archive's record names, of the jobs since its scan. */
+export function jobsOfArchive<T extends { readonly id: string }>(jobs: readonly T[], archive: ArchiveDoc | undefined): T[] {
+    const ids = new Set(Object.values(archive?.jobs ?? {}));
+    return jobs.filter((job) => ids.has(job.id));
 }

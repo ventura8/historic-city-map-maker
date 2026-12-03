@@ -121,6 +121,21 @@ describe('<hcm-archive-panel>', () => {
         expect(opened).toEqual(['ar-ffffffffffffffff']);
     });
 
+    it('badPath_anOlderArchiveThatComesIntoViewAfterADeleteOpensNothing @S-A121-BAD-DELETE-ARCHIVE-NEXT', async () => {
+        const host = new FakeHost();
+        const element = await panel(host);
+        const opened: string[] = [];
+        element.addEventListener('hcm-archive-arrived', (event) => opened.push((event as CustomEvent<{ id: string }>).detail.id));
+        const older = { id: 'ar-1111111111111111', name: 'older.zip', files: 1, bytes: 1, series: 1, imported: false };
+
+        host.feed.set({ archives: [...host.state.archives, older] });
+        await updated(element);
+        host.feed.set({ archives: [] });
+        await updated(element);
+
+        expect(opened).toEqual([]);
+    });
+
     it('badPath_noAppOrAChunkThatDoesNotLoadShowsTheTitleAlone', async () => {
         const failing = new FakeHost();
         failing.fails = true;

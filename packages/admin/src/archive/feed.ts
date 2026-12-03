@@ -40,6 +40,8 @@ import {
     choicesOf,
     editsOf,
     importUrlOf,
+    jobsOfArchive,
+    jobsQueryOf,
     layerChoiceOf,
     latitudeOf,
     progressOf,
@@ -155,6 +157,8 @@ export class ArchiveFeed {
     readonly #transport: LocalTransport | undefined;
     #local: Promise<LocalImport> | null = null;
     #stale: unknown = null;
+    /** The `scannedAt` the open archive's jobs are read since, or null before they are. */
+    #jobsShown: string | null = null;
 
     constructor(services: ContentServices, transport?: LocalTransport) {
         this.#services = services;
@@ -166,7 +170,8 @@ export class ArchiveFeed {
         };
         const common = { store, clock, denied };
         this.#archives = new LiveList({
-            ...{ ...common, collection: FIRESTORE_PATHS.archives(cityId), schema: archiveDocSchema, map: rowOf },
+            // Every archive, not the first page of 50 (2026-12-03: the 51st and older could not be reached).
+            ...{ ...common, collection: FIRESTORE_PATHS.archives(cityId), schema: archiveDocSchema, map: rowOf, whole: true },
             changed: (list) => {
                 this.#cell.update({ status: list.status, failure: list.failure, archives: list.items });
             },
@@ -200,19 +205,15 @@ export class ArchiveFeed {
         const progressed = (): void => {
             this.#progressed();
         };
-        this.#versions = new LiveList({
-            ...common,
-            collection: FIRESTORE_PATHS.layerVersions(cityId),
-            schema: layerVersionDocSchema,
-            map: stored,
-            changed: progressed,
-        });
+        const each = { ...common, changed: progressed };
+        const versions = { collection: FIRESTORE_PATHS.layerVersions(cityId), schema: layerVersionDocSchema };
+        this.#versions = new LiveList({ ...each, ...versions, map: stored<LayerVersionDoc> });
         this.#jobs = new LiveList({
-            ...common,
+            ...each,
             collection: FIRESTORE_PATHS.jobs(cityId),
             schema: jobDocSchema,
-            map: stored,
-            changed: progressed,
+            map: stored<JobDoc>,
+            whole: true,
         });
         this.intents = this.#intentsOf();
     }
@@ -312,7 +313,16 @@ export class ArchiveFeed {
         this.#cell.update({ open: { id: archiveId, status: 'loading', report: null } });
         this.#archive.show(FIRESTORE_PATHS.archive(cityId, archiveId));
         this.#versions.show({ where: [['source.archiveId', '==', archiveId]] });
-        this.#jobs.show({ where: [['params.archiveId', '==', archiveId]] });
+        this.#jobsShown = null;
+    }
+
+    /** The archive's jobs, asked once per scan (`jobsQueryOf`). */
+    #watchJobs(archive: ArchiveDoc | undefined): void {
+        const asked = jobsQueryOf(archive);
+        if (asked !== null && this.#jobsShown !== asked.key) {
+            this.#jobsShown = asked.key;
+            this.#jobs.show(asked.query);
+        }
     }
 
     #archiveRead(state: DocState<ArchiveDoc>): void {
@@ -321,6 +331,7 @@ export class ArchiveFeed {
             return;
         }
         const archive = state.doc?.data;
+        this.#watchJobs(archive);
         const report = archive === undefined ? null : reportOf(archive);
         const edits = archive === undefined ? {} : editsOf(archive, this.#cell.state.edits);
         this.#cell.update({ open: { id: open.id, status: state.status, report }, edits });
@@ -334,7 +345,7 @@ export class ArchiveFeed {
 
     #progressed(): void {
         const versions = this.#versions.list.items;
-        const jobs = this.#jobs.list.items;
+        const jobs = jobsOfArchive(this.#jobs.list.items, this.#archive.state.doc?.data);
         this.#cell.update({ progress: progressOf(versions, jobs, this.#city.state.doc?.data) });
     }
 

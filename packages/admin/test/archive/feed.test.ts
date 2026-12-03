@@ -274,6 +274,36 @@ describe('the archive feed, once imported', () => {
         expect(feed.state).toMatchObject({ open: null, progress: {} });
     });
 
+    it('happyPath_everyScannedArchiveIsListedPastTheFirstFifty @S-A121-HAPPY-ALL-ARCHIVES', async () => {
+        const world = seeded();
+        for (let n = 0; n < 60; n += 1) {
+            world.store.docs.set(FIRESTORE_PATHS.archive(CITY, `ar-${n.toString(16).padStart(16, '0')}`), archiveDoc());
+        }
+
+        const { feed } = feedOf(world);
+        await settle();
+
+        expect(feed.state.archives).toHaveLength(61);
+    });
+
+    it('badPath_theJobsAreNotAskedByTheirExemptParamsAndOtherJobsAreLeftOut @S-A121-BAD-JOBS-INDEX', async () => {
+        const world = seeded();
+        world.store.docs.set(FIRESTORE_PATHS.archive(CITY, ARCHIVE), archiveDoc({ jobs: { [SID(0)]: 'job-0' } }));
+        world.store.docs.set(FIRESTORE_PATHS.job(CITY, 'job-0'), archiveJob(0, { status: 'running' }));
+        world.store.docs.set(FIRESTORE_PATHS.job(CITY, 'job-9'), archiveJob(1, { status: 'failed' }));
+        world.store.docs.set(FIRESTORE_PATHS.job(CITY, 'job-old'), archiveJob(2, { createdAt: at('2026-11-01T00:00:00.000Z') }));
+        const watch = vi.spyOn(world.store, 'watchQuery');
+        const { feed } = feedOf(world);
+
+        feed.intents.open(ARCHIVE);
+        await settle();
+
+        const fields = watch.mock.calls.flatMap(([, , query]) => (query.where ?? []).map(([field]) => field));
+        expect(fields.filter((field) => field.startsWith('params.'))).toEqual([]);
+        expect(Object.keys(feed.state.progress)).toEqual([SID(0)]);
+        expect(feed.state.progress[SID(0)]).toMatchObject({ jobStatus: 'running' });
+    });
+
     it('badPath_anArchiveNotFoundAListThatFailsAndARetry @S-A121-BAD-NOT-FOUND', () => {
         const world = contentWorld();
         const { feed } = feedOf(world);

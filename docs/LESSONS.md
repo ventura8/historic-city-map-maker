@@ -5078,3 +5078,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Fix: `imagery.deleteArchive`, refused with `archiveInUse` once anything uses the archive. The worker removes the folders of deleted archives at its hourly claim (`goneArchives`). Rows S-A120-*-DELETE-ARCHIVE*, S-A121-*-DELETE-ARCHIVE*.
 - Found while building it: a count of `jobs` on `params.archiveId` fails (`jobs.params` is exempt from indexing), so the callable counts versions on `source.archiveId`. The admin feed's own live query of an archive's jobs uses that same exempt field.
 - **Every record an owner can create needs a delete path, with its refusal, in the same milestone.**
+
+### 868. Scanned archives stopped at 50, a delete opened another archive, and an archive's jobs asked an exempt field (2026-12-03)
+
+- Seen (2026-12-03): Imagery → Upload → Scanned archives showed 50 archives and no More; after Delete archive the admin opened another archive instead of the list.
+- Cause: the archives' `LiveList` used the default page of 50 and the panel had no More. Deleting one let the 51st into the page; the panel took any unknown, unimported row as a scan that just arrived and opened its report. Separately, the feed's live query of an archive's jobs on `params.archiveId` cannot run in production: `jobs.params` is exempt from indexing (LESSONS 867).
+- Fix: the archives list reads the whole collection (`whole: true`); only an unknown newest (first) row counts as arrived; the jobs are read since the archive's `scannedAt` (indexed) and kept to the ids its `jobs` record names. Rows S-A121-HAPPY-ALL-ARCHIVES, S-A121-BAD-JOBS-INDEX, S-A121-BAD-DELETE-ARCHIVE-NEXT.
+- **A list without More reads the whole collection; a query never names a field the indexes exempt; "new" in a live list means new at its sorted end.**

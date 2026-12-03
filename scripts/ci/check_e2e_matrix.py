@@ -74,6 +74,9 @@ TEST_GLOBS = (
     # A page chunk removed by a redeploy reloads the tab once (A29, LESSONS 794): the admin's and the shell's Vitest.
     "packages/admin/test/app/*.test.ts",
     "packages/ui/test/admin/shell/pages.test.ts",
+    # Scanned archives past the first 50, their jobs' query and the list after a delete (A121, LESSONS 868): the archive Vitest.
+    "packages/admin/test/archive/feed.test.ts",
+    "packages/ui/test/admin/archive/archive.test.ts",
 )
 # Area -> section title, in the doc's order.
 AREAS = {
