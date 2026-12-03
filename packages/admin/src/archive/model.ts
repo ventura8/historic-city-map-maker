@@ -246,7 +246,13 @@ export function layerChoiceOf(doc: Stored<LayerDoc>, locale: string): LayerChoic
     const { label, year, rights, attribution } = doc.data;
     const fromRights = rightsChoiceOf(rights);
     const credit = attribution?.trim() === '' ? undefined : attribution;
-    return { id: doc.id, label: (locale === 'en' ? label.en : undefined) ?? label.ro, year, ...fromRights, credit: credit ?? fromRights.credit };
+    return {
+        id: doc.id,
+        label: (locale === 'en' ? label.en : undefined) ?? label.ro,
+        year,
+        ...fromRights,
+        credit: credit ?? fromRights.credit,
+    };
 }
 
 /** Each imported series' progress, by series id, from the archive's versions and jobs. */

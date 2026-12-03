@@ -97,7 +97,10 @@ describe('the archive model', () => {
 
     it('happyPath_aLayerCreditedOnlyOnTheMapShowsThatCredit_andBadPath_aBlankOneFallsBackToItsRights', () => {
         const rights = { licence: 'PD' as const, author: 'Primăria', source: { label: 'PMB' } };
-        const credited = stored('a2000', layerDoc({ year: 1994, label: { ro: 'Plan 1:2000' }, attribution: 'Institutul Proiect · scan: DocuBucurești' }));
+        const credited = stored(
+            'a2000',
+            layerDoc({ year: 1994, label: { ro: 'Plan 1:2000' }, attribution: 'Institutul Proiect · scan: DocuBucurești' }),
+        );
         const blank = stored('b2000', layerDoc({ year: 1994, label: { ro: 'Plan' }, attribution: ' ', rights }));
 
         expect(layerChoiceOf(credited, 'en')).toMatchObject({ licence: null, credit: 'Institutul Proiect · scan: DocuBucurești' });
