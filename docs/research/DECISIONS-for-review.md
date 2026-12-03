@@ -7491,3 +7491,9 @@ M20 §23, step (a). **The audit is a History entry the callable writes itself**,
 **A new admin chunk `landsat-report` (2026-12-02).** M20 §24's sheet buttons took `approval-map` to 6.05 KB gzip of 6. A Landsat scene's report on its version page is now fetched only on a Landsat version's page (`lazy-landsat.ts`): `approval-map` is 5.78 KB, the new chunk 0.56 KB, a row of 1 KB. No row rose.
 
 **`worker-household` split (2026-12-02).** The WSL governor's lines took `worker-household` to 10.2 KB gzip of 10. Its element and texts are now their own chunk `hcm-worker-household` (8.45 KB, the row of 10 moved with it), fetched together with the feed, whose row tightens to 3 KB (2.1 KB measured). No row rose.
+
+## 272. Scenario check counts the archive tests (2026-12-03) — APPLIED
+
+Commit `217faae05` added `packages/admin/test/archive/feed.test.ts` and `packages/ui/test/admin/archive/archive.test.ts` to
+`TEST_GLOBS` in `scripts/ci/check_e2e_matrix.py`. The tests of the `S-A121` rows live in those two files, so without the
+globs the check would not find them. The gate keeps working with the same rules; it was not relaxed.

@@ -1,6 +1,6 @@
 // M20's Import local files (docs/research/M20-import-local.md §8): the feed the Upload view's card and an archive's report follow,
 // over the fake store, the fake clock and the fake callables.
-import { FIRESTORE_PATHS } from '@hcm/shared';
+import { FIRESTORE_PATHS, MAX_LAYERS } from '@hcm/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createArchiveFeed, type ArchiveState } from '../../src/archive/feed.js';
@@ -396,6 +396,33 @@ describe('the archive feed: Replace existing layer', () => {
             archiveId: ARCHIVE,
             series: [{ seriesId: SID(0), include: true }],
         });
+    });
+
+    it('happyPath_layersListAsksForMaxLayersAndReturnsAllSixtySortedByYear', () => {
+        const world = seeded();
+        const watch = vi.spyOn(world.store, 'watchQuery');
+        for (let i = 0; i < 60; i += 1) {
+            const year = 2000 - i;
+            world.store.docs.set(LAYER_PATH(`layer-${String(i).padStart(2, '0')}`), layerDoc({ year }));
+        }
+        const { feed } = feedOf(world);
+
+        const query = watch.mock.calls.find(([path]) => path === FIRESTORE_PATHS.layers(CITY))?.[2];
+        expect(query).toEqual({ limit: MAX_LAYERS });
+        expect(feed.state.layers).toHaveLength(60);
+        expect(feed.state.layers.map((layer) => layer.year)).toEqual(Array.from({ length: 60 }, (_, i) => 1941 + i));
+        feed.stop();
+    });
+
+    it('badPath_anInvalidLayerDocIsLeftOutWithoutDroppingTheOthers', () => {
+        const world = seeded();
+        world.store.docs.set(LAYER_PATH('plan-1911'), layerDoc({ year: 1911, label: { ro: 'Planul 1911' } }));
+        world.store.docs.set(LAYER_PATH('broken'), { year: 'not-a-year' });
+        world.store.docs.set(LAYER_PATH('plan-1846'), layerDoc({ year: 1846, label: { ro: 'Borroczyn' } }));
+        const { feed } = feedOf(world);
+
+        expect(feed.state.layers.map((layer) => layer.id)).toEqual(['plan-1846', 'plan-1911']);
+        feed.stop();
     });
 });
 
