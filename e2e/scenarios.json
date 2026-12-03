@@ -20798,6 +20798,50 @@
             "notes": "M20 (docs/research/M20-import-local.md §7, §8, review 2026-11-09). Tests: functions/test/imagery/tick-worker.test.ts, packages/ui/test/admin/worker/worker.test.ts."
         },
         {
+            "id": "S-A120-HAPPY-DELETE-ARCHIVE",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "happy",
+            "title": "A scanned archive never imported is deleted, and its computer removes its folder",
+            "asserts": "imagery.deleteArchive deletes archives/{id} and its issues; worker.claim with held names the archive in goneArchives; the worker removes /work/import/<id> once its scan is an hour old",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "2026-12-03 (the owner: duplicate scans). Tests: functions/test/imagery/delete-archive.test.ts, functions/test/worker/cleanup.test.ts, pipeline/tests/unit/test_worker_cleanup.py."
+        },
+        {
+            "id": "S-A120-BAD-DELETE-ARCHIVE-IN-USE",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "bad",
+            "title": "An archive with an imported series, a job or a version is not deleted",
+            "asserts": "apiError.imagery.archiveInUse, the record and its issues kept; a moderator or uploader is refused; a claim without held or with a kept archive names none; a fresh scan, an unsafe id or a missing folder is left alone",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "2026-12-03. Tests: functions/test/imagery/delete-archive.test.ts, functions/test/worker/cleanup.test.ts, pipeline/tests/unit/test_worker_cleanup.py."
+        },
+        {
+            "id": "S-A121-HAPPY-DELETE-ARCHIVE",
+            "behaviour": "A121",
+            "area": "admin",
+            "path": "happy",
+            "title": "Delete archive asks first, then removes the scan and returns to the Upload view",
+            "asserts": "the question names the archive, its record and the computer's copy; confirmed, the archive document is gone and the page is #/imagery/upload",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-03. Tests: e2e/admin/specs/imagery/archive.spec.ts."
+        },
+        {
+            "id": "S-A121-BAD-DELETE-ARCHIVE-IMPORTED",
+            "behaviour": "A121",
+            "area": "admin",
+            "path": "bad",
+            "title": "An imported archive's Delete archive is off and says why",
+            "asserts": "the button is disabled and the note says its maps were imported and their layers need its scans",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-03. Tests: e2e/admin/specs/imagery/archive.spec.ts."
+        },
+        {
             "id": "S-P20-HAPPY-INTAKE",
             "behaviour": "P20",
             "area": "pipeline",

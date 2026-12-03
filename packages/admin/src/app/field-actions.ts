@@ -15,6 +15,8 @@ import type { Measure } from './telemetry.js';
 const MEASURED_ACTIONS: ReadonlySet<string> = new Set([
     'imagery.import',
     'imagery.archiveImport',
+    // Delete archive (2026-12-03), with `apiError.imagery.archiveInUse` when refused.
+    'imagery.deleteArchive',
     'imagery.saveGcps',
     'imagery.approve',
     'imagery.reject',

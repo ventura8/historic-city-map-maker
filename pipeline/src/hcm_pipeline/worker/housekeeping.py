@@ -8,6 +8,10 @@ says which are finished for good), and `freed` (what the last Free space now gav
 folder (`sweep.py`) with the server's states. Free space now (the admin's button: `freeSpace`) and a disk under its floor
 sweep at once, without the finished jobs' grace, but only with states the server gave within `FRESH_STATES_SECONDS`: a
 failed job the owner retries since must not lose its scratch, so older states are first asked again.
+
+Delete archive (the owner, 2026-12-03): with `held`, the answer's `goneArchives` names the archives this computer holds whose record
+the admin deleted (`imagery.deleteArchive`); their folders `<work>/import/<id>/` go, once their scan is `ARCHIVE_GRACE_SECONDS` old
+(a scan whose report is still on its way is never taken for a deleted one).
 """
 
 import shutil
@@ -18,6 +22,7 @@ from pathlib import Path
 from typing import Final
 
 from hcm_pipeline import paths
+from hcm_pipeline.archive.intake import RECORD, ArchiveStore, IntakeError
 from hcm_pipeline.log import get_logger
 from hcm_pipeline.worker.local_store import LocalObjectStore
 from hcm_pipeline.worker.sweep import HOUR_SECONDS, SweepRules, bytes_under, held_jobs
@@ -32,10 +37,34 @@ HELD_EVERY_SECONDS: Final = HOUR_SECONDS
 # Walking the work folder for its size is slow on a large one: once in this long.
 MEASURE_EVERY_SECONDS: Final = 10 * 60
 FRESH_STATES_SECONDS: Final = 10 * 60
+# A scan younger than this is never removed as deleted: its report may not have reached the server yet.
+ARCHIVE_GRACE_SECONDS: Final = HOUR_SECONDS
 
 
 def _iso(moment: float) -> str:
     return datetime.fromtimestamp(moment, UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def _gone_of(answer: Mapping[str, object]) -> list[str]:
+    raw = answer.get("goneArchives")
+    return [str(each) for each in raw] if isinstance(raw, list) else []
+
+
+def remove_gone_archives(work: Path, gone: list[str], now: float) -> list[str]:
+    """The folders of deleted archives removed (an invalid id, a missing folder or a scan within its grace left alone); their ids."""
+    store, removed = ArchiveStore(work), []
+    for archive_id in gone:
+        try:
+            folder = store.folder(archive_id)
+        except IntakeError:
+            continue
+        record = folder / RECORD
+        if record.is_file() and now - record.stat().st_mtime >= ARCHIVE_GRACE_SECONDS:
+            shutil.rmtree(folder, ignore_errors=True)
+            removed.append(archive_id)
+    if removed:
+        LOG.info("deleted archives' folders removed from this computer: %s", ", ".join(removed))
+    return removed
 
 
 def _states_of(answer: Mapping[str, object]) -> dict[str, str] | None:
@@ -72,6 +101,7 @@ class Housekeeping:
 
     def answered(self, answer: Mapping[str, object]) -> None:
         """The server's states of the jobs named, and Free space now when the admin asked for it."""
+        remove_gone_archives(self._root, _gone_of(answer), self._clock())
         states = _states_of(answer)
         if states is not None:
             self._states, self._states_at = states, self._clock()

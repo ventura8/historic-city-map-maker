@@ -1351,3 +1351,12 @@ Shipped in steps (model and rules, callables, pipeline, UI), each pushed to `fea
 - The 1969 atlas, sheet by sheet: its version page, Fit sheet by sheet, List the sheets; on each sheet that is off, at least three
   pairs and Save (Exclude sheet for one that cannot be placed); then Draw with each sheet's points on the version page, which resumes
   its job with the sheets' pairs on the owner's computer.
+
+## 25. Delete archive (the owner, 2026-12-03)
+
+A duplicate scan (`row38-4146_ed1`, `ar-8ec8206b3c26e6e5`, beside the imported `row38-plan-director-de-tragere-1-20-000-6`) could not be removed, so it could be imported twice.
+
+- **Admin.** An archive's report (`#/imagery/archive/<id>`) has *Delete archive* (`hcm-archive-report.ts`). A destructive confirm dialog names the archive, says that its record and the computer's copy under `/work/import/<id>` go, and that originals, layers and versions are not touched. Once a series is imported the button is off with the reason. Confirmed, the admin lands on `#/imagery/upload` (`packages/admin/src/archive/delete.ts`).
+- **Server.** `imagery.deleteArchive` (`cityEditor`: the owner or an admin; `fn-imagery`, deployed as `imagery-deleteArchive`). It refuses with `apiError.imagery.archiveInUse` while a version (`source.archiveId`) names the archive, or the report records an imported series. Every archive job makes its version, and a job's `params` are exempt from indexing (lesson 557), so versions are what is counted. The report is then read again and deleted in a transaction, and its `issues` follow. No rules change: `archives/{a}` has no client write rule.
+- **Worker.** There was no push channel to a worker, so the claim is the channel. With the hourly `held`, `worker.claim` answers `goneArchives`: the archives the claim names whose record is gone. `housekeeping.py` removes their folders once their `archive.json` is an hour old, so a scan whose report is still on its way is never taken for a deleted one.
+- Rows: S-A120-HAPPY/BAD-DELETE-ARCHIVE(-IN-USE), S-A121-HAPPY-DELETE-ARCHIVE, S-A121-BAD-DELETE-ARCHIVE-IMPORTED.

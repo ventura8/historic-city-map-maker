@@ -33,6 +33,7 @@ import type { ContentServices, Stored, StoreFailure } from '../content/services.
 import { refusalOf } from '../imagery/api.js';
 import { Store } from '../state/store.js';
 import type { NoticeInput } from '../state/state.js';
+import { deleteArchive } from './delete.js';
 import type { LocalImport } from './local-import.js';
 import { LOCAL_IDLE, type LocalFile, type LocalImportState, type LocalTransport } from './local-state.js';
 import {
@@ -94,6 +95,8 @@ export interface ArchiveState {
     readonly edits: Readonly<Record<string, SeriesEdit>>;
     readonly progress: Readonly<Record<string, SeriesProgress>>;
     readonly importing: boolean;
+    /** Delete archive's call on its way (`delete.ts`). */
+    readonly deleting: boolean;
     readonly result: { readonly today: number; readonly waiting: number } | null;
     readonly refusal: NoticeInput | null;
     /** Batch 4: the folder or zip on its way to the worker, and its scan. */
@@ -109,6 +112,8 @@ interface ArchiveIntents {
     /** The existing layer the series replaces, or null for a new layer. */
     setReplaces(seriesId: string, layerId: string | null): void;
     import(): Promise<boolean>;
+    /** The open archive deleted (`imagery.deleteArchive`); true once it is gone. */
+    deleteArchive(): Promise<boolean>;
     retry(): void;
     /** Batch 4: sends the picked files (a folder's, or one zip) to the worker and follows its scan. */
     importLocal(files: readonly LocalFile[], source: 'folder' | 'zip', name: string): Promise<void>;
@@ -117,7 +122,7 @@ interface ArchiveIntents {
 
 const INITIAL: ArchiveState = {
     ...{ status: 'loading', failure: null, connected: false, importUrl: importUrlOf(WORKER_PORT, undefined), archives: [], layers: [] },
-    ...{ open: null, edits: {}, progress: {}, importing: false, result: null, refusal: null, local: LOCAL_IDLE },
+    ...{ open: null, edits: {}, progress: {}, importing: false, deleting: false, result: null, refusal: null, local: LOCAL_IDLE },
 };
 
 /**
@@ -255,6 +260,13 @@ export class ArchiveFeed {
                 this.#edit(seriesId, { replaces: layerId });
             },
             import: () => this.#import(),
+            deleteArchive: async () => {
+                const open = this.#cell.state.open;
+                const update = (patch: Partial<ArchiveState>): void => {
+                    this.#cell.update(patch);
+                };
+                return open === null || this.#cell.state.deleting ? false : deleteArchive(this.#services, open.id, update);
+            },
             retry: () => {
                 this.#archives.retry();
                 this.#archive.retry();

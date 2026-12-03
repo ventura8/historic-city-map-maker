@@ -441,3 +441,31 @@ test(
             .toMatchObject({ mapThresholdMaxM: 40 });
     },
 );
+
+test(
+    'Delete archive removes a scan never imported after its question; an imported archive keeps its button off and says why',
+    { tag: ['@S-A121-HAPPY-DELETE-ARCHIVE', '@S-A121-BAD-DELETE-ARCHIVE-IMPORTED'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const owner = adminWorld.accounts.owner.uid;
+        const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
+        const path = `cities/${imagery.city}/archives/${ARCHIVE}`;
+        await seedArchive(imagery, owner, { jobs: { [SID(0)]: 'ar-0' }, importedBy: owner, importedAt: NOW });
+
+        await page.goto(adminPath(lang, `imagery/archive/${ARCHIVE}`));
+        const shown = report(page);
+        const button = shown.getByRole('button', { name: text(lang, 'adminArchive.delete') });
+        await expect(button).toBeDisabled({ timeout: FUNCTIONS_TIMEOUT_MS });
+        await expect(shown.getByText(text(lang, 'adminArchive.delete.imported'))).toBeVisible();
+
+        await seedArchive(imagery, owner);
+        await expect(button).toBeEnabled({ timeout: FUNCTIONS_TIMEOUT_MS });
+        await button.click();
+        const dialog = page.getByRole('dialog', { name: text(lang, 'adminArchive.delete.title', { name: 'harti.zip', id: ARCHIVE }) });
+        await expect(dialog).toBeVisible();
+        await expectStateSound(page, adminVisit('archive.delete-confirm', lang));
+        await dialog.getByRole('button', { name: text(lang, 'adminArchive.delete.confirm') }).click();
+
+        await expect(page).toHaveURL(/#\/imagery\/upload$/, { timeout: FUNCTIONS_TIMEOUT_MS });
+        await expect.poll(() => adminWorld.emulators.document(path), { timeout: FUNCTIONS_TIMEOUT_MS }).toBeUndefined();
+    },
+);

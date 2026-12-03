@@ -22,7 +22,7 @@ import { omit } from '../api/objects.js';
 import { IMAGERY_WRITER } from '../imagery/records.js';
 import type { Ports } from '../ports/index.js';
 import { archiveHere, copyFor } from './archive-host.js';
-import { diskWordOf, freeSpaceOf, jobStatesOf, releaseOrphan, withDisk, type DiskWord } from './cleanup.js';
+import { diskWordOf, freeSpaceOf, goneArchivesOf, jobStatesOf, releaseOrphan, withDisk, type DiskWord } from './cleanup.js';
 import { activePause, afterCommand, isWorkerPaused, pauseAnswer } from './pause-state.js';
 import { filmHere } from './film-host.js';
 import { at, leaseOwnerOf, requireGreen, requireWorker, type WorkerCall } from './holder.js';
@@ -264,7 +264,7 @@ async function workerClaim(
 
 /**
  * The claim of a worker in good standing: its own orphan released first (P1-3), then the removal's order, else a job, else why
- * none; with (cleanup items 1 and 6) the held jobs' states and the admin's "Free space now".
+ * none; with (cleanup items 1 and 6) the held jobs' states and the admin's "Free space now", and the deleted archives it holds.
  */
 async function claimFor(
     deps: ClaimDeps,
@@ -278,7 +278,8 @@ async function claimFor(
     await releaseOrphan(deps, claim, worker, now);
     // M20 §22: a worker that shares from its own thread (`shares`) is never asked for a copy with its claim.
     const answer = await answerFor(deps, caller, { claim, worker, now }, said.shares === true ? undefined : said.archives);
-    return { ...answer, ...freeSpaceOf(seen(worker, claim, now)), ...(await jobStatesOf(deps, claim.cityId, said.held)) };
+    const states = await jobStatesOf(deps, claim.cityId, said.held);
+    return { ...answer, ...freeSpaceOf(seen(worker, claim, now)), ...states, ...(await goneArchivesOf(deps, claim.cityId, said)) };
 }
 
 /** The removal's order, else a job, else why none; the worker is seen now either way. */

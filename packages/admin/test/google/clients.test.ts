@@ -215,7 +215,8 @@ describe('the deployment', () => {
         // M31: the Wikipedia overlay's `wikipedia.manage`. Lesson 759: `imagery.makeLive`. The map picture's `imagery.keepMapPicture`.
         // M20 §24: per-sheet georeferencing's `imagery.saveSheetGcps`, `imagery.excludeSheet` and `imagery.applySheets`.
         // M20 §23: the worker-disk replace's `imagery.queueLocalReplace` and the worker's `worker.localImportFailed`.
-        expect(expected).toHaveLength(115);
+        // 2026-12-03: Delete archive's `imagery.deleteArchive`.
+        expect(expected).toHaveLength(116);
         expect(expected).toEqual(
             expect.arrayContaining([
                 'worker-hello',
@@ -231,6 +232,7 @@ describe('the deployment', () => {
                 'worker-archiveCopy',
                 'worker-manage',
                 'imagery-archiveImport',
+                'imagery-deleteArchive',
                 'imagery-confirmRights',
                 'imagery-deleteVersion',
                 'imagery-saveLayout',
@@ -238,7 +240,7 @@ describe('the deployment', () => {
                 'imagery-markScene',
             ]),
         );
-        expect(deploymentStatus(active)).toEqual({ state: 'ok', ready: 115, total: 115, failed: [] });
+        expect(deploymentStatus(active)).toEqual({ state: 'ok', ready: 116, total: 116, failed: [] });
     });
 
     it('badPath_someMissingIsPendingAndOneFailedIsInvalid', () => {

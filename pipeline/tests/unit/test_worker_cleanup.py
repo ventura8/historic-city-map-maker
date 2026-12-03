@@ -5,7 +5,13 @@ import os
 from pathlib import Path
 
 import pytest
-from hcm_pipeline.worker.housekeeping import DISK_FLOOR_BYTES, FRESH_STATES_SECONDS, HELD_EVERY_SECONDS, Housekeeping
+from hcm_pipeline.worker.housekeeping import (
+    ARCHIVE_GRACE_SECONDS,
+    DISK_FLOOR_BYTES,
+    FRESH_STATES_SECONDS,
+    HELD_EVERY_SECONDS,
+    Housekeeping,
+)
 from hcm_pipeline.worker.local_store import LocalObjectStore
 from hcm_pipeline.worker.sweep import DAY_SECONDS, HOUR_SECONDS, SweepRules, bytes_under, held_jobs
 
@@ -214,3 +220,34 @@ def test_bad_path_an_answer_without_states_keeps_what_the_server_said_before(tmp
     keeper.sweep(None)
 
     assert kept.exists()
+
+
+def scanned(root: Path, archive_id: str, age_seconds: float) -> Path:
+    aged(root, f"import/{archive_id}/x/plan.tif", age_seconds)
+    aged(root, f"import/{archive_id}/archive.json", age_seconds, b"{}")
+    return root / "import" / archive_id
+
+
+def test_happy_path_a_deleted_archive_s_folder_goes_at_the_answer(tmp_path: Path) -> None:
+    """Scenarios: S-A120-HAPPY-DELETE-ARCHIVE"""
+    gone = scanned(tmp_path, "ar-fedcba9876543210", ARCHIVE_GRACE_SECONDS + 1)
+    kept = scanned(tmp_path, "ar-0123456789abcdef", ARCHIVE_GRACE_SECONDS + 1)
+    keeper = housekeeping(tmp_path, [40 * GB], Clock())
+
+    keeper.answered({"jobStates": {}, "goneArchives": ["ar-fedcba9876543210"]})
+
+    assert not gone.exists()
+    assert kept.exists()
+
+
+def test_bad_path_a_fresh_scan_an_unsafe_id_or_no_folder_is_left_alone(tmp_path: Path) -> None:
+    """Scenarios: S-A120-BAD-DELETE-ARCHIVE-IN-USE"""
+    fresh = scanned(tmp_path, "ar-fedcba9876543210", 60)
+    outside = aged(tmp_path, "keep.txt", 10)
+    keeper = housekeeping(tmp_path, [40 * GB], Clock())
+
+    keeper.answered({"goneArchives": ["ar-fedcba9876543210", "../keep.txt", "ar-0000000000000000"]})
+    keeper.answered({"goneArchives": "ar-fedcba9876543210"})
+
+    assert fresh.exists()
+    assert outside.exists()

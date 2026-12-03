@@ -74,5 +74,13 @@ export const imageryArchiveImportResponseSchema = z.strictObject({
     waiting: z.number().int().min(0),
 });
 
+/**
+ * `imagery.deleteArchive` (the owner's request of 2026-12-03): a scanned archive never imported is deleted, its report and its sample
+ * of skipped files; the computer that holds it removes its own copy at its next cleanup (`worker.claim` `goneArchives`). Refused
+ * with `apiError.imagery.archiveInUse` while any series is imported or has a job or a version.
+ */
+export const imageryDeleteArchiveRequestSchema = z.strictObject({ cityId: cityIdSchema, archiveId: archiveIdSchema });
+export const imageryDeleteArchiveResponseSchema = z.strictObject({ archiveId: archiveIdSchema });
+
 export type WorkerArchiveReportRequest = z.infer<typeof workerArchiveReportRequestSchema>;
 export type ImageryArchiveImportRequest = z.infer<typeof imageryArchiveImportRequestSchema>;

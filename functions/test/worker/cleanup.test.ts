@@ -3,14 +3,16 @@
  * the cleanup brief of 2026-11-14): a job its computer stopped running (a power cut or a crash) is queued again at the next claim with
  * its attempt given back; the held jobs' states come with the answer (`gone` for one that no longer exists); the disk is recorded
  * and, below the worker's floor, no job is taken (`lowDisk`); "Free space now" (`worker.manage` `freeSpace`) is answered
- * `freeSpace` until the worker says what it freed.
+ * `freeSpace` until the worker says what it freed; with the hourly `held`, the archives it holds whose record is gone come back as
+ * `goneArchives`.
  */
-import { FIRESTORE_PATHS, LOST_HAND_OVER_MS, jobLogDocSchema } from '@hcm/shared';
+import { FIRESTORE_PATHS, LOST_HAND_OVER_MS, archiveDocSchema, jobLogDocSchema } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import { claimFunction } from '../../src/worker/claim.js';
 import { manageFunction } from '../../src/worker/manage.js';
 import { failureOf } from '../admin/world.js';
+import { archiveDoc } from '../imagery/archive-world.js';
 import { readJob, seedJob } from '../imagery/world.js';
 import {
     CITY,
@@ -107,6 +109,29 @@ describe('worker.claim: its own orphan', () => {
 
         await expect(claim(world)).resolves.toEqual({ job: null });
         await expect(readWorker(world)).resolves.toMatchObject({ state: 'idle' });
+    });
+});
+
+describe('worker.claim: the deleted archives', () => {
+    const KEPT = 'ar-0123456789abcdef';
+    const GONE = 'ar-fedcba9876543210';
+
+    it('happyPath_anArchiveWhoseRecordIsGoneIsNamedWithTheHourlyHeld @S-A120-HAPPY-DELETE-ARCHIVE', async () => {
+        const world = await workerWorld();
+        await seedWorker(world);
+        await world.deps.documents.set(FIRESTORE_PATHS.archive(CITY, KEPT), archiveDocSchema, archiveDoc(1));
+
+        await expect(claim(world, { held: [], archives: [KEPT, GONE] })).resolves.toEqual({ job: null, jobStates: {}, goneArchives: [GONE] });
+    });
+
+    it('badPath_noHeldListNamesNoArchiveAndEveryKeptOneStays @S-A120-BAD-DELETE-ARCHIVE-IN-USE', async () => {
+        const world = await workerWorld();
+        await seedWorker(world);
+        await world.deps.documents.set(FIRESTORE_PATHS.archive(CITY, KEPT), archiveDocSchema, archiveDoc(1));
+
+        await expect(claim(world, { archives: [GONE] })).resolves.not.toHaveProperty('goneArchives');
+        await expect(claim(world, { held: [], archives: [KEPT] })).resolves.not.toHaveProperty('goneArchives');
+        await expect(claim(world, { held: [] })).resolves.not.toHaveProperty('goneArchives');
     });
 });
 

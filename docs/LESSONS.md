@@ -5070,3 +5070,11 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: `weight.ts` (2026-12-02) made a computer on Quiet leave heavy jobs, but nothing recorded why; the admin's "running" was `ACTIVE_JOB_STATUSES`, which holds queued, awaiting points and awaiting approval.
 - Fix: `quiet-wait.ts` sets `waitReason: heavy-quiet` while every live computer is on the owner's Quiet (log code `worker.heavy_quiet`), and Jobs says so with a button to the Computers card; "running" is only `starting` and `running`, the rest counted by what they wait for.
 - **A rule that makes a worker skip a job must also write why on the job, and a count named "running" must count only what runs.**
+
+### 867. A scanned archive could not be deleted (2026-12-03)
+
+- Seen (2026-12-03): a duplicate scan `ar-8ec8206b3c26e6e5` sat beside the imported archive of the same map. Nothing could remove it, so it could be imported twice.
+- Cause: M20 gave archives a create path (`worker.archiveReport`) and an import path, but no delete path. The worker's copy under `/work/import/` had no owner-facing cleanup.
+- Fix: `imagery.deleteArchive`, refused with `archiveInUse` once anything uses the archive. The worker removes the folders of deleted archives at its hourly claim (`goneArchives`). Rows S-A120-*-DELETE-ARCHIVE*, S-A121-*-DELETE-ARCHIVE*.
+- Found while building it: a count of `jobs` on `params.archiveId` fails (`jobs.params` is exempt from indexing), so the callable counts versions on `source.archiveId`. The admin feed's own live query of an archive's jobs uses that same exempt field.
+- **Every record an owner can create needs a delete path, with its refusal, in the same milestone.**

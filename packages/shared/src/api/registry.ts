@@ -8,7 +8,12 @@
 import type { z } from 'zod';
 
 import type { FunctionOwner } from './function-owners.js';
-import { imageryArchiveImportRequestSchema, imageryArchiveImportResponseSchema } from './archive.js';
+import {
+    imageryArchiveImportRequestSchema,
+    imageryArchiveImportResponseSchema,
+    imageryDeleteArchiveRequestSchema,
+    imageryDeleteArchiveResponseSchema,
+} from './archive.js';
 import { imageryQueueLocalReplaceRequestSchema, imageryQueueLocalReplaceResponseSchema } from './local-import.js';
 import {
     imageryAcceptLayoutRequestSchema,
@@ -343,6 +348,8 @@ export const ADMIN_CALLABLES = {
     'imagery.pause': cityEditor('fn-imagery', imageryPauseRequestSchema, imageryPauseResponseSchema),
     // M20 (docs/research/M20-import-local.md §8): one click imports an archive's series; the worker reports them (worker-calls.ts).
     'imagery.archiveImport': cityEditor('fn-imagery', imageryArchiveImportRequestSchema, imageryArchiveImportResponseSchema),
+    // 2026-12-03: a scanned archive never imported (a duplicate scan) is deleted by the city's owner or an admin.
+    'imagery.deleteArchive': cityEditor('fn-imagery', imageryDeleteArchiveRequestSchema, imageryDeleteArchiveResponseSchema),
     // M20 §23: replace layers from files on the workers' own disks; the worker's own guard decides what it reads.
     'imagery.queueLocalReplace': cityEditor('fn-imagery', imageryQueueLocalReplaceRequestSchema, imageryQueueLocalReplaceResponseSchema),
     // Finding 67 of 2026-11-02: the worker command's one-time pairing code, and Disconnect this computer.

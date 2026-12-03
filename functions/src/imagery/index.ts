@@ -9,6 +9,7 @@ import type { CallableDeps } from '../api/callable.js';
 import type { Ports } from '../ports/index.js';
 import { approveFunction, rejectFunction } from './approve.js';
 import { archiveImportFunction } from './archive-import.js';
+import { deleteArchiveFunction } from './delete-archive.js';
 import { queueLocalReplaceFunction } from './queue-local.js';
 import { browseFunction } from './browse.js';
 import { confirmRightsFunction } from './confirm-rights.js';
@@ -72,6 +73,7 @@ export function imageryFunctions(getDeps: () => ImageryFamilyDeps, bucket?: stri
         runOn: runOnFunction(getDeps),
         pause: pauseFunction(getDeps),
         archiveImport: archiveImportFunction(getDeps),
+        deleteArchive: deleteArchiveFunction(getDeps),
         queueLocalReplace: queueLocalReplaceFunction(getDeps),
         probeTiles: probeTilesFunction(getDeps),
         resumeGuard: resumeGuardFunction(getDeps),

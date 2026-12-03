@@ -171,6 +171,11 @@ export const workerClaimResponseSchema = z.strictObject({
     pause: z.strictObject({ by: z.string().min(1).max(128), at: isoTimeSchema, until: isoTimeSchema.optional() }).optional(),
     /** Cleanup item 1: for each job of the claim's `held`, its status now, or `gone` when the job no longer exists. */
     jobStates: z.record(idSchema, z.union([z.enum(JOB_STATUSES), z.literal('gone')])).optional(),
+    /**
+     * 2026-12-03: of the claim's `archives`, sent with `held` (the hourly cleanup), those whose record is gone (`imagery.deleteArchive`):
+     * the worker removes their folders under `/work/import/`.
+     */
+    goneArchives: z.array(z.string().regex(ARCHIVE_ID_PATTERN)).max(WORKER_ARCHIVES_MAX).optional(),
     /** Cleanup item 6: the admin asked this computer to free space now ("Free space now"); it says what it freed with `freed`. */
     freeSpace: z.literal(true).optional(),
     /** Cleanup item 6: no job was given because the computer's disk is below its floor (`disk.freeBytes < disk.floorBytes`). */

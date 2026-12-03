@@ -84,6 +84,7 @@ export const RUNTIME_ACCOUNTS: Readonly<Record<FunctionName, RuntimeAccount>> = 
     'imagery.runOn': 'fn-admin',
     'imagery.pause': 'fn-admin',
     'imagery.archiveImport': 'fn-admin',
+    'imagery.deleteArchive': 'fn-admin',
     'imagery.queueLocalReplace': 'fn-admin',
     'imagery.probeTiles': 'fn-admin',
     'imagery.resumeGuard': 'fn-admin',

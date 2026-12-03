@@ -214,6 +214,8 @@ export const API_ERRORS: Readonly<Record<ApiErrorCode, ApiErrorSpec>> = {
     'apiError.imagery.filmMissing': spec('failed-precondition'),
     'apiError.imagery.archiveImported': spec('failed-precondition'),
     'apiError.imagery.archiveYear': spec('failed-precondition'),
+    // 2026-12-03: an archive with a series imported, or a job or a version of it, is not deleted (its layers stay as they are).
+    'apiError.imagery.archiveInUse': spec('failed-precondition'),
     'apiError.imagery.localQueueFull': spec('failed-precondition'),
     'apiError.imagery.localQueued': spec('failed-precondition'),
     // Pause (the owner's request of 2026-11-13): a job that finished or waits for something else; a timed pause past two days.

@@ -10,6 +10,7 @@ import { defineOnce } from '../../components/internal.js';
 import { defineHcmListFilter } from '../../components/list-filter.js';
 import { defineHcmProgress } from '../../components/progress.js';
 import { defineHcmSwitch } from '../../components/switch.js';
+import { defineHcmConfirmDialog } from '../editing/hcm-confirm-dialog.js';
 import { HCM_ARCHIVE_PANEL_TAG, HcmArchivePanel } from './hcm-archive-panel.js';
 import type { HcmArchiveReport } from './hcm-archive-report.js';
 import type { HcmLocalReplace } from './hcm-local-replace.js';
@@ -20,6 +21,7 @@ export async function defineArchiveElements(registry: CustomElementRegistry = cu
     defineHcmListFilter(registry);
     defineHcmProgress(registry);
     defineHcmSwitch(registry);
+    defineHcmConfirmDialog(registry);
     defineOnce(registry, HCM_ARCHIVE_PANEL_TAG, HcmArchivePanel);
     const [report, replace] = await Promise.all([import('./hcm-archive-report.js'), import('./hcm-local-replace.js')]);
     defineOnce(registry, report.HCM_ARCHIVE_REPORT_TAG, report.HcmArchiveReport);

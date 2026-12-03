@@ -38,17 +38,21 @@ export class HcmArchiveReport extends ArchiveElement {
         ...ArchiveElement.properties,
         archive: { type: String },
         readOnly: { type: Boolean, attribute: 'read-only' },
+        asking: { state: true },
     };
 
     /** The routed archive's id. */
     declare archive: string;
     /** A revoked admin's page: nothing imports. */
     declare readOnly: boolean;
+    /** Delete archive's question is open. */
+    declare asking: boolean;
 
     constructor() {
         super();
         this.archive = '';
         this.readOnly = false;
+        this.asking = false;
     }
 
     protected override updated(changed: PropertyValues): void {
@@ -97,7 +101,47 @@ export class HcmArchiveReport extends ArchiveElement {
             ${this.#skipped(report)} ${report.imported ? this.#progress(view, report) : EMPTY} ${this.#rest(view, report)}
             <p class="note" role="status" data-result>${this.#result(view)}</p>
             <div role="alert">${view.refusal === null ? EMPTY : html`<p class="alert">${noticeOf(locale, view.refusal)}</p>`}</div>
+            ${this.#delete(view, report)}
         </section>`;
+    }
+
+    /**
+     * Delete archive (2026-12-03): a duplicate scan removed before it is imported twice. The question names the archive and what goes
+     * (its record, the computer's copy); once a series is imported the button is off and says why (the server refuses it too).
+     */
+    #delete(view: ArchiveViewPort, report: Report): TemplateResult {
+        const id = this.archive;
+        const params = { name: report.name, id };
+        const confirm = (): void => {
+            this.asking = false;
+            void this.feed?.intents.deleteArchive();
+        };
+        return html`<div class="actions">
+                <hcm-button
+                    variant="text"
+                    icon="delete"
+                    data-delete-archive
+                    ?disabled=${this.readOnly || report.imported || view.deleting}
+                    @click=${() => {
+                        this.asking = true;
+                    }}
+                    >${this.t(view.deleting ? 'adminArchive.deleting' : 'adminArchive.delete')}</hcm-button
+                >
+            </div>
+            ${report.imported ? html`<p class="note" data-delete-why>${this.t('adminArchive.delete.imported')}</p>` : EMPTY}
+            <hcm-confirm-dialog
+                destructive
+                .open=${this.asking}
+                .headline=${this.t('adminArchive.delete.title', params)}
+                .body=${this.t('adminArchive.delete.body', params)}
+                .confirmLabel=${this.t('adminArchive.delete.confirm')}
+                .cancelLabel=${this.t('adminArchive.delete.cancel')}
+                .closeLabel=${this.t('adminArchive.delete.close')}
+                @hcm-confirm=${confirm}
+                @hcm-cancel=${() => {
+                    this.asking = false;
+                }}
+            ></hcm-confirm-dialog>`;
     }
 
     #result(view: ArchiveViewPort): string {

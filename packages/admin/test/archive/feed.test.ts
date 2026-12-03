@@ -1,7 +1,7 @@
 // M20's Import local files (docs/research/M20-import-local.md §8): the feed the Upload view's card and an archive's report follow,
 // over the fake store, the fake clock and the fake callables.
 import { FIRESTORE_PATHS } from '@hcm/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createArchiveFeed, type ArchiveState } from '../../src/archive/feed.js';
 import { IMAGERY_MODULE } from '../../src/imagery/imagery.js';
@@ -366,5 +366,36 @@ describe('the archive feed: Replace existing layer', () => {
             archiveId: ARCHIVE,
             series: [{ seriesId: SID(0), include: true }],
         });
+    });
+});
+
+describe('the archive feed: Delete archive', () => {
+    it('happyPath_deletingAnOpenArchiveCallsDeleteArchiveAndReturnsToUpload @S-A120-HAPPY-DELETE-ARCHIVE', async () => {
+        const world = seeded();
+        world.callables.answer('imagery.deleteArchive', () => ({ archiveId: ARCHIVE }));
+        const { feed } = feedOf(world);
+        const place = { hash: `#/imagery/archive/${ARCHIVE}` };
+        vi.stubGlobal('location', place);
+        feed.intents.open(ARCHIVE);
+
+        const deleted = await feed.intents.deleteArchive();
+
+        expect(deleted).toBe(true);
+        expect(world.callables.calls.at(-1)).toEqual({ name: 'imagery.deleteArchive', request: { cityId: CITY, archiveId: ARCHIVE } });
+        expect(feed.state).toMatchObject({ deleting: false, refusal: null });
+        expect(place.hash).toBe('#/imagery/upload');
+        vi.unstubAllGlobals();
+    });
+
+    it('badPath_deletingWithNoOpenArchiveOrAnArchiveInUseRefuses @S-A120-BAD-DELETE-ARCHIVE-IN-USE', async () => {
+        const world = seeded();
+        world.callables.fail('imagery.deleteArchive', failure('failed-precondition', 'apiError.imagery.archiveInUse'));
+        const { feed } = feedOf(world);
+
+        expect(await feed.intents.deleteArchive()).toBe(false);
+        feed.intents.open(ARCHIVE);
+        expect(await feed.intents.deleteArchive()).toBe(false);
+        expect(world.callables.calls.filter((call) => call.name === 'imagery.deleteArchive')).toHaveLength(1);
+        expect(feed.state).toMatchObject({ deleting: false, refusal: { key: 'apiError.imagery.archiveInUse' } });
     });
 });

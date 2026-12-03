@@ -24,6 +24,10 @@ export const ARCHIVE_STATES = {
         title: "An archive's scan report: a series' year a layer cannot show, said at its field, Import off",
         visit: 'specs/imagery/archive.spec.ts',
     },
+    'archive.delete-confirm': {
+        title: "An archive's scan report: Delete archive asks first, naming the archive, its record and the computer's copy",
+        visit: 'specs/imagery/archive.spec.ts',
+    },
     'archive.progress': {
         title: 'An imported archive: a series at work on the computer, one waiting for points and why',
         visit: 'specs/imagery/archive.spec.ts',

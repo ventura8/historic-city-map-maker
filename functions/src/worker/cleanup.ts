@@ -10,9 +10,12 @@
  * - **Its disk** (cleanup item 6): what the worker's folder uses and the free bytes of its disk, recorded on its document; under its
  *   floor it takes no job (`lowDisk`). "Free space now" in the admin (`freeSpaceAskedAt`) is answered `freeSpace` until the worker
  *   says it freed space since (`freed`).
+ * - **Its deleted archives** (2026-12-03): with the hourly `held`, the archives the claim names whose record is gone
+ *   (`imagery.deleteArchive`), so the worker removes their folders under `/work/import/` (`goneArchives`).
  */
 import {
     FIRESTORE_PATHS,
+    archiveDocSchema,
     jobStatusOnlySchema,
     timestampFromDate,
     timestampToDate,
@@ -76,6 +79,25 @@ export async function jobStatesOf(deps: LostRunDeps, cityId: string, held: Reque
         }),
     );
     return { jobStates: Object.fromEntries(states) };
+}
+
+/** Of the claim's archives, those whose record is gone; asked only with `held` (once an hour), so a claim costs no reads for it. */
+export async function goneArchivesOf(
+    deps: LostRunDeps,
+    cityId: string,
+    said: Pick<Request, 'held' | 'archives'>,
+): Promise<Pick<Response, 'goneArchives'>> {
+    if (said.held === undefined || said.archives === undefined) {
+        return {};
+    }
+    const found = await Promise.all(
+        said.archives.map(async (archiveId) => {
+            const archive = await deps.documents.get(FIRESTORE_PATHS.archive(cityId, archiveId), archiveDocSchema);
+            return archive === undefined ? [archiveId] : [];
+        }),
+    );
+    const gone = found.flat();
+    return gone.length === 0 ? {} : { goneArchives: gone };
 }
 
 /**

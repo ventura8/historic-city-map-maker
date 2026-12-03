@@ -108,6 +108,8 @@ export interface ArchiveViewPort {
     readonly edits: Readonly<Record<string, SeriesEditPort>>;
     readonly progress: Readonly<Record<string, SeriesProgressPort>>;
     readonly importing: boolean;
+    /** Delete archive's call on its way. */
+    readonly deleting: boolean;
     readonly result: { readonly today: number; readonly waiting: number } | null;
     readonly refusal: AdminNoticeInputPort | null;
     readonly local: LocalImportPort;
@@ -124,6 +126,8 @@ interface ArchiveIntentsPort {
     setReplaces(seriesId: string, layerId: string | null): void;
     /** One click: every included series' job (`imagery.archiveImport`); true once the server took it. */
     import(): Promise<boolean>;
+    /** Delete archive (2026-12-03): the open archive's report deleted (`imagery.deleteArchive`); true once it is gone. */
+    deleteArchive(): Promise<boolean>;
     retry(): void;
     importLocal(files: readonly LocalFilePort[], source: 'folder' | 'zip', name: string): Promise<void>;
     cancelLocal(): Promise<void>;
