@@ -197,4 +197,3 @@ export async function report(host: ArchiveHostPort, readOnly = false): Promise<L
 export function button(element: Element, selector: string): HTMLElement & { disabled: boolean } {
     return deep(element, selector) as HTMLElement & { disabled: boolean };
 }
-

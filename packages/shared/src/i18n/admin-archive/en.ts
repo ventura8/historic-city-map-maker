@@ -87,7 +87,8 @@ export const en: Readonly<Record<AdminArchiveKey, string>> = {
     'adminArchive.delete': 'Delete archive',
     'adminArchive.deleting': 'Deleting…',
     'adminArchive.delete.title': 'Delete the archive {name}?',
-    'adminArchive.delete.body': 'This deletes the record of the scan of {name} from the admin, and the copy of its files on the computer that scanned it (its folder /work/import/{id}), at that computer’s next cleanup, within an hour. Your original folder or zip is not touched, and no layer or version changes. This cannot be undone: to use these maps later, import them again.',
+    'adminArchive.delete.body':
+        'This deletes the record of the scan of {name} from the admin, and the copy of its files on the computer that scanned it (its folder /work/import/{id}), at that computer’s next cleanup, within an hour. Your original folder or zip is not touched, and no layer or version changes. This cannot be undone: to use these maps later, import them again.',
     'adminArchive.delete.confirm': 'Delete archive',
     'adminArchive.delete.cancel': 'Keep it',
     'adminArchive.delete.close': 'Close',

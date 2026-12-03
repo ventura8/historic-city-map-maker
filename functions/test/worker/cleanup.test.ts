@@ -121,7 +121,11 @@ describe('worker.claim: the deleted archives', () => {
         await seedWorker(world);
         await world.deps.documents.set(FIRESTORE_PATHS.archive(CITY, KEPT), archiveDocSchema, archiveDoc(1));
 
-        await expect(claim(world, { held: [], archives: [KEPT, GONE] })).resolves.toEqual({ job: null, jobStates: {}, goneArchives: [GONE] });
+        await expect(claim(world, { held: [], archives: [KEPT, GONE] })).resolves.toEqual({
+            job: null,
+            jobStates: {},
+            goneArchives: [GONE],
+        });
     });
 
     it('badPath_noHeldListNamesNoArchiveAndEveryKeptOneStays @S-A120-BAD-DELETE-ARCHIVE-IN-USE', async () => {

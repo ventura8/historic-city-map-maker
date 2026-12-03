@@ -1,6 +1,13 @@
 import '../global-options.js';
 
-import { FIRESTORE_PATHS, archiveDocSchema, archiveIssueSchema, type ArchiveDoc, type CallableRequest, type CallableResponse } from '@hcm/shared';
+import {
+    FIRESTORE_PATHS,
+    archiveDocSchema,
+    archiveIssueSchema,
+    type ArchiveDoc,
+    type CallableRequest,
+    type CallableResponse,
+} from '@hcm/shared';
 
 import type { VerifiedCaller } from '../api/access.js';
 import { ApiError } from '../api/api-error.js';
