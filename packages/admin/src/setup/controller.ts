@@ -388,7 +388,12 @@ class Controller implements SetupController {
         const own: Partial<Record<SetupStepId, () => Promise<void>>> = {
             billing: () => this.flows.billing.link(),
             provision: () => (normal ? this.flows.provision.recheck() : this.flows.provision.run()),
-            deploy: () => this.flows.deploy.recheck(),
+            // 2026-12-03: Check again on the server's card also looks at the installed release again (the record of a
+            // server read as newer than this admin was never looked at after the page loaded without a token).
+            deploy: async () => {
+                await this.flows.deploy.recheck();
+                await this.flows.install.recheck('server');
+            },
             pipeline: () => this.flows.install.recheck('pipeline'),
             site: () => this.flows.install.recheck('site'),
         };

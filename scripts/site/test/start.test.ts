@@ -8,7 +8,7 @@ import { buildStartSite, EXIT_INVALID, EXIT_OK, EXIT_USAGE, runStartCli } from '
 import { renderFirstCityPage } from '../src/hosting/static-pages.js';
 import { servingConfigOf } from '../src/start/hosting-config.js';
 import { renderStartPage, startPagePolicy, takenByStartTree } from '../src/start/tree.js';
-import { cleanup, recordingLogger, repositoryWithTemporaryDist } from './support.js';
+import { cleanup, recordingLogger, repositoryWithTemporaryDist, TEST_RELEASE } from './support.js';
 
 /**
  * The start site (docs/research/M14-start-your-map.md §5, §6) from the repository's real inputs and a public Hosting tree faked
@@ -47,7 +47,7 @@ function world(): { readonly files: SiteFileSystem } {
         'dist/functions/index.js': 'exports.a = 1;',
         'dist/functions/package.json': '{}',
         'dist/functions/package-lock.json': '{}',
-        'dist/functions/.env.bucurestiul-disparut': 'HCM_VIEWER_ORIGINS=https://a.b\nHCM_APP_CHECK=monitor\nHCM_RELEASE=1.0.0+aaaaaaa\n',
+        'dist/functions/.env.bucurestiul-disparut': `HCM_VIEWER_ORIGINS=https://a.b\nHCM_APP_CHECK=monitor\nHCM_RELEASE=${TEST_RELEASE}\n`,
     })) {
         files.write(path, content);
     }

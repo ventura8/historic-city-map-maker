@@ -185,13 +185,29 @@ function sharedEntries(files: SiteFileSystem, projectId: string | null, steps: S
     ];
 }
 
-function serverEntries(files: SiteFileSystem, options: InstallBundleOptions, shared: readonly TarEntry[]): TarEntry[] {
+/**
+ * Every `.env.<project>` of the functions' build names the bundle's own release (2026-12-03: functions
+ * built without their commit said `1.0.0-beta.2` beside a manifest of `1.0.0-beta.2+4e6e5e5`; the server the installer put
+ * in place then read as newer than its own admin, and Setup offered no update). Same commit, same build time.
+ */
+function checkServerStamp(entries: readonly TarEntry[], release: string): void {
+    for (const entry of entries.filter((candidate) => PROJECT_ENV.test(candidate.path))) {
+        if (!new TextDecoder().decode(entry.content).split('\n').includes(`HCM_RELEASE=${release}`)) {
+            throw new SiteBuildError(
+                `${entry.path} does not name the release ${release}: build the functions and the site from the same commit (HCM_COMMIT)`,
+            );
+        }
+    }
+}
+
+function serverEntries(files: SiteFileSystem, options: InstallBundleOptions, shared: readonly TarEntry[], release: string): TarEntry[] {
     if (!files.isFile(`${options.functionsDir}/index.js`)) {
         throw new SiteBuildError(
             `the install bundle needs the functions' build in ${options.functionsDir} (npm run build --workspace @hcm/functions)`,
         );
     }
     const functions = serverFiles(files, options.functionsDir);
+    checkServerStamp(functions, release);
     return [
         ...(options.generic === true ? genericFunctions(functions) : functions),
         { path: 'firebase.json', content: firebaseConfig(files, ['firestore', 'storage', 'functions']) },
@@ -334,7 +350,7 @@ export function buildInstallBundle(options: InstallBundleOptions, files: SiteFil
     const stepEntries = sharedEntries(files, named, steps, false);
     const withTools = sharedEntries(files, named, steps, true);
     const tarballs: Record<InstallTarget, Uint8Array> = {
-        server: tgz(serverEntries(files, options, withTools), mtime),
+        server: tgz(serverEntries(files, options, withTools, release), mtime),
         pipeline: tgz(pipelineEntries(files, stepEntries), mtime),
         site: tgz(hostingEntries(files, options, withTools, projectId), mtime),
     };

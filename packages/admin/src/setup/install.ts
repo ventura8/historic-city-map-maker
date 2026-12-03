@@ -233,7 +233,10 @@ class Cards implements InstallCards {
 
     async #settledRecords(): Promise<boolean> {
         const atWork = (target: InstallTarget): boolean => isRunning(this.#ctx.state().install[target].state);
-        const stale = INSTALL_TARGETS.filter((target) => this.#ctx.state().install[target].recorded && atWork(target));
+        // 2026-12-03: a record saying a target is newer than this admin (a server built without its commit) is looked at
+        // again too: a redeploy since may have put this admin's release in place, and only a look can tell.
+        const recheck = (target: InstallTarget): boolean => atWork(target) || this.#ctx.state().install[target].state === 'newerInstalled';
+        const stale = INSTALL_TARGETS.filter((target) => this.#ctx.state().install[target].recorded && recheck(target));
         await Promise.all(stale.map((target) => this.#flows[target].refresh()));
         return !INSTALL_TARGETS.some(atWork);
     }

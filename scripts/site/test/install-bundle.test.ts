@@ -10,7 +10,7 @@ import { SiteBuildError } from '../src/errors.js';
 import { buildInstallBundle, entryTime, expectedFunctionNames, NODE_STEP_IMAGE, type InstallBundleOptions } from '../src/install/bundle.js';
 import { EXIT_INVALID, EXIT_OK, EXIT_USAGE, runInstallCli } from '../src/install/cli.js';
 import type { SiteFileSystem } from '../src/files.js';
-import { cleanup, recordingLogger, repositoryWithTemporaryDist, ROOT, temporaryDir } from './support.js';
+import { cleanup, recordingLogger, repositoryWithTemporaryDist, ROOT, temporaryDir, TEST_RELEASE } from './support.js';
 
 /**
  * The install bundle (docs/research/M6-interfaces.md §1.3) from the repository's real inputs, the functions' build and
@@ -31,7 +31,7 @@ const OPTIONS: InstallBundleOptions = {
 function world() {
     const repository = repositoryWithTemporaryDist();
     repository.files.write('dist/functions/index.js', 'export const admin = {};\n');
-    repository.files.write('dist/functions/.env.bucurestiul-disparut', 'HCM_RELEASE=1.0.0+aaaaaaa\n');
+    repository.files.write('dist/functions/.env.bucurestiul-disparut', `HCM_RELEASE=${TEST_RELEASE}\n`);
     repository.files.write('dist/hosting-public/index.html', '<!doctype html><title>map</title>');
     repository.files.write('dist/hosting-public/admin/index.html', '<!doctype html><title>admin</title>');
     repository.files.write('dist/hosting-public/admin/install/old/manifest.json', '{}');
@@ -194,6 +194,14 @@ describe('buildInstallBundle: what the public server tarball may carry (finding 
             expect(() => buildInstallBundle(OPTIONS, files, STEPS)).toThrow(name);
         },
     );
+
+    it('badPath_functionsBuiltWithoutTheCommitFailTheBuild', () => {
+        // 2026-12-03: a bare release in the functions' .env made the installed server read as newer than its admin.
+        const { files } = world();
+        files.write('dist/functions/.env.bucurestiul-disparut', 'HCM_RELEASE=1.0.0-beta.2\n');
+
+        expect(() => buildInstallBundle(OPTIONS, files, STEPS)).toThrow(`does not name the release ${TEST_RELEASE}`);
+    });
 });
 
 describe('buildInstallBundle: determinism and the step image', () => {

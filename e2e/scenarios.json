@@ -12768,6 +12768,28 @@
             "notes": "Findings 70 and 59 of docs/research/manual-test-2026-10-25.md (2026-11-02); DECISIONS-for-review.md §86. Test: e2e/admin/steps/install/update.spec.ts; packages/ui/test/admin/setup/install-cards.test.ts, packages/admin/test/setup/install.test.ts. The review of the stale fixes (2026-11-08): one failed read made the card Unavailable now, which settled the server's wait, so Provision's record went to the old server mid-build; test: the same spec, packages/admin/test/setup/install.test.ts, packages/admin/test/install/install-flow.test.ts."
         },
         {
+            "id": "S-A55-HAPPY-RECHECK-NEWER",
+            "behaviour": "A55",
+            "area": "admin",
+            "path": "happy",
+            "title": "Update the map and Check again look again at a server recorded newer than the admin",
+            "asserts": "setup/status records the server newerInstalled while Google now runs this admin's release -> Update the map (or Check again on the server's card) looks with its token, the server card says installed and the pipeline's update is submitted",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Live finding of 2026-12-03 (docs/LESSONS.md): a server recorded newer than the admin, from functions built without their commit, was never looked at again. Unit test: packages/admin/test/setup/install.test.ts; the Playwright spec is planned in e2e/admin/steps/install/update.spec.ts."
+        },
+        {
+            "id": "S-A55-BAD-RECHECK-NEWER",
+            "behaviour": "A55",
+            "area": "admin",
+            "path": "bad",
+            "title": "A server still newer after the look keeps the newer note and submits nothing",
+            "asserts": "Check again on the server's card while Google still runs a newer release -> the card keeps \"This page is older than the installed version\" with Install this release anyway, and no build is submitted",
+            "tier": "e2e-admin",
+            "status": "planned",
+            "notes": "Live finding of 2026-12-03 (docs/LESSONS.md): a server recorded newer than the admin, from functions built without their commit, was never looked at again. Unit test: packages/admin/test/setup/install.test.ts; the Playwright spec is planned in e2e/admin/steps/install/update.spec.ts."
+        },
+        {
             "id": "S-A55-HAPPY-UPDATE-STALE-RECORD",
             "behaviour": "A55",
             "area": "admin",

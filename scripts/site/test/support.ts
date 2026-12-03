@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -9,6 +9,9 @@ import { nodeFileSystem, type SiteFileSystem } from '../src/files.js';
 
 /** The repository root (scripts/site/test → ../../..). */
 export const ROOT = resolve(import.meta.dirname, '../../..');
+
+/** The release a build of the fixtures' commit (`HCM_COMMIT=aaa…`) names: the repository's version and `+aaaaaaa`. */
+export const TEST_RELEASE = `${(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { version: string }).version}+aaaaaaa`;
 
 /** A fresh temporary folder; `cleanup()` deletes every folder made so far. */
 const made: string[] = [];

@@ -136,11 +136,17 @@ function viewerOriginsValid(value) {
     return origins.length <= MAX_VIEWER_ORIGINS && origins.every((origin) => HTTPS_ORIGIN.test(origin));
 }
 
-const { adminRelease, releaseTime } = await import('../scripts/site/src/admin/runtime.ts');
+const { adminRelease, buildCommit, releaseTime } = await import('../scripts/site/src/admin/runtime.ts');
 const repository = {
     readText: (path) => readFileSync(here(`../${path}`), 'utf8'),
     isFile: (path) => statSync(here(`../${path}`), { throwIfNoEntry: false })?.isFile() === true,
 };
+// 2026-12-03: a build that cannot name its commit (a linked worktree whose .git lies outside the container, no
+// HCM_COMMIT) stamped every function with the bare version and no build time; Setup read that as a release newer than
+// its own admin and offered no update. Every deploy-env.json project is a real one, so such a build stops here.
+if (buildCommit(repository, process.env) === null) {
+    throw new Error('functions/build.mjs: no commit to stamp the release with; run it in a git checkout or pass HCM_COMMIT=<full sha>');
+}
 const release = adminRelease(repository, process.env);
 const releaseSeconds = releaseTime(repository, process.env);
 for (const [project, values] of Object.entries(await readJson(here('deploy-env.json')))) {

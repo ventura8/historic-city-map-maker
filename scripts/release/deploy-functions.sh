@@ -27,7 +27,10 @@ git -C "$REPO" worktree add -q --detach "$WT" "$REF"
 SHA=$(git -C "$WT" rev-parse HEAD)
 echo "deploy-functions: ${REF} at ${SHA:0:9} into ${PROJECT}"
 
-docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp/hcm-home -v "$WT:$WT" -w "$WT" "$IMAGE" bash -c '
+# The worktree's .git points outside the container, so the release stamp (functions/build.mjs) gets the commit and its
+# time from the environment; without them every function reported a bare release and Setup read it as newer.
+STAMP_TIME=$(git -C "$WT" log -1 --format=%ct)
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp/hcm-home -e HCM_COMMIT="$SHA" -e SOURCE_DATE_EPOCH="$STAMP_TIME" -v "$WT:$WT" -w "$WT" "$IMAGE" bash -c '
 	set -euo pipefail
 	mkdir -p "$HOME"
 	npm ci --no-audit --no-fund
