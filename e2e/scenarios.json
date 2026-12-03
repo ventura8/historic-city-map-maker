@@ -22294,6 +22294,28 @@
             "notes": "M22 §13.2. Tests: packages/ui/test/admin/georef/georef-page.test.ts."
         },
         {
+            "id": "S-A122-HAPPY-GEOREF-FULL-HEIGHT",
+            "behaviour": "A122",
+            "area": "admin",
+            "path": "happy",
+            "title": "In the full window (full screen granted or refused) the scan and the map take at least seven tenths of a 1455 x 748 window, never under 450 px",
+            "asserts": "the scan viewer's height >= max(450 px, 70 % of the window) with data-full on the page",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Tests: packages/ui/test/admin/georef/georef-full-height.test.ts."
+        },
+        {
+            "id": "S-A122-BAD-GEOREF-FULL-HEIGHT-SMALL",
+            "behaviour": "A122",
+            "area": "admin",
+            "path": "bad",
+            "title": "Outside the full window the map's list, the turn buttons and the notes no longer squeeze the scan and the map to a 170 px strip",
+            "asserts": "the scan viewer's height >= min(60 % of the window, 600 px) at 1455 x 748",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Tests: packages/ui/test/admin/georef/georef-full-height.test.ts."
+        },
+        {
             "id": "S-A122-BAD-GEOREF-FULL-SCREEN-LEFT",
             "behaviour": "A122",
             "area": "admin",

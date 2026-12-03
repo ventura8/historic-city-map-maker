@@ -50,17 +50,21 @@ export const georefStyles = [
         .panes {
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            grid-template-rows: auto minmax(0, 1fr) auto auto;
+            grid-template-rows: auto minmax(var(--view-min, 0), 1fr) auto auto;
             gap: 8px 12px;
 
+            /* The views' own row has the floor (2026-12-03): the panes' block size alone left a 1455 x 748 window's scan and map
+               170 px tall, the map's list, the turn buttons and the notes taking the rest. */
+            --view-min: min(60dvh, 600px);
+
             /* M22 (§13.2): room to work, about seven tenths of the window and never under 420 px. */
-            block-size: max(420px, 70vh);
+            min-block-size: max(420px, 70vh);
         }
 
         /* Compact: one pane at a time under the Scan | Map switch, both in the same cell, so switching keeps the view in place. */
         .panes[data-compact] {
             grid-template-columns: minmax(0, 1fr);
-            block-size: max(320px, 70dvh);
+            min-block-size: max(320px, 70dvh);
         }
 
         /* Full screen: the page covers the window, its actions first, the scan and the map taking the rest of its height. */
@@ -72,15 +76,19 @@ export const georefStyles = [
             background: var(--md-sys-color-surface, Canvas);
         }
 
-        /* The panes reach the window's bottom from where the actions leave them (\`--panes-top\`, measured by the page; they stayed
-           800 px tall under 480 px of actions and ran below the window, live use 2026-12-02). */
+        /* Full window (the browser's full screen or, refused, the page over the window): the scan and the map take the window's
+           height from under the actions, at least seven tenths of it and never under 450 px (2026-12-03: 170 px at 1455 x 748). */
         .page[data-full] .panes {
-            block-size: max(320px, calc(100dvh - 200px));
+            --view-min: max(450px, 70dvh);
+
+            min-block-size: max(320px, calc(100dvh - 200px));
         }
 
-        /* Wide enough for both panes side by side; a compact window keeps the room above (its actions are taller than it). */
+        /* Side by side, the panes reach the window's bottom from where the actions leave them (\`--panes-top\`, measured by the page;
+           they stayed 800 px tall under 480 px of actions and ran below the window, live use 2026-12-02); only when that is less than
+           the views' floor do they run below it, the page scrolling. */
         .page[data-full] .panes:not([data-compact]) {
-            block-size: max(320px, calc(100dvh - var(--panes-top, 200px) - 16px));
+            min-block-size: calc(100dvh - var(--panes-top, 200px) - 16px);
         }
 
         .scan-pane,
@@ -154,6 +162,11 @@ export const georefStyles = [
 
         .guide {
             max-inline-size: 72ch;
+        }
+
+        /* Full window: the guide goes below the panes, so opening it never pushes them down. */
+        .page[data-full] > .guide {
+            order: 1;
         }
 
         /* A 48 px touch target on a compact window (the context menu's tour state found it 19 px tall). */

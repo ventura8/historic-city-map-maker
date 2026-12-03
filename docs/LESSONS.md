@@ -5085,3 +5085,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: the archives' `LiveList` used the default page of 50 and the panel had no More. Deleting one let the 51st into the page; the panel took any unknown, unimported row as a scan that just arrived and opened its report. Separately, the feed's live query of an archive's jobs on `params.archiveId` cannot run in production: `jobs.params` is exempt from indexing (LESSONS 867).
 - Fix: the archives list reads the whole collection (`whole: true`); only an unknown newest (first) row counts as arrived; the jobs are read since the archive's `scannedAt` (indexed) and kept to the ids its `jobs` record names. Rows S-A121-HAPPY-ALL-ARCHIVES, S-A121-BAD-JOBS-INDEX, S-A121-BAD-DELETE-ARCHIVE-NEXT.
 - **A list without More reads the whole collection; a query never names a field the indexes exempt; "new" in a live list means new at its sorted end.**
+
+### 869. The georeferencer's scan and map were 170 px tall in a 1455 x 748 window, full window or not (2026-12-03)
+
+- Seen (2026-12-03): at 1455 x 748 the scan and the map were about 170 px tall; Full screen, refused by the browser, filled the window but left them as small.
+- Cause: the height floor sat on the panes' grid (`max(420px, 70vh)`, in full window `max(320px, 100dvh - panes-top)`), not on the views' row. The map's list, the turn buttons and the notes are `auto` rows of the same grid and took what they needed first; the views' `minmax(0, 1fr)` row got the rest.
+- Fix: the views' row has its own floor, `minmax(var(--view-min), 1fr)`: `min(60dvh, 600px)` normally, `max(450px, 70dvh)` in the full window, where the panes still reach the window's bottom (`min-block-size` from `--panes-top`) and the page scrolls past the floor. In the full window the guide moves below the panes (`order: 1`). Rows S-A122-HAPPY-GEOREF-FULL-HEIGHT, S-A122-BAD-GEOREF-FULL-HEIGHT-SMALL; S-A16-*-FULL-WINDOW-* now assert the floor at 1455 x 748.
+- **A size floor goes on the element that must keep it, not on a container whose other rows can eat it; tests measure the view, not its box.**

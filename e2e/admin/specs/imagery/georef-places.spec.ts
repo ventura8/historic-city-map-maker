@@ -133,6 +133,11 @@ async function panesFill(page: Page): Promise<{ readonly bottomGap: number; read
     return { bottomGap: height - ((box?.y ?? 0) + (box?.height ?? 0)), share: (box?.height ?? 0) / height };
 }
 
+/** The scan's own view height (without the map's list, the turn buttons and the notes around it). */
+async function viewHeight(page: Page): Promise<number> {
+    return (await page.locator('hcm-scan-viewer').boundingBox())?.height ?? 0;
+}
+
 test(
     'A page that fills the window gives the scan and the map its full height',
     { tag: ['@S-A16-HAPPY-GEOREF-FULL-WINDOW-HEIGHT', '@S-A16-BAD-GEOREF-FULL-WINDOW-RESIZED'] },
@@ -150,15 +155,15 @@ test(
         await page.getByRole('button', { name: georefText(lang, 'adminContent.georef.fullScreen') }).click();
         await expect(page.getByText(georefText(lang, 'adminContent.georef.fullScreenRefused'))).toBeVisible();
 
-        // The panes reach down to the window's bottom edge and take most of it (they ran 280 px below it).
+        // The panes reach down to the window's bottom edge (they ran 280 px below it) and the scan's view keeps its floor: seven
+        // tenths of the window, never under 450 px (it was 170 px at 1455 x 748, 2026-12-03); past that floor the page scrolls.
         await expect.poll(async () => (await panesFill(page)).share).toBeGreaterThan(0.45);
-        const filled = await panesFill(page);
-        expect(filled.bottomGap).toBeGreaterThanOrEqual(0);
-        expect(filled.bottomGap).toBeLessThanOrEqual(24);
+        expect((await panesFill(page)).bottomGap).toBeLessThanOrEqual(24);
+        expect(await viewHeight(page)).toBeGreaterThanOrEqual(0.7 * 1000 - 1);
 
-        // Bad: the window made shorter keeps the panes inside it, still to its bottom.
-        await page.setViewportSize({ width: 1600, height: 900 });
-        await expect.poll(async () => (await panesFill(page)).bottomGap).toBeLessThanOrEqual(24);
-        expect((await panesFill(page)).bottomGap).toBeGreaterThanOrEqual(0);
+        // Bad: the owner's 1455 x 748 window still gives the scan its floor, the panes to the window's bottom or past it.
+        await page.setViewportSize({ width: 1455, height: 748 });
+        await expect.poll(async () => viewHeight(page)).toBeGreaterThanOrEqual(Math.max(450, 0.7 * 748) - 1);
+        expect((await panesFill(page)).bottomGap).toBeLessThanOrEqual(24);
     },
 );
