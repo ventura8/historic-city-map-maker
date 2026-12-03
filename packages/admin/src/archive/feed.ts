@@ -14,6 +14,7 @@ import {
     jobDocSchema,
     layerDocSchema,
     layerVersionDocSchema,
+    MAX_LAYERS,
     WORKER_FRESH_SECONDS,
     WORKER_PORT,
     timestampSchema,
@@ -172,7 +173,8 @@ export class ArchiveFeed {
             },
         });
         this.#layers = new LiveList({
-            ...{ ...common, collection: FIRESTORE_PATHS.layers(cityId), schema: layerDocSchema },
+            // Every layer, not the first page of 50 (2026-12-03: 36 of a re-import's layers could not be chosen).
+            ...{ ...common, collection: FIRESTORE_PATHS.layers(cityId), schema: layerDocSchema, pageSize: MAX_LAYERS },
             map: (doc: Stored<LayerDoc>) => layerChoiceOf(doc, services.locale()),
             changed: (list) => {
                 this.#cell.update({ layers: list.items.toSorted((a, b) => a.year - b.year) });

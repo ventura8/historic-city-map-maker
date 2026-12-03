@@ -237,10 +237,16 @@ function rightsChoiceOf(rights: LayerDoc['rights']): Pick<LayerChoice, 'licence'
     return { licence: rights.licence, credit: credit === '' ? null : credit };
 }
 
-/** A layer as the Replace existing layer list shows it: its English label for an admin who reads English, else its Romanian one. */
+/**
+ * A layer as the Replace existing layer list shows it: its English label for an admin who reads English, else its Romanian one. Its
+ * credit is the one the map shows (`attribution`, which a replacement keeps), else its rights' author and source (2026-12-03: a
+ * layer credited only in `attribution` read "credit none named").
+ */
 export function layerChoiceOf(doc: Stored<LayerDoc>, locale: string): LayerChoice {
-    const { label, year, rights } = doc.data;
-    return { id: doc.id, label: (locale === 'en' ? label.en : undefined) ?? label.ro, year, ...rightsChoiceOf(rights) };
+    const { label, year, rights, attribution } = doc.data;
+    const fromRights = rightsChoiceOf(rights);
+    const credit = attribution?.trim() === '' ? undefined : attribution;
+    return { id: doc.id, label: (locale === 'en' ? label.en : undefined) ?? label.ro, year, ...fromRights, credit: credit ?? fromRights.credit };
 }
 
 /** Each imported series' progress, by series id, from the archive's versions and jobs. */

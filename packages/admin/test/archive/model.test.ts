@@ -95,6 +95,15 @@ describe('the archive model', () => {
         expect(layerChoiceOf(roOnly, 'en').label).toBe('Borroczyn');
     });
 
+    it('happyPath_aLayerCreditedOnlyOnTheMapShowsThatCredit_andBadPath_aBlankOneFallsBackToItsRights', () => {
+        const rights = { licence: 'PD' as const, author: 'Primăria', source: { label: 'PMB' } };
+        const credited = stored('a2000', layerDoc({ year: 1994, label: { ro: 'Plan 1:2000' }, attribution: 'Institutul Proiect · scan: DocuBucurești' }));
+        const blank = stored('b2000', layerDoc({ year: 1994, label: { ro: 'Plan' }, attribution: ' ', rights }));
+
+        expect(layerChoiceOf(credited, 'en')).toMatchObject({ licence: null, credit: 'Institutul Proiect · scan: DocuBucurești' });
+        expect(layerChoiceOf(blank, 'en')).toMatchObject({ licence: 'PD', credit: 'Primăria, PMB' });
+    });
+
     it('happyPath_aReplacementTakesTheLayersYearAndRightsAndSendsNeither @S-A120-HAPPY-REPLACE-RIGHTS', () => {
         const undated = { ...SERIES, year: 2026, yearLabel: '?', rights: { licence: 'unknown', state: 'needs-confirmation' } };
         const archive = { series: [undated] } as unknown as ArchiveDoc;
