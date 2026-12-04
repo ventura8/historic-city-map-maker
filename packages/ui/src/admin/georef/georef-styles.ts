@@ -59,6 +59,16 @@ export const georefStyles = [
 
             /* M22 (§13.2): room to work, about seven tenths of the window and never under 420 px. */
             min-block-size: max(420px, 70vh);
+
+            /* Never shrunk by the page's column (2026-12-04): in the full window the column squeezed the grid to its minimum, the
+               views ran out of it and the preview's slider and the pairs' table below were laid over them, taking their clicks. */
+            flex: none;
+        }
+
+        /* Kept room: Delete pair N with no pair selected, the link's note once a fit exists. Hidden, so nothing above the panes
+           comes or goes as pairs are added and selected (2026-12-04: the row wrapped and moved the panes under the pointer). */
+        [data-reserve] {
+            visibility: hidden;
         }
 
         /* Compact: one pane at a time under the Scan | Map switch, both in the same cell, so switching keeps the view in place. */

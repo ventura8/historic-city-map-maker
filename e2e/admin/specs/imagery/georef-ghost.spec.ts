@@ -426,7 +426,7 @@ test(
     { tag: '@S-A16-BAD-GEOREF-REMOVE-NOTHING' },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
         await opened({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, adminWorld.accounts.owner.uid, page, lang);
-        await expect(page.locator('[data-action="delete-selected"]')).toHaveCount(0);
+        await expect(page.locator('[data-action="delete-selected"]')).toBeHidden();
         await showPane(page, lang, 'map');
         await page.locator('hcm-admin-map').getByRole('application').focus();
         await page.keyboard.press('Delete');

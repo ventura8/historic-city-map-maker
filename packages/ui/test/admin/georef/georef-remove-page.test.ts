@@ -32,7 +32,9 @@ describe('removing the selected pair on the page', () => {
 
     it('badPath_withNoPairSelectedOrAVersionThatTakesNoPointsNothingIsRemoved @S-A16-BAD-GEOREF-REMOVE-NOTHING', async () => {
         const none = await georefPage(georefState({ selected: null }));
-        expect(deepAll(none.element, BUTTON)).toEqual([]);
+        // The button keeps its room hidden and off, so the panes never move as a pair is selected (2026-12-04).
+        const kept = deepAll(none.element, BUTTON);
+        expect(kept.map((button) => [button.hasAttribute('data-reserve'), button.hasAttribute('disabled')])).toEqual([[true, true]]);
         deep(none.element, 'hcm-admin-map').dispatchEvent(new CustomEvent('hcm-map-delete', { detail: {} }));
         expect(none.area.calls.filter((call) => call.startsWith('remove'))).toEqual([]);
         cleanup();

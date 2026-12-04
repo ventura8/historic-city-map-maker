@@ -8,7 +8,7 @@ import { contentLocale, type UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { adminCompass } from '../map/admin-compass.js';
-import { when, withValue } from '../imagery/when.js';
+import { when } from '../imagery/when.js';
 import { contentText } from '../shell/text.js';
 import type { GeorefContext } from './georef-parts.js';
 import type { GeorefViewState, HalfPairPort, PixelPositionPort, ReferenceKindPort, ScanCameraPort } from './georef-port.js';
@@ -320,17 +320,6 @@ function paneSwitch(context: GeorefContext): TemplateResult {
     );
 }
 
-/** While a point picked up from the context menu waits for its place: which one, where to click, and Esc. */
-function movingNote(context: GeorefContext): TemplateResult {
-    const { locale, view } = context;
-    return withValue(view.moving, (moving) => {
-        const number = String(view.pairs.findIndex((pair) => pair.id === moving.id) + 1);
-        return html`<p class="note" role="status" data-state="moving">
-            ${contentText(locale, `adminContent.georef.menu.moving.${moving.pane}`, { number })}
-        </p>`;
-    });
-}
-
 /** The selected pair goes (the button beside the panes, Delete or Backspace on the map), unless nothing writes. */
 function removeSelected({ view, intents, locked }: GeorefContext): void {
     if (view.selected !== null && !locked) {
@@ -338,24 +327,24 @@ function removeSelected({ view, intents, locked }: GeorefContext): void {
     }
 }
 
-/** Delete pair N: shown while a pair is selected, so removing it never needs the table below. */
+/**
+ * Delete pair N: shown while a pair is selected, so removing it never needs the table below. With none selected it keeps its room,
+ * hidden and off: a button that came with each new pair wrapped the toggles' row and moved the panes under the pointer (2026-12-04).
+ */
 function deleteSelected(context: GeorefContext): TemplateResult {
     const { locale, view } = context;
     const index = view.pairs.findIndex((pair) => pair.id === view.selected);
-    return when(
-        index >= 0,
-        () =>
-            html`<hcm-button
-                variant="outlined"
-                icon="delete"
-                data-action="delete-selected"
-                ?disabled=${context.locked}
-                @click=${() => {
-                    removeSelected(context);
-                }}
-                >${contentText(locale, 'adminContent.georef.deleteSelected', { number: String(index + 1) })}</hcm-button
-            >`,
-    );
+    return html`<hcm-button
+        variant="outlined"
+        icon="delete"
+        data-action="delete-selected"
+        ?data-reserve=${index < 0}
+        ?disabled=${context.locked || index < 0}
+        @click=${() => {
+            removeSelected(context);
+        }}
+        >${contentText(locale, 'adminContent.georef.deleteSelected', { number: String(index < 0 ? view.pairs.length : index + 1) })}</hcm-button
+    >`;
 }
 
 /** Link the views: on by default once a fit exists; without one it is off and says when it will work. */
@@ -386,14 +375,15 @@ function linkToggle(context: GeorefContext): TemplateResult {
             >${contentText(locale, 'adminContent.georef.turn.together')}</hcm-button
         >
         ${deleteSelected(context)}
-        ${when(!fitted, () => html`<span class="note" data-state="link-no-fit">${contentText(locale, 'adminContent.georef.linkViewsNoFit')}</span>`)}
-        ${placeSearch(context)}
+        <span class="note" data-state="link-no-fit" ?data-reserve=${fitted}
+            >${contentText(locale, 'adminContent.georef.linkViewsNoFit')}</span
+        >
     </div>`;
 }
 
 /**
- * Find a place, in the row of the panes' toggles: in the panes' shared first row it squeezed a phone's map to a strip, and in a row
- * of its own it pushed the panes down (2026-12-02).
+ * Find a place, right under the panes: in their shared first row it squeezed a phone's map to a strip (2026-12-02), and above them
+ * its note and the places found pushed them down under the pointer after each search (2026-12-04).
  */
 function placeSearch(context: GeorefContext): TemplateResult {
     const { locale, view, intents } = context;
@@ -408,9 +398,10 @@ function placeSearch(context: GeorefContext): TemplateResult {
 }
 
 export function panes(context: GeorefContext): TemplateResult {
-    return html`${paneSwitch(context)} ${linkToggle(context)} ${movingNote(context)}
+    return html`${paneSwitch(context)} ${linkToggle(context)}
         <div class="panes" ?data-compact=${context.compact} data-pane=${context.view.pane}>
             <div class="scan-pane">${scanPane(context)}</div>
             <div class="map-pane">${mapPane(context)}</div>
-        </div>`;
+        </div>
+        <div class="actions">${placeSearch(context)}</div>`;
 }

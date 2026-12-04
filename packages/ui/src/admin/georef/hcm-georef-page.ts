@@ -280,8 +280,8 @@ class HcmGeorefPage extends AreaPage<GeorefViewState, GeorefIntentsPort> {
         return html`<div class="page" data-state=${view.adding ? 'adding' : 'editing'} ?data-full=${context.full}>
             ${heading}
             <h2 tabindex="-1" data-detail-heading>${title}</h2>
-            ${reconnectingStatus(locale, view.doc.reconnecting)} ${readOnlyNote} ${publishedNote} ${sheetBar(context)} ${summary(context)}
-            ${guide(context)} ${transforms(context)} ${tools(context)} ${panes(context)} ${previewControls(context)}
+            ${reconnectingStatus(locale, view.doc.reconnecting)} ${readOnlyNote} ${publishedNote} ${sheetBar(context)} ${guide(context)}
+            ${tools(context)} ${panes(context)} ${summary(context)} ${transforms(context)} ${previewControls(context)}
             ${this.#suggestions(context)} ${this.#menuTemplate(context)}
             <h3>${contentText(locale, 'adminContent.georef.pairs')}</h3>
             ${residualTable({

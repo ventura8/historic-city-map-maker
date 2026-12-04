@@ -5,7 +5,7 @@ import { mapIdle, renderedFeatureIds } from '../../../support/map.js';
 import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
 import { ADMIN_LOCK, expect, test } from '../../support/test.js';
-import { georefText, openGeoreferencer, pairRows, removePair, showPane } from './georef.js';
+import { addPair, georefText, halfOnScanHint, landmark, openGeoreferencer, pairRows, removePair, scanPane, showPane } from './georef.js';
 import { readyImagery } from './world.js';
 
 // One admin test at a time: the import that needs points runs in the server's world and reads setup/status.
@@ -165,5 +165,87 @@ test(
         await page.setViewportSize({ width: 1455, height: 748 });
         await expect.poll(async () => viewHeight(page)).toBeGreaterThanOrEqual(Math.max(450, 0.7 * 748) - 1);
         expect((await panesFill(page)).bottomGap).toBeLessThanOrEqual(24);
+    },
+);
+
+/** The topmost element at a point, through the shadow roots: what a click there reaches. */
+async function hitAt(page: Page, x: number, y: number): Promise<string> {
+    return page.evaluate(
+        ([px, py]) => {
+            let hit: Element | null = document.elementFromPoint(px, py);
+            const seen: string[] = [];
+            while (hit !== null) {
+                seen.push(hit.localName);
+                const inner: Element | null = hit.shadowRoot?.elementFromPoint(px, py) ?? null;
+                hit = inner === hit ? null : inner;
+            }
+            return seen.includes('hcm-scan-viewer') ? 'scan' : seen.join('>');
+        },
+        [x, y] as const,
+    );
+}
+
+/** The panes' top inside the page that fills the window (the page's own scroll left out). */
+async function panesTop(page: Page): Promise<number> {
+    return page.locator('.panes').evaluate((panes) => {
+        const full = panes.closest('.page');
+        return panes.getBoundingClientRect().top - (full?.getBoundingClientRect().top ?? 0) + (full?.scrollTop ?? 0);
+    });
+}
+
+test(
+    'In the full window a click anywhere on the scan places a point, and the panes stay where they are',
+    {
+        tag: [
+            '@S-A16-HAPPY-GEOREF-FULL-WINDOW-CLICKS',
+            '@S-A16-BAD-GEOREF-FULL-WINDOW-CLICKS-BELOW',
+            '@S-A16-HAPPY-GEOREF-PANES-STAY',
+            '@S-A16-BAD-GEOREF-PANES-STAY-SEARCH-NONE',
+        ],
+    },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const imagery = await readyImagery(
+            { emulators: adminWorld.emulators, api: mockApiRequest, upstream },
+            adminWorld.accounts.owner.uid,
+        );
+        await imagery.script({ attempts: [{ outcome: 'no-match' }] });
+        // Mapbox's geocoder is an external boundary: mocked, never reached; it finds nothing.
+        await page.route('**/search/searchbox/v1/forward?**', (route) => route.fulfill({ json: { features: [] } }));
+        await page.addInitScript(() => {
+            Element.prototype.requestFullscreen = () => Promise.reject(new TypeError('denied by a policy'));
+        });
+        await page.setViewportSize({ width: 1455, height: 748 });
+        await openGeoreferencer(page, lang);
+        await page.getByRole('button', { name: georefText(lang, 'adminContent.georef.fullScreen') }).click();
+        await expect(page.getByText(georefText(lang, 'adminContent.georef.fullScreenRefused'))).toBeVisible();
+        const top = await panesTop(page);
+
+        // The scan's whole lower band is the scan (2026-12-04: the panes' grid was squeezed, the preview's slider and the pairs'
+        // table below were laid over the views as a thin line, and a click there placed nothing).
+        const scan = scanPane(page, lang);
+        await scan.evaluate((element) => {
+            element.scrollIntoView({ block: 'end' });
+        });
+        const box = (await scan.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+        const band = box.y + box.height - 24;
+        for (const share of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+            expect(await hitAt(page, box.x + share * box.width, band), `the scan at ${String(share)} of its width`).toBe('scan');
+        }
+        await page.getByRole('button', { name: georefText(lang, 'adminContent.georef.addPairs') }).click();
+        await page.mouse.click(box.x + box.width / 2, band);
+        await expect(halfOnScanHint(page, lang)).toBeVisible();
+        await page.keyboard.press('Escape');
+
+        // Bad: what follows the panes (the fit's line, the preview) starts below the views, never over them.
+        const below = await page.locator('hcm-georef-page p.summary, hcm-georef-page .alert[data-state="too-few"]').first().boundingBox();
+        expect(below?.y ?? 0).toBeGreaterThanOrEqual(box.y + box.height);
+
+        // A pair added, then a search that finds nothing (Find a place and its note sit below the panes): their top never moves.
+        await addPair(page, lang, landmark(0));
+        expect(await panesTop(page)).toBe(top);
+        await page.getByRole('searchbox', { name: georefText(lang, 'adminContent.georef.place.label') }).fill('Atlantis');
+        await page.getByRole('button', { name: georefText(lang, 'adminContent.georef.place.find'), exact: true }).click();
+        await expect(page.getByText(georefText(lang, 'adminContent.georef.place.none', { query: 'Atlantis' }))).toBeVisible();
+        expect(await panesTop(page)).toBe(top);
     },
 );

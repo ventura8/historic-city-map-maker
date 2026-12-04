@@ -218,10 +218,26 @@ function failure(context: GeorefContext): TemplateResult {
     return html`<div class="alert-slot" data-state="alert-slot">
         ${
             notice === null
-                ? html`<p class="note hint" role="status">${halfText(context.locale, context.view)}</p>`
+                ? (movingNote(context) ?? html`<p class="note hint" role="status">${halfText(context.locale, context.view)}</p>`)
                 : html`<p class="alert" role="alert"><hcm-icon name="error"></hcm-icon><span>${noticeOf(context.locale, notice)}</span></p>`
         }
     </div>`;
+}
+
+/**
+ * While a point picked up from the context menu waits for its place: which one, where to click, and Esc. It takes the hint's kept
+ * room: on a row of its own above the panes it pushed them down as it came (2026-12-04).
+ */
+function movingNote(context: GeorefContext): TemplateResult | null {
+    const { locale, view } = context;
+    const moving = view.moving;
+    if (moving === null) {
+        return null;
+    }
+    const number = String(view.pairs.findIndex((pair) => pair.id === moving.id) + 1);
+    return html`<p class="note" role="status" data-state="moving">
+        ${contentText(locale, `adminContent.georef.menu.moving.${moving.pane}`, { number })}
+    </p>`;
 }
 
 export function tools(context: GeorefContext): TemplateResult {

@@ -22,7 +22,7 @@ describe('Link the views', () => {
         const viewer = deep(element, 'hcm-scan-viewer') as HTMLElement & { follow: unknown };
 
         expect([inner(element).getAttribute('aria-pressed'), inner(element).disabled]).toEqual(['true', false]);
-        expect(deepAll(element, '[data-state="link-no-fit"]')).toHaveLength(0);
+        expect(deepAll(element, '[data-state="link-no-fit"]:not([data-reserve])')).toHaveLength(0);
         expect(viewer.follow).toEqual(follow);
         viewer.dispatchEvent(new CustomEvent('hcm-view', { detail: { centre: { x: 10, y: 20 }, scale: 2 } }));
         click(button(element, 'Link the views'));

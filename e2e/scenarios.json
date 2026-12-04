@@ -8403,6 +8403,50 @@
             "notes": "The owner, 2026-12-02 (placing points on old Bucharest plans). Tests: e2e/admin/specs/imagery/georef-places.spec.ts."
         },
         {
+            "id": "S-A16-HAPPY-GEOREF-FULL-WINDOW-CLICKS",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "happy",
+            "title": "A click anywhere on the scan in the full window places a point",
+            "asserts": "the full window at 1455 x 748 -> the scan's whole lower band is the scan, nothing laid over it, and a click there with Add pairs on starts a pair",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "An agent placing points in the live admin, 2026-12-04 (1455 x 748, full window). Tests: e2e/admin/specs/imagery/georef-places.spec.ts."
+        },
+        {
+            "id": "S-A16-BAD-GEOREF-FULL-WINDOW-CLICKS-BELOW",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "bad",
+            "title": "What follows the panes never lies over the views",
+            "asserts": "the full window at 1455 x 748 -> the fit's line and the preview below the panes start under the views' bottom edge (the squeezed grid laid them over the scan as a thin line that took the clicks)",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "An agent placing points in the live admin, 2026-12-04 (1455 x 748, full window). Tests: e2e/admin/specs/imagery/georef-places.spec.ts."
+        },
+        {
+            "id": "S-A16-HAPPY-GEOREF-PANES-STAY",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "happy",
+            "title": "Adding a pair leaves the panes where they are",
+            "asserts": "a pair added -> the panes' top is where it was (the fit's line and the transforms are below them, Delete pair N and the link's note keep their room)",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "An agent placing points in the live admin, 2026-12-04 (1455 x 748, full window). Tests: e2e/admin/specs/imagery/georef-places.spec.ts."
+        },
+        {
+            "id": "S-A16-BAD-GEOREF-PANES-STAY-SEARCH-NONE",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "bad",
+            "title": "A search that finds nothing leaves the panes where they are",
+            "asserts": "Find a place with a name not in the city -> its note shows under the panes (Find a place sits right below them) and the panes' top does not move",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "An agent placing points in the live admin, 2026-12-04 (1455 x 748, full window). Tests: e2e/admin/specs/imagery/georef-places.spec.ts."
+        },
+        {
             "id": "S-A16-HAPPY-GEOREF-PANES-IN-VIEW",
             "behaviour": "A16",
             "area": "admin",
