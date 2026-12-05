@@ -171,6 +171,7 @@ export const en: Readonly<Record<AdminOpsKey, string>> = {
     'adminContent.jobs.cancelRefused': 'The job could not be cancelled: it has already finished.',
     'adminContent.jobs.replaced': 'Replaced by a later run that worked. Nothing to do here.',
     'adminContent.jobs.replacedOpen': 'Open the run that worked',
+    'adminContent.jobs.arrangeTiles': 'Open Arrange the tiles',
     'adminContent.jobs.freeSpace': "See the computer's free space",
     'adminContent.jobs.openComputers': "Open your computers' settings",
     'adminContent.jobs.retry': 'Run it again',

@@ -20374,10 +20374,10 @@
             "area": "admin",
             "path": "happy",
             "title": "Replace existing layer in an archive's report sends the series to that layer",
-            "asserts": "the city's layers listed under Replace existing layer -> one chosen, Import -> the series' version joins that layer with its label and year, the layer shows it as pending and stays published",
+            "asserts": "the city's layers listed under Replace existing layer -> the list opened by a real click (and by the keyboard: ArrowDown opens, Escape closes) in the page, one chosen by a click, Import -> the series' version joins that layer with its label and year, the layer shows it as pending and stays published",
             "tier": "e2e-admin",
             "status": "exists",
-            "notes": "M20 §8 item 9 (docs/research/M20-import-local.md). Tests: e2e/admin/specs/imagery/archive.spec.ts, packages/admin/test/archive/feed.test.ts, packages/ui/test/admin/archive/archive.test.ts."
+            "notes": "M20 §8 item 9 (docs/research/M20-import-local.md). Tests: e2e/admin/specs/imagery/archive.spec.ts, packages/admin/test/archive/feed.test.ts, packages/ui/test/admin/archive/archive.test.ts. 2026-12-05: an in-page list (hcm-layer-choice), the native select's list never showed to the owner's browser agents; packages/ui/test/admin/archive/layer-choice.test.ts."
         },
         {
             "id": "S-A120-BAD-REPLACE-PICK",
@@ -20385,10 +20385,10 @@
             "area": "admin",
             "path": "bad",
             "title": "A replacement for a layer with a version still waiting is refused and said; a city without layers offers none",
-            "asserts": "the chosen layer has a pending version -> Import shows the refusal, no job and no progress row; a choice taken back sends a new layer; no layers -> no Replace existing layer field",
+            "asserts": "the chosen layer has a pending version -> Import shows the refusal, no job and no progress row; a choice taken back sends a new layer; no layers -> no Replace existing layer field; Escape, Tab away or the same layer picked again change nothing, a read-only page never opens the list",
             "tier": "e2e-admin",
             "status": "exists",
-            "notes": "M20 §8 item 9. Tests: e2e/admin/specs/imagery/archive.spec.ts, packages/admin/test/archive/feed.test.ts, packages/ui/test/admin/archive/archive.test.ts."
+            "notes": "M20 §8 item 9. Tests: e2e/admin/specs/imagery/archive.spec.ts, packages/admin/test/archive/feed.test.ts, packages/ui/test/admin/archive/archive.test.ts. packages/ui/test/admin/archive/layer-choice.test.ts."
         },
         {
             "id": "S-A120-BAD-DAILY-SPLITS",
@@ -21401,6 +21401,28 @@
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "2026-11-30 (docs/LESSONS.md 854). Test: pipeline/tests/integration/test_scratch_budgets.py."
+        },
+        {
+            "id": "S-P20-HAPPY-STITCHED-SIZE",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A stitched picture up to the size the server takes is kept",
+            "asserts": "a stitched picture 100,000 px wide or tall -> accepted as it is, its true size recorded in help.stitched",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-05 (docs/LESSONS.md, the 1911-1914 cadastral plan). Test: pipeline/tests/unit/test_placing_stitched_size.py."
+        },
+        {
+            "id": "S-P20-BAD-STITCHED-TOO-WIDE",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A series laid out wider than a map can take ends with what to do, not a crash",
+            "asserts": "a layout whose parts are 120,064 px apart -> the job fails with apiError.imagery.stitchedTooLarge (width, height, max), before the picture is rendered or the version written; nothing waits with a size the server refuses",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-05: help.stitched.width (validation.tooBig) crashed place. Test: pipeline/tests/unit/test_placing_stitched_size.py."
         },
         {
             "id": "S-P20-HAPPY-LINEART",
@@ -26241,6 +26263,17 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "2026-11-30 (AGENTS.md: what, why, the fix and a way there). Test: e2e/admin/specs/imagery/jobs.spec.ts; Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
+        },
+        {
+            "id": "S-A186-BAD-STITCHED-TOO-WIDE",
+            "behaviour": "A186",
+            "area": "admin",
+            "path": "bad",
+            "title": "A series laid out too wide says its size and links to Arrange the tiles",
+            "asserts": "an archive-series job failed with apiError.imagery.stitchedTooLarge (120064 x 48, max 100000) -> the ro / en sentence names the size, why and what to do, and a link opens Arrange the tiles (#/help); no computer button",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-05. Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
         },
         {
             "id": "S-A186-HAPPY-HEAVY-QUIET",

@@ -113,6 +113,11 @@ def _native_size(record: fullres.Recorded) -> tuple[float, tuple[int, int]]:
     return factor, (round(record.size[0] * factor), round(record.size[1] * factor))
 
 
+def planned_size(record: fullres.Recorded) -> tuple[int, int]:
+    """The canvas's width and height at native resolution: what `render` would write."""
+    return _native_size(record)[1]
+
+
 def planned_bytes(record: fullres.Recorded, colour: bool) -> int:
     """The canvas's pixels at native resolution, a byte a band: what `render` may write at most (`scratch`)."""
     _factor, (width, height) = _native_size(record)

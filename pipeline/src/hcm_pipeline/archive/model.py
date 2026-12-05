@@ -33,6 +33,9 @@ STITCH_METHODS: Final = ("grid", "atlas", "pieces", "single", "overview", "names
 # `STITCHED_LEFT_OUT_MAX` of @hcm/shared; the shared contract since 2026-11-12, lesson 579).
 LEFT_OUT_REASONS: Final = ("no-frame", "no-join", "blank", "not-part", "no-seam")
 STITCHED_LEFT_OUT_MAX: Final = 200
+# A stitched picture's width and height at most (`stitchedSchema` of @hcm/shared): past it the layout put parts far apart
+# (the 1911-1914 cadastral plan laid out over 100,000 px wide, 2026-12-05), and the version's write would be refused.
+STITCHED_MAX_PX: Final = 100_000
 RIGHTS_LICENCES: Final = ("PD", "CC0", "CC-BY-4.0", "CC-BY-SA-4.0", "permission", "unclear", "unknown")
 RIGHTS_STATES: Final = ("clear", "needs-confirmation", "do-not-publish")
 HELP_REASONS: Final = ("no-path", "low-confidence", "frame-not-found", "no-scale", "archive-missing", "layout-check")

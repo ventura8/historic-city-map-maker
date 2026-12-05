@@ -167,6 +167,7 @@ export const fr: Readonly<Partial<Record<AdminOpsKey, string>>> = {
     'adminContent.jobs.cancelRefused': 'Impossible d’annuler le traitement : il est déjà terminé.',
     'adminContent.jobs.replaced': 'Remplacé par un traitement ultérieur qui a réussi. Rien à faire ici.',
     'adminContent.jobs.replacedOpen': 'Ouvrir le traitement qui a réussi',
+    'adminContent.jobs.arrangeTiles': 'Ouvrir Disposer les feuilles',
     'adminContent.jobs.freeSpace': 'Voir l’espace libre de l’ordinateur',
     'adminContent.jobs.retry': 'Relancer.',
     'adminContent.jobs.retrying': 'Relance…',

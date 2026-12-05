@@ -12,10 +12,11 @@ import { defineHcmProgress } from '../../components/progress.js';
 import { defineHcmSwitch } from '../../components/switch.js';
 import { defineHcmConfirmDialog } from '../editing/hcm-confirm-dialog.js';
 import { HCM_ARCHIVE_PANEL_TAG, HcmArchivePanel } from './hcm-archive-panel.js';
+import { HCM_LAYER_CHOICE_TAG, HcmLayerChoice } from './hcm-layer-choice.js';
 import type { HcmArchiveReport } from './hcm-archive-report.js';
 import type { HcmLocalReplace } from './hcm-local-replace.js';
 
-/** Registers `<hcm-archive-panel>`, `<hcm-archive-report>`, `<hcm-local-replace>` and the kit's elements they render; again, a no-op. */
+/** Registers `<hcm-archive-panel>`, `<hcm-archive-report>`, `<hcm-local-replace>`, `<hcm-layer-choice>` and the kit's elements they render; again, a no-op. */
 export async function defineArchiveElements(registry: CustomElementRegistry = customElements): Promise<void> {
     defineHcmButton(registry);
     defineHcmListFilter(registry);
@@ -23,6 +24,7 @@ export async function defineArchiveElements(registry: CustomElementRegistry = cu
     defineHcmSwitch(registry);
     defineHcmConfirmDialog(registry);
     defineOnce(registry, HCM_ARCHIVE_PANEL_TAG, HcmArchivePanel);
+    defineOnce(registry, HCM_LAYER_CHOICE_TAG, HcmLayerChoice);
     const [report, replace] = await Promise.all([import('./hcm-archive-report.js'), import('./hcm-local-replace.js')]);
     defineOnce(registry, report.HCM_ARCHIVE_REPORT_TAG, report.HcmArchiveReport);
     defineOnce(registry, replace.HCM_LOCAL_REPLACE_TAG, replace.HcmLocalReplace);

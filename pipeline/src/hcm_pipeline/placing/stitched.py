@@ -18,10 +18,11 @@ from pathlib import Path
 from typing import Final
 
 from hcm_pipeline.archive import model
+from hcm_pipeline.contract import Errors
 from hcm_pipeline.documents import ReferenceInfo
 from hcm_pipeline.geo import Grid
 from hcm_pipeline.images import write_jpeg, write_png
-from hcm_pipeline.jobs import JobContext, Waiting
+from hcm_pipeline.jobs import JobContext, StepFailedError, Waiting
 from hcm_pipeline.osm import draw
 from hcm_pipeline.placing import assemble, fullres, native_canvas, scratch
 from hcm_pipeline.placing.map_picture import keep_picture
@@ -29,6 +30,7 @@ from hcm_pipeline.placing.output import wait_for_help
 from hcm_pipeline.placing.raster_io import RGB, tiled_copy
 from hcm_pipeline.placing.reference import city_window, osm_features_cached, window_resolution
 from hcm_pipeline.placing.streets import UInt8Array
+from hcm_pipeline.rasters import raster_info
 from hcm_pipeline.steps.common import publish_scan, scan_preview
 from hcm_pipeline.steps.reference import osm_overlay
 
@@ -38,6 +40,8 @@ PREVIEW_PX: Final = 4096
 PREVIEW_QUALITY: Final = 85
 REFERENCE_PX: Final = 4096
 LEFT_OUT_MAX: Final = model.STITCHED_LEFT_OUT_MAX
+# The picture's width and height at most (`stitchedSchema`): the version's write refuses a larger one.
+MAX_PX: Final = model.STITCHED_MAX_PX
 NAME_MAX: Final = 200
 # Why a part is not in the stitched picture: no frame was found on it (a grid's sheet), or it shares no edge or overlap.
 NO_FRAME: Final = model.LEFT_OUT_REASONS[0]
@@ -99,6 +103,16 @@ def _measures(stitched: Stitched, factor: float) -> dict[str, object]:
     return {**scale, **joins, **layout}
 
 
+def fits(size: tuple[int, int]) -> None:
+    """StepFailedError(`stitchedTooLarge`) for a picture wider or taller than `MAX_PX`: its layout put some parts far from the
+    others (the 1911-1914 cadastral plan, over 100,000 px wide, crashed in `place` when the version's write was refused,
+    2026-12-05). Raised before the picture is rendered or published, so the job ends with what to do, never with a refused write."""
+    width, height = size
+    if max(width, height) > MAX_PX:
+        params = {"width": width, "height": height, "max": MAX_PX}
+        raise StepFailedError(Errors.STITCHED_TOO_LARGE, f"the stitched picture is {width} x {height} px, over {MAX_PX} px", params)
+
+
 def _linked(written: Path, target: Path) -> Path:
     """A canvas already written (an assembled series': `maps._assembled`) kept as the stitched picture by a second name, not encoded
     a second time (reports/resource-audit.md: a 600 MB write, twice)."""
@@ -128,6 +142,7 @@ def _native(ctx: JobContext, stitched: Stitched, written: Path | None) -> tuple[
     fullres.sidecar(target).unlink(missing_ok=True)
     parts = _parts(stitched, written)
     if parts is not None and parts.parts:
+        fits(native_canvas.planned_size(parts))
         colour = stitched.colour or stitched.canvas.ndim == RGB
         scratch.require_room(ctx.workdir, native_canvas.planned_bytes(parts, colour))
         return target, native_canvas.render(target, parts, colour)
@@ -159,6 +174,8 @@ def publish_stitched(ctx: JobContext, stitched: Stitched, written: Path | None =
     """
     _known(stitched)
     kept, factor = _native(ctx, stitched, written or _available(canvas))
+    found = raster_info(kept)
+    fits((found.width, found.height))
     ctx.publish(kept, ctx.work_file(STITCHED), "image/tiff")
     sidecar = fullres.sidecar(kept)
     if sidecar.is_file():

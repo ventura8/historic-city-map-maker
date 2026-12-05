@@ -377,6 +377,24 @@ describe('<hcm-jobs-page> with no room on the computer', () => {
         expect(card.open).toBe(true);
         expect(deep(element, '[data-to-computer="delete"]').textContent).toContain("See the computer's free space");
     });
+
+    it('badPath_aSeriesLaidOutTooWideSaysItsSizeAndLinksToArrangeTheTiles @S-A186-BAD-STITCHED-TOO-WIDE', async () => {
+        const params = { width: '120064', height: '48', max: '100000' };
+        const failed = jobItem({
+            type: 'archive-series',
+            status: 'failed',
+            finished: true,
+            error: { code: 'apiError.imagery.stitchedTooLarge', message: 'too wide', params },
+        });
+        const jobs = area(jobsState({ list: ready([failed]), detail: detail(failed) }));
+        const { element } = await page('jobs', jobs, { params: ['b'] });
+
+        expect(deep(element, '.alert').textContent).toContain('The sheets span 120064 × 48 pixels: some lie far apart.');
+        const link = deep(element, '[data-arrange-tiles]') as HTMLAnchorElement;
+        expect(link.getAttribute('href')).toBe('#/help');
+        expect(link.textContent).toBe('Open Arrange the tiles');
+        expect(deepAll(element, '[data-to-computer]')).toHaveLength(0);
+    });
 });
 
 // 2026-12-03: 15 heavy jobs waited a day while every computer was on Quiet, and the admin said "32 running".

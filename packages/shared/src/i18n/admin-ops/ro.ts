@@ -173,6 +173,7 @@ export const ro = {
     'adminContent.jobs.cancelRefused': 'Procesarea nu a putut fi anulată: s-a încheiat deja.',
     'adminContent.jobs.replaced': 'Înlocuită de o procesare ulterioară care a reușit. Nu mai e nimic de făcut aici.',
     'adminContent.jobs.replacedOpen': 'Deschide procesarea care a reușit',
+    'adminContent.jobs.arrangeTiles': 'Deschide Așază foile',
     'adminContent.jobs.freeSpace': 'Vezi spațiul liber al calculatorului',
     'adminContent.jobs.openComputers': 'Deschide setările calculatoarelor',
     'adminContent.jobs.retry': 'Rulează din nou',

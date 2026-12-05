@@ -91,6 +91,14 @@ function report(page: Page): Locator {
     return page.locator('hcm-archive-report');
 }
 
+/** Replace existing layer chosen as a person does: a real click opens the list in the page, a click picks the layer (2026-12-05). */
+async function pickLayer(field: Locator, layerId: string): Promise<void> {
+    await field.getByRole('combobox').click();
+    await expect(field.getByRole('listbox')).toBeVisible();
+    await field.locator(`[role="option"][data-value="${layerId}"]`).click();
+    await expect(field.getByRole('listbox')).toHaveCount(0);
+}
+
 /** The admin's own import's archive on the computer (batch 4). */
 const LOCAL_ID = 'ar-00000000000000aa';
 
@@ -290,7 +298,14 @@ test(
         await shown.locator(`[data-series="${SID(1)}"] hcm-switch`).click({ timeout: FUNCTIONS_TIMEOUT_MS });
         const replaces = shown.locator(`#${SID(0)}-replaces`);
         await expect(shown.getByLabel(text(lang, 'adminArchive.fieldReplaces'))).toHaveCount(1);
-        await replaces.selectOption('plan-1911');
+        await pickLayer(replaces, 'plan-1911');
+        await expect(replaces.getByRole('combobox')).toContainText('Planul 1911, 1911');
+        // The keyboard opens it too: Home goes back to "none", Escape closes, and nothing changes.
+        await replaces.getByRole('combobox').press('ArrowDown');
+        await expect(replaces.getByRole('listbox')).toBeVisible();
+        await replaces.getByRole('combobox').press('Escape');
+        await expect(replaces.getByRole('listbox')).toHaveCount(0);
+        await expect(replaces.getByRole('combobox')).toContainText('Planul 1911, 1911');
         await expect(shown.getByText(text(lang, 'adminArchive.replacesHelp'))).toBeVisible();
         const importButton = shown.getByRole('button', { name: text(lang, 'adminArchive.import') });
         await importButton.click();
@@ -330,11 +345,11 @@ test(
         const importButton = shown.getByRole('button', { name: text(lang, 'adminArchive.import') });
         await expect(importButton).toBeDisabled();
 
-        await one.locator(`#${SID(0)}-replaces`).selectOption('bare-1990');
+        await pickLayer(one.locator(`#${SID(0)}-replaces`), 'bare-1990');
         await expect(one.getByText(text(lang, 'adminArchive.replaced.noRights', { year: '1990' }))).toBeVisible();
         await expect(one.getByRole('button', { name: text(lang, 'adminArchive.rights.confirm') })).toBeVisible();
 
-        await one.locator(`#${SID(0)}-replaces`).selectOption('actual-2000');
+        await pickLayer(one.locator(`#${SID(0)}-replaces`), 'actual-2000');
         const licence = text(lang, 'adminArchive.licence.PD');
         await expect(one.getByText(text(lang, 'adminArchive.replaced.kept', { year: '2000', credit: 'Primăria', licence }))).toBeVisible();
         await expect(one.locator(`#${SID(0)}-year`)).toHaveValue('2000');

@@ -53,7 +53,7 @@ import {
     RIGHTS_LICENCES,
     RIGHTS_STATES,
 } from '../../src/schemas/imagery-archive.js';
-import { LEFT_OUT_REASONS, STITCHED_LEFT_OUT_MAX, STITCH_METHODS } from '../../src/schemas/imagery-help.js';
+import { LEFT_OUT_REASONS, STITCHED_LEFT_OUT_MAX, STITCHED_MAX_PX, STITCH_METHODS } from '../../src/schemas/imagery-help.js';
 import { RASTER_PATHS, VERSION_FILES } from '../../src/schemas/imagery-paths.js';
 import {
     LAYOUT_SEAMS_MAX,
@@ -176,6 +176,7 @@ const SHARED_CONSTANTS = {
     STITCH_METHODS,
     LEFT_OUT_REASONS,
     STITCHED_LEFT_OUT_MAX,
+    STITCHED_MAX_PX,
     RIGHTS_LICENCES,
     RIGHTS_STATES,
     HELP_REASONS,

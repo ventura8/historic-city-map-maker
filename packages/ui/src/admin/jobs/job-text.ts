@@ -4,6 +4,7 @@
  * its stored name.
  */
 import { isApiErrorCode, translateApiError, type AdminContentKey, type UiLocale } from '@hcm/shared';
+import { html, nothing, type TemplateResult } from 'lit';
 
 import { contentText } from '../shell/text.js';
 import type { JobFilterPort, JobItemPort, JobLogLinePort, JobStatusPort } from './jobs-port.js';
@@ -24,6 +25,13 @@ const ROOM_CODES: ReadonlySet<string> = new Set(['apiError.imagery.joinNoRoom', 
 
 export function freesSpace(error: JobItemPort['error']): boolean {
     return error !== null && ROOM_CODES.has(error.code);
+}
+
+/** A series whose sheets were laid out too far apart (`stitchedTooLarge`): its message comes with a link to Arrange the tiles. */
+export function arrangeTiles(locale: UiLocale, error: JobItemPort['error']): TemplateResult | typeof nothing {
+    return error?.code === 'apiError.imagery.stitchedTooLarge'
+        ? html`<a href="#/help" data-arrange-tiles>${contentText(locale, 'adminContent.jobs.arrangeTiles')}</a>`
+        : nothing;
 }
 
 const TYPES: Readonly<Record<string, AdminContentKey>> = {

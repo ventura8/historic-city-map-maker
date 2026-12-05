@@ -77,6 +77,9 @@ TEST_GLOBS = (
     # Scanned archives past the first 50, their jobs' query and the list after a delete (A121, LESSONS 868): the archive Vitest.
     "packages/admin/test/archive/feed.test.ts",
     "packages/ui/test/admin/archive/archive.test.ts",
+    # Replace existing layer's in-page list (A120) and a too-wide series' link to Arrange the tiles (A186, LESSONS 871).
+    "packages/ui/test/admin/archive/layer-choice.test.ts",
+    "packages/ui/test/admin/ops/jobs-page.test.ts",
 )
 # Area -> section title, in the doc's order.
 AREAS = {

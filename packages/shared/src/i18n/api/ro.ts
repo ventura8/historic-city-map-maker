@@ -136,6 +136,7 @@ export const ro = {
     'apiError.imagery.joinSameLayer': 'Două sunt versiuni ale aceleiași hărți. Alege câte o versiune din fiecare.',
     'apiError.imagery.joinNoRoom': 'Unirea cere {needed} GB liberi; calculatorul de lucru are {free} GB. Eliberează spațiu, apoi reia.',
     'apiError.imagery.importNoRoom': 'Importul cere {needed} GB liberi; {folder} are {free} GB. Eliberează spațiu acolo, apoi reia.',
+    'apiError.imagery.stitchedTooLarge': 'Foile se întind pe {width} × {height} pixeli: unele stau prea departe. Așază foile, apoi reia.',
     'apiError.imagery.stepTimeLimit': 'Pasul {step} a depășit {minutes} minute și a fost oprit. Reîncearcă sau deschide jurnalul.',
     'apiError.imagery.notImproved': 'Nimic mai bun: {after} m față de {before} m acum, pe aceleași verificări. Rămâne cea actuală.',
     'apiError.imagery.refineRefused': 'Zonele imaginii nu s-au potrivit destul cu harta. Rămâne potrivirea actuală.',

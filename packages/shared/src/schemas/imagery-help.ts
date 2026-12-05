@@ -20,6 +20,12 @@ export const STITCH_METHODS = ['grid', 'atlas', 'pieces', 'single', 'overview', 
 /** At most this many left-out parts are named (`leftOutCount` says how many there were). */
 export const STITCHED_LEFT_OUT_MAX = 200;
 
+/**
+ * The stitched picture's width and height at most. The pipeline checks it before it writes (`apiError.imagery.stitchedTooLarge`):
+ * a layout past it put some parts far from the others (the 1911–1914 cadastral plan, over 100,000 px wide, 2026-12-05).
+ */
+export const STITCHED_MAX_PX = 100_000;
+
 /** The stitched picture's long side at most (the georeferencer's preview size). */
 export const STITCHED_PREVIEW_MAX_PX = 4096;
 
@@ -34,8 +40,8 @@ export const stitchedSchema = z.strictObject({
     previewPath: z.string().min(1).max(500),
     /** Preview pixels per stitched pixel (at most 1): a point's preview position is `pixel × previewScale`. */
     previewScale: z.number().positive().max(1),
-    width: z.number().int().min(1).max(100_000),
-    height: z.number().int().min(1).max(100_000),
+    width: z.number().int().min(1).max(STITCHED_MAX_PX),
+    height: z.number().int().min(1).max(STITCHED_MAX_PX),
     method: z.enum(STITCH_METHODS),
     parts: z.number().int().min(1),
     joined: z.number().int().min(0),

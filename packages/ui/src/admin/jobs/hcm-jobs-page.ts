@@ -22,6 +22,7 @@ import { EMPTY } from '../shell/empty.js';
 import { contentText } from '../shell/text.js';
 import {
     FILTERS,
+    arrangeTiles,
     freesSpace,
     jobErrorText,
     jobRowDetail,
@@ -357,7 +358,9 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
         if (job.error === null) {
             return EMPTY;
         }
-        const fix = freesSpace(job.error) ? this.#toComputer(locale, 'delete', 'adminContent.jobs.freeSpace') : nothing;
+        const fix = freesSpace(job.error)
+            ? this.#toComputer(locale, 'delete', 'adminContent.jobs.freeSpace')
+            : arrangeTiles(locale, job.error);
         return html`<p class="alert">
             <hcm-icon name="error"></hcm-icon
             ><span>${contentText(locale, 'adminContent.jobs.error', { message: jobErrorText(locale, job.error) })}</span>

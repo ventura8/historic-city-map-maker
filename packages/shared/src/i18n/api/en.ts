@@ -132,6 +132,7 @@ export const en: ApiMessages = {
     'apiError.imagery.joinSameLayer': 'Two of these are versions of one map. Pick one version of each map.',
     'apiError.imagery.joinNoRoom': 'This join needs {needed} GB free; the working computer has {free} GB. Free space there, then retry.',
     'apiError.imagery.importNoRoom': 'This import needs {needed} GB free; {folder} has {free} GB. Free space there, then retry.',
+    'apiError.imagery.stitchedTooLarge': 'The sheets span {width} × {height} pixels: some lie far apart. Arrange the tiles, then retry.',
     'apiError.imagery.stepTimeLimit': 'Step {step} ran over {minutes} minutes and was stopped. Try again, or open the job’s log.',
     'apiError.imagery.notImproved': 'No better fit: {after} m against the current {before} m on the same checks. The current one stays.',
     'apiError.imagery.refineRefused': "The image's areas did not agree with the map well enough. The current fit stays.",

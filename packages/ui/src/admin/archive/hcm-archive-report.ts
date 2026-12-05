@@ -309,26 +309,22 @@ export class HcmArchiveReport extends ArchiveElement {
             return EMPTY;
         }
         const chosen = (event: Event): void => {
-            const value = (event.target as HTMLSelectElement).value;
+            const { value } = (event as CustomEvent<{ value: string }>).detail;
             this.feed?.intents.setReplaces(id, value === '' ? null : value);
         };
-        return html`<div class="field">
-            <label for=${`${id}-replaces`}>${this.t('adminArchive.fieldReplaces')}</label>
-            <select
-                id=${`${id}-replaces`}
-                data-replaces
-                ?disabled=${this.readOnly}
-                aria-describedby=${`${id}-replaces-help`}
-                @change=${chosen}
-            >
-                <option value="" ?selected=${edit.replaces === null}>${this.t('adminArchive.replacesNone')}</option>
-                ${layers.map((layer) => {
-                    const named = `${layer.label}, ${String(layer.year)}`;
-                    return html`<option value=${layer.id} ?selected=${edit.replaces === layer.id}>${named}</option>`;
-                })}
-            </select>
-            <span class="note" id=${`${id}-replaces-help`}>${this.t('adminArchive.replacesHelp')}</span>
-        </div>`;
+        const none = { value: '', label: this.t('adminArchive.replacesNone') };
+        const options = [none, ...layers.map((layer) => ({ value: layer.id, label: `${layer.label}, ${String(layer.year)}` }))];
+        // In the page, not a native select: its list is drawn where a screenshot sees it (2026-12-05, `hcm-layer-choice.ts`).
+        return html`<hcm-layer-choice
+            id=${`${id}-replaces`}
+            data-replaces
+            .options=${options}
+            .value=${edit.replaces ?? ''}
+            .label=${this.t('adminArchive.fieldReplaces')}
+            .help=${this.t('adminArchive.replacesHelp')}
+            ?disabled=${this.readOnly}
+            @hcm-change=${chosen}
+        ></hcm-layer-choice>`;
     }
 
     #rights(series: ArchiveSeries, edit: SeriesEditPort): TemplateResult {
