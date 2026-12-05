@@ -8,7 +8,7 @@ import { refusalOf } from '../imagery/api.js';
 import type { NoticeInput } from '../state/state.js';
 
 /** Where the admin lands once the archive is gone: the Upload view, its list of the archives left. */
-export const AFTER_DELETE = '#/imagery/upload';
+const AFTER_DELETE = '#/imagery/upload';
 
 /** What the feed shows while the call runs and after it. */
 export type DeleteUpdate = (patch: { readonly deleting: boolean; readonly refusal: NoticeInput | null }) => void;

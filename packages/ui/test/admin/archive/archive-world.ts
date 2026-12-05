@@ -16,7 +16,7 @@ export function t(key: AdminArchiveKey, params?: Readonly<Record<string, string>
     return translateAdminArchive(locale, key, params);
 }
 
-export function series(n: number, more: Partial<ArchiveSeries> = {}): ArchiveSeries {
+function series(n: number, more: Partial<ArchiveSeries> = {}): ArchiveSeries {
     return {
         seriesId: `s-${String(n).padStart(12, '0')}`,
         class: 'grid',

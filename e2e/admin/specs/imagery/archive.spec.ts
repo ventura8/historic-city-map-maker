@@ -478,7 +478,11 @@ test(
         const dialog = page.getByRole('dialog', { name: text(lang, 'adminArchive.delete.title', { name: 'harti.zip', id: ARCHIVE }) });
         await expect(dialog).toBeVisible();
         await expectStateSound(page, adminVisit('archive.delete-confirm', lang));
-        await dialog.getByRole('button', { name: text(lang, 'adminArchive.delete.confirm') }).click();
+        // The actions are slotted into the kit's hcm-dialog (light DOM), not inside its shadow <dialog>: that element is the scope.
+        await page
+            .locator('hcm-dialog[open]')
+            .getByRole('button', { name: text(lang, 'adminArchive.delete.confirm') })
+            .click();
 
         await expect(page).toHaveURL(/#\/imagery\/upload$/, { timeout: FUNCTIONS_TIMEOUT_MS });
         await expect.poll(() => adminWorld.emulators.document(path), { timeout: FUNCTIONS_TIMEOUT_MS }).toBeUndefined();

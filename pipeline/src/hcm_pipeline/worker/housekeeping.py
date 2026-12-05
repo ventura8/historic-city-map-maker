@@ -50,18 +50,23 @@ def _gone_of(answer: Mapping[str, object]) -> list[str]:
     return [str(each) for each in raw] if isinstance(raw, list) else []
 
 
+def _remove_if_due(store: ArchiveStore, archive_id: str, now: float) -> bool:
+    """One deleted archive's folder removed when its id is valid and its record is past the grace; whether it was."""
+    try:
+        folder = store.folder(archive_id)
+    except IntakeError:
+        return False
+    record = folder / RECORD
+    if not (record.is_file() and now - record.stat().st_mtime >= ARCHIVE_GRACE_SECONDS):
+        return False
+    shutil.rmtree(folder, ignore_errors=True)
+    return True
+
+
 def remove_gone_archives(work: Path, gone: list[str], now: float) -> list[str]:
     """The folders of deleted archives removed (an invalid id, a missing folder or a scan within its grace left alone); their ids."""
-    store, removed = ArchiveStore(work), []
-    for archive_id in gone:
-        try:
-            folder = store.folder(archive_id)
-        except IntakeError:
-            continue
-        record = folder / RECORD
-        if record.is_file() and now - record.stat().st_mtime >= ARCHIVE_GRACE_SECONDS:
-            shutil.rmtree(folder, ignore_errors=True)
-            removed.append(archive_id)
+    store = ArchiveStore(work)
+    removed = [archive_id for archive_id in gone if _remove_if_due(store, archive_id, now)]
     if removed:
         LOG.info("deleted archives' folders removed from this computer: %s", ", ".join(removed))
     return removed
