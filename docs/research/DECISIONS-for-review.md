@@ -7497,3 +7497,9 @@ M20 §23, step (a). **The audit is a History entry the callable writes itself**,
 Commit `217faae05` added `packages/admin/test/archive/feed.test.ts` and `packages/ui/test/admin/archive/archive.test.ts` to
 `TEST_GLOBS` in `scripts/ci/check_e2e_matrix.py`. The tests of the `S-A121` rows live in those two files, so without the
 globs the check would not find them. The gate keeps working with the same rules; it was not relaxed.
+
+## 273. filelock 4.3.3 for the pip-audit advisories (2026-12-06) — APPLIED
+
+New advisories against `filelock==4.2.10` failed `static/pip-audit` and `static/pipeline-pip-audit`. Both
+`scripts/ci/requirements.txt` and `pipeline/requirements-poetry.txt` now pin `filelock==4.3.3`, the latest stable
+release (the fix is in 4.3.0). `pipeline/poetry.lock` does not hold `filelock`. No gate was relaxed.

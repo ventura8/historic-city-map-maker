@@ -15,7 +15,7 @@ cryptography==50.0.2
 distlib==0.4.4
 dulwich==1.2.21
 fastjsonschema==2.22.3
-filelock==4.2.10
+filelock==4.3.3
 findpython==0.8.0
 h11==0.16.0
 httpcore2==2.16.0
