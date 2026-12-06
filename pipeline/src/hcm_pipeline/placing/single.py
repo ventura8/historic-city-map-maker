@@ -12,8 +12,15 @@
 
 A placement that does not hold never fails the job: the version waits for a person (`low-confidence`, or `no-scale` when the map's scale
 was unknown too) with the best pairs as suggestions. Those pairs are scored by closeness times `UNPROVEN_SHARE`, so a placement that did
-not hold is never "high". The city guard (`city_guard`): a placement whose footprint lands outside the city's own bounds, held or not,
-is never warped and never suggested; the version waits with `OUTSIDE_CITY` and no pairs (docs/LESSONS.md, the 1974 archive maps).
+not hold is never "high". The city guard (`city_guard`): a placement whose footprint lands outside the city's own bounds or outside the
+city's area (its centre within `CityArea.radius_m` of the city's centre), or whose scale is off the map's stated scale by more than
+`SCALE_SLACK`, held or not, is never warped and never suggested; the version waits with `off-place` and no pairs (docs/LESSONS.md, the
+1974 archive maps and the Buftea plans of 2026-12-06).
+Junctions and street points within `EDGE_INSET_SHARE` of a framed sheet's content edges are left out (the neat line crossing the
+streets, the margins' marks; an assembled canvas keeps all), and the content is the sheet inside its neat line with the line itself
+trimmed off (`frame.content_box`). Suggested pairs of a placement that did not hold are offered only when they spread over
+`MIN_SUGGEST_SPAN_PCT` of the map and the pairs held out of a fit agree with it within the gross limit (`vetted`); else none are
+offered (lesson of 2026-12-06: pins on the frame and title).
 """
 
 from dataclasses import dataclass, replace
@@ -22,17 +29,18 @@ from typing import Final
 
 import numpy
 
-from hcm_pipeline.geo import MercatorBox
+from hcm_pipeline.geo import MercatorBox, to_lnglat
 from hcm_pipeline.jobs import JobContext, StepResult
 from hcm_pipeline.placing import coarse, fine
-from hcm_pipeline.placing.checks import gross_m, in_quadrature
-from hcm_pipeline.placing.city_guard import CITY_CENTRE_MARGIN, lands_in_city
-from hcm_pipeline.placing.frame import find_frame
+from hcm_pipeline.placing.checks import gross_m, held_out, in_quadrature, span_pct
+from hcm_pipeline.placing.city_guard import CITY_CENTRE_MARGIN, area_note, lands_in_city
+from hcm_pipeline.placing.frame import content_box
 from hcm_pipeline.placing.fullres import native_plan, warp_composite
-from hcm_pipeline.placing.geometry import FloatArray, apply, scale_of
+from hcm_pipeline.placing.geometry import FloatArray, affine, apply, scale_of
 from hcm_pipeline.placing.output import Placement, finish, suggestions, wait_for_help
 from hcm_pipeline.placing.raster_io import Pair, Working, dpi_of, read_working
 from hcm_pipeline.placing.reference import Reference, city_window, references, window_resolution
+from hcm_pipeline.placing.replace_guard import OFF_PLACE
 from hcm_pipeline.placing.series import SeriesJob
 from hcm_pipeline.placing.stitched import retain_placed
 from hcm_pipeline.placing.streets import grey_of, street_network
@@ -59,6 +67,21 @@ OUTSIDE_CITY: Final = (
     "The best placement found lies outside the city, so no pairs are offered: add about four points of your own, or check the city's"
     " bounds in Settings."
 )
+# A placement more than this factor off the scale the map states is not the map's (a regional lock, a block pattern).
+SCALE_SLACK: Final = 1.5
+SCALE_NOTE: Final = (
+    "This map would be placed at {ratio:.1f} times the size its stated scale gives, so it is not offered: open the version and place a"
+    " few points in the georeferencer."
+)
+# Junctions this close to the content's edges (a share of its size) are the neat line's and the margins', not the streets'.
+EDGE_INSET_SHARE: Final = 0.03
+# Suggested pairs must spread over this share of the map, and at least `MIN_SUGGEST_CHECKS` held out of their fit must agree with it.
+MIN_SUGGEST_SPAN_PCT: Final = 25.0
+MIN_SUGGEST_CHECKS: Final = 3
+UNVETTED: Final = (
+    "The closest pairs found bunch in one part of the map or disagree with each other, so none are offered: add about four points of"
+    " your own in the georeferencer."
+)
 # A placement that did not hold scores its pairs' closeness times this: at most medium, never "high" (AUTO_GCP_MIN_CONFIDENCE 0.6).
 UNPROVEN_SHARE: Final = 0.55
 NO_REFERENCE: Final = "No reference could be read for this city (OpenStreetMap did not answer): retry later, or add about four points."
@@ -84,14 +107,20 @@ class Drawn:
 
 
 def _crop(working: Working) -> tuple[int, int, int, int]:
-    """The working copy's neat line as (left, top, right, bottom), or the whole copy when it has none."""
-    corners = find_frame(grey_of(working.image))
+    """The working copy's content as (left, top, right, bottom): inside its neat line with the line trimmed off, else inside its paper
+    margins (`frame.content_box`); the whole copy when that leaves nothing."""
+    left, top, right, bottom = content_box(grey_of(working.image))
     height, width = working.image.shape[:2]
-    if corners is None:
-        return 0, 0, width, height
-    left, top = numpy.floor(corners.min(axis=0)).astype(int)
-    right, bottom = numpy.ceil(corners.max(axis=0)).astype(int)
-    return max(0, left), max(0, top), min(width, right), min(height, bottom)
+    return (left, top, right, bottom) if right > left and bottom > top else (0, 0, width, height)
+
+
+def inside_edges(points: FloatArray, extent: tuple[float, float, float, float]) -> FloatArray:
+    """The `points` at least `EDGE_INSET_SHARE` of the extent's size inside each of its edges."""
+    left, top, right, bottom = extent
+    inset = EDGE_INSET_SHARE * max(right - left, bottom - top)
+    across = (points[:, 0] >= left + inset) & (points[:, 0] <= right - inset)
+    down = (points[:, 1] >= top + inset) & (points[:, 1] <= bottom - inset)
+    return points[across & down]
 
 
 def drawn_of(path: Path, name: str, size_px: int = WORKING_PX, framed: bool = True) -> Drawn:
@@ -103,9 +132,12 @@ def drawn_of(path: Path, name: str, size_px: int = WORKING_PX, framed: bool = Tr
     left, top, right, bottom = _crop(working) if framed else (0, 0, width, height)
     network = street_network(working.image[top:bottom, left:right])
     rows, cols = numpy.nonzero(network.skeleton)
+    extent = (float(left), float(top), float(right), float(bottom))
     points = numpy.column_stack((cols + 0.5 + left, rows + 0.5 + top)).astype(numpy.float64)
-    found = network.junctions() + numpy.array([left, top])
-    return Drawn(points, found, (float(left), float(top), float(right), float(bottom)), working.scale, path, name)
+    found = numpy.asarray(network.junctions(), numpy.float64).reshape(-1, 2) + numpy.array([left, top])
+    if framed:
+        points, found = inside_edges(points, extent), inside_edges(found, extent)
+    return Drawn(points, found, extent, working.scale, path, name)
 
 
 def known_metres_per_px(drawn: Drawn, scale: int | None, ground: float) -> float | None:
@@ -231,22 +263,62 @@ def _pairs(source: FloatArray, target: FloatArray, scale: float) -> list[Pair]:
     return [Pair(float(x * scale), float(y * scale), float(mx), float(my)) for (x, y), (mx, my) in zip(source, target, strict=True)]
 
 
+def _why(series: SeriesJob) -> tuple[str, str]:
+    """The reason and note of a placement that did not hold: `no-scale` when the map states no scale."""
+    return ("low-confidence", LOW_CONFIDENCE) if series.scale else ("no-scale", NO_SCALE)
+
+
 def _help(ctx: JobContext, series: SeriesJob, drawn: Drawn, found: Attempt) -> StepResult:
-    reason, note = ("low-confidence", LOW_CONFIDENCE) if series.scale else ("no-scale", NO_SCALE)
+    reason, note = _why(series)
     if found.coarse is None or found.reference is None:
         return wait_for_help(ctx, reason, note)
     reach = SUGGEST_REACH_PX * scale_of(found.coarse.matrix)
     source, target, closeness = fine.suggestion_pairs(drawn.junctions, found.reference.places, found.coarse.matrix, reach)
+    if not vetted(source, target, drawn.extent, _gross_mercator(series, target)):
+        ctx.log.warn(f"{drawn.name}: {len(source)} closest pairs bunch or disagree on held-out checks; none offered", ctx.step)
+        return wait_for_help(ctx, reason, UNVETTED)
     scores = [round(score * UNPROVEN_SHARE, 3) for score in closeness]
     return wait_for_help(ctx, reason, note, suggestions(ctx, _pairs(source, target, drawn.scale), scores, len(drawn.junctions)))
 
 
-def in_city(ctx: JobContext, drawn: Drawn, found: Attempt) -> bool:
-    """The city guard: the attempt's placement puts the map inside the city's own bounds (true when there is nothing to judge)."""
+def _gross_mercator(series: SeriesJob, target: FloatArray) -> float:
+    """The gross limit of the series' checks in Mercator metres where the pairs lie."""
+    ground = fine.ground_of(to_lnglat(*target.mean(axis=0))[1]) if len(target) else 1.0
+    return gross_m(series.scale) / ground
+
+
+def vetted(source: FloatArray, target: FloatArray, extent: tuple[float, float, float, float], gross: float) -> bool:
+    """Suggested pairs worth offering: they spread over `MIN_SUGGEST_SPAN_PCT` of the map, and an affine fitted on those outside the
+    held-out blocks puts at least `MIN_SUGGEST_CHECKS` held-out ones within `gross` (Mercator metres) of their places, at the median."""
+    if span_pct(source, extent) < MIN_SUGGEST_SPAN_PCT:
+        return False
+    held = held_out(source, extent)
+    matrix = affine(source[~held], target[~held])
+    if matrix is None or int(held.sum()) < MIN_SUGGEST_CHECKS:
+        return False
+    errors = numpy.hypot(*(apply(matrix, source[held]) - target[held]).T)
+    return float(numpy.median(errors)) <= gross
+
+
+def misplaced(ctx: JobContext, series: SeriesJob, drawn: Drawn, found: Attempt) -> str | None:
+    """The city guard: why the attempt's placement is not the map's (outside the city's bounds or area, or off its stated scale), in
+    one line; None when it may be (or there is nothing to judge)."""
     city = city_window(ctx, 0.0)
     if city is None or found.coarse is None:
-        return True
-    return lands_in_city(footprint(found.coarse.matrix, drawn, 0.0), city)
+        return None
+    box = footprint(found.coarse.matrix, drawn, 0.0)
+    if not lands_in_city(box, city):
+        return OUTSIDE_CITY
+    return area_note(ctx, box) or off_scale(series, drawn, found.coarse.matrix, city)
+
+
+def off_scale(series: SeriesJob, drawn: Drawn, matrix: FloatArray, city: MercatorBox) -> str | None:
+    """Why a placement's scale is not the map's stated one (more than `SCALE_SLACK` off), or None (also when no scale is known)."""
+    known = known_metres_per_px(drawn, series.scale, fine.ground_of(city.bounds().middle_lat))
+    if known is None:
+        return None
+    ratio = coarse.hypothesis_of(matrix).metres_per_px / known
+    return SCALE_NOTE.format(ratio=ratio) if not 1 / SCALE_SLACK <= ratio <= SCALE_SLACK else None
 
 
 def place_map(ctx: JobContext, series: SeriesJob, drawn: Drawn, method: str = "match", placed: int = 1) -> StepResult:
@@ -257,9 +329,10 @@ def place_map(ctx: JobContext, series: SeriesJob, drawn: Drawn, method: str = "m
     found = attempt(ctx, series, drawn, window)
     if found is None:
         return wait_for_help(ctx, "low-confidence", NO_REFERENCE)
-    if not in_city(ctx, drawn, found):
-        ctx.log.warn(f"{drawn.name}: the best placement lies outside the city's bounds; no pairs offered", ctx.step)
-        return wait_for_help(ctx, "low-confidence", OUTSIDE_CITY)
+    wrong = misplaced(ctx, series, drawn, found)
+    if wrong is not None:
+        ctx.log.warn(f"{drawn.name}: the best placement is not the map's ({wrong}); no pairs offered", ctx.step)
+        return wait_for_help(ctx, OFF_PLACE, wrong)
     held = found.held()
     if held is None:
         return _help(ctx, series, drawn, found)

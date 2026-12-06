@@ -21337,6 +21337,50 @@
             "notes": "The city guard (docs/LESSONS.md, the 1974 archive maps). Tests: pipeline/tests/unit/test_placing_single.py."
         },
         {
+            "id": "S-P20-HAPPY-CITY-AREA",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A district, city or region map keeps its place in the city's area",
+            "asserts": "the city's area is its centre (the bounds' middle without one) and half the bounds' shorter side on the ground, 3 to 12 km -> a district map 8 km out, a city plan and a regional map are not refused; a city without bounds has no area",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Lesson of 2026-12-06 (M20 §27). Tests: pipeline/tests/unit/test_placing_city_area.py."
+        },
+        {
+            "id": "S-P20-BAD-OFF-CITY-AREA",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A plan locked 15 km out, inside wide city bounds, waits off-place",
+            "asserts": "a Bucharest plan placed near Buftea or Otopeni (inside the live bounds 25.72-26.55 E, 44.15-44.74 N) -> the version waits with help off-place, a note naming the km from the city's centre and the georeferencer, no suggestions and no archive report; a placement 2.5 times off the stated scale is refused too; any matched (not embedded) warped placement outside the area waits the same way",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Lesson of 2026-12-06 (M20 §27). Tests: pipeline/tests/unit/test_placing_city_area.py."
+        },
+        {
+            "id": "S-P20-HAPPY-SUGGESTIONS-VETTED",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "Suggested pairs that spread and agree on held-out checks are offered",
+            "asserts": "pairs spread over the map whose held-out pairs agree with an affine of the others within the gross limit -> offered",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Lesson of 2026-12-06 (M20 §27). Tests: pipeline/tests/unit/test_placing_city_area.py."
+        },
+        {
+            "id": "S-P20-BAD-PINS-ON-FRAME",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "Suggested pins never sit on the neat line, the margins or the title block",
+            "asserts": "the content is the sheet inside its neat line with the line trimmed off and junctions within 3 % of its edges dropped -> no junction or street point near the frame or in the title block; pairs bunched in one part (under 25 % of the map) or scattered on held-out checks -> none offered, the version waits with a note saying to add four points",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Lesson of 2026-12-06 (M20 §27). Tests: pipeline/tests/unit/test_placing_city_area.py."
+        },
+        {
             "id": "S-P20-HAPPY-OWNER-PAIRS",
             "behaviour": "P20",
             "area": "pipeline",

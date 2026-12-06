@@ -110,7 +110,7 @@ export const en: Readonly<Record<AdminArchiveKey, string>> = {
     'adminArchive.help.frame-not-found': "the sheets' frame was not found",
     'adminArchive.help.no-scale': 'the map has no scale',
     'adminArchive.help.archive-missing': 'the computer no longer finds the files',
-    'adminArchive.help.off-place': 'it would land away from the map already on the site. Open the version and place a few points on it.',
+    'adminArchive.help.off-place': 'it would land outside the city, off its scale or away from the map on the site: place a few points.',
     'adminArchive.help.layout-check': 'the tiles wait for you to arrange them',
     'adminArchive.openVersion': 'Open {title}',
 } as const;

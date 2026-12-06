@@ -12,13 +12,13 @@ from pathlib import Path
 from typing import Final
 
 from hcm_pipeline.archive import model
-from hcm_pipeline.geo import to_lnglat, zoom_resolution
+from hcm_pipeline.geo import MercatorBox, to_lnglat, zoom_resolution
 from hcm_pipeline.georef.autogcp import MAX_SUGGESTIONS, GcpSuggestions
 from hcm_pipeline.georef.transforms import Gcp
 from hcm_pipeline.jobs import Done, JobContext, Waiting
 from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.placing.checks import Checked
-from hcm_pipeline.placing.city_guard import bounded_pairs
+from hcm_pipeline.placing.city_guard import area_note, bounded_pairs
 from hcm_pipeline.placing.raster_io import Pair
 from hcm_pipeline.placing.replace_guard import OFF_PLACE, guard_note, raster_box
 from hcm_pipeline.store import DELETE
@@ -29,6 +29,8 @@ JUNCTIONS: Final = "junctions"
 LAYOUT_ANSWER: Final = "layoutAnswer"
 # The owner's pairs (`placing/owner.py`): their call, never the replacing guard's.
 OWNER_PAIRS: Final = "gcps"
+# A file's own georeference (`placing/embedded.py`) may cover the region around the city: only the replacing guard judges it.
+EMBEDDED: Final = "embedded"
 
 
 def param_int(params: Mapping[str, object], name: str, default: int | None = None) -> int | None:
@@ -90,13 +92,21 @@ class Placement:
 
 def finish(ctx: JobContext, placement: Placement, warped: Path, placed: int) -> Done | Waiting:
     """The series' `warped.tif` published beside the job's files and its report and placed count written on the version; an automatic
-    placement of a layer's next version that lands away from the live one waits for points instead (`replace_guard`, M20 §26)."""
-    note = None if placement.method == OWNER_PAIRS else guard_note(ctx, raster_box(warped))
+    placement of a layer's next version that lands away from the live one, or one matched by its streets whose centre lies outside the
+    city's area (`city_guard.area_note`, lesson of 2026-12-06), waits for points instead (`off-place`, M20 §26)."""
+    note = None if placement.method == OWNER_PAIRS else guarded(ctx, raster_box(warped), placement.method)
     if note is not None:
         return wait_for_help(ctx, OFF_PLACE, note)
     ctx.update_version({"archive": placement.as_record(), "source.placedCount": placed})
     ctx.log.info(f"placed by {placement.method}: {placed} parts, {placement.checked.count} checks", ctx.step)
     return publish_warped(ctx, warped)
+
+
+def guarded(ctx: JobContext, box: MercatorBox, method: str) -> str | None:
+    """Why an automatic placement on `box` is not offered: outside the city's area (any method but a file's own georeference), or away
+    from the layer's live version; None when it may be."""
+    outside = None if method == EMBEDDED else area_note(ctx, box)
+    return outside or guard_note(ctx, box)
 
 
 def wait_for_help(
