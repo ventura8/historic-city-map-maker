@@ -21359,6 +21359,28 @@
             "notes": "2026-11-10 live bug (docs/LESSONS.md). Tests: pipeline/tests/unit/test_placing_owner.py."
         },
         {
+            "id": "S-P20-HAPPY-REPLACE-SEEDED",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A sharper scan replacing a placed layer is placed from the live version's pairs",
+            "asserts": "the live version's pairs move to the new scan by the size ratio, or by the image match for a cropped scan; the warp lands within 15 m of the live footprint; archive and georef method gcps (waits for approval)",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-06 live bug (docs/LESSONS.md 872, M20 §26). Tests: pipeline/tests/unit/test_placing_replacing.py."
+        },
+        {
+            "id": "S-P20-BAD-REPLACE-OFF-PLACE",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A replacing placement that lands away from the live layer waits for points",
+            "asserts": "seeded pairs or an automatic match 15 km from the live footprint: no archive report, no warped file, needs_gcps with help.reason off-place and a note saying how far",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-06 live bug (docs/LESSONS.md 872, M20 §26). Tests: pipeline/tests/unit/test_placing_replacing.py."
+        },
+        {
             "id": "S-P20-HAPPY-SINGLE-FULLRES",
             "behaviour": "P20",
             "area": "pipeline",

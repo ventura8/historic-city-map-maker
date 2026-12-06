@@ -20,12 +20,15 @@ from hcm_pipeline.native_resolution import publish_warped
 from hcm_pipeline.placing.checks import Checked
 from hcm_pipeline.placing.city_guard import bounded_pairs
 from hcm_pipeline.placing.raster_io import Pair
+from hcm_pipeline.placing.replace_guard import OFF_PLACE, guard_note, raster_box
 from hcm_pipeline.store import DELETE
 
 DEFAULT_MAXZOOM: Final = 18
 ARCHIVE_MAX_ZOOM: Final = 21
 JUNCTIONS: Final = "junctions"
 LAYOUT_ANSWER: Final = "layoutAnswer"
+# The owner's pairs (`placing/owner.py`): their call, never the replacing guard's.
+OWNER_PAIRS: Final = "gcps"
 
 
 def param_int(params: Mapping[str, object], name: str, default: int | None = None) -> int | None:
@@ -85,8 +88,12 @@ class Placement:
         return None if self.checked.residuals is None else self.checked.residuals.as_record()
 
 
-def finish(ctx: JobContext, placement: Placement, warped: Path, placed: int) -> Done:
-    """The series' `warped.tif` published beside the job's files and its report and placed count written on the version."""
+def finish(ctx: JobContext, placement: Placement, warped: Path, placed: int) -> Done | Waiting:
+    """The series' `warped.tif` published beside the job's files and its report and placed count written on the version; an automatic
+    placement of a layer's next version that lands away from the live one waits for points instead (`replace_guard`, M20 §26)."""
+    note = None if placement.method == OWNER_PAIRS else guard_note(ctx, raster_box(warped))
+    if note is not None:
+        return wait_for_help(ctx, OFF_PLACE, note)
     ctx.update_version({"archive": placement.as_record(), "source.placedCount": placed})
     ctx.log.info(f"placed by {placement.method}: {placed} parts, {placement.checked.count} checks", ctx.step)
     return publish_warped(ctx, warped)

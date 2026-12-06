@@ -9,7 +9,8 @@ pairs on the parked series (`imagery.saveGcps`: the version's `georef`, `method:
 (`placing/owner.py`) and never runs the class's placer again: it only parked the series once more (2026-11-10). A series stitched
 again (`restitch` in its job's parameters, DECISIONS §216) is first laid on its overview again (`placing/restitch.py`). **Fix the tiles**
 (`relayout`, M20 §19.13, `functions/src/imagery/relayout.ts`) lays a placed series out again from its sheets, whatever its class, and
-waits for its owner in the tile wizard (`layout-check`), with the owner's earlier layout as its first preview when it had one.
+waits for its owner in the tile wizard (`layout-check`), with the owner's earlier layout as its first preview when it had one. A single
+map imported over a layer whose live version has accepted pairs is placed from those pairs (`placing/replacing.py`, M20 §26).
 """
 
 from collections.abc import Mapping
@@ -17,7 +18,7 @@ from typing import Final, Protocol
 
 from hcm_pipeline.documents import GeorefInfo
 from hcm_pipeline.jobs import JobContext, StepResult
-from hcm_pipeline.placing import autoplace, owner_layout, restitch
+from hcm_pipeline.placing import autoplace, owner_layout, replacing, restitch
 from hcm_pipeline.placing.embedded import EmbeddedPlacer
 from hcm_pipeline.placing.grid import GridPlacer
 from hcm_pipeline.placing.maps import AtlasPlacer, PiecesPlacer, SinglePlacer, paged
@@ -61,6 +62,11 @@ class PlaceStep:
             return self._from_pairs(ctx, pairs)
         if ctx.job.params.get(RELAYOUT) is True:
             return relaid(ctx)
+        # A replacing version of a placed single map starts from the live version's pairs (M20 §26); every automatic placement
+        # of a layer's next version meets the replacing guard in `finish` (§26).
+        seeded = replacing.seed(ctx)
+        if seeded is not None:
+            return seeded
         placer = self._placers.get(text_param(ctx.job.params, "class"))
         if placer is None:
             return wait_for_help(ctx, "no-path", NO_PATH_NOTE)

@@ -99,9 +99,18 @@ export const RIGHTS_STATES = ['clear', 'needs-confirmation', 'do-not-publish'] a
 /**
  * Why an item waits for a person (the owner's standing rule of 2026-11-09: every importer falls back to one guided
  * "Help calibrate" queue). A small record the queue's own design adopts: what is missing, in one line. `layout-check`: the tile layout's
- * verdict is `check` or `poor` (`imagery-tiles.ts`), so the series waits for the tile-import wizard instead of a doubtful mosaic.
+ * verdict is `check` or `poor` (`imagery-tiles.ts`), so the series waits for the tile-import wizard instead of a doubtful mosaic. `off-place`: a layer's next version would land
+ * more than 1 km from its live version, or cover a very different area (M20 §26), so it is never offered as good.
  */
-export const HELP_REASONS = ['no-path', 'low-confidence', 'frame-not-found', 'no-scale', 'archive-missing', 'layout-check'] as const;
+export const HELP_REASONS = [
+    'no-path',
+    'low-confidence',
+    'frame-not-found',
+    'no-scale',
+    'archive-missing',
+    'layout-check',
+    'off-place',
+] as const;
 
 const archiveYearSchema = z.number().int().min(ARCHIVE_MIN_YEAR).max(2100);
 

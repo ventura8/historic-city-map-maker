@@ -111,5 +111,6 @@ export const fr: Readonly<Partial<Record<AdminArchiveKey, string>>> = {
     'adminArchive.help.frame-not-found': "the sheets' frame was not found",
     'adminArchive.help.no-scale': 'la carte n’a pas d’échelle.',
     'adminArchive.help.archive-missing': 'l’ordinateur ne trouve plus les fichiers.',
+    'adminArchive.help.off-place': 'elle tomberait loin de la carte déjà sur le site. Ouvrez la version et placez-y quelques points.',
     'adminArchive.openVersion': 'Ouvrir {title}',
 };
