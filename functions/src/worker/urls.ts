@@ -3,10 +3,12 @@ import '../global-options.js';
 import {
     FIRESTORE_PATHS,
     WORKER_URL_SECONDS,
+    layerDocSchema,
     layerVersionDocSchema,
     type CallableRequest,
     type CallableResponse,
     type JobDoc,
+    type LayerVersionDoc,
 } from '@hcm/shared';
 
 import type { VerifiedCaller } from '../api/access.js';
@@ -42,14 +44,58 @@ async function inputScans(deps: UrlsDeps, cityId: string, job: JobDoc): Promise<
     return inputs.flatMap((input) => input?.scan?.path ?? []);
 }
 
-/** The objects of the job's run: its version's folder (the version's layer) and the inputs its parameters name. */
+/** The run a replacing archive series makes: its city, job, version and the version's layer. */
+interface Replacing {
+    readonly cityId: string;
+    readonly job: JobDoc;
+    readonly versionId: string;
+    readonly layerId: string;
+}
+
+/** A live version's scan path when the version is of `layerId` and its scan lies in that layer's folder of this city, else undefined. */
+function ownScanOf(live: LayerVersionDoc | undefined, { cityId, layerId }: Replacing): string | undefined {
+    if (live?.layerId !== layerId || live.scan === undefined) {
+        return undefined;
+    }
+    return live.scan.path.startsWith(`rasters/${cityId}/${layerId}/`) ? live.scan.path : undefined;
+}
+
+/** The layer's live version (`currentVersion`) when it is another version than the run's own, else undefined. */
+async function liveIdOf(deps: UrlsDeps, { cityId, versionId, layerId }: Replacing): Promise<string | undefined> {
+    const liveId = (await deps.documents.get(FIRESTORE_PATHS.layer(cityId, layerId), layerDocSchema))?.currentVersion;
+    return liveId === versionId ? undefined : liveId;
+}
+
+/**
+ * M20 §26 (live 2026-12-06, job `ar-mxbtfxey-s-30a9e6e44c86`): a replacing archive series seeds its pairs from the layer's live
+ * version (`pipeline/src/hcm_pipeline/placing/replacing.py`), so it reads that version's scan. Only an archive series, only the live
+ * version (`currentVersion`) of the layer its own version belongs to, never itself, only a scan in that layer's folder of this city;
+ * read only (`mayWrite` names the run's own files alone).
+ */
+async function replacedScans(deps: UrlsDeps, run: Replacing): Promise<string[]> {
+    const liveId = run.job.type === 'archive-series' ? await liveIdOf(deps, run) : undefined;
+    if (liveId === undefined) {
+        return [];
+    }
+    const path = ownScanOf(await deps.documents.get(FIRESTORE_PATHS.layerVersion(run.cityId, liveId), layerVersionDocSchema), run);
+    return path === undefined ? [] : [path];
+}
+
+/**
+ * The objects of the job's run: its version's folder (the version's layer), the inputs its parameters name and, for a replacing
+ * archive series, the live version's scan.
+ */
 async function objectScope(deps: UrlsDeps, cityId: string, jobId: string, job: JobDoc): Promise<ObjectScope> {
     const versionId = versionIdOf(jobId, job);
     const version = await deps.documents.get(FIRESTORE_PATHS.layerVersion(cityId, versionId), layerVersionDocSchema);
     if (version === undefined) {
         throw new ApiError('apiError.notFound');
     }
-    return { cityId, jobId, layerId: version.layerId, versionId, job, inputScans: await inputScans(deps, cityId, job) };
+    const [inputs, replaced] = await Promise.all([
+        inputScans(deps, cityId, job),
+        replacedScans(deps, { cityId, job, versionId, layerId: version.layerId }),
+    ]);
+    return { cityId, jobId, layerId: version.layerId, versionId, job, inputScans: [...inputs, ...replaced] };
 }
 
 /** True when the run may have `object` signed: a read of its files or inputs, a typed write of one of its version's files. */

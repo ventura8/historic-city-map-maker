@@ -46,6 +46,8 @@ WAIT_SECONDS: Final = 30.0
 PROGRESS_SECONDS: Final = 15.0
 # The most archives one `wanted` names (`WORKER_ARCHIVES_MAX` on the server).
 ARCHIVES_MAX: Final = 200
+# `worker.archiveCopy`'s answer once the job no longer takes a copy (`functions/src/worker/archive-copy.ts`).
+REFUSED: Final = "apiError.worker.refused"
 
 
 def _duty_of(answer: Mapping[str, object]) -> Mapping[str, object] | None:
@@ -142,12 +144,20 @@ class Sharer:
         try:
             self._sender.send(self._city, duty, pacing)
         except CALL_ERRORS as error:
-            # A refused progress or done: the job no longer takes a copy (claimed, cancelled); the next ask names another.
-            LOG.warning("the copy for job %s ended: %s", duty.get("jobId"), error)
+            _ended(duty, error)
 
     def _progress(self, job_id: str, sent: int, total: int) -> None:
         progress = {"kind": "progress", "sentBytes": sent, "totalBytes": total}
         self._api.call(ARCHIVE_COPY, {**JobIds(self._city, self._worker, job_id).body(), "copy": progress})
+
+
+def _ended(duty: Mapping[str, object], error: Exception) -> None:
+    """Why a copy stopped part way. A refusal is expected (lesson 874): the series was claimed by a computer (its holder included),
+    paused or cancelled while it was being sent, so it no longer takes a copy; the next ask names another. Anything else is a fault."""
+    if isinstance(error, WorkerApiError) and error.code == REFUSED:
+        LOG.info("job %s no longer takes a copy (claimed by a computer, paused or cancelled meanwhile): stopped sending", duty.get("jobId"))
+        return
+    LOG.warning("the copy for job %s ended: %s", duty.get("jobId"), error)
 
 
 def sharer(api: WorkerApi, city_id: str, worker_id: str, store: ArchiveStore, signed: httpx.Client) -> Sharer:

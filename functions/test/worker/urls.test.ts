@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import { urlsFunction } from '../../src/worker/urls.js';
 import { failureOf } from '../admin/world.js';
-import { renderedVersion, seedGuard, seedVersion } from '../imagery/world.js';
+import { renderedVersion, seedGuard, seedLayer, seedVersion } from '../imagery/world.js';
 import { CITY, ENTITY, FOLDER, JOB, LAYER, NOW, WORKER, callAs, seedHeld, workerWorld, type WorkerWorld } from './world.js';
 
 const EXPIRES = new Date(Date.parse(NOW) + WORKER_URL_SECONDS * 1000).toISOString();
@@ -73,6 +73,77 @@ describe('worker.urls objects of a join (M8)', () => {
         await expect(codeOf(objects(world, [{ path: `rasters/${CITY}/layer-f039/im-f039/cog.tif`, method: 'GET' }]))).resolves.toBe(
             'apiError.worker.refused',
         );
+    });
+});
+
+describe('worker.urls objects of a replacing archive series (M20 §26)', () => {
+    const LIVE = 'ar-live-0001';
+    const LIVE_SCAN = `rasters/${CITY}/${LAYER}/${LIVE}/scan.tif`;
+    const SERIES = {
+        type: 'archive-series' as const,
+        params: {
+            archiveId: 'a-0123456789ab',
+            seriesId: 's-0123456789ab',
+            class: 'single',
+            sheets: 1,
+            encoding: 'grey',
+            order: 0,
+            referenceLayerIds: [],
+        },
+    };
+
+    function scanAt(path: string) {
+        return { path, width: 10, height: 10, sha256: 'a'.repeat(64), previewPath: 'p', previewScale: 1 };
+    }
+
+    /** The held series on `LAYER`, the layer's live version `LIVE` with its scan (each part overridable; `current: null`: none). */
+    async function replacing(
+        live: { readonly current?: string | null; readonly layerId?: string; readonly scan?: string } = {},
+        job: Parameters<typeof seedHeld>[1] = SERIES,
+    ): Promise<WorkerWorld> {
+        const world = await held(job);
+        const current = live.current === undefined ? LIVE : live.current;
+        await seedLayer(world, LAYER, current === null ? {} : { currentVersion: current });
+        await seedVersion(
+            world,
+            LIVE,
+            renderedVersion({ jobId: LIVE, layerId: live.layerId ?? LAYER, scan: scanAt(live.scan ?? LIVE_SCAN) }),
+        );
+        world.deps.blobs.put('private', LIVE_SCAN, new Uint8Array([1]), { contentType: 'image/tiff' });
+        return world;
+    }
+
+    it('happyPath_theLiveVersionsScanIsSignedForReadingToSeedThePairs @S-A120-HAPPY-REPLACE-LIVE-SCAN', async () => {
+        const world = await replacing();
+
+        const answer = await objects(world, [{ path: LIVE_SCAN, method: 'GET' }]);
+
+        expect(answer.objects).toMatchObject([{ path: LIVE_SCAN, method: 'GET', exists: true }]);
+    });
+
+    it('badPath_theLiveVersionsScanIsNeverSignedForWriting @S-A120-BAD-REPLACE-LIVE-SCAN', async () => {
+        const world = await replacing();
+
+        await expect(codeOf(objects(world, [{ path: LIVE_SCAN, method: 'PUT', contentType: 'image/tiff' }]))).resolves.toBe(
+            'apiError.worker.refused',
+        );
+        await expect(codeOf(objects(world, [{ path: `rasters/${CITY}/${LAYER}/${LIVE}/cog.tif`, method: 'GET' }]))).resolves.toBe(
+            'apiError.worker.refused',
+        );
+        expect(world.signer.signed).toEqual([]);
+    });
+
+    it.each<[string, Parameters<typeof replacing>[0], Parameters<typeof seedHeld>[1]]>([
+        ['aJobThatIsNotAnArchiveSeries', {}, {}],
+        ['aLayerWithNoLiveVersion', { current: null }, SERIES],
+        ['aLiveVersionThatIsTheJobsOwn', { current: JOB }, SERIES],
+        ['aLiveVersionOfAnotherLayer', { layerId: 'another-layer' }, SERIES],
+        ['aLiveScanOutsideItsLayersFolder', { scan: `rasters/${CITY}/another-layer/${LIVE}/scan.tif` }, SERIES],
+    ])('badPath_%sGetsNoAddressForTheLiveScan @S-A120-BAD-REPLACE-LIVE-SCAN', async (_name, live, job) => {
+        const world = await replacing(live, job);
+
+        await expect(codeOf(objects(world, [{ path: LIVE_SCAN, method: 'GET' }]))).resolves.toBe('apiError.worker.refused');
+        expect(world.signer.signed).toEqual([]);
     });
 });
 

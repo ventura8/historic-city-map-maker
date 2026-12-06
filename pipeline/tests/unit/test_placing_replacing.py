@@ -5,14 +5,17 @@ from pathlib import Path
 
 import cv2
 import numpy
+import pytest
 from hcm_pipeline.documents import GeorefInfo, ScanInfo
 from hcm_pipeline.geo import MercatorBox, to_lnglat
 from hcm_pipeline.georef.transforms import Gcp
-from hcm_pipeline.jobs import Done, JobContext, Waiting
+from hcm_pipeline.jobs import CancelledRunError, Done, JobContext, Waiting
+from hcm_pipeline.objects import GcsObjectStore, ObjectInfo
 from hcm_pipeline.placing import replacing
 from hcm_pipeline.placing.replace_guard import FAR_NOTE, OFF_PLACE, SIZE_NOTE, guard_note, live_box, off_by, raster_box
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.steps.place import PlaceStep
+from hcm_pipeline.worker.api import WorkerApiError
 
 from tests.fakes.world import CITY, LAYER_ID, PipelineWorld
 from tests.synthetic.town import Drawing, draw_map, placement, town_lines, write_map
@@ -200,6 +203,50 @@ def test_happy_path_a_new_layer_or_an_unplaced_live_version_seeds_nothing(world:
     assert guard_note(ctx, footprint(drawing())) is None
     world.store.seed(f"cities/{CITY}/layers/{LAYER_ID}", {"currentVersion": ctx.version.id})
     assert replacing.replaced_of(ctx) is None
+
+
+def refuse_live_scan(monkeypatch: pytest.MonkeyPatch, error: Exception) -> None:
+    """Every download of the live version's scan fails with `error` (live 2026-12-06: the worker's signed-URL callable refused it)."""
+    download = GcsObjectStore.download_file
+
+    def refusing(store: GcsObjectStore, object_path: str, local: Path) -> ObjectInfo:
+        if f"/{LIVE}/" in object_path:
+            raise error
+        return download(store, object_path, local)
+
+    monkeypatch.setattr(GcsObjectStore, "download_file", refusing)
+
+
+def test_bad_path_a_live_scan_that_cannot_be_read_falls_back_to_the_placer(
+    world: PipelineWorld, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Scenarios: S-P20-BAD-REPLACE-SEED-UNREADABLE"""
+    # A cropped scan: the size ratio does not apply, so the image match must read the live version's scan, which is refused.
+    ctx = series_context(world, tmp_path, ["Harti/plan taiat.tif"], PARAMS)
+    sharper(ctx, "Harti/plan taiat.tif", crop_px=60)
+    with_live(world, ctx, tmp_path)
+    refuse_live_scan(monkeypatch, WorkerApiError("apiError.worker.refused", "not one of the job's objects"))
+
+    assert replacing.seed(ctx) is None
+    result = PlaceStep().run(ctx)
+
+    assert isinstance(result, (Done, Waiting))
+    warned = [line for line in world.log_lines() if LIVE in line]
+    assert warned
+    assert "WorkerApiError" in warned[0]
+    assert "apiError.worker.refused" in warned[0]
+
+
+def test_bad_path_a_stop_while_reading_the_live_scan_still_stops_the_run(
+    world: PipelineWorld, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = series_context(world, tmp_path, ["Harti/plan taiat.tif"], PARAMS)
+    sharper(ctx, "Harti/plan taiat.tif", crop_px=60)
+    with_live(world, ctx, tmp_path)
+    refuse_live_scan(monkeypatch, CancelledRunError("cancelled"))
+
+    with pytest.raises(CancelledRunError):
+        replacing.seed(ctx)
 
 
 def test_raster_box_reads_a_north_up_footprint(tmp_path: Path) -> None:

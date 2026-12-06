@@ -7,6 +7,11 @@ features, RANSAC similarity) between the two scans read small. The first mapping
 (`replace_guard`) warps the series through those pairs (`placing/owner.py`): the report's method is `gcps`, so it always waits for
 the owner's approval and never publishes itself. When no mapping lands there, the version waits for points (`off-place`); when
 there is nothing to seed from (a new layer, a live version without pairs, a PDF, another class), the class's placer runs.
+
+Seeding never fails the job (live 2026-12-06, job `ar-mxbtfxey-s-30a9e6e44c86`: the worker's signed-URL callable refused the live
+version's scan and the job crashed in `place`). When the live version's scan cannot be staged or matched, the job log says which
+version and why, and the class's placer runs instead, unless the size ratio's pairs already landed. A stop, a cancel or a full disk
+still end the run as they always do.
 """
 
 from collections.abc import Iterator, Mapping, Sequence
@@ -23,7 +28,7 @@ from hcm_pipeline.contract import MIN_GCPS
 from hcm_pipeline.documents import GeorefInfo, ScanInfo, Version
 from hcm_pipeline.geo import FloatArray, MercatorBox
 from hcm_pipeline.georef.transforms import Fit, Gcp, enabled_gcps, fit
-from hcm_pipeline.jobs import JobContext, StepResult
+from hcm_pipeline.jobs import JobContext, NoRoomError, RunStoppedError, StepResult
 from hcm_pipeline.placing.output import wait_for_help
 from hcm_pipeline.placing.owner import OWNER_METHOD, place_from_pairs
 from hcm_pipeline.placing.raster_io import UInt8Array, read_working, tiled_copy
@@ -43,6 +48,7 @@ MATCH_RANSAC_PX: Final = 3.0
 COLOUR_DIMS: Final = 3
 KNN: Final = 2
 SEED_SCAN: Final = "seed-scan.tif"
+UNMATCHED: Final = "The scan of version {version} could not be read to seed this one ({why}), so the usual placement runs instead."
 NOTHING_LANDS: Final = "The pairs of the map already on the site do not fit this scan where that map lies: " + (
     "open the version and place a few points in the georeferencer."
 )
@@ -162,15 +168,36 @@ def matched(old_path: Path, new_path: Path, max_px: int = MATCH_PX) -> Matrix | 
     return numpy.column_stack((linear, small[:, 2] * new.scale))
 
 
+class SeedUnreadableError(RuntimeError):
+    """The live version's scan could not be staged or matched: the class's placer runs instead (the job log says why)."""
+
+
+def _match(ctx: JobContext, replaced: Replaced, new_path: Path) -> Matrix | None:
+    """The image match against the live version's scan; `SeedUnreadableError` when it cannot be read or matched."""
+    try:
+        return matched(ctx.stage(replaced.scan.path, "replaced-scan.tif"), new_path)
+    except RunStoppedError, NoRoomError:
+        raise
+    except Exception as error:  # a refused signed URL, a broken download or an unreadable scan: the placer runs instead
+        why = f"{type(error).__name__}: {error}"
+        ctx.log.warn(UNMATCHED.format(version=replaced.version_id, why=why), ctx.step)
+        raise SeedUnreadableError(why) from error
+
+
 def candidates(ctx: JobContext, replaced: Replaced, new_path: Path) -> Iterator[tuple[str, tuple[Gcp, ...]]]:
     """The seeded pairs by each way that applies, in order: the size ratio, then the image match (read only when asked for)."""
     old_size, new_size = (replaced.scan.width, replaced.scan.height), scan_size(new_path)
     gcps = tuple(enabled_gcps(replaced.georef.gcps))
     if same_aspect(old_size, new_size):
         yield "size", scaled(gcps, old_size, new_size)
-    matrix = matched(ctx.stage(replaced.scan.path, "replaced-scan.tif"), new_path)
+    matrix = _match(ctx, replaced, new_path)
     if matrix is not None:
         yield "match", moved(gcps, matrix)
+
+
+def _landed(replaced: Replaced, found: Iterator[tuple[str, tuple[Gcp, ...]]], size: tuple[int, int]) -> tuple[str, tuple[Gcp, ...]] | None:
+    """The first seeded pairs whose fit lands where the live version lies (the image match read only when the size ratio's do not)."""
+    return next(((how, gcps) for how, gcps in found if _landing(replaced, gcps, size) is not None), None)
 
 
 def footprint(fitted: Fit, size: tuple[int, int]) -> MercatorBox:
@@ -207,7 +234,8 @@ def _with_scan(ctx: JobContext, sheet: Path) -> JobContext:
 
 
 def seed(ctx: JobContext) -> StepResult | None:
-    """A replacing single map placed from the live version's pairs, or parked when none lands there; None: nothing to seed from."""
+    """A replacing single map placed from the live version's pairs, or parked when none lands there; None: nothing to seed from, or
+    the live version's scan could not be read (the class's placer runs)."""
     sheet = _sheet(ctx)
     if sheet is None:
         return None
@@ -215,11 +243,14 @@ def seed(ctx: JobContext) -> StepResult | None:
     return None if replaced is None else _seeded(ctx, sheet, replaced)
 
 
-def _seeded(ctx: JobContext, sheet: Path, replaced: Replaced) -> StepResult:
-    size = scan_size(sheet)
-    for how, gcps in candidates(ctx, replaced, sheet):
-        if _landing(replaced, gcps, size) is not None:
-            ctx.log.info(f"{len(gcps)} pairs seeded from version {replaced.version_id} by {how}", ctx.step)
-            return place_from_pairs(_with_scan(ctx, sheet), GeorefInfo(OWNER_METHOD, replaced.georef.transform, gcps))
+def _seeded(ctx: JobContext, sheet: Path, replaced: Replaced) -> StepResult | None:
+    try:
+        landed = _landed(replaced, candidates(ctx, replaced, sheet), scan_size(sheet))
+    except SeedUnreadableError:
+        return None
+    if landed is not None:
+        how, gcps = landed
+        ctx.log.info(f"{len(gcps)} pairs seeded from version {replaced.version_id} by {how}", ctx.step)
+        return place_from_pairs(_with_scan(ctx, sheet), GeorefInfo(OWNER_METHOD, replaced.georef.transform, gcps))
     _with_scan(ctx, sheet)
     return wait_for_help(ctx, OFF_PLACE, NOTHING_LANDS)

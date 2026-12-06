@@ -272,7 +272,8 @@ export interface ObjectScope {
     readonly job: JobDoc;
     /**
      * M8: the scans its input versions name. A version with new points keeps the scan of the one it was based on, in that one's
-     * folder (`imagery/regeoref.ts`, which never copies it), so a version's id does not say where its scan lies.
+     * folder (`imagery/regeoref.ts`, which never copies it), so a version's id does not say where its scan lies. M20 §26: a
+     * replacing archive series also reads its layer's live version's scan (`urls.ts` `replacedScans`).
      */
     readonly inputScans: readonly string[];
 }

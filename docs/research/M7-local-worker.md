@@ -195,7 +195,9 @@ writes. A finished job (`succeeded`, `failed`, `cancelled`) takes no more writes
 Objects (`worker.urls`): GET `rasters/C/L/V/*`, `rasters/C/L/<basedOn>/scan.tif` (`regeoref`), each
 `rasters/C/<part.layerId>/<part.versionId>/scan.tif` (`layer-join`, M8), the job's `params.uploadPath` (`geotiff-import`), and
 `rasters/C/<any layer>/<any version>/align.tif` (M15: each proved frame's image at 5 m, which a later frame's film ties are
-measured on); PUT `rasters/C/L/V/<VERSION_FILES>` only. Nothing else: the delivery, the scratch
+measured on), and for an `archive-series` the scan of its layer's live version (`currentVersion` of `cities/C/layers/L`, another
+version than `V`, its `scan.path` inside `rasters/C/L/`: M20 §26, which seeds a replacing version's pairs from it; lesson 874,
+`S-A120-HAPPY-REPLACE-LIVE-SCAN`, `S-A120-BAD-REPLACE-LIVE-SCAN`); PUT `rasters/C/L/V/<VERSION_FILES>` only. Nothing else: the delivery, the scratch
 and the reference cache (since M15 *Terrain* also the city's Copernicus DEM surface, which the worker reads from the public tiles itself,
 like Sentinel-2's) stay on the computer, so no signed URL ever names them.
 

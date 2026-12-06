@@ -15,6 +15,7 @@ from hcm_pipeline.archive.copy import ShareStoppedError
 from hcm_pipeline.archive.intake import ArchiveStore
 from hcm_pipeline.archive.model import Probe
 from hcm_pipeline.governor.budget import Budget
+from hcm_pipeline.worker import sharing
 from hcm_pipeline.worker.api import WorkerApi
 from hcm_pipeline.worker.sharing import (
     AGAIN_SECONDS,
@@ -35,9 +36,11 @@ WORKER = "w-0123456789abcdef"
 class Server:
     """`worker.archiveCopy` and the signed PUTs as the sharing thread meets them; `wanted` answers `answer`."""
 
-    def __init__(self, answer: dict[str, object] | None = None, refuse_progress: bool = False) -> None:
+    def __init__(
+        self, answer: dict[str, object] | None = None, refuse_progress: bool = False, code: str = "apiError.worker.refused"
+    ) -> None:
         self.answer = answer if answer is not None else {"idle": "nothing", "computers": 1}
-        self.refuse_progress = refuse_progress
+        self.refuse_progress, self.code = refuse_progress, code
         self.calls: list[dict[str, object]] = []
         self.puts: list[str] = []
 
@@ -53,7 +56,7 @@ class Server:
         if copy["kind"] == "wanted":
             return httpx.Response(200, json={"result": self.answer})
         if copy["kind"] == "progress" and self.refuse_progress:
-            refusal = {"message": "no", "status": "FAILED_PRECONDITION", "details": {"code": "apiError.worker.refused"}}
+            refusal = {"message": "no", "status": "FAILED_PRECONDITION", "details": {"code": self.code}}
             return httpx.Response(400, json={"error": refusal})
         if copy["kind"] in ("progress", "done"):
             return httpx.Response(200, json={"result": {"status": "queued"}})
@@ -142,6 +145,24 @@ def test_bad_path_a_refused_ask_or_a_refused_progress_ends_quietly(tmp_path: Pat
     other, _archive, _series = built(broken, tmp_path / "other")
     broken.answer = {"copy": "not a copy"}
     assert other.once() == IDLE_SECONDS
+
+
+@pytest.mark.parametrize(("code", "level"), [("apiError.worker.refused", "info"), ("apiError.guardPaused", "warning")])
+def test_bad_path_a_copy_refused_part_way_says_why(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, code: str, level: str) -> None:
+    """Lesson 874: a series claimed, paused or cancelled while it is sent is an expected end (info); any other refusal a warning."""
+    said: list[tuple[str, str]] = []
+    for name in ("info", "warning"):
+        monkeypatch.setattr(sharing.LOG, name, lambda message, *args, name=name: said.append((name, message % args)))
+    server = Server(refuse_progress=True, code=code)
+    made, archive_id, series_id = built(server, tmp_path)
+    server.answer = {"copy": {"jobId": "ar-series", "archiveId": archive_id, "seriesId": series_id}, "computers": 1}
+
+    assert made.once() == AGAIN_SECONDS
+
+    ended = said[-1]
+    assert ended[0] == level
+    assert "ar-series" in ended[1]
+    assert ("no longer takes a copy" in ended[1]) == (level == "info")
 
 
 def test_bad_path_a_server_that_fails_is_asked_again_later(tmp_path: Path) -> None:

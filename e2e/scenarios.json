@@ -20391,6 +20391,28 @@
             "notes": "M20 §8 item 9. Tests: e2e/admin/specs/imagery/archive.spec.ts, packages/admin/test/archive/feed.test.ts, packages/ui/test/admin/archive/archive.test.ts. packages/ui/test/admin/archive/layer-choice.test.ts."
         },
         {
+            "id": "S-A120-HAPPY-REPLACE-LIVE-SCAN",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "happy",
+            "title": "A replacing archive series may read its layer's live scan on the owner's computer",
+            "asserts": "worker.urls GET of the layer's currentVersion scan (rasters/C/L/<live>/scan.tif) for a held archive-series job of that layer -> a signed URL with exists true",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "2026-12-06 live bug (docs/LESSONS.md 874, M20 §26, M7 §2.5). Tests: functions/test/worker/urls.test.ts."
+        },
+        {
+            "id": "S-A120-BAD-REPLACE-LIVE-SCAN",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "bad",
+            "title": "The live scan is signed for nothing else and for no other job",
+            "asserts": "a PUT of the live scan, another file of the live version, a job that is not an archive series, a layer without a live version, a live version that is the job's own or of another layer, a scan outside the layer's folder -> apiError.worker.refused, nothing signed",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "2026-12-06 live bug (docs/LESSONS.md 874). Tests: functions/test/worker/urls.test.ts."
+        },
+        {
             "id": "S-A120-BAD-DAILY-SPLITS",
             "behaviour": "A120",
             "area": "admin",
@@ -21423,6 +21445,17 @@
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "2026-12-06 live bug (docs/LESSONS.md 872, M20 §26). Tests: pipeline/tests/unit/test_placing_replacing.py."
+        },
+        {
+            "id": "S-P20-BAD-REPLACE-SEED-UNREADABLE",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A replacing version whose live scan cannot be read is placed as a new map, never crashed",
+            "asserts": "staging the live version's scan is refused (apiError.worker.refused) -> seed answers None, place runs the class's placer (Done or Waiting), the job log names the live version and the error; a cancel while staging still stops the run",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-06 live bug (docs/LESSONS.md 874, M20 §26). Tests: pipeline/tests/unit/test_placing_replacing.py."
         },
         {
             "id": "S-P20-HAPPY-SINGLE-FULLRES",
