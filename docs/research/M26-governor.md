@@ -214,7 +214,7 @@ program's load is not the person's input.
 
 `POST /profile {profile, batteryAllowed?}` answers under `/pair`'s rules (a Hosting origin, a JSON body; CORS and the
 Private Network Access preflight for those origins only): 200 and the state, 400 for an unknown profile, 403 for
-anything else. The choice is kept in the worker's volume (`governor.json`): it stays on that computer, never in Firestore.
+anything else. The choice is kept in the worker's volume (`governor.json`, with `at`, when it was chosen).
 
 The admin's card, "This computer" (`packages/ui/src/admin/worker/hcm-worker-machine.ts`, its view model
 `packages/admin/src/worker/machine.ts`, strings `adminWorkerLocal.machine.*` in ro and en, in the lazy `worker-local`
@@ -225,6 +225,27 @@ M26 has no `machine`: the card asks to update it. Scenarios: A141 (`S-A141-HAPPY
 
 `HCM_GOVERNOR=off` leaves a worker ungoverned: only the tests' own process uses it (a governed test would renice pytest
 and set GDAL's options for every later test).
+
+### Another computer's profile (2026-12-07)
+
+The profile of a computer could only be chosen in the admin opened on that computer (`POST /profile` is its own page's, a Hosting
+origin to `localhost`): from another machine the list said "You chose this on that computer". Now the owner chooses Automatic,
+Quiet or Full for any computer in **Jobs, Computers** (`household-profile.ts`), through the server and never to a computer's address:
+
+- `worker.manage` `{action:'profile', profile:'auto'|'quiet'|'full'}` (owners only: the handler refuses an editor with `apiError.city.notOwner`; Pause and Remove stay `cityEditor`'s) writes
+  `wantedProfile {profile, at, by}` on `cities/{city}/workers/{id}`; a disconnected or unknown computer answers `changed:false`. The
+  worker documents have no client write rule, so only this callable writes the wish (`S-A141-BAD-REMOTE-PROFILE`, rules test).
+- Every `worker.claim` of that worker (idle claims too, so within about a minute while awake) answers `profile {chosen, at}` (`at`:
+  the server's time) until its claim says `profileSeen: <at>`; the server then drops `wantedProfile`. A newer choice has another
+  `at`, so an older `profileSeen` never drops it (`functions/src/worker/wanted-profile.ts`).
+- The worker (`worker/remote_profile.py`) applies it with `Governor.choose(chosen, None, at)`, which keeps it in `governor.json` as
+  the local choice, with `at`. The latest choice wins: the governor keeps `Choice.at` (this computer's clock for a choice on its own
+  page, the server's time for a wish), and a wish not later than the kept choice is only said handled. After a restart the same wish
+  is answered again until confirmed and is not applied twice. A clock more than a minute off on one computer can swap the order of
+  two choices made within that minute; nothing else depends on the clock.
+- The list marks the choice in force (the wish, else the owner's when the worker says `why: owner`, else Automatic) and, until the
+  worker confirms, says "Applies within a minute" (or that it applies when the computer is back on). Strings
+  `adminWorkerHousehold.profile*` (ro, en). Scenarios `S-A141-HAPPY-REMOTE-PROFILE`, `S-A141-BAD-REMOTE-PROFILE`.
 
 ### Disk (2026-11-14)
 

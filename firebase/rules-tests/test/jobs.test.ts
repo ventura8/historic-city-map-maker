@@ -228,6 +228,30 @@ describe('triage a USGS scene', () => {
     });
 });
 
+// 2026-12-07: another computer's profile is `worker.manage`'s alone; no signed-in member, owner or editor writes the wish.
+describe("another computer's profile (docs/research/M26-governor.md)", () => {
+    it('badPath_noClientChoosesAnotherComputersProfileOrConfirmsIt @S-A141-BAD-REMOTE-PROFILE', async () => {
+        const worker = await seeded(FIRESTORE_PATHS.worker(CITY_ID, 'w-aaaaaaaaaaaaaaaa'), workerDoc(world.uid('admin')));
+        const wish = { profile: 'full', at: serverTime(), by: world.uid('admin') };
+
+        expect({
+            choose: await verdict(
+                world
+                    .db('admin')
+                    .doc(worker)
+                    .update({ wantedProfile: wish, ...stampedBy(world.uid('admin')) }),
+            ),
+            confirm: await verdict(
+                world
+                    .db('admin')
+                    .doc(worker)
+                    .update({ wantedProfile: deleted(), ...stampedBy(world.uid('admin')) }),
+            ),
+            outsider: await verdict(world.db('outsider').doc(worker).update({ wantedProfile: wish })),
+        }).toEqual({ choose: 'deny', confirm: 'deny', outsider: 'deny' });
+    });
+});
+
 describe('local workers (M7, docs/research/M7-local-worker.md §2.4, §3)', () => {
     it('happyPath_theCitysMembersReadItsWorkersAndItsRunChoice', async () => {
         const worker = await seeded(FIRESTORE_PATHS.worker(CITY_ID, 'w-0123456789abcdef'), workerDoc(world.uid('admin')));

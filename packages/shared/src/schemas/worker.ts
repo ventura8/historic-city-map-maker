@@ -129,6 +129,12 @@ export const workerDocSchema = z.strictObject({
         .regex(/^[0-9a-f]{12}$/)
         .optional(),
     share: workerShareSchema.optional(),
+    /**
+     * The profile the owner chose for this computer in the admin of another one (`worker.manage` `profile`): the worker applies it at
+     * its next claim and says it handled this `at` (`profileSeen`), which drops it. While it is here, the admin says "Applies within a
+     * minute".
+     */
+    wantedProfile: z.strictObject({ profile: z.enum(['auto', 'quiet', 'full']), at: timestampSchema, by: uidSchema }).optional(),
     /** W5: Pause in the computers' list: the worker is given no job until Resume. */
     autoHold: z.enum(['user-active', 'others-busy', 'battery', 'thermal', 'gpu-busy', 'host-memory']).optional(),
     pausedAt: timestampSchema.optional(),

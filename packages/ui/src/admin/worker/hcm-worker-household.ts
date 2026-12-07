@@ -27,6 +27,7 @@ import {
     type Translate,
 } from './household-parts.js';
 import { diskPart } from './household-disk.js';
+import { profilePart } from './household-profile.js';
 import { sharingPart } from './household-sharing.js';
 import { workerStyles } from './worker-element.js';
 import type { ComputerViewPort, HouseholdPort, HouseholdViewPort } from './worker-port.js';
@@ -213,7 +214,7 @@ export class HcmWorkerHousehold extends LitElement {
         return html`<li class="computer" data-computer=${computer.id} data-online=${String(computer.online)}>
             <span class="row-title">${nameOf(this.#t, computer)}</span>
             <span class="row-detail">${presence(context, computer)}</span>
-            ${share(context, computer)}
+            ${share(context, computer)} ${profilePart(context, view, computer)}
             <span class="row-detail">${versions(context, computer)}</span>
             ${sharingPart(context, computer)} ${diskPart(context, view, computer)}
             <p class="note" role="status" data-removal=${computer.removal?.step ?? 'none'}>${said}</p>

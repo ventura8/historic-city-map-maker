@@ -229,6 +229,39 @@ describe('the disk of each computer', () => {
         await expect(household.intents.freeSpace(WORKER)).resolves.toBe(true);
         expect(world.callables.calls.map((call) => call.request)).toEqual([{ cityId: CITY, workerId: WORKER, action: 'freeSpace' }]);
     });
+
+    it('happyPath_theProfileOfAnotherComputerIsWorkerManageAndShowsUntilItsWorkerHandledIt @S-A141-HAPPY-REMOTE-PROFILE', async () => {
+        const world = contentWorld();
+        world.callables.answer('worker.manage', () => ({ changed: true }));
+        world.store.docs.set(
+            FIRESTORE_PATHS.worker(CITY, WORKER),
+            workerDoc(before(world, 30), { wantedProfile: { profile: 'quiet', at: at(before(world, 20)), by: 'u-admin' } }),
+        );
+        const household = householdOf(world);
+        await settle();
+
+        expect(household.state.computers[0]).toMatchObject({ wantedProfile: 'quiet' });
+        await expect(household.intents.profile(WORKER, 'full')).resolves.toBe(true);
+        expect(world.callables.calls.map((call) => call.request)).toEqual([
+            { cityId: CITY, workerId: WORKER, action: 'profile', profile: 'full' },
+        ]);
+        household.stop();
+    });
+
+    it('badPath_aRefusedProfileIsSaidAndNothingIsPending @S-A141-BAD-REMOTE-PROFILE', async () => {
+        const world = contentWorld();
+        world.callables.answer('worker.manage', () => {
+            throw new Error('refused');
+        });
+        world.store.docs.set(FIRESTORE_PATHS.worker(CITY, WORKER), workerDoc(before(world, 30)));
+        const household = householdOf(world);
+        await settle();
+
+        await expect(household.intents.profile(WORKER, 'quiet')).resolves.toBe(false);
+        expect(household.state.refusal).not.toBeNull();
+        expect(household.state.computers[0]).toMatchObject({ wantedProfile: null });
+        household.stop();
+    });
 });
 
 describe('the actions', () => {

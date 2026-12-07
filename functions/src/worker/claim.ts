@@ -32,6 +32,7 @@ import { imageState, paired } from './pairing.js';
 import { removalOrder, reportRemoval } from './removal.js';
 import { recordShort, roomFor, shortOf } from './room.js';
 import { markQuietWait, ownerQuiet } from './quiet-wait.js';
+import { profileAnswer, withoutSettled } from './wanted-profile.js';
 import { weightFits } from './weight.js';
 
 export type ClaimDeps = Pick<Ports, 'documents' | 'clock' | 'log' | 'jobs'>;
@@ -72,6 +73,7 @@ type Claim = WorkerCall &
         readonly films: Films;
         readonly archives: Archives;
         readonly share?: WorkerShare;
+        readonly profileSeen?: string;
         readonly pause?: CallableRequest<'worker.claim'>['pause'];
     };
 
@@ -137,10 +139,15 @@ function claimed(job: JobDoc, call: WorkerCall, now: Date): JobDoc {
 }
 
 /** The worker's document as last seen now: busy with `jobId`, or idle; its share and its disk as the claim said them. */
-function seen(worker: WorkerDoc, call: WorkerCall & DiskWord & { readonly share?: WorkerShare }, now: Date, jobId?: string): WorkerDoc {
+function seen(
+    worker: WorkerDoc,
+    call: WorkerCall & DiskWord & { readonly share?: WorkerShare; readonly profileSeen?: string },
+    now: Date,
+    jobId?: string,
+): WorkerDoc {
     const state = jobId === undefined ? { state: 'idle' as const } : { state: 'busy' as const, jobId };
     const share = call.share === undefined ? {} : { share: call.share };
-    const previous = omit(worker, ['jobId', 'autoHold', 'share', 'roomShort']);
+    const previous = withoutSettled(omit(worker, ['jobId', 'autoHold', 'share', 'roomShort']), call.profileSeen);
     const base = { ...previous, ...share, ...state, lastSeenAt: at(now), updatedBy: call.uid, updatedAt: at(now) };
     return withDisk(base, call, now);
 }
@@ -257,6 +264,7 @@ async function workerClaim(
         archives: request.archives,
         ...(request.share === undefined ? {} : { share: request.share }),
         ...(request.pause === undefined ? {} : { pause: request.pause }),
+        ...(request.profileSeen === undefined ? {} : { profileSeen: request.profileSeen }),
         ...diskWordOf(request),
     };
     logCommand(deps, call, request.pause);
@@ -280,7 +288,13 @@ async function claimFor(
     // M20 §22: a worker that shares from its own thread (`shares`) is never asked for a copy with its claim.
     const answer = await answerFor(deps, caller, { claim, worker, now }, said.shares === true ? undefined : said.archives);
     const states = await jobStatesOf(deps, claim.cityId, said.held);
-    return { ...answer, ...freeSpaceOf(seen(worker, claim, now)), ...states, ...(await goneArchivesOf(deps, claim.cityId, said)) };
+    return {
+        ...answer,
+        ...profileAnswer(worker, claim.profileSeen),
+        ...freeSpaceOf(seen(worker, claim, now)),
+        ...states,
+        ...(await goneArchivesOf(deps, claim.cityId, said)),
+    };
 }
 
 /** The removal's order, else a job, else why none; the worker is seen now either way. */

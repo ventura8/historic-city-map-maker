@@ -951,7 +951,7 @@ every `cities/{city}/workers/*` document, live, with the owner's name (`name`, `
 (`host`: the starter passes `HCM_HOST_NAME` from `uname -n` or `%COMPUTERNAME%`, since a container's host name is its id), on or off
 (`WORKER_FRESH_SECONDS`), what it does, its share (`share`, below), its system (`os`, `HCM_HOST_OS`) and its helper's version
 (`starter`, `HCM_STARTER`) beside the release's. `worker.hello` takes `host {name?, os?, starter?}`, each only of its shape. Pause
-(`worker.manage` `pause`, `pausedAt`) makes `worker.claim` answer `{job: null, paused: true}` until Resume. A computer disconnected
+(`worker.manage` `pause`, `pausedAt`; and, 2026-12-07, `worker.manage` `profile`: the owner's Automatic, Quiet or Full for that computer, kept as `wantedProfile`, answered by each claim as `profile` and confirmed by `profileSeen`: `docs/research/M26-governor.md` *Another computer's profile*) makes `worker.claim` answer `{job: null, paused: true}` until Resume. A computer disconnected
 more than a day ago leaves the list.
 
 **Pair a running computer from any device.** Start the worker for the intended project and city without a sign-in argument.

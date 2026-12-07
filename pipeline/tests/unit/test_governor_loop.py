@@ -92,11 +92,12 @@ def test_the_nuc_says_its_npu(tmp_path: Path) -> None:
 
 def test_the_owners_choice_is_kept_in_the_volume(tmp_path: Path) -> None:
     governor, *_ = _governor(tmp_path, SMALL_NO_GPU)
+    governor.wall = lambda: 1000.0
     assert not governor.choose("turbo")
     assert governor.choose("quiet", battery_allowed=True)
-    assert json.loads((tmp_path / CHOICE_FILE).read_text(encoding="utf-8")) == {"chosen": "quiet", "batteryAllowed": True}
+    assert json.loads((tmp_path / CHOICE_FILE).read_text(encoding="utf-8")) == {"chosen": "quiet", "batteryAllowed": True, "at": 1000.0}
     assert governor.choose("full")
-    assert load_choice(tmp_path) == Choice("full", battery_allowed=True)
+    assert load_choice(tmp_path) == Choice("full", battery_allowed=True, at=1000.0)
     machine = governor.machine()
     assert machine is not None
     assert machine["profile"] == {"chosen": "full", "active": "full", "why": "owner"}
@@ -104,6 +105,7 @@ def test_the_owners_choice_is_kept_in_the_volume(tmp_path: Path) -> None:
 
 def test_a_crash_mid_choice_write_leaves_the_old_governor_json_intact(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     governor, *_ = _governor(tmp_path, SMALL_NO_GPU)
+    governor.wall = lambda: 1000.0
     assert governor.choose("quiet", battery_allowed=True)
 
     def crash(_fd: int) -> None:
@@ -113,8 +115,8 @@ def test_a_crash_mid_choice_write_leaves_the_old_governor_json_intact(tmp_path: 
     with pytest.raises(OSError, match="power cut"):
         governor.choose("full", battery_allowed=False)
 
-    assert json.loads((tmp_path / CHOICE_FILE).read_text(encoding="utf-8")) == {"chosen": "quiet", "batteryAllowed": True}
-    assert load_choice(tmp_path) == Choice("quiet", battery_allowed=True)
+    assert json.loads((tmp_path / CHOICE_FILE).read_text(encoding="utf-8")) == {"chosen": "quiet", "batteryAllowed": True, "at": 1000.0}
+    assert load_choice(tmp_path) == Choice("quiet", battery_allowed=True, at=1000.0)
     assert [item.name for item in tmp_path.iterdir()] == [CHOICE_FILE]
 
 

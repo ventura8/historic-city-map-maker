@@ -46,6 +46,7 @@ const SHARING_FRESH_MS = 10 * 60 * 1000;
 /** The most computers one list shows. */
 const COMPUTERS_MAX = 20;
 
+export type WorkerChoice = NonNullable<WorkerDoc['wantedProfile']>['profile'];
 /** The ways "Add another computer" offers: a computer with a screen (its system), or one without. */
 export type AddKind = WorkerOs | 'headless' | 'device';
 
@@ -58,6 +59,8 @@ interface ComputerView {
     readonly jobId: string | null;
     readonly paused: boolean;
     readonly share: WorkerShare | null;
+    /** The profile chosen for it in this list that its worker has not applied yet (2026-12-07), else null. */
+    readonly wantedProfile: WorkerChoice | null;
     /** Its system, as its helper said (Linux when it did not: the cleanup line is then the POSIX one). */
     readonly os: WorkerOs;
     /** The helper's (starter's) version, and whether it is this release's. */
@@ -114,6 +117,7 @@ export interface HouseholdIntents {
     resume(id: string): Promise<boolean>;
     /** Free space now (cleanup item 6): the computer deletes what no job needs at its next check. */
     freeSpace(id: string): Promise<boolean>;
+    profile(id: string, profile: WorkerChoice): Promise<boolean>;
     remove(id: string, options: { readonly docker: boolean; readonly keep: boolean }): Promise<boolean>;
     /** Disconnect now anyway (`worker.revoke`): the last resort when the computer cannot clean itself up. */
     disconnect(id: string): Promise<boolean>;
@@ -165,6 +169,10 @@ function saidOf(data: WorkerDoc): Pick<ComputerView, 'name' | 'os' | 'starter' |
     return { name: nameOf(data), os, starter, starterCurrent: starter === WORKER_STARTER_VERSION, share, jobId };
 }
 
+function wantedOf({ wantedProfile }: WorkerDoc): Pick<ComputerView, 'wantedProfile'> {
+    return { wantedProfile: wantedProfile?.profile ?? null };
+}
+
 /** True while "Free space now" waits for the computer: asked, and nothing freed since. */
 function waiting(asked: WorkerDoc['freeSpaceAskedAt'], freed: ComputerView['freed']): boolean {
     return asked !== undefined && (freed === null || Date.parse(freed.at) < Date.parse(isoOf(asked)));
@@ -209,7 +217,7 @@ function computerOf(doc: Stored<WorkerDoc>, now: number): ComputerView {
     return {
         ...{ id: doc.id, online, state: data.state, paused: data.pausedAt !== undefined, ...saidOf(data) },
         ...{ version: data.version, outdated: data.outdated === true, seenAt, removal: removalOf(data.removal), revoked },
-        ...diskOf(data),
+        ...{ ...diskOf(data), ...wantedOf(data) },
         sharing: revoked ? null : sharingOf(data, now),
     };
 }
@@ -258,6 +266,7 @@ export class Household {
             pause: (id) => this.#manage(id, { action: 'pause' }),
             resume: (id) => this.#manage(id, { action: 'resume' }),
             freeSpace: (id) => this.#manage(id, { action: 'freeSpace' }),
+            profile: (id, profile) => this.#manage(id, { action: 'profile', profile }),
             remove: (id, options) => this.#manage(id, { action: 'remove', ...options }),
             disconnect: (id) =>
                 this.#act(id, () => this.#services.callables.call('worker.revoke', { cityId: this.#services.cityId, workerId: id })),
@@ -352,6 +361,7 @@ export class Household {
         change:
             | { readonly action: 'rename'; readonly name: string }
             | { readonly action: 'pause' | 'resume' | 'freeSpace' }
+            | { readonly action: 'profile'; readonly profile: WorkerChoice }
             | { readonly action: 'remove'; readonly docker: boolean; readonly keep: boolean },
     ): Promise<boolean> {
         return this.#act(id, () =>

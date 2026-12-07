@@ -46,6 +46,9 @@ class Choice:
     battery_allowed: bool = False
     until: float | None = None
     resume_to: Chosen = "auto"
+    # When the profile was chosen (wall-clock epoch seconds; on this computer's page, or the server's time of the admin's choice
+    # from another computer, `worker/remote_profile.py`): the later choice wins. None: never chosen.
+    at: float | None = None
 
 
 @dataclass(frozen=True)

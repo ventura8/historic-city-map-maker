@@ -1,8 +1,9 @@
 """The governor's loop (docs/research/M26-governor.md): every `TICK_S` it reads the computer, picks the profile, sizes the budget,
 applies it and keeps what `/state` says of this computer (`machine`, `WorkerMachine` of @hcm/shared).
 
-The owner's choice (`POST /profile` from the admin's "This computer" card) is kept in the worker's volume, `governor.json`: it stays on
-this computer, never in Firestore, and survives a restart or an update of the worker. Pause this computer (the owner's request of
+The owner's choice (`POST /profile` from the admin's "This computer" card, or the one made for this computer in the admin's list of
+computers on another one: `worker/remote_profile.py`, the later of the two wins by `Choice.at`) is kept in the worker's volume,
+`governor.json`, and survives a restart or an update of the worker. Pause this computer (the owner's request of
 2026-11-13; `worker/pausing.py`) makes the choice `paused`, with when it ends on its own (`until`) and the profile it goes back to
 (`resumeTo`); a tick past `until` resumes by itself. The pause itself is the server's (`cities/{city}/workers/{id}.paused`): the worker
 mirrors it here so the processor, memory and card are freed and `/state` says so.
@@ -51,18 +52,20 @@ def load_choice(volume: Path) -> Choice:
         return Choice()
     if not isinstance(raw, dict):
         return Choice()
-    until = raw.get("until")
+    until, at = raw.get("until"), raw.get("at")
     return Choice(
         KEPT.get(raw.get("chosen"), "auto"),
         raw.get("batteryAllowed") is True,
         float(until) if isinstance(until, int | float) else None,
         CHOICES.get(raw.get("resumeTo"), "auto"),
+        float(at) if isinstance(at, int | float) else None,
     )
 
 
 def _kept(choice: Choice) -> dict[str, object]:
     """`governor.json`'s content: the choice, and while paused its end and the profile it goes back to."""
     kept: dict[str, object] = {"chosen": choice.chosen, "batteryAllowed": choice.battery_allowed}
+    kept |= {} if choice.at is None else {"at": choice.at}
     if choice.chosen == "paused":
         kept |= {"resumeTo": choice.resume_to, **({"until": choice.until} if choice.until is not None else {})}
     return kept
@@ -135,8 +138,9 @@ class Governor:
         with self._lock:
             return None if self._reading is None else self._reading.budget
 
-    def choose(self, chosen: object, battery_allowed: object = None) -> bool:
-        """The owner's profile (and, when given, work on a low battery), kept in the volume; False for anything else."""
+    def choose(self, chosen: object, battery_allowed: object = None, at: float | None = None) -> bool:
+        """The owner's profile (and, when given, work on a low battery), kept in the volume; False for anything else. `at` is when the
+        owner chose it (the server's time, for a choice made in the admin on another computer); this computer's own time by default."""
         found = CHOICES.get(chosen)
         if found is None:
             return False
@@ -145,7 +149,8 @@ class Governor:
         allowed = battery_allowed if isinstance(battery_allowed, bool) else before.battery_allowed
         # While paused, the profile chosen is the one the computer goes back to on Resume.
         paused = before.chosen == "paused"
-        self._set(replace(before, battery_allowed=allowed, resume_to=found) if paused else Choice(found, allowed))
+        when = self.wall() if at is None else at
+        self._set(replace(before, battery_allowed=allowed, resume_to=found, at=when) if paused else Choice(found, allowed, at=when))
         LOG.info("the owner chose the %s profile for this computer", found)
         self.tick()
         return True
@@ -160,7 +165,7 @@ class Governor:
         with self._lock:
             before = self._choice
         resume_to = before.resume_to if before.chosen == "paused" else before.chosen
-        self._set(Choice("paused", before.battery_allowed, until, resume_to))
+        self._set(Choice("paused", before.battery_allowed, until, resume_to, before.at))
         LOG.info("this computer is paused by its owner%s", "" if until is None else " for a while")
         self.tick()
 
@@ -174,7 +179,7 @@ class Governor:
             before = self._choice
         if before.chosen != "paused":
             return False
-        self._set(Choice(before.resume_to, before.battery_allowed))
+        self._set(Choice(before.resume_to, before.battery_allowed, at=before.at))
         LOG.info("this computer is resumed: back to the %s profile", before.resume_to)
         return True
 

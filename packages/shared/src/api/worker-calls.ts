@@ -122,6 +122,8 @@ export const workerClaimRequestSchema = z.strictObject({
     shares: z.literal(true).optional(),
     /** W5: the computer's share as its governor says it now; a computer whose person is busy leaves jobs to a calm one. */
     share: workerShareSchema.optional(),
+    /** 2026-12-07: the `at` of the profile (answer's `profile`) this worker handled, applied or older than its own choice; drops it. */
+    profileSeen: isoTimeSchema.optional(),
     /**
      * W5, Remove this computer: the worker's word on the removal its last claim gave it (`accepted`; `done` once its supervisor
      * cleaned the computer up, after which the server disconnects it; `failed` and why). Such a claim takes no job.
@@ -169,6 +171,8 @@ export const workerClaimResponseSchema = z.strictObject({
     outdated: z.boolean().optional(),
     /** Pause (2026-11-13): who paused the computer (the admin or its own page), when, and `until` when it ends on its own. */
     pause: z.strictObject({ by: z.string().min(1).max(128), at: isoTimeSchema, until: isoTimeSchema.optional() }).optional(),
+    /** 2026-12-07: the profile the owner chose for this computer in the admin of another one, and when (the server's time). */
+    profile: z.strictObject({ chosen: z.enum(['auto', 'quiet', 'full']), at: isoTimeSchema }).optional(),
     /** Cleanup item 1: for each job of the claim's `held`, its status now, or `gone` when the job no longer exists. */
     jobStates: z.record(idSchema, z.union([z.enum(JOB_STATUSES), z.literal('gone')])).optional(),
     /**
