@@ -117,6 +117,14 @@ const GEOREF_BADGE_MODULES =
  * at run time. It took `georef` to 20.0 KB of 20, and `georef-panes` has no room for it, so it is a group of its own that loads with
  * the georeferencer's page, like `georef-badges`: it relocates code, it defers none.
  */
+/**
+ * The georeferencer's Map area (2026-12-07; `docs/research/M3-interfaces.md`): its panel, the rectangle the scan pane dims and the
+ * rectangle's arithmetic. It took `georef` to 21.2 KB of 20, so it is a group of its own that loads with the page, like `georef-fit`:
+ * it relocates code, it defers none.
+ */
+const GEOREF_AREA_MODULES =
+    /packages[\\/](?:ui[\\/]src[\\/]admin[\\/]georef[\\/](?:map-area-panel|scan-area)|admin[\\/]src[\\/]georef[\\/]map-area(?:-intents)?)\.ts$/;
+
 const GEOREF_FIT_MODULES = /packages[\\/]admin[\\/]src[\\/]georef[\\/]fit-view\.ts$/;
 
 /**
@@ -219,6 +227,7 @@ export default defineConfig({
                         { name: 'georef-panes', test: GEOREF_PANE_MODULES, priority: 2 },
                         { name: 'georef-fit', test: GEOREF_FIT_MODULES, priority: 2 },
                         { name: 'georef-suggestions', test: GEOREF_SUGGESTION_MODULES, priority: 2 },
+                        { name: 'georef-area', test: GEOREF_AREA_MODULES, priority: 2 },
                         { name: 'legacy-reads', test: LEGACY_READ_MODULES, priority: 2 },
                         { name: 'analytics-batch', test: ANALYTICS_BATCH_MODULES, priority: 2 },
                         { name: 'funnels', test: FUNNEL_MODULES, priority: 2 },

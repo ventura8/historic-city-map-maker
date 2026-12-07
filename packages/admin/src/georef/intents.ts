@@ -9,7 +9,7 @@ import type { SheetDoc } from './sheet-doc.js';
 import type { BaseLayers } from './base-layers.js';
 import type { Store } from '../state/store.js';
 import type { GeorefMap } from './georef-map.js';
-import { clampArea } from './map-area.js';
+import { areaIntents } from './map-area-intents.js';
 import type { GeorefPictures } from './georef-pictures.js';
 import type { PairHistory } from './history.js';
 import type { LinkedPanes } from './link.js';
@@ -186,23 +186,6 @@ function linkIntents(actions: GeorefIntentActions): Pick<GeorefIntents, 'setLink
             actions.cell.update({ scanAngle: camera.angle ?? actions.cell.state.scanAngle });
             actions.link.scan(camera);
             actions.zoomed(camera.scale);
-        },
-    };
-}
-
-/** The Map area: the tool and the rectangle; a refit counts it among the unsaved changes (`dirty`). */
-function areaIntents(actions: GeorefIntentActions): Pick<GeorefIntents, 'setAreaTool' | 'setArea'> {
-    return {
-        setAreaTool: (areaTool) => {
-            actions.cell.update({ areaTool, areaRefused: false, adding: false, half: null });
-            actions.map.setAdding(false);
-            actions.syncHalf();
-        },
-        setArea: (drawn) => {
-            const scan = actions.cell.state.version?.scan;
-            const area = drawn === null || scan === null || scan === undefined ? null : clampArea(drawn, scan);
-            actions.cell.update({ area, areaRefused: drawn !== null && area === null });
-            actions.refit(actions.cell.state.pairs, actions.cell.state.transform);
         },
     };
 }

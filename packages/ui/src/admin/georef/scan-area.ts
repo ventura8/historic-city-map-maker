@@ -2,7 +2,8 @@
  * The scan pane's Map area (`./hcm-scan-viewer.ts`, `docs/research/M3-interfaces.md` §10.4): the rectangle of the scan that is the map,
  * drawn over it with everything outside dimmed, and the rectangle a drag from one scan pixel to another makes.
  */
-import { scanToPane, type Point, type ScanView } from './scan-view.js';
+import type { Gesture } from './scan-input.js';
+import { paneToScan, scanToPane, type Point, type ScanView } from './scan-view.js';
 
 /** A rectangle of the scan, in full-resolution scan pixels. */
 export interface ScanArea {
@@ -60,4 +61,17 @@ export function paintArea(context: CanvasRenderingContext2D, scene: AreaScene): 
     context.strokeStyle = scene.edge;
     context.stroke();
     context.setLineDash([]);
+}
+
+/** The rectangle a Map area drag is at now (null: no such drag, or it has not moved). */
+export function draggedArea(gesture: Gesture | null, view: ScanView, previewScale: number): ScanArea | null {
+    if (gesture?.drawing !== true || !gesture.moved) {
+        return null;
+    }
+    return areaBetween(paneToScan(view, gesture.start, previewScale), paneToScan(view, gesture.last, previewScale));
+}
+
+/** The rectangle a Map area drag made when released at the scan pixel `end` (null: it was a click). */
+export function releasedArea(gesture: Gesture, end: Point, previewScale: number): ScanArea | null {
+    return gesture.moved ? areaBetween(paneToScan(gesture.view, gesture.start, previewScale), end) : null;
 }

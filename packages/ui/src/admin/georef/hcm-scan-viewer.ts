@@ -20,7 +20,7 @@ import { LitElement, html, type PropertyValues, type TemplateResult } from 'lit'
 import { defineOnce, emit } from '../../components/internal.js';
 import { adminBase } from '../shell/admin-styles.js';
 import { drawScan, type ScanMarker } from './scan-draw.js';
-import { areaBetween, type ScanArea } from './scan-area.js';
+import { draggedArea, releasedArea, type ScanArea } from './scan-area.js';
 import { scanViewerStyles } from './scan-viewer-styles.js';
 import {
     ARROW_STEPS,
@@ -305,12 +305,7 @@ export class HcmScanViewer extends LitElement {
 
     /** The area being dragged out, else the one drawn. */
     #areaShown(): ScanArea | null {
-        const gesture = this.#gesture;
-        if (gesture?.drawing === true && gesture.moved) {
-            const view = this.#currentView();
-            return areaBetween(paneToScan(view, gesture.start, this.previewScale), paneToScan(view, gesture.last, this.previewScale));
-        }
-        return this.area;
+        return draggedArea(this.#gesture, this.#currentView(), this.previewScale) ?? this.area;
     }
 
     /** The marker being dragged at its pointer's place, while it moves. */
@@ -428,8 +423,9 @@ export class HcmScanViewer extends LitElement {
 
     /** The drag of the Map area tool ended: the rectangle from where it began to the release (a click draws none). */
     #drawn(gesture: Gesture, pixel: Point): void {
-        if (gesture.moved) {
-            emit(this, 'hcm-area', { area: areaBetween(paneToScan(gesture.view, gesture.start, this.previewScale), pixel) });
+        const area = releasedArea(gesture, pixel, this.previewScale);
+        if (area !== null) {
+            emit(this, 'hcm-area', { area });
         }
     }
 

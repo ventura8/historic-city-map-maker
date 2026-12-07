@@ -4,11 +4,39 @@
  * is the keyboard's way. What lies outside is cut off when the version is drawn (Save sends it as the version's crop).
  */
 import type { UiLocale } from '@hcm/shared';
-import { html, nothing, type TemplateResult } from 'lit';
+import { css, html, nothing, type TemplateResult } from 'lit';
 
 import { contentText } from '../shell/text.js';
 import type { GeorefContext } from './georef-parts.js';
 import type { GeorefViewState, MapAreaPort } from './georef-port.js';
+
+/** The panel's styles: the four sides typed in scan pixels, beside the buttons. */
+export const areaPanelStyles = css`
+    /* The Map area's panel: the four sides typed in scan pixels, beside the button that clears them. */
+    .area-panel {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 16px;
+    }
+
+    .area-panel > .note {
+        flex-basis: 100%;
+        margin: 0;
+    }
+
+    .area-panel label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .area-panel input {
+        box-sizing: border-box;
+        inline-size: 7rem;
+        min-block-size: 48px;
+    }
+`;
 
 const SIDES = ['left', 'top', 'right', 'bottom'] as const;
 

@@ -7,9 +7,11 @@ import { css } from 'lit';
 
 import { visuallyHidden } from '../../components/styles.js';
 import { editingStyles } from '../editing/editing-styles.js';
+import { areaPanelStyles } from './map-area-panel.js';
 
 export const georefStyles = [
     ...editingStyles,
+    areaPanelStyles,
     visuallyHidden,
     css`
         /* The refusal banner's reserved room: the panes below never move when it appears or goes (docs/LESSONS.md). */
@@ -22,31 +24,6 @@ export const georefStyles = [
             .alert-slot {
                 min-block-size: 5rem;
             }
-        }
-
-        /* The Map area's panel: the four sides typed in scan pixels, beside the button that clears them. */
-        .area-panel {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px 16px;
-        }
-
-        .area-panel > .note {
-            flex-basis: 100%;
-            margin: 0;
-        }
-
-        .area-panel label {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .area-panel input {
-            box-sizing: border-box;
-            inline-size: 7rem;
-            min-block-size: 48px;
         }
 
         .alert-slot > .alert {
