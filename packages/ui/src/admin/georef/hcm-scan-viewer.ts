@@ -21,22 +21,9 @@ import { defineOnce, emit } from '../../components/internal.js';
 import { adminBase } from '../shell/admin-styles.js';
 import { drawScan, type ScanMarker } from './scan-draw.js';
 import { draggedArea, drawsArea, emitArea, pansView, releasedArea, takesMarker, type ScanArea } from './scan-area.js';
+import { draggedMarker, draggedView, emitReleased, pinchedView, pinchOf } from './scan-gestures.js';
 import { scanViewerStyles } from './scan-viewer-styles.js';
-import {
-    ARROW_STEPS,
-    COMMANDS,
-    DetailTiles,
-    draggedMarker,
-    emitReleased,
-    draggedView,
-    followed,
-    imageOf,
-    pinchedView,
-    pinchOf,
-    type Gesture,
-    type Pinch,
-    type ScanDetailFile,
-} from './scan-input.js';
+import { ARROW_STEPS, COMMANDS, DetailTiles, followed, imageOf, type Gesture, type Pinch, type ScanDetailFile } from './scan-input.js';
 import {
     centredView,
     fitView,

@@ -123,7 +123,7 @@ const GEOREF_BADGE_MODULES =
  * it relocates code, it defers none.
  */
 const GEOREF_AREA_MODULES =
-    /packages[\\/](?:ui[\\/]src[\\/]admin[\\/]georef[\\/](?:map-area-panel|scan-area)|admin[\\/]src[\\/]georef[\\/]map-area(?:-intents)?)\.ts$/;
+    /packages[\\/](?:ui[\\/]src[\\/]admin[\\/]georef[\\/](?:map-area-panel|scan-area|scan-gestures)|admin[\\/]src[\\/]georef[\\/]map-area(?:-intents)?)\.ts$/;
 
 const GEOREF_FIT_MODULES = /packages[\\/]admin[\\/]src[\\/]georef[\\/]fit-view\.ts$/;
 

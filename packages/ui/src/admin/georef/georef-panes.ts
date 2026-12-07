@@ -12,7 +12,6 @@ import { when } from '../imagery/when.js';
 import { contentText } from '../shell/text.js';
 import type { GeorefContext } from './georef-parts.js';
 import type { GeorefViewState, HalfPairPort, MapAreaPort, PixelPositionPort, ReferenceKindPort, ScanCameraPort } from './georef-port.js';
-import { areaModeOf, areaShownOf } from './map-area-panel.js';
 import { badgeToneOf, errorTagOf } from './marker-badge.js';
 import type { ScanMarker } from './scan-draw.js';
 
@@ -115,8 +114,8 @@ function scanViewer(context: GeorefContext, scan: NonNullable<NonNullable<Georef
             .follow=${view.scanFollow}
             .opening=${view.version?.opening ?? null}
             ?adding=${view.adding || view.moving !== null}
-            ?area-mode=${areaModeOf(view)}
-            .area=${areaShownOf(view)}
+            ?area-mode=${view.areaTool}
+            .area=${view.area}
             .label=${contentText(locale, 'adminContent.georef.scanLabel')}
             .zoomInLabel=${contentText(locale, 'adminContent.map.zoomIn')}
             .zoomOutLabel=${contentText(locale, 'adminContent.map.zoomOut')}

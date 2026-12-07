@@ -115,16 +115,6 @@ function openOn(view: GeorefViewState): NonNullable<GeorefViewState['version']>[
     return view.areaTool === true ? (view.version?.scan ?? null) : null;
 }
 
-/** The tool is open: scan pane draws the rectangle (`area-mode`). */
-export function areaModeOf(view: GeorefViewState): boolean {
-    return view.areaTool === true;
-}
-
-/** The map area to dim the scan outside (null: none). */
-export function areaShownOf(view: GeorefViewState): MapAreaPort | null {
-    return view.area ?? null;
-}
-
 /** The panel: how to draw the area, its four sides, Whole scan and Clear; nothing while the tool is closed. */
 export function areaPanel(context: AreaContext): TemplateResult {
     const { locale, view, intents } = context;
