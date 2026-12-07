@@ -28220,7 +28220,7 @@
             "asserts": "the Map area button opens a panel with the four sides in scan pixels (Left, Top, Right, Bottom, a number field each, so the keyboard reaches it) and a drag on the scan draws the rectangle with the scan outside it dimmed (Shift and drag still pans); the area is an unsaved change, Discard drops it, and Save sends it as the version's crop ring through the fit so the pipeline's warp leaves everything outside it transparent",
             "tier": "e2e-admin",
             "status": "exists",
-            "notes": "The owner's request of 2026-12-07 (a white paper frame and title strip were published as map content). Reuses the version's crop ring and the warp's cutline. Tests: packages/admin/test/georef/map-area.test.ts, packages/ui/test/admin/georef/map-area.test.ts."
+            "notes": "The owner's request of 2026-12-07 (a white paper frame and title strip were published as map content). Reuses the version's crop ring and the warp's cutline. Tests: e2e/admin/specs/imagery/georef-map-area.spec.ts, packages/admin/test/georef/map-area.test.ts, packages/ui/test/admin/georef/map-area.test.ts."
         },
         {
             "id": "S-A16-BAD-MAP-AREA",
@@ -28231,7 +28231,7 @@
             "asserts": "a click or a side under 8 pixels draws no area and leaves nothing to save; without a scan the Map area button is off and shows no panel; a version that already has a saved area says that a new one replaces it at the next save",
             "tier": "e2e-admin",
             "status": "exists",
-            "notes": "Tests: packages/admin/test/georef/map-area.test.ts, packages/ui/test/admin/georef/map-area.test.ts."
+            "notes": "Tests: e2e/admin/specs/imagery/georef-map-area.spec.ts, packages/admin/test/georef/map-area.test.ts, packages/ui/test/admin/georef/map-area.test.ts."
         }
     ]
 }

@@ -161,11 +161,14 @@ export const ro = {
     'adminContent.georef.area.help':
         'Trage un dreptunghi pe scanare sau scrie laturile în pixeli: doar ce e înăuntru rămâne pe hartă, restul (marginea albă, titlul) devine transparent. Shift și tragere mută scanarea. Se salvează cu Salvează.',
     'adminContent.georef.area.saved':
-        'Versiunea are deja o zonă a hărții salvată. Desenează una nouă ca s-o înlocuiești; ea se aplică la următoarea salvare.',
+        'Versiunea are deja o zonă a hărții salvată. Desenează una nouă ca s-o înlocuiești sau alege Toată scanarea ca s-o scoți; se aplică la următoarea salvare.',
     'adminContent.georef.area.left': 'Stânga',
     'adminContent.georef.area.top': 'Sus',
     'adminContent.georef.area.right': 'Dreapta',
     'adminContent.georef.area.bottom': 'Jos',
+    'adminContent.georef.area.whole': 'Toată scanarea',
+    'adminContent.georef.area.refused':
+        'Zona nu a fost păstrată: are sub 8 pixeli pe o latură sau e în afara scanării. Trage un dreptunghi mai mare pe scanare sau scrie laturile în interiorul scanării.',
     'adminContent.georef.area.clear': 'Șterge zona desenată',
     // [end georef]
 } as const;

@@ -43,6 +43,13 @@ function helpOf(locale: UiLocale, view: GeorefViewState): string {
     return contentText(locale, saved ? 'adminContent.georef.area.saved' : 'adminContent.georef.area.help');
 }
 
+/** The last rectangle was too small or outside the scan: what happened, why, and what to do. */
+function refusedNote(locale: UiLocale): TemplateResult {
+    return html`<p class="alert" role="alert" data-state="area-refused">
+        <hcm-icon name="error"></hcm-icon><span>${contentText(locale, 'adminContent.georef.area.refused')}</span>
+    </p>`;
+}
+
 /** The Map area button, pressed while its panel is open. */
 export function areaButton(context: GeorefContext): TemplateResult {
     const { locale, view, intents } = context;
@@ -70,7 +77,16 @@ export function areaPanel(context: GeorefContext): TemplateResult | typeof nothi
     const shown = view.area ?? whole;
     return html`<div class="area-panel" role="group" aria-label=${contentText(locale, 'adminContent.georef.area.tool')} data-state="map-area">
         <p class="note">${helpOf(locale, view)}</p>
+        ${view.areaRefused === true ? refusedNote(locale) : nothing}
         ${SIDES.map((side) => sideField(context, side, shown, side === 'left' || side === 'right' ? scan.width : scan.height))}
+        <hcm-button
+            variant="text"
+            data-action="area-whole"
+            @click=${() => {
+                intents?.setArea?.(whole);
+            }}
+            >${contentText(locale, 'adminContent.georef.area.whole')}</hcm-button
+        >
         <hcm-button
             variant="text"
             data-action="area-clear"

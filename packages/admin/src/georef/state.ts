@@ -210,6 +210,8 @@ export interface GeorefState {
     readonly areaTool: boolean;
     /** The rectangle of the scan that is the map, in scan pixels, not saved yet (null: none drawn; Save sends the crop it makes). */
     readonly area: MapArea | null;
+    /** The last rectangle was dropped: too small, or outside the scan (the panel says so, in plain words). */
+    readonly areaRefused: boolean;
 }
 
 /** M20 §24: the sheet the georeferencer fits, its place among the series' sheets and its error. */
@@ -256,6 +258,7 @@ export const INITIAL_GEOREF: GeorefState = {
         sheetMissing: false,
         areaTool: false,
         area: null,
+        areaRefused: false,
     },
 };
 

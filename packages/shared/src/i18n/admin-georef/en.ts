@@ -160,11 +160,14 @@ export const en: Readonly<Record<AdminGeorefKey, string>> = {
     'adminContent.georef.area.help':
         'Drag a rectangle on the scan, or type its sides in pixels: only what is inside stays on the map, the rest (the white margin, the title) turns transparent. Shift and drag moves the scan. It is saved with Save.',
     'adminContent.georef.area.saved':
-        'This version already has a map area saved. Draw a new one to replace it; it applies at the next save.',
+        'This version already has a map area saved. Draw a new one to replace it, or choose Whole scan to remove it; it applies at the next save.',
     'adminContent.georef.area.left': 'Left',
     'adminContent.georef.area.top': 'Top',
     'adminContent.georef.area.right': 'Right',
     'adminContent.georef.area.bottom': 'Bottom',
+    'adminContent.georef.area.whole': 'Whole scan',
+    'adminContent.georef.area.refused':
+        'That area was not kept: it is smaller than 8 pixels on a side, or it lies outside the scan. Drag a larger rectangle on the scan, or type its sides inside the scan.',
     'adminContent.georef.area.clear': 'Clear the drawn area',
     // [end georef]
 };

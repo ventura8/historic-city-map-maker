@@ -99,21 +99,24 @@ describe('the georeferencer page with the Map area tool', () => {
         expect(deepAll(element, '.area-panel input').map((input) => (input as HTMLInputElement).value)).toEqual(['0', '0', '2000', '1000']);
         left.value = '120';
         left.dispatchEvent(new Event('change'));
+        click(button(element, 'Whole scan'));
         click(button(element, 'Clear the drawn area'));
         expect(area.calls.filter((call) => call.startsWith('setArea'))).toEqual([
             'setArea {"left":120,"top":0,"right":2000,"bottom":1000}',
+            'setArea {"left":0,"top":0,"right":2000,"bottom":1000}',
             'setArea null',
         ]);
         expect(await axeViolations(element)).toEqual([]);
     });
 
     it('badPath_aSavedAreaIsSaidToBeReplacedAndTheToolStaysClosedWithoutAScan @S-A16-BAD-MAP-AREA', async () => {
-        const { element } = await georefPage(georefState({ areaTool: true, version: { ...georefState().version!, crop: [{ lat: 1, lng: 2 }] } }));
+        const { element } = await georefPage(georefState({ areaTool: true, areaRefused: true, version: { ...georefState().version!, crop: [{ lat: 1, lng: 2 }] } }));
         const text = deepText(element);
         cleanup();
         const noScan = await georefPage(georefState({ areaTool: true, version: { ...georefState().version!, scan: null } }));
 
         expect(text).toContain('already has a map area saved');
+        expect(text).toContain('That area was not kept');
         expect(deepAll(noScan.element, '.area-panel')).toHaveLength(0);
         expect(button(noScan.element, 'Map area').hasAttribute('disabled')).toBe(true);
     });

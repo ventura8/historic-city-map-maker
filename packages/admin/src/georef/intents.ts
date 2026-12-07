@@ -194,14 +194,14 @@ function linkIntents(actions: GeorefIntentActions): Pick<GeorefIntents, 'setLink
 function areaIntents(actions: GeorefIntentActions): Pick<GeorefIntents, 'setAreaTool' | 'setArea'> {
     return {
         setAreaTool: (areaTool) => {
-            actions.cell.update({ areaTool, adding: false, half: null });
+            actions.cell.update({ areaTool, areaRefused: false, adding: false, half: null });
             actions.map.setAdding(false);
             actions.syncHalf();
         },
         setArea: (drawn) => {
             const scan = actions.cell.state.version?.scan;
             const area = drawn === null || scan === null || scan === undefined ? null : clampArea(drawn, scan);
-            actions.cell.update({ area });
+            actions.cell.update({ area, areaRefused: drawn !== null && area === null });
             actions.refit(actions.cell.state.pairs, actions.cell.state.transform);
         },
     };

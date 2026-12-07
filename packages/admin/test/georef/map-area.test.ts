@@ -81,12 +81,14 @@ describe('the map area', () => {
 
         georef.intents.setArea({ left: 10, top: 10, right: 12, bottom: 300 });
         const sliver = [georef.state.area, georef.state.dirty];
+        const refusedAfterSliver = georef.state.areaRefused;
         georef.intents.setArea({ left: 10, top: 10, right: 300, bottom: 300 });
         georef.intents.setArea(null);
         georef.intents.setAreaTool(false);
 
         expect(sliver).toEqual([null, false]);
-        expect([georef.state.area, georef.state.dirty, georef.state.areaTool]).toEqual([null, false, false]);
+        expect(refusedAfterSliver).toBe(true);
+        expect([georef.state.area, georef.state.dirty, georef.state.areaTool, georef.state.areaRefused]).toEqual([null, false, false, false]);
         expect(callsOf(callables, 'imagery.saveGcps')).toEqual([]);
     });
 });

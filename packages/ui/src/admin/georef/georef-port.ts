@@ -137,6 +137,8 @@ export interface GeorefViewState {
     readonly areaTool?: boolean;
     /** The map area drawn and not saved yet (null: none). */
     readonly area?: MapAreaPort | null;
+    /** The last rectangle was dropped (too small or outside the scan). */
+    readonly areaRefused?: boolean;
 }
 
 /** M20 §24: the sheet being fitted, its place in the series and its error (metres; null: none known). */
