@@ -17,6 +17,7 @@ import {
     fitTransform,
     GEOREF_TRANSFORMS,
     MIN_GCPS,
+    pairsShort,
     type FittedTransform,
     type Gcp,
     type Georef,
@@ -35,7 +36,9 @@ export interface FitView {
     readonly residuals: Readonly<Record<string, number>>;
     /** The enabled pairs each transform still needs (0: it can be chosen). */
     readonly missing: Readonly<Record<GeorefTransform, number>>;
-    /** The checkpoint RMSE is over the city's threshold. */
+    /** The enabled pairs this transform still lacks before its error can be believed (0: enough; `ENOUGH_GCPS`). */
+    readonly short: number;
+    /** The checkpoint RMSE is over the city's threshold, or too few pairs stand behind it to believe it. */
     readonly overThreshold: boolean;
     /** The figures and the preview are a refit of edited pairs, not the version's own map. */
     readonly refitted: boolean;
@@ -57,6 +60,7 @@ function missingOf(pairs: readonly Gcp[]): Record<GeorefTransform, number> {
 
 export function fitOf(kind: GeorefTransform, pairs: readonly Gcp[], thresholdM: number): Fitted {
     const missing = missingOf(pairs);
+    const short = pairsShort(kind, enabledGcps(pairs));
     const result = fitTransform(kind, pairs);
     if (!result.ok) {
         const view = {
@@ -66,7 +70,7 @@ export function fitOf(kind: GeorefTransform, pairs: readonly Gcp[], thresholdM: 
             checkpointCount: 0,
             residuals: {},
             missing,
-            ...{ overThreshold: false, refitted: false },
+            ...{ short, overThreshold: false, refitted: false },
         };
         return { view, transform: null };
     }
@@ -74,15 +78,17 @@ export function fitOf(kind: GeorefTransform, pairs: readonly Gcp[], thresholdM: 
     return {
         view: {
             ...{ refusal: null, fitRmseM, checkpointRmseM, checkpointCount, residuals: Object.fromEntries(result.residuals), missing },
-            overThreshold: isOver(checkpointRmseM, thresholdM),
+            short,
+            overThreshold: isOver(checkpointRmseM, thresholdM, short),
             refitted: false,
         },
         transform: result.transform,
     };
 }
 
-function isOver(checkpointRmseM: number | null, thresholdM: number): boolean {
-    return checkpointRmseM !== null && checkpointRmseM > thresholdM;
+/** Over the limit; a fit with too few pairs is never within it, whatever its error says (it nearly interpolates them). */
+function isOver(checkpointRmseM: number | null, thresholdM: number, short: number): boolean {
+    return short > 0 || (checkpointRmseM !== null && checkpointRmseM > thresholdM);
 }
 
 type OwnFigures = Pick<FitView, 'fitRmseM' | 'checkpointRmseM' | 'checkpointCount' | 'residuals'>;
@@ -124,7 +130,10 @@ export function shownFit(fitted: Fitted, own: OwnFit | null, edited: boolean, th
         return { ...fitted, view: { ...fitted.view, refitted: true } };
     }
     const view = { ...fitted.view, ...own.figures };
-    return { view: { ...view, overThreshold: isOver(view.checkpointRmseM, thresholdM) }, transform: own.transform ?? fitted.transform };
+    return {
+        view: { ...view, overThreshold: isOver(view.checkpointRmseM, thresholdM, view.short) },
+        transform: own.transform ?? fitted.transform,
+    };
 }
 
 /** The version's own pairs and transform (none yet: affine, no pairs): what Discard returns to and the unsaved guard compares with. */

@@ -111,8 +111,9 @@ def lattice_pairs(fitted: Fit, scan: ScanInfo, picture: Picture) -> list[Pair]:
 
 def _checked(fitted: Fit, scan: ScanInfo) -> Checked:
     pixels = numpy.array([(gcp.x, gcp.y) for gcp in enabled_gcps(fitted.gcps)], numpy.float64).reshape(-1, 2)
-    rmse = fitted.fit_rmse_m if fitted.checkpoint_rmse_m is None else fitted.checkpoint_rmse_m
-    return Checked(rmse, fitted.checkpoint_count, 0, span_pct(pixels, (0.0, 0.0, float(scan.width), float(scan.height))), None)
+    # Never the fit's own RMSE: it flatters (a poly2 through 12 pairs nearly interpolates them); no check means no figure.
+    spread = span_pct(pixels, (0.0, 0.0, float(scan.width), float(scan.height)))
+    return Checked(fitted.checkpoint_rmse_m, fitted.checkpoint_count, 0, spread, None)
 
 
 def _park_again(ctx: JobContext) -> Waiting:

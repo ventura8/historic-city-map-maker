@@ -14,6 +14,7 @@ version and why, and the class's placer runs instead, unless the size ratio's pa
 still end the run as they always do.
 """
 
+import math
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -212,8 +213,8 @@ def footprint(fitted: Fit, size: tuple[int, int]) -> MercatorBox:
 
 
 def error_m(fitted: Fit) -> float:
-    """A fit's error in metres: the checkpoint's when it has one (the honest figure), else the pairs' own."""
-    return fitted.fit_rmse_m if fitted.checkpoint_rmse_m is None else fitted.checkpoint_rmse_m
+    """A fit's error in metres: the checkpoint's (the honest figure), and unbounded when it has none: never the pairs' own RMSE."""
+    return math.inf if fitted.checkpoint_rmse_m is None else fitted.checkpoint_rmse_m
 
 
 def _worse(replaced: Replaced, seeded: Fit) -> tuple[float, float] | None:

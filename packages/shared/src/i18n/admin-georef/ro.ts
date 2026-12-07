@@ -15,6 +15,8 @@ export const ro = {
     'adminContent.georef.tooFew.few': 'Adaugă încă {missing} perechi pentru această transformare.',
     'adminContent.georef.tooFew.other': 'Adaugă încă {missing} de perechi pentru această transformare.',
     'adminContent.georef.rmseOver': 'Eroarea la punctele de control ({rmse} m) depășește pragul orașului ({threshold} m).',
+    'adminContent.georef.short': 'Prea puține puncte: adaugă încă {missing}, răspândite pe toată harta, sau alege o potrivire mai simplă.',
+    'adminContent.georef.shortAdd': 'Adaugă puncte',
     'adminContent.georef.refitted': 'Modificat: erorile și previzualizarea sunt o potrivire nouă; la salvare devine harta versiunii.',
     'adminContent.georef.notFound': 'Versiunea nu există',
     'adminContent.georef.backToImagery': 'Înapoi la imaginile istorice',

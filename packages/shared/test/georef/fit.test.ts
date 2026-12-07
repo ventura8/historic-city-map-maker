@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import { distanceFromFit, fitTransform, type FitResult } from '../../src/georef/fit.js';
 import { geoToMercator, groundMetres, mercatorToGeo, type GeoPoint } from '../../src/georef/mercator.js';
-import { gcpSchema, type Gcp, type GeorefTransform } from '../../src/schemas/georef.js';
+import { gcpSchema, pairsShort, type Gcp, type GeorefTransform } from '../../src/schemas/georef.js';
 
 const CASES = resolve(import.meta.dirname, '../../../../pipeline/tests/contracts/georef-cases.json');
 
@@ -240,5 +240,49 @@ describe('distanceFromFit', () => {
 
         expect(distanceFromFit(transform, gcp('s1', 7000, 5000))).toBeLessThan(0.01);
         expect(distanceFromFit(transform, shifted(gcp('s2', 7000, 5000), 40))).toBeCloseTo(40, 1);
+    });
+});
+
+interface EnoughRow {
+    readonly transform: GeorefTransform;
+    readonly enabled: number;
+    readonly short: number;
+    readonly fitted: boolean;
+}
+
+const ENOUGH = resolve(import.meta.dirname, '../../../../pipeline/tests/contracts/georef-enough.json');
+const ENOUGH_ROWS = (JSON.parse(readFileSync(ENOUGH, 'utf8')) as { readonly rows: readonly EnoughRow[] }).rows;
+
+/** The pipeline test's `_spread_pairs`: a jittered grid of pairs over a 3 km square near Bucharest. */
+function spreadPairs(count: number): Gcp[] {
+    const side = Math.ceil(Math.sqrt(count));
+    return Array.from({ length: count }, (_none, index) => {
+        const column = index % side;
+        const row = Math.floor(index / side);
+        const jitter = (((index * 7919) % 13) - 6) * 1e-6;
+        return gcpSchema.parse({
+            id: `g${String(index)}`,
+            pixel: { x: 500 * column + 17 * (index % 3), y: 500 * row + 11 * (index % 5) },
+            geo: { lat: 44.4 + 0.003 * row + jitter, lng: 26.05 + 0.004 * column - jitter },
+            enabled: true,
+            origin: 'manual',
+        });
+    });
+}
+
+describe('the pairs a fit needs before its error can be believed', () => {
+    it.each(ENOUGH_ROWS)('happyPath_the shared table row $transform with $enabled pairs', (row) => {
+        const pairs = spreadPairs(row.enabled);
+        const result = fitTransform(row.transform, pairs);
+        const measured = result.ok && result.checkpointRmseM !== null;
+
+        expect(pairsShort(row.transform, pairs.length)).toBe(row.short);
+        expect(measured).toBe(row.fitted);
+    });
+
+    it('badPath_a polynomial through exactly its parameters claims no checkpoint error, whatever its own fit says', () => {
+        const result = fitTransform('poly2', spreadPairs(6));
+
+        expect(result).toMatchObject({ ok: true, checkpointRmseM: null, checkpointKind: null });
     });
 });

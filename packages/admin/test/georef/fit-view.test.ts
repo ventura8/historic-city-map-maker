@@ -14,7 +14,8 @@ describe('the fit as the georeferencer shows it', () => {
         expect(fitted.view).toMatchObject({
             refusal: null,
             checkpointCount: 5,
-            overThreshold: false,
+            short: 1,
+            overThreshold: true,
             missing: { affine: 0, poly2: 1, tps: 5 },
         });
         expect(Object.keys(fitted.view.residuals)).toEqual(['g1', 'g2', 'g3', 'g4', 'g5']);
@@ -32,7 +33,19 @@ describe('the fit as the georeferencer shows it', () => {
     it('happyPath_exactlyThreePairsFitWithoutAnyCheckAndWarnNothing', () => {
         const fitted = fitOf('affine', GRID.slice(0, 3), 1);
 
-        expect(fitted.view).toMatchObject({ refusal: null, checkpointRmseM: null, checkpointCount: 0, overThreshold: false });
+        expect(fitted.view).toMatchObject({ refusal: null, checkpointRmseM: null, checkpointCount: 0, short: 3, overThreshold: true });
+    });
+
+    it('happyPath_enoughSpreadPairsAreWithinTheLimitOnTheirCheckpointError', () => {
+        const six = [...GRID, pair('g6', 250, 600, 40)];
+
+        expect(fitOf('affine', six, 100).view).toMatchObject({ short: 0, overThreshold: false });
+    });
+
+    it('badPath_aFitThroughTooFewPairsIsNeverWithinTheLimit', () => {
+        const fitted = fitOf('affine', GRID.slice(0, 4), 1000);
+
+        expect(fitted.view).toMatchObject({ short: 2, overThreshold: true });
     });
 });
 

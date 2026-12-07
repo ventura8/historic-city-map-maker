@@ -112,6 +112,25 @@ test(
 );
 
 test(
+    'Too few points for the fit say how many to add and offer to place them',
+    { tag: '@S-A16-BAD-TOO-FEW-SPREAD' },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const imagery = await readyImagery(
+            { emulators: adminWorld.emulators, api: mockApiRequest, upstream },
+            adminWorld.accounts.owner.uid,
+        );
+        await imagery.script({ attempts: [{ outcome: 'no-match' }] });
+        await openGeoreferencer(page, lang);
+
+        // The four corner pairs fit an affine map, but 4 are 2 short of the 6 that make its error believable.
+        await expect(pairRows(page, lang)).toHaveCount(4);
+        const alert = page.locator('[data-state="too-few-spread"]');
+        await expect(alert).toContainText(georefText(lang, 'adminContent.georef.short', { missing: '2' }));
+        await expect(alert.getByRole('button', { name: georefText(lang, 'adminContent.georef.shortAdd') })).toBeVisible();
+    },
+);
+
+test(
     'Too few GCPs disable the transform',
     { tag: '@S-A16-BAD-TOO-FEW-GCPS' },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
