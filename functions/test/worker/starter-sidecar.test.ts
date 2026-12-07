@@ -410,6 +410,25 @@ describe("the processor's sidecar in the worker's own image (docs/research/M26-g
         expect(card).toContain('PYTHONPATH=/ai/files/code:/ai/files/lib ');
     });
 
+    it('happyPath_theOwnersGraphicsCardOffIsSaidInPlainWordsAndTheProcessorRuns @S-A141-HAPPY-CPU-ONLY', async () => {
+        const off = stateWith('{"state": "preparing", "wanted": true, "image": "worker", "files": true, "cpuOnly": true}');
+        const { output, calls } = await matcherLoop({ state: off, gpu: ['--gpus'] });
+        const [sidecar] = sidecars(calls);
+
+        expect(output).toContain('you turned the graphics card off for this computer');
+        expect(calls.filter((call) => call.includes('probe gpu') || call.startsWith('pull '))).toEqual([]);
+        expect(sidecar).toContain('-e HCM_AI_DEVICE=cpu -e HCM_AI_WHY=no-gpu');
+        expect(sidecar).not.toContain('--gpus');
+    });
+
+    it('badPath_aWorkerNamingItsImageWithoutTheOwnersWordKeepsTheOldSentenceAndANamedCardImageIsStillProbed @S-A141-BAD-CPU-ONLY', async () => {
+        const { output } = await matcherLoop({ state: wantedOf('worker') });
+        expect(output).toContain('no NVIDIA card on this computer');
+        expect(output).not.toContain('you turned the graphics card off');
+        const card = await matcherLoop({ state: WANTED, gpu: ['--gpus'] });
+        expect(card.output).toContain('graphics card found');
+    });
+
     it.each([
         ['a word that is not worker', 'workers'],
         ['a word that breaks out of the shell', 'worker$(id)'],

@@ -122,6 +122,8 @@ def configure_governor(governor: Governor, loop: WorkerLoop, runtime: WorkerRunt
     # The profile the owner chose for this computer in the admin of another one: said with each claim, applied from its answer.
     remote = RemoteProfile(governor)
     loop.profile_word, loop.on_profile = remote.word, remote.answered
+    actions.choose_gpu = governor.allow_gpu
+    state.gpu_allowed = runtime.gpu_allowed = lambda: governor.choice.gpu_allowed
     # Pause this computer (`pausing.py`): the governor frees the computer; a command from the page ends the loop's wait.
     loop.pausing.target = governor
     loop.pausing.woken = loop.nudge

@@ -84,6 +84,41 @@ function chosenOf(state: Record<string, unknown>): unknown {
     return machine?.profile?.chosen;
 }
 
+/** The owner's "Use the graphics card" as the worker's `/state` says it. */
+function useGpuOf(state: Record<string, unknown>): unknown {
+    const machine = state['machine'] as { readonly useGpu?: unknown } | null | undefined;
+    return machine?.useGpu;
+}
+
+/**
+ * S-A141-BAD-CPU-ONLY then S-A141-HAPPY-CPU-ONLY: a worker that refuses the graphics card choice is said plainly on the card and nothing
+ * changes; then Use the graphics card off reaches the worker, which keeps it and says the AI runs on the processor.
+ */
+async function chooseNoGpu(
+    page: Page,
+    lang: 'ro' | 'en',
+    card: Locator,
+    world: {
+        readonly request: APIRequestContext;
+        readonly origin: string;
+        readonly consoleErrors: { takeMatching(pattern: RegExp): string[] };
+    },
+): Promise<void> {
+    const gpuSwitch = card.getByRole('switch', { name: local(lang, 'adminWorkerLocal.machine.useGpu') });
+    await page.route('**/gpu', (route) =>
+        route.fulfill({ status: 400, contentType: 'application/json', body: '{"error":"invalidRequest"}' }),
+    );
+    await gpuSwitch.click({ timeout: FUNCTIONS_TIMEOUT_MS });
+    await expect(card).toContainText(local(lang, 'adminWorkerLocal.machine.failed'));
+    await page.unroute('**/gpu');
+    expect(world.consoleErrors.takeMatching(/status of 400 .*\/gpu/)).toHaveLength(1);
+    await gpuSwitch.click({ timeout: FUNCTIONS_TIMEOUT_MS });
+    await expect
+        .poll(async () => useGpuOf(await stateOnce(world.request, world.origin, 'signedIn', true)), { timeout: FUNCTIONS_TIMEOUT_MS })
+        .toBe(false);
+    await expect(card).toContainText(local(lang, 'adminWorkerLocal.machine.ownerNoGpu'));
+}
+
 /** The files under `folder` (relative to it), or none when it does not exist. */
 function filesUnder(folder: string): string[] {
     return existsSync(folder) ? readdirSync(folder, { recursive: true, encoding: 'utf8' }) : [];
@@ -234,6 +269,7 @@ test(
                 .poll(async () => chosenOf(await stateOnce(request, origin, 'signedIn', true)), { timeout: FUNCTIONS_TIMEOUT_MS })
                 .toBe('quiet');
             await expect(card.locator('[data-machine]')).toContainText(local(lang, 'adminWorkerLocal.machine.why.owner'));
+            await chooseNoGpu(page, lang, card, { request, origin, consoleErrors });
             // S-A142-HAPPY-VERSIONS: the worker's /state says its versions; this worker, started with no starter file, has no helper to
             // update and runs the installed image.
             await expect(card.locator('[data-versions-worker]')).toHaveAttribute('data-versions-worker', 'current');

@@ -49,6 +49,7 @@ def machine_record(signals: Signals, policy: PolicyState, choice: Choice, budget
         "npus": [_npu(each) for each in signals.npus],
         "backend": backend.as_record(),
         "profile": _some(chosen=chosen, active=budget.profile, why=policy.why, until=_iso(choice.until) if chosen == "paused" else None),
+        "useGpu": choice.gpu_allowed,
         "budget": budget.as_record(),
         "usage": _usage(signals),
     }

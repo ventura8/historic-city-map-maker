@@ -27,7 +27,7 @@ from hcm_pipeline.secrets import SecretUnavailableError
 from hcm_pipeline.services import delivery_client, emulated_guard, guarded, http
 from hcm_pipeline.stac import StacClient
 from hcm_pipeline.urlguard import resolve
-from hcm_pipeline.worker.ai_files import AiFiles, ai_client, variant_of
+from hcm_pipeline.worker.ai_files import AiFiles, ChosenFiles, ai_client, processor_files, variant_of
 from hcm_pipeline.worker.ai_state import AiState
 from hcm_pipeline.worker.api import WorkerApi
 from hcm_pipeline.worker.args import WorkerArgs
@@ -104,6 +104,8 @@ class WorkerRuntime:
         self.ai_sleep: Callable[[float], None] = time.sleep
         # The governor's word on each matcher request (`Governor.matcher_budget`, docs/research/M26-governor.md §4).
         self.matcher_budget: Callable[[], MatcherBudget] = MatcherBudget
+        # The owner's "Use the graphics card" (`Governor.choice`): off, the matcher's files are the processor's (`ai_files.ChosenFiles`).
+        self.gpu_allowed: Callable[[], bool] = lambda: True
         self._args = args
         self._api = api
         self._worker_id = worker_id
@@ -139,7 +141,9 @@ class WorkerRuntime:
 
     def _matcher(self) -> LocalMatcher:
         """Only here does a run get a matcher: Cloud Run's `services.build` keeps `NullProposalMatcher` (M10)."""
-        files = AiFiles(self.ai_root / "files", self._ai_client, *variant_of(os.environ))
+        root = self.ai_root / "files"
+        own = AiFiles(root, self._ai_client, *variant_of(os.environ))
+        files = ChosenFiles(own, processor_files(root, self._ai_client), lambda: not self.gpu_allowed())
         return LocalMatcher(
             Ports(
                 self.ai_root / "box",

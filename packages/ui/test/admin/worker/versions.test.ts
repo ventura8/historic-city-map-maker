@@ -28,6 +28,7 @@ const MACHINE: WorkerMachine = {
     npus: [],
     backend: { matcher: 'cuda' },
     profile: { chosen: 'auto', active: 'full', why: 'idle' },
+    useGpu: true,
     budget: { threads: 14, memoryMb: 13_824, gpuFraction: 0.7 },
     usage: { cpuPct: 3, othersCpuPct: 10, memoryMb: 600 },
 };

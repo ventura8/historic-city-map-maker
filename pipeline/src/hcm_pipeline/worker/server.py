@@ -21,6 +21,7 @@ other origin gets no CORS header at all.
 | `OPTIONS /state`, `OPTIONS /pair` from a Hosting origin | 204, the CORS preflight (403 from any other origin) |
 | `POST /pair` `{code}` from a Hosting origin | 202 and the state: the worker pairs with the code at its loop's next pass |
 | `POST /profile` `{profile, batteryAllowed?}` from a Hosting origin | 200 and the state; 400 for a profile not `auto`, `quiet`, `full` |
+| `POST /gpu` `{use}` from a Hosting origin | 200 and the state; 400 for a `use` that is not true or false (the graphics card, kept here) |
 | `POST /pause` `{action, until?}` from a Hosting origin, or the page with its token | 200 and the state; 400 for another body |
 | `GET /import`, `POST /import/...` | M20's import of a local archive (`imports.py`, docs/research/M20-import-local.md §2.1) |
 | `POST /import/session` `{city}` from a Hosting origin | 201 `{token}` while signed in for that city, else 409 |
@@ -66,7 +67,7 @@ MAX_BODY_BYTES: Final = 16 * 1024
 JSON_TYPE: Final = "application/json"
 POLL_SECONDS: Final = 0.2
 # The paths the admin reads and posts to from its Hosting origin (auto-pair), and the preflight's fixed answers.
-CORS_PATHS: Final = ("/state", "/pair", "/profile", "/pause")
+CORS_PATHS: Final = ("/state", "/pair", "/profile", "/gpu", "/pause")
 SESSION_HEADER: Final = "x-hcm-session"
 PREFLIGHT_HEADERS: Final = (
     ("Access-Control-Allow-Methods", "GET, POST"),
@@ -96,6 +97,8 @@ class WorkerApp(Protocol):
     def pair(self, code: object) -> str | None: ...
 
     def profile(self, chosen: object, battery_allowed: object) -> bool: ...
+
+    def allow_gpu(self, allowed: object) -> bool: ...
 
     def pause(self, body: Mapping[str, object]) -> bool: ...
 
@@ -369,6 +372,7 @@ class LocalServer:
         """The POST paths with their own handler (the rest is the page's sign-in)."""
         return {
             "/profile": self._profile,
+            "/gpu": self._gpu,
             "/pause": self._pause,
             "/remove": lambda request: self._guarded(request, self._remove, "/remove"),
             "/pair": self._pair,
@@ -380,6 +384,14 @@ class LocalServer:
             return _json(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
         body = _parsed(request.body)
         if not self._app.profile(body.get("profile"), body.get("batteryAllowed")):
+            return _json(HTTPStatus.BAD_REQUEST, {"error": "invalidRequest"})
+        return _json(HTTPStatus.OK, self._app.state())
+
+    def _gpu(self, request: Request) -> Reply:
+        """The owner's "Use the graphics card" from the admin's card, under `/profile`'s rules; kept on this computer."""
+        if not self._pair_allowed(request) or request.body is None:
+            return _json(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
+        if not self._app.allow_gpu(_parsed(request.body).get("use")):
             return _json(HTTPStatus.BAD_REQUEST, {"error": "invalidRequest"})
         return _json(HTTPStatus.OK, self._app.state())
 

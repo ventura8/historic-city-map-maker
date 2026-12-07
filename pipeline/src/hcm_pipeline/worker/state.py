@@ -51,6 +51,8 @@ class WorkerState:
         self.timing = Timing()
         # The governor's word on this computer (docs/research/M26-governor.md §6); None before its first tick.
         self.machine: Callable[[], Mapping[str, object] | None] = lambda: None
+        # The owner's "Use the graphics card" (2026-12-07): off, `/state`'s `ai` says `cpuOnly`; the starter runs the sidecar on the CPU.
+        self.gpu_allowed: Callable[[], bool] = lambda: True
         # The image this worker runs (`--image`) and its starter's word (docs/research/M7-local-worker.md, *The starter updates
         # itself*), for the admin's "This computer"; the build sets them.
         self.image: str | None = None
@@ -110,6 +112,10 @@ class WorkerState:
             return "signed-out"
         return "idle" if self._job is None else "busy"
 
+    def _ai_record(self) -> dict[str, object]:
+        """`ai` of `/state`; `cpuOnly` while the owner has the graphics card turned off."""
+        return {**self._ai.on_state(), **({} if self.gpu_allowed() else {"cpuOnly": True})}
+
     def snapshot(self) -> dict[str, object]:
         with self._lock:
             last_error = self._error or self._session.ended_because
@@ -126,7 +132,7 @@ class WorkerState:
                 "step": self._step,
                 "lastError": last_error,
                 "outdated": self._outdated,
-                "ai": self._ai.on_state(),
+                "ai": self._ai_record(),
                 "machine": self.machine(),
                 "image": self.image,
                 "starter": self.starter,

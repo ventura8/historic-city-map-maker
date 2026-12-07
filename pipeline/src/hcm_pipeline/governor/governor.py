@@ -20,7 +20,7 @@ from typing import Final
 
 from hcm_pipeline.durable import write_json_atomic
 from hcm_pipeline.governor.actuate import Actuators, apply_budget
-from hcm_pipeline.governor.backends import IMAGES, Backend, Matcher, choose
+from hcm_pipeline.governor.backends import IMAGES, Backend, Matcher, place
 from hcm_pipeline.governor.budget import Budget, budget_for, thermal_share
 from hcm_pipeline.governor.policy import TICK_S, Choice, PolicyState, decide, effective
 from hcm_pipeline.governor.probe import Probe
@@ -59,6 +59,7 @@ def load_choice(volume: Path) -> Choice:
         float(until) if isinstance(until, int | float) else None,
         CHOICES.get(raw.get("resumeTo"), "auto"),
         float(at) if isinstance(at, int | float) else None,
+        raw.get("gpuAllowed") is not False,
     )
 
 
@@ -66,6 +67,8 @@ def _kept(choice: Choice) -> dict[str, object]:
     """`governor.json`'s content: the choice, and while paused its end and the profile it goes back to."""
     kept: dict[str, object] = {"chosen": choice.chosen, "batteryAllowed": choice.battery_allowed}
     kept |= {} if choice.at is None else {"at": choice.at}
+    if not choice.gpu_allowed:
+        kept["gpuAllowed"] = False
     if choice.chosen == "paused":
         kept |= {"resumeTo": choice.resume_to, **({"until": choice.until} if choice.until is not None else {})}
     return kept
@@ -150,8 +153,23 @@ class Governor:
         # While paused, the profile chosen is the one the computer goes back to on Resume.
         paused = before.chosen == "paused"
         when = self.wall() if at is None else at
-        self._set(replace(before, battery_allowed=allowed, resume_to=found, at=when) if paused else Choice(found, allowed, at=when))
+        if paused:
+            kept = replace(before, battery_allowed=allowed, resume_to=found, at=when)
+        else:
+            kept = Choice(found, allowed, at=when, gpu_allowed=before.gpu_allowed)
+        self._set(kept)
         LOG.info("the owner chose the %s profile for this computer", found)
+        self.tick()
+        return True
+
+    def allow_gpu(self, allowed: object) -> bool:
+        """The owner's "Use the graphics card" for this computer, kept in the volume; False for anything but true or false."""
+        if not isinstance(allowed, bool):
+            return False
+        with self._lock:
+            before = self._choice
+        self._set(replace(before, gpu_allowed=allowed))
+        LOG.info("the owner %s the graphics card for this computer", "allowed" if allowed else "forbade")
         self.tick()
         return True
 
@@ -165,7 +183,7 @@ class Governor:
         with self._lock:
             before = self._choice
         resume_to = before.resume_to if before.chosen == "paused" else before.chosen
-        self._set(Choice("paused", before.battery_allowed, until, resume_to, before.at))
+        self._set(replace(before, chosen="paused", until=until, resume_to=resume_to))
         LOG.info("this computer is paused by its owner%s", "" if until is None else " for a while")
         self.tick()
 
@@ -179,7 +197,7 @@ class Governor:
             before = self._choice
         if before.chosen != "paused":
             return False
-        self._set(Choice(before.resume_to, before.battery_allowed, at=before.at))
+        self._set(Choice(before.resume_to, before.battery_allowed, at=before.at, gpu_allowed=before.gpu_allowed))
         LOG.info("this computer is resumed: back to the %s profile", before.resume_to)
         return True
 
@@ -214,7 +232,7 @@ class Governor:
         policy = decide(signals, self.choice, PolicyState() if before is None else before.policy, self._clock())
         profile, why = effective(policy)
         budget = steady(None if before is None else before.budget, self._owners(budget_for(profile, signals)))
-        backend = choose(signals, budget, self.images)
+        backend = place(signals, budget, self.images, self.choice.gpu_allowed)
         return Reading(signals, policy, "gpu-busy" if why == "idle" and backend.why == "gpu-busy" else why, budget, backend)
 
     def tick(self) -> Reading:
@@ -250,7 +268,7 @@ class Governor:
         if reading is None:
             return MatcherBudget()
         budget, backend = reading.budget, reading.backend
-        held = backend.matcher == "cpu" and backend.why == "gpu-busy"
+        held = backend.matcher == "cpu" and backend.why in {"gpu-busy", "owner-no-gpu"}
         return MatcherBudget(budget.threads, budget.keypoints or 1, backend.gpu_fraction, held)
 
     def headroom(self) -> float:

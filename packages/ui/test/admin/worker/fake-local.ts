@@ -46,6 +46,10 @@ export class FakeLocal implements LocalPort {
             this.calls.push('stopUsing');
             return Promise.resolve();
         },
+        gpu: (use: boolean): Promise<void> => {
+            this.calls.push(`gpu ${String(use)}`);
+            return Promise.resolve();
+        },
         profile: (choice: WorkerProfileChoice): Promise<void> => {
             this.calls.push(`profile ${choice}`);
             return Promise.resolve();

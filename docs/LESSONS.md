@@ -5149,6 +5149,13 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Fix: the georeferencer's **Map area** (`georef/map-area.ts`, `map-area-panel.ts`, `scan-area.ts`): a rectangle dragged on the scan, or typed in scan pixels for the keyboard, saved with the points as the version's crop ring through the fit. No pipeline change: the warp already masks outside the ring.
 - **A cut belongs where the owner sees what to cut: reuse the stored ring, and give it a way in from the picture it describes.**
 
+### 878. A computer's owner could not say "not the graphics card" and needed a PATH hack (2026-12-07)
+
+- Seen (2026-12-07): the owner wanted the PC to take jobs but never use its graphics card; the only way was a systemd drop-in hiding `nvidia-smi` from the starter, which also hid the card from every other check.
+- Cause: where the matcher runs was decided only by what the computer offers, never by what its owner allows.
+- Fix: a per-computer "Use the graphics card" (default on) kept in the worker's `governor.json`, honoured by the backend choice (`owner-no-gpu`), the matcher's files and the starter's local AI start; `S-A141-HAPPY-CPU-ONLY`, `S-A141-BAD-CPU-ONLY`.
+- **A resource the owner may want to withhold is a choice the governor keeps and every layer reads, never an environment trick on the host.**
+
 ### 879. A computer's profile could be chosen only on that computer (2026-12-07)
 
 - Seen (2026-12-07): the owner could not switch the PC to Full from the laptop's admin; the list said "You chose this on that computer", and an agent had to POST `/profile` to the PC by hand.

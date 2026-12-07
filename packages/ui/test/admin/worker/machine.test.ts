@@ -28,6 +28,7 @@ const LAPTOP: WorkerMachine = {
     npus: [],
     backend: { matcher: 'cuda' },
     profile: { chosen: 'auto', active: 'full', why: 'idle' },
+    useGpu: true,
     budget: { threads: 14, memoryMb: 13_824, gpuFraction: 0.7 },
     usage: { cpuPct: 3, othersCpuPct: 10, memoryMb: 600 },
 };
@@ -68,6 +69,33 @@ describe('<hcm-worker-machine>', () => {
         await updated(machine);
         expect(local.calls).toContain('profile quiet');
         expect(await axeViolations(element)).toEqual([]);
+    });
+
+    it('happyPath_theOwnerTurnsTheGraphicsCardOffAndTheCardSaysTheAiRunsOnTheProcessor @S-A141-HAPPY-CPU-ONLY', async () => {
+        const local = new FakeLocal();
+        local.set({ phase: 'connected', machine: { kind: 'known', machine: LAPTOP, failed: false } });
+        const machine = card(await shown(local));
+        await updated(machine);
+        const toggle = deep(machine, 'hcm-switch');
+
+        expect(toggle.getAttribute('label')).toBe(t('en', 'adminWorkerLocal.machine.useGpu'));
+        expect(toggle.hasAttribute('checked')).toBe(true);
+        deep(toggle, 'button').click();
+        await updated(machine);
+        expect(local.calls).toContain('gpu false');
+
+        local.set({
+            phase: 'connected',
+            machine: {
+                kind: 'known',
+                machine: { ...LAPTOP, useGpu: false, backend: { matcher: 'cpu', why: 'owner-no-gpu' } },
+                failed: false,
+            },
+        });
+        await updated(machine);
+        expect(deepText(machine)).toContain(t('en', 'adminWorkerLocal.machine.ownerNoGpu'));
+        expect(deepText(machine)).not.toContain(t('en', 'adminWorkerLocal.machine.noGpu'));
+        expect(deep(machine, 'hcm-switch').hasAttribute('checked')).toBe(false);
     });
 
     it('happyPath_inRomanianQuietOnBatteryWithNoReachableCard', async () => {

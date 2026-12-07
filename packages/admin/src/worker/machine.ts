@@ -109,3 +109,18 @@ export async function postProfile(fetch: Fetch, worker: string, profile: WorkerP
         return null;
     }
 }
+
+/** The owner's "Use the graphics card" posted to the worker; its new state's machine, or null when the worker did not take it. */
+export async function postGpu(fetch: Fetch, worker: string, use: boolean): Promise<MachineView | null> {
+    try {
+        const response = await fetch(`${worker}/gpu`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ use }),
+            credentials: 'omit',
+        });
+        return response.ok ? machineOf(await response.json()) : null;
+    } catch {
+        return null;
+    }
+}

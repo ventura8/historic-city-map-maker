@@ -49,6 +49,8 @@ class Choice:
     # When the profile was chosen (wall-clock epoch seconds; on this computer's page, or the server's time of the admin's choice
     # from another computer, `worker/remote_profile.py`): the later choice wins. None: never chosen.
     at: float | None = None
+    # The owner's "Use the graphics card" for this computer (2026-12-07): off, the matcher runs on the processor, whatever cards there are.
+    gpu_allowed: bool = True
 
 
 @dataclass(frozen=True)
