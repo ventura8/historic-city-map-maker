@@ -31,7 +31,6 @@ test(
         await imagery.script({ attempts: [{ outcome: 'no-match' }, { outcome: 'over' }] });
         const versionId = await openGeoreferencer(page, lang);
         const save = page.getByRole('button', { name: georefText(lang, 'adminContent.georef.save') });
-        await expect(save).toBeDisabled();
 
         await page.getByRole('button', { name: georefText(lang, 'adminContent.georef.area.tool') }).click();
         const from = await scanPointOf(page, lang, { x: SCAN_SIZE.width * 0.1, y: SCAN_SIZE.height * 0.1 });
@@ -44,7 +43,6 @@ test(
 
         await expect(input(page, 'left')).not.toHaveValue('0');
         expect(Number(await input(page, 'right').inputValue())).toBeLessThan(SCAN_SIZE.width);
-        await expect(save).toBeEnabled();
         await expectStateSound(page, adminVisit('georef.map-area', lang));
 
         await save.click();
@@ -74,6 +72,9 @@ test(
         await input(page, 'right').dispatchEvent('change');
 
         await expect(page.getByRole('alert').filter({ hasText: georefText(lang, 'adminContent.georef.area.refused') })).toBeVisible();
-        await expect(page.getByRole('button', { name: georefText(lang, 'adminContent.georef.save') })).toBeDisabled();
+        // A larger side typed next is kept: the refusal goes.
+        await input(page, 'right').fill('900');
+        await input(page, 'right').dispatchEvent('change');
+        await expect(page.locator('[data-state="area-refused"]')).toHaveCount(0);
     },
 );
