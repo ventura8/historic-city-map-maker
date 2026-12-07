@@ -15,6 +15,7 @@ import type { Ports } from '../ports/index.js';
 import { askBack } from '../imagery/pause.js';
 import { at } from './holder.js';
 import { pausedWorker, resumedWorker } from './pause-state.js';
+import { wanted } from './wanted-profile.js';
 
 export type ManageDeps = Pick<Ports, 'documents' | 'clock' | 'log'>;
 
@@ -36,6 +37,8 @@ const CHANGES: {
     resume: (worker, _request, stamp) => ({ ...resumedWorker(worker), ...stamp }),
     // Cleanup item 6 (2026-11-14): Free space now; the worker's next claim is answered `freeSpace` until it says what it freed.
     freeSpace: (worker, _request, stamp) => ({ ...worker, freeSpaceAskedAt: stamp.updatedAt, ...stamp }),
+    // 2026-12-07: another computer's profile: kept on its document; its worker applies it at its next claim (`wanted-profile.ts`).
+    profile: (worker, request, stamp) => ({ ...worker, ...wanted(request.profile, stamp.updatedBy, stamp.updatedAt), ...stamp }),
 };
 
 /** The worker's document as the action leaves it. */
@@ -57,7 +60,7 @@ async function askBackOnPause(deps: ManageDeps, request: Request, stamp: Stamp, 
  * `worker.manage` (W5, household computers: `docs/research/M7-local-worker.md` *Household computers*; S-A143-HAPPY-MANAGE,
  * S-A143-BAD-MANAGE-REMOVED): the admin's list of the city's computers renames one (its name in the list only), pauses it (its
  * claims are given no job: `worker.claim` answers `paused`) or resumes it, asks it to free space now (`freeSpace`, cleanup item 6:
- * its next claim is answered `freeSpace`; S-A62-HAPPY-FREE-SPACE), or asks it to remove itself (`removal.ts`: its
+ * its next claim is answered `freeSpace`; S-A62-HAPPY-FREE-SPACE), or chooses its profile (`profile`: Quiet, Automatic or Full, applied by its worker at its next claim; S-A144-HAPPY-PROFILE), or asks it to remove itself (`removal.ts`: its
  * worker cleans the computer up at its next claim, then is disconnected; S-A143-HAPPY-REMOVE). A computer that is unknown or
  * already disconnected is left alone: false.
  */

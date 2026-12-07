@@ -22767,6 +22767,28 @@
             "notes": "docs/research/M26-governor.md, section 3, Windows' memory under WSL. Tests: functions/test/worker/starter-governor.test.ts, pipeline/tests/unit/test_governor_commit.py."
         },
         {
+            "id": "S-A141-HAPPY-REMOTE-PROFILE",
+            "behaviour": "A141",
+            "area": "admin",
+            "path": "happy",
+            "title": "The owner chooses another computer's profile from the list, and its worker applies it at its next check-in",
+            "asserts": "in Jobs, Computers, each computer has Automatic, Quiet and Full with the one in force pressed; choosing one runs worker.manage profile, the list says it applies within a minute (or when the computer is back on) until the worker's claim says it handled that choice (profileSeen), then the wish is dropped; the worker applies it to its governor and keeps it in governor.json, so a restart does not undo it; the latest choice wins; ro and en",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M26, 2026-12-07 (docs/research/M26-governor.md, Another computer's profile). Tests: functions/test/worker/remote-profile.test.ts, packages/admin/test/worker/household.test.ts, packages/ui/test/admin/worker/household-profile.test.ts, pipeline/tests/unit/test_worker_remote_profile.py, pipeline/tests/unit/test_worker_household.py."
+        },
+        {
+            "id": "S-A141-BAD-REMOTE-PROFILE",
+            "behaviour": "A141",
+            "area": "admin",
+            "path": "bad",
+            "title": "A choice for an unknown or disconnected computer, a profile that is not one of the three, or one older than the computer's own choice changes nothing",
+            "asserts": "worker.manage profile on an unknown or disconnected worker answers changed false and writes nothing; paused, turbo or empty is refused (invalid-argument); a confirmation of another time does not drop a newer choice; a worker whose own page chose later ignores the older choice but still says it handled it; no client writes the wish (rules); a refused choice is said under the list and nothing is shown as on its way",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M26, 2026-12-07. Tests: functions/test/worker/remote-profile.test.ts, firebase/rules-tests/test/jobs.test.ts, packages/admin/test/worker/household.test.ts, packages/ui/test/admin/worker/household-profile.test.ts, pipeline/tests/unit/test_worker_remote_profile.py."
+        },
+        {
             "id": "S-A142-HAPPY-VERSIONS",
             "behaviour": "A142",
             "area": "admin",

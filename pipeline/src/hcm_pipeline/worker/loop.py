@@ -177,6 +177,10 @@ class WorkerLoop:
         self._nudged = False
         # W5 (household computers): the governor's share, said with each claim (None: not known yet, nothing said).
         self.share: Callable[[], Mapping[str, object] | None] = lambda: None
+        # The profile chosen for this computer in another computer's admin (`remote_profile.py`): said with each claim, applied
+        # from its answer.
+        self.profile_word: Callable[[], Mapping[str, object]] = dict
+        self.on_profile: Callable[[Mapping[str, object]], None] = lambda _answer: None
         # W5, Remove this computer: whether the starter cleans the computer up (`HCM_REMOVABLE`), and the order once accepted.
         self.removable = False
         self.removal: Removal | None = None
@@ -278,6 +282,7 @@ class WorkerLoop:
             return None, None
         self.pausing.answered(sent, answer)
         self.on_claim_answer(answer)
+        self.on_profile(answer)
         removal = Removal.of(answer)
         if removal is not None:
             self._remove(removal)
@@ -293,6 +298,7 @@ class WorkerLoop:
         claim["films"] = self.films()[:CLAIM_ARCHIVES_MAX]
         claim.update({"shares": True} if self.shares else {})
         claim.update(self.claim_extra())
+        claim.update(self.profile_word())
         return claim if sent is None else {**claim, "pause": sent.wire()}
 
     def _asked_to_release(self) -> bool:

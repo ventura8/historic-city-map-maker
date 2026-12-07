@@ -276,18 +276,19 @@ def test_happy_path_the_governor_pauses_keeps_it_in_the_volume_and_resumes_to_th
 
     assert (governor.owner_paused, gate.paused, governor.headroom()) == (True, True, 0.0)
     kept = json.loads((tmp_path / CHOICE_FILE).read_text(encoding="utf-8"))
-    assert kept == {"chosen": "paused", "batteryAllowed": False, "resumeTo": "quiet", "until": NOW + HOUR}
-    assert load_choice(tmp_path) == Choice("paused", False, NOW + HOUR, "quiet")
+    chosen_at = wall()
+    assert kept == {"chosen": "paused", "batteryAllowed": False, "resumeTo": "quiet", "until": NOW + HOUR, "at": chosen_at}
+    assert load_choice(tmp_path) == Choice("paused", False, NOW + HOUR, "quiet", chosen_at)
     machine = governor.machine()
     assert machine is not None
     assert machine["profile"] == {"chosen": "paused", "active": "paused", "why": "owner", "until": iso(NOW + HOUR)}
 
     governor.choose("full")
     governor.pause(None)
-    assert load_choice(tmp_path) == Choice("paused", False, None, "full")
+    assert load_choice(tmp_path) == Choice("paused", False, None, "full", chosen_at)
     governor.resume()
     governor.resume()
-    assert (governor.choice, gate.paused) == (Choice("full"), False)
+    assert (governor.choice, gate.paused) == (Choice("full", at=chosen_at), False)
 
 
 def test_bad_path_a_timed_pause_past_its_end_resumes_by_itself(tmp_path: Path) -> None:

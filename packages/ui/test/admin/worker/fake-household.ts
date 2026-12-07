@@ -12,6 +12,7 @@ export function computer(changes: Partial<ComputerViewPort> = {}): ComputerViewP
         jobId: null,
         paused: false,
         share: { profile: 'full', why: 'idle', cores: 8, threads: 7, memoryMb: 8192 },
+        wantedProfile: null,
         os: 'linux',
         starter: '0123456789ab',
         starterCurrent: true,
@@ -65,6 +66,7 @@ export class FakeHousehold implements HouseholdPort {
         pause: (id: string): Promise<boolean> => this.#record(`pause ${id}`),
         resume: (id: string): Promise<boolean> => this.#record(`resume ${id}`),
         freeSpace: (id: string): Promise<boolean> => this.#record(`freeSpace ${id}`),
+        profile: (id: string, profile: string): Promise<boolean> => this.#record(`profile ${id} ${profile}`),
         remove: (id: string, options: { readonly docker: boolean; readonly keep: boolean }): Promise<boolean> =>
             this.#record(`remove ${id} docker=${String(options.docker)} keep=${String(options.keep)}`),
         disconnect: (id: string): Promise<boolean> => this.#record(`disconnect ${id}`),

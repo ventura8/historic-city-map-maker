@@ -39,6 +39,7 @@ from hcm_pipeline.worker.local_store import LocalObjectStore, held_films
 from hcm_pipeline.worker.loop import WorkerLoop
 from hcm_pipeline.worker.page import PageSettings, content_security_policy
 from hcm_pipeline.worker.pairing import Connector, Pairing, SessionFile, Signer
+from hcm_pipeline.worker.remote_profile import RemoteProfile
 from hcm_pipeline.worker.runtime import StepsFactory, WorkerRuntime, signed_client
 from hcm_pipeline.worker.server import LocalServer
 from hcm_pipeline.worker.session import Session
@@ -117,6 +118,9 @@ def configure_governor(governor: Governor, loop: WorkerLoop, runtime: WorkerRunt
     state.pace.headroom = governor.headroom
     runtime.matcher_budget = governor.matcher_budget
     actions.choose_profile = governor.choose
+    # The profile the owner chose for this computer in the admin of another one: said with each claim, applied from its answer.
+    remote = RemoteProfile(governor)
+    loop.profile_word, loop.on_profile = remote.word, remote.answered
     # Pause this computer (`pausing.py`): the governor frees the computer; a command from the page ends the loop's wait.
     loop.pausing.target = governor
     loop.pausing.woken = loop.nudge

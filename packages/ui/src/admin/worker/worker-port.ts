@@ -151,6 +151,8 @@ export interface ComputerViewPort {
     readonly jobId: string | null;
     readonly paused: boolean;
     readonly share: WorkerShare | null;
+    /** The profile chosen for it that its worker has not applied yet (2026-12-07), else null. */
+    readonly wantedProfile: 'auto' | 'quiet' | 'full' | null;
     readonly os: WorkerOsPort;
     readonly starter: string | null;
     readonly starterCurrent: boolean;
@@ -208,6 +210,7 @@ export interface HouseholdPort {
         pause(id: string): Promise<boolean>;
         resume(id: string): Promise<boolean>;
         freeSpace(id: string): Promise<boolean>;
+        profile(id: string, profile: 'auto' | 'quiet' | 'full'): Promise<boolean>;
         remove(id: string, options: { readonly docker: boolean; readonly keep: boolean }): Promise<boolean>;
         disconnect(id: string): Promise<boolean>;
         retry(): void;

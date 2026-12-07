@@ -8,7 +8,7 @@ import { WORKER_ID_PATTERN } from '../schemas/firestore-ops.js';
 import { cityIdSchema } from '../schemas/paths.js';
 
 /** W5 (household computers): what the admin's list of computers may change of one: its name, whether it takes jobs, its free space. */
-export const WORKER_MANAGE_ACTIONS = ['rename', 'pause', 'resume', 'remove', 'freeSpace'] as const;
+export const WORKER_MANAGE_ACTIONS = ['rename', 'pause', 'resume', 'remove', 'freeSpace', 'profile'] as const;
 /** The owner's name for a computer (`workerNameSchema` of the worker documents, repeated here: this module stays out of them). */
 const nameSchema = z
     .string()
@@ -26,6 +26,8 @@ export const workerManageRequestSchema = z.discriminatedUnion('action', [
     z.strictObject({ ...manageFields, action: z.literal('rename'), name: nameSchema }),
     // Cleanup item 6 (2026-11-14): Free space now: the computer's worker frees what no job needs at its next claim.
     z.strictObject({ ...manageFields, action: z.enum(['pause', 'resume', 'freeSpace']) }),
+    // 2026-12-07: the profile of another computer (Quiet, Automatic, Full): its worker applies it at its next claim.
+    z.strictObject({ ...manageFields, action: z.literal('profile'), profile: z.enum(['auto', 'quiet', 'full']) }),
     z.strictObject({ ...manageFields, action: z.literal('remove'), docker: z.boolean(), keep: z.boolean() }),
 ]);
 export const workerManageResponseSchema = z.strictObject({ changed: z.boolean() });

@@ -77,6 +77,28 @@ def test_happy_path_a_claim_says_the_governors_share() -> None:
     assert server.calls[0][1]["share"] == share
 
 
+def test_happy_path_a_claim_says_the_profile_it_handled_and_applies_the_one_answered() -> None:
+    """Scenarios: S-A141-HAPPY-REMOTE-PROFILE"""
+    server = Server(None)
+    loop, _state, _session = loop_with(server, Runtime())
+    heard: list[object] = []
+    loop.profile_word = lambda: {"profileSeen": "2026-12-07T10:00:00.000Z"}
+    loop.on_profile = heard.append
+
+    assert loop.run_once() is Pass.IDLE
+    assert server.calls[0][1]["profileSeen"] == "2026-12-07T10:00:00.000Z"
+    assert len(heard) == 1
+
+
+def test_bad_path_a_worker_that_handled_no_profile_says_nothing_of_it() -> None:
+    """Scenarios: S-A141-BAD-REMOTE-PROFILE"""
+    server = Server(None)
+    loop, _state, _session = loop_with(server, Runtime())
+
+    assert loop.run_once() is Pass.IDLE
+    assert "profileSeen" not in server.calls[0][1]
+
+
 def test_happy_path_remove_this_computer_is_accepted_and_ends_the_loop() -> None:
     """Scenarios: S-A143-HAPPY-REMOVE"""
     server = RemovalServer("remove", None)

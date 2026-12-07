@@ -5141,3 +5141,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: the rule was changed on the Python side only (`city_guard.CityArea`); its TypeScript twin kept the bounds-only rule and nothing compared the two.
 - Fix: `landsInCity(footprint, city, center?)` adds the area (centre within half the bounds' shorter side of `center`, or the bounds' middle, between 3 and 12 km, measured on the ground), and `pipeline/tests/contracts/city-area.json` is one table both pytest and Vitest assert. `S-P20-HAPPY-CITY-AREA-TWIN`, `S-P20-BAD-CITY-AREA-TWIN`.
 - **A rule that has a twin in another language changes in both at once, and a shared table of cases is the only thing that notices a drift.**
+
+### 879. A computer's profile could be chosen only on that computer (2026-12-07)
+
+- Seen (2026-12-07): the owner could not switch the PC to Full from the laptop's admin; the list said "You chose this on that computer", and an agent had to POST `/profile` to the PC by hand.
+- Cause: M26 kept the choice only on the computer (`POST /profile` from a Hosting origin to `localhost`) so nothing sensitive reached Firestore; there was no server path for another computer's choice.
+- Fix: `worker.manage` `profile` keeps a wish on the worker's document; the worker applies it at its next claim and confirms it (`profileSeen`); the latest choice wins by the governor's `Choice.at` (`S-A141-HAPPY-REMOTE-PROFILE`, `S-A141-BAD-REMOTE-PROFILE`).
+- **A setting that only the machine itself can change needs a server-held wish the machine fetches and confirms; never an address the browser reaches across the network, and keep the time of each choice so the latest wins.**
