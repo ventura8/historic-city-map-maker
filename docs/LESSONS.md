@@ -5141,3 +5141,9 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: the rule was changed on the Python side only (`city_guard.CityArea`); its TypeScript twin kept the bounds-only rule and nothing compared the two.
 - Fix: `landsInCity(footprint, city, center?)` adds the area (centre within half the bounds' shorter side of `center`, or the bounds' middle, between 3 and 12 km, measured on the ground), and `pipeline/tests/contracts/city-area.json` is one table both pytest and Vitest assert. `S-P20-HAPPY-CITY-AREA-TWIN`, `S-P20-BAD-CITY-AREA-TWIN`.
 - **A rule that has a twin in another language changes in both at once, and a shared table of cases is the only thing that notices a drift.**
+
+### 882. Two admin chunks passed their budget one change at a time, and a group of a module with content imports made it worse (2026-12-07)
+
+- Seen (2026-12-07): `build/bundle-budget` failed on the work branch: `georef` 20.1 KB of 20 and `archive` 11.4 KB of 10, after the replacing import and the hand-drawn plan's fit each added a little. A first try at a `georef-sheet` group (`sheet-doc.ts`) pulled `content/live`, `doc`, `list` and `imagery/api` out of `editor-shared` into it, so `review` went over its 5 KB.
+- Fix: `georef-suggestions` (suggestions, landmarks, OSM streets, moving: only `@hcm/shared` at run time) leaves `georef` at 18.8 KB; Replace layers' feed (`replace-feed`), the report's layer list (`hcm-layer-choice`) and Delete archive (`delete`) are lazy chunks of their own, `archive` at 9.6 KB. Only the new chunks got a row.
+- **Move into a group only modules whose run-time imports are `@hcm/shared` or types: a module that imports shared app code takes that code out of its shared chunk, and every chunk that used it grows.**

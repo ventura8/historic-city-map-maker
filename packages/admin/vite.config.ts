@@ -120,6 +120,14 @@ const GEOREF_BADGE_MODULES =
 const GEOREF_FIT_MODULES = /packages[\\/]admin[\\/]src[\\/]georef[\\/]fit-view\.ts$/;
 
 /**
+ * The georeferencer's suggestions (M4 §2.5, `suggestions.ts`) with the landmarks, OSM streets and the moving of a pair (2026-12-07): out
+ * of `georef`, which later changes took past its 20 KB. They import only `@hcm/shared` at run time and load with the page, so they
+ * relocate code and defer none. (`sheet-doc.ts` was tried first: its content modules dragged `live`, `doc`, `list` and `api` out of
+ * `editor-shared`, which every area then fetched from the new chunk.)
+ */
+const GEOREF_SUGGESTION_MODULES = /packages[\\/]admin[\\/]src[\\/]georef[\\/](?:suggestions|landmarks|osm-streets|moving)\.ts$/;
+
+/**
  * The georeferencer's panes and what the beta.1 requests added beside them (2026-11-12; DECISIONS-for-review.md §172, §173): the two
  * panes' template with the list of what the map shows and Delete pair N (`georef-panes.ts`), the scan pane's gestures and the holder
  * of its sharper scan's tiles (`scan-input.ts`), removing a pair with Undo (`removing.ts`), the scan pane's view arithmetic and drawing (`scan-view.ts`, `scan-draw.ts`, out of `georef-badges`, which was at 3.1 KB of 3 with the turned drawing) and the panes' turning together (`rotation.ts`) None imports a module of the `georef` chunk at run time. Like `georef-badges`, this group loads with the
@@ -210,6 +218,7 @@ export default defineConfig({
                         { name: 'georef-badges', test: GEOREF_BADGE_MODULES, priority: 2 },
                         { name: 'georef-panes', test: GEOREF_PANE_MODULES, priority: 2 },
                         { name: 'georef-fit', test: GEOREF_FIT_MODULES, priority: 2 },
+                        { name: 'georef-suggestions', test: GEOREF_SUGGESTION_MODULES, priority: 2 },
                         { name: 'legacy-reads', test: LEGACY_READ_MODULES, priority: 2 },
                         { name: 'analytics-batch', test: ANALYTICS_BATCH_MODULES, priority: 2 },
                         { name: 'funnels', test: FUNNEL_MODULES, priority: 2 },

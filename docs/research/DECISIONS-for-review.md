@@ -7503,3 +7503,11 @@ globs the check would not find them. The gate keeps working with the same rules;
 New advisories against `filelock==4.2.10` failed `static/pip-audit` and `static/pipeline-pip-audit`. Both
 `scripts/ci/requirements.txt` and `pipeline/requirements-poetry.txt` now pin `filelock==4.3.3`, the latest stable
 release (the fix is in 4.3.0). `pipeline/poetry.lock` does not hold `filelock`. No gate was relaxed.
+
+## 274. Bundle budget back within bounds without raising it (2026-12-07) — APPLIED
+
+`build/bundle-budget` failed on `feat/engine-rewrite` (`georef` 20.1 of 20 KB, `archive` 11.4 of 10 KB). No budget rose. `georef-suggestions`
+(`GEOREF_SUGGESTION_MODULES` in `packages/admin/vite.config.ts`: `suggestions.ts`, `landmarks.ts`, `osm-streets.ts`, `moving.ts`, budget 2) loads
+with the page, so it relocates code; `georef` is 18.8 KB. `replace-feed` (budget 2), `hcm-layer-choice` (2) and `delete` (1) are lazy chunks:
+the replace card's feed, the report's layer list (registered beside the report) and Delete archive; `archive` is 9.6 KB (budget 10). The new
+rows are in `scripts/ci/check_bundle_budget.py`.
