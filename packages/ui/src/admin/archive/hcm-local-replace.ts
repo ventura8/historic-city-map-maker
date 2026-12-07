@@ -34,6 +34,9 @@ const WHY: Readonly<Record<LocalImportReason, AdminArchiveReplaceKey>> = {
     'import-refused': 'adminArchive.replace.why.importRefused',
 };
 
+/** The states whose item may be removed: no computer reads it. */
+const REMOVABLE: ReadonlySet<ReplaceRowPort['state']> = new Set<ReplaceRowPort['state']>(['queued', 'failed']);
+
 function intentsOf(app: ArchiveHostPort | null) {
     return app?.content.imagery?.intents;
 }
@@ -216,7 +219,22 @@ export class HcmLocalReplace extends LitElement {
     #row(row: ReplaceRowPort): TemplateResult {
         return html`<span class="row-title">${row.layerId}</span>
             <span class="row-detail">${row.path}</span>
-            <span class="row-detail">${this.#state(row)}</span>`;
+            <span class="row-detail">${this.#state(row)}</span>
+            ${REMOVABLE.has(row.state) ? this.#remove(row) : EMPTY}`;
+    }
+
+    /** Remove (2026-12-07), on an item no computer reads: one queued for a computer that never asks no longer holds its layer. */
+    #remove(row: ReplaceRowPort): TemplateResult {
+        return html`<hcm-button
+            variant="text"
+            icon="delete"
+            data-replace-remove=${row.id}
+            aria-label=${this.#t('adminArchive.replace.removeLabel', { layer: row.layerId })}
+            @click=${() => {
+                void this.#feed?.intents.remove(row.id);
+            }}
+            >${this.#t('adminArchive.replace.remove')}</hcm-button
+        >`;
     }
 
     /** Where the item is, in words; a version waiting is a link to its page. */

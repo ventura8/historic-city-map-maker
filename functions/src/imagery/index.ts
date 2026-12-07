@@ -11,6 +11,7 @@ import { approveFunction, rejectFunction } from './approve.js';
 import { archiveImportFunction } from './archive-import.js';
 import { deleteArchiveFunction } from './delete-archive.js';
 import { queueLocalReplaceFunction } from './queue-local.js';
+import { removeLocalReplaceFunction } from './remove-local.js';
 import { browseFunction } from './browse.js';
 import { confirmRightsFunction } from './confirm-rights.js';
 import { cropFunction } from './crop.js';
@@ -75,6 +76,7 @@ export function imageryFunctions(getDeps: () => ImageryFamilyDeps, bucket?: stri
         archiveImport: archiveImportFunction(getDeps),
         deleteArchive: deleteArchiveFunction(getDeps),
         queueLocalReplace: queueLocalReplaceFunction(getDeps),
+        removeLocalReplace: removeLocalReplaceFunction(getDeps),
         probeTiles: probeTilesFunction(getDeps),
         resumeGuard: resumeGuardFunction(getDeps),
         onJobWrite: onJobWriteFunction(getDeps),

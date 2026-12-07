@@ -38,6 +38,14 @@ export const imageryQueueLocalReplaceResponseSchema = z.strictObject({
     items: z.array(z.strictObject({ id: localImportIdSchema, layerId: idSchema })).max(LOCAL_IMPORT_MAX_WAITING),
 });
 
+/**
+ * `imagery.removeLocalReplace` (live report of 2026-12-07): the owner or an admin removes an item that still waits (`queued`) or that
+ * failed, so the layer can be queued again (a waiting item held it: `apiError.imagery.localQueued`). Refused with
+ * `apiError.imagery.localUnderWay` once a computer reads it.
+ */
+export const imageryRemoveLocalReplaceRequestSchema = z.strictObject({ cityId: cityIdSchema, itemId: localImportIdSchema });
+export const imageryRemoveLocalReplaceResponseSchema = z.strictObject({ itemId: localImportIdSchema });
+
 /** What `worker.hello` hands a worker that asked for local work: the item, already `reading` for it. */
 export const localImportClaimSchema = z.strictObject({ id: localImportIdSchema, layerId: idSchema, path: localImportPathSchema });
 

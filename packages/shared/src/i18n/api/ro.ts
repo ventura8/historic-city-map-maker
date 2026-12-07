@@ -152,7 +152,11 @@ export const ro = {
     'apiError.imagery.archiveYear': 'Scrie mai întâi anul hărții. Hărțile de dinainte de 1500 nu pot fi importate încă.',
     'apiError.imagery.archiveInUse': 'Nu s-a șters: unele hărți au fost importate. Șterge întâi versiunea neafișată, din pagina ei.',
     'apiError.imagery.localQueueFull': '50 înlocuiri așteaptă deja. Pune restul după ce se termină câteva (Imagini, Încărcare).',
-    'apiError.imagery.localQueued': 'Un strat așteaptă deja un fișier. Scoate-i rândul sau așteaptă să se termine.',
+    'apiError.imagery.localQueued': 'Un strat așteaptă deja un fișier. Elimină înlocuirea care așteaptă (Elimină), apoi pune-o din nou.',
+    'apiError.imagery.localUnderWay':
+        'Un calculator citește deja acest fișier, deci nu mai poate fi eliminat. Așteaptă să se termine sau să eșueze.',
+    'apiError.imagery.localUnknownComputer':
+        'Niciun calculator al acestui oraș nu se numește „{computer}”, deci fișierul nu ar fi citit niciodată. Folosește unul dintre aceste nume: {computers} (ca în Toate calculatoarele hărții) sau lasă numele gol.',
     'apiError.imagery.notPausable': 'Nu se poate pune pe pauză: s-a terminat sau așteaptă USGS, punctele ori aprobarea ta.',
     'apiError.imagery.pauseUntil': 'Pauza ține cel mult două zile. Alege Timp de o oră, Până mâine sau Până reiau eu.',
     'apiError.imagery.missingBand': 'Livrarea Landsat nu are banda {band}: nu iese imaginea color. Alege altă scenă din acel an.',

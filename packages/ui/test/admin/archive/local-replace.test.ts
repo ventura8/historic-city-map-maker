@@ -48,6 +48,10 @@ class FakeFeed implements ReplaceFeedPort {
             this.queued.push(text);
             return Promise.resolve(this.answer);
         },
+        remove: (itemId: string): Promise<boolean> => {
+            this.calls.push(`remove ${itemId}`);
+            return Promise.resolve(true);
+        },
         retry: (): void => {
             this.calls.push('retry');
         },
@@ -136,6 +140,24 @@ describe('<hcm-local-replace>', () => {
         await updated(element);
         expect(deepText(element)).toContain(t('adminArchive.replace.queued', { count: '1' }));
         expect(await axeViolations(element)).toEqual([]);
+    });
+
+    it('happyPath_aWaitingOrFailedItemHasRemoveAndOneAComputerReadsHasNone @S-A236-HAPPY-REMOVE', async () => {
+        const host = new FakeHost(
+            view({ rows: [row('li-1', { machine: 'nuc' }), row('li-2', { state: 'reading' }), row('li-3', { state: 'failed' })] }),
+        );
+        const element = await card(host);
+
+        expect(deepAll(element, '[data-replace-remove]').map((button) => button.getAttribute('data-replace-remove'))).toEqual([
+            'li-1',
+            'li-3',
+        ]);
+        expect(deep(element, '[data-replace-remove="li-1"]').getAttribute('aria-label')).toBe(
+            t('adminArchive.replace.removeLabel', { layer: 'plan-1911' }),
+        );
+        deep(element, '[data-replace-remove="li-1"]').click();
+        await updated(element);
+        expect(host.feed?.calls).toContain('remove li-1');
     });
 
     it('badPath_everyFailureSaysWhatHappenedAndWhatToDoAndBadLinesAreNamed @S-A236-BAD-CARD', async () => {

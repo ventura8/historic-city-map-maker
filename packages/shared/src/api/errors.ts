@@ -220,6 +220,8 @@ export const API_ERRORS: Readonly<Record<ApiErrorCode, ApiErrorSpec>> = {
     'apiError.imagery.archiveInUse': spec('failed-precondition'),
     'apiError.imagery.localQueueFull': spec('failed-precondition'),
     'apiError.imagery.localQueued': spec('failed-precondition'),
+    'apiError.imagery.localUnderWay': spec('failed-precondition'),
+    'apiError.imagery.localUnknownComputer': spec('invalid-argument'),
     // Pause (the owner's request of 2026-11-13): a job that finished or waits for something else; a timed pause past two days.
     'apiError.imagery.notPausable': spec('failed-precondition'),
     'apiError.imagery.pauseUntil': spec('invalid-argument'),

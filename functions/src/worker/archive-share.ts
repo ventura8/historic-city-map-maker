@@ -21,6 +21,7 @@ import type { Ports } from '../ports/index.js';
 import { copyFor, preseedFor, type Copy } from './archive-host.js';
 import { reviewHolderWaits } from './archive-wait.js';
 import { at, requireWorker, type WorkerCall } from './holder.js';
+import { pressed } from './household.js';
 
 export type ShareDeps = Pick<Ports, 'documents' | 'clock' | 'log'>;
 
@@ -43,9 +44,13 @@ export function spentToday(sharing: WorkerSharing | undefined, now: Date): numbe
     return sharing?.day === dayOf(now) ? sharing.dayBytes : 0;
 }
 
-/** Neither paused, nor disconnected, nor being removed. */
+/**
+ * Neither paused (by the owner, or by its governor for its person, heat or battery: it would take no series), nor disconnected, nor
+ * being removed. 2026-12-07: a laptop its owner was using counted as a computer to share with, so its series were copied for it.
+ */
 function available(worker: WorkerDoc): boolean {
-    return [worker.pausedAt, worker.paused, worker.revokedAt, worker.removal].every((field) => field === undefined);
+    const off = [worker.pausedAt, worker.paused, worker.revokedAt, worker.removal, worker.autoHold].some((field) => field !== undefined);
+    return !off && !pressed(worker.share);
 }
 
 /** The city's other computers that could take a shared series: seen in the last `SHARE_PEER_SECONDS`, and available. */

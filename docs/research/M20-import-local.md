@@ -1294,6 +1294,8 @@ and what to do (one sentence per reason, `ro` and `en`). Tests: `packages/admin/
 `packages/ui/test/admin/archive/local-replace.test.ts`, `e2e/admin/specs/imagery/local-replace.spec.ts`; tour states
 `archive.replace-queued`, `archive.replace-failed`; S-A236-*-CARD.
 
+**The computer's name, and Remove (live report of 2026-12-07).** A row queued for `nuc` while the worker says `Asus-NUC` waited for ever, and the layer could not be queued again (`apiError.imagery.localQueued`). `imagery.queueLocalReplace` now checks each named computer against the city's connected workers, by their own name (`host`) or the owner's name for them, without case, and keeps the worker's own name on the item; an unknown name is refused with `apiError.imagery.localUnknownComputer`, whose message names the computers it could be (S-A236-BAD-QUEUE-COMPUTER). `imagery.removeLocalReplace` (owner and admins) removes an item that is `queued` or `failed`; one a computer reads is refused with `apiError.imagery.localUnderWay`. The card shows **Remove** on those items (S-A236-HAPPY-REMOVE, S-A236-BAD-REMOVE-UNDERWAY).
+
 ## 24. Per-sheet georeferencing of a series (2026-12-02)
 
 Why: some series do not fit one transform. The 1969 atlas (`ar-mwqyrtp8-bucuresti-harta-1969`, 144 sheets) fits at best 94 m as
@@ -1398,3 +1400,5 @@ Live report of 2026-12-06/07: archive-import series whose archive lived on one c
 | A governed pause | A holder the governor paused for heat, battery or host memory keeps its sharing thread: the copy is light I/O in the idle class, one at a time, at `RATES['paused']` (512 KiB/s), so another computer runs the series (`sharing.py`; `S-P20-HAPPY-ARCHIVE-SHARE-GOVERNOR-PAUSED`). Only the owner's Pause this computer (`governor.owner_paused`) and Disconnect stop it; then the series says who it waits for and goes on at Resume. |
 
 Rows: `S-A120-HAPPY-ARCHIVE-HOLDER-AWAY`, `S-A120-BAD-ARCHIVE-HOLDER-AWAY`.
+
+**A computer its person is using (live report of 2026-12-07).** A series sat "Waiting for the computer with these scanned maps to send a copy" while the NUC that holds them kept sharing: the laptop, pressed by its owner at it (governor `quiet` or `paused` for `user-active`), still took a copied series when no calm computer was free (W5's "take it anyway"), then waited for the copy and handed the series back once paused, which cleared the copy (`handedBack`) and sent it to `archive-copy` again; and `archive-share.ts` counted that laptop as a computer to share with. Now a pressed computer (`household.ts` `pressed`) takes no archive series or archive regeoref whose maps another computer holds (`claim.ts` `calmForArchive`; the holder, or a calm computer, runs it), and a computer held by its governor (`autoHold`, or a pressed share) is not a peer to share with (`available`). A computer the owner paused claims no §23 replacement either (`local-import.ts`). Rows: `S-A120-BAD-ARCHIVE-PRESSED`, `S-A236-BAD-CLAIM-PAUSED`.

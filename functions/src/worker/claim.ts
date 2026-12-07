@@ -21,13 +21,13 @@ import { defineCallable, type CallableDeps } from '../api/callable.js';
 import { omit } from '../api/objects.js';
 import { IMAGERY_WRITER } from '../imagery/records.js';
 import type { Ports } from '../ports/index.js';
-import { archiveHere, copyFor } from './archive-host.js';
+import { archiveHere, archiveOf, copyFor } from './archive-host.js';
 import { reviewHolderWaits } from './archive-wait.js';
 import { diskWordOf, freeSpaceOf, goneArchivesOf, jobStatesOf, releaseOrphan, withDisk, type DiskWord } from './cleanup.js';
 import { activePause, afterCommand, isWorkerPaused, pauseAnswer } from './pause-state.js';
 import { filmHere } from './film-host.js';
 import { at, leaseOwnerOf, requireGreen, requireWorker, type WorkerCall } from './holder.js';
-import { automaticHold, holdBack, type HoldBack } from './household.js';
+import { automaticHold, holdBack, pressed, type HoldBack } from './household.js';
 import { imageState, paired } from './pairing.js';
 import { removalOrder, reportRemoval } from './removal.js';
 import { recordShort, roomFor, shortOf } from './room.js';
@@ -115,8 +115,19 @@ function takesHere(
         runsHere(call.runs, job.type) &&
         filmHere(job, jobId, call.films) &&
         archiveHere(job, call.archives) &&
+        calmForArchive(job, call) &&
         suits(job, call)
     );
+}
+
+/**
+ * 2026-12-07: a computer its governor holds back (its person at it, heat, battery: `pressed`) takes no archive series whose scanned
+ * maps another computer holds. It would wait for their copy and hand the series back once paused, so the series went back to
+ * `archive-copy` again and again while the holder kept sending copies; the holder, or a calm computer, runs it instead.
+ */
+function calmForArchive(job: JobDoc, call: Pick<Claim, 'archives' | 'share'>): boolean {
+    const archive = archiveOf(job);
+    return archive === undefined || (call.archives ?? []).includes(archive) || !pressed(call.share);
 }
 
 /** The computer's room and its share: the job's disk need and its weight. */

@@ -123,6 +123,15 @@ describe('worker.hello claimLocal', () => {
         expect(await readItem(world)).toMatchObject({ state: 'queued' });
     });
 
+    it('badPath_aComputerTheOwnerPausedClaimsNothing @S-A236-BAD-CLAIM-PAUSED', async () => {
+        const world = await workerWorld();
+        await seedWorker(world, WORKER, { paused: { by: 'u-owner', at: minutes(-5) } });
+        await seedItem(world, ITEM);
+
+        await expect(hello(world, 'nuc')).resolves.not.toHaveProperty('localImport');
+        expect(await readItem(world)).toMatchObject({ state: 'queued' });
+    });
+
     it('badPath_aHelloThatDoesNotAskClaimsNothing', async () => {
         const world = await workerWorld();
         await seedItem(world, ITEM);

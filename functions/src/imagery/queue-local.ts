@@ -13,6 +13,8 @@ import {
     type CallableResponse,
     type LayerDoc,
     type LocalImportDoc,
+    workerDocSchema,
+    type WorkerDoc,
 } from '@hcm/shared';
 
 import type { VerifiedCaller } from '../api/access.js';
@@ -49,6 +51,45 @@ function refuseCrowded(pending: readonly LocalImportDoc[], request: Request): vo
     if (request.items.some((item) => held.has(item.layerId))) {
         throw new ApiError('apiError.imagery.localQueued');
     }
+}
+
+/** How many of the city's computers one queue reads to check the names it was given. */
+const COMPUTERS_MAX = 50;
+
+/** The city's connected computers that say their name (`host`): disconnected or removed ones never claim. */
+async function knownComputers(documents: Ports['documents'], cityId: string): Promise<WorkerDoc[]> {
+    const found = await documents.query(FIRESTORE_PATHS.workers(cityId), workerDocSchema, { limit: COMPUTERS_MAX });
+    return found.documents.map((each) => each.data).filter((worker) => worker.host !== undefined && worker.revokedAt === undefined);
+}
+
+/** The computer's name as its worker claims by it (`host`), found by that name or the owner's name for it, without case. */
+function hostNamed(computers: readonly WorkerDoc[], typed: string): string | undefined {
+    const wanted = typed.toLowerCase();
+    return computers.find((worker) => [worker.host, worker.name].some((name) => name?.toLowerCase() === wanted))?.host;
+}
+
+/**
+ * Live report of 2026-12-07: "nuc" was queued while the worker says "Asus-NUC", and the item waited for ever. Each named computer must
+ * be one of the city's (its own name or the owner's name for it); the item keeps the name the worker claims by. Refused with
+ * `apiError.imagery.localUnknownComputer`, which names the computers it could be.
+ */
+async function withKnownComputers(documents: Ports['documents'], request: Request): Promise<Request> {
+    if (request.items.every((item) => item.machine === undefined)) {
+        return request;
+    }
+    const computers = await knownComputers(documents, request.cityId);
+    const items = request.items.map((item) => {
+        if (item.machine === undefined) {
+            return item;
+        }
+        const host = hostNamed(computers, item.machine);
+        if (host === undefined) {
+            const names = computers.map((worker) => String(worker.host));
+            throw new ApiError('apiError.imagery.localUnknownComputer', { computer: item.machine, computers: names.join(', ') || '-' });
+        }
+        return { ...item, machine: host };
+    });
+    return { ...request, items };
 }
 
 /** The layer, existing and with no version waiting (`apiError.notFound`, `apiError.layers.busy`). */
@@ -140,9 +181,10 @@ async function writeItems(deps: QueueLocalDeps, request: Request, uid: string, n
 async function queueLocalReplace(
     deps: QueueLocalDeps,
     caller: VerifiedCaller,
-    request: Request,
+    asked: Request,
 ): Promise<CallableResponse<'imagery.queueLocalReplace'>> {
-    await requireCity(deps.documents, request.cityId);
+    await requireCity(deps.documents, asked.cityId);
+    const request = await withKnownComputers(deps.documents, asked);
     refuseCrowded(await pendingItems(deps.documents, request.cityId), request);
     for (const item of request.items) {
         await refuseBusyLayer(deps.documents, request.cityId, item.layerId);

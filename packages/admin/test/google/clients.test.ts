@@ -216,7 +216,8 @@ describe('the deployment', () => {
         // M20 §24: per-sheet georeferencing's `imagery.saveSheetGcps`, `imagery.excludeSheet` and `imagery.applySheets`.
         // M20 §23: the worker-disk replace's `imagery.queueLocalReplace` and the worker's `worker.localImportFailed`.
         // 2026-12-03: Delete archive's `imagery.deleteArchive`.
-        expect(expected).toHaveLength(116);
+        // 2026-12-07: Remove on a waiting replacement's `imagery.removeLocalReplace`.
+        expect(expected).toHaveLength(117);
         expect(expected).toEqual(
             expect.arrayContaining([
                 'worker-hello',
@@ -240,7 +241,7 @@ describe('the deployment', () => {
                 'imagery-markScene',
             ]),
         );
-        expect(deploymentStatus(active)).toEqual({ state: 'ok', ready: 116, total: 116, failed: [] });
+        expect(deploymentStatus(active)).toEqual({ state: 'ok', ready: 117, total: 117, failed: [] });
     });
 
     it('badPath_someMissingIsPendingAndOneFailedIsInvalid', () => {

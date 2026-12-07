@@ -173,7 +173,12 @@ export interface ReplaceViewPort {
 export interface ReplaceFeedPort {
     readonly state: ReplaceViewPort;
     subscribe(listener: (state: ReplaceViewPort) => void): () => void;
-    readonly intents: { queue(text: string): Promise<boolean>; retry(): void };
+    readonly intents: {
+        queue(text: string): Promise<boolean>;
+        /** 2026-12-07: a replacement that waits or failed removed (`imagery.removeLocalReplace`); true once it is gone. */
+        remove(itemId: string): Promise<boolean>;
+        retry(): void;
+    };
     start(): void;
     stop(): void;
 }

@@ -5,9 +5,12 @@
  */
 export const ro = {
     'adminArchive.replace.title': 'Înlocuiește straturi din fișiere de pe un calculator',
-    'adminArchive.replace.intro': 'Un rând pe strat: id, Tab, calea completă (dosar din zip: a.zip:Dosar/), Tab, calculatorul.',
+    'adminArchive.replace.intro':
+        'Un rând pe strat: id, Tab, calea completă (dosar din zip: a.zip:Dosar/), Tab, numele calculatorului cum îl arată Toate calculatoarele hărții (sau nimic: oricare calculator).',
     'adminArchive.replace.label': 'Straturi și fișiere, câte unul pe rând',
     'adminArchive.replace.queue': 'Pune în coadă',
+    'adminArchive.replace.remove': 'Elimină',
+    'adminArchive.replace.removeLabel': 'Elimină înlocuirea pentru {layer}',
     'adminArchive.replace.queued': '{count} în coadă: calculatoarele le citesc pe rând.',
     'adminArchive.replace.badLines': 'Rândurile {lines} nu sunt „id strat, Tab, cale completă”. Corectează; nimic în coadă.',
     'adminArchive.replace.tooMany': '{count} rânduri, peste 50: pune 50, restul după ce se termină câteva.',

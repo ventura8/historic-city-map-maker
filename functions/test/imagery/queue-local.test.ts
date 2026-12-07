@@ -2,7 +2,15 @@
  * M20 §23 (`docs/research/M20-import-local.md` §23): `imagery.queueLocalReplace` queues "replace layer `L` with the file at `P`"
  * for the city's workers: one server-owned item per layer and an audit entry in each layer's History, all or nothing.
  */
-import { FIRESTORE_PATHS, historyEntryDocSchema, localImportDocSchema, type JobDoc, type LocalImportDoc } from '@hcm/shared';
+import {
+    FIRESTORE_PATHS,
+    historyEntryDocSchema,
+    localImportDocSchema,
+    workerDocSchema,
+    type JobDoc,
+    type LocalImportDoc,
+    type WorkerDoc,
+} from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import { queueLocalReplaceFunction } from '../../src/imagery/queue-local.js';
@@ -53,14 +61,29 @@ async function queuedItem(world: ImageryWorld, layerId: string, state: LocalImpo
     });
 }
 
+/** One of the city's computers, as `worker.hello` left it. */
+async function seedComputer(world: ImageryWorld, id: string, overrides: Partial<WorkerDoc>): Promise<void> {
+    await world.deps.documents.set(FIRESTORE_PATHS.worker(CITY, id), workerDocSchema, {
+        uid: 'u-admin',
+        version: '1.0.0',
+        startedAt: at(NOW),
+        lastSeenAt: at(NOW),
+        state: 'idle',
+        updatedBy: 'u-admin',
+        updatedAt: at(NOW),
+        ...overrides,
+    });
+}
+
 describe('imagery.queueLocalReplace', () => {
     it('happyPath_eachLayerBecomesAQueuedItemWithItsAuditInTheLayersHistory @S-A236-HAPPY-QUEUE', async () => {
         const world = await readyWorld();
         await seedLayer(world, 'plan-1911');
         await seedLayer(world, 'plan-1895');
+        await seedComputer(world, 'w-nuc', { host: 'Asus-NUC', name: 'NUC' });
 
         const answer = await queue(world, [
-            { layerId: 'plan-1911', path: PATH, machine: 'NUC' },
+            { layerId: 'plan-1911', path: PATH, machine: 'nuc' },
             { layerId: 'plan-1895', path: '/home/owner/Downloads/harti.zip:Harti/1895/' },
         ]);
 
@@ -68,7 +91,7 @@ describe('imagery.queueLocalReplace', () => {
         expect(answer.items[0]?.id).toMatch(/^li-[0-9a-z]+-plan-1911$/);
         expect(await items(world)).toEqual(
             expect.arrayContaining([
-                expect.objectContaining({ layerId: 'plan-1911', path: PATH, machine: 'NUC', state: 'queued', createdBy: 'u-admin' }),
+                expect.objectContaining({ layerId: 'plan-1911', path: PATH, machine: 'Asus-NUC', state: 'queued', createdBy: 'u-admin' }),
                 expect.objectContaining({ layerId: 'plan-1895', state: 'queued' }),
             ]),
         );
@@ -82,6 +105,28 @@ describe('imagery.queueLocalReplace', () => {
             updatedBy: 'u-admin',
         });
         expect(audit?.previous).toHaveProperty('label');
+    });
+
+    it('badPath_aComputerTheCityDoesNotHaveIsRefusedNamingTheKnownOnes @S-A236-BAD-QUEUE-COMPUTER', async () => {
+        const world = await readyWorld();
+        await seedLayer(world, 'plan-1911');
+        await seedComputer(world, 'w-nuc', { host: 'Asus-NUC' });
+        await seedComputer(world, 'w-old', { host: 'Old-PC', revokedAt: at(NOW) });
+        await seedComputer(world, 'w-bare', {});
+
+        await expect(failureOf(queue(world, [{ layerId: 'plan-1911', path: PATH, machine: 'Old-PC' }]))).resolves.toMatchObject({
+            details: { code: 'apiError.imagery.localUnknownComputer', params: { computer: 'Old-PC', computers: 'Asus-NUC' } },
+        });
+        expect(await items(world)).toEqual([]);
+    });
+
+    it('badPath_noComputerAtAllIsSaidAsADash', async () => {
+        const world = await readyWorld();
+        await seedLayer(world, 'plan-1911');
+
+        await expect(failureOf(queue(world, [{ layerId: 'plan-1911', path: PATH, machine: 'nuc' }]))).resolves.toMatchObject({
+            details: { code: 'apiError.imagery.localUnknownComputer', params: { computer: 'nuc', computers: '-' } },
+        });
     });
 
     it('badPath_aMissingLayerOrOneWithAVersionWaitingQueuesNothing @S-A236-BAD-QUEUE-LAYER', async () => {

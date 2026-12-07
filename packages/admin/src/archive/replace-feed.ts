@@ -45,7 +45,7 @@ export class ReplaceFeed {
     readonly #services: ContentServices;
     readonly #cell: Store<ReplaceState>;
     readonly #items: LiveList<LocalImportDoc, ReplaceRow>;
-    readonly intents: { queue(text: string): Promise<boolean>; retry(): void };
+    readonly intents: { queue(text: string): Promise<boolean>; remove(itemId: string): Promise<boolean>; retry(): void };
 
     constructor(services: ContentServices) {
         this.#services = services;
@@ -62,6 +62,7 @@ export class ReplaceFeed {
         });
         this.intents = {
             queue: (text) => this.#queue(text),
+            remove: (itemId) => this.#remove(itemId),
             retry: () => {
                 this.#items.retry();
             },
@@ -101,6 +102,18 @@ export class ReplaceFeed {
             return true;
         } catch (error) {
             this.#cell.update({ queueing: false, refusal: refusalOf(error) });
+            return false;
+        }
+    }
+
+    /** The item removed by the server (the live list then drops it); a refusal is said with what to do. */
+    async #remove(itemId: string): Promise<boolean> {
+        this.#cell.update({ outcome: null, refusal: null });
+        try {
+            await this.#services.callables.call('imagery.removeLocalReplace', { cityId: this.#services.cityId, itemId });
+            return true;
+        } catch (error) {
+            this.#cell.update({ refusal: refusalOf(error) });
             return false;
         }
     }

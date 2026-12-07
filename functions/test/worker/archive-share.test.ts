@@ -136,6 +136,25 @@ describe('sharing scanned maps while busy', () => {
     });
 });
 
+describe('a computer its person is using (2026-12-07)', () => {
+    it('badPath_aPressedComputerTakesNoSeriesWhoseMapsAnotherHolds @S-A120-BAD-ARCHIVE-PRESSED', async () => {
+        const made = await world({ share: { profile: 'quiet', why: 'user-active', cores: 4, threads: 2, memoryMb: 2048 } });
+        await seedWorker(made, WORKER);
+        await seedJob(made, 'ar-copied', archiveJob({ archiveCopy: { by: WORKER, at: minutes(-5), bytes: 4 } }));
+        const pressed = { profile: 'quiet', why: 'user-active', cores: 4, threads: 2, memoryMb: 2048 };
+
+        await expect(callAs(made, claimFunction, { workerId: OTHER_WORKER, archives: [], share: pressed }, OTHER)).resolves.toMatchObject({
+            job: null,
+        });
+        await expect(readJob(made, 'ar-copied')).resolves.toMatchObject({ status: 'queued' });
+        await expect(callAs(made, claimFunction, { workerId: WORKER, archives: [ARCHIVE], shares: true, share: pressed })).resolves.toEqual(
+            {
+                job: { jobId: 'ar-copied' },
+            },
+        );
+    });
+});
+
 function sharing(overrides: Partial<NonNullable<WorkerDoc['sharing']>> = {}): NonNullable<WorkerDoc['sharing']> {
     return { state: 'done', computers: 1, sentBytes: 0, totalBytes: 0, day: TODAY, dayBytes: 0, at: minutes(-5), ...overrides };
 }
@@ -144,6 +163,11 @@ describe('sharing refused or idle', () => {
     it.each([
         ['no other computer seen lately', { lastSeenAt: minutes(-30) }],
         ['the other computer is paused', { pausedAt: minutes(-5) }],
+        ['the other computer is held by its governor', { autoHold: 'user-active' as const }],
+        [
+            'the other computer is pressed by its person',
+            { share: { profile: 'paused' as const, why: 'user-active' as const, cores: 4, threads: 0, memoryMb: 0 } },
+        ],
         ['no other computer at all', null],
     ])('badPath_%sLeavesQueuedSeriesToTheHolder @S-A120-BAD-ARCHIVE-SHARE', async (_name, other) => {
         const made = await world(other);

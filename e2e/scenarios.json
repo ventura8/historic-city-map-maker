@@ -27937,6 +27937,17 @@
             "notes": "Owner 2026-11-29. Tests: packages/ui/test/admin/imagery/imagery-map-picture.test.ts, packages/admin/test/imagery/version-map-picture.test.ts."
         },
         {
+            "id": "S-A120-BAD-ARCHIVE-PRESSED",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "bad",
+            "title": "A computer its person is using takes no series whose maps another computer holds, and is not counted to share with",
+            "asserts": "a worker whose share is quiet for user-active claims no copied archive series it does not hold (the holder claims it); wanted answers alone when the only other computer is held by its governor (autoHold or a pressed share)",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Live report of 2026-12-07 (a laptop in use held series that waited for a copy while the NUC kept sharing). Tests: functions/test/worker/archive-share.test.ts."
+        },
+        {
             "id": "S-A-HAPPY-NATIVE-RESOLUTION",
             "behaviour": "A12",
             "area": "admin",
@@ -28232,6 +28243,50 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "M20 §23 step (d). Tests: e2e/admin/specs/imagery/local-replace.spec.ts, packages/admin/test/archive/replace-feed.test.ts, packages/ui/test/admin/archive/local-replace.test.ts."
+        },
+        {
+            "id": "S-A236-BAD-QUEUE-COMPUTER",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "bad",
+            "title": "A computer name the city does not have is refused, naming the computers it has",
+            "asserts": "queueing for Old-PC (disconnected) refuses with apiError.imagery.localUnknownComputer whose params name the typed name and Asus-NUC; with no computer the list is a dash; nothing is queued; the happy row stores the worker's own name (nuc typed, Asus-NUC kept)",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Live report of 2026-12-07 (\"nuc\" waited for ever for Asus-NUC). Tests: functions/test/imagery/queue-local.test.ts."
+        },
+        {
+            "id": "S-A236-HAPPY-REMOVE",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "happy",
+            "title": "Remove takes a waiting or failed replacement away so its layer can be queued again",
+            "asserts": "imagery.removeLocalReplace deletes a queued or failed item and the same layer queues again; the card shows Remove (with the layer in its label) on queued and failed items only and calls the feed; the feed calls the callable and says a refusal",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Live report of 2026-12-07. Tests: functions/test/imagery/remove-local.test.ts, packages/admin/test/archive/replace-feed.test.ts, packages/ui/test/admin/archive/local-replace.test.ts."
+        },
+        {
+            "id": "S-A236-BAD-REMOVE-UNDERWAY",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "bad",
+            "title": "A replacement a computer reads, a missing one or a moderator's Remove is refused",
+            "asserts": "reading, scanned and waiting items are kept with apiError.imagery.localUnderWay; a missing item is not-found; a moderator gets apiError.city.notEditor",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Live report of 2026-12-07. Tests: functions/test/imagery/remove-local.test.ts."
+        },
+        {
+            "id": "S-A236-BAD-CLAIM-PAUSED",
+            "behaviour": "A236",
+            "area": "admin",
+            "path": "bad",
+            "title": "A computer the owner paused claims no replacement",
+            "asserts": "a claimLocal hello of a paused worker gets no localImport and the item stays queued",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "2026-12-07. Tests: functions/test/worker/local-import.test.ts."
         },
         {
             "id": "S-A240-HAPPY-PARKED-SHEETS",

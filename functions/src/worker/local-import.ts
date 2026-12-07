@@ -3,6 +3,7 @@ import '../global-options.js';
 import {
     FIRESTORE_PATHS,
     localImportDocSchema,
+    workerDocSchema,
     type CallableRequest,
     type CallableResponse,
     type LocalImportClaim,
@@ -17,6 +18,7 @@ import type { DocumentTransaction } from '../ports/documents.js';
 import type { Ports } from '../ports/index.js';
 import { at, requireWorker, type WorkerCall } from './holder.js';
 import { paired } from './pairing.js';
+import { isWorkerPaused } from './pause-state.js';
 
 export type LocalImportDeps = Pick<Ports, 'documents' | 'clock' | 'log'>;
 
@@ -82,6 +84,7 @@ async function take(transaction: DocumentTransaction, call: WorkerCall, wanted: 
 /**
  * M20 §23, the claim that rides on `worker.hello` (`claimLocal`): the oldest queued item of this computer (no `machine`, or its
  * own name), marked `reading` for this worker; none when nothing waits. A worker that restarted while reading gets its own item again.
+ * A computer the owner paused claims none (2026-12-07: a paused computer held what an unpaused one could have taken).
  */
 export async function claimLocalImport(
     deps: LocalImportDeps,
@@ -89,6 +92,10 @@ export async function claimLocalImport(
     host: string | undefined,
 ): Promise<LocalImportClaim | undefined> {
     const now = deps.clock.now();
+    const worker = await deps.documents.get(FIRESTORE_PATHS.worker(call.cityId, call.workerId), workerDocSchema);
+    if (worker !== undefined && isWorkerPaused(worker, now)) {
+        return undefined;
+    }
     for (const candidate of await candidates(deps.documents, call, host)) {
         const claimed = await deps.documents.transaction((transaction) => take(transaction, call, { id: candidate.id, host }, now));
         if (claimed !== undefined) {

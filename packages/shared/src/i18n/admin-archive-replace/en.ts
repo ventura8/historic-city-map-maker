@@ -3,9 +3,12 @@ import type { AdminArchiveReplaceKey } from './ro.js';
 /** English texts of Replace layers from files on a computer, typed against the Romanian source of truth (`ro.ts`). */
 export const en: Readonly<Record<AdminArchiveReplaceKey, string>> = {
     'adminArchive.replace.title': 'Replace layers from files on a computer',
-    'adminArchive.replace.intro': 'One line a layer: its id, Tab, the file’s full path (a zip folder: a.zip:Folder/), Tab, the computer.',
+    'adminArchive.replace.intro':
+        'One line a layer: its id, Tab, the file’s full path (a zip folder: a.zip:Folder/), Tab, the computer’s name as All of this map’s computers shows it (or none: any computer).',
     'adminArchive.replace.label': 'Layers and files, one per line',
     'adminArchive.replace.queue': 'Queue',
+    'adminArchive.replace.remove': 'Remove',
+    'adminArchive.replace.removeLabel': 'Remove the replacement of {layer}',
     'adminArchive.replace.queued': '{count} queued: the computers read them one at a time.',
     'adminArchive.replace.badLines': 'Lines {lines} are not “layer id, Tab, full path”. Fix them; nothing was queued.',
     'adminArchive.replace.tooMany': '{count} lines are over 50: queue 50, the rest once some finish.',

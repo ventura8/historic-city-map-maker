@@ -86,6 +86,25 @@ describe('the replacements feed', () => {
         feed.stop();
     });
 
+    it('happyPath_removeAsksTheServerAndARefusalIsSaid @S-A236-HAPPY-REMOVE', async () => {
+        const world = contentWorld();
+        world.callables.answer('imagery.removeLocalReplace', () => ({ itemId: 'li-a-old' }));
+        const feed = createReplaceFeed(world.services);
+        feed.start();
+        await settle();
+
+        await expect(feed.intents.remove('li-a-old')).resolves.toBe(true);
+        expect(world.callables.calls.at(-1)).toMatchObject({
+            name: 'imagery.removeLocalReplace',
+            request: { cityId: CITY, itemId: 'li-a-old' },
+        });
+        expect(feed.state.refusal).toBeNull();
+        world.callables.fail('imagery.removeLocalReplace', failure('failed-precondition', 'apiError.imagery.localUnderWay'));
+        await expect(feed.intents.remove('li-a-old')).resolves.toBe(false);
+        expect(feed.state.refusal).not.toBeNull();
+        feed.stop();
+    });
+
     it('badPath_tooManyOrNoRowsQueueNothing_aDeniedReadIsSaid_andListenersHearEachChange', async () => {
         const world = contentWorld();
         const feed = createReplaceFeed(world.services);
