@@ -1,8 +1,7 @@
 """M20 §22 (the owner's request of 2026-11-14): the holder shares its scanned maps from a thread of its own, also while it runs a job,
 under the governor's budget (`worker/sharing.py`, `archive/copy.py`'s pacing).
 Scenarios: S-P20-HAPPY-ARCHIVE-SHARE, S-P20-HAPPY-ARCHIVE-SHARE-GOVERNOR-PAUSED, S-P20-BAD-ARCHIVE-SHARE-PAUSED,
-S-P20-BAD-ARCHIVE-SHARE-STOPPED
-Scenarios: S-P20-HAPPY-ARCHIVE-SHARE, S-P20-HAPPY-ARCHIVE-SHARE-GOVERNOR-PAUSED, S-P20-BAD-ARCHIVE-SHARE-PAUSED, S-P20-BAD-ARCHIVE-SHARE-STOPPED
+Scenarios: S-P20-BAD-ARCHIVE-SHARE-STOPPED
 """
 
 import json
