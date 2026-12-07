@@ -31,6 +31,14 @@ export interface ScanCameraPort {
     readonly angle?: number;
 }
 
+/** The map area: the rectangle of the scan that is the map, in full-resolution scan pixels. */
+export interface MapAreaPort {
+    readonly left: number;
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+}
+
 export type HalfPairPort = { readonly pixel: PixelPositionPort } | { readonly geo: GeoPositionPort };
 
 /** What the context menu finds under a point of the map: the place, and the pair drawn within the hit radius. */
@@ -58,6 +66,8 @@ export interface GeorefVersionPort {
         readonly s2Date: string | null;
     } | null;
     readonly editable: boolean;
+    /** The ring the version is already cut to (a map area saved before); null: none. */
+    readonly crop?: readonly unknown[] | null;
     /** Where the city likely lies in the scan (its pixels): the scan pane opens there (null: on the whole scan). */
     readonly opening?: { readonly x: number; readonly y: number; readonly width: number; readonly height: number } | null;
     /** M20 §19.13: an archive series; `stitchedOnly`, the picture shown is its joined sheets, to check (no points saved on it). */
@@ -123,6 +133,10 @@ export interface GeorefViewState {
     readonly sheet?: SheetPort | null;
     /** M20 §24: the route names a sheet not listed yet. */
     readonly sheetMissing?: boolean;
+    /** The Map area tool is open: a drag on the scan draws the rectangle. */
+    readonly areaTool?: boolean;
+    /** The map area drawn and not saved yet (null: none). */
+    readonly area?: MapAreaPort | null;
 }
 
 /** M20 §24: the sheet being fitted, its place in the series and its error (metres; null: none known). */
@@ -140,6 +154,8 @@ export interface SheetPort {
 export interface GeorefIntentsPort {
     retry(): void;
     setAdding(adding: boolean): void;
+    setAreaTool?(on: boolean): void;
+    setArea?(area: MapAreaPort | null): void;
     pickScan(pixel: PixelPositionPort): void;
     addAtCentres(pixel: PixelPositionPort): void;
     movePixel(id: string, pixel: PixelPositionPort): void;

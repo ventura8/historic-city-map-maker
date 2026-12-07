@@ -1,0 +1,83 @@
+/**
+ * The georeferencer's Map area tool (`docs/research/M3-interfaces.md` §10.4, 2026-12-07): the button that opens it and its panel. A
+ * drag on the scan draws the rectangle that is the map (`./hcm-scan-viewer.ts`); the four sides can also be typed in scan pixels, which
+ * is the keyboard's way. What lies outside is cut off when the version is drawn (Save sends it as the version's crop).
+ */
+import type { UiLocale } from '@hcm/shared';
+import { html, nothing, type TemplateResult } from 'lit';
+
+import { contentText } from '../shell/text.js';
+import type { GeorefContext } from './georef-parts.js';
+import type { GeorefViewState, MapAreaPort } from './georef-port.js';
+
+const SIDES = ['left', 'top', 'right', 'bottom'] as const;
+
+type Side = (typeof SIDES)[number];
+
+/** The area as typed: the four fields, each from `shown` when it is empty. */
+function typedArea(panel: HTMLElement, shown: MapAreaPort): MapAreaPort {
+    const read = (side: Side): number => {
+        const value = panel.querySelector<HTMLInputElement>(`input[name="${side}"]`)?.valueAsNumber;
+        return value === undefined || Number.isNaN(value) ? shown[side] : value;
+    };
+    return { left: read('left'), top: read('top'), right: read('right'), bottom: read('bottom') };
+}
+
+function sideField(context: GeorefContext, side: Side, shown: MapAreaPort, max: number): TemplateResult {
+    const label = contentText(context.locale, `adminContent.georef.area.${side}`);
+    const typed = (event: Event): void => {
+        const panel = (event.currentTarget as HTMLElement).closest<HTMLElement>('.area-panel');
+        if (panel !== null) {
+            context.intents?.setArea?.(typedArea(panel, shown));
+        }
+    };
+    return html`<label
+        >${label}
+        <input name=${side} type="number" min="0" max=${max} step="1" .value=${String(shown[side])} @change=${typed}
+    /></label>`;
+}
+
+/** What the panel says first: a saved area is replaced by a new one, else how to draw one. */
+function helpOf(locale: UiLocale, view: GeorefViewState): string {
+    const saved = view.version?.crop !== undefined && view.version.crop !== null && view.area == null;
+    return contentText(locale, saved ? 'adminContent.georef.area.saved' : 'adminContent.georef.area.help');
+}
+
+/** The Map area button, pressed while its panel is open. */
+export function areaButton(context: GeorefContext): TemplateResult {
+    const { locale, view, intents } = context;
+    return html`<hcm-button
+        variant="outlined"
+        icon="crop"
+        data-action="map-area"
+        .pressed=${view.areaTool === true}
+        ?disabled=${context.locked || view.version?.scan === null}
+        @click=${() => {
+            intents?.setAreaTool?.(view.areaTool !== true);
+        }}
+        >${contentText(locale, 'adminContent.georef.area.tool')}</hcm-button
+    >`;
+}
+
+/** The panel: how to draw the area, its four sides and Whole scan; nothing while the tool is closed. */
+export function areaPanel(context: GeorefContext): TemplateResult | typeof nothing {
+    const { locale, view, intents } = context;
+    const scan = view.version?.scan;
+    if (view.areaTool !== true || scan === null || scan === undefined) {
+        return nothing;
+    }
+    const whole = { left: 0, top: 0, right: scan.width, bottom: scan.height };
+    const shown = view.area ?? whole;
+    return html`<div class="area-panel" role="group" aria-label=${contentText(locale, 'adminContent.georef.area.tool')} data-state="map-area">
+        <p class="note">${helpOf(locale, view)}</p>
+        ${SIDES.map((side) => sideField(context, side, shown, side === 'left' || side === 'right' ? scan.width : scan.height))}
+        <hcm-button
+            variant="text"
+            data-action="area-clear"
+            @click=${() => {
+                intents?.setArea?.(null);
+            }}
+            >${contentText(locale, 'adminContent.georef.area.clear')}</hcm-button
+        >
+    </div>`;
+}

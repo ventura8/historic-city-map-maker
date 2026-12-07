@@ -24,6 +24,31 @@ export const georefStyles = [
             }
         }
 
+        /* The Map area's panel: the four sides typed in scan pixels, beside the button that clears them. */
+        .area-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 16px;
+        }
+
+        .area-panel > .note {
+            flex-basis: 100%;
+            margin: 0;
+        }
+
+        .area-panel label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .area-panel input {
+            box-sizing: border-box;
+            inline-size: 7rem;
+            min-block-size: 48px;
+        }
+
         .alert-slot > .alert {
             margin: 0;
         }

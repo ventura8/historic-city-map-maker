@@ -17,6 +17,8 @@ export interface Gesture {
     last: Point;
     /** Ctrl was down: the drag turns the scan about the pane's centre instead of panning it. */
     readonly turning?: boolean;
+    /** The Map area tool: the drag draws the rectangle (Shift pans). */
+    readonly drawing?: boolean;
 }
 
 /** One press of a turn button or key: 15 degrees. */

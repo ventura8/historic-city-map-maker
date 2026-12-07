@@ -9,6 +9,7 @@ import type { SheetDoc } from './sheet-doc.js';
 import type { BaseLayers } from './base-layers.js';
 import type { Store } from '../state/store.js';
 import type { GeorefMap } from './georef-map.js';
+import { clampArea } from './map-area.js';
 import type { GeorefPictures } from './georef-pictures.js';
 import type { PairHistory } from './history.js';
 import type { LinkedPanes } from './link.js';
@@ -165,6 +166,8 @@ type PageIntent = Exclude<
     | 'scanMoved'
     | 'setRotateLinked'
     | 'rotateMap'
+    | 'setAreaTool'
+    | 'setArea'
 >;
 
 /** Link the views, and the scan pane's moves for the linked map. */
@@ -183,6 +186,23 @@ function linkIntents(actions: GeorefIntentActions): Pick<GeorefIntents, 'setLink
             actions.cell.update({ scanAngle: camera.angle ?? actions.cell.state.scanAngle });
             actions.link.scan(camera);
             actions.zoomed(camera.scale);
+        },
+    };
+}
+
+/** The Map area: the tool and the rectangle; a refit counts it among the unsaved changes (`dirty`). */
+function areaIntents(actions: GeorefIntentActions): Pick<GeorefIntents, 'setAreaTool' | 'setArea'> {
+    return {
+        setAreaTool: (areaTool) => {
+            actions.cell.update({ areaTool, adding: false, half: null });
+            actions.map.setAdding(false);
+            actions.syncHalf();
+        },
+        setArea: (drawn) => {
+            const scan = actions.cell.state.version?.scan;
+            const area = drawn === null || scan === null || scan === undefined ? null : clampArea(drawn, scan);
+            actions.cell.update({ area });
+            actions.refit(actions.cell.state.pairs, actions.cell.state.transform);
         },
     };
 }
@@ -234,6 +254,7 @@ function pageIntents(actions: GeorefIntentActions): Pick<GeorefIntents, PageInte
         discard: () => {
             const base = actions.base();
             actions.history.clear();
+            actions.cell.update({ area: null });
             actions.refit(base.pairs, base.transform);
         },
         undo: () => {
@@ -271,5 +292,6 @@ export function georefIntentsOf(actions: GeorefIntentActions): GeorefIntents {
         ...suggestionIntents(actions),
         ...pageIntents(actions),
         ...linkIntents(actions),
+        ...areaIntents(actions),
     };
 }

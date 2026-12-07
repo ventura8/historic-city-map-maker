@@ -157,6 +157,16 @@ export const ro = {
     'adminContent.georef.sheet.fitSheets': 'Potrivește foaie cu foaie',
     'adminContent.georef.sheet.drawSheets': 'Desenează cu punctele fiecărei foi',
     'adminContent.georef.sheet.drawing': 'Seria se desenează din nou cu punctele fiecărei foi. Apare la Lucru.',
+    'adminContent.georef.area.tool': 'Zona hărții',
+    'adminContent.georef.area.help':
+        'Trage un dreptunghi pe scanare sau scrie laturile în pixeli: doar ce e înăuntru rămâne pe hartă, restul (marginea albă, titlul) devine transparent. Shift și tragere mută scanarea. Se salvează cu Salvează.',
+    'adminContent.georef.area.saved':
+        'Versiunea are deja o zonă a hărții salvată. Desenează una nouă ca s-o înlocuiești; ea se aplică la următoarea salvare.',
+    'adminContent.georef.area.left': 'Stânga',
+    'adminContent.georef.area.top': 'Sus',
+    'adminContent.georef.area.right': 'Dreapta',
+    'adminContent.georef.area.bottom': 'Jos',
+    'adminContent.georef.area.clear': 'Șterge zona desenată',
     // [end georef]
 } as const;
 

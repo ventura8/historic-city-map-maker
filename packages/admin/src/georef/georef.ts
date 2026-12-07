@@ -364,7 +364,7 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
     }
 
     #refit(pairs: readonly Gcp[], transform: GeorefTransform): void {
-        const dirty = transform !== this.#base.transform || !samePairs(pairs, this.#base.pairs);
+        const dirty = transform !== this.#base.transform || !samePairs(pairs, this.#base.pairs) || this.#cell.state.area !== null;
         // A hand-drawn plan is held to more than a frame (`versionThresholdM`); the city's settings may come after the version.
         const thresholdM = versionThresholdM(imagerySettingsOf(this.#city.state.doc?.data.imagery), this.#doc.state.doc?.data ?? null);
         const fitted = shownFit(fitOf(transform, pairs, thresholdM), this.#own, dirty, thresholdM);
@@ -422,6 +422,7 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
             setBase: (value) => {
                 this.#base = value;
             },
+            transform: this.#fit,
             own: () => this.#own,
             setOwn: (value) => {
                 this.#own = value;

@@ -21,6 +21,7 @@ import type { NoticeInput } from '../state/state.js';
 import type { FitView } from './fit-view.js';
 import type { ScanCamera } from './linked-views.js';
 import type { Ghost } from './ghost.js';
+import type { MapArea } from './map-area.js';
 import type { GeoPosition, HalfPair, PixelPosition } from './pairs.js';
 import { NO_SUGGESTIONS, type SuggestionsView } from './suggestions.js';
 
@@ -205,6 +206,10 @@ export interface GeorefState {
     readonly sheet: SheetView | null;
     /** M20 §24: the route names a sheet the series has not listed yet (List the sheets lists them). */
     readonly sheetMissing: boolean;
+    /** The Map area tool is open: a drag on the scan draws the rectangle (`map-area.ts`). */
+    readonly areaTool: boolean;
+    /** The rectangle of the scan that is the map, in scan pixels, not saved yet (null: none drawn; Save sends the crop it makes). */
+    readonly area: MapArea | null;
 }
 
 /** M20 §24: the sheet the georeferencer fits, its place among the series' sheets and its error. */
@@ -249,6 +254,8 @@ export const INITIAL_GEOREF: GeorefState = {
         scanAngle: 0,
         sheet: null,
         sheetMissing: false,
+        areaTool: false,
+        area: null,
     },
 };
 
@@ -290,6 +297,10 @@ export interface GeorefIntents {
     setPreviewOpacity(percent: number): void;
     togglePreview(show: boolean): void;
     setPane(pane: 'scan' | 'map'): void;
+    /** The Map area tool on or off. */
+    setAreaTool(on: boolean): void;
+    /** The map area, in scan pixels (null: drawn again from nothing); one under the smallest side is dropped. Saved with Save. */
+    setArea(area: MapArea | null): void;
     /** `imagery.saveGcps`: true when the job was queued (the page opens the version). */
     save(): Promise<boolean>;
     /** M16: Snap my points (`snap.ts`). */
