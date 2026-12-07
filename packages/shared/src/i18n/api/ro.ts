@@ -154,7 +154,7 @@ export const ro = {
     'apiError.imagery.localQueueFull': '50 înlocuiri așteaptă deja. Pune restul după ce se termină câteva (Imagini, Încărcare).',
     'apiError.imagery.localQueued': 'Un strat așteaptă deja un fișier. Apasă Elimină pe rândul lui de mai jos, apoi pune-l din nou.',
     'apiError.imagery.localUnderWay': 'Un calculator citește deja acest fișier, deci nu poate fi eliminat. Așteaptă să se termine.',
-    'apiError.imagery.localUnknownComputer': 'Niciun calculator al hărții nu se numește „{computer}”. Folosește unul din: {computers} sau lasă-l gol.',
+    'apiError.imagery.localUnknownComputer': 'Niciun calculator nu se numește „{computer}”. Folosește unul din: {computers} sau lasă-l gol.',
     'apiError.imagery.notPausable': 'Nu se poate pune pe pauză: s-a terminat sau așteaptă USGS, punctele ori aprobarea ta.',
     'apiError.imagery.pauseUntil': 'Pauza ține cel mult două zile. Alege Timp de o oră, Până mâine sau Până reiau eu.',
     'apiError.imagery.missingBand': 'Livrarea Landsat nu are banda {band}: nu iese imaginea color. Alege altă scenă din acel an.',
