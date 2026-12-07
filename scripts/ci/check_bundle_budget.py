@@ -160,6 +160,11 @@ ADMIN_CHUNK_BUDGETS: Mapping[str, int] = {
     # The version's own fit and its threshold (2026-12-02, DECISIONS-for-review.md §270): out of `georef` (20.0 KB of its 20, which
     # stays 20); 3.1 KB measured with the shared fit code it takes along, plus about 20 %, rounded up.
     "georef-fit": 4,
+    # The georeferencer's suggestions (2026-12-07; `packages/admin/src/georef/suggestions.ts`): out of `georef`, which was at 20.1
+    # KB of its 20
+    # (which stays 20; 18.8 KB after), with the landmarks, OSM streets and the moving of a pair; it loads with the page like `georef-fit`:
+    # 1.6 KB measured plus about 20 %, rounded up.
+    "georef-suggestions": 2,
     "layer-geometry": 3,
     # M20 §19.11: the tile-import wizard's route `#/help/<versionId>/tiles` (`packages/admin/src/tiles/`), its own lazy chunk:
     # 11.6 KB measured on 2026-11-13 when track/tilewizard merged, plus about 15 %, rounded up (DECISIONS-for-review.md §183).
@@ -338,6 +343,16 @@ ADMIN_CHUNK_BUDGETS: Mapping[str, int] = {
     # worker on the computer's loopback (`packages/admin/src/archive/local-run.ts`, the archive feed's one dynamic import), fetched on
     # the first pick: about 1.2 KB, out of the `archive` chunk so that its 10 KB stays (DECISIONS-for-review.md §138d).
     "local-run": 2,
+    # The archive report's layer list (`packages/ui/src/admin/archive/hcm-layer-choice.ts`), out of `archive` and fetched beside the report:
+    # measured 2026-12-07 plus about 20 %, rounded up.
+    "hcm-layer-choice": 2,
+    # Replace layers from files on a computer (`packages/admin/src/archive/replace-feed.ts` with `replace-model.ts`, M20 §23), out
+    # of `archive`
+    # (11.4 KB of its 10, which stays 10), fetched when the card first shows: measured 2026-12-07 plus about 20 %.
+    "replace-feed": 2,
+    # Delete archive (`packages/admin/src/archive/delete.ts`), out of `archive` and fetched when the button is pressed: 0.5 KB
+    # measured plus headroom.
+    "delete": 1,
     # The wizard funnels (the owner, 2026-11-13; DECISIONS-for-review.md §200): each wizard page's snapshot and the shared
     # `trackFunnel`, out of `archive`, `imagery`, `worker` and `editor-shared`, which each went 0.1 KB over with them: about
     # 1.5 KB, a row of 2 KB.

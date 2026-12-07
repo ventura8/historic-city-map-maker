@@ -33,7 +33,6 @@ import type { ContentServices, Stored, StoreFailure } from '../content/services.
 import { refusalOf } from '../imagery/api.js';
 import { Store } from '../state/store.js';
 import type { NoticeInput } from '../state/state.js';
-import { deleteArchive } from './delete.js';
 import type { LocalImport } from './local-import.js';
 import { LOCAL_IDLE, type LocalFile, type LocalImportState, type LocalTransport } from './local-state.js';
 import {
@@ -266,7 +265,11 @@ export class ArchiveFeed {
                 const update = (patch: Partial<ArchiveState>): void => {
                     this.#cell.update(patch);
                 };
-                return open === null || this.#cell.state.deleting ? false : deleteArchive(this.#services, open.id, update);
+                if (open === null || this.#cell.state.deleting) {
+                    return false;
+                }
+                // Deleting is rare: its own chunk, fetched when Delete archive is pressed (`archive` stays within its budget).
+                return (await import('./delete.js')).deleteArchive(this.#services, open.id, update);
             },
             retry: () => {
                 this.#archives.retry();
