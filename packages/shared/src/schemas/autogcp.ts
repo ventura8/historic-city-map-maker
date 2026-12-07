@@ -10,6 +10,7 @@
 import { z } from 'zod';
 
 import { bboxCenter, bboxContains, type BBox } from '../geo/bbox.js';
+import { clamp, toDegrees, toRadians, type LngLat } from '../geo/math.js';
 import { timestampSchema } from './firestore-common.js';
 import { gcpSchema, MAX_GCPS, type Gcp } from './georef.js';
 import { coded } from './primitives.js';
@@ -103,6 +104,40 @@ const CITY_INSIDE_MIN_SHARE = 0.5;
 /** How far past the city's bounds (a share of their width and height, on every side) a footprint's centre may lie. */
 const CITY_CENTRE_MARGIN = 0.25;
 
+/** The city's area is a circle round its centre, of half the bounds' shorter side on the ground, held between these two radii (metres). */
+const CITY_RADIUS_MIN_M = 3_000;
+const CITY_RADIUS_MAX_M = 12_000;
+
+/** The sphere of EPSG:3857, the radius the pipeline measures on (`hcm_pipeline.geo.EARTH_RADIUS_M`). */
+const MERCATOR_RADIUS_M = 6_378_137;
+
+/** A position in Mercator metres. */
+type Metres = readonly [x: number, y: number];
+
+function toMetres([lng, lat]: LngLat): Metres {
+    return [MERCATOR_RADIUS_M * toRadians(lng), MERCATOR_RADIUS_M * Math.log(Math.tan(Math.PI / 4 + toRadians(lat) / 2))];
+}
+
+/** The latitude of a Mercator y. */
+function latitudeOf(y: number): number {
+    return toDegrees(2 * Math.atan(Math.exp(y / MERCATOR_RADIUS_M)) - Math.PI / 2);
+}
+
+/** Ground metres in one Mercator metre at the latitude of `y`. */
+function groundScale(y: number): number {
+    return Math.cos(toRadians(latitudeOf(y)));
+}
+
+/** Whether `point` lies within the city's area: `center` when given, else the middle of the bounds in Mercator metres (as `city_area`). */
+function inCityArea(city: BBox, center: LngLat | undefined, point: Metres): boolean {
+    const [west, south] = toMetres(city[0]);
+    const [east, north] = toMetres(city[1]);
+    const [cx, cy] = center === undefined ? [(west + east) / 2, (south + north) / 2] : toMetres(center);
+    const scale = groundScale(cy);
+    const radius = clamp((Math.min(east - west, north - south) / 2) * scale, CITY_RADIUS_MIN_M, CITY_RADIUS_MAX_M);
+    return Math.hypot(point[0] - cx, point[1] - cy) * scale <= radius;
+}
+
 function areaOf(bbox: BBox): number {
     const [[west, south], [east, north]] = bbox;
     return Math.max(0, east - west) * Math.max(0, north - south);
@@ -129,14 +164,22 @@ function grownBy(bbox: BBox, share: number): BBox {
 
 /**
  * True when a map placed on `footprint` lands in the city of `city`: its centre lies inside the city's bounds grown by
- * `CITY_CENTRE_MARGIN`, and at least `CITY_INSIDE_MIN_SHARE` of the smaller of the two boxes is shared (a map of a
- * district lies mostly inside the city; a map of the region holds most of the city). A footprint 18 km off, however sure
- * the matching was of its pairs, does not (`docs/LESSONS.md`, the 1974 archive maps).
+ * `CITY_CENTRE_MARGIN`, at least `CITY_INSIDE_MIN_SHARE` of the smaller of the two boxes is shared (a map of a
+ * district lies mostly inside the city; a map of the region holds most of the city), and its centre lies within the
+ * city's area, a radius of half the bounds' shorter side round `center` (the bounds' middle without one), between
+ * `CITY_RADIUS_MIN_M` and `CITY_RADIUS_MAX_M`. A footprint 18 km off, however sure the matching was of its pairs,
+ * does not (`docs/LESSONS.md`, the 1974 archive maps); nor does one near Buftea for Bucharest, whose bounds hold it
+ * (lesson of 2026-12-06). The twin of `lands_in_city` with `CityArea` in the pipeline's `placing/city_guard.py`;
+ * `pipeline/tests/contracts/city-area.json` holds the cases both sides answer alike.
  */
-export function landsInCity(footprint: BBox, city: BBox): boolean {
-    if (!bboxContains(grownBy(city, CITY_CENTRE_MARGIN), bboxCenter(footprint))) {
+export function landsInCity(footprint: BBox, city: BBox, center?: LngLat): boolean {
+    const middle = bboxCenter(footprint);
+    if (!bboxContains(grownBy(city, CITY_CENTRE_MARGIN), middle)) {
         return false;
     }
     const smaller = Math.min(areaOf(footprint), areaOf(city));
-    return smaller === 0 || overlapOf(footprint, city) >= CITY_INSIDE_MIN_SHARE * smaller;
+    if (smaller !== 0 && overlapOf(footprint, city) < CITY_INSIDE_MIN_SHARE * smaller) {
+        return false;
+    }
+    return inCityArea(city, center, toMetres(middle));
 }

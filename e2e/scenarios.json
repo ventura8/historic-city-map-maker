@@ -21381,6 +21381,28 @@
             "notes": "Lesson of 2026-12-06 (M20 §27). Tests: pipeline/tests/unit/test_placing_city_area.py."
         },
         {
+            "id": "S-P20-HAPPY-CITY-AREA-TWIN",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "The admin and the pipeline judge a placement against the city's area alike",
+            "asserts": "the rows of pipeline/tests/contracts/city-area.json (a district map, a map of the region, a small city's middle) -> lands in the city in both the pipeline's lands_in_city with CityArea and the admin's landsInCity",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Lesson 876. Tests: pipeline/tests/unit/test_placing_city_area.py, packages/shared/test/geo/city-area.test.ts."
+        },
+        {
+            "id": "S-P20-BAD-CITY-AREA-TWIN",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "The admin no longer shows as fine a plan near Buftea that the pipeline refuses",
+            "asserts": "a Bucharest plan near Buftea or Otopeni, inside the bounds but outside the area -> false in the pipeline's lands_in_city with CityArea and in the admin's landsInCity (the approval card's outside-the-city note, the suggestions' doubtful rows)",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Lesson 876. Tests: pipeline/tests/unit/test_placing_city_area.py, packages/shared/test/geo/city-area.test.ts."
+        },
+        {
             "id": "S-P20-HAPPY-SUGGESTIONS-VETTED",
             "behaviour": "P20",
             "area": "pipeline",

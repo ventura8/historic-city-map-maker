@@ -1,0 +1,137 @@
+{
+    "comment": "The city guard's shared table (lesson of 2026-12-06): pipeline/src/hcm_pipeline/placing/city_guard.py and landsInCity in packages/shared/src/schemas/autogcp.ts must answer every row the same. footprint is [west, south, east, north] in degrees; boundsOnly is the old rule (bounds alone), lands adds the area.",
+    "cases": [
+        {
+            "name": "a district map at the city's centre",
+            "city": {
+                "bounds": {
+                    "west": 25.72,
+                    "south": 44.15,
+                    "east": 26.55,
+                    "north": 44.74
+                },
+                "center": {
+                    "lat": 44.427037,
+                    "lng": 26.085298
+                }
+            },
+            "footprint": [26.05, 44.4, 26.12, 44.46],
+            "lands": true,
+            "boundsOnly": true
+        },
+        {
+            "name": "the whole region around the city",
+            "city": {
+                "bounds": {
+                    "west": 25.72,
+                    "south": 44.15,
+                    "east": 26.55,
+                    "north": 44.74
+                },
+                "center": {
+                    "lat": 44.427037,
+                    "lng": 26.085298
+                }
+            },
+            "footprint": [25.7, 44.2, 26.5, 44.7],
+            "lands": true,
+            "boundsOnly": true
+        },
+        {
+            "name": "a plan 15 km north near Buftea",
+            "city": {
+                "bounds": {
+                    "west": 25.72,
+                    "south": 44.15,
+                    "east": 26.55,
+                    "north": 44.74
+                },
+                "center": {
+                    "lat": 44.427037,
+                    "lng": 26.085298
+                }
+            },
+            "footprint": [25.92, 44.54, 25.98, 44.6],
+            "lands": false,
+            "boundsOnly": true
+        },
+        {
+            "name": "a plan near Otopeni",
+            "city": {
+                "bounds": {
+                    "west": 25.72,
+                    "south": 44.15,
+                    "east": 26.55,
+                    "north": 44.74
+                }
+            },
+            "footprint": [26.04, 44.52, 26.1, 44.58],
+            "lands": false,
+            "boundsOnly": true
+        },
+        {
+            "name": "the same Otopeni plan with the document's centre",
+            "city": {
+                "bounds": {
+                    "west": 25.72,
+                    "south": 44.15,
+                    "east": 26.55,
+                    "north": 44.74
+                },
+                "center": {
+                    "lat": 44.427037,
+                    "lng": 26.085298
+                }
+            },
+            "footprint": [26.04, 44.52, 26.1, 44.58],
+            "lands": false,
+            "boundsOnly": true
+        },
+        {
+            "name": "outside the bounds altogether",
+            "city": {
+                "bounds": {
+                    "west": 25.72,
+                    "south": 44.15,
+                    "east": 26.55,
+                    "north": 44.74
+                },
+                "center": {
+                    "lat": 44.427037,
+                    "lng": 26.085298
+                }
+            },
+            "footprint": [25.0, 44.4, 25.1, 44.45],
+            "lands": false,
+            "boundsOnly": false
+        },
+        {
+            "name": "a small city: a map 4 km off lies outside the 3 km floor",
+            "city": {
+                "bounds": {
+                    "west": 26.0,
+                    "south": 46.5,
+                    "east": 26.1,
+                    "north": 46.58
+                }
+            },
+            "footprint": [26.12, 46.52, 26.16, 46.56],
+            "lands": false,
+            "boundsOnly": false
+        },
+        {
+            "name": "a small city: a map in the middle",
+            "city": {
+                "bounds": {
+                    "west": 26.0,
+                    "south": 46.5,
+                    "east": 26.1,
+                    "north": 46.58
+                }
+            },
+            "footprint": [26.03, 46.53, 26.07, 46.55],
+            "lands": true,
+            "boundsOnly": true
+        }
+    ]
+}

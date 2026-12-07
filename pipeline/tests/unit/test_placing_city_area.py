@@ -5,8 +5,10 @@ Live: the 1974-02 map and Borroczyn's 1852 plan were offered suggested pairs tha
 its neat line and title block. Each failure is reproduced here first, on synthetic data.
 """
 
+import json
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import cv2
 import numpy
@@ -194,3 +196,29 @@ def test_bad_path_any_matched_placement_outside_the_city_area_is_not_offered(wor
     assert guarded(ctx, near, "atlas") is None
     # A file's own georeference may cover the region: only the replacing guard judges it.
     assert guarded(ctx, far, "embedded") is None
+
+
+SHARED_CASES = json.loads((Path(__file__).parents[1] / "contracts" / "city-area.json").read_text(encoding="utf-8"))["cases"]
+
+
+@pytest.mark.parametrize("case", SHARED_CASES, ids=[case["name"] for case in SHARED_CASES])
+def test_happy_path_the_shared_table_of_the_city_guard_the_admins_twin_answers_alike(case: dict[str, Any]) -> None:
+    """Scenarios: S-P20-HAPPY-CITY-AREA-TWIN"""
+    # The same rows are asserted by `landsInCity` in packages/shared/test/geo/city-area.test.ts.
+    west, south, east, north = case["footprint"]
+    (left, bottom), (right, top) = to_mercator(west, south), to_mercator(east, north)
+    footprint = MercatorBox(left, bottom, right, top)
+    bounds = city_bounds(case["city"]).mercator()
+    area = city_area(case["city"])
+
+    assert area is not None
+    assert lands_in_city(footprint, bounds) is case["boundsOnly"]
+    assert (lands_in_city(footprint, bounds) and area.note(footprint) is None) is case["lands"]
+
+
+def test_bad_path_the_shared_table_holds_the_plans_the_bounds_alone_let_in_and_the_area_refuses() -> None:
+    """Scenarios: S-P20-BAD-CITY-AREA-TWIN"""
+    refused = [case["name"] for case in SHARED_CASES if case["boundsOnly"] and not case["lands"]]
+
+    assert any("Buftea" in name for name in refused)
+    assert any("Otopeni" in name for name in refused)

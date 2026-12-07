@@ -5134,3 +5134,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: `replacing._landing` only compared the seeded fit's footprint with the live one (1 km, 30 % area); pairs scrambled on the new scan still landed in place, and their own errors were never read.
 - Fix: `_landing` also refuses seeded pairs whose error (checkpoint when present, else fit) exceeds `max(2 x the live version's own error, that error + 20 m)`, logs why at info, and the next candidate or `off-place` follows. Rows `S-P20-BAD-REPLACE-SEED-WORSE`, `S-P20-HAPPY-REPLACE-SEEDED`.
 - **A footprint check proves where a placement lies, not that it fits: compare a seeded fit's error with the error of what it was seeded from.**
+
+### 876. The admin judged a placement by the city's bounds alone, the pipeline by its area too (2026-12-07)
+
+- Seen (2026-12-07): after lesson 873 the pipeline refused a plan near Buftea (inside the Bucharest bounds, 15 km from its centre), while the approval card and the suggestions panel, which use `landsInCity`, still showed it as lying in the city.
+- Cause: the rule was changed on the Python side only (`city_guard.CityArea`); its TypeScript twin kept the bounds-only rule and nothing compared the two.
+- Fix: `landsInCity(footprint, city, center?)` adds the area (centre within half the bounds' shorter side of `center`, or the bounds' middle, between 3 and 12 km, measured on the ground), and `pipeline/tests/contracts/city-area.json` is one table both pytest and Vitest assert. `S-P20-HAPPY-CITY-AREA-TWIN`, `S-P20-BAD-CITY-AREA-TWIN`.
+- **A rule that has a twin in another language changes in both at once, and a shared table of cases is the only thing that notices a drift.**
