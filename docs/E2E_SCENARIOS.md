@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 223 | 2419 | 1057 | 1362 | 2353 | 66 | 640 |
+| 223 | 2420 | 1057 | 1363 | 2354 | 66 | 640 |
 
 ## Viewer
 
@@ -2372,6 +2372,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-P20-BAD-REGEOREF-NOT-HOLDER` | P20 | bad | A worker without the archive cannot claim a regeoref of an archive version | a worker without the archive cannot claim a regeoref of an archive version before the holder's copy, nor one handed back for a new copy; a frame's regeoref reads no archive copy | functions | exists | `functions/test/worker/archive-host.test.ts`<br>`functions/test/worker/archive-share.test.ts` |
 | `S-P20-BAD-REPLACE-OFF-PLACE` | P20 | bad | A replacing placement that lands away from the live layer waits for points | seeded pairs or an automatic match 15 km from the live footprint: no archive report, no warped file, needs_gcps with help.reason off-place and a note saying how far | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_replacing.py` |
 | `S-P20-BAD-REPLACE-SEED-UNREADABLE` | P20 | bad | A replacing version whose live scan cannot be read is placed as a new map, never crashed | staging the live version's scan is refused (apiError.worker.refused) -> seed answers None, place runs the class's placer (Done or Waiting), the job log names the live version and the error; a cancel while staging still stops the run | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_replacing.py` |
+| `S-P20-BAD-REPLACE-SEED-WORSE` | P20 | bad | Seeded pairs that land in place but fit far worse than the live version's own are refused | pairs scrambled by 90 px that keep the footprint within 1 km of the live one but whose error exceeds max(2 x the live error, live error + 20 m): not seeded, the job log names the version and both errors, needs_gcps with help.reason off-place; consistent pairs (S-P20-HAPPY-REPLACE-SEEDED) are still accepted | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_replacing.py` |
 | `S-P20-BAD-REPORT-REFUSED` | P20 | bad | A report the server refuses is the page's failure, not the worker's | worker.archiveReport raises -> the scan's state failed with its code | e2e-pipeline | exists | `pipeline/tests/unit/test_worker_imports.py` |
 | `S-P20-BAD-RESTITCH-NO-OVERVIEW` | P20 | bad | A series stitched again that its overview no longer places waits for points with its pairs | place answers Waiting, the version needs_gcps with help low-confidence and the note saying so; nothing is warped | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_restitch.py` |
 | `S-P20-BAD-SHEET-TRANSFORMS` | P20 | bad | Unreadable sheets, too many sheets or no parts record keep the whole map | a sheet whose georef the pipeline cannot read and a sheet with no index keep the whole map's transform; more than SHEETS_MAX parts list no sheet and say the series keeps one transform; a picture with no parts record that fits is warped and says its sheets cannot be listed; a job without sheetsFrom reads none | e2e-pipeline | exists | `pipeline/tests/unit/test_placing_sheets.py` |

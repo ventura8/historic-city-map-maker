@@ -21447,6 +21447,17 @@
             "notes": "2026-12-06 live bug (docs/LESSONS.md 872, M20 §26). Tests: pipeline/tests/unit/test_placing_replacing.py."
         },
         {
+            "id": "S-P20-BAD-REPLACE-SEED-WORSE",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "Seeded pairs that land in place but fit far worse than the live version's own are refused",
+            "asserts": "pairs scrambled by 90 px that keep the footprint within 1 km of the live one but whose error exceeds max(2 x the live error, live error + 20 m): not seeded, the job log names the version and both errors, needs_gcps with help.reason off-place; consistent pairs (S-P20-HAPPY-REPLACE-SEEDED) are still accepted",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-07 live bug (docs/LESSONS.md 875, M20 §26). Tests: pipeline/tests/unit/test_placing_replacing.py."
+        },
+        {
             "id": "S-P20-BAD-REPLACE-SEED-UNREADABLE",
             "behaviour": "P20",
             "area": "pipeline",

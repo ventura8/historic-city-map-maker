@@ -172,6 +172,32 @@ def test_bad_path_seeded_pairs_that_land_away_from_the_live_map_wait_for_points(
     assert not (tmp_path / "scratch" / "warped.tif").exists()
 
 
+def jittered(gcps: tuple[Gcp, ...], *_: object) -> tuple[Gcp, ...]:
+    """Pairs scrambled in place: each pixel pushed 90 px along x, alternately left and right (the footprint stays, the residuals do not)."""
+    return tuple(replace(gcp, x=gcp.x + (90.0 if index % 2 else -90.0), residual_m=None) for index, gcp in enumerate(gcps))
+
+
+def test_bad_path_seeded_pairs_that_land_in_place_but_fit_badly_are_refused(
+    world: PipelineWorld, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Scenarios: S-P20-BAD-REPLACE-SEED-WORSE"""
+    ctx = series_context(world, tmp_path, ["Harti/plan.tif"], PARAMS)
+    sharper(ctx, "Harti/plan.tif")
+    with_live(world, ctx, tmp_path)
+    scale, move = replacing.scaled, replacing.moved
+    monkeypatch.setattr(replacing, "scaled", lambda gcps, old, new: jittered(scale(gcps, old, new)))
+    monkeypatch.setattr(replacing, "moved", lambda gcps, matrix: jittered(move(gcps, matrix)))
+
+    result = PlaceStep().run(ctx)
+
+    assert result == Waiting("awaiting_gcps", "gcps", replacing.NOTHING_LANDS)
+    version = world.version()
+    assert version["state"] == "needs_gcps"
+    assert isinstance(version["help"], dict)
+    assert version["help"]["reason"] == OFF_PLACE
+    assert any("refused" in line and "version v-live-0001" in line for line in world.log_lines())
+
+
 def test_bad_path_an_automatic_placement_far_from_the_live_map_is_not_offered(world: PipelineWorld, tmp_path: Path) -> None:
     """Scenarios: S-P20-BAD-REPLACE-OFF-PLACE"""
     # The live version has no pairs to seed from: the drawn map is matched by its streets, then the guard measures where it landed.

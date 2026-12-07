@@ -48,6 +48,8 @@ MATCH_RANSAC_PX: Final = 3.0
 COLOUR_DIMS: Final = 3
 KNN: Final = 2
 SEED_SCAN: Final = "seed-scan.tif"
+WORSE_FACTOR: Final = 2.0  # seeded pairs are refused when their error is more than this many times the live version's own
+WORSE_EXTRA_M: Final = 20.0  # ... or more than this many metres above it, whichever allows more
 UNMATCHED: Final = "The scan of version {version} could not be read to seed this one ({why}), so the usual placement runs instead."
 NOTHING_LANDS: Final = "The pairs of the map already on the site do not fit this scan where that map lies: " + (
     "open the version and place a few points in the georeferencer."
@@ -195,9 +197,12 @@ def candidates(ctx: JobContext, replaced: Replaced, new_path: Path) -> Iterator[
         yield "match", moved(gcps, matrix)
 
 
-def _landed(replaced: Replaced, found: Iterator[tuple[str, tuple[Gcp, ...]]], size: tuple[int, int]) -> tuple[str, tuple[Gcp, ...]] | None:
-    """The first seeded pairs whose fit lands where the live version lies (the image match read only when the size ratio's do not)."""
-    return next(((how, gcps) for how, gcps in found if _landing(replaced, gcps, size) is not None), None)
+def _landed(
+    ctx: JobContext, replaced: Replaced, found: Iterator[tuple[str, tuple[Gcp, ...]]], size: tuple[int, int]
+) -> tuple[str, tuple[Gcp, ...]] | None:
+    """The first seeded pairs whose fit lands where the live version lies and is about as good as its own (the image match read only
+    when the size ratio's are refused)."""
+    return next(((how, gcps) for how, gcps in found if _landing(ctx, replaced, gcps, size) is not None), None)
 
 
 def footprint(fitted: Fit, size: tuple[int, int]) -> MercatorBox:
@@ -206,12 +211,35 @@ def footprint(fitted: Fit, size: tuple[int, int]) -> MercatorBox:
     return MercatorBox(float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max()))
 
 
-def _landing(replaced: Replaced, gcps: tuple[Gcp, ...], size: tuple[int, int]) -> Fit | None:
-    """The seeded pairs' fit when it lands where the live version lies (or the live version has no footprint); else None."""
+def error_m(fitted: Fit) -> float:
+    """A fit's error in metres: the checkpoint's when it has one (the honest figure), else the pairs' own."""
+    return fitted.fit_rmse_m if fitted.checkpoint_rmse_m is None else fitted.checkpoint_rmse_m
+
+
+def _worse(replaced: Replaced, seeded: Fit) -> tuple[float, float] | None:
+    """(live error, seeded error) when the seeded fit is much worse than the live version's own on its scan; else None."""
+    own = fit(replaced.georef.transform, replaced.georef.gcps)
+    if not isinstance(own, Fit):
+        return None
+    live, now = error_m(own), error_m(seeded)
+    return (live, now) if now > max(WORSE_FACTOR * live, live + WORSE_EXTRA_M) else None
+
+
+def _landing(ctx: JobContext, replaced: Replaced, gcps: tuple[Gcp, ...], size: tuple[int, int]) -> Fit | None:
+    """The seeded pairs' fit when it lands where the live version lies (or it has no footprint) and is not much worse than its own."""
     fitted = fit(replaced.georef.transform, gcps)
     if not isinstance(fitted, Fit):
         return None
-    return fitted if replaced.box is None or off_by(footprint(fitted, size), replaced.box) is None else None
+    if replaced.box is not None and off_by(footprint(fitted, size), replaced.box) is not None:
+        return None
+    worse = _worse(replaced, fitted)
+    if worse is not None:
+        ctx.log.info(
+            f"pairs seeded from version {replaced.version_id} refused: {worse[1]:.1f} m against the live version's {worse[0]:.1f} m",
+            ctx.step,
+        )
+        return None
+    return fitted
 
 
 def _sheet(ctx: JobContext) -> Path | None:
@@ -245,7 +273,7 @@ def seed(ctx: JobContext) -> StepResult | None:
 
 def _seeded(ctx: JobContext, sheet: Path, replaced: Replaced) -> StepResult | None:
     try:
-        landed = _landed(replaced, candidates(ctx, replaced, sheet), scan_size(sheet))
+        landed = _landed(ctx, replaced, candidates(ctx, replaced, sheet), scan_size(sheet))
     except SeedUnreadableError:
         return None
     if landed is not None:
