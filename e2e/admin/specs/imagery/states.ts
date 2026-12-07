@@ -227,6 +227,10 @@ export const IMAGERY_STATES = {
         title: 'Jobs: a heavy job waiting while every computer is on Quiet, with the button to the Computers card',
         visit: 'specs/imagery/jobs.spec.ts',
     },
+    'imagery.job-archive-holder': {
+        title: 'Jobs: a scanned-maps series waiting for the computer that holds its files, named, with the button to the Computers card',
+        visit: 'specs/imagery/jobs.spec.ts',
+    },
     'imagery.job-points': {
         title: 'Jobs: an import waiting for points, with the georeferencer',
         visit: 'specs/imagery/jobs.spec.ts',

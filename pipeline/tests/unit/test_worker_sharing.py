@@ -1,7 +1,8 @@
 """M20 §22 (the owner's request of 2026-11-14): the holder shares its scanned maps from a thread of its own, also while it runs a job,
 under the governor's budget (`worker/sharing.py`, `archive/copy.py`'s pacing).
-
-Scenarios: S-P20-HAPPY-ARCHIVE-SHARE, S-P20-BAD-ARCHIVE-SHARE-PAUSED, S-P20-BAD-ARCHIVE-SHARE-STOPPED
+Scenarios: S-P20-HAPPY-ARCHIVE-SHARE, S-P20-HAPPY-ARCHIVE-SHARE-GOVERNOR-PAUSED, S-P20-BAD-ARCHIVE-SHARE-PAUSED,
+S-P20-BAD-ARCHIVE-SHARE-STOPPED
+Scenarios: S-P20-HAPPY-ARCHIVE-SHARE, S-P20-HAPPY-ARCHIVE-SHARE-GOVERNOR-PAUSED, S-P20-BAD-ARCHIVE-SHARE-PAUSED, S-P20-BAD-ARCHIVE-SHARE-STOPPED
 """
 
 import json
@@ -120,12 +121,25 @@ def test_bad_path_no_series_to_share_waits_as_the_server_says(tmp_path: Path, an
     assert server.kinds() == ["wanted"]
 
 
+def test_happy_path_a_computer_paused_by_its_governor_still_shares_slowly(tmp_path: Path) -> None:
+    """S-P20-HAPPY-ARCHIVE-SHARE-GOVERNOR-PAUSED: heat, battery or memory pause the work, not the light copy (2026-12-07)."""
+    server = Server()
+    made, archive_id, series_id = built(server, tmp_path)
+    server.answer = {"copy": {"jobId": "ar-series", "archiveId": archive_id, "seriesId": series_id}, "computers": 1}
+    made.profile, made.owner_paused = (lambda: "paused"), (lambda: False)
+
+    assert made.once() == AGAIN_SECONDS
+    assert server.kinds()[-1] == "done"
+    assert SharePacing(lambda: "paused", lambda: False, Waits(Clock()), lambda _job, _sent, _total: None).rate() == MIB // 2
+
+
 def test_bad_path_paused_signed_out_or_holding_nothing_asks_nothing(tmp_path: Path) -> None:
-    """S-P20-BAD-ARCHIVE-SHARE-PAUSED: the owner's pause, the battery or the heat stop the sharing as they stop the work."""
+    """S-P20-BAD-ARCHIVE-SHARE-PAUSED: the owner's own pause stops the sharing as it stops the work."""
     server = Server()
     made, _archive, _series = built(server, tmp_path)
-    made.profile = lambda: "paused"
+    made.owner_paused = lambda: True
     assert made.once() == WAIT_SECONDS
+    made.owner_paused = lambda: False
     made.profile, made.signed_in = (lambda: "quiet"), (lambda: False)
     assert made.once() == WAIT_SECONDS
     api, client = api_of(server)
@@ -205,7 +219,7 @@ def test_happy_path_the_rate_follows_the_governors_profile_and_the_progress_is_s
     clock, said = Clock(), list[tuple[str, int, int]]()
     profile = ["quiet"]
     stop = Waits(clock)
-    pacing = SharePacing(lambda: profile[0], stop, lambda job, sent, total: said.append((job, sent, total)), clock)
+    pacing = SharePacing(lambda: profile[0], lambda: False, stop, lambda job, sent, total: said.append((job, sent, total)), clock)
 
     pacing.start("ar-series", 4 * MIB)
     pacing.sent(MIB)
@@ -224,7 +238,7 @@ def test_bad_path_paused_mid_copy_waits_and_a_stop_ends_the_copy() -> None:
     """S-P20-BAD-ARCHIVE-SHARE-STOPPED: SIGTERM mid-copy stops it at the next sheet; the next start resumes it."""
     clock = Clock()
     stop = Waits(clock, stop_after=2)
-    pacing = SharePacing(lambda: "paused", stop, lambda _job, _sent, _total: None, clock)
+    pacing = SharePacing(lambda: "paused", lambda: True, stop, lambda _job, _sent, _total: None, clock)
     pacing.start("ar-series", 10)
 
     with pytest.raises(ShareStoppedError):

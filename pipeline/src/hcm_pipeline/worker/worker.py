@@ -68,6 +68,7 @@ def sharing_thread(
     sharing = sharer(api, args.city, worker_id, store, signed_client(args.emulators))
     sharing.signed_in = lambda: session.active
     sharing.profile = lambda: profile_of(governor.budget)
+    sharing.owner_paused = lambda: governor.owner_paused
     loop.shares = True
     return sharing
 

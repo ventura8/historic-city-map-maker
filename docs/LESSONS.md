@@ -5145,6 +5145,6 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 ### 880. Archive series waited a day for a paused computer and said nothing (2026-12-07)
 
 - Seen (2026-12-06/07): series handed back by the computer that claimed them sat `archive-copy` while their holder, the NUC, was paused for heat; an idle PC did not take them and the owner imported the archives again by hand.
-- Cause: only the holder copies a series (`archiveHere`, M26's pause also stops its sharing thread), and the job gave no reason or way out.
-- Fix and pin: `archive-wait.ts` names the away holder on the job (`archive-holder`, `waitHost`, Jobs text ro + en with a button to the Computers card) and the holder's return starts the copy; `S-A120-HAPPY-ARCHIVE-HOLDER-AWAY`, `S-A120-BAD-ARCHIVE-HOLDER-AWAY`.
+- Cause: only the holder copies a series (`archiveHere`; the sharing thread stopped for any governor pause, heat included), and the job gave no reason or way out.
+- Fix and pin: `archive-wait.ts` names the away holder on the job (`archive-holder`, `waitHost`, Jobs text ro + en with a button to the Computers card) and the sharing thread now goes on, slowly, under the governor's own pause (only the owner's Pause stops it); `S-A120-HAPPY-ARCHIVE-HOLDER-AWAY`, `S-A120-BAD-ARCHIVE-HOLDER-AWAY`.
 - **A job that waits for one computer says which one and why, as soon as that computer is away; a wait with no words is a bug.**

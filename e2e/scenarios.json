@@ -20597,7 +20597,29 @@
             "asserts": "a claim of another computer, with the series' holder paused for 30 minutes, says the handed-back series archive-holder with the computer's name (waitHost) and logs worker.archive_holder_away; the holder's next worker.archiveCopy wanted says archive-copy again, drops the name and names that series to copy; once copied any computer claims it; a holder unseen for 20 minutes is named by its host",
             "tier": "functions",
             "status": "exists",
-            "notes": "2026-12-07 (archive series left unclaimed while the NUC was paused for heat). Tests: functions/test/worker/archive-wait.test.ts; the Jobs wording: packages/ui/test/admin/ops/jobs-raster.test.ts."
+            "notes": "2026-12-07 (archive series left unclaimed while the NUC was paused for heat). Tests: functions/test/worker/archive-wait.test.ts; the Jobs wording: packages/ui/test/admin/ops/jobs-raster.test.ts, e2e S-A120-HAPPY-ARCHIVE-HOLDER-JOBS."
+        },
+        {
+            "id": "S-A120-HAPPY-ARCHIVE-HOLDER-JOBS",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "happy",
+            "title": "Jobs names the computer a series waits for and opens the Computers card",
+            "asserts": "a queued archive series with archive-holder and the host NUC says Waiting for NUC to come back and copy its files in ro and en; Open your computers' settings opens the Computers card",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-07. Tests: e2e/admin/specs/imagery/jobs.spec.ts; tour state imagery.job-archive-holder."
+        },
+        {
+            "id": "S-A120-BAD-ARCHIVE-HOLDER-JOBS",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "bad",
+            "title": "A nameless wait reads whole and a plain copy wait has no Computers button",
+            "asserts": "an archive-holder series with no host says the nameless line; a series waiting archive-copy shows its own line and no button to the Computers card",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-07. Tests: e2e/admin/specs/imagery/jobs.spec.ts; tour state imagery.job-archive-holder."
         },
         {
             "id": "S-A120-BAD-ARCHIVE-HOLDER-AWAY",
@@ -23119,12 +23141,23 @@
             "notes": "M20 §22 (the owner's request of 2026-11-14; DECISIONS §229). Tests: pipeline/tests/unit/test_worker_sharing.py, test_worker_loop.py."
         },
         {
+            "id": "S-P20-HAPPY-ARCHIVE-SHARE-GOVERNOR-PAUSED",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A computer paused by its governor for heat, battery or memory still shares a series, slowly",
+            "asserts": "with the profile paused but not by the owner the thread asks, sends the series' sheets one copy at a time at 512 KiB/s and says done, so another computer can run the job",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-07 (a NUC paused for heat held its archive series for a day). Tests: pipeline/tests/unit/test_worker_sharing.py."
+        },
+        {
             "id": "S-P20-BAD-ARCHIVE-SHARE-PAUSED",
             "behaviour": "P20",
             "area": "pipeline",
             "path": "bad",
-            "title": "A paused, signed-out or empty holder shares nothing",
-            "asserts": "with the governor's profile paused (the owner's pause, the battery, the heat) or no session the thread asks nothing and looks again in 30 s; a computer holding no archive asks nothing; a copy paused mid-way waits at its next sheet",
+            "title": "An owner-paused, signed-out or empty holder shares nothing",
+            "asserts": "with the owner's Pause this computer (not the governor's own pause) or no session the thread asks nothing and looks again in 30 s; a computer holding no archive asks nothing; a copy paused mid-way waits at its next sheet",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "M20 §22 (the owner's request of 2026-11-14; DECISIONS §229). Tests: pipeline/tests/unit/test_worker_sharing.py."

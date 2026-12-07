@@ -7,7 +7,10 @@ to a calmer computer, sent nothing, and the other computers idled beside a queue
 yet when another computer could take it, or says why none (`nothing`, `alone`, `dayLimit`). The series' sheets then go to the bucket
 through `CopySender` (`archive/copy.py`), each once, a sheet already there with the same MD5 skipped, so a copy cut short resumes.
 
-The governor (M26) budgets it (`SharePacing`): nothing while this computer is paused (by its owner, its battery or its heat); at most
+The governor (M26) budgets it (`SharePacing`): nothing while the owner paused this computer (Pause this computer; Disconnect ends the
+session). A pause of the governor's own (heat, battery, host memory: profile `paused`) does not stop it, since a copy is light
+I/O in the idle class, one copy at a time: it goes on at `RATES['paused']` (512 KiB/s), so another computer can run the series (2026-12-07;
+before, a NUC paused for heat held its series for a day). At most
 `RATES[profile]` bytes a second on average, a sheet at a time (quiet while someone uses the computer: 1 MiB/s, about 8 Mbit/s of the
 home line; full: 8 MiB/s); `progress` said at most every `PROGRESS_SECONDS`, which the Computers card shows. The worker's own I/O is
 in the idle class already (`idle_io`). SIGTERM ends the copy at its next sheet (`ShareStoppedError`); the next start resumes it.
@@ -34,9 +37,9 @@ LOG = get_logger("worker.sharing")
 CALL_ERRORS: Final = (WorkerApiError, LeaseLostError, RefreshUnavailableError)
 MIB: Final = 1024 * 1024
 # The average upload rate by the governor's profile; an unknown profile (before the first tick) counts as quiet.
-RATES: Final[Mapping[str, int]] = {"full": 8 * MIB, "quiet": 1 * MIB}
+# While the governor itself holds this computer (heat, battery, memory) the copy goes on at half the quiet rate.
+RATES: Final[Mapping[str, int]] = {"full": 8 * MIB, "quiet": 1 * MIB, "paused": MIB // 2}
 QUIET: Final = "quiet"
-PAUSED: Final = "paused"
 # How long the thread waits: after a copy, before asking again; when nothing waits or no computer could take it; once today's
 # bytes are spent; while paused or without a session.
 AGAIN_SECONDS: Final = 1.0
@@ -62,11 +65,12 @@ class SharePacing:
     def __init__(
         self,
         profile: Callable[[], str | None],
+        owner_paused: Callable[[], bool],
         stop: threading.Event,
         report: Callable[[str, int, int], None],
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
-        self._profile, self._stop, self._report, self._clock = profile, stop, report, clock
+        self._profile, self._owner_paused, self._stop, self._report, self._clock = profile, owner_paused, stop, report, clock
         self._job, self._total, self._sent = "", 0, 0
         self._since = self._said = 0.0
 
@@ -83,7 +87,7 @@ class SharePacing:
         """One sheet sent: wait until the average is within the rate (and while paused), say the progress now and then."""
         self._sent += size
         self._hold(self._sent / self.rate() - (self._clock() - self._since))
-        while self._profile() == PAUSED and not self._stop.is_set():
+        while self._owner_paused() and not self._stop.is_set():
             self._stop.wait(WAIT_SECONDS)
         if self._stop.is_set():
             raise ShareStoppedError(f"stopped after {self._sent} of {self._total} bytes")
@@ -106,6 +110,8 @@ class Sharer:
         # Whether the worker's session is held (the loop signs it in); the governor's profile in force (`full`, `quiet`, `paused`).
         self.signed_in: Callable[[], bool] = lambda: True
         self.profile: Callable[[], str | None] = lambda: None
+        # Whether the owner paused this computer (the governor's own pauses do not stop the share).
+        self.owner_paused: Callable[[], bool] = lambda: False
         self.clock: Callable[[], float] = time.monotonic
 
     def run(self) -> None:
@@ -121,7 +127,7 @@ class Sharer:
         archives = self._archives()[:ARCHIVES_MAX]
         if not archives:
             return IDLE_SECONDS
-        if not self.signed_in() or self.profile() == PAUSED:
+        if not self.signed_in() or self.owner_paused():
             return WAIT_SECONDS
         return self._ask(archives)
 
@@ -140,7 +146,7 @@ class Sharer:
         return AGAIN_SECONDS
 
     def _share(self, duty: Mapping[str, object]) -> None:
-        pacing = SharePacing(self.profile, self.stopping, self._progress, self.clock)
+        pacing = SharePacing(self.profile, self.owner_paused, self.stopping, self._progress, self.clock)
         try:
             self._sender.send(self._city, duty, pacing)
         except CALL_ERRORS as error:

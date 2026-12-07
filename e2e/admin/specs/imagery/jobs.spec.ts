@@ -381,3 +381,40 @@ test(
         await expect(page.locator('hcm-jobs-page .pane .chips .tag')).toContainText(text(lang, 'adminContent.jobs.status.scheduledDelete'));
     },
 );
+
+// 2026-12-07: archive series waited a day for their paused computer and said nothing; now Jobs names the computer.
+test(
+    'A series waiting for a computer that is away names it and opens the Computers card; one waiting for its copy does not',
+    { tag: ['@S-A120-HAPPY-ARCHIVE-HOLDER-JOBS', '@S-A120-BAD-ARCHIVE-HOLDER-JOBS'] },
+    async ({ page, lang, content }) => {
+        await seedCity(content, AT);
+        const series = { type: 'archive-series', params: { archiveId: 'ar-1', seriesId: 's-0123456789ab' }, layerId: 'aerial-1974' };
+        const queued = { status: 'queued', runOn: 'local', attempt: 0, createdBy: content.uid, localOnly: true };
+        await seedJob(content, 'away', { ...series, ...queued, versionId: 'away', waitReason: 'archive-holder', waitHost: 'NUC' }, AT);
+        await seedJob(content, 'nameless', { ...series, ...queued, versionId: 'nameless', waitReason: 'archive-holder' }, AT);
+        await seedJob(content, 'copy', { ...series, ...queued, versionId: 'copy', waitReason: 'archive-copy' }, AT);
+
+        await page.goto(content.address(lang, 'jobs/away', { map: false }));
+        await expect(page.locator('hcm-jobs-page [data-wait="archive-holder"]')).toHaveText(
+            text(lang, 'adminContent.imagery.wait.archiveHolder', { computer: 'NUC' }),
+        );
+        const card = page.locator('hcm-jobs-page details[data-computer]');
+        await card.evaluate((details: HTMLDetailsElement) => {
+            details.open = false;
+        });
+        await page.getByRole('button', { name: text(lang, 'adminContent.jobs.openComputers') }).click();
+        await expect(card).toHaveAttribute('open', '');
+        await expectStateSound(page, adminVisit('imagery.job-archive-holder', lang));
+
+        // Bad: with no name the line still reads whole, and a series only waiting for its copy has no button to the card.
+        await page.goto(content.address(lang, 'jobs/nameless', { map: false }));
+        await expect(page.locator('hcm-jobs-page [data-wait="archive-holder"]')).toHaveText(
+            text(lang, 'adminContent.imagery.wait.archiveHolderAway'),
+        );
+        await page.goto(content.address(lang, 'jobs/copy', { map: false }));
+        await expect(page.locator('hcm-jobs-page [data-wait="archive-copy"]')).toHaveText(
+            text(lang, 'adminContent.imagery.wait.archiveCopy'),
+        );
+        await expect(page.locator('hcm-jobs-page [data-to-computer="tune"]')).toHaveCount(0);
+    },
+);
