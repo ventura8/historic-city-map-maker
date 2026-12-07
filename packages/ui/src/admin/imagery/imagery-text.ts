@@ -38,6 +38,7 @@ const WAITS = {
     'archive-copy': 'adminContent.imagery.wait.archiveCopy',
     'film-copy': 'adminContent.imagery.wait.filmCopy',
     'heavy-quiet': 'adminContent.imagery.wait.heavyQuiet',
+    'archive-holder': 'adminContent.imagery.wait.archiveHolderAway',
 } as const satisfies Readonly<Record<WordedWait, string>>;
 
 /**
@@ -70,9 +71,16 @@ export function numberText(locale: UiLocale, value: number, digits = 1): string 
     return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
 }
 
+/** The day `at` falls on, in words, or nothing. */
+function dayOrEmpty(locale: UiLocale, at: string | null): string {
+    return at === null ? '' : dayText(locale, at);
+}
+
 /** Why a job waits, in words (the deferral and the retries with their date). */
-export function waitText(locale: UiLocale, reason: WordedWait, at: string | null): string {
-    return contentText(locale, WAITS[reason], { date: at === null ? '' : dayText(locale, at) });
+export function waitText(locale: UiLocale, reason: WordedWait, at: string | null, computer: string | null = null): string {
+    // 2026-12-07: an archive series says which computer it waits for when the job names it (`waitHost`).
+    const key = reason === 'archive-holder' && computer !== null ? 'adminContent.imagery.wait.archiveHolder' : WAITS[reason];
+    return contentText(locale, key, { date: dayOrEmpty(locale, at), computer: computer ?? '' });
 }
 
 /** The plural form the catalogues spell out for `count` (`one`, `few`: Romanian's 2–19; `other`). */

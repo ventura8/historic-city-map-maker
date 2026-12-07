@@ -28,7 +28,10 @@ export function waitLine(locale: UiLocale, job: JobItemPort): TemplateResult {
     if (job.finished) {
         return EMPTY;
     }
-    return withValue(wordedWait(job.waitReason), (reason) => html`<p data-wait=${reason}>${waitText(locale, reason, job.retryAt)}</p>`);
+    return withValue(
+        wordedWait(job.waitReason),
+        (reason) => html`<p data-wait=${reason}>${waitText(locale, reason, job.retryAt, job.waitHost)}</p>`,
+    );
 }
 
 /** The version a job awaiting its points opens in the georeferencer, or null. */

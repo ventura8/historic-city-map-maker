@@ -20589,6 +20589,28 @@
             "notes": "M20 §22 (the owner's request of 2026-11-14; DECISIONS §229). Tests: functions/test/worker/archive-share.test.ts."
         },
         {
+            "id": "S-A120-HAPPY-ARCHIVE-HOLDER-AWAY",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "happy",
+            "title": "A series waiting for a computer that is paused or off names that computer, and its return starts the copy",
+            "asserts": "a claim of another computer, with the series' holder paused for 30 minutes, says the handed-back series archive-holder with the computer's name (waitHost) and logs worker.archive_holder_away; the holder's next worker.archiveCopy wanted says archive-copy again, drops the name and names that series to copy; once copied any computer claims it; a holder unseen for 20 minutes is named by its host",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "2026-12-07 (archive series left unclaimed while the NUC was paused for heat). Tests: functions/test/worker/archive-wait.test.ts; the Jobs wording: packages/ui/test/admin/ops/jobs-raster.test.ts."
+        },
+        {
+            "id": "S-A120-BAD-ARCHIVE-HOLDER-AWAY",
+            "behaviour": "A120",
+            "area": "admin",
+            "path": "bad",
+            "title": "A holder seen a minute ago or paused briefly keeps the series waiting for its copy",
+            "asserts": "a holder seen a minute ago and paused for two minutes leaves the series on archive-copy; a series whose archive has no record is left alone; a missing or disconnected holder is away, a holder paused over 5 minutes is away, a current one is not",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "2026-12-07. Tests: functions/test/worker/archive-wait.test.ts."
+        },
+        {
             "id": "S-A120-BAD-ARCHIVE-SHARE",
             "behaviour": "A120",
             "area": "admin",

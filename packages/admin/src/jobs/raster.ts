@@ -17,6 +17,8 @@ export interface RasterJobFields {
     readonly waitReason: JobWaitReason | null;
     /** When a job waiting for a retry tries again (ISO), or null. */
     readonly retryAt: string | null;
+    /** The computer an archive series waits for to come back (`archive-holder`), or null. */
+    readonly waitHost: string | null;
     /** The layer version it produces or publishes, or null. */
     readonly versionId: string | null;
     /** A failed pipeline or publish job a retry may cure, with attempts left: Retry is offered. */
@@ -37,6 +39,7 @@ function rerunSceneOf(job: JobDoc): string | null {
 export function rasterFieldsOf(job: JobDoc): RasterJobFields {
     return {
         ...{ waitReason: job.waitReason ?? null, retryAt: job.retryAt === undefined ? null : isoOf(job.retryAt) },
+        ...{ waitHost: job.waitHost ?? null },
         ...{ versionId: job.versionId ?? null, retryable: jobRetryable(job), rerunScene: rerunSceneOf(job) },
     };
 }

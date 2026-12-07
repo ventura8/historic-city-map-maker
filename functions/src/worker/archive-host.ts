@@ -43,6 +43,11 @@ function seriesOf(job: JobDoc): string {
     return String(job.type === 'archive-series' ? job.params['seriesId'] : job.params['originalSeriesId']);
 }
 
+/** A series that waits for its sheets' copy: handed back (`archive-copy`), or its holder is away (`archive-holder`, `archive-wait.ts`). */
+export function waitsForCopy(job: JobDoc): boolean {
+    return job.waitReason === 'archive-copy' || job.waitReason === 'archive-holder';
+}
+
 /** The worker whose scan reported the archive, or undefined when the archive has no record. */
 async function reporterOf(reader: DocumentReader, cityId: string, archiveId: string): Promise<string | undefined> {
     return (await reader.get(FIRESTORE_PATHS.archive(cityId, archiveId), archiveDocSchema))?.workerId;
@@ -56,7 +61,7 @@ async function reporterOf(reader: DocumentReader, cityId: string, archiveId: str
  */
 export function archiveHere(job: JobDoc, archives: readonly string[] | undefined): boolean {
     const held = (archives ?? []).includes(String(archiveOf(job)));
-    return held || (originalsElsewhere(job) ? copyReady(job) : job.waitReason !== 'archive-copy');
+    return held || (originalsElsewhere(job) ? copyReady(job) : !waitsForCopy(job));
 }
 
 /** A regeoref of an archive version (M20 §19.18): it warps originals that only the holder, or its copy, has. */
@@ -66,12 +71,12 @@ function originalsElsewhere(job: JobDoc): boolean {
 
 /** The holder's copy of the job's series is in the bucket, and no worker handed the job back for a new one. */
 function copyReady(job: JobDoc): boolean {
-    return job.archiveCopy !== undefined && job.waitReason !== 'archive-copy';
+    return job.archiveCopy !== undefined && !waitsForCopy(job);
 }
 
 /** A queued archive series waiting for its sheets' copy. */
 function awaitingCopy(job: JobDoc | undefined): job is JobDoc {
-    return job?.status === 'queued' && job.waitReason === 'archive-copy' && job.cancelRequested !== true && archiveOf(job) !== undefined;
+    return job?.status === 'queued' && waitsForCopy(job) && job.cancelRequested !== true && archiveOf(job) !== undefined;
 }
 
 /** What makes a job one whose sheets the holder may put in the bucket for another computer (M20 §22), each rule on its own. */
@@ -81,7 +86,7 @@ const SHARABLE_RULES: readonly ((job: JobDoc) => boolean)[] = [
     // A series waiting for a later day's share runs later; a copy now would expire before it.
     (job) => job.waitReason !== 'daily',
     // One copy a job: a series copied already is not sent again, unless a worker handed it back for a new one.
-    (job) => job.waitReason === 'archive-copy' || job.archiveCopy === undefined,
+    (job) => waitsForCopy(job) || job.archiveCopy === undefined,
 ];
 
 /** A queued archive series whose copy may be sent now: waiting for it, or (M20 §22) not copied yet. */
@@ -106,7 +111,7 @@ export async function copyFor(
         return undefined;
     }
     const waiting = await deps.documents.query(FIRESTORE_PATHS.jobs(cityId), jobDocSchema, {
-        where: [['waitReason', '==', 'archive-copy']],
+        where: [['waitReason', 'in', ['archive-copy', 'archive-holder']]],
         limit: COPY_SCAN,
     });
     const copies = waiting.documents.filter((job) => awaitingCopy(job.data)).map((job) => dutyOf(job.id, job.data));
@@ -157,5 +162,5 @@ export function handedBack(job: JobDoc, now: Date, reason: 'archive-copy' | 'fil
 /** The job once its copy is complete: claimable by any worker again, the copy recorded. */
 export function copied(job: JobDoc, by: string, bytes: number, now: Date): JobDoc {
     const stamp = stampOf(IMAGERY_WRITER, now);
-    return { ...job, waitReason: 'worker', archiveCopy: { by, at: stamp.updatedAt, bytes }, ...stamp };
+    return { ...omit(job, ['waitHost']), waitReason: 'worker', archiveCopy: { by, at: stamp.updatedAt, bytes }, ...stamp };
 }

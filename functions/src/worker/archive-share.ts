@@ -19,6 +19,7 @@ import {
 
 import type { Ports } from '../ports/index.js';
 import { copyFor, preseedFor, type Copy } from './archive-host.js';
+import { reviewHolderWaits } from './archive-wait.js';
 import { at, requireWorker, type WorkerCall } from './holder.js';
 
 export type ShareDeps = Pick<Ports, 'documents' | 'clock' | 'log'>;
@@ -105,6 +106,8 @@ async function nextCopy(deps: ShareDeps, call: WorkerCall, archives: readonly st
 export async function shareWanted(deps: ShareDeps, call: WorkerCall, wanted: Kind<'wanted'>): Promise<Response> {
     const now = deps.clock.now();
     const worker = await requireWorker(deps.documents, call);
+    // The holder asks, so it is back: the series that waited for it say `archive-copy` again, and it copies them now.
+    await reviewHolderWaits(deps, call.cityId, now);
     const computers = await peersOf(deps, call, now);
     if (spentToday(worker.sharing, now) >= ARCHIVE_SHARE_DAY_BYTES) {
         return idle(deps, call, 'dayLimit', computers);

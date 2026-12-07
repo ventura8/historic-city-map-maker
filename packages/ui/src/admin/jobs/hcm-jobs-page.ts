@@ -370,7 +370,7 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
 
     /** 2026-12-03: a heavy job every computer on Quiet leaves: a button to the Computers card, where Quiet is switched to Automatic. */
     #quietFix(locale: UiLocale, job: JobItemPort): TemplateResult {
-        return !job.finished && job.waitReason === 'heavy-quiet'
+        return !job.finished && (job.waitReason === 'heavy-quiet' || job.waitReason === 'archive-holder')
             ? this.#toComputer(locale, 'tune', 'adminContent.jobs.openComputers')
             : EMPTY;
     }

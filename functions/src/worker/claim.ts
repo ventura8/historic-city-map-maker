@@ -22,6 +22,7 @@ import { omit } from '../api/objects.js';
 import { IMAGERY_WRITER } from '../imagery/records.js';
 import type { Ports } from '../ports/index.js';
 import { archiveHere, copyFor } from './archive-host.js';
+import { reviewHolderWaits } from './archive-wait.js';
 import { diskWordOf, freeSpaceOf, goneArchivesOf, jobStatesOf, releaseOrphan, withDisk, type DiskWord } from './cleanup.js';
 import { activePause, afterCommand, isWorkerPaused, pauseAnswer } from './pause-state.js';
 import { filmHere } from './film-host.js';
@@ -124,7 +125,7 @@ function suits(job: JobDoc, call: Pick<Claim, 'disk' | 'share'>): boolean {
 /** The job as the worker takes it: `starting`, one more attempt, leased to the worker, no Cloud Run machine. */
 function claimed(job: JobDoc, call: WorkerCall, now: Date): JobDoc {
     return {
-        ...omit(job, ['machine', 'waitReason', 'executionName', 'workerOverdueAt', 'releaseRequested']),
+        ...omit(job, ['machine', 'waitReason', 'waitHost', 'executionName', 'workerOverdueAt', 'releaseRequested']),
         status: 'starting',
         attempt: (job.attempt ?? 0) + 1,
         dispatchAt: at(now),
@@ -298,6 +299,7 @@ async function answerFor(
     if (outdated || decision.held !== null) {
         return withPause(noJob(deps, claim, outdated, decision.held), decision.worker, now);
     }
+    await reviewHolderWaits(deps, claim.cityId, now);
     return (await offerCopy(deps, claim, archives)) ?? (await claimJob(deps, claim, now));
 }
 

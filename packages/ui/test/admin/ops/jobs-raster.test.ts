@@ -52,6 +52,23 @@ describe('<hcm-jobs-page>: raster jobs', () => {
         expect(await axeViolations(element)).toEqual([]);
     });
 
+    it('happyPath_aSeriesWaitingForAnAwayComputerNamesItAndOffersTheComputersCard', async () => {
+        const waiting = jobItem({ status: 'queued', waitReason: 'archive-holder', waitHost: 'NUC' });
+        const { element } = await page('jobs', area(opened(waiting)), { params: ['b'] });
+
+        expect(deep(element, '[data-wait="archive-holder"]').textContent).toBe(
+            'Waiting for NUC to come back and copy its files: turn it on or resume it.',
+        );
+        expect(deepAll(element, '[data-to-computer]')).toHaveLength(1);
+    });
+
+    it('badPath_aSeriesWaitingForAnAwayComputerWithNoNameSaysSoWithoutAGap', async () => {
+        const waiting = jobItem({ status: 'queued', waitReason: 'archive-holder', waitHost: null });
+        const { element } = await page('jobs', area(opened(waiting)), { params: ['b'] });
+
+        expect(deep(element, '[data-wait="archive-holder"]').textContent).toMatch(/^Waiting for the computer with these maps/);
+    });
+
     it('happyPath_aFailedRasterJobRunsAgainAndSaysItIsStarting', async () => {
         const jobs = area(opened(FAILED));
         const { element } = await page('jobs', jobs, { params: ['b'] });

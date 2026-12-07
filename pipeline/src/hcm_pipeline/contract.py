@@ -45,6 +45,8 @@ JOB_WAIT_REASONS: Final = (
     "film-copy",
     # 2026-12-03: a heavy job every live computer leaves, as each is on the owner's Quiet (light work only).
     "heavy-quiet",
+    # 2026-12-07: an archive series whose computer is off, paused or away: it waits for it to come back to copy its files.
+    "archive-holder",
 )
 JOB_STEP_STATES: Final = ("pending", "running", "done", "failed", "skipped")
 PIPELINE_STEPS: Final = (

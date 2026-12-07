@@ -40,6 +40,8 @@ export interface JobItemPort {
     // M3 (CR-M3-5): why it waits and until when, its layer version, and whether Retry is offered.
     readonly waitReason: JobWaitReason | null;
     readonly retryAt: string | null;
+    /** 2026-12-07: with `archive-holder`, the computer the series waits for, or null. */
+    readonly waitHost: string | null;
     readonly versionId: string | null;
     readonly retryable: boolean;
     /** Lesson 728: the USGS scene Run again with the latest pipeline imports again, or null. */

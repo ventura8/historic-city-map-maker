@@ -29,6 +29,7 @@ function world() {
         job('published', { attempt: 1, layerId: 'l', publishAttempts: 6, steps: { guard: { status: 'done' } } }),
         job('deleting', { type: 'layer-delete' }),
         job('waiting', { status: 'waiting_usgs', waitReason: 'rate-limited', retryAt: at('2026-10-21T09:00:00Z') }),
+        job('away', { waitReason: 'archive-holder', waitHost: 'NUC' }),
         job('points', { type: 'geotiff-import', status: 'awaiting_gcps', waitReason: 'gcps', versionId: 'points' }),
     ]) {
         base.store.docs.set(path, data);
@@ -47,6 +48,8 @@ describe('the jobs area: raster jobs', () => {
         const { jobs } = world();
 
         expect(item(jobs, 'waiting')).toMatchObject({ waitReason: 'rate-limited', retryAt: '2026-10-21T09:00:00.000Z', retryable: false });
+        expect(item(jobs, 'away')).toMatchObject({ waitReason: 'archive-holder', waitHost: 'NUC' });
+        expect(item(jobs, 'failed')?.waitHost).toBeNull();
         expect(item(jobs, 'points')).toMatchObject({ waitReason: 'gcps', versionId: 'points', retryable: false });
         expect(item(jobs, 'failed')).toMatchObject({ waitReason: null, retryAt: null, versionId: 'failed', retryable: true });
         expect(['spent', 'deleting', 'token', 'refused', 'published'].map((id) => item(jobs, id)?.retryable)).toEqual([

@@ -1384,3 +1384,17 @@ Seen live: `1974-02` and Borroczyn's 1852 plan were offered suggested pairs that
 - **On screen.** `adminArchive.help.off-place` (ro, en, fr) now says it would land outside the city, off its scale or away from the map on the site, beside the *Open version* link.
 - **Deploy.** The worker image (Setup's **Update the map**) and Hosting for the texts.
 - Tests: `pipeline/tests/unit/test_placing_city_area.py` (the live bounds reproduce the failure first); rows `S-P20-HAPPY-CITY-AREA`, `S-P20-BAD-OFF-CITY-AREA`, `S-P20-HAPPY-SUGGESTIONS-VETTED`, `S-P20-BAD-PINS-ON-FRAME`. Lesson 873. Lesson 876: the admin's `landsInCity(footprint, city, center?)` follows the same area rule; `pipeline/tests/contracts/city-area.json` is the table pytest and Vitest both assert (`S-P20-HAPPY-CITY-AREA-TWIN`, `S-P20-BAD-CITY-AREA-TWIN`).
+
+## 28. A series waits for a computer that is away (2026-12-07)
+
+Live report of 2026-12-06/07: archive-import series whose archive lived on one computer (the NUC, then paused for heat) were handed back by the computer that claimed them and sat `archive-copy` for a day, while another idle, signed-in computer of the city did nothing and the owner imported the archives again on the PC by hand. Cause: a series waiting `archive-copy` goes only to a computer that holds the archive whole (`archiveHere`) or, once copied, to any; the holder's sharing thread is paused with the holder (M26: nothing while the profile is `paused`), and nothing said so.
+
+| Part | What it does |
+| --- | --- |
+| Looking (`functions/src/worker/archive-wait.ts` `reviewHolderWaits`) | Every claim that reaches the job offer, and the holder's own `worker.archiveCopy` `wanted`, reads the queued series waiting `archive-copy` or `archive-holder` (20 at most) and the worker document of the computer the archive's report came from. |
+| Away | Not seen for `HOLDER_AWAY_SECONDS` (300 s, past a heartbeat's gap), disconnected, being removed, or paused for that long. |
+| The words | An away holder's series say `waitReason: 'archive-holder'` and `waitHost` (the owner's name for the computer, else its host, else its id). Jobs says "Waiting for <computer> to come back and copy its files: turn it on or resume it." (ro + en, `adminContent.imagery.wait.archiveHolder`; without a name `archiveHolderAway`) with the button to the Computers card. Logged with the ids and `worker.archive_holder_away`. |
+| Back | The holder's claim or ask (it is seen again) says `archive-copy` again and drops `waitHost`; `copyFor` and `sharable` treat both reasons as a series to copy, so its sharing thread copies it to the bucket and `done` lets any computer take it. A series under way is never claimed by a non-holder meanwhile (`archiveHere`). |
+| Not done | A paused holder is not made to copy: the governor's pause (owner, battery, heat) stands; the series says who it waits for and goes on by itself at Resume. |
+
+Rows: `S-A120-HAPPY-ARCHIVE-HOLDER-AWAY`, `S-A120-BAD-ARCHIVE-HOLDER-AWAY`.

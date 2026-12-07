@@ -84,6 +84,8 @@ export const JOB_WAIT_REASONS = [
     'film-copy',
     // 2026-12-03: a heavy job every live computer leaves, each on the owner's Quiet (light work only); a claim writes it.
     'heavy-quiet',
+    // 2026-12-07: an archive series whose computer is off, paused or away: it waits for it to come back to copy its files.
+    'archive-holder',
 ] as const;
 /** M7 (`docs/research/M7-local-worker.md` §3): where a raster job runs, the owner's computer or Cloud Run. */
 export const RUN_PLACES = ['local', 'cloud'] as const;
@@ -259,6 +261,8 @@ export const jobDocSchema = z.strictObject({
     versionId: idSchema.optional(),
     /** M3: why an unfinished job is not running. */
     waitReason: z.enum(JOB_WAIT_REASONS).optional(),
+    /** 2026-12-07: with `archive-holder`, the name of the computer whose files the series waits for (shown by Jobs). */
+    waitHost: z.string().trim().min(1).max(80).optional(),
     startedAt: timestampSchema.optional(),
     finishedAt: timestampSchema.optional(),
     /** M7 (`docs/research/M7-local-worker.md` §3): where it runs, decided by the dispatcher or the admin (`imagery.runOn`). */

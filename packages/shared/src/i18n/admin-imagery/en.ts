@@ -56,6 +56,8 @@ export const en: Readonly<Record<AdminImageryKey, string>> = {
     'adminContent.imagery.wait.daily': 'Waiting for a later day: today’s share of new layers is used',
     'adminContent.imagery.wait.filmCopy': 'Waiting for the computer that cut this frame from its film: turn it on, it goes on by itself.',
     'adminContent.imagery.wait.heavyQuiet': 'All your computers are on Quiet, which takes only light work: switch one to Automatic.',
+    'adminContent.imagery.wait.archiveHolder': 'Waiting for {computer} to come back and copy its files: turn it on or resume it.',
+    'adminContent.imagery.wait.archiveHolderAway': 'Waiting for the computer with these maps to come back: turn it on or resume it.',
     'adminContent.imagery.wait.archiveCopy': 'Waiting for the computer with these scanned maps to send a copy: turn it on if it is off.',
     'adminContent.imagery.version.processing': 'Processing',
     'adminContent.imagery.version.needsGcps': 'Needs points',
