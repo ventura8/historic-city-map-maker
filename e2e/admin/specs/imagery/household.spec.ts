@@ -352,7 +352,7 @@ test.describe('an editor', () => {
     test(
         "is refused another computer's profile with the plain message, and nothing is chosen",
         { tag: PROFILE_TAGS[1] },
-        async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        async ({ page, lang, adminWorld, mockApiRequest, upstream, consoleErrors }) => {
             const owner = adminWorld.accounts.owner.uid;
             const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
             await recordPipeline(imagery);
@@ -366,6 +366,7 @@ test.describe('an editor', () => {
                 timeout: FUNCTIONS_TIMEOUT_MS,
             });
             await expect(nuc.locator('[data-profile-pending="none"]')).toBeAttached();
+            expect(consoleErrors.takeMatching(/status of 403 .*worker-manage/)).toHaveLength(1);
             expect((await adminWorld.emulators.document(`cities/${imagery.city}/workers/${NUC}`))?.['wantedProfile']).toBeUndefined();
         },
     );
