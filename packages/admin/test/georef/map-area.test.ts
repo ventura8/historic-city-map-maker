@@ -88,7 +88,12 @@ describe('the map area', () => {
 
         expect(sliver).toEqual([null, false]);
         expect(refusedAfterSliver).toBe(true);
-        expect([georef.state.area, georef.state.dirty, georef.state.areaTool, georef.state.areaRefused]).toEqual([null, false, false, false]);
+        expect([georef.state.area, georef.state.dirty, georef.state.areaTool, georef.state.areaRefused]).toEqual([
+            null,
+            false,
+            false,
+            false,
+        ]);
         expect(callsOf(callables, 'imagery.saveGcps')).toEqual([]);
     });
 });

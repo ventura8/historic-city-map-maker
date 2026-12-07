@@ -2,7 +2,7 @@
  * The scan pane's Map area (`./hcm-scan-viewer.ts`, `docs/research/M3-interfaces.md` §10.4): the rectangle of the scan that is the map,
  * drawn over it with everything outside dimmed, and the rectangle a drag from one scan pixel to another makes.
  */
-import type { Gesture } from './scan-input.js';
+import { emit } from '../../components/internal.js';
 import { paneToScan, scanToPane, type Point, type ScanView } from './scan-view.js';
 
 /** A rectangle of the scan, in full-resolution scan pixels. */
@@ -63,8 +63,33 @@ export function paintArea(context: CanvasRenderingContext2D, scene: AreaScene): 
     context.setLineDash([]);
 }
 
+/** What the area helpers read of a pointer's press (`./scan-input.ts` `Gesture`). */
+interface Press {
+    readonly start: Point;
+    readonly view: ScanView;
+    readonly marker: unknown;
+    readonly moved: boolean;
+    readonly last: Point;
+    readonly drawing?: boolean;
+}
+
+/** The Map area tool is open and the press is a plain one (Ctrl turns the scan, Shift pans it): the drag draws. */
+export function drawsArea(areaMode: boolean, keys: { readonly ctrlKey: boolean; readonly shiftKey: boolean }): boolean {
+    return areaMode && !keys.ctrlKey && !keys.shiftKey;
+}
+
+/** The press may take a pair: pairs being added, a turn or a rectangle being drawn take it instead. */
+export function takesMarker(adding: boolean, drawing: boolean, ctrlKey: boolean): boolean {
+    return !(adding || drawing || ctrlKey);
+}
+
+/** The drag pans the view (not a pair's drag, not a rectangle). */
+export function pansView(gesture: Press): boolean {
+    return gesture.moved && gesture.marker === null && gesture.drawing !== true;
+}
+
 /** The rectangle a Map area drag is at now (null: no such drag, or it has not moved). */
-export function draggedArea(gesture: Gesture | null, view: ScanView, previewScale: number): ScanArea | null {
+export function draggedArea(gesture: Press | null, view: ScanView, previewScale: number): ScanArea | null {
     if (gesture?.drawing !== true || !gesture.moved) {
         return null;
     }
@@ -72,6 +97,13 @@ export function draggedArea(gesture: Gesture | null, view: ScanView, previewScal
 }
 
 /** The rectangle a Map area drag made when released at the scan pixel `end` (null: it was a click). */
-export function releasedArea(gesture: Gesture, end: Point, previewScale: number): ScanArea | null {
+export function releasedArea(gesture: Press, end: Point, previewScale: number): ScanArea | null {
     return gesture.moved ? areaBetween(paneToScan(gesture.view, gesture.start, previewScale), end) : null;
+}
+
+/** Says the rectangle a Map area drag made (`hcm-area`); nothing for a click (null). */
+export function emitArea(viewer: HTMLElement, area: ScanArea | null): void {
+    if (area !== null) {
+        emit(viewer, 'hcm-area', { area });
+    }
 }

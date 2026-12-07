@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
 import { SCAN_SIZE } from '../../support/imagery-geometry.js';
@@ -16,8 +18,7 @@ test.describe.configure({ lock: ADMIN_LOCK });
  */
 test.use({ persona: 'owner', mapOwner: 'owner' });
 
-const input = (page: import('@playwright/test').Page, side: 'left' | 'top' | 'right' | 'bottom') =>
-    page.locator(`.area-panel input[name="${side}"]`);
+const input = (page: Page, side: 'left' | 'top' | 'right' | 'bottom') => page.locator(`.area-panel input[name="${side}"]`);
 
 test(
     'A rectangle dragged on the scan is saved as the version crop',

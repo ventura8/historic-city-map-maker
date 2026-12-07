@@ -5,7 +5,7 @@
  * deleted or disabled (kept as a checkpoint). New pairs are `manual` and named `g<n>`; a moved automatic pair becomes
  * `manual` too (its score no longer describes it). Pure: the store keeps the list, the fit reads it.
  */
-import { clamp, MAX_GCPS, type Gcp } from '@hcm/shared';
+import { clamp, MAX_GCPS, type Gcp, type GeorefTransform } from '@hcm/shared';
 
 export interface PixelPosition {
     readonly x: number;
@@ -84,4 +84,14 @@ export function pairsToSave(pairs: readonly Gcp[]): Gcp[] {
 /** Whether two lists hold the same pairs (the unsaved guard). */
 export function samePairs(a: readonly Gcp[], b: readonly Gcp[]): boolean {
     return JSON.stringify(pairsToSave(a)) === JSON.stringify(pairsToSave(b));
+}
+
+/** The pairs, the transform or a drawn map area differ from what the version has (`base`): there is something to save. */
+export function unsaved(
+    base: { readonly pairs: readonly Gcp[]; readonly transform: GeorefTransform },
+    pairs: readonly Gcp[],
+    transform: GeorefTransform,
+    area: object | null,
+): boolean {
+    return transform !== base.transform || !samePairs(pairs, base.pairs) || area !== null;
 }

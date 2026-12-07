@@ -32,14 +32,19 @@ export interface PersistHost {
     refit(pairs: readonly Gcp[], transform: GeorefTransform): void;
 }
 
+/** What Save sends: the pairs and, once a map area is drawn, the crop ring it makes through the fit. */
+function requestOf(host: PersistHost): ImageryRequest<'imagery.saveGcps'> | null {
+    const plain = saveRequestOf(host.services.cityId, host.cell.state);
+    const ring = areaCropOf(host.cell.state.area, host.transform());
+    return plain === null || ring === null ? plain : { ...plain, crop: ring };
+}
+
 /** Saves the current pairs; returns whether the callable accepted them. */
 export async function saveGeoref(host: PersistHost): Promise<boolean> {
-    const plain = saveRequestOf(host.services.cityId, host.cell.state);
-    if (plain === null) {
+    const request = requestOf(host);
+    if (request === null) {
         return false;
     }
-    const ring = areaCropOf(host.cell.state.area, host.transform());
-    const request = ring === null ? plain : { ...plain, crop: ring };
     const sheet = host.cell.state.sheet;
     if (sheet !== null) {
         return saveSheet(host, {

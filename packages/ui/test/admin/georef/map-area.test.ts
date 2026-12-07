@@ -6,7 +6,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { defineHcmScanViewer, type HcmScanViewer } from '../../../src/admin/georef/hcm-scan-viewer.js';
 import { areaBetween } from '../../../src/admin/georef/scan-area.js';
-import { button, click, defineImagery, georefPage, georefState } from '../imagery/fixtures.js';
+import { button, click, defineImagery, georefPage, georefState, georefVersion } from '../imagery/fixtures.js';
 import { blankImage } from '../imagery/fixtures.js';
 import { cleanup, deep, deepAll, deepText, mount, updated } from '../shell/fake-app.js';
 
@@ -44,6 +44,8 @@ function drag(element: HcmScanViewer, from: { x: number; y: number }, to: { x: n
     canvas?.dispatchEvent(new PointerEvent('pointermove', at(to)));
     canvas?.dispatchEvent(new PointerEvent('pointerup', at(to)));
 }
+
+const VERSION = georefVersion();
 
 describe('the scan pane with the Map area tool', () => {
     beforeAll(() => {
@@ -110,10 +112,12 @@ describe('the georeferencer page with the Map area tool', () => {
     });
 
     it('badPath_aSavedAreaIsSaidToBeReplacedAndTheToolStaysClosedWithoutAScan @S-A16-BAD-MAP-AREA', async () => {
-        const { element } = await georefPage(georefState({ areaTool: true, areaRefused: true, version: { ...georefState().version!, crop: [{ lat: 1, lng: 2 }] } }));
+        const { element } = await georefPage(
+            georefState({ areaTool: true, areaRefused: true, version: { ...VERSION, crop: [{ lat: 1, lng: 2 }] } }),
+        );
         const text = deepText(element);
         cleanup();
-        const noScan = await georefPage(georefState({ areaTool: true, version: { ...georefState().version!, scan: null } }));
+        const noScan = await georefPage(georefState({ areaTool: true, version: { ...VERSION, scan: null } }));
 
         expect(text).toContain('already has a map area saved');
         expect(text).toContain('That area was not kept');

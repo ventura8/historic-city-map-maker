@@ -35,6 +35,11 @@ export function clampArea(area: MapArea, scan: ScanSize): MapArea | null {
     return right - left < MIN_AREA_SIDE || bottom - top < MIN_AREA_SIDE ? null : { left, top, right, bottom };
 }
 
+/** The area a drawn rectangle makes on the scan (null: nothing drawn, no scan, or the rectangle was dropped). */
+export function areaFrom(drawn: MapArea | null, scan: ScanSize | null | undefined): MapArea | null {
+    return drawn === null || scan === null || scan === undefined ? null : clampArea(drawn, scan);
+}
+
 /** The whole scan as an area (the typed fields' start). */
 export function wholeScan(scan: ScanSize): MapArea {
     return { left: 0, top: 0, right: scan.width, bottom: scan.height };
