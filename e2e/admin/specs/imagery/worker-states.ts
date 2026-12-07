@@ -128,6 +128,11 @@ export const WORKER_STATES = {
         title: 'Jobs: a computer sharing its scanned maps with two other computers, how far the copy got',
         visit: 'specs/imagery/household.spec.ts',
     },
+    // 2026-12-07: another computer's profile: Automatic, Quiet, Full, and "Applies within a minute" until its worker confirms.
+    'worker.household-profile': {
+        title: "Jobs: a computer's profile, Automatic, Quiet and Full, with the one chosen and when the computer applies it",
+        visit: 'specs/imagery/household.spec.ts',
+    },
     'worker.household-forced': {
         title: 'Jobs: a computer that is off waits to clean up; Disconnect now anyway, then the line that cleans it by hand',
         visit: 'specs/imagery/household.spec.ts',

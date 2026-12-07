@@ -231,7 +231,7 @@ The profile of a computer could only be chosen in the admin opened on that compu
 origin to `localhost`): from another machine the list said "You chose this on that computer". Now the owner chooses Automatic,
 Quiet or Full for any computer in **Jobs, Computers** (`household-profile.ts`), through the server and never to a computer's address:
 
-- `worker.manage` `{action:'profile', profile:'auto'|'quiet'|'full'}` (`cityEditor`, like Pause and Remove) writes
+- `worker.manage` `{action:'profile', profile:'auto'|'quiet'|'full'}` (owners only: the handler refuses an editor with `apiError.city.notOwner`; Pause and Remove stay `cityEditor`'s) writes
   `wantedProfile {profile, at, by}` on `cities/{city}/workers/{id}`; a disconnected or unknown computer answers `changed:false`. The
   worker documents have no client write rule, so only this callable writes the wish (`S-A141-BAD-REMOTE-PROFILE`, rules test).
 - Every `worker.claim` of that worker (idle claims too, so within about a minute while awake) answers `profile {chosen, at}` (`at`:

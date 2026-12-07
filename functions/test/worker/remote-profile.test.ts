@@ -5,9 +5,13 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { fakeAdmins } from '../support/fakes.js';
+import { failureOf } from '../admin/world.js';
 import { claimFunction } from '../../src/worker/claim.js';
 import { manageFunction } from '../../src/worker/manage.js';
-import { NOW, OTHER_WORKER, WORKER, at, callAs, readWorker, seedWorker, workerWorld, type WorkerWorld } from './world.js';
+import { CITY, NOW, OTHER_WORKER, WORKER, at, callAs, readWorker, seedWorker, workerWorld, type WorkerWorld } from './world.js';
+
+const OWNER = 'u-admin';
 
 function claim(world: WorkerWorld, extra: Readonly<Record<string, unknown>> = {}) {
     return callAs(world, claimFunction, { workerId: WORKER, ...extra });
@@ -77,5 +81,15 @@ describe("choosing another computer's profile", () => {
             profile: { chosen: 'quiet' },
         });
         await expect(readWorker(world)).resolves.toMatchObject({ wantedProfile: { profile: 'quiet' } });
+    });
+
+    it('badPath_anEditorIsRefusedWithThePlainMessageAndNothingIsWritten @S-A141-BAD-REMOTE-PROFILE', async () => {
+        const world = await workerWorld();
+        await seedWorker(world, WORKER);
+        const asEditor = { ...world, deps: { ...world.deps, admins: fakeAdmins([OWNER], { cities: { [CITY]: 'editor' } }) } };
+
+        await expect(failureOf(choose(asEditor, 'full'))).resolves.toMatchObject({ details: { code: 'apiError.city.notOwner' } });
+        await expect(callAs(asEditor, manageFunction, { workerId: WORKER, action: 'pause' })).resolves.toEqual({ changed: true });
+        await expect(readWorker(world)).resolves.not.toHaveProperty('wantedProfile');
     });
 });

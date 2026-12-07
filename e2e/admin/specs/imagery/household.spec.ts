@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
-import { JOB_STEPS, PROVISION_ITEMS, PROVISION_SET_VERSION, translateAdminContent } from '@hcm/shared';
+import { JOB_STEPS, PROVISION_ITEMS, PROVISION_SET_VERSION, translateAdminContent, translateApiError } from '@hcm/shared';
 import { translateAdminWorkerHousehold, type AdminWorkerHouseholdKey } from '@hcm/shared/admin-worker-household';
 import type { Locator, Page } from '@playwright/test';
 
@@ -316,3 +316,57 @@ test(
         await expect(nuc.getByRole('button', { name: text(lang, 'adminWorkerHousehold.freeSpace') })).toBeEnabled();
     },
 );
+
+const PROFILE_TAGS = ['@S-A141-HAPPY-REMOTE-PROFILE', '@S-A141-BAD-REMOTE-PROFILE'];
+
+test(
+    "The owner chooses another computer's profile, and the list says it applies within a minute until the worker confirms",
+    { tag: PROFILE_TAGS[0] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const owner = adminWorld.accounts.owner.uid;
+        const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
+        await recordPipeline(imagery);
+        await seedComputers(imagery, owner);
+
+        await page.goto(adminPath(lang, 'jobs'));
+        const nuc = computers(page).locator(`[data-computer="${NUC}"]`);
+        await expect(nuc.locator('[data-profile="auto"]')).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+        await nuc.locator('[data-profile-choice="full"]').click();
+
+        const full = text(lang, 'adminWorkerHousehold.profile.full');
+        await expect(nuc.locator('[data-profile-pending="full"]')).toContainText(
+            text(lang, 'adminWorkerHousehold.profilePending', { profile: full }),
+            { timeout: FUNCTIONS_TIMEOUT_MS },
+        );
+        await expect(nuc.locator('[data-profile="full"]')).toBeVisible();
+        await expectStateSound(page, adminVisit('worker.household-profile', lang));
+        await expect
+            .poll(async () => (await adminWorld.emulators.document(`cities/${imagery.city}/workers/${NUC}`))?.['wantedProfile'])
+            .toMatchObject({ profile: 'full' });
+    },
+);
+
+test.describe('an editor', () => {
+    test.use({ persona: 'admin', mapOwner: 'owner', admins: ['admin'] });
+
+    test(
+        "is refused another computer's profile with the plain message, and nothing is chosen",
+        { tag: PROFILE_TAGS[1] },
+        async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+            const owner = adminWorld.accounts.owner.uid;
+            const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
+            await recordPipeline(imagery);
+            await seedComputers(imagery, owner);
+
+            await page.goto(adminPath(lang, 'jobs'));
+            const nuc = computers(page).locator(`[data-computer="${NUC}"]`);
+            await nuc.locator('[data-profile-choice="quiet"]').click({ timeout: FUNCTIONS_TIMEOUT_MS });
+
+            await expect(computers(page).getByRole('alert')).toContainText(translateApiError(lang, 'apiError.city.notOwner'), {
+                timeout: FUNCTIONS_TIMEOUT_MS,
+            });
+            await expect(nuc.locator('[data-profile-pending="none"]')).toBeAttached();
+            expect((await adminWorld.emulators.document(`cities/${imagery.city}/workers/${NUC}`))?.['wantedProfile']).toBeUndefined();
+        },
+    );
+});
