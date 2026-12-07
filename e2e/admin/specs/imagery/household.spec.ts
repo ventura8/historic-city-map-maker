@@ -317,11 +317,9 @@ test(
     },
 );
 
-const PROFILE_TAGS = ['@S-A141-HAPPY-REMOTE-PROFILE', '@S-A141-BAD-REMOTE-PROFILE'];
-
 test(
     "The owner chooses another computer's profile, and the list says it applies within a minute until the worker confirms",
-    { tag: PROFILE_TAGS[0] },
+    { tag: '@S-A141-HAPPY-REMOTE-PROFILE' },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
         const owner = adminWorld.accounts.owner.uid;
         const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
@@ -351,7 +349,7 @@ test.describe('an editor', () => {
 
     test(
         "is refused another computer's profile with the plain message, and nothing is chosen",
-        { tag: PROFILE_TAGS[1] },
+        { tag: '@S-A141-BAD-REMOTE-PROFILE' },
         async ({ page, lang, adminWorld, mockApiRequest, upstream, consoleErrors }) => {
             const owner = adminWorld.accounts.owner.uid;
             const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
