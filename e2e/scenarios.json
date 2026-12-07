@@ -21605,19 +21605,19 @@
             "behaviour": "P20",
             "area": "pipeline",
             "path": "happy",
-            "title": "A stitched picture up to the size the server takes is kept",
-            "asserts": "a stitched picture 100,000 px wide or tall -> accepted as it is, its true size recorded in help.stitched",
+            "title": "A real plan wider than 100,000 px is stitched at full resolution",
+            "asserts": "a stitched picture up to GDAL's raster limit wide or tall, and a 20 x 14 grid of 6,500 px cells (130,000 px, half its sheets missing) -> accepted as it is, its true size recorded in help.stitched",
             "tier": "e2e-pipeline",
             "status": "exists",
-            "notes": "2026-12-05 (docs/LESSONS.md, the 1911-1914 cadastral plan). Test: pipeline/tests/unit/test_placing_stitched_size.py."
+            "notes": "2026-12-05, cap lifted 2026-12-07 (docs/LESSONS.md 883, the 1911-1914 cadastral plan). Test: pipeline/tests/unit/test_placing_stitched_size.py."
         },
         {
             "id": "S-P20-BAD-STITCHED-TOO-WIDE",
             "behaviour": "P20",
             "area": "pipeline",
             "path": "bad",
-            "title": "A series laid out wider than a map can take ends with what to do, not a crash",
-            "asserts": "a layout whose parts are 120,064 px apart -> the job fails with apiError.imagery.stitchedTooLarge (width, height, max), before the picture is rendered or the version written; nothing waits with a size the server refuses",
+            "title": "A series whose parts lie far apart ends with what to do, not a crash",
+            "asserts": "a layout whose parts are 120,064 px apart (0.1 % of the canvas covered, under 2 %) -> the job fails with apiError.imagery.stitchedTooLarge (width, height, max), before the picture is rendered or the version written; nothing waits with a size the server refuses",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "2026-12-05: help.stitched.width (validation.tooBig) crashed place. Test: pipeline/tests/unit/test_placing_stitched_size.py."

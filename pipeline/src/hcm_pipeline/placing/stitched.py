@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
+import numpy
+
 from hcm_pipeline.archive import model
 from hcm_pipeline.contract import Errors
 from hcm_pipeline.documents import ReferenceInfo
@@ -40,8 +42,12 @@ PREVIEW_PX: Final = 4096
 PREVIEW_QUALITY: Final = 85
 REFERENCE_PX: Final = 4096
 LEFT_OUT_MAX: Final = model.STITCHED_LEFT_OUT_MAX
-# The picture's width and height at most (`stitchedSchema`): the version's write refuses a larger one.
+# The picture's width and height at most (`stitchedSchema`): GDAL's own raster limit. The canvas is written in tiled windows
+# (`native_canvas`), so memory never follows its size; its disk is checked by `scratch.require_room` before it is written.
 MAX_PX: Final = model.STITCHED_MAX_PX
+# The parts' share of the canvas at least: under it the layout put some parts far from the others (two sheets 120,000 px apart
+# cover 0.1 %), while a real plan with missing sheets still covers far more (the 1911-1914 cadastral plan: 124 of 280 cells, 44 %).
+COVERAGE_MIN: Final = 0.02
 NAME_MAX: Final = 200
 # Why a part is not in the stitched picture: no frame was found on it (a grid's sheet), or it shares no edge or overlap.
 NO_FRAME: Final = model.LEFT_OUT_REASONS[0]
@@ -104,13 +110,30 @@ def _measures(stitched: Stitched, factor: float) -> dict[str, object]:
 
 
 def fits(size: tuple[int, int]) -> None:
-    """StepFailedError(`stitchedTooLarge`) for a picture wider or taller than `MAX_PX`: its layout put some parts far from the
-    others (the 1911-1914 cadastral plan, over 100,000 px wide, crashed in `place` when the version's write was refused,
-    2026-12-05). Raised before the picture is rendered or published, so the job ends with what to do, never with a refused write."""
+    """StepFailedError(`stitchedTooLarge`) for a picture wider or taller than `MAX_PX` (GDAL's raster limit). Raised before the
+    picture is rendered or published, so the job ends with what to do, never with a refused write. The 1911-1914 cadastral plan's
+    real mosaic is about 130,000 px wide at full resolution: a legitimate size, once refused by a 100,000 px cap (2026-12-07)."""
     width, height = size
     if max(width, height) > MAX_PX:
         params = {"width": width, "height": height, "max": MAX_PX}
         raise StepFailedError(Errors.STITCHED_TOO_LARGE, f"the stitched picture is {width} x {height} px, over {MAX_PX} px", params)
+
+
+def _area(quad: numpy.ndarray) -> float:
+    x, y = quad[:, 0], quad[:, 1]
+    return abs(float(numpy.dot(x, numpy.roll(y, 1)) - numpy.dot(y, numpy.roll(x, 1)))) / 2
+
+
+def together(record: fullres.Recorded, size: tuple[int, int]) -> None:
+    """StepFailedError(`stitchedTooLarge`) when the parts cover under `COVERAGE_MIN` of their canvas: the layout put some of them
+    far apart (`size`: the native picture's width and height, named in the message). Raised before anything is rendered."""
+    canvas = max(1, record.size[0] * record.size[1])
+    covered = sum(_area(part.quad()) for part in record.parts)
+    if covered / canvas < COVERAGE_MIN:
+        width, height = size
+        params = {"width": width, "height": height, "max": MAX_PX}
+        found = f"the parts cover {covered / canvas:.2%} of a {width} x {height} px picture"
+        raise StepFailedError(Errors.STITCHED_TOO_LARGE, found, params)
 
 
 def _linked(written: Path, target: Path) -> Path:
@@ -142,7 +165,9 @@ def _native(ctx: JobContext, stitched: Stitched, written: Path | None) -> tuple[
     fullres.sidecar(target).unlink(missing_ok=True)
     parts = _parts(stitched, written)
     if parts is not None and parts.parts:
-        fits(native_canvas.planned_size(parts))
+        size = native_canvas.planned_size(parts)
+        fits(size)
+        together(parts, size)
         colour = stitched.colour or stitched.canvas.ndim == RGB
         scratch.require_room(ctx.workdir, native_canvas.planned_bytes(parts, colour))
         return target, native_canvas.render(target, parts, colour)

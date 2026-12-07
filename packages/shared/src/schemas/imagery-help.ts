@@ -21,10 +21,11 @@ export const STITCH_METHODS = ['grid', 'atlas', 'pieces', 'single', 'overview', 
 export const STITCHED_LEFT_OUT_MAX = 200;
 
 /**
- * The stitched picture's width and height at most. The pipeline checks it before it writes (`apiError.imagery.stitchedTooLarge`):
- * a layout past it put some parts far from the others (the 1911–1914 cadastral plan, over 100,000 px wide, 2026-12-05).
+ * The stitched picture's width and height at most: GDAL's raster limit. The pipeline writes the picture in tiled windows, so its memory
+ * never follows the size, and checks the disk before it writes; a layout with parts far apart is refused by how little of the canvas
+ * they cover (`apiError.imagery.stitchedTooLarge`). The 1911–1914 cadastral plan is about 130,000 px wide at full resolution (2026-12-07).
  */
-export const STITCHED_MAX_PX = 100_000;
+export const STITCHED_MAX_PX = 2_147_483_647;
 
 /** The stitched picture's long side at most (the georeferencer's preview size). */
 export const STITCHED_PREVIEW_MAX_PX = 4096;
