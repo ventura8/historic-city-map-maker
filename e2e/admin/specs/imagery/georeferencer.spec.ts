@@ -38,7 +38,7 @@ function pattern(text: string): RegExp {
 
 test(
     'GCP editing updates residuals, transform and preview, and saving queues a job',
-    { tag: ['@S-A16-HAPPY', '@S-A12-BAD-AUTOGCP-FAILS'] },
+    { tag: ['@S-A16-HAPPY', '@S-A12-BAD-AUTOGCP-FAILS', '@S-A16-HAPPY-ENOUGH-PAIRS'] },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
         test.setTimeout(240_000);
         const imagery = await readyImagery(
@@ -70,6 +70,14 @@ test(
         await addPair(page, lang, landmark(2));
         await addPair(page, lang, landmark(3));
         await expect(pairRows(page, lang)).toHaveCount(8);
+
+        // Eight pairs are 7 short of the 15 that make a second-order polynomial's error believable; the simpler affine fit has enough.
+        const tooFew = page.locator('[data-state="too-few-spread"]');
+        await expect(tooFew).toContainText(georefText(lang, 'adminContent.georef.short', { missing: '7' }));
+        await transformRadio(page, lang, 'affine').check();
+        await expect(tooFew).toHaveCount(0);
+        await transformRadio(page, lang, 'poly2').check();
+        await expect(tooFew).toBeVisible();
 
         // A pair left out of the fit becomes the checkpoint; another one deleted: seven pairs still fit the polynomial.
         await pairRows(page, lang).first().getByRole('checkbox').uncheck();

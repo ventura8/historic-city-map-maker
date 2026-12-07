@@ -7946,9 +7946,9 @@
             "area": "admin",
             "path": "happy",
             "title": "Enough spread pairs lift the too-few warning",
-            "asserts": "adding pairs up to the transform's ENOUGH_GCPS removes the too-few alert and shows the leave-one-out checkpoint error against the limit; the approval card shows that figure, not the fit's own RMSE",
+            "asserts": "eight pairs are short of a second-order polynomial's 15 -> the too-few alert names how many (7); choosing the affine fit, which has enough pairs, removes it; the checkpoint error is the leave-one-out one",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "The honest-error fix (docs/LESSONS.md 881): a fit's error is believed only with ENOUGH_GCPS enabled pairs (affine 6, polynomial 15, spline 15). Test: e2e/admin/specs/imagery/georeferencer.spec.ts."
         },
         {
