@@ -284,3 +284,23 @@ def test_raster_box_reads_a_north_up_footprint(tmp_path: Path) -> None:
     dataset.Close()
     box = raster_box(path)
     assert (box.left, box.bottom, box.right, box.top) == (100.0, 440.0, 120.0, 500.0)
+
+
+def landing_of(world: PipelineWorld, tmp_path: Path, live: tuple[Gcp, ...], box: MercatorBox | None) -> object:
+    """`_landing` of the seeded pairs of the live drawing (scaled to the full size) against a live version with `live` pairs."""
+    ctx = series_context(world, tmp_path, ["Harti/plan.tif"], PARAMS)
+    info = ScanInfo("scan.tif", SIZE[0] // 2, SIZE[1] // 2, "0" * 64, "scan.tif", 1.0)
+    replaced = replacing.Replaced(LIVE, GeorefInfo("gcps", "affine", live), info, box)
+    seeded = replacing.scaled(live_gcps(drawing()), (SIZE[0] // 2, SIZE[1] // 2), SIZE)
+    return replacing._landing(ctx, replaced, tuple(seeded), SIZE)
+
+
+def test_happy_path_a_live_version_without_a_footprint_accepts_consistent_pairs(world: PipelineWorld, tmp_path: Path) -> None:
+    """Scenarios: S-P20-HAPPY-REPLACE-SEEDED"""
+    assert landing_of(world, tmp_path, live_gcps(drawing()), None) is not None
+
+
+def test_happy_path_a_live_fit_that_cannot_be_made_does_not_block_the_seeded_pairs(world: PipelineWorld, tmp_path: Path) -> None:
+    """Scenarios: S-P20-HAPPY-REPLACE-SEEDED"""
+    same = tuple(replace(gcp, x=10.0, y=10.0) for gcp in live_gcps(drawing()))
+    assert landing_of(world, tmp_path, same, None) is not None
