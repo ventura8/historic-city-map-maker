@@ -25,6 +25,19 @@ export type GeorefTransform = (typeof GEOREF_TRANSFORMS)[number];
  */
 export const MIN_GCPS: Readonly<Record<GeorefTransform, number>> = { affine: 3, poly2: 6, tps: 10 };
 
+/**
+ * The enabled pairs a transform needs before its error can be believed (the 1930 plan shown at 0.9 m with 10-50 m real). A second-order
+ * polynomial has 6 parameters an axis, so 12 pairs nearly interpolate and every error measured on them flatters; 15 well-spread pairs
+ * leave 9 degrees of freedom an axis. An affine transform (3 an axis) is trusted from 6; a spline passes through every pair, so 15.
+ * Mirrors `ENOUGH_GCPS` of the pipeline's `contract.py` (`pipeline/tests/contracts/georef-enough.json` is the shared table).
+ */
+export const ENOUGH_GCPS: Readonly<Record<GeorefTransform, number>> = { affine: 6, poly2: 15, tps: 15 };
+
+/** The enabled pairs `kind` still lacks before its error can be believed (0: enough); a short fit never approves on its own. */
+export function pairsShort(kind: GeorefTransform, enabled: number): number {
+    return Math.max(0, ENOUGH_GCPS[kind] - enabled);
+}
+
 /** Where a pair came from: the scene's corner coordinates, the automatic matcher, or the admin. */
 export const GCP_ORIGINS = ['corner', 'auto', 'manual'] as const;
 

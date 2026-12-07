@@ -33,6 +33,7 @@ import {
     type Sensor,
     type UsageCounters,
     type VersionTiles,
+    pairsShort,
 } from '@hcm/shared';
 
 import { isoOf } from '../content/list.js';
@@ -345,7 +346,9 @@ export interface ApprovalFigures {
     readonly fits: boolean;
     readonly checkpointRmseM: number | null;
     readonly thresholdM: number;
-    /** Over the threshold (or never measured): the version waits for Approve. */
+    /** The enabled pairs the georeference still lacks before its error can be believed (0: enough, or no georeference). */
+    readonly short: number;
+    /** Over the threshold, never measured, or too few pairs behind the figure: the version waits for Approve. */
     readonly overThreshold: boolean;
 }
 
@@ -357,8 +360,9 @@ function checkpointOf(version: VersionView): number | null {
 export function approvalFigures(version: VersionView, usage: UsageCounters | undefined, thresholdM: number): ApprovalFigures {
     const available = availableComputeUnits(usage, version.id);
     const rmse = checkpointOf(version);
+    const short = version.georef === null ? 0 : pairsShort(version.georef.transform, version.georef.pairs);
     return {
         ...{ estimate: version.estimate, available, fits: (version.estimate ?? 0) <= available },
-        ...{ checkpointRmseM: rmse, thresholdM, overThreshold: rmse === null || rmse > thresholdM },
+        ...{ checkpointRmseM: rmse, thresholdM, short, overThreshold: short > 0 || rmse === null || rmse > thresholdM },
     };
 }

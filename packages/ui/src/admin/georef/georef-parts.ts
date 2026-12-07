@@ -54,7 +54,7 @@ function checks(locale: UiLocale, fit: GeorefViewState['fit']): string {
 
 function rmseWarning(context: GeorefContext): TemplateResult {
     const { locale, view } = context;
-    const rmse = view.fit.overThreshold ? view.fit.checkpointRmseM : null;
+    const rmse = view.fit.overThreshold && view.fit.short === 0 ? view.fit.checkpointRmseM : null;
     return withValue(
         rmse,
         (value) =>
@@ -62,6 +62,32 @@ function rmseWarning(context: GeorefContext): TemplateResult {
                 <hcm-icon name="info"></hcm-icon
                 ><span
                     >${contentText(locale, 'adminContent.georef.rmseOver', { rmse: numberText(locale, value), threshold: numberText(locale, view.thresholdM) })}</span
+                >
+            </p>`,
+    );
+}
+
+/**
+ * Too few pairs for the chosen transform to be believed (it nearly interpolates them, so its error flatters): says how many to add,
+ * with a button that starts placing them. Replaces the over-the-limit line: that figure is not an honest one.
+ */
+function shortWarning(context: GeorefContext): TemplateResult {
+    const { locale, view, intents } = context;
+    const missing = view.fit.short;
+    return when(
+        missing > 0,
+        () =>
+            html`<p class="alert" role="alert" data-state="too-few-spread">
+                <hcm-icon name="error"></hcm-icon
+                ><span>${contentText(locale, 'adminContent.georef.short', { missing: String(missing) })}</span>
+                <hcm-button
+                    variant="tonal"
+                    icon="add_location_alt"
+                    ?disabled=${context.locked}
+                    @click=${() => {
+                        intents?.setAdding(true);
+                    }}
+                    >${contentText(locale, 'adminContent.georef.shortAdd')}</hcm-button
                 >
             </p>`,
     );
@@ -88,7 +114,7 @@ export function summary(context: GeorefContext): TemplateResult {
             <span>${contentText(locale, 'adminContent.georef.fit', { rmse: numberText(locale, Number(fit.fitRmseM)) })}</span>
             <span>${checks(locale, fit)}</span>
         </p>
-        ${refitNote(locale, fit)} ${rmseWarning(context)}`;
+        ${refitNote(locale, fit)} ${shortWarning(context)} ${rmseWarning(context)}`;
 }
 
 function transformOption(context: GeorefContext, kind: GeorefTransform): TemplateResult {

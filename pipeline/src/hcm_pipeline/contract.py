@@ -107,6 +107,10 @@ LANDSAT_DATASETS: Final = ("landsat_tm_c2_l1", "landsat_etm_c2_l1", "landsat_ot_
 USGS_DATASETS: Final = ("corona2", "declassii", "declassiii", *LANDSAT_DATASETS)
 GEOREF_TRANSFORMS: Final = ("affine", "poly2", "tps")
 MIN_GCPS: Final[Mapping[str, int]] = {"affine": 3, "poly2": 6, "tps": 10}
+# The enabled pairs a fit needs before its error can be believed (docs/LESSONS.md, the 1930 plan shown at 0.9 m with 10-50 m real): a
+# second-order polynomial has 6 parameters an axis, so 12 pairs nearly interpolate and any error measured on them is flattering; 15 well
+# spread pairs leave 9 degrees of freedom an axis. An affine transform (3 an axis) is trusted from 6, a spline (exact) from 15.
+ENOUGH_GCPS: Final[Mapping[str, int]] = {"affine": 6, "poly2": 15, "tps": 15}
 GCP_ORIGINS: Final = ("corner", "auto", "manual")
 VERSION_FILES: Final = (
     "scan.tif",

@@ -171,10 +171,26 @@ function kindOf(disabled: number, count: number): CheckpointKind | null {
     return disabled > 0 ? 'held-out' : 'leave-one-out';
 }
 
+/**
+ * The checks: the disabled pairs' when there are any, else the enabled pairs' leave-one-out. A pair that fixes the fit has no
+ * leave-one-out residual and is the likeliest to be far off, so when any lacks one the error is not certified (none), never the
+ * RMSE of the pairs that happen to have one (same as the pipeline's `_checks`).
+ */
+function checkpointsOf(
+    checked: readonly [string, number][],
+    held: readonly [string, number][],
+    enabledCount: number,
+): readonly [string, number][] {
+    if (checked.length > 0) {
+        return checked;
+    }
+    return held.length < enabledCount ? [] : held;
+}
+
 function measured(fitted: Fitted, kind: GeorefTransform, enabled: readonly Gcp[], checks: readonly Gcp[]): FitResult {
     const held = enabledResiduals(fitted, enabled);
     const checked = checks.map((gcp) => [gcp.id, missBy(fitted, gcp)] as [string, number]);
-    const checkpoints = checks.length > 0 ? checked : held;
+    const checkpoints = checkpointsOf(checked, held, enabled.length);
     return {
         ok: true,
         transform: {

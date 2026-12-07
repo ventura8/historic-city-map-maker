@@ -97,6 +97,17 @@ describe('<hcm-georef-page>', () => {
         expect(deepAll(element, 'table.residuals tbody tr').map((row) => row.getAttribute('data-pair'))).toEqual(['g1', 'g2', 'g3', 'g4']);
     });
 
+    it('badPath_tooFewPairsToBelieveTheErrorSayHowManyToAddAndStartPlacingThem', async () => {
+        const { element, area } = await georefPage(georefState({ fit: { ...georefState().fit, short: 9, overThreshold: true } }));
+        const shown = deep(element, '[data-state="too-few-spread"]').textContent;
+        click(deep(deep(element, '[data-state="too-few-spread"]'), 'hcm-button'));
+
+        expect(shown).toContain('Too few points for this kind of fit: add 9 more, spread across the map, or use the simpler fit.');
+        expect(deepAll(element, '[data-state="rmse-over"]')).toHaveLength(0);
+        expect(calls(area)).toContain('setAdding true');
+        expect(await axeViolations(element)).toEqual([]);
+    });
+
     it('badPath_tooFewADegenerateSetAndARmseOverTheThreshold', async () => {
         const { element, area } = await georefPage(
             georefState({

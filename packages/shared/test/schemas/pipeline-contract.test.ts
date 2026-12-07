@@ -37,6 +37,7 @@ import {
     MAX_GCPS,
     MAX_SCAN_PIXELS,
     MIN_GCPS,
+    ENOUGH_GCPS,
     type GeorefTransform,
 } from '../../src/schemas/georef.js';
 import { ALIGNMENT_MAX_PARTNERS, ALIGNMENT_STATUSES } from '../../src/schemas/imagery-calibration.js';
@@ -149,6 +150,7 @@ const SHARED_CONSTANTS = {
     VERSION_ORIGINS,
     GEOREF_TRANSFORMS,
     MIN_GCPS,
+    ENOUGH_GCPS,
     GCP_ORIGINS,
     VERSION_FILES,
     LEASE_SECONDS,

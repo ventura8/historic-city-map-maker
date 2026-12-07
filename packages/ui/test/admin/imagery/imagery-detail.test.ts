@@ -670,3 +670,22 @@ describe('<hcm-imagery-page>: an archive series waiting for points (M22)', () =>
         expect(deepAll(element, '.actions hcm-button').map((found) => found.textContent.trim())).not.toContain('Locate again');
     });
 });
+
+describe('<hcm-imagery-page>: a fit with too few pairs', () => {
+    beforeAll(defineImagery);
+    afterEach(cleanup);
+
+    it('badPath_aSecondOrderFitThroughTwelvePairsIsNotShownAsWithinTheLimit', async () => {
+        const thin = versionView({
+            georef: {
+                ...{ method: 'gcps', transform: 'poly2', pairs: 12 },
+                ...{ fitRmseM: 0.9, checkpointRmseM: 0.9, checkpointCount: 12, checkpointKind: 'leave-one-out' },
+            },
+        });
+        const { element } = await imageryPage(imageryState({ detail: VERSION, version: versionPage({}, thin) }));
+
+        expect(deep(element, '[data-rmse="short"]').textContent).toContain('add 3 more, spread across the map');
+        expect(deep(element, 'a[data-action="open-georef"]').getAttribute('href')).toBe('#/georef/job-1966');
+        expect(deepAll(element, '[data-rmse="under"]')).toHaveLength(0);
+    });
+});

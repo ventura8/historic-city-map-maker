@@ -1,4 +1,4 @@
-import { FIRESTORE_PATHS, jobDocSchema, layerVersionDocSchema } from '@hcm/shared';
+import { FIRESTORE_PATHS, jobDocSchema, layerVersionDocSchema, pairsShort } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import { VersionPage, type VersionPageState } from '../../src/imagery/version.js';
@@ -287,6 +287,7 @@ describe('a version and its job as the page reads them', () => {
 
         expect(view.estimate).toBeGreaterThan(0);
         expect(figures).toMatchObject({ available: 1, thresholdM: 15 });
+        expect(figures.short).toBe(pairsShort(view.georef?.transform ?? 'affine', view.georef?.pairs ?? 0));
         expect(figures.fits).toBe((view.estimate ?? 0) <= 1);
         expect(approvalFigures({ ...view, georef: null, estimate: null }, undefined, 15)).toMatchObject({
             ...{ checkpointRmseM: null, overThreshold: true, available: 20 },

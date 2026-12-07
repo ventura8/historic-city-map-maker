@@ -5163,6 +5163,18 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Fix and pin: `archive-wait.ts` names the away holder on the job (`archive-holder`, `waitHost`, Jobs text ro + en with a button to the Computers card) and the sharing thread now goes on, slowly, under the governor's own pause (only the owner's Pause stops it); `S-A120-HAPPY-ARCHIVE-HOLDER-AWAY`, `S-A120-BAD-ARCHIVE-HOLDER-AWAY`.
 - **A job that waits for one computer says which one and why, as soon as that computer is away; a wait with no words is a bug.**
 
+<<<<<<< HEAD
+=======
+
+### 881. A second-order polynomial through 12 pairs was approved at 0.9 m with 10-50 m on the map (2026-12-07)
+
+- Seen (2026-12-07): a 1930 plan fitted with `poly2` on 12 pairs showed and passed the limit at 0.9 m; on the map its centre was 10-20 m off and its edges 20-50 m.
+- Cause: a second-order polynomial has 6 parameters an axis, so 12 pairs nearly interpolate: every error measured on them flatters. Three more leaks: the admin's twin (`polynomial.ts`) left a pair that fixes the fit (leverage 1, the likeliest to be far off) out of the leave-one-out error instead of refusing a figure; `placing/owner.py` and `replacing.error_m` fell back to the fit's own RMSE when no checkpoint existed; and nothing asked for a minimum of pairs beyond the mathematical one (`MIN_GCPS`: 3, 6, 10).
+- Fix: `ENOUGH_GCPS` (affine 6, poly2 15, tps 15; pipeline `contract.py`, `@hcm/shared` `schemas/georef.ts`, `pipeline/tests/contracts/georef-enough.json` is the table both twins reproduce) with `pairs_short` / `pairsShort`; a fit with fewer is never within the limit (`FitView.short`, `ApprovalFigures.short`), the georeferencer and the approval card say in ro and en how many to add, spread across the map, or to use the simpler fit, with a button (Add points, Open the georeferencer). Both twins give no checkpoint error when one enabled pair has no leave-one-out residual; the fit's RMSE is never a fallback.
+- **An error measured on the points a fit was made from is a flattering one: count the pairs behind it before believing it, and when a figure cannot be computed honestly show none.**
+
+>>>>>>> fix/honest-fit-error
+
 ### 882. Two admin chunks passed their budget one change at a time, and a group of a module with content imports made it worse (2026-12-07)
 
 - Seen (2026-12-07): `build/bundle-budget` failed on the work branch: `georef` 20.1 KB of 20 and `archive` 11.4 KB of 10, after the replacing import and the hand-drawn plan's fit each added a little. A first try at a `georef-sheet` group (`sheet-doc.ts`) pulled `content/live`, `doc`, `list` and `imagery/api` out of `editor-shared` into it, so `review` went over its 5 KB.

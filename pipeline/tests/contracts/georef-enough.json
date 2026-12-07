@@ -1,0 +1,15 @@
+{
+    "note": "How many enabled pairs each transform lacks before its error can be believed (ENOUGH_GCPS); the pipeline's pairs_short and @hcm/shared's pairsShort both reproduce it. `fitted` is whether a fit through that many spread pairs measures an error (a polynomial needs one pair more than its parameters to leave one out).",
+    "rows": [
+        { "transform": "affine", "enabled": 3, "short": 3, "fitted": false },
+        { "transform": "affine", "enabled": 5, "short": 1, "fitted": true },
+        { "transform": "affine", "enabled": 6, "short": 0, "fitted": true },
+        { "transform": "poly2", "enabled": 6, "short": 9, "fitted": false },
+        { "transform": "poly2", "enabled": 12, "short": 3, "fitted": true },
+        { "transform": "poly2", "enabled": 14, "short": 1, "fitted": true },
+        { "transform": "poly2", "enabled": 15, "short": 0, "fitted": true },
+        { "transform": "poly2", "enabled": 40, "short": 0, "fitted": true },
+        { "transform": "tps", "enabled": 12, "short": 3, "fitted": true },
+        { "transform": "tps", "enabled": 15, "short": 0, "fitted": true }
+    ]
+}

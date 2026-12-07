@@ -7930,6 +7930,28 @@
             "notes": "Milestone M3 (docs/research/M3-interfaces.md §11; owner: e2e-fakes; the integrator, 2026-10-24). Test: e2e/admin/specs/imagery/georeferencer.spec.ts. The state check passes at every admin project since the CR-M3-35 fixes."
         },
         {
+            "id": "S-A16-BAD-TOO-FEW-SPREAD",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "bad",
+            "title": "Too few points for the fit say how many to add",
+            "asserts": "fewer enabled pairs than ENOUGH_GCPS for the chosen transform (affine 6, polynomial 15, spline 15) -> an alert in the owner's words saying how many more to add, spread across the map, or to use the simpler fit, with a button that starts placing points; the limit is never reported as met",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The honest-error fix (docs/LESSONS.md 881): a fit's error is believed only with ENOUGH_GCPS enabled pairs (affine 6, polynomial 15, spline 15). Test: e2e/admin/specs/imagery/georeferencer.spec.ts."
+        },
+        {
+            "id": "S-A16-HAPPY-ENOUGH-PAIRS",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "happy",
+            "title": "Enough spread pairs lift the too-few warning",
+            "asserts": "eight pairs are short of a second-order polynomial's 15 -> the too-few alert names how many (7); choosing the affine fit, which has enough pairs, removes it; the checkpoint error is the leave-one-out one",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The honest-error fix (docs/LESSONS.md 881): a fit's error is believed only with ENOUGH_GCPS enabled pairs (affine 6, polynomial 15, spline 15). Test: e2e/admin/specs/imagery/georeferencer.spec.ts."
+        },
+        {
             "id": "S-A16-BAD-RMSE-OVER-THRESHOLD",
             "behaviour": "A16",
             "area": "admin",

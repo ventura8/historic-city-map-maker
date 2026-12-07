@@ -17,7 +17,7 @@ from typing import Final
 
 import numpy
 
-from hcm_pipeline.contract import MIN_GCPS
+from hcm_pipeline.contract import ENOUGH_GCPS, MIN_GCPS
 from hcm_pipeline.geo import FloatArray, to_lnglat_arrays, to_mercator_arrays
 
 MAX_CONDITION: Final = 1e12
@@ -194,6 +194,11 @@ class Transform:
         return to_lnglat_arrays(*self.forward(x, y))
 
 
+def pairs_short(kind: str, enabled: int) -> int:
+    """The enabled pairs `kind` still lacks before its error can be believed (0: enough; `ENOUGH_GCPS`)."""
+    return max(0, ENOUGH_GCPS[kind] - enabled)
+
+
 @dataclass(frozen=True)
 class Fit:
     """A transform with its errors; `gcps` carry their residuals (leave-one-out for the enabled ones)."""
@@ -203,6 +208,11 @@ class Fit:
     fit_rmse_m: float
     checkpoint_rmse_m: float | None
     checkpoint_count: int
+
+    @property
+    def short(self) -> int:
+        """The enabled pairs this transform still lacks to be trusted (0: enough); a short fit never approves on its own."""
+        return pairs_short(self.transform.kind, len(enabled_gcps(self.gcps)))
 
     @property
     def checkpoint_kind(self) -> str | None:
@@ -289,8 +299,14 @@ def _with_residuals(gcps: Sequence[Gcp], fitted: dict[str, float], held_out: dic
 
 
 def _checks(gcps: Sequence[Gcp], fitted: dict[str, float], held_out: dict[str, float]) -> list[float]:
-    """The checkpoint residuals: the disabled pairs' when there are any, else the leave-one-out ones."""
-    return [fitted[gcp.id] for gcp in gcps if not gcp.enabled] or list(held_out.values())
+    """The checkpoint residuals: the disabled pairs' when there are any, else the leave-one-out ones, and none at all when one enabled
+    pair has no leave-one-out residual (its remainder cannot fit): leaving the hardest pair out would flatter the figure."""
+    disabled = [fitted[gcp.id] for gcp in gcps if not gcp.enabled]
+    return disabled or (list(held_out.values()) if _all_verifiable(gcps, held_out) else [])
+
+
+def _all_verifiable(gcps: Sequence[Gcp], held_out: dict[str, float]) -> bool:
+    return all(gcp.id in held_out for gcp in gcps if gcp.enabled)
 
 
 def _measured(kind: str, transform: Transform, gcps: Sequence[Gcp], enabled: Sequence[Gcp]) -> Fit:

@@ -106,7 +106,7 @@ A KH-9 panoramic frame often holds only part of a city, so M8 joins one date's f
 | `usage/mapbox-YYYY-MM` | `usageDocSchema` + `reservations`, `overageComputeUnits` | the publisher | read only |
 
 - **Done** in `packages/shared/src/schemas/`: `imagery-settings.ts` (the city settings and their defaults,
-  `imagerySettingsOf`), `georef.ts` (`gcpSchema`, `georefSchema`, `MIN_GCPS`, `cropRingSchema`), `usgs-scene.ts` (sensors,
+  `imagerySettingsOf`), `georef.ts` (`gcpSchema`, `georefSchema`, `MIN_GCPS`, `ENOUGH_GCPS` (the pairs a fit needs before its error is believed: affine 6, poly2 15, tps 15; lesson 881), `cropRingSchema`), `usgs-scene.ts` (sensors,
   the scene document, the ranking's reasons and weights), `imagery.ts` (layer versions, job parameters, `JOB_STEPS`),
   `imagery-publish.ts` (tileset ids, the recipe, the estimate, the guard), `imagery-paths.ts` (`RASTER_PATHS`, the
   lifecycle); `firestore-ops.ts` re-exports the scene schema and gains the job fields; `FIRESTORE_PATHS.layerVersions`,

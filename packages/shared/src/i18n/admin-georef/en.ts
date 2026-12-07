@@ -14,6 +14,8 @@ export const en: Readonly<Record<AdminGeorefKey, string>> = {
     'adminContent.georef.tooFew.few': 'Add {missing} more pairs for this transform.',
     'adminContent.georef.tooFew.other': 'Add {missing} more pairs for this transform.',
     'adminContent.georef.rmseOver': "The error at the checkpoints ({rmse} m) is over the city's threshold ({threshold} m).",
+    'adminContent.georef.short': 'Too few points for this kind of fit: add {missing} more, spread across the map, or use the simpler fit.',
+    'adminContent.georef.shortAdd': 'Add points',
     'adminContent.georef.refitted': 'Edited: errors and preview are a new fit through these pairs; saving makes it this version’s map.',
     'adminContent.georef.notFound': 'No such version',
     'adminContent.georef.backToImagery': 'Back to historical imagery',

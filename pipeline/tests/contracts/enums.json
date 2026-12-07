@@ -111,6 +111,11 @@
         "poly2": 6,
         "tps": 10
     },
+    "ENOUGH_GCPS": {
+        "affine": 6,
+        "poly2": 15,
+        "tps": 15
+    },
     "GCP_ORIGINS": ["corner", "auto", "manual"],
     "VERSION_FILES": [
         "scan.tif",

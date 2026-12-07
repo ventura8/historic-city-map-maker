@@ -35,6 +35,7 @@ def test_happy_path_the_constants_equal_the_shared_copy() -> None:
         "VERSION_ORIGINS": list(documents.VERSION_ORIGINS),
         "GEOREF_TRANSFORMS": list(contract.GEOREF_TRANSFORMS),
         "MIN_GCPS": dict(contract.MIN_GCPS),
+        "ENOUGH_GCPS": dict(contract.ENOUGH_GCPS),
         "GCP_ORIGINS": list(contract.GCP_ORIGINS),
         "VERSION_FILES": list(contract.VERSION_FILES),
         "LEASE_SECONDS": contract.LEASE_SECONDS,

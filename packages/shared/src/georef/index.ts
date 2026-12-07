@@ -5,6 +5,7 @@
  */
 export { distanceFromFit, fitTransform } from './fit.js';
 export type { FitRefusal, FitResult, FittedTransform, PixelPoint } from './fit.js';
+export { ENOUGH_GCPS, pairsShort } from '../schemas/georef.js';
 export { geoToMercator, groundMetres, mercatorToGeo, WEB_MERCATOR_RADIUS_M } from './mercator.js';
 export type { GeoPoint, PlanePoint } from './mercator.js';
 export { previewMesh, scanBounds, triangleTransform } from './mesh.js';

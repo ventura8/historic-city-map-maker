@@ -10,7 +10,7 @@
  * The city guard (`docs/LESSONS.md`, the 1974 archive maps): a version whose footprint lies mostly outside the city's bounds says so
  * plainly, and Approve asks first (`approveOutside`): a low checkpoint error only says the pairs agree, not that they are in the city.
  */
-import { landsInCity, recalibrationVerdict, type UiLocale } from '@hcm/shared';
+import { landsInCity, pairsShort, recalibrationVerdict, type UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { EMPTY } from '../shell/empty.js';
@@ -67,9 +67,30 @@ function namesReport(context: ImageryContext, version: VersionViewPort): Templat
     </p>`;
 }
 
+/**
+ * Too few pairs for the georeference's kind of fit: its error is not shown as if it held (a second-order polynomial through 12 pairs
+ * read 0.9 m with 10-50 m on the map); it says how many pairs to add and opens the georeferencer.
+ */
+function shortText(context: ImageryContext, version: VersionViewPort): TemplateResult | null {
+    const georef = version.georef;
+    const missing = georef === null ? 0 : pairsShort(georef.transform, georef.pairs);
+    return missing === 0
+        ? null
+        : html`<p class="alert" data-rmse="short">
+                  ${contentText(context.locale, 'adminContent.georef.short', { missing: String(missing) })}
+              </p>
+              <a class="external" data-action="open-georef" href=${['#/georef', version.id].join('/')}
+                  >${contentText(context.locale, 'adminContent.imagery.openGeoref')}</a
+              >`;
+}
+
 function rmseText(context: ImageryContext, version: VersionViewPort): TemplateResult {
     if (version.landsat !== null) {
         return lazyLandsat(context, version.landsat);
+    }
+    const short = shortText(context, version);
+    if (short !== null) {
+        return short;
     }
     const rmse = checkpointOf(version);
     return rmse === null

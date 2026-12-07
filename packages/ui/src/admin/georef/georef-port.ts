@@ -81,6 +81,8 @@ interface FitViewPort {
     readonly checkpointCount: number;
     readonly residuals: Readonly<Record<string, number>>;
     readonly missing: Readonly<Record<GeorefTransform, number>>;
+    /** The enabled pairs this transform still lacks before its error can be believed (0: enough). */
+    readonly short: number;
     readonly overThreshold: boolean;
     readonly refitted: boolean;
 }
