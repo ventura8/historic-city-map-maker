@@ -5155,6 +5155,7 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: only the holder copies a series (`archiveHere`; the sharing thread stopped for any governor pause, heat included), and the job gave no reason or way out.
 - Fix and pin: `archive-wait.ts` names the away holder on the job (`archive-holder`, `waitHost`, Jobs text ro + en with a button to the Computers card) and the sharing thread now goes on, slowly, under the governor's own pause (only the owner's Pause stops it); `S-A120-HAPPY-ARCHIVE-HOLDER-AWAY`, `S-A120-BAD-ARCHIVE-HOLDER-AWAY`.
 - **A job that waits for one computer says which one and why, as soon as that computer is away; a wait with no words is a bug.**
+
 ### 882. Two admin chunks passed their budget one change at a time, and a group of a module with content imports made it worse (2026-12-07)
 
 - Seen (2026-12-07): `build/bundle-budget` failed on the work branch: `georef` 20.1 KB of 20 and `archive` 11.4 KB of 10, after the replacing import and the hand-drawn plan's fit each added a little. A first try at a `georef-sheet` group (`sheet-doc.ts`) pulled `content/live`, `doc`, `list` and `imagery/api` out of `editor-shared` into it, so `review` went over its 5 KB.
