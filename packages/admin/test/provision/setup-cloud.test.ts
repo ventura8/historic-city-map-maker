@@ -129,7 +129,7 @@ describe('createSetupCloud', () => {
         // M13: the roles' and review's 7; M16: imagery.recalibrate; M17: the stories' 2; M20: the local archive's 4 (with worker.archiveCopy); imagery.deleteVersion;
         // the tab icon's cities.setIcon; the second computer's pairing: worker.device and worker.approveDevice;
         // M20 §19.10: the tile wizard's imagery.saveLayout and imagery.acceptLayout; the owner's not-useful mark imagery.markScene; household computers' worker.manage; Pause's imagery.pause; M20 §19.13: Fix the tiles' imagery.relayout); the fake deploys a third of them.
-        expect(partial).toEqual({ ready: 38, total: 117, failed: [] });
+        expect(partial).toEqual({ ready: 39, total: 117, failed: [] });
         expect(failed).toEqual({ ready: 116, total: 117, failed: ['admin-session'] });
         expect(deployed).toEqual({ ready: 117, total: 117, failed: [] });
     });

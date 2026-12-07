@@ -62,6 +62,8 @@ export const M20_EXPORTS = [
     'LOCAL_IMPORT_WORKER_REASONS',
     'imageryQueueLocalReplaceRequestSchema',
     'imageryQueueLocalReplaceResponseSchema',
+    'imageryRemoveLocalReplaceRequestSchema',
+    'imageryRemoveLocalReplaceResponseSchema',
     'localImportClaimSchema',
     'localImportDocSchema',
     'localImportIdSchema',

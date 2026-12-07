@@ -107,28 +107,6 @@ describe('imagery.queueLocalReplace', () => {
         expect(audit?.previous).toHaveProperty('label');
     });
 
-    it('badPath_aComputerTheCityDoesNotHaveIsRefusedNamingTheKnownOnes @S-A236-BAD-QUEUE-COMPUTER', async () => {
-        const world = await readyWorld();
-        await seedLayer(world, 'plan-1911');
-        await seedComputer(world, 'w-nuc', { host: 'Asus-NUC' });
-        await seedComputer(world, 'w-old', { host: 'Old-PC', revokedAt: at(NOW) });
-        await seedComputer(world, 'w-bare', {});
-
-        await expect(failureOf(queue(world, [{ layerId: 'plan-1911', path: PATH, machine: 'Old-PC' }]))).resolves.toMatchObject({
-            details: { code: 'apiError.imagery.localUnknownComputer', params: { computer: 'Old-PC', computers: 'Asus-NUC' } },
-        });
-        expect(await items(world)).toEqual([]);
-    });
-
-    it('badPath_noComputerAtAllIsSaidAsADash', async () => {
-        const world = await readyWorld();
-        await seedLayer(world, 'plan-1911');
-
-        await expect(failureOf(queue(world, [{ layerId: 'plan-1911', path: PATH, machine: 'nuc' }]))).resolves.toMatchObject({
-            details: { code: 'apiError.imagery.localUnknownComputer', params: { computer: 'nuc', computers: '-' } },
-        });
-    });
-
     it('badPath_aMissingLayerOrOneWithAVersionWaitingQueuesNothing @S-A236-BAD-QUEUE-LAYER', async () => {
         const world = await readyWorld();
         await seedLayer(world, 'plan-1911');
@@ -213,5 +191,29 @@ describe('imagery.queueLocalReplace', () => {
             details: { code: 'apiError.city.notEditor' },
         });
         expect(await items(world)).toEqual([]);
+    });
+});
+
+describe('imagery.queueLocalReplace, the named computer (2026-12-07)', () => {
+    it('badPath_aComputerTheCityDoesNotHaveIsRefusedNamingTheKnownOnes @S-A236-BAD-QUEUE-COMPUTER', async () => {
+        const world = await readyWorld();
+        await seedLayer(world, 'plan-1911');
+        await seedComputer(world, 'w-nuc', { host: 'Asus-NUC' });
+        await seedComputer(world, 'w-old', { host: 'Old-PC', revokedAt: at(NOW) });
+        await seedComputer(world, 'w-bare', {});
+
+        await expect(failureOf(queue(world, [{ layerId: 'plan-1911', path: PATH, machine: 'Old-PC' }]))).resolves.toMatchObject({
+            details: { code: 'apiError.imagery.localUnknownComputer', params: { computer: 'Old-PC', computers: 'Asus-NUC' } },
+        });
+        expect(await items(world)).toEqual([]);
+    });
+
+    it('badPath_noComputerAtAllIsSaidAsADash', async () => {
+        const world = await readyWorld();
+        await seedLayer(world, 'plan-1911');
+
+        await expect(failureOf(queue(world, [{ layerId: 'plan-1911', path: PATH, machine: 'nuc' }]))).resolves.toMatchObject({
+            details: { code: 'apiError.imagery.localUnknownComputer', params: { computer: 'nuc', computers: '-' } },
+        });
     });
 });

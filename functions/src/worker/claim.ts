@@ -115,7 +115,6 @@ function takesHere(
         runsHere(call.runs, job.type) &&
         filmHere(job, jobId, call.films) &&
         archiveHere(job, call.archives) &&
-        calmForArchive(job, call) &&
         suits(job, call)
     );
 }
@@ -131,8 +130,8 @@ function calmForArchive(job: JobDoc, call: Pick<Claim, 'archives' | 'share'>): b
 }
 
 /** The computer's room and its share: the job's disk need and its weight. */
-function suits(job: JobDoc, call: Pick<Claim, 'disk' | 'share'>): boolean {
-    return roomFor(job, call.disk) && weightFits(job, call.share);
+function suits(job: JobDoc, call: Pick<Claim, 'disk' | 'share' | 'archives'>): boolean {
+    return roomFor(job, call.disk) && weightFits(job, call.share) && calmForArchive(job, call);
 }
 
 /** The job as the worker takes it: `starting`, one more attempt, leased to the worker, no Cloud Run machine. */
