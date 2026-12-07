@@ -7,9 +7,11 @@ import { css } from 'lit';
 
 import { visuallyHidden } from '../../components/styles.js';
 import { editingStyles } from '../editing/editing-styles.js';
+import { areaPanelStyles } from './map-area-panel.js';
 
 export const georefStyles = [
     ...editingStyles,
+    areaPanelStyles,
     visuallyHidden,
     css`
         /* The refusal banner's reserved room: the panes below never move when it appears or goes (docs/LESSONS.md). */

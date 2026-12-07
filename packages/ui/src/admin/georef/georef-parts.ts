@@ -11,6 +11,7 @@ import { numberText, pluralOf } from '../imagery/imagery-text.js';
 import { when, withValue } from '../imagery/when.js';
 import { contentText, noticeOf } from '../shell/text.js';
 import type { GeorefIntentsPort, GeorefViewState } from './georef-port.js';
+import { areaButton, areaPanel } from './map-area-panel.js';
 import type { ResidualSort } from './residual-table.js';
 
 export interface GeorefContext {
@@ -256,6 +257,7 @@ export function tools(context: GeorefContext): TemplateResult {
             <hcm-button variant="outlined" icon="my_location" ?disabled=${context.locked} @click=${context.addAtCentres}
                 >${contentText(locale, 'adminContent.georef.addAtCentres')}</hcm-button
             >
+            ${areaButton(context)}
             <hcm-button
                 variant="outlined"
                 icon=${context.full ? 'fullscreen_exit' : 'fullscreen'}
@@ -271,7 +273,7 @@ export function tools(context: GeorefContext): TemplateResult {
                 ? html`<p class="note" data-state="full-refused">${contentText(locale, 'adminContent.georef.fullScreenRefused')}</p>`
                 : nothing
         }
-        ${failure(context)}`;
+        ${areaPanel(context)} ${failure(context)}`;
 }
 
 export function previewControls(context: GeorefContext): TemplateResult {

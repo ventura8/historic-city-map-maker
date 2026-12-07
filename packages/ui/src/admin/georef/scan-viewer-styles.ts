@@ -22,7 +22,8 @@ export const scanViewerStyles = css`
         outline-offset: -3px;
     }
 
-    :host([adding]) canvas {
+    :host([adding]) canvas,
+    :host([area-mode]) canvas {
         cursor: crosshair;
     }
 

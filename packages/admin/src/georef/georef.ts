@@ -23,7 +23,7 @@ import { GeorefMap, referenceFrame } from './georef-map.js';
 import { deviceRatio, georefPicturesOf, type GeorefPictures } from './georef-pictures.js';
 import { showGhost, type GhostDeps } from './ghosts.js';
 import { PairHistory } from './history.js';
-import { moveGeo, movePixel, roundPixel, samePairs, withPair, type GeoPosition, type PixelPosition } from './pairs.js';
+import { moveGeo, movePixel, roundPixel, samePairs, unsaved, withPair, type GeoPosition, type PixelPosition } from './pairs.js';
 import { georefIntentsOf, type GeorefIntentActions } from './intents.js';
 import { ANIMATION_FRAME, linkedPanesOf, type FrameScheduler, type LinkedPanes } from './link.js';
 import { saveGeoref, snapGeoref, type PersistHost } from './persist.js';
@@ -364,7 +364,7 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
     }
 
     #refit(pairs: readonly Gcp[], transform: GeorefTransform): void {
-        const dirty = transform !== this.#base.transform || !samePairs(pairs, this.#base.pairs);
+        const dirty = unsaved(this.#base, pairs, transform, this.#cell.state.area);
         // A hand-drawn plan is held to more than a frame (`versionThresholdM`); the city's settings may come after the version.
         const thresholdM = versionThresholdM(imagerySettingsOf(this.#city.state.doc?.data.imagery), this.#doc.state.doc?.data ?? null);
         const fitted = shownFit(fitOf(transform, pairs, thresholdM), this.#own, dirty, thresholdM);
@@ -422,6 +422,7 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
             setBase: (value) => {
                 this.#base = value;
             },
+            transform: this.#fit,
             own: () => this.#own,
             setOwn: (value) => {
                 this.#own = value;

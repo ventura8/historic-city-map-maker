@@ -295,6 +295,10 @@ export const IMAGERY_STATES = {
         title: "Georeferencer: a chosen pair removed with the button beside the panes and put back by the notice's Undo",
         visit: 'specs/imagery/georef-ghost.spec.ts',
     },
+    'georef.map-area': {
+        title: 'Georeferencer: the Map area tool open, the rectangle drawn on the scan with the outside dimmed and its four sides',
+        visit: 'specs/imagery/georef-map-area.spec.ts',
+    },
     'georef.edit-published': {
         title: 'Georeferencer: Edit points on the version the map shows, the note on what saving does',
         visit: 'specs/imagery/layer-geometry.spec.ts',

@@ -8,7 +8,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { defineHcmScanViewer, type HcmScanViewer } from '../../../src/admin/georef/hcm-scan-viewer.js';
 import { drawScan } from '../../../src/admin/georef/scan-draw.js';
-import { draggedView, followed, TURN_STEP, type Gesture } from '../../../src/admin/georef/scan-input.js';
+import { followed, TURN_STEP, type Gesture } from '../../../src/admin/georef/scan-input.js';
+import { draggedView } from '../../../src/admin/georef/scan-gestures.js';
 import { detailScene, TileCache, type ScanTiles } from '../../../src/admin/georef/scan-tiles.js';
 import {
     centredView,

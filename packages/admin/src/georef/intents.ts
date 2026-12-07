@@ -9,6 +9,7 @@ import type { SheetDoc } from './sheet-doc.js';
 import type { BaseLayers } from './base-layers.js';
 import type { Store } from '../state/store.js';
 import type { GeorefMap } from './georef-map.js';
+import { areaIntents } from './map-area-intents.js';
 import type { GeorefPictures } from './georef-pictures.js';
 import type { PairHistory } from './history.js';
 import type { LinkedPanes } from './link.js';
@@ -165,6 +166,8 @@ type PageIntent = Exclude<
     | 'scanMoved'
     | 'setRotateLinked'
     | 'rotateMap'
+    | 'setAreaTool'
+    | 'setArea'
 >;
 
 /** Link the views, and the scan pane's moves for the linked map. */
@@ -234,6 +237,7 @@ function pageIntents(actions: GeorefIntentActions): Pick<GeorefIntents, PageInte
         discard: () => {
             const base = actions.base();
             actions.history.clear();
+            actions.cell.update({ area: null });
             actions.refit(base.pairs, base.transform);
         },
         undo: () => {
@@ -271,5 +275,6 @@ export function georefIntentsOf(actions: GeorefIntentActions): GeorefIntents {
         ...suggestionIntents(actions),
         ...pageIntents(actions),
         ...linkIntents(actions),
+        ...areaIntents(actions),
     };
 }

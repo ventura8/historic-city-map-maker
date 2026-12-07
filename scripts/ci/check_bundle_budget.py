@@ -165,6 +165,9 @@ ADMIN_CHUNK_BUDGETS: Mapping[str, int] = {
     # (which stays 20; 18.8 KB after), with the landmarks, OSM streets and the moving of a pair; it loads with the page like `georef-fit`:
     # 1.6 KB measured plus about 20 %, rounded up.
     "georef-suggestions": 2,
+    # The Map area (2026-12-07): its panel, the dimmed rectangle and its arithmetic, out of `georef` (21.2 KB of its 20 with them, which
+    # stays 20): a group that loads with the page (`GEOREF_AREA_MODULES` of `packages/admin/vite.config.ts`); measured, plus about 20 %.
+    "georef-area": 3,
     "layer-geometry": 3,
     # M20 §19.11: the tile-import wizard's route `#/help/<versionId>/tiles` (`packages/admin/src/tiles/`), its own lazy chunk:
     # 11.6 KB measured on 2026-11-13 when track/tilewizard merged, plus about 15 %, rounded up (DECISIONS-for-review.md §183).

@@ -13,25 +13,17 @@
  * compact window (the map showing) keeps the view it had (CR-M3-47): its crosshair is still where the admin left it,
  * never a division by a zero size; a shown pane that changes size keeps its zoom and centre (`resizedView`: a scrollbar that came
  * with a pair added below threw it back to the whole strip, 2026-11-12). `ghost` draws where the pairs expect the scan end of a pair
- * begun on the map; `detail` (`{file, scale}`) is the sharper scan's tiles file (`./scan-tiles.ts`), drawn over the preview once zoomed past its own pixels.
+ * begun on the map; `area-mode` (the Map area tool) makes a drag draw a rectangle, emitted as `hcm-area` `{area}` in scan pixels (Shift and a drag pans), and `area` is drawn with the scan outside it dimmed; `detail` (`{file, scale}`) is the sharper scan's tiles file (`./scan-tiles.ts`), drawn over the preview once zoomed past its own pixels.
  */
 import { LitElement, html, type PropertyValues, type TemplateResult } from 'lit';
 
 import { defineOnce, emit } from '../../components/internal.js';
 import { adminBase } from '../shell/admin-styles.js';
 import { drawScan, type ScanMarker } from './scan-draw.js';
+import { draggedArea, drawsArea, emitArea, pansView, releasedArea, takesMarker, type ScanArea } from './scan-area.js';
+import { draggedMarker, draggedView, emitReleased, pinchedView, pinchOf } from './scan-gestures.js';
 import { scanViewerStyles } from './scan-viewer-styles.js';
-import {
-    ARROW_STEPS,
-    COMMANDS,
-    DetailTiles,
-    draggedView,
-    followed,
-    imageOf,
-    type Gesture,
-    type Pinch,
-    type ScanDetailFile,
-} from './scan-input.js';
+import { ARROW_STEPS, COMMANDS, DetailTiles, followed, imageOf, type Gesture, type Pinch, type ScanDetailFile } from './scan-input.js';
 import {
     centredView,
     fitView,
@@ -70,6 +62,8 @@ export class HcmScanViewer extends LitElement {
         follow: { attribute: false },
         opening: { attribute: false },
         adding: { type: Boolean },
+        area: { attribute: false },
+        areaMode: { type: Boolean, attribute: 'area-mode' },
         label: { type: String },
         zoomInLabel: { attribute: false },
         zoomOutLabel: { attribute: false },
@@ -96,6 +90,10 @@ export class HcmScanViewer extends LitElement {
     declare follow: { readonly centre: Point; readonly scale: number; readonly angle?: number } | null;
     declare opening: { readonly x: number; readonly y: number; readonly width: number; readonly height: number } | null;
     declare adding: boolean;
+    /** The map area drawn so far (scan pixels; null: none), dimming the scan outside it. */
+    declare area: ScanArea | null;
+    /** The Map area tool: a drag draws the area (Shift and a drag pans). */
+    declare areaMode: boolean;
     declare label: string;
     /** The on-screen zoom buttons' names (the page's locale); the wheel, a pinch and + / - zoom too. */
     declare zoomInLabel: string;
@@ -128,6 +126,8 @@ export class HcmScanViewer extends LitElement {
         this.follow = null;
         this.opening = null;
         this.adding = false;
+        this.area = null;
+        this.areaMode = false;
         this.label = '';
         this.zoomInLabel = '';
         this.zoomOutLabel = '';
@@ -287,20 +287,21 @@ export class HcmScanViewer extends LitElement {
         if (canvas !== null) {
             drawScan(canvas, {
                 ...{ image: this.#image, view: this.#currentView(), previewScale: this.previewScale, markers: this.markers },
-                ...{ selected: this.selected, half: this.half, crosshair: this.focused, dragged: this.#dragged() },
-                ...{ suggestions: this.suggestions, selectedSuggestion: this.selectedSuggestion, ghost: this.ghost },
+                ...{
+                    selected: this.selected,
+                    half: this.half,
+                    crosshair: this.focused,
+                    dragged: draggedMarker(this.#gesture, this.#currentView(), this.previewScale),
+                },
+                ...{
+                    suggestions: this.suggestions,
+                    selectedSuggestion: this.selectedSuggestion,
+                    ghost: this.ghost,
+                    area: draggedArea(this.#gesture, this.#currentView(), this.previewScale) ?? this.area,
+                },
                 detail: this.detailTiles.scene(this.#currentView(), this.#pane, this.previewScale),
             });
         }
-    }
-
-    /** The marker being dragged at its pointer's place, while it moves. */
-    #dragged(): ScanMarker | null {
-        const gesture = this.#gesture;
-        if (gesture === null || !gesture.moved || gesture.marker === null) {
-            return null;
-        }
-        return { ...gesture.marker, pixel: paneToScan(this.#currentView(), gesture.last, this.previewScale) };
     }
 
     #pointOf(event: { readonly clientX: number; readonly clientY: number }): Point {
@@ -322,8 +323,9 @@ export class HcmScanViewer extends LitElement {
         }
         const view = this.#currentView();
         // Ctrl and a drag turn the scan about the pane's centre; else a drag moves the pair under it, or pans.
-        const marker = this.adding || event.ctrlKey ? null : hitPair(view, this.markers, at, this.previewScale);
-        this.#gesture = { start: at, view, marker, moved: false, last: at, turning: event.ctrlKey };
+        const drawing = drawsArea(this.areaMode, event);
+        const marker = takesMarker(this.adding, drawing, event.ctrlKey) ? hitPair(view, this.markers, at, this.previewScale) : null;
+        this.#gesture = { start: at, view, marker, moved: false, last: at, turning: event.ctrlKey, drawing };
     };
 
     readonly #moveTo = (event: PointerEvent): void => {
@@ -348,7 +350,7 @@ export class HcmScanViewer extends LitElement {
         }
         gesture.last = at;
         gesture.moved ||= Math.hypot(at.x - gesture.start.x, at.y - gesture.start.y) > CLICK_SLOP;
-        if (gesture.moved && gesture.marker === null) {
+        if (pansView(gesture)) {
             this.#setView(draggedView(gesture, at, this.#pane));
             return;
         }
@@ -367,11 +369,7 @@ export class HcmScanViewer extends LitElement {
             return;
         }
         const pixel = paneToScan(this.#currentView(), this.#pointOf(event), this.previewScale);
-        if (gesture.moved) {
-            this.#dropped(gesture, pixel);
-        } else {
-            this.#clicked(pixel, gesture.marker);
-        }
+        this.#finish(gesture, pixel);
         this.#draw();
     };
 
@@ -389,33 +387,22 @@ export class HcmScanViewer extends LitElement {
 
     /** Two fingers: zoom about their midpoint (M3 §10.4). Only called while two pointers are down. */
     #startPinch(): void {
-        const [a, b] = this.#fingers();
         this.#gesture = null;
-        this.#pinch = {
-            view: this.#currentView(),
-            startDistance: Math.hypot(b.x - a.x, b.y - a.y) || 1,
-            centre: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-        };
+        this.#pinch = pinchOf(this.#currentView(), this.#fingers());
     }
 
     /** Continues a pinch; the caller has already checked `#pinch` and that two pointers are down. */
     #movePinch(pinch: Pinch): void {
-        const [a, b] = this.#fingers();
-        this.#setView(zoomView(pinch.view, (Math.hypot(b.x - a.x, b.y - a.y) || 1) / pinch.startDistance, pinch.centre, this.#fitted()));
+        this.#setView(pinchedView(pinch, this.#fingers(), this.#fitted()));
     }
 
-    #dropped(gesture: Gesture, pixel: Point): void {
-        if (gesture.marker !== null) {
-            emit(this, 'hcm-move', { id: gesture.marker.id, pixel });
+    /** The press ended at the scan pixel: a rectangle drawn, a pair dropped, or a click. */
+    #finish(gesture: Gesture, pixel: Point): void {
+        if (gesture.drawing === true) {
+            emitArea(this, releasedArea(gesture, pixel, this.previewScale));
+        } else {
+            emitReleased(this, gesture, pixel);
         }
-    }
-
-    #clicked(pixel: Point, marker: ScanMarker | null): void {
-        if (this.adding) {
-            emit(this, 'hcm-pick', { pixel });
-            return;
-        }
-        emit(this, 'hcm-select', { id: marker?.id ?? null });
     }
 
     readonly #wheel = (event: WheelEvent): void => {

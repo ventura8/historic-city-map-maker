@@ -1,7 +1,7 @@
 /**
  * Save and Snap for the georeferencer store (`imagery.saveGcps`, M16 snap chunk).
  */
-import type { Gcp, GeorefTransform } from '@hcm/shared';
+import type { FittedTransform, Gcp, GeorefTransform } from '@hcm/shared';
 
 import type { ContentServices } from '../content/services.js';
 import { callImagery, refusalOf, type ImageryRequest } from '../imagery/api.js';
@@ -9,6 +9,7 @@ import type { Store } from '../state/store.js';
 import { snapOf, type ExtrasLoader } from './extras.js';
 import type { OwnFit } from './fit-view.js';
 import type { PairHistory } from './history.js';
+import { areaCropOf } from './map-area.js';
 import { saveRequestOf } from './save-request.js';
 import type { GeorefState } from './state.js';
 
@@ -24,14 +25,23 @@ export interface PersistHost {
     readonly extras: ExtrasLoader;
     base(): PersistBase;
     setBase(value: PersistBase): void;
+    /** The store's fit now (the Map area's ring is cut through it). */
+    transform(): FittedTransform | null;
     own(): OwnFit | null;
     setOwn(value: OwnFit | null): void;
     refit(pairs: readonly Gcp[], transform: GeorefTransform): void;
 }
 
+/** What Save sends: the pairs and, once a map area is drawn, the crop ring it makes through the fit. */
+function requestOf(host: PersistHost): ImageryRequest<'imagery.saveGcps'> | null {
+    const plain = saveRequestOf(host.services.cityId, host.cell.state);
+    const ring = areaCropOf(host.cell.state.area, host.transform());
+    return plain === null || ring === null ? plain : { ...plain, crop: ring };
+}
+
 /** Saves the current pairs; returns whether the callable accepted them. */
 export async function saveGeoref(host: PersistHost): Promise<boolean> {
-    const request = saveRequestOf(host.services.cityId, host.cell.state);
+    const request = requestOf(host);
     if (request === null) {
         return false;
     }
@@ -51,7 +61,7 @@ export async function saveGeoref(host: PersistHost): Promise<boolean> {
         host.setBase({ pairs: host.cell.state.pairs, transform: request.transform });
         host.setOwn(null);
         host.history.clear();
-        host.cell.update({ saving: false, dirty: false, canUndo: false, saved: answer.versionId });
+        host.cell.update({ saving: false, dirty: false, canUndo: false, saved: answer.versionId, area: null, areaTool: false });
         host.services.notify({ key: answer.resumed ? 'adminContent.georef.savedResumed' : 'adminContent.georef.savedNew' });
         return true;
     } catch (error) {

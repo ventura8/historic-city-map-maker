@@ -11,7 +11,7 @@ import { adminCompass } from '../map/admin-compass.js';
 import { when } from '../imagery/when.js';
 import { contentText } from '../shell/text.js';
 import type { GeorefContext } from './georef-parts.js';
-import type { GeorefViewState, HalfPairPort, PixelPositionPort, ReferenceKindPort, ScanCameraPort } from './georef-port.js';
+import type { GeorefViewState, HalfPairPort, MapAreaPort, PixelPositionPort, ReferenceKindPort, ScanCameraPort } from './georef-port.js';
 import { badgeToneOf, errorTagOf } from './marker-badge.js';
 import type { ScanMarker } from './scan-draw.js';
 
@@ -114,6 +114,8 @@ function scanViewer(context: GeorefContext, scan: NonNullable<NonNullable<Georef
             .follow=${view.scanFollow}
             .opening=${view.version?.opening ?? null}
             ?adding=${view.adding || view.moving !== null}
+            ?area-mode=${view.areaTool}
+            .area=${view.area}
             .label=${contentText(locale, 'adminContent.georef.scanLabel')}
             .zoomInLabel=${contentText(locale, 'adminContent.map.zoomIn')}
             .zoomOutLabel=${contentText(locale, 'adminContent.map.zoomOut')}
@@ -128,6 +130,9 @@ function scanViewer(context: GeorefContext, scan: NonNullable<NonNullable<Georef
             }}
             @hcm-delete=${(event: Detail<{ id: string }>) => {
                 intents?.remove(event.detail.id);
+            }}
+            @hcm-area=${(event: Detail<{ area: MapAreaPort }>) => {
+                intents?.setArea?.(event.detail.area);
             }}
             @hcm-escape=${() => {
                 intents?.cancelHalf();

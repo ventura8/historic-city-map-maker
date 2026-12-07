@@ -12,6 +12,7 @@ import {
     type BadgeMarker,
     type BadgePalette,
 } from './marker-badge.js';
+import { paintArea, type ScanArea } from './scan-area.js';
 import type { ScanDetailScene } from './scan-tiles.js';
 import { scanToPane, type Point, type ScanView } from './scan-view.js';
 
@@ -36,6 +37,8 @@ export interface ScanScene {
     readonly detail?: ScanDetailScene | null;
     /** Where the pairs so far expect the pending pair's scan end (a dashed ring, `./marker-badge.ts`). */
     readonly ghost?: Point | null;
+    /** The map area (a drawn or a dragged rectangle): the scan outside it is dimmed. */
+    readonly area?: ScanArea | null;
 }
 
 /** The canvas sized to its box at the device's pixel ratio, cleared; null without a 2D context. */
@@ -107,6 +110,9 @@ export function drawScan(canvas: HTMLCanvasElement, scene: ScanScene): void {
     }
     const palette = badgePaletteOf(canvas);
     image(context, scene, ratio);
+    if (scene.area !== undefined && scene.area !== null) {
+        paintArea(context, { area: scene.area, view: scene.view, previewScale: scene.previewScale, edge: palette.marker });
+    }
     markers(context, scene, palette);
     pending(context, scene, palette);
     if (scene.crosshair) {
