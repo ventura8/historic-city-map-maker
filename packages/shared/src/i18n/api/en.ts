@@ -148,11 +148,9 @@ export const en: ApiMessages = {
     'apiError.imagery.archiveYear': 'Type this map’s year first. Maps from before 1500 cannot be imported yet.',
     'apiError.imagery.archiveInUse': 'Not deleted: some maps were imported. Delete a version never shown on its page first.',
     'apiError.imagery.localQueueFull': '50 replacements already wait. Queue the rest once some finish (Imagery, Upload).',
-    'apiError.imagery.localQueued': 'A layer already waits for a file. Remove its waiting replacement below (Remove), then queue it again.',
-    'apiError.imagery.localUnderWay':
-        'A computer is already reading this file, so it can no longer be removed. Wait until it ends or fails.',
-    'apiError.imagery.localUnknownComputer':
-        'No computer of this city is called "{computer}", so the file would never be read. Use one of these names: {computers} (as in All of this map’s computers), or leave the name out.',
+    'apiError.imagery.localQueued': 'A layer already waits for a file. Press Remove on its waiting row below, then queue it again.',
+    'apiError.imagery.localUnderWay': 'A computer is reading this file already, so it cannot be removed. Wait until it ends.',
+    'apiError.imagery.localUnknownComputer': 'No computer of this map is called “{computer}”. Use one of: {computers}, or leave it empty.',
     'apiError.imagery.notPausable': 'This job cannot pause: it finished, or waits for USGS, your points or your approval.',
     'apiError.imagery.pauseUntil': 'A pause must end within two days. Choose For 1 hour, Until tomorrow or Until I resume.',
     'apiError.imagery.missingBand': 'The Landsat delivery lacks band {band}: no colour image. Try another scene of that year.',
