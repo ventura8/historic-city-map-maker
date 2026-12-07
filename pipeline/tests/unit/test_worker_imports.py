@@ -66,6 +66,9 @@ class App:
     def remove(self) -> str | None:
         return "no-starter"
 
+    def allow_gpu(self, allowed: object) -> bool:
+        return isinstance(allowed, bool)
+
     def profile(self, chosen: object, battery_allowed: object) -> bool:
         return False
 

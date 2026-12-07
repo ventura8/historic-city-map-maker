@@ -50,6 +50,8 @@ class PageActions:
         self._offer: Callable[[str], None] | None = None
         # The governor's `choose` (M26): the owner's profile from the admin's card.
         self.choose_profile: Callable[[object, object], bool] = lambda _chosen, _battery: False
+        # The governor's `allow_gpu`: the owner's "Use the graphics card" from the admin's card.
+        self.choose_gpu: Callable[[object], bool] = lambda _allowed: False
         # Pause this computer (`pausing.py`): the loop's, given by `Worker.build`; the wall clock a timed pause is checked against.
         self.pausing = PauseControl()
         self.wall: Callable[[], float] = time.time
@@ -75,6 +77,10 @@ class PageActions:
     def profile(self, chosen: object, battery_allowed: object) -> bool:
         """The owner's profile for this computer (M26, docs/research/M26-governor.md §6); False when it is not one."""
         return self.choose_profile(chosen, battery_allowed)
+
+    def allow_gpu(self, allowed: object) -> bool:
+        """The owner's "Use the graphics card" for this computer; False when it is not true or false."""
+        return self.choose_gpu(allowed)
 
     def pause(self, body: Mapping[str, object]) -> bool:
         """Pause or resume this computer from its page or the admin's card (`POST /pause`); False for a body that is not a command."""

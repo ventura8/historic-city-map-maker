@@ -86,6 +86,29 @@ def test_bad_path_a_stranger_or_a_bad_profile_changes_nothing(server: tuple[Loca
     assert app.profiles == [("turbo", None)]
 
 
+def test_happy_path_the_admin_turns_the_graphics_card_off_for_this_computer(server: tuple[LocalServer, App]) -> None:
+    """Scenarios: S-A141-HAPPY-CPU-ONLY"""
+    local, app = server
+    posted = from_admin(local, "POST", "/gpu", b'{"use": false}')
+
+    assert local.answer(from_admin(local, "OPTIONS", "/gpu"))[0] == 204
+    assert local.answer(posted)[0] == 200
+    assert app.gpus == [False]
+
+
+def test_bad_path_a_stranger_or_a_bad_graphics_card_word_changes_nothing(server: tuple[LocalServer, App]) -> None:
+    """Scenarios: S-A141-BAD-CPU-ONLY"""
+    local, app = server
+    stranger = {"origin": "https://attacker.example"}
+    answers = [
+        local.answer(from_admin(local, "POST", "/gpu", b'{"use": false}', headers=stranger)),
+        local.answer(from_admin(local, "POST", "/gpu", None)),
+        local.answer(from_admin(local, "POST", "/gpu", b'{"use": "no"}')),
+    ]
+    assert [status for status, _body, _type in answers] == [403, 403, 400]
+    assert app.gpus == ["no"]
+
+
 @pytest.fixture
 def gdal_settings() -> Iterator[None]:
     """GDAL's settings and OpenCV's threads as they were: the governor sets them for the whole process."""
@@ -112,6 +135,15 @@ def test_happy_path_the_worker_says_this_computer_and_keeps_the_owners_choice(wo
     assert not worker.actions.profile("turbo", None)
     assert json.loads((tmp_path / "governor.json").read_text(encoding="utf-8"))["chosen"] == "full"
     assert worker.runtime.matcher_budget().keypoints >= 1
+    # "Use the graphics card" off: the starter reads `cpuOnly` in /state's `ai` and runs the sidecar on the processor.
+    assert worker.actions.allow_gpu(False)
+    ai = worker.state.snapshot()["ai"]
+    assert isinstance(ai, dict)
+    assert ai["cpuOnly"] is True
+    assert worker.actions.allow_gpu(True)
+    again = worker.state.snapshot()["ai"]
+    assert isinstance(again, dict)
+    assert "cpuOnly" not in again
 
 
 def test_happy_path_the_command_governs_unless_told_not_to(api: FakeWorkerApi, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

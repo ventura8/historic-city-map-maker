@@ -62,6 +62,8 @@ export const en: Readonly<Record<AdminWorkerLocalKey, string>> = {
     'adminWorkerLocal.machine.matcher.cpu': 'Local AI: on the processor.',
     'adminWorkerLocal.machine.matcher.off': 'Local AI: off while paused.',
     'adminWorkerLocal.machine.noGpu': 'No graphics card it can reach: the local AI runs on the processor, more slowly.',
+    'adminWorkerLocal.machine.useGpu': 'Use the graphics card',
+    'adminWorkerLocal.machine.ownerNoGpu': 'You turned the graphics card off: the local AI uses the processor. Turn it on above.',
     'adminWorkerLocal.machine.noDriver': 'An NVIDIA card is here without its driver: the local AI uses the processor, more slowly.',
     'adminWorkerLocal.machine.getDriver': 'Install the NVIDIA driver, then restart the computer',
     'adminWorkerLocal.machine.failed': 'The worker did not take the choice. Try again.',

@@ -148,8 +148,14 @@ class Patience:
 class Files(Protocol):
     """The matcher's files (`ai_files.AiFiles`)."""
 
-    image: str
-    tick: Callable[[], None]
+    @property
+    def image(self) -> str: ...
+
+    @property
+    def tick(self) -> Callable[[], None]: ...
+
+    @tick.setter
+    def tick(self, value: Callable[[], None]) -> None: ...
 
     def ready(self) -> bool: ...
 

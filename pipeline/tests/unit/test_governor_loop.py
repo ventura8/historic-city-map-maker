@@ -67,6 +67,7 @@ def test_a_tick_applies_the_budget_and_says_the_machine(tmp_path: Path) -> None:
         "npus": [],
         "backend": {"matcher": "cuda"},
         "profile": {"chosen": "auto", "active": "full", "why": "idle"},
+        "useGpu": True,
         "budget": {"threads": 14, "memoryMb": 13_824, "gpuFraction": 0.7},
         "usage": {"cpuPct": 0.0, "othersCpuPct": 0.0, "memoryMb": 0, "vramMb": 0},
     }
@@ -273,3 +274,35 @@ def test_a_thread_more_or_less_within_a_profile_is_not_a_change(tmp_path: Path) 
     probe.signals = replace(LINUX_NVIDIA_CDI, idle_s=0.0)
     assert governor.tick().budget.threads == 4
     assert steady(None, budget_for("full", LINUX_NVIDIA_CDI)).threads == 14
+
+
+def test_the_owner_turns_the_graphics_card_off_and_the_matcher_stays_on_the_processor(tmp_path: Path) -> None:
+    """Scenarios: S-A141-HAPPY-CPU-ONLY"""
+    governor, *_ = _governor(tmp_path, LINUX_NVIDIA_CDI)
+    assert governor.tick().backend.matcher == "cuda"
+
+    assert governor.allow_gpu(False)
+
+    machine = governor.machine()
+    assert machine is not None
+    assert (machine["backend"], machine["useGpu"]) == ({"matcher": "cpu", "why": "owner-no-gpu"}, False)
+    assert governor.matcher_budget().yield_gpu
+    assert json.loads((tmp_path / CHOICE_FILE).read_text(encoding="utf-8"))["gpuAllowed"] is False
+    assert load_choice(tmp_path).gpu_allowed is False
+    # A profile chosen later, and a pause with its resume, keep the owner's word on the card.
+    assert governor.choose("quiet")
+    governor.pause(None)
+    governor.resume()
+    assert governor.choice.gpu_allowed is False
+    assert governor.allow_gpu(True)
+    assert governor.tick().backend.matcher == "cuda"
+    assert "gpuAllowed" not in json.loads((tmp_path / CHOICE_FILE).read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("word", ["yes", 1, None])
+def test_a_graphics_card_choice_that_is_not_true_or_false_changes_nothing(tmp_path: Path, word: object) -> None:
+    """Scenarios: S-A141-BAD-CPU-ONLY"""
+    governor, *_ = _governor(tmp_path, LINUX_NVIDIA_CDI)
+    assert not governor.allow_gpu(word)
+    assert governor.choice.gpu_allowed
+    assert not (tmp_path / CHOICE_FILE).exists()

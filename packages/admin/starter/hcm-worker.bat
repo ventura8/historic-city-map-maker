@@ -24,7 +24,7 @@ exit /b
 $Project = $env:HCM_PROJECT
 # This file's version: the first 12 hex digits of the SHA-256 of both starter templates with this line emptied
 # (scripts/site/src/admin/starter.ts; a test fails when the files change and it does not). The worker gets it as HCM_STARTER.
-$StarterVersion = '74ca042fe494'
+$StarterVersion = 'e1b590ae244d'
 $City = $env:HCM_CITY
 $Action = $env:HCM_ACTION
 $Name = 'hcm-worker'
@@ -355,7 +355,11 @@ function Start-Matcher($Image) {
     $workerImage = & docker inspect --format '{{.Config.Image}}' $Name 2> $null
     if ($Image -eq $workerImage) {
         $script:AiLib = 'lib-cpu'
-        Write-Host "local AI: on the processor, in the worker's own image (no NVIDIA card on this computer)"
+        if ($script:AiCpuOnly) {
+            Write-Host "local AI: on the processor, in the worker's own image (you turned the graphics card off for this computer)"
+        } else {
+            Write-Host "local AI: on the processor, in the worker's own image (no NVIDIA card on this computer)"
+        }
         Start-Sidecar $Image 'cpu' 'no-gpu' @()
     } elseif (Test-AiGpu $Image @('--gpus', 'all')) {
         Write-Host 'local AI: graphics card found'
@@ -388,6 +392,7 @@ function Start-MatcherLoop($Supervisor) {
         } elseif ($state.ai.wanted) {
             $missed = 0
             $wanted = [string]$state.ai.image
+            $script:AiCpuOnly = ($state.ai.cpuOnly -eq $true)
             $workerImage = & docker inspect --format '{{.Config.Image}}' $Name 2> $null
             if ($wanted -ceq 'worker' -and $workerImage) { $wanted = $workerImage }
             if ($wanted -cnotmatch $AiImagePattern -and $wanted -ne $workerImage) {

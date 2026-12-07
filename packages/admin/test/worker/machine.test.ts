@@ -4,7 +4,7 @@ import { WORKER_STARTER_VERSION, type WorkerMachine } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import { LOCAL_WORKER, LocalComputer } from '../../src/worker/local.js';
-import { machineOf, postProfile, versionsOf } from '../../src/worker/machine.js';
+import { machineOf, postGpu, postProfile, versionsOf } from '../../src/worker/machine.js';
 import { CITY, contentWorld } from '../content/world.js';
 
 const PROJECT = 'demo-hcm';
@@ -17,6 +17,7 @@ const MACHINE: WorkerMachine = {
     npus: [],
     backend: { matcher: 'cpu', why: 'no-gpu' },
     profile: { chosen: 'auto', active: 'full', why: 'idle' },
+    useGpu: true,
     budget: { threads: 14, memoryMb: 13_824, gpuFraction: 0.7 },
     usage: { cpuPct: 1, othersCpuPct: 2, memoryMb: 300 },
 };
@@ -87,6 +88,62 @@ describe("this computer's machine (M26)", () => {
         expect(machineOf({ machine: null })).toEqual({ kind: 'unknown' });
         expect(machineOf({ machine: { cpu: { cores: 0 } } })).toEqual({ kind: 'old' });
         expect(await postProfile(() => Promise.reject(new TypeError('Failed to fetch')), LOCAL_WORKER, 'auto')).toBeNull();
+    });
+});
+
+describe('the graphics card choice of this computer', () => {
+    it('happyPath_theChoiceIsPostedToTheWorkersGpuPathAndItsAnswerIsTheCards @S-A141-HAPPY-CPU-ONLY', async () => {
+        const world = contentWorld();
+        const posted: string[] = [];
+        const off = { ...MACHINE, useGpu: false, backend: { matcher: 'cpu', why: 'owner-no-gpu' } };
+        let answer = state(MACHINE);
+        const fetch = (url: string, init?: RequestInit): Promise<Response> => {
+            if (url === `${LOCAL_WORKER}/gpu`) {
+                posted.push(typeof init?.body === 'string' ? init.body : '');
+                answer = state(off);
+            }
+            return Promise.resolve(Response.json(answer));
+        };
+        const local = new LocalComputer(world.services, {
+            project: PROJECT,
+            functionsBase: 'https://x.invalid',
+            fetch,
+            userAgent: 'Linux',
+        });
+        local.intents.find();
+        await settle();
+        await local.intents.gpu(false);
+
+        expect(posted).toEqual(['{"use":false}']);
+        const shown = local.state.machine;
+        expect(shown.kind === 'known' ? shown.machine.useGpu : null).toBe(false);
+        local.stop();
+    });
+
+    it('badPath_aRefusedChoiceIsSaidOnTheCardAndAnOldWorkerReadsAsUsingTheCard @S-A141-BAD-CPU-ONLY', async () => {
+        const world = contentWorld();
+        let refuse = false;
+        const fetch = (url: string): Promise<Response> =>
+            url.endsWith('/gpu') && refuse
+                ? Promise.resolve(new Response('{}', { status: 400 }))
+                : Promise.resolve(Response.json(state(MACHINE)));
+        const local = new LocalComputer(world.services, {
+            project: PROJECT,
+            functionsBase: 'https://x.invalid',
+            fetch,
+            userAgent: 'Linux',
+        });
+        await local.intents.gpu(false);
+        local.intents.find();
+        await settle();
+        refuse = true;
+        await local.intents.gpu(false);
+
+        expect(local.state.machine).toEqual({ kind: 'known', machine: MACHINE, failed: true });
+        local.stop();
+        const parsed = machineOf({ machine: { ...MACHINE, useGpu: undefined } });
+        expect(parsed.kind === 'known' ? parsed.machine.useGpu : null).toBe(true);
+        expect(await postGpu(() => Promise.reject(new TypeError('Failed to fetch')), LOCAL_WORKER, true)).toBeNull();
     });
 });
 

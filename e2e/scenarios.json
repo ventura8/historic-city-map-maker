@@ -22833,6 +22833,28 @@
             "notes": "M26, 2026-12-07. Tests: functions/test/worker/remote-profile.test.ts, e2e/admin/specs/imagery/household.spec.ts, firebase/rules-tests/test/jobs.test.ts, packages/admin/test/worker/household.test.ts, packages/ui/test/admin/worker/household-profile.test.ts, pipeline/tests/unit/test_worker_remote_profile.py."
         },
         {
+            "id": "S-A141-HAPPY-CPU-ONLY",
+            "behaviour": "A141",
+            "area": "admin",
+            "path": "happy",
+            "title": "The owner turns off \"Use the graphics card\" for a computer and the local AI runs on its processor",
+            "asserts": "the card's switch posts POST /gpu {use: false} from the Hosting origin; the worker keeps gpuAllowed false in governor.json, says useGpu false and backend cpu with why owner-no-gpu, the card says the AI runs on the processor because the owner chose it, the matcher's files are the processor's and the starter runs the worker's own image on the processor without probing the card, in plain words",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "docs/research/M26-governor.md, section 7. Tests: packages/ui/test/admin/worker/machine.test.ts, packages/admin/test/worker/machine.test.ts, pipeline/tests/unit/test_governor_loop.py, test_worker_governor.py, test_ai_files.py, functions/test/worker/starter-sidecar.test.ts."
+        },
+        {
+            "id": "S-A141-BAD-CPU-ONLY",
+            "behaviour": "A141",
+            "area": "admin",
+            "path": "bad",
+            "title": "A graphics card choice from a stranger, or one that is not true or false, changes nothing, and a refusal is said on the card",
+            "asserts": "POST /gpu from another origin or without JSON is 403, a use that is not true or false is 400 and governor.json is not written; the card says the worker did not take the choice; a worker older than the choice reads as using the card",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "docs/research/M26-governor.md, section 7. Tests: packages/admin/test/worker/machine.test.ts, pipeline/tests/unit/test_worker_governor.py, test_governor_loop.py, functions/test/worker/starter-sidecar.test.ts."
+        },
+        {
             "id": "S-A142-HAPPY-VERSIONS",
             "behaviour": "A142",
             "area": "admin",

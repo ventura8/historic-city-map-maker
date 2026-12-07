@@ -34,7 +34,7 @@ set -u
 
 # This file's version: the first 12 hex digits of the SHA-256 of both starter templates with this line emptied
 # (scripts/site/src/admin/starter.ts; a test fails when the files change and it does not). The worker gets it as HCM_STARTER.
-STARTER_VERSION=74ca042fe494
+STARTER_VERSION=e1b590ae244d
 
 HCM_PROJECT='__HCM_PROJECT__'
 HCM_CITY='__HCM_CITY__'
@@ -467,7 +467,11 @@ ai_start() {
 	AI_LIB=lib
 	if [ "$1" = "$(worker_image)" ]; then
 		AI_LIB=lib-cpu
-		say "local AI: on the processor, in the worker's own image (no NVIDIA card on this computer)"
+		if [ "${AI_CPU_ONLY:-}" = 1 ]; then
+			say "local AI: on the processor, in the worker's own image (you turned the graphics card off for this computer)"
+		else
+			say "local AI: on the processor, in the worker's own image (no NVIDIA card on this computer)"
+		fi
 		ai_run "$1" cpu no-gpu
 	elif ai_probe "$1" --gpus all; then
 		say 'local AI: graphics card found'
@@ -541,6 +545,11 @@ matcher_heard() {
 }
 
 matcher_pass() {
+	# The owner's "Use the graphics card" off: the worker says so in `ai` and names its own image; this only words the start.
+	case "$1" in
+	*'"cpuOnly": true'* | *'"cpuOnly":true'*) AI_CPU_ONLY=1 ;;
+	*) AI_CPU_ONLY=0 ;;
+	esac
 	wanted=$(ai_image "$1") || {
 		say 'local AI: refused an unexpected program image'
 		return 0

@@ -223,6 +223,24 @@ with its threads and GB and why, where the local AI runs, and a line when no car
 M26 has no `machine`: the card asks to update it. Scenarios: A141 (`S-A141-HAPPY`, `S-A141-BAD-OLD-WORKER`,
 `S-A141-BAD-NO-GPU`, `S-A141-BAD-BATTERY`); tour state `worker.local-machine`.
 
+### Use the graphics card (2026-12-07)
+
+The owner asked to use a computer for jobs "but not the graphics card". Before, that took a hack on the owner's PC (hiding `nvidia-smi`
+from the starter's `PATH` with a systemd drop-in). Now the "This computer" card has a switch, **Use the graphics card** (on by
+default), per computer:
+
+- `POST /gpu {use: boolean}` answers under `/profile`'s rules (a Hosting origin, JSON; 200 and the state, 400 for a `use` that is not
+  true or false, 403 otherwise). It is kept in `governor.json` as `gpuAllowed: false` (the key is absent while on) and survives a
+  restart, a profile choice, a pause and a resume.
+- `machine.useGpu` (true for a worker older than the switch) is what the card shows. `backends.choose(..., gpu_allowed=False)` returns
+  `cpu` with `why: owner-no-gpu`, whatever cards and images there are; the matcher's budget yields the card like `gpu-busy`.
+- The worker's matcher files follow it (`ai_files.ChosenFiles`): off, they are the processor's pins (`pins-cpu.json`, `lib-cpu`) and
+  the worker names its own image, `worker`, so the starter pulls nothing and probes no card. Switching on again goes back to the
+  computer's own variant; what the other variant lacks is fetched once. `/state`'s `ai` carries `cpuOnly: true` while off, which only
+  words the starter's line ("you turned the graphics card off for this computer"). Starter version `e1b590ae244d`.
+- The card says plainly that the local AI runs on the processor because the owner chose it, and how to turn the card back on
+  (`adminWorkerLocal.machine.ownerNoGpu`, ro and en). Scenarios `S-A141-HAPPY-CPU-ONLY`, `S-A141-BAD-CPU-ONLY`.
+
 `HCM_GOVERNOR=off` leaves a worker ungoverned: only the tests' own process uses it (a governed test would renice pytest
 and set GDAL's options for every later test).
 

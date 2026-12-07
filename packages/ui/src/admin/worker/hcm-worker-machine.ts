@@ -9,7 +9,9 @@
 import { DEFAULT_LOCALE, WORKER_PROFILE_CHOICES, type Locale, type WorkerMachine, type WorkerProfileChoice } from '@hcm/shared';
 import { translateAdminWorkerLocal, type AdminWorkerLocalKey } from '@hcm/shared/admin-worker-local';
 import { css, html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { live } from 'lit/directives/live.js';
 
+import { defineHcmSwitch } from '../../components/switch.js';
 import { defineOnce } from '../../components/internal.js';
 import { defineWorkerVersions } from './hcm-worker-versions.js';
 import { workerStyles } from './worker-element.js';
@@ -45,6 +47,12 @@ class HcmWorkerMachine extends LitElement {
 
             p {
                 margin: 0;
+            }
+
+            .gpu-choice {
+                display: flex;
+                align-items: center;
+                gap: 12px;
             }
         `,
     ];
@@ -109,6 +117,13 @@ class HcmWorkerMachine extends LitElement {
         </p>`;
     }
 
+    /** Why the AI is on the processor when it is not the card's being busy: the owner's own choice, else no card it can reach. */
+    #noGpu(machine: WorkerMachine): TemplateResult {
+        const { matcher, why } = machine.backend;
+        const key = why === 'owner-no-gpu' ? 'adminWorkerLocal.machine.ownerNoGpu' : 'adminWorkerLocal.machine.noGpu';
+        return matcher === 'cpu' && why !== 'gpu-busy' ? html`<p>${this.#t(key)}</p>` : html``;
+    }
+
     #known(machine: WorkerMachine, failed: boolean): TemplateResult {
         const { budget, profile } = machine;
         const amounts = { threads: String(budget.threads), memory: gigabytes(budget.memoryMb) };
@@ -120,14 +135,21 @@ class HcmWorkerMachine extends LitElement {
                 .value=${profile.chosen}
                 @hcm-change=${(event: CustomEvent<{ value: WorkerProfileChoice }>) => void this.local?.intents.profile(event.detail.value)}
             ></hcm-segmented-button>
+            <label class="gpu-choice">
+                <hcm-switch
+                    .checked=${live(machine.useGpu)}
+                    label=${this.#t('adminWorkerLocal.machine.useGpu')}
+                    @hcm-change=${(event: CustomEvent<{ checked: boolean }>) => void this.local?.intents.gpu(event.detail.checked)}
+                ></hcm-switch>
+                ${this.#t('adminWorkerLocal.machine.useGpu')}
+            </label>
             <div role="status" data-machine=${profile.active}>
                 <p>
                     ${this.#t(`adminWorkerLocal.machine.active.${profile.active}`, amounts)}
                     ${this.#t(`adminWorkerLocal.machine.why.${profile.why}`)}
                 </p>
                 <p>${this.#t(`adminWorkerLocal.machine.matcher.${machine.backend.matcher}`)}</p>
-                ${machine.backend.matcher === 'cpu' && machine.backend.why !== 'gpu-busy' ? html`<p>${this.#t('adminWorkerLocal.machine.noGpu')}</p>` : nothing}
-                ${machine.gpus.some((gpu) => gpu.why === 'no-driver') ? this.#noDriver() : nothing}
+                ${this.#noGpu(machine)} ${machine.gpus.some((gpu) => gpu.why === 'no-driver') ? this.#noDriver() : nothing}
                 ${failed ? html`<p class="note">${this.#t('adminWorkerLocal.machine.failed')}</p>` : nothing}
             </div>`;
     }
@@ -136,6 +158,7 @@ class HcmWorkerMachine extends LitElement {
 /** Registers `<hcm-worker-machine>` (the `worker-local` chunk's `defineWorkerLocal` calls it); again, a no-op. */
 export function defineWorkerMachine(registry: CustomElementRegistry = customElements): void {
     defineWorkerVersions(registry);
+    defineHcmSwitch(registry);
     defineOnce(registry, HCM_WORKER_MACHINE_TAG, HcmWorkerMachine);
 }
 

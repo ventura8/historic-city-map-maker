@@ -65,6 +65,13 @@ def _on_npu(signals: Signals, images: frozenset[Matcher]) -> Backend | None:
     return Backend("openvino-npu") if usable and "openvino-npu" in images else None
 
 
+def place(signals: Signals, budget: Budget, images: frozenset[Matcher], gpu_allowed: bool) -> Backend:
+    """`choose`, but the owner's "Use the graphics card" off puts the matcher on the processor (`owner-no-gpu`); paused still says off."""
+    if gpu_allowed or budget.profile == "paused":
+        return choose(signals, budget, images)
+    return Backend("cpu", "owner-no-gpu")
+
+
 def choose(signals: Signals, budget: Budget, images: frozenset[Matcher] = IMAGES) -> Backend:
     """The best place the budget allows now."""
     if budget.profile == "paused":

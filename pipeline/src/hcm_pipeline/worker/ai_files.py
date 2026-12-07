@@ -274,3 +274,38 @@ class AiFiles:
             return False
         replace_durably(part, path)
         return True
+
+
+def processor_files(root: Path, client: httpx.Client) -> AiFiles:
+    """The processor's sidecar files (`pins-cpu.json`, `lib-cpu`), whatever this computer's own variant is."""
+    return AiFiles(root, client, PINS_CPU, LIB_CPU)
+
+
+class ChosenFiles:
+    """The files of the sidecar this request needs: the processor's while the owner has the graphics card turned off ("Use the graphics
+    card", 2026-12-07), else this computer's own. Switching fetches what the other variant lacks, once; the starter then runs the worker's
+    own image for the processor, so no 10 GB image is pulled for a computer that will not use its card."""
+
+    def __init__(self, own: AiFiles, processor: AiFiles, processor_only: Callable[[], bool]) -> None:
+        self._own, self._processor, self._only = own, processor, processor_only
+
+    def _now(self) -> AiFiles:
+        return self._processor if self._only() else self._own
+
+    @property
+    def image(self) -> str:
+        return self._now().image
+
+    @property
+    def tick(self) -> Callable[[], None]:
+        return self._now().tick
+
+    @tick.setter
+    def tick(self, value: Callable[[], None]) -> None:
+        self._own.tick = self._processor.tick = value
+
+    def ready(self) -> bool:
+        return self._now().ready()
+
+    def ensure(self) -> None:
+        self._now().ensure()

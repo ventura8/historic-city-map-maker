@@ -31,7 +31,7 @@ import {
 import type { ContentServices } from '../content/services.js';
 import { Store } from '../state/store.js';
 import { LOCAL_KEY } from './local-key.js';
-import { UNKNOWN_MACHINE, machineOf, postProfile, versionsOf, type MachineView, type VersionsView } from './machine.js';
+import { UNKNOWN_MACHINE, machineOf, postGpu, postProfile, versionsOf, type MachineView, type VersionsView } from './machine.js';
 
 export { LOCAL_KEY } from './local-key.js';
 
@@ -80,6 +80,8 @@ export interface LocalIntents {
     command(): Promise<void>;
     /** M26: the owner's profile for this computer, posted to its worker. */
     profile(choice: WorkerProfileChoice): Promise<void>;
+    /** "Use the graphics card" for this computer, posted to its worker. */
+    gpu(use: boolean): Promise<void>;
 }
 
 /** What the worker's `GET /state` answers that matters here. */
@@ -183,6 +185,7 @@ export class LocalComputer {
             stop: () => this.#stop(),
             command: () => this.#mint(),
             profile: (choice) => this.#profile(choice),
+            gpu: (use) => this.#gpu(use),
         };
     }
 
@@ -357,6 +360,18 @@ export class LocalComputer {
             this.#cell.update({ machine: answered });
         } else if (machine.kind === 'known') {
             this.#services.log.warn('the worker did not take the profile', { choice });
+            this.#cell.update({ machine: { ...machine, failed: true } });
+        }
+    }
+
+    /** "Use the graphics card" posted to this computer's worker; its answer is the card's at once, a refusal is said on the card. */
+    async #gpu(use: boolean): Promise<void> {
+        const answered = await postGpu(this.#options.fetch, LOCAL_WORKER, use);
+        const machine = this.#cell.state.machine;
+        if (answered !== null) {
+            this.#cell.update({ machine: answered });
+        } else if (machine.kind === 'known') {
+            this.#services.log.warn('the worker did not take the graphics card choice', { use });
             this.#cell.update({ machine: { ...machine, failed: true } });
         }
     }

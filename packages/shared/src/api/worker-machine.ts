@@ -52,6 +52,8 @@ export const workerMachineSchema = z.object({
     gpus: z.array(z.object({ ...acceleratorFields, vramMb: megabytes })).max(16),
     npus: z.array(z.object(acceleratorFields)).max(16),
     backend: z.object({ matcher: z.enum(WORKER_MATCHERS), why: word.optional() }),
+    /** The owner's "Use the graphics card" for this computer (on unless they turned it off; a worker older than it says nothing: on). */
+    useGpu: z.boolean().default(true),
     profile: z.object({
         chosen: z.enum(WORKER_CHOSEN),
         active: z.enum(WORKER_PROFILES),
