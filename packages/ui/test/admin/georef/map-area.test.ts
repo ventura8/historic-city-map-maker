@@ -119,7 +119,7 @@ describe('the georeferencer page with the Map area tool', () => {
         cleanup();
         const noScan = await georefPage(georefState({ areaTool: true, version: { ...VERSION, scan: null } }));
 
-        expect(text).toContain('already has a map area saved');
+        expect(text).toContain('A map area is saved here');
         expect(text).toContain('That area was not kept');
         expect(deepAll(noScan.element, '.area-panel')).toHaveLength(0);
         expect(button(noScan.element, 'Map area').hasAttribute('disabled')).toBe(true);
