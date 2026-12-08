@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 223 | 2449 | 1070 | 1379 | 2383 | 66 | 649 |
+| 223 | 2451 | 1071 | 1380 | 2385 | 66 | 649 |
 
 ## Viewer
 
@@ -144,8 +144,10 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-V08-BAD-SHORT-WINDOW` | V08 | bad | On a landscape phone the lightbox fits the whole photo on an opaque scrim | 915 x 412: the loaded full image lies inside the lightbox stage (not cropped); the scrim beside it is black, so the photo sheet and the menu do not show through | e2e-viewer | exists | `e2e/specs/viewer/photos.spec.ts` |
 | `S-V09-HAPPY` | V09 | happy | Deep links restore state and Share copies the URL | #photo= and #layers=&view= restore state; Share copies the URL | e2e-viewer | exists | `e2e/specs/viewer/deep-links.spec.ts` |
 | `S-V09-HAPPY-LEGACY-HASH` | V09 | happy | A link from the old site opens the same view | #15.5/44.4271/26.0853/90/!a3!p2 -> camera at that view; the hash is rewritten in the v1 form; layer codes ignored | e2e-viewer | exists | `e2e/specs/viewer/deep-links.spec.ts` |
+| `S-V09-HAPPY-PASTED-LAYER-LINK` | V09 | happy | A layer link pasted into a tab that already shows the map opens that layer at its year | an open map, then the hash set to <view>&layers=<id> (hashchange) -> the layer is on, the timeline at its year, and the hash keeps layers=<id> | e2e-viewer | exists | `e2e/specs/viewer/deep-link-query.spec.ts` |
 | `S-V09-HAPPY-QUERY-LAYER` | V09 | happy | A layer named in the link's query opens on, at its year, and the link round-trips | ?layer=<id>#<view> on first load -> the layer is on, the timeline at its year, the query moves into the hash (layers=), and the address bar's link opens the same state in a fresh page | e2e-viewer | exists | `e2e/specs/viewer/deep-link-query.spec.ts` |
 | `S-V09-BAD-MALFORMED-HASH` | V09 | bad | A malformed hash falls back to defaults | malformed hash -> defaults | e2e-viewer | exists | `e2e/specs/viewer/deep-links.spec.ts` |
+| `S-V09-BAD-PASTED-LINK-WITHOUT-LAYERS` | V09 | bad | A link without layers pasted over a layer link goes back to the default layers | a map opened on a layer, then the hash set to a view without layers= (hashchange) -> the timeline is back at today and the hash carries no layers=; before the fix the previous link's layer stayed on | e2e-viewer | exists | `e2e/specs/viewer/deep-link-query.spec.ts` |
 | `S-V09-BAD-SHARE-FAILED` | V09 | bad | A refused clipboard without Web Share says the link could not be copied | the toast share.failed shows; the URL, the view and the open sheet are unchanged | e2e-viewer | exists | `e2e/specs/viewer/deep-links.spec.ts` |
 | `S-V09-BAD-UNKNOWN-LAYER` | V09 | bad | An unknown or unpublished layer in a link opens the map without it and says so | layers= or ?layer= naming an id the manifest does not have -> the map opens on today and a message (error.unknownLayer, ro and en) says the layer is missing and where to pick one | e2e-viewer | exists | `e2e/specs/viewer/deep-link-query.spec.ts` |
 | `S-V09-BAD-UNKNOWN-PHOTO` | V09 | bad | An unknown photo id in the hash shows a toast | unknown photo id -> toast | e2e-viewer | exists | `e2e/specs/viewer/deep-links.spec.ts` |
