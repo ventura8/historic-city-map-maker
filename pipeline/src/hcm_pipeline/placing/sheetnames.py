@@ -8,6 +8,8 @@ The schemes, tried on each name's stem, the first one most names agree on wins:
 - `r1c2` (row 1, column 2), `3_7` or `03-07` (row, column), `C12` (a letter row and a number column), all counted from 1;
 - a sheet number with a quadrant letter `A` to `D` (`12A`, `12-b`): sheet 12's top left, top right, bottom left and bottom right quarter,
   on a grid twice as fine;
+- four quadrant folders (`1_quadrat` … `4_quadrat`, `Quadrant I` … `IV`): a 2 x 2 super-grid of blocks, each folder's files in natural
+  order filling its block (`quadrants`; the seams choose each block's row order and column direction);
 - folders as rows (`row1/…`, `row2/…`), each folder's files in natural order its columns;
 - else the natural order (`img003`, a PDF's page numbers): each name's index, its columns not known (`col_candidates`); a name with
   words the others lack (`10_Registru` among `12`, `13`) is a title, index or legend page and is left unread (`titled`).
@@ -25,6 +27,7 @@ from pathlib import PurePosixPath
 from typing import Final
 
 from hcm_pipeline.archive import grammar
+from hcm_pipeline.placing import quadrants
 from hcm_pipeline.placing.gridscheme import QUARTER_ORDERS
 
 # A scheme must read at least this share of the names (the rest are foreign sheets, an index, a legend).
@@ -56,6 +59,7 @@ class NameGrid:
     source: str
     unread: tuple[int, ...] = ()
     nameless: tuple[int, ...] = ()
+    blocks: tuple[quadrants.Block, ...] = ()
 
     @property
     def named(self) -> bool:
@@ -192,6 +196,19 @@ def _folders(names: Sequence[str]) -> NameGrid | None:
     return _grid(_folder_cells(rows), len(names), "name")
 
 
+def _quadrant_folders(names: Sequence[str], aspect: float) -> NameGrid | None:
+    """Four (or at least two) quadrant folders as a 2 x 2 super-grid of blocks, each folder's files in natural order in its block on
+    the columns its count and the sheets' shape make likeliest (`quadrants`)."""
+    parents = sorted({_parent(name) for name in names}, key=_natural_key)
+    found = quadrants.folders_of(parents)
+    if found is None:
+        return None
+    members = {quadrant: _folder_row(names, parents[position]) for position, quadrant in found.items()}
+    cols = col_candidates(max(map(len, members.values())), aspect)[0]
+    blocks = tuple(quadrants.blocks_of(members, cols))
+    return replace(_grid(quadrants.default_cells(blocks), len(names), "name"), blocks=blocks)
+
+
 def _folder_cells(rows: Sequence[Sequence[int]]) -> dict[int, Cell]:
     found: dict[int, Cell] = {}
     for row, members in enumerate(rows):
@@ -285,7 +302,8 @@ def grid_of(names: Sequence[str], aspect: float = 1.0) -> NameGrid:
     """The grid the names give: a city's Seria/Coloana grid, an explicit scheme, quadrants, folders as rows; else the natural order on
     the likeliest columns."""
     stems = [_stem(name) for name in names]
-    for found in (city(names), _folder_grid(names), _explicit(stems), _quadrants(stems), _folders(names)):
+    found_quadrants = _quadrant_folders(names, aspect)
+    for found in (city(names), _folder_grid(names), _explicit(stems), _quadrants(stems), found_quadrants, _folders(names)):
         if found is not None:
             return found
     return ordered(names, col_candidates(order_count(names), aspect)[0])

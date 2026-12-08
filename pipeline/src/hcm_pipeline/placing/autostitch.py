@@ -21,11 +21,11 @@ from typing import Final
 
 import numpy
 
-from hcm_pipeline.placing import bundle, featured, jigsaw, sheetnames
+from hcm_pipeline.placing import bundle, featured, jigsaw, quadrants, sheetnames
 from hcm_pipeline.placing.canvas_window import Tile
 from hcm_pipeline.placing.quality import Measures, Quality, judged
 from hcm_pipeline.placing.seams import ABUT_RMS_PX, STRONG_SCORE, Seam, seam_of
-from hcm_pipeline.placing.sheetwork import Part, allowed, cell_of, on_cell, read_parts
+from hcm_pipeline.placing.sheetwork import Part, allowed, at_true_size, cell_of, on_cell, read_parts, true_size
 from hcm_pipeline.placing.streets import UInt8Array
 
 ORIENT_GAIN: Final = 0.2
@@ -54,17 +54,28 @@ class Plan:
     out: dict[int, str] = field(default_factory=dict)
     fixed: dict[tuple[int, int], tuple[float, float]] = field(default_factory=dict)
     angles: dict[int, float] = field(default_factory=dict)
+    # Sheets stretched to the cell (`sheetwork.on_cell`): the features' and the edges' layouts are measured so; the names' and the
+    # seams' on each sheet's true size (`sheetwork.true_size`).
+    stretched: bool = False
     _images: dict[tuple[int, int], UInt8Array] = field(default_factory=dict)
 
     def image(self, index: int, variant: int | None = None) -> UInt8Array:
-        """The sheet on the cell in `variant` (its own by default); only its own variant is kept (a trial one is made each time)."""
+        """The sheet on the cell's scale in `variant` (its own by default), whole and never stretched (`sheetwork.true_size`); only its
+        own variant is kept (a trial one is made each time)."""
         chosen = self.variants[index] if variant is None else variant
         if chosen != self.variants[index]:
-            return on_cell(self.parts[index], chosen, self.cell)
+            return self._drawn(index, chosen)
         key = (index, chosen)
         if key not in self._images:
-            self._images[key] = on_cell(self.parts[index], chosen, self.cell)
+            self._images[key] = self._drawn(index, chosen)
         return self._images[key]
+
+    def _drawn(self, index: int, variant: int) -> UInt8Array:
+        return (on_cell if self.stretched else at_true_size)(self.parts[index], variant, self.cell)
+
+    def size(self, index: int) -> tuple[int, int]:
+        """The sheet's size on the cell's scale as its seams were measured (width, height)."""
+        return self.cell if self.stretched else true_size(self.parts[index], self.variants[index], self.cell)
 
     def turn(self, index: int, variant: int) -> None:
         self._images.pop((index, self.variants[index]), None)
@@ -168,10 +179,11 @@ def tiles_of(plan: Plan, positions: Mapping[int, tuple[float, float]], longest: 
     low = places.min(axis=0)
     span = places.max(axis=0) - low + numpy.array(plan.cell)
     factor = min(_native(plan), longest / float(span.max()))
-    width, height = max(1, round(plan.cell[0] * factor)), max(1, round(plan.cell[1] * factor))
     found = []
     for index, (x, y) in positions.items():
         part = plan.parts[index]
+        size = plan.size(index)
+        width, height = max(1, round(size[0] * factor)), max(1, round(size[1] * factor))
         left, top = round((x - low[0]) * factor), round((y - low[1]) * factor)
         tile = Tile(part.path, part.box, plan.variants[index], left, top, width, height, plan.angles.get(index, 0.0), part.frame)
         found.append((index, tile))
@@ -199,6 +211,27 @@ def _best_order(plan: Plan, names: Sequence[str]) -> sheetnames.NameGrid:
     return best
 
 
+def _best_blocks(plan: Plan, grid: sheetnames.NameGrid) -> sheetnames.NameGrid:
+    """Quadrant folders' blocks each on the row order and column direction whose own seams join best (`quadrants.best_cells`); every
+    seam is measured once however many options share it."""
+    cache: dict[tuple[int, int, str], Seam] = {}
+
+    def support(cells: Mapping[int, Cell], members: frozenset[int]) -> float:
+        at = {cell: index for index, cell in cells.items() if index not in plan.out}
+        pairs = [pair for (row, col), index in at.items() for pair in _neighbours(at, index, row, col) if members & set(pair[:2])]
+        return _support([_cached(cache, plan, pair) for pair in pairs])
+
+    cells = quadrants.best_cells(grid.blocks, support)
+    plan.cells = cells
+    return replace(grid, cells=cells)
+
+
+def _cached(cache: dict[tuple[int, int, str], Seam], plan: Plan, pair: tuple[int, int, str]) -> Seam:
+    if pair not in cache:
+        cache[pair] = measured(plan, pair)
+    return cache[pair]
+
+
 def _counted(plan: Plan) -> int:
     """The sheets that are part of the map: all but the blank pages and those the owner marked out."""
     return len(plan.parts) - sum(reason in {"blank", "not-part"} for reason in plan.out.values())
@@ -212,13 +245,19 @@ def _held(answer: bundle.Solved) -> int:
     return len(placed) if len(placed) <= 1 else len(placed & touched)
 
 
-def _measures(plan: Plan, seams: Sequence[Seam], answer: bundle.Solved) -> Measures:
+def _measures(plan: Plan, seams: Sequence[Seam], answer: bundle.Solved, by_frames: bool = False) -> Measures:
     """What the verdict reads. Every seam the bundle did not keep (missing, or dropped as disagreeing) scores 0, so a grid whose
-    neighbours mostly say nothing is never `good` however well its few strong seams agree (M20 §19.5)."""
+    neighbours mostly say nothing is never `good` however well its few strong seams agree (M20 §19.5). With `by_frames` (sheets cut
+    at their neat lines on a named grid, `bundle.confirmed`) the neat lines place every sheet: each counts as placed, and a seam that
+    says nothing is no evidence either way (only one that contradicts the grid scores 0). The 1911-1914 cadastral plan's 113 framed
+    sheets were judged `poor` with 19 % "joined" because a blank edge's missing seam counted against sheets the frames had placed
+    exactly (2026-12-08)."""
     residuals = [max(residual, seam.rms) for seam, residual in zip(answer.kept, answer.residuals, strict=True)]
-    scores = [seam.score for seam in answer.kept] + [0.0] * (len(seams) - len(answer.kept))
+    unkept = len(answer.dropped) if by_frames else len(seams) - len(answer.kept)
+    scores = [seam.score for seam in answer.kept] + [0.0] * unkept
     moved = max(answer.moved.values(), default=0.0)
-    return Measures(_held(answer), _counted(plan), scores, residuals, moved)
+    placed = len(answer.positions) if by_frames else _held(answer)
+    return Measures(placed, _counted(plan), scores, residuals, moved)
 
 
 def _marked(seams: Sequence[Seam], dropped: Sequence[Seam]) -> tuple[Seam, ...]:
@@ -236,7 +275,8 @@ def solved(plan: Plan, grid: sheetnames.NameGrid, named_places: bool = False) ->
     from_order = set(cells) if grid.source == "order" else set()
     on_cells = _on_cells(plan, seams, named_places)
     answer = bundle.confirmed(cells, seams, plan.cell) if on_cells else bundle.solve(cells, seams, plan.cell, from_order)
-    return Proposal(plan, grid, _marked(seams, answer.dropped), answer, judged(_measures(plan, seams, answer)))
+    by_frames = on_cells and neat_lined(plan.parts)
+    return Proposal(plan, grid, _marked(seams, answer.dropped), answer, judged(_measures(plan, seams, answer, by_frames)))
 
 
 def initial_out(parts: Sequence[Part], grid: sheetnames.NameGrid) -> dict[int, str]:
@@ -291,6 +331,8 @@ def _chosen(plan: Plan, names: Sequence[str], grid: sheetnames.NameGrid) -> shee
     """The names' grid with what the seams decide (the column count of names in order); a city grid's quarters as printed."""
     if grid.source == "order":
         return _best_order(plan, names)
+    if grid.blocks:
+        return _best_blocks(plan, grid)
     printed = sheetnames.city(names, PRINTED_ORDER)
     if printed is None:
         return grid
@@ -323,7 +365,7 @@ def from_features(parts: Sequence[Part], cell: tuple[int, int], out: Mapping[int
     if found is None:
         return None
     variants = {part.index: found.variants.get(part.index, allowed(part, cell)[0]) for part in parts}
-    plan = Plan(list(parts), _cells_of(found.positions, cell), variants, cell, dict(out), angles=found.angles)
+    plan = Plan(list(parts), _cells_of(found.positions, cell), variants, cell, dict(out), angles=found.angles, stretched=True)
     left = tuple(index for index in found.left_out if index not in out)
     answer = bundle.Solved(found.positions, found.kept, found.residuals, found.dropped, left, dict.fromkeys(found.positions, 0.0))
     grid = sheetnames.NameGrid(dict(plan.cells), _extent(plan.cells, 0), _extent(plan.cells, 1), "seam")
@@ -377,7 +419,7 @@ def _edges(parts: Sequence[Part], cell: tuple[int, int], out: Mapping[int, str])
 
 def _edge_proposal(edges: _Edges, cells: dict[int, Cell], order: jigsaw.Order) -> Proposal:
     """The layout on `cells`, every neighbour pair's seam read from the edges, judged like any other."""
-    plan = Plan(list(edges.parts), cells, dict(edges.variants), edges.cell, dict(edges.out))
+    plan = Plan(list(edges.parts), cells, dict(edges.variants), edges.cell, dict(edges.out), stretched=True)
     seams = [_edge_seam(edges.tables, order, pair, edges.cell) for pair in plan.pairs()]
     answer = bundle.solve(cells, seams, edges.cell, set(cells))
     grid = sheetnames.NameGrid(dict(cells), _extent(cells, 0), _extent(cells, 1), "seam")

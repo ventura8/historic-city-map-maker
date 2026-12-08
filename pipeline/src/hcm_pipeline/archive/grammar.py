@@ -12,6 +12,8 @@ A small library of name grammars, none tied to one city:
 - `folder-row`: the row in the folder's name (`Seria 11/`) and the column in the file's (`C`, or `C1` for C'); words after it are odd.
 - `international-1m`: the international 1:1,000,000 scheme and its subdivisions (`L-35-12-A-b`).
 - `row-col`: two numbers (`12-07`, `r12c07`).
+- `quadrant folder`: a folder named for one quarter of the map (`1_quadrat`, `Quadrant II`, `cadran 3`), numbered as a plane's
+  quadrants are: I north-east, II north-west, III south-west, IV south-east (`quadrant_of`, `QUADRANT_BLOCKS`).
 
 A grammar is accepted for a set of sheets by `accepts` (§2.3): at least 80 % of the folder's rasters parse, the cells are one connected
 set, and their pixel sizes agree. What a sheet's cell means on the ground is the grid solve's (§3 b), not this module's. A file with no
@@ -43,6 +45,13 @@ _FOLDER_COL: Final = re.compile(r"^([A-Z])(?:(1)\s*|\s+|$)(.*)$", re.IGNORECASE)
 _INTERNATIONAL: Final = re.compile(r"^([A-V])-(\d{1,2})(?:-(\d{1,3}))?(?:-([A-D]))?(?:-([a-d]))?$", re.IGNORECASE)
 _ROW_COL: Final = re.compile(r"^r?(\d{1,3})[-_ c](\d{1,3})$", re.IGNORECASE)
 _TWO_DIGITS: Final = 100
+# A quarter of the map as a folder: its number (1-4 or I-IV) before or after the word, in Romanian, German, Italian or English.
+_QUADRANT_FOLDER: Final = re.compile(
+    r"^(?:(?P<before>[1-4]|IV|I{1,3})[\s_.-]*)?(?:quadrat|quadrant|cadran|quadrante)\w*(?:[\s_.-]*(?P<after>[1-4]|IV|I{1,3}))?$", re.IGNORECASE
+)
+_ROMAN: Final = {"I": 1, "II": 2, "III": 3, "IV": 4}
+# Each quadrant's block (row, column) on the 2 x 2 super-grid: I north-east, II north-west, III south-west, IV south-east.
+QUADRANT_BLOCKS: Final = {1: (0, 1), 2: (0, 0), 3: (1, 0), 4: (1, 1)}
 # A letter the grid does not use (J, Q): no column at all.
 NO_COLUMN: Final = -1000
 _CENTURY: Final = 1900
@@ -136,6 +145,15 @@ def parse_international(stem: str) -> Cell | None:
 def parse_row_col(stem: str) -> Cell | None:
     match = _ROW_COL.match(stem)
     return None if match is None else Cell("row-col", int(match.group(1)), int(match.group(2)))
+
+
+def quadrant_of(folder: str) -> int | None:
+    """The quadrant (1-4) a folder's name gives (`2_quadrat`, `Quadrant IV`, `cadran-3`), or None (no word, or no single number)."""
+    match = _QUADRANT_FOLDER.match(folder.strip())
+    if match is None or (match.group("before") is None) == (match.group("after") is None):
+        return None
+    number = (match.group("before") or match.group("after")).upper()
+    return int(number) if number.isdigit() else _ROMAN[number]
 
 
 def parse(path: str) -> Cell | None:

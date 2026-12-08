@@ -91,8 +91,20 @@ def name_of(scheme: str, row: int, col: int, spec: SheetsSpec) -> str:
         "folders": f"row{row + 1}/{col + 1}.tif",
         "img": f"img{number:03d}.tif",
         "page": f"page{number}.tif",
+        "quadrat": quadrat_name(row, col, spec),
     }
     return names[scheme]
+
+
+def quadrat_name(row: int, col: int, spec: SheetsSpec) -> str:
+    """The sheet in a quadrant folder (`2_quadrat/img207.tif`): quadrants I north-east to IV south-east, each half the grid, its sheets
+    numbered row by row outward from the map's centre (a western quadrant right to left, a northern one bottom up)."""
+    half_rows, half_cols = spec.rows // 2, spec.cols // 2
+    north, west = row < half_rows, col < half_cols
+    quadrant = {(True, False): 1, (True, True): 2, (False, True): 3, (False, False): 4}[(north, west)]
+    inner_row = half_rows - 1 - row if north else row - half_rows
+    inner_col = half_cols - 1 - col if west else col - half_cols
+    return f"{quadrant}_quadrat/img{quadrant * 100 + inner_row * half_cols + inner_col + 1:03d}.tif"
 
 
 def foreign_name(scheme: str, index: int, spec: SheetsSpec) -> str:

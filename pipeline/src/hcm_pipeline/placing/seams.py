@@ -10,7 +10,9 @@ line one pixel off still correlates, and repeated hatching is smoothed into the 
   the whole overlap after alignment (the best scoring width wins), and its `rms` how far the aligned overlaps still disagree: their
   phase correlation (`cv2.phaseCorrelate`, Hanning window) beyond the sub-pixel part.
 - **Abutting** (overlap 0: atlas pages cut on a printed grid): the sheets' frame-cropped edges continue each other's lines: the ink
-  profiles along the edges, shifted up to `SLACK_SHARE`, correlated.
+  profiles along the edges (a band of `EDGE_SHARE` of the width, lightly smoothed), shifted up to `SLACK_SHARE`, correlated. A dark
+  band at the very edge (the scanner's background or the paper's shadow the content box kept) is stepped over first (`inset`): on the
+  1895-1899 plan the outermost 3 pixels were that band and two thirds of the abutting seams said nothing (2026-12-08).
 
 The better of the two is the seam: `strong` from `STRONG_SCORE`, `weak` from `WEAK_SCORE`, else `missing` (it says nothing). A seam
 below is a right seam of the sheets transposed.
@@ -36,6 +38,13 @@ TEMPLATE_MIN_PX: Final = 6
 SLACK_SHARE: Final = 0.08
 DISTANCE_CLIP: Final = 12.0
 EDGE_PX: Final = 3
+EDGE_SHARE: Final = 0.015
+# The dark band stepped over at an edge: at most this share of the width, its columns darker than this share of the edge's paper.
+INSET_SHARE: Final = 0.03
+INSET_DARK: Final = 0.8
+# The edge strip `inset` reads its usual column from.
+EDGE_STRIP_SHARE: Final = 0.1
+SMOOTH_PX: Final = 3
 MIN_COMMON_PX: Final = 8
 STRONG_SCORE: Final = 0.6
 WEAK_SCORE: Final = 0.3
@@ -120,7 +129,8 @@ class Geometry:
 
 
 def _match(search: numpy.ndarray, template: numpy.ndarray) -> tuple[float, float, float]:
-    if float(template.std()) < MIN_SPREAD or float(search.std()) < MIN_SPREAD:
+    small = search.shape[0] < template.shape[0] or search.shape[1] < template.shape[1]
+    if small or float(template.std()) < MIN_SPREAD or float(search.std()) < MIN_SPREAD:
         return 0.0, 0.0, 0.0
     return _peak(cv2.matchTemplate(search, template, cv2.TM_CCOEFF_NORMED))
 
@@ -128,10 +138,10 @@ def _match(search: numpy.ndarray, template: numpy.ndarray) -> tuple[float, float
 def common(a: UInt8Array, b: UInt8Array, dx: int, dy: int) -> tuple[UInt8Array, UInt8Array] | None:
     """The two sheets' pixels over their common area when `b` lies at (`dx`, `dy`) from `a`, or None when it is too thin."""
     height, width = a.shape
-    left, top, bottom = max(0, dx), max(0, dy), min(height, dy + b.shape[0])
-    if width - left < MIN_COMMON_PX or bottom - top < MIN_COMMON_PX:
+    left, top, bottom, right = max(0, dx), max(0, dy), min(height, dy + b.shape[0]), min(width, dx + b.shape[1])
+    if right - left < MIN_COMMON_PX or bottom - top < MIN_COMMON_PX:
         return None
-    return a[top:bottom, left:width], b[top - dy : bottom - dy, left - dx : width - dx]
+    return a[top:bottom, left:right], b[top - dy : bottom - dy, left - dx : right - dx]
 
 
 def _residual(first: UInt8Array, second: UInt8Array, fraction: tuple[float, float]) -> float:
@@ -173,13 +183,36 @@ def overlapping(a: UInt8Array, b: UInt8Array, ia: int, ib: int) -> Seam:
 
 def _profile(strip: UInt8Array) -> FloatArray:
     ink = 255.0 - strip.astype(numpy.float64).mean(axis=1)
-    return numpy.asarray(ink - ink.mean(), numpy.float64)
+    smooth = numpy.convolve(ink, numpy.ones(SMOOTH_PX) / SMOOTH_PX, "same") if len(ink) >= SMOOTH_PX else ink
+    return numpy.asarray(smooth - smooth.mean(), numpy.float64)
+
+
+def inset(edge: UInt8Array, limit: int) -> int:
+    """How many columns from the edge (column 0 is the outermost) are a dark band to step over: the scanner's background or the
+    paper's shadow, each column darker than `INSET_DARK` of the edge's usual column; at most `limit`."""
+    means = edge.astype(numpy.float64).mean(axis=0)
+    usual = float(numpy.median(means))
+    found = 0
+    while found < min(limit, len(means) - 1) and means[found] < INSET_DARK * usual:
+        found += 1
+    return found
+
+
+def _band(image: UInt8Array, right: bool) -> UInt8Array:
+    """The edge band whose ink profile is compared: `EDGE_SHARE` of the width (at least `EDGE_PX`) inside the dark band, if any."""
+    width = image.shape[1]
+    span = max(EDGE_PX, round(EDGE_SHARE * width))
+    strip = max(span + 1, round(EDGE_STRIP_SHARE * width))
+    edge = image[:, width - strip :][:, ::-1] if right else image[:, :strip]
+    skip = inset(edge, max(1, round(INSET_SHARE * width)))
+    return edge[:, skip : skip + span]
 
 
 def abutting(a: UInt8Array, b: UInt8Array, ia: int, ib: int) -> Seam:
     """`b` against `a`'s right edge with no overlap: its vertical shift where the edges' ink profiles continue best."""
     geometry = Geometry(a.shape[1], a.shape[0])
-    left, right = _profile(a[:, -EDGE_PX:]), _profile(b[:, :EDGE_PX])
+    length = min(a.shape[0], b.shape[0])
+    left, right = _profile(_band(a[:length], right=True)), _profile(_band(b[:length], right=False))
     shifts = range(-geometry.slack, geometry.slack + 1)
     scores = [_shifted(left, right, shift) for shift in shifts]
     best = int(numpy.argmax(scores))

@@ -190,3 +190,22 @@ def on_cell(part: Part, variant: int, cell: tuple[int, int]) -> UInt8Array:
     """The working copy turned by `variant` and stretched to the cell."""
     picture = oriented(part.image, variant)
     return numpy.asarray(cv2.resize(picture, cell, interpolation=cv2.INTER_AREA), numpy.uint8)
+
+
+def true_size(part: Part, variant: int, cell: tuple[int, int]) -> tuple[int, int]:
+    """The sheet's size on the cell's scale without stretching it: one factor for both sides, the side whose ratio to the cell's is
+    nearer 1 matching the cell. A sheet scanned larger or smaller is brought to the cell whole; one whose content box was cut narrower
+    (a trimmed margin, a smaller overlap: the 1895-1899 plan's sheets are 4390 to 4895 pixels wide at one height) keeps its true width,
+    where stretching it to the cell put its overlap 10 % off the neighbour's scale and the seams found nothing (2026-12-08)."""
+    height, width = part.image.shape[:2]
+    if swaps(variant):
+        width, height = height, width
+    ratios = (cell[0] / max(1, width), cell[1] / max(1, height))
+    factor = min(ratios, key=lambda ratio: abs(math.log(ratio)))
+    return max(MIN_SIDE_PX, round(width * factor)), max(MIN_SIDE_PX, round(height * factor))
+
+
+def at_true_size(part: Part, variant: int, cell: tuple[int, int]) -> UInt8Array:
+    """The working copy turned by `variant` and brought to the cell's scale whole (`true_size`), never stretched."""
+    picture = oriented(part.image, variant)
+    return numpy.asarray(cv2.resize(picture, true_size(part, variant, cell), interpolation=cv2.INTER_AREA), numpy.uint8)
