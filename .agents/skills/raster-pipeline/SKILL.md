@@ -176,3 +176,12 @@ Archive imports keep the original scan dimensions and compose native mosaics fro
 - After the import, read the version's `nativeResolution`: a map at 1:N should be about N x 2.54 cm / 300 m a pixel (1:2000: 0.17 m,
   0.1-0.3 m is normal). Any `concerns` (`coarse-for-scale`, `one-for-series`, `coarser-than-live`, or a zoom short of the pixels)
   means a downscaled source: fix the source, do not tick the owner's confirmation (M20 §30).
+
+## Published map sharpness and position
+
+After a layer publishes, walk it on the real map (`docs/MANUAL_TEST_PLAN.md` → *Published map sharpness and position*):
+
+- [ ] At the layer's max zoom the text is readable, not blurry or upscaled.
+- [ ] The layer's centre is on the city (the manifest bounds).
+- [ ] The credit shows in the footer.
+- [ ] The version page's checkpoint error is not a suspicious 0 m for a stitched series.
