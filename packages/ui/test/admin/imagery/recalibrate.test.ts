@@ -143,17 +143,6 @@ describe('<hcm-imagery-page>: calibrate again', () => {
         expect(await axeViolations(deep(element, 'section[aria-labelledby="approval-title"]'))).toEqual([]);
     });
 
-    it('badPath_anEditorIsToldTheOwnerPublishesAMapOutsideTheCity_noApproveButton @S-A17-BAD-PUBLISH-POSITION', async () => {
-        const off = versionView();
-        const output = off.output === null ? null : { ...off.output, bounds: OUTSIDE };
-        const editor = { cities: [{ id: 'bucharest', role: 'editor' as const, name: { ro: 'București', en: 'Bucharest' } }] };
-        const state = imageryState({ detail: VERSION, version: versionPage({}, { ...off, output }), city: BUCHAREST });
-        const { element } = await imageryPage(state, { params: ['version', VERSION.id], state: editor });
-
-        expect(deep(element, '[data-state="outside-owner"]').textContent).toContain("Only the city's owner can publish");
-        expect(deepAll(element, 'hcm-button').map((target) => target.textContent.trim())).not.toContain('Approve and publish');
-    });
-
     it('badPath_aRefusedRefineStaysOnThePageAndTheMapShowsTheCurrentOneUntilSwappedBack @S-A89-BAD-BUSY', async () => {
         const current = versionView({ id: 'job-current', state: 'published' });
         const page = versionPage({ current, showing: 'current' }, versionView({ recalibration: BETTER, basedOn: 'job-current' }));
@@ -266,5 +255,21 @@ describe('<hcm-georef-page>: Snap my points', () => {
         const { element } = await georefPage(georefState({ dirty: true }));
 
         expect(deepAll(element, 'hcm-button').some((found) => found.textContent.trim() === 'Snap my points')).toBe(false);
+    });
+});
+
+describe('<hcm-imagery-page>: an editor and a map outside the city', () => {
+    beforeAll(defineImagery);
+    afterEach(cleanup);
+
+    it('badPath_anEditorIsToldTheOwnerPublishesAMapOutsideTheCity_noApproveButton @S-A17-BAD-PUBLISH-POSITION', async () => {
+        const off = versionView();
+        const output = off.output === null ? null : { ...off.output, bounds: OUTSIDE };
+        const editor = { cities: [{ id: 'bucharest', role: 'editor' as const, name: { ro: 'București', en: 'Bucharest' } }] };
+        const state = imageryState({ detail: VERSION, version: versionPage({}, { ...off, output }), city: BUCHAREST });
+        const { element } = await imageryPage(state, { params: ['version', VERSION.id], state: editor });
+
+        expect(deep(element, '[data-state="outside-owner"]').textContent).toContain("Only the city's owner can publish");
+        expect(deepAll(element, 'hcm-button').map((target) => target.textContent.trim())).not.toContain('Approve and publish');
     });
 });
