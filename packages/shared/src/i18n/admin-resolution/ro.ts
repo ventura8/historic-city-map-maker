@@ -10,6 +10,13 @@ export const ro = {
     'adminContent.resolution.missing': 'Versiunea e mai veche decât măsurarea rezoluției. Înlocuiește imaginea ca s-o măsori.',
     'adminContent.resolution.short': 'Harta nu arată toate detaliile: apropierea maximă e prea mică. Înlocuiește imaginea stratului.',
     'adminContent.resolution.fix': 'Înlocuiește imaginea stratului',
+    'adminContent.resolution.lowTitle': 'Imaginea pare mai puțin clară decât originalele hărții, deci nu se publică singură.',
+    'adminContent.resolution.why.coarse-for-scale': 'Un pixel acoperă {mpp} m; la scara hărții ar fi cam {expected} m: e micșorată.',
+    'adminContent.resolution.why.one-for-series': 'O singură imagine în locul unei hărți din mai multe foi: un mozaic micșorat.',
+    'adminContent.resolution.why.coarser-than-live': 'E mai puțin clară decât versiunea de pe hartă: o copie micșorată.',
+    'adminContent.resolution.why.maxzoom-short': 'Apropierea maximă se oprește înainte de detaliile imaginii.',
+    'adminContent.resolution.lowFix': 'Importă originalele la mărime întreagă. Aprobă doar dacă nu există un original mai clar.',
+    'adminContent.resolution.lowConfirm': 'Am verificat: nu există un original mai clar al acestei hărți',
     // [end resolution]
 } as const;
 

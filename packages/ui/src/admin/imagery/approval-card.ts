@@ -9,6 +9,7 @@
  * M25: a Landsat scene has no checkpoint error; the card says its shift from Sentinel-2 and the city's cloud.
  * The city guard (`docs/LESSONS.md`, the 1974 archive maps): a version whose footprint lies mostly outside the city's bounds says so
  * plainly, and Approve asks first (`approveOutside`): a low checkpoint error only says the pairs agree, not that they are in the city.
+ * M20 §30: an archive version whose pixels look coarser than its originals says why, and Approve waits for its box (`low-resolution.ts`).
  */
 import { landsInCity, pairsShort, recalibrationVerdict, type UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
@@ -22,6 +23,7 @@ import { numberText } from './imagery-text.js';
 import { lazyJoin } from './join/lazy-card.js';
 import { lazyMapboxChoices } from './lazy-approval.js';
 import { lazyLandsat } from './lazy-landsat.js';
+import { lowResolutionBlock, lowResolutionHeld } from './low-resolution.js';
 import type { Guard } from './mapbox-choices.js';
 import { withValue } from './when.js';
 
@@ -162,7 +164,10 @@ function approveQuestion(outside: boolean, worse: boolean): ImageryQuestion | nu
  * the city guard: a version that lands outside the city is approved only after the question. When both hold, one question explains both
  * warnings and confirming sends `acceptWorse`.
  */
-function approve(context: ImageryContext, version: VersionViewPort): void {
+function approve(context: ImageryContext, version: VersionViewPort, event: Event): void {
+    if (lowResolutionHeld(event, version)) {
+        return;
+    }
     const question = approveQuestion(landsOutside(context, version), notBetter(version));
     if (question !== null) {
         context.ask(question);
@@ -184,8 +189,8 @@ function approveButton(context: ImageryContext, page: VersionPagePort, version: 
         variant="filled"
         icon="approval"
         ?disabled=${busy(context, page) || !rightsReady(version)}
-        @click=${() => {
-            approve(context, version);
+        @click=${(event: Event) => {
+            approve(context, version, event);
         }}
         >${contentText(locale, names ? 'adminContent.imagery.approval.gridNamesApprove' : 'adminContent.imagery.approve')}</hcm-button
     >`;
@@ -233,7 +238,7 @@ function rightsBlock(context: ImageryContext, page: VersionPagePort, version: Ve
 }
 
 function decision(context: ImageryContext, page: VersionPagePort, version: VersionViewPort): TemplateResult {
-    return html`${rightsBlock(context, page, version)}
+    return html`${rightsBlock(context, page, version)} ${lowResolutionBlock(context.locale, version, busy(context, page))}
         <div class="actions">${approveButton(context, page, version)} ${deleteButton(context, page, version)}</div>`;
 }
 
