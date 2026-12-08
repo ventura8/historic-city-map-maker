@@ -47,6 +47,9 @@ function measured(context: ImageryContext, rmse: number): TemplateResult {
 
 /** The checkpoint error. M8: a join has no georeference of its own; its figure is its worst frame's; M20: a series' blocked figure. */
 function checkpointOf(version: VersionViewPort): number | null {
+    if (version.origin === 'archive' && version.archive) {
+        return version.archive.checkpointRmseM ?? null;
+    }
     const figures = [version.georef, version.join, version.archive].map((each) => each?.checkpointRmseM);
     return figures.find((figure) => typeof figure === 'number') ?? null;
 }

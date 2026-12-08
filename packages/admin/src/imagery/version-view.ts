@@ -352,8 +352,15 @@ export interface ApprovalFigures {
     readonly overThreshold: boolean;
 }
 
-/** The checkpoint error: its georeference's, or a join's (its worst frame's; a join has no georeference). */
+/** An archive report measures the joined result, even when the earlier georeference fit was exact. */
 function checkpointOf(version: VersionView): number | null {
+    if (version.origin === 'archive' && version.archive) {
+        return version.archive.checkpointRmseM ?? null;
+    }
+    return georefOrJoinCheckpoint(version);
+}
+
+function georefOrJoinCheckpoint(version: VersionView): number | null {
     return version.georef?.checkpointRmseM ?? version.join?.checkpointRmseM ?? null;
 }
 

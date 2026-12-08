@@ -252,20 +252,25 @@ def composite_originals(ctx: JobContext, scan: Path, georef: GeorefInfo) -> Path
     def log(line: str) -> None:
         ctx.log.info(line, ctx.step)
 
-    warped = gdal_step(ctx, lambda: fullres.warp_composite(scan, target, plan, log, sheets[0]), "warp the parts")
+    warped, originals = gdal_step(ctx, lambda: fullres.composite_result(scan, target, plan, log, sheets[0]), "warp the parts")
     if sheets_io.sheets_from(ctx) is not None:
-        gdal_step(ctx, lambda: _list_sheets(ctx, scan, plan, sheets), "list the sheets")
+        gdal_step(ctx, lambda: _list_sheets(ctx, scan, plan, sheets, georef if originals else None), "list the sheets")
     return warped
 
 
-def _list_sheets(ctx: JobContext, scan: Path, plan: WarpPlan, sheets: tuple[SheetPlans, dict[int, sheets_io.Record]]) -> int:
+def _list_sheets(
+    ctx: JobContext, scan: Path, plan: WarpPlan, sheets: tuple[SheetPlans, dict[int, sheets_io.Record]], georef: GeorefInfo | None
+) -> int:
     """M20 §24: the version's sheets, one a part of its parts record (none without one that fits the scan)."""
     size = scan_size(scan)
     recorded = fullres.read_parts(scan)
     if recorded is None or not fullres.same_shape(recorded.size, size):
         ctx.log.warn(f"no parts record fits the picture of {ctx.version.id}: its sheets cannot be listed", ctx.step)
         return 0
-    return sheets_io.write_sheets(ctx, recorded.on(size), plan, size, sheets)
+    parts = recorded.on(size)
+    if georef is not None:
+        sheets_io.write_joined_checks(ctx, parts, sheets, georef)
+    return sheets_io.write_sheets(ctx, parts, plan, size, sheets)
 
 
 def originals_zoom(ctx: JobContext, scan: Path, plan: WarpPlan, published: int) -> int:

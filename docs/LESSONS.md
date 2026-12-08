@@ -5293,3 +5293,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: the atlas layout held every page cropped and grey for the whole run (1000 such sheets decode to about 65 GiB), the edge scores built a full page-by-page matrix, the native canvas sampled whole coordinate grids, and the scan's detail tiles were cut from one shrunk array in memory.
 - Fix: `assemble.Pages` keeps only each page's size and four edge profiles (`profile_layout`), the edges are scored 32 pages at a time, `native_canvas._sample` maps one axis at a time, and `steps/common._publish_tiles` reads and encodes one detail tile at a time into `scan-tiles.bin`; `test_native_g4_series_resident_memory_is_bounded` and `test_archive_streaming.py` measure the peak as the series grows.
 - **What a series keeps per sheet is a measurement, never the sheet; the sheet is read again when it is drawn.**
+
+### 896. Per-sheet redraws carried an earlier checkpoint figure (2026-12-08)
+
+- Seen: the version page of the 60-sheet 1895–1899 series (`ar-mxesig6d-1895-1899`) said the checkpoint error was 0 m.
+- Cause: a per-sheet redraw wrote the sheet records but left the whole-map figure from an earlier exact fit, and the approval and the version page read that figure instead of the archive report's.
+- Fix: the warp predicts each retained control from the others in joined scan coordinates (`sheets_io.joined_checks`), writes that figure to the georeference and the archive report, and clears it when it cannot be measured; the approval policy and the version page read the archive report's figure first. `test_placing_sheets.py` has exact fits on both sheets and a joined error of about 27 m.
+- **A figure that describes the joined picture is measured on the joined picture; a part's exact fit says nothing about the whole.**

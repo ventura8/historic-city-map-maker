@@ -416,17 +416,24 @@ def _lost(sheets: SheetPlans) -> str:
 def warp_composite(source: Path, target: Path, plan: WarpPlan, log: Callable[[str], None], sheets: SheetPlans = NO_SHEETS) -> Path:
     """`source` (a canvas, or any picture) warped by the plan: from its parts' originals when it records them and they can be read,
     else the picture itself, the reason logged (`log`)."""
+    return composite_result(source, target, plan, log, sheets)[0]
+
+
+def composite_result(
+    source: Path, target: Path, plan: WarpPlan, log: Callable[[str], None], sheets: SheetPlans
+) -> tuple[Path, Recorded | None]:
+    """The warped raster and the parts record used to render it."""
     recorded = read_parts(source)
     if recorded is None:
-        return warp_by_pairs(source, target, plan)
+        return warp_by_pairs(source, target, plan), None
     size = size_of(source)
     parts = recorded.on(size)
     reason = missing(parts) if same_shape(recorded.size, size) else "the parts record does not fit this picture"
     if reason is None:
         try:
             log(f"the {len(parts)} parts are warped from their originals at full resolution")
-            return warp_parts(parts, size, target, plan, sheets)
+            return warp_parts(parts, size, target, plan, sheets), recorded
         except RuntimeError as error:
             reason = f"warping the originals failed ({error})"
     log(f"{reason}: the reduced canvas is warped instead{_lost(sheets)}")
-    return warp_by_pairs(source, target, plan)
+    return warp_by_pairs(source, target, plan), None

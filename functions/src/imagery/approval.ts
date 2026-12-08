@@ -204,6 +204,13 @@ function archiveAllowed(version: Rendered, settings: ImagerySettings): boolean {
  * (M25) a Landsat scene's shift from Sentinel-2.
  */
 function measuredRmseOf(version: LayerVersionDoc): number | undefined {
+    if (version.origin === 'archive' && version.archive) {
+        return version.archive.checkpointRmseM ?? undefined;
+    }
+    return nonArchiveRmseOf(version);
+}
+
+function nonArchiveRmseOf(version: LayerVersionDoc): number | undefined {
     return version.georef?.checkpointRmseM ?? reportedRmseOf(version) ?? version.landsat?.offsetM;
 }
 

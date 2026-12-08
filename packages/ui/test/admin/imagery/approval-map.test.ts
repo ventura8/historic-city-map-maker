@@ -29,6 +29,33 @@ describe('<hcm-imagery-page>: what the owner approves', () => {
     beforeAll(defineImagery);
     afterEach(cleanup);
 
+    it('shows the joined archive measurement when the earlier fit reports zero', async () => {
+        const version = versionView({
+            origin: 'archive',
+            georef: {
+                method: 'gcps',
+                transform: 'affine',
+                pairs: 12,
+                fitRmseM: 0,
+                checkpointRmseM: 0,
+                checkpointCount: 12,
+                checkpointKind: 'leave-one-out',
+            },
+            archive: {
+                method: 'gcps',
+                encoding: 'grey',
+                paperTransparent: false,
+                checkpointRmseM: 27,
+                checkpointCount: 12,
+                checksDropped: 0,
+                measuredPct: 90,
+                rivalClean: true,
+            },
+        });
+        const { element } = await imageryPage(own({}, version));
+        expect(deep(element, '[data-rmse="over"]').textContent).toContain('27 m is over');
+    });
+
     it('happyPath_itsCostInTheOwnersWordsNoComputeUnitsNoChoices @S-A73-HAPPY-OWN-COST', async () => {
         const { element } = await imageryPage(own());
 
@@ -56,6 +83,11 @@ describe('<hcm-imagery-page>: what the owner approves', () => {
         expect(deep(element, '[data-estimate]').textContent).toContain('Mapbox compute units');
         expect(deepAll(element, '[data-own-cost]')).toHaveLength(0);
     });
+});
+
+describe('<hcm-imagery-page>: publish estimates and tiles', () => {
+    beforeAll(defineImagery);
+    afterEach(cleanup);
 
     it('badPath_aMapboxCardWithNoEstimateOrFileSaysZero', async () => {
         const unknown = { estimate: null, output: null };
@@ -101,6 +133,11 @@ describe('<hcm-imagery-page>: what the owner approves', () => {
         expect(deepAll(element, '[data-own-cost]')).toHaveLength(0);
         expect(deep(element, '[data-image="small"]').textContent).toContain('a small version shows until then');
     });
+});
+
+describe('<hcm-imagery-page>: coverage and image detail', () => {
+    beforeAll(defineImagery);
+    afterEach(cleanup);
 
     it('happyPath_theShareOfTheCityActualPixelsAndSeeTheImage @S-A74-HAPPY-COVERAGE', async () => {
         const { element, area } = await imageryPage(own());

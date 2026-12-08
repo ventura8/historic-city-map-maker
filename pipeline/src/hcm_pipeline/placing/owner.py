@@ -4,7 +4,7 @@ New scans and stitched rasters share native pixel coordinates. Older versions ma
 pairs to the retained picture before fitting the output warp. If the work folder has expired, stage the version's scan.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Final
 
@@ -15,14 +15,15 @@ from hcm_pipeline.geo import to_mercator
 from hcm_pipeline.georef.lattice import sampled
 from hcm_pipeline.georef.transforms import Fit, enabled_gcps, fit
 from hcm_pipeline.jobs import JobContext, StepResult, Waiting
-from hcm_pipeline.placing import fullres
+from hcm_pipeline.placing import fullres, sheets_io
 from hcm_pipeline.placing.checks import Checked, span_pct
-from hcm_pipeline.placing.fullres import native_plan, warp_composite
+from hcm_pipeline.placing.fullres import native_plan
 from hcm_pipeline.placing.original import single_original
 from hcm_pipeline.placing.output import Placement, finish, param_int
 from hcm_pipeline.placing.raster_io import Pair
 from hcm_pipeline.placing.rebuild import rebuilt
 from hcm_pipeline.placing.series import ENCODINGS
+from hcm_pipeline.placing.sheet_plan import SheetPlans
 from hcm_pipeline.placing.stitched import STITCHED
 from hcm_pipeline.steps.common import gdal_step
 from hcm_pipeline.steps.georef import recorded
@@ -123,6 +124,26 @@ def _park_again(ctx: JobContext) -> Waiting:
     return Waiting("awaiting_gcps", "gcps", NOT_ENOUGH)
 
 
+def _scaled_sheets(plans: SheetPlans, picture: Picture) -> SheetPlans:
+    own = {
+        index: replace(sheet, pairs=tuple(replace(pair, px=pair.px * picture.sx, py=pair.py * picture.sy) for pair in sheet.pairs))
+        for index, sheet in plans.own.items()
+    }
+    return SheetPlans(own, plans.excluded)
+
+
+def _measure(
+    fitted: Fit, scan: ScanInfo, sheets: tuple[SheetPlans, dict[int, sheets_io.Record]], parts: fullres.Recorded | None
+) -> tuple[GeorefInfo, Checked]:
+    record = recorded(fitted, OWNER_METHOD)
+    checked = _checked(fitted, scan)
+    if parts is None or not sheets[1]:
+        return record, checked
+    error, count = sheets_io.joined_checks(parts.on((scan.width, scan.height)), sheets, record)
+    record = replace(record, checkpoint_rmse_m=error, checkpoint_count=count, kind="leave-one-out" if count else None)
+    return record, replace(checked, rmse_m=error, count=count)
+
+
 def place_from_pairs(ctx: JobContext, georef: GeorefInfo) -> StepResult:
     """The series warped through the owner's pairs, or parked again when they cannot fix the transform."""
     scan = ctx.version.scan
@@ -134,10 +155,15 @@ def place_from_pairs(ctx: JobContext, georef: GeorefInfo) -> StepResult:
     picture = picture_of(ctx, scan)
     plan = native_plan(picture.path, lattice_pairs(fitted, scan, picture), True, encoding == "lineart")
     target = ctx.local("warped.tif")
-    warped = gdal_step(ctx, lambda: warp_composite(picture.path, target, plan, lambda line: ctx.log.info(line, ctx.step)), WARP_WHAT)
+    sheets = sheets_io.read_sheets(ctx)
+    scaled = _scaled_sheets(sheets[0], picture)
+    warped, originals = gdal_step(
+        ctx, lambda: fullres.composite_result(picture.path, target, plan, lambda line: ctx.log.info(line, ctx.step), scaled), WARP_WHAT
+    )
     fullres.keep_for_version(ctx, picture.path)
-    ctx.update_version({"georef": recorded(fitted, OWNER_METHOD).as_record()})
+    record, checked = _measure(fitted, scan, sheets, originals)
+    ctx.update_version({"georef": record.as_record()})
     scale = param_int(params, "scaleDenominator")
-    placement = Placement(OWNER_METHOD, encoding, _checked(fitted, scan), True, scale, params.get("paperTransparent") is True)
+    placement = Placement(OWNER_METHOD, encoding, checked, True, scale, params.get("paperTransparent") is True)
     placed = param_int(ctx.version.source, "sheetCount", 1) or 1
     return finish(ctx, placement, warped, placed)

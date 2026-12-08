@@ -28279,7 +28279,7 @@
             "area": "pipeline",
             "path": "happy",
             "title": "A composite is warped with each sheet's own transform, an excluded sheet left out, and its sheets listed",
-            "asserts": "a regeoref naming sheetsFrom reads that version's sheets: a sheet with its own pairs is placed through them (the output widens when its pairs move east), an excluded sheet is not drawn; one sheet document per part is written for the new version with its box on the canvas, its own pairs and exclusion carried over and wholeMapErrorM; the log names how many sheets have their own points and where the whole map is furthest off",
+            "asserts": "a regeoref naming sheetsFrom reads that version's sheets: a sheet with its own pairs is placed through them (the output widens when its pairs move east), an excluded sheet is not drawn; one sheet document per part is written for the new version with its box on the canvas, its own pairs and exclusion carried over and wholeMapErrorM; the log names how many sheets have their own points and where the whole map is furthest off; six controls on the joined picture measure 27 m by leave-one-out",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "M20 §24. Tests: pipeline/tests/unit/test_placing_sheets.py."
@@ -28290,7 +28290,7 @@
             "area": "pipeline",
             "path": "bad",
             "title": "Unreadable sheets, too many sheets or no parts record keep the whole map",
-            "asserts": "a sheet whose georef the pipeline cannot read and a sheet with no index keep the whole map's transform; more than SHEETS_MAX parts list no sheet and say the series keeps one transform; a picture with no parts record that fits is warped and says its sheets cannot be listed; a job without sheetsFrom reads none",
+            "asserts": "a sheet whose georef the pipeline cannot read and a sheet with no index keep the whole map's transform; more than SHEETS_MAX parts list no sheet and say the series keeps one transform; a picture with no parts record that fits is warped and says its sheets cannot be listed; a job without sheetsFrom reads none; excluding a sheet that leaves too few controls clears the checkpoint error",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "M20 §24. Tests: pipeline/tests/unit/test_placing_sheets.py."

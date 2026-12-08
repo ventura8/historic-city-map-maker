@@ -58,6 +58,15 @@ describe('the approval policy on an archive series', () => {
         });
     });
 
+    it('compares and records the series measurement when its georeference carries a stale zero', async () => {
+        const georef: LayerVersionDoc['georef'] = { method: 'embedded', transform: 'affine', gcps: [], checkpointRmseM: 0 };
+        const version = archiveVersion({ georef, archive: { ...PLACED, checkpointRmseM: 27 } });
+        expect((await policyOn(version)).auto).toBe(false);
+        const { world, auto } = await policyOn(version, { rmseThresholdM: 30 });
+        expect(auto).toBe(true);
+        expect((await readVersion(world, SERIES))?.approval?.checkpointRmseM).toBe(27);
+    });
+
     it('happyPath_a1To40000MapIsHeldTo40mAndAMapAt100000ToTheCap', async () => {
         const hungarian = await policyOn(report({ scaleDenominator: 40_000, checkpointRmseM: 38 }));
         expect(hungarian.auto).toBe(true);

@@ -7,11 +7,14 @@ from pathlib import Path
 
 import numpy
 import pytest
+from hcm_pipeline.documents import ScanInfo
 from hcm_pipeline.geo import to_mercator
-from hcm_pipeline.jobs import JobContext
+from hcm_pipeline.jobs import Done, JobContext
 from hcm_pipeline.placing import fullres, sheets_io
+from hcm_pipeline.placing.owner import place_from_pairs
 from hcm_pipeline.placing.raster_io import Pair, WarpPlan
 from hcm_pipeline.placing.sheet_plan import SheetFit, SheetPlans
+from hcm_pipeline.placing.stitched import STITCHED
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.steps.warp import composite_originals
 
@@ -21,7 +24,7 @@ from tests.unit.test_placing_fullres_more import SCAN, corner_georef
 from tests.unit.test_placing_original import regeoref
 
 BASE = "ar-mwqyrtp8-bucuresti-harta-1969"
-SHIFT_DEG = 2e-4
+SHIFT_DEG = 7.8e-4
 
 
 def _halves(world: PipelineWorld, tmp_path: Path) -> tuple[JobContext, Path]:
@@ -90,6 +93,12 @@ def test_happy_path_each_sheet_is_warped_through_its_own_pairs_and_listed(world:
     assert warped is not None
     # The right half moved east on its own: the output is wider than the whole map's.
     assert _width(warped) > plain
+    measured = world.version()["georef"]
+    assert isinstance(measured, dict)
+    assert measured["checkpointKind"] == "leave-one-out"
+    assert measured["checkpointCount"] == 6
+    # Six controls on three columns: the endpoints miss by 2/5 of the shift, the middle column by 1/2.
+    assert measured["checkpointRmseM"] == pytest.approx(27.0, abs=0.2)
     listed = world.store.list_ids(f"{ctx.version_path(ctx.version.id)}/sheets")
     assert listed == ["s0000", "s0001"]
     right = world.store.get(f"{ctx.version_path(ctx.version.id)}/sheets/s0001") or {}
@@ -98,6 +107,25 @@ def test_happy_path_each_sheet_is_warped_through_its_own_pairs_and_listed(world:
     assert right["box"] == {"x": SCAN[0] / 2, "y": 0.0, "width": SCAN[0] / 2, "height": float(SCAN[1])}
     assert any("1 with their own points" in line for line in world.log_lines())
     assert any("furthest off on s0001" in line for line in world.log_lines())
+
+
+def test_resumed_archive_records_joined_checks_in_both_reports(world: PipelineWorld, tmp_path: Path) -> None:
+    """Scenarios: S-P20-HAPPY-SHEET-TRANSFORMS"""
+    ctx, scan = _halves(world, tmp_path)
+    _seed(world, ctx, 1, georef=_own_georef(SHIFT_DEG))
+    stitched = ctx.local(STITCHED)
+    scan.rename(stitched)
+    ctx.stage(ctx.version_file(fullres.VERSION_RECORD), fullres.sidecar(stitched).name)
+    info = ScanInfo("scan.tif", *SCAN, "0" * 64, "preview", 1.0)
+    job = replace(ctx.job, type="archive-series", params={**ctx.job.params, "class": "grid"})
+    ctx = replace(ctx, job=job, version=replace(ctx.version, scan=info))
+
+    assert isinstance(place_from_pairs(ctx, corner_georef()), Done)
+    for field in ("georef", "archive"):
+        measured = world.version()[field]
+        assert isinstance(measured, dict)
+        assert measured["checkpointRmseM"] == pytest.approx(27.0, abs=0.2)
+        assert measured["checkpointCount"] == 6
 
 
 def test_happy_path_an_excluded_sheet_is_left_out(world: PipelineWorld, tmp_path: Path) -> None:
@@ -110,6 +138,11 @@ def test_happy_path_an_excluded_sheet_is_left_out(world: PipelineWorld, tmp_path
 
     assert warped is not None
     assert _width(warped) < plain * 0.75
+    measured = world.version()["georef"]
+    assert isinstance(measured, dict)
+    assert measured["checkpointCount"] == 0
+    assert "checkpointRmseM" not in measured
+    assert "checkpointKind" not in measured
     assert (world.store.get(f"{ctx.version_path(ctx.version.id)}/sheets/s0001") or {})["excluded"] is True
 
 

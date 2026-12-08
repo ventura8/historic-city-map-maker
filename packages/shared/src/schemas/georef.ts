@@ -8,6 +8,7 @@
 import { z } from 'zod';
 
 import { GEOREF_METHODS } from './firestore.js';
+import { LAYOUT_SHEETS_MAX } from './imagery-tiles.js';
 import { coded, idSchema, latLngSchema } from './primitives.js';
 
 /**
@@ -173,8 +174,8 @@ export const georefSchema = z
         fitRmseM: z.number().min(0).optional(),
         /** RMSE of the held-out checks: the disabled pairs, or leave-one-out over the enabled ones. The approval reads it. */
         checkpointRmseM: z.number().min(0).optional(),
-        /** How many checks `checkpointRmseM` comes from. */
-        checkpointCount: z.number().int().min(0).max(MAX_GCPS).optional(),
+        /** How many checks contributed, across all retained sheets of a composite: at most MAX_GCPS a sheet. */
+        checkpointCount: z.number().int().min(0).max(MAX_GCPS * LAYOUT_SHEETS_MAX).optional(),
         /** M9: what those checks are; `fit.ts` and the pipeline's `transforms.py` derive it the same way. */
         checkpointKind: z.enum(CHECKPOINT_KINDS).optional(),
         /**

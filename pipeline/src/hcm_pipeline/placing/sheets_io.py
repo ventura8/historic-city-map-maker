@@ -5,19 +5,22 @@ canvas, its own pairs and exclusion carried over, and how far the whole map's tr
 the admin sees which sheets the whole map bends. A series of more than `SHEETS_MAX` parts writes none and says so."""
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import replace
 from typing import Final
 
+import cv2
 import numpy
 
 from hcm_pipeline.documents import GeorefInfo
 from hcm_pipeline.geo import to_mercator
-from hcm_pipeline.georef.transforms import enabled_gcps
+from hcm_pipeline.georef.transforms import MIN_HULL_POINTS, Gcp, enabled_gcps, leave_one_out, rmse
 from hcm_pipeline.jobs import JobContext
-from hcm_pipeline.model import DocumentError, stamp
+from hcm_pipeline.model import DocumentError, metres, stamp
 from hcm_pipeline.placing import fullres
 from hcm_pipeline.placing.raster_io import Pair, WarpPlan
 from hcm_pipeline.placing.sheet_plan import SheetFit, SheetPlans
+from hcm_pipeline.store import DELETE
 
 SHEETS_MAX: Final = 1000
 SHEET_ID_PREFIX: Final = "s"
@@ -145,3 +148,48 @@ def _worst(sheets: SheetPlans, placer: fullres.Placer) -> str:
     worst = sorted(((whole_map_error_m(fit, placer) or 0.0, index) for index, fit in sheets.own.items()), reverse=True)[:5]
     named = ", ".join(f"{sheet_id(index)} {error:.0f} m" for error, index in worst)
     return f"; the whole map is furthest off on {named}" if named else ""
+
+
+def _cell_pairs(cell: numpy.ndarray, own: Record | None, whole: GeorefInfo) -> list[Gcp]:
+    """Observed controls in joined scan pixels for one rendered cell."""
+    points = whole.gcps if own is None else GeorefInfo.of(own["georef"]).gcps
+    contour = cell.astype(numpy.float32)
+    return [point for point in enabled_gcps(points) if cv2.pointPolygonTest(contour, (point.x, point.y), False) >= 0]
+
+
+def _kept_cells(parts: Sequence[fullres.Part], sheets: SheetPlans) -> Iterator[tuple[int, numpy.ndarray]]:
+    """The rendered cells of the sheets the series keeps, with their index."""
+    return ((index, cell) for index, cell in enumerate(fullres.cells(parts)) if len(cell) >= MIN_HULL_POINTS and sheets.keeps(index))
+
+
+def _rendered_pairs(parts: Sequence[fullres.Part], plans: tuple[SheetPlans, dict[int, Record]], whole: GeorefInfo) -> list[Gcp]:
+    sheets, records = plans
+    points = {}
+    for index, cell in _kept_cells(parts, sheets):
+        own = records.get(index) if index in sheets.own else None
+        points.update({(point.x, point.y, point.lat, point.lng): point for point in _cell_pairs(cell, own, whole)})
+    return [replace(point, id=str(index)) for index, point in enumerate(points.values())]
+
+
+def joined_checks(
+    parts: Sequence[fullres.Part], plans: tuple[SheetPlans, dict[int, Record]], whole: GeorefInfo
+) -> tuple[float | None, int]:
+    """Predict each distinct observed control from the other controls on the joined picture."""
+    controls = _rendered_pairs(parts, plans, whole)
+    errors = leave_one_out(whole.transform, controls)
+    if not controls or len(errors) != len(controls):
+        return None, 0
+    return metres(rmse(list(errors.values()))), len(errors)
+
+
+def write_joined_checks(
+    ctx: JobContext, parts: Sequence[fullres.Part], plans: tuple[SheetPlans, dict[int, Record]], whole: GeorefInfo
+) -> None:
+    error, count = joined_checks(parts, plans, whole)
+    ctx.update_version(
+        {
+            "georef.checkpointCount": count,
+            "georef.checkpointRmseM": error if count else DELETE,
+            "georef.checkpointKind": "leave-one-out" if count else DELETE,
+        }
+    )
