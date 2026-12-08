@@ -11,6 +11,7 @@ Read it alongside:
 - `M10-local-ai.md` (the matcher port, GPU first)
 - `M12-own-tiles.md` (PMTiles, the approval view)
 - `M16-recalibrate.md` and `M18-improvements.md` §3 (what counts against the daily cap)
+- [reimport-large-series.md](reimport-large-series.md) (importing a large sheet series at full resolution: grid naming, margins, worker choice, heat pauses, placing points, and never building a downscaled mosaic)
 
 The scenario rows are `S-A120-*` (functions) and `S-P20-*` (pipeline) in `e2e/scenarios.json`.
 
