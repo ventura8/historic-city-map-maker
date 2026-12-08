@@ -20,7 +20,7 @@ Viewer search finds historical map entries and present-day streets and places wi
 
 Dated lists in the admin and viewer use the capture date, then the year, then the range end. They show the newest first and place undated entries last, alphabetically. The photo editor pins Mapbox Standard and Current satellite imagery above saved layers.
 
-The admin’s Jobs page shows why a local import worker is waiting and whether it resumes automatically. See [local worker pauses](docs/research/M7-local-worker.md#automatic-holds-on-jobs).
+The admin’s Jobs page shows why a local import worker is waiting and whether it resumes automatically. On Linux, the hardware governor reads each processor’s own thermal limit (`temp*_crit`, counting it hot 2 °C below that limit, never below 95 °C), and the **This computer** card shows the processor temperature and limit when heat slows the worker. See [local worker pauses](docs/research/M7-local-worker.md#automatic-holds-on-jobs).
 
 ## Your city
 
@@ -78,7 +78,7 @@ PIPELINE_STAGE=build bash scripts/ci/run-all-checks.sh    # engine and admin bun
 
 ## Documentation
 
-Local archive imports keep native scan detail for calibration and map tiles. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
+Local archive imports keep native scan detail for calibration and map tiles, arrange quadrant folders as a 2×2 super-grid with true-size seams, stitch dense mosaics past 100,000 px (using a coverage check instead of a fixed pixel cap), hold sheets with no frame or no grid name in the tile wizard (**Put back** or **Go on without**), and validate computer names and allow removing waiting local replacements. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
 
 - [Roadmap](ROADMAP.md) — current priorities and completed work
 - [Architecture](docs/ARCHITECTURE.md)
