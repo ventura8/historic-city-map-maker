@@ -34,7 +34,7 @@ set -u
 
 # This file's version: the first 12 hex digits of the SHA-256 of both starter templates with this line emptied
 # (scripts/site/src/admin/starter.ts; a test fails when the files change and it does not). The worker gets it as HCM_STARTER.
-STARTER_VERSION=e1b590ae244d
+STARTER_VERSION=60c0ed1f6091
 
 HCM_PROJECT='__HCM_PROJECT__'
 HCM_CITY='__HCM_CITY__'
@@ -90,6 +90,7 @@ WSL_INTEROP_ROOT=${HCM_WSL_INTEROP_ROOT:-/run/WSL}
 WINDOWS_POWERSHELL=${HCM_WINDOWS_POWERSHELL:-/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe}
 # Under WSL: the Windows program whose wait keeps this Linux running, and how long one wait lasts (run_keepalive).
 WINDOWS_WAITFOR=${HCM_WINDOWS_WAITFOR:-/mnt/c/Windows/System32/waitfor.exe}
+WSL_CONF=${HCM_WSL_CONF:-/etc/wsl.conf}
 KEEPALIVE_SECONDS=600
 # The worker's share of the memory Docker has, and its weight against other containers (Docker's default is 1024).
 WORKER_MEMORY_PCT=60
@@ -806,9 +807,42 @@ run_governor() {
 run_keepalive() {
 	is_wsl || return 0
 	supervisor=$$
+	keepalive_state=running
 	while kill -0 "$supervisor" 2>/dev/null; do
-		keepalive_pass || sleep 60
+		if keepalive_pass; then
+			keepalive_report running
+		else
+			keepalive_report "$(keepalive_failure)"
+			sleep 60
+		fi
 	done
+}
+
+# Read the interop section only. A missing setting leaves interop enabled by default.
+keepalive_failure() {
+	if [ -r "$WSL_CONF" ] && awk '
+		{ sub(/[;#].*/, ""); gsub(/[[:space:]]/, ""); line = tolower($0) }
+		line ~ /^\[/ { interop = (line == "[interop]") }
+		interop && line ~ /^enabled=/ { disabled = (line == "enabled=false") }
+		END { exit !disabled }
+	' "$WSL_CONF"; then
+		printf disabled
+	else
+		printf unavailable
+	fi
+}
+
+keepalive_report() {
+	[ "$keepalive_state" != "$1" ] || return 0
+	keepalive_state=$1
+	case "$1" in
+	disabled) say 'keep-alive: /etc/wsl.conf turns Windows programs off ([interop] enabled=false),' \
+		'so WSL may stop this worker when no window uses it.' \
+		'Set enabled=true under [interop], run wsl --shutdown from Windows, then open WSL again.' ;;
+	unavailable) say 'keep-alive: no Windows program could start through WSL,' \
+		'so WSL may stop this worker when no window uses it. Keep a WSL window open so the worker can continue.' ;;
+	running) say 'keep-alive: Windows programs can run again. You can close the WSL window.' ;;
+	esac
 }
 
 # One wait through the first socket that lasts; fails at once when no socket runs Windows programs.
@@ -821,7 +855,6 @@ keepalive_pass() {
 			return 0
 		fi
 	done
-	say 'keep-alive: no Windows program could start through WSL, so WSL may stop this worker when no window uses it.'
 	return 1
 }
 

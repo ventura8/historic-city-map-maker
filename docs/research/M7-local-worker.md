@@ -1061,7 +1061,9 @@ WSL (`/proc/version` says microsoft) the supervisor starts `run_keepalive` besid
 `waitfor.exe /t 600 HcmWorkerKeepAlive` waiting (a signal name of letters only: waitfor.exe refuses `hcm-worker-keepalive` at once) through the first interop socket that runs it (`$WSL_INTEROP`, then
 `/run/WSL/*_interop`; a systemd service has no `WSL_INTEROP`, and `/run/WSL/1_interop` does start a plain Windows program), pass
 after pass; a Windows program started through interop is one that uses the Linux. With no socket that works it says so in the
-journal and tries again every 60 seconds. Verified on the PC: the Linux's PID 1 and the container's uptime kept growing through
+journal and tries again every 60 seconds. It logs once per failure reason and reports recovery after a successful wait.
+If `/etc/wsl.conf` sets `enabled=false` under `[interop]`, set it to `true`. Save work in all WSL distributions,
+run `wsl --shutdown` from Windows, then reopen the distribution. Verified on the PC: the Linux's PID 1 and the container's uptime kept growing through
 closed sessions. Tests: `functions/test/worker/starter-keepalive.test.ts`.
 
 ### §10, the security review of household computers (added)

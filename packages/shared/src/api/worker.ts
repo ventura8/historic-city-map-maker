@@ -78,7 +78,7 @@ export const WORKER_STARTER_TEMPLATES = { posix: 'hcm-worker.sh', windows: 'hcm-
  * build hold equal to the templates' own lines and to the pipeline's `STARTER_VERSION`). The worker's `/state` says the version of
  * the starter that runs it; the admin's "This computer" says whether it is this release's.
  */
-export const WORKER_STARTER_VERSION = 'e1b590ae244d';
+export const WORKER_STARTER_VERSION = '60c0ed1f6091';
 /** The release's list of the starter files on Hosting, `<admin>/starter.json`: the version and each template's SHA-256. */
 export const WORKER_STARTER_LIST_FILE = 'starter.json';
 /** What an installed starter's last look for a newer one said (`HCM_STARTER_UPDATE`, the worker's `/state` `starter.update`). */

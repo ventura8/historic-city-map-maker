@@ -13,10 +13,21 @@ import { describe, expect, it } from 'vitest';
 import { starterFile as file } from '../support/starter-file.js';
 
 interface KeepaliveWorld {
+    readonly exerciseTransitions?: boolean;
     /** Whether /proc/version says WSL. */
     readonly wsl: boolean;
     /** The interop sockets in /run/WSL, each with whether Windows runs a program through it. */
     readonly sockets: Readonly<Record<string, boolean>>;
+}
+
+function transitionOnSleep(config: string, log: string, root: string): string {
+    return [
+        `case "$(grep -c '^sleep ' "${log}")" in`,
+        `2) printf '[interop]\\r\\n enabled = false ; owner setting\\r\\n' >"${config}" ;;`,
+        `4) echo live >"${root}/1_interop" ;;`,
+        '5) kill -9 "$PPID" ;;',
+        'esac',
+    ].join('\n');
 }
 
 async function keepalive(world: KeepaliveWorld): Promise<{ readonly calls: readonly string[]; readonly output: string }> {
@@ -35,9 +46,12 @@ async function keepalive(world: KeepaliveWorld): Promise<{ readonly calls: reado
     writeFileSync(proc, world.wsl ? 'Linux version 6.6.87.2-microsoft-standard-WSL2\n' : 'Linux version 6.8.0-generic\n');
     const waitfor = join(folder, 'waitfor.exe');
     // A live socket waits (the clock moves 600 s; its second wait ends the supervisor); a refused one fails at once.
+    const config = join(folder, 'wsl.conf');
+    writeFileSync(config, '[automount]\nenabled=false\n[interop]\n# enabled=false\n');
+    const onSleep = world.exerciseTransitions ? transitionOnSleep(config, log, root) : 'kill -9 "$PPID"';
     const tools: Readonly<Record<string, string>> = {
         date: `cat "${clock}"`,
-        sleep: `echo "sleep $1" >>"${log}"\nkill -9 "$PPID"`,
+        sleep: `echo "sleep $1" >>"${log}"\n${onSleep}`,
     };
     writeFileSync(
         waitfor,
@@ -46,7 +60,9 @@ async function keepalive(world: KeepaliveWorld): Promise<{ readonly calls: reado
             `echo "waitfor $(basename "$WSL_INTEROP") $*" >>"${log}"`,
             '[ -s "$WSL_INTEROP" ] || exit 1',
             `echo $(($(cat "${clock}") + 600)) >"${clock}"`,
-            `[ "$(grep -c "^waitfor $(basename "$WSL_INTEROP")" "${log}")" -ge 2 ] && kill -9 "$PPID"`,
+            world.exerciseTransitions
+                ? ': >"$WSL_INTEROP"'
+                : `[ "$(grep -c "^waitfor $(basename "$WSL_INTEROP")" "${log}")" -ge 2 ] && kill -9 "$PPID"`,
             'exit 1',
         ].join('\n'),
     );
@@ -62,6 +78,7 @@ async function keepalive(world: KeepaliveWorld): Promise<{ readonly calls: reado
         env: {
             PATH: `${bin}:/usr/bin:/bin`,
             HOME: folder,
+            HCM_WSL_CONF: config,
             HCM_PROC_VERSION: proc,
             HCM_WSL_INTEROP_ROOT: root,
             HCM_WINDOWS_WAITFOR: waitfor,
@@ -80,6 +97,18 @@ describe("the starter's keep-alive under WSL", () => {
         // A wait that lasted starts the next pass: the refused socket is tried again first, the live one holds again.
         expect(calls).toEqual([wait('1_interop'), wait('2_interop'), wait('1_interop'), wait('2_interop')]);
         expect(output).not.toContain('keep-alive:');
+    });
+
+    it('logs each failure reason once, reports recovery and warns when the failure returns', async () => {
+        const { output } = await keepalive({ wsl: true, sockets: { '1_interop': false }, exerciseTransitions: true });
+        const unavailable = 'keep-alive: no Windows program could start through WSL,';
+        const disabled = 'Set enabled=true under [interop], run wsl --shutdown from Windows';
+        expect(output.trim().split('\n')).toEqual([
+            expect.stringContaining(unavailable),
+            expect.stringContaining(disabled),
+            expect.stringContaining('Windows programs can run again'),
+            expect.stringContaining(disabled),
+        ]);
     });
 
     it('badPath_withoutInteropItSaysWslMayStopTheWorkerAndOffWslItDoesNothing @S-A143-BAD-WSL-KEEPALIVE', async () => {
