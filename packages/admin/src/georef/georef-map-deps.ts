@@ -20,3 +20,31 @@ export interface GeorefMapDeps {
     /** The map is made and shows `view` (the linked views' camera before the owner's first move). */
     readonly shown: (view: MapView) => void;
 }
+
+/** Coordinates passed to `goTo` / `goToPlace`: `[lng, lat]` tuple or `{ lat, lon | lng }` (numbers or numeric strings). */
+export type PlaceTarget =
+    | readonly [number | string, number | string]
+    | { readonly lat: number | string; readonly lon: number | string }
+    | { readonly lat: number | string; readonly lng: number | string };
+
+function rawCoords(target: PlaceTarget): readonly [number | string, number | string] {
+    if ('lat' in target) {
+        return ['lon' in target ? target.lon : target.lng, target.lat];
+    }
+    return target;
+}
+
+function finiteNumber(value: number | string): number {
+    if (typeof value === 'string' && value.trim() === '') {
+        return Number.NaN;
+    }
+    return Number(value);
+}
+
+/** Coerces a `PlaceTarget` to finite `[lng, lat]` numbers, or `null` when either coordinate is missing or non-finite. */
+export function parsePlaceCenter(target: PlaceTarget): readonly [number, number] | null {
+    const [rawLng, rawLat] = rawCoords(target);
+    const lng = finiteNumber(rawLng);
+    const lat = finiteNumber(rawLat);
+    return Number.isFinite(lng) && Number.isFinite(lat) ? [lng, lat] : null;
+}

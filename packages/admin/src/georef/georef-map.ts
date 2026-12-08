@@ -24,7 +24,7 @@ import { PictureOverlays } from '../imagery/overlay.js';
 import type { CityFrame } from '../layers/map-session.js';
 import type { AdminMapFactory, AdminMapHandle, AdminMapResult } from '../map/factory.js';
 import type { ProjectableMapPort } from '../map/projection.js';
-import type { GeorefMapDeps } from './georef-map-deps.js';
+import { parsePlaceCenter, type GeorefMapDeps, type PlaceTarget } from './georef-map-deps.js';
 import { showLandmarks } from './landmarks.js';
 import { DRAW_HIT_COLOR, GeorefMarkerOverlay } from './marker-overlay.js';
 import { roundGeo, type GeoPosition } from './pairs.js';
@@ -32,7 +32,7 @@ import type { MapCamera } from './linked-views.js';
 import type { GeorefVersion, MapTarget } from './state.js';
 import type { SuggestionRow } from './suggestions.js';
 
-export type { GeorefMapDeps } from './georef-map-deps.js';
+export type { GeorefMapDeps, PlaceTarget } from './georef-map-deps.js';
 
 /** The georeferencer's map zooms out to about 150 km across a pane, the whole city and its surroundings. */
 const GEOREF_MIN_ZOOM = 8;
@@ -162,9 +162,12 @@ export class GeorefMap {
         return search === undefined ? Promise.reject(new Error('no map')) : search(query, signal);
     }
 
-    /** The map at a place found, close enough to place a point. */
-    goTo(center: readonly [number, number]): void {
-        this.#handle?.port.flyTo({ center: [center[0], center[1]], zoom: PLACE_ZOOM });
+    /** The map at a place found, close enough to place a point; ignores non-finite coordinates. */
+    goTo(target: PlaceTarget): void {
+        const center = parsePlaceCenter(target);
+        if (center !== null) {
+            this.#handle?.port.flyTo({ center, zoom: PLACE_ZOOM });
+        }
     }
 
     zoomBy(delta: number): void {

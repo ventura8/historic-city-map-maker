@@ -69,4 +69,51 @@ describe('Find a place on the georeferencer map', () => {
             map.goTo([26.1, 44.4]);
         }).not.toThrow();
     });
+
+    it('happyPath_nominatimStringLatLonAndLngObjectsMoveTheMapToFiniteNumbers', async () => {
+        const port = new FakeMap();
+        const handle: AdminMapHandle = {
+            port,
+            preview: createMapPreview(port, fakeFrames()),
+            draw: () => new Promise(() => undefined),
+            destroy: () => undefined,
+        };
+        const { map } = georefMap(handle);
+        await settle();
+
+        const nominatimResult = {
+            place_id: 123456,
+            display_name: 'Piața Unirii, București, România',
+            lat: '44.4268',
+            lon: '26.1027',
+        };
+        map.goTo(nominatimResult);
+        expect(port.view.center).toEqual([26.1027, 44.4268]);
+        expect(port.view.zoom).toBe(16);
+
+        map.goTo({ lat: '44.4355', lng: '26.1025' });
+        expect(port.view.center).toEqual([26.1025, 44.4355]);
+
+        map.goTo(['26.0963', '44.4396']);
+        expect(port.view.center).toEqual([26.0963, 44.4396]);
+    });
+
+    it('badPath_nonFiniteOrBlankCoordinatesAreIgnoredWithoutMovingTheMap', async () => {
+        const port = new FakeMap();
+        port.view = { center: [26.1, 44.45], zoom: 13, bearing: 0 };
+        const handle: AdminMapHandle = {
+            port,
+            preview: createMapPreview(port, fakeFrames()),
+            draw: () => new Promise(() => undefined),
+            destroy: () => undefined,
+        };
+        const { map } = georefMap(handle);
+        await settle();
+
+        map.goTo({ lat: 'not-a-lat', lon: '26.1027' });
+        map.goTo(['', '44.4268']);
+        map.goTo([Number.NaN, 44.4268]);
+        expect(port.view.center).toEqual([26.1, 44.45]);
+        expect(port.view.zoom).toBe(13);
+    });
 });

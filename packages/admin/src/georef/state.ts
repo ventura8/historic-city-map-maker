@@ -19,6 +19,7 @@ import type { DocState } from '../content/doc.js';
 import type { MapStatus } from '../layers/map-session.js';
 import type { NoticeInput } from '../state/state.js';
 import type { FitView } from './fit-view.js';
+import type { PlaceTarget } from './georef-map-deps.js';
 import type { ScanCamera } from './linked-views.js';
 import type { Ghost } from './ghost.js';
 import type { MapArea } from './map-area.js';
@@ -335,5 +336,5 @@ export interface GeorefIntents {
     /** Find a place: places by name within the city (Mapbox's geocoder); rejects when the map has none or the search failed. */
     readonly searchPlaces?: (query: string, signal: AbortSignal) => Promise<readonly GeocodedPlace[]>;
     /** The map goes to a place found. */
-    goToPlace?(center: readonly [number, number]): void;
+    goToPlace?(center: PlaceTarget): void;
 }
