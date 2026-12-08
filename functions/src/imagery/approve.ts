@@ -8,6 +8,7 @@ import {
     layerVersionDocSchema,
     layerVersionReadSchema,
     recalibrationVerdict,
+    resolutionConcerns,
     rightsAllowPublish,
     type CallableRequest,
     type CallableResponse,
@@ -91,6 +92,17 @@ function refuseUnconfirmedRights(version: LayerVersionDoc): void {
 }
 
 /**
+ * M20 §30 (`docs/research/M20-import-local.md`; S-A120-BAD-LOW-RESOLUTION-UNCONFIRMED): an archive version whose pixels look coarser than
+ * its originals (a mosaic of shrunk sheets, a smaller copy of the live version, a zoom short of its pixels) publishes only with the
+ * owner's `acceptLowResolution`, which the page sends once its confirmation is ticked.
+ */
+function refuseUnconfirmedResolution(version: LayerVersionDoc, request: ApproveRequest): void {
+    if (request.acceptLowResolution !== true && resolutionConcerns(version).length > 0) {
+        throw new ApiError('apiError.imagery.lowResolution');
+    }
+}
+
+/**
  * Batch 4 (`docs/research/M20-import-local.md` §5.1; S-A120-*-GRID-NAMES): a grid series placed from its sheets' names without a proof is
  * approved by the city's owner alone (Approve the sheet-name placement); an editor's approval is `apiError.city.notOwner`.
  */
@@ -114,6 +126,7 @@ async function approveVersion(deps: ApprovalDeps, caller: VerifiedCaller, reques
         }
         await refuseHeldPart(transaction, request.cityId, version);
         refuseUnconfirmedRights(version);
+        refuseUnconfirmedResolution(version, request);
         refuseGridNamesUnlessOwner(version, caller, request.cityId);
         await refuseUnchosenWorse(transaction, version, request);
         const result = approved({ ...version, estimate: version.estimate ?? estimateOf(version.output, now) }, caller.uid, now);
@@ -129,7 +142,13 @@ async function imageryApprove(
 ): Promise<CallableResponse<'imagery.approve'>> {
     const version = await approveVersion(deps, caller, request);
     await queuePublish(deps, request.cityId, version.jobId, 'approved');
-    deps.log.info('layer version approved', { uid: caller.uid, cityId: request.cityId, versionId: request.versionId });
+    const lowResolution = resolutionConcerns(version);
+    deps.log.info('layer version approved', {
+        uid: caller.uid,
+        cityId: request.cityId,
+        versionId: request.versionId,
+        ...(lowResolution.length > 0 ? { lowResolutionAccepted: lowResolution.join(',') } : {}),
+    });
     return { state: version.state, jobId: version.jobId };
 }
 

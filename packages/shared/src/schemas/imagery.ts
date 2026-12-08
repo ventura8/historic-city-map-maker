@@ -9,7 +9,14 @@ import { z } from 'zod';
 import { apiErrorCodeSchema, apiErrorParamsSchema } from '../api/errors.js';
 import { layerDeleteParamsSchema } from '../api/layers.js';
 import { gcpSuggestionsSchema } from './autogcp.js';
-import { archiveReportSchema, archiveSeriesParamsSchema, archiveSourceSchema, helpItemSchema, rightsSchema } from './imagery-archive.js';
+import {
+    archiveReportSchema,
+    archiveSeriesParamsSchema,
+    archiveSourceSchema,
+    helpItemSchema,
+    RESOLUTION_CONCERNS,
+    rightsSchema,
+} from './imagery-archive.js';
 import { sha256Schema, stamp, timestampSchema, uidSchema } from './firestore-common.js';
 import { JOB_MACHINES, type JobType } from './firestore-ops.js';
 import { LAYER_TILESET_ORIGINS, USGS_DATASETS } from './firestore.js';
@@ -328,6 +335,10 @@ export const layerVersionFieldsSchema = z.strictObject({
             width: z.number().int().positive(),
             height: z.number().int().positive(),
             measuredAt: timestampSchema,
+            /** M20 §30: the ground pixel the map's stated scale implies (a 300 dpi scan), when it states one. */
+            expectedMetresPerPixel: z.number().positive().optional(),
+            /** M20 §30: why its pixels look coarser than its originals; any one makes Approve wait for the owner's confirmation. */
+            concerns: z.array(z.enum(RESOLUTION_CONCERNS)).min(1).max(RESOLUTION_CONCERNS.length).optional(),
         })
         .optional(),
     output: outputSchema.optional(),

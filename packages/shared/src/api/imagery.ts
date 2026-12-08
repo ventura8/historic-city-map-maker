@@ -135,8 +135,15 @@ export const imageryImportResponseSchema = z.strictObject({ jobId: idSchema, ver
 
 /** `imagery.approve` and `imagery.reject` (admin) take one version. */
 export const imageryVersionRequestSchema = z.strictObject(versionIdField);
-/** M16: Approve of a recalibration not shown to be better (`recalibrationVerdict`) needs the owner's `acceptWorse`. */
-export const imageryApproveRequestSchema = z.strictObject({ ...versionIdField, acceptWorse: z.literal(true).optional() });
+/**
+ * M16: Approve of a recalibration not shown to be better (`recalibrationVerdict`) needs the owner's `acceptWorse`. M20 §30: an archive
+ * version with resolution concerns (`resolutionConcerns`) needs `acceptLowResolution`, the owner's check that no sharper original exists.
+ */
+export const imageryApproveRequestSchema = z.strictObject({
+    ...versionIdField,
+    acceptWorse: z.literal(true).optional(),
+    acceptLowResolution: z.literal(true).optional(),
+});
 export const imageryApproveResponseSchema = z.strictObject({ state: z.enum(LAYER_VERSION_STATES), jobId: idSchema });
 export const imageryRejectResponseSchema = z.strictObject({ state: z.literal('rejected') });
 

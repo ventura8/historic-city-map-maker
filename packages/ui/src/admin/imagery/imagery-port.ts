@@ -28,7 +28,7 @@ import type {
     ServiceState,
     UsgsDataset,
 } from '@hcm/shared';
-import type { Rights } from '@hcm/shared';
+import type { RESOLUTION_CONCERNS, Rights } from '@hcm/shared';
 
 import type { ArchiveFeedPort, ReplaceFeedPort } from '../archive/archive-port.js';
 import type { DocStatePort, ListStatePort, StoreFailurePort } from '../area-port.js';
@@ -174,6 +174,9 @@ export interface VersionViewPort {
               readonly crsMetresPerPixel: number;
               readonly width: number;
               readonly height: number;
+              /** M20 §30: the ground pixel the map's scale implies, and why its pixels look coarser than its originals. */
+              readonly expectedMetresPerPixel?: number | undefined;
+              readonly concerns?: readonly (typeof RESOLUTION_CONCERNS)[number][] | undefined;
           }
         | undefined;
     readonly id: string;

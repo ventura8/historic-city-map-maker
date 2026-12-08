@@ -14,7 +14,7 @@ import { failureOf } from '../admin/world.js';
 import { adminCall } from '../publish/fakes.js';
 import { fakeAdmins } from '../support/fakes.js';
 import { CLEAR, PLACED, UNCONFIRMED, archiveJob, archiveVersion } from './archive-world.js';
-import { CITY, NOW, at, readLayer, readVersion, readyWorld, seedCity, seedJob, seedVersion } from './world.js';
+import { CITY, NOW, at, goldenOutput, readLayer, readVersion, readyWorld, seedCity, seedJob, seedVersion } from './world.js';
 
 const SERIES = 'ar-1';
 const LAYER = 'planul-1895';
@@ -30,6 +30,22 @@ async function policyOn(version: LayerVersionDoc, imagery: Partial<Omit<ImageryS
 function report(overrides: Partial<ArchiveReport>): LayerVersionDoc {
     return archiveVersion({ archive: { ...PLACED, ...overrides } });
 }
+
+type Measured = NonNullable<LayerVersionDoc['nativeResolution']>;
+
+/** M20 §30: the 1:2000 plan of 1994 as published: a mosaic of shrunk sheets, about 1 m a pixel where its scale gives 0.17 m. */
+const MOSAIC_RESOLUTION: Measured = {
+    metresPerPixel: 1.02,
+    crsMetresPerPixel: 1.43,
+    width: 26_500,
+    height: 31_000,
+    measuredAt: at(NOW),
+    expectedMetresPerPixel: 0.1693,
+    concerns: ['coarse-for-scale', 'one-for-series'],
+};
+
+/** A version whose pixels hold zoom 23 while it renders to its output's own maxzoom: more than one level short. */
+const SHORT_ZOOM: Measured = { metresPerPixel: 0.01, crsMetresPerPixel: 0.014, width: 9000, height: 9000, measuredAt: at(NOW) };
 
 describe('the approval policy on an archive series', () => {
     it('happyPath_aGridWithinTheCityThresholdPublishesOnItsOwn @S-A120-HAPPY-AUTO-MAP', async () => {
@@ -68,6 +84,7 @@ describe('the approval policy on an archive series', () => {
         ['no placement report', archiveVersion({ archive: undefined }), {}],
         ['maps auto-publish switched off', archiveVersion(), { mapAutoPublish: false }],
         ['auto-publish switched off', archiveVersion(), { autoPublish: false }],
+        ['a mosaic of shrunk sheets', archiveVersion({ nativeResolution: MOSAIC_RESOLUTION }), {}],
     ])('badPath_%sWaitsForApprove @S-A120-BAD-NO-AUTO-MAP', async (_name, version, imagery) => {
         const { world, auto } = await policyOn(version, imagery);
 
@@ -77,14 +94,43 @@ describe('the approval policy on an archive series', () => {
 });
 
 describe('imagery.approve on an archive series', () => {
-    async function approve(version: LayerVersionDoc, role: 'owner' | 'editor' = 'owner') {
+    async function approve(version: LayerVersionDoc, role: 'owner' | 'editor' = 'owner', choice: { acceptLowResolution?: true } = {}) {
         const world = await readyWorld();
         await seedVersion(world, SERIES, version);
         await seedJob(world, SERIES, archiveJob());
         const admins = fakeAdmins(['u-admin'], { projectRole: 'admin', cities: { [CITY]: role } });
         const deps = role === 'owner' ? world.deps : { ...world.deps, admins };
-        return { world, call: approveFunction(() => deps).run(adminCall({ cityId: CITY, versionId: SERIES })) };
+        return { world, call: approveFunction(() => deps).run(adminCall({ cityId: CITY, versionId: SERIES, ...choice })) };
     }
+
+    it.each([
+        ['a mosaic of shrunk sheets', MOSAIC_RESOLUTION],
+        ['a zoom short of its pixels', SHORT_ZOOM],
+    ])('badPath_%sWaitsForTheOwnersConfirmation @S-A120-BAD-LOW-RESOLUTION-UNCONFIRMED', async (_name, nativeResolution) => {
+        const { world, call } = await approve(archiveVersion({ nativeResolution }));
+
+        await expect(failureOf(call)).resolves.toMatchObject({
+            code: 'failed-precondition',
+            details: { code: 'apiError.imagery.lowResolution' },
+        });
+        expect((await readVersion(world, SERIES))?.state).toBe('awaiting_approval');
+    });
+
+    it('happyPath_theOwnersConfirmationApprovesALowResolutionVersion @S-A120-HAPPY-LOW-RESOLUTION-CONFIRMED', async () => {
+        const { world, call } = await approve(archiveVersion({ nativeResolution: MOSAIC_RESOLUTION }), 'owner', {
+            acceptLowResolution: true,
+        });
+
+        await expect(call).resolves.toEqual({ state: 'approved', jobId: SERIES });
+        expect((await readVersion(world, SERIES))?.approval).toMatchObject({ auto: false, by: 'u-admin' });
+    });
+
+    it('happyPath_aFullResolutionArchiveVersionNeedsNoConfirmation', async () => {
+        const sharp = { ...SHORT_ZOOM, metresPerPixel: 0.17, crsMetresPerPixel: 0.24, expectedMetresPerPixel: 0.1693 };
+        const { call } = await approve(archiveVersion({ nativeResolution: sharp, output: { ...goldenOutput(), maxzoom: 19 } }));
+
+        await expect(call).resolves.toMatchObject({ state: 'approved' });
+    });
 
     it('happyPath_theOwnerApprovesTheSheetNamePlacement @S-A120-HAPPY-GRID-NAMES', async () => {
         const { world, call } = await approve(report({ method: 'grid-names', seamScore: 0.82, rivalClean: false }));

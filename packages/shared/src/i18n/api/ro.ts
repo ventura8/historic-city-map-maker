@@ -142,6 +142,7 @@ export const ro = {
     'apiError.imagery.refineRefused': 'Zonele imaginii nu s-au potrivit destul cu harta. Rămâne potrivirea actuală.',
     'apiError.imagery.refineUnmeasured': 'Prea puține verificări pentru a compara potrivirea nouă cu cea actuală. Rămâne cea actuală.',
     'apiError.imagery.notBetter': 'Noua potrivire nu s-a dovedit mai bună. Confirmă ca să o înlocuiești totuși pe cea actuală.',
+    'apiError.imagery.lowResolution': 'Imaginea e mai neclară decât originalele hărții: importă originalele sau bifează confirmarea.',
     'apiError.imagery.joinRecalibrate': 'Un strat unit nu poate fi încă recalibrat: nu are o scanare proprie. Rămâne cel actual.',
     'apiError.imagery.localOnly': 'Fișierele acestei serii sunt doar pe calculatorul tău, deci nu poate rula în Google Cloud.',
     'apiError.imagery.rightsUnconfirmed': 'Confirmă drepturile acestei hărți înainte să fie publicată.',

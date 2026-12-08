@@ -24,6 +24,7 @@ import {
     landsatClear,
     layerVersionDocSchema,
     mapThresholdM,
+    resolutionConcerns,
     rightsAllowPublish,
     type ArchiveReport,
     precisionOf,
@@ -180,9 +181,13 @@ function archiveApproves(version: Rendered, settings: ImagerySettings): boolean 
     return archiveAllowed(version, settings) && threshold !== undefined && report !== undefined && archiveWithin(report, threshold);
 }
 
-/** Both switches on (`autoPublish`, `mapAutoPublish`) and the series' rights clear. */
+/**
+ * Both switches on (`autoPublish`, `mapAutoPublish`), the series' rights clear, and (M20 §30) no resolution concern: a version whose
+ * pixels look coarser than its originals always waits for its owner.
+ */
 function archiveAllowed(version: Rendered, settings: ImagerySettings): boolean {
-    return settings.autoPublish && settings.mapAutoPublish && rightsAllowPublish(version.rights);
+    const allowed = settings.autoPublish && settings.mapAutoPublish && rightsAllowPublish(version.rights);
+    return allowed && resolutionConcerns(version).length === 0;
 }
 
 /**
