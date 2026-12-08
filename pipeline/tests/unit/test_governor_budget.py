@@ -52,8 +52,10 @@ def test_heat_shrinks_the_threads_before_the_limit() -> None:
         return budget_for("full", replace(LINUX_NVIDIA_CDI, cpu=Cpu(16, temp_c=temp))).threads
 
     assert [threads(t) for t in (70.0, 80.0, 85.0, 90.0, 93.0, 95.0)] == [14, 14, 9, 4, 1, 1]
-    assert thermal_share(None) == 1.0
-    assert thermal_share(99.0) == 0.0
+    assert thermal_share(Cpu(16)) == 1.0
+    assert thermal_share(Cpu(16, temp_c=99.0)) == 0.0
+    # A processor whose own limit is 105 °C (hot at 103): at 99 °C it still keeps a fifth of its threads.
+    assert round(thermal_share(Cpu(16, temp_c=99.0, hot_c=103.0)), 2) == 0.17
     assert budget_for("paused", replace(LINUX_NVIDIA_CDI, cpu=Cpu(16, temp_c=93.0))).threads == 0
 
 

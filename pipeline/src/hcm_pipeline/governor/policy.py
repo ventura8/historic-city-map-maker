@@ -17,7 +17,7 @@ from dataclasses import dataclass, replace
 from typing import Final
 
 from hcm_pipeline.governor.commit import commit_cap, lower
-from hcm_pipeline.governor.signals import Chosen, Profile, Signals, Why
+from hcm_pipeline.governor.signals import Chosen, Cpu, Profile, Signals, Why
 
 TICK_S: Final = 5.0
 ACTIVE_IDLE_S: Final = 2 * TICK_S
@@ -70,12 +70,24 @@ def _hottest_gpu(signals: Signals) -> float:
     return max((gpu.temp_c for gpu in signals.gpus if gpu.temp_c is not None), default=0.0)
 
 
+def cpu_hot_c(cpu: Cpu) -> float:
+    """The heat this processor counts as hot at: its own (`probe_linux.cpu_hot`), else `CPU_HOT_C`."""
+    return cpu.hot_c or CPU_HOT_C
+
+
 def is_hot(signals: Signals, was_hot: bool) -> bool:
     """Hot at the limits; once hot, until `COOL_MARGIN_C` below both."""
-    cpu, gpu = signals.cpu.temp_c or 0.0, _hottest_gpu(signals)
+    cpu, gpu, limit = signals.cpu.temp_c or 0.0, _hottest_gpu(signals), cpu_hot_c(signals.cpu)
     if was_hot:
-        return cpu > CPU_HOT_C - COOL_MARGIN_C or gpu > GPU_HOT_C - COOL_MARGIN_C
-    return cpu >= CPU_HOT_C or gpu >= GPU_HOT_C
+        return cpu > limit - COOL_MARGIN_C or gpu > GPU_HOT_C - COOL_MARGIN_C
+    return cpu >= limit or gpu >= GPU_HOT_C
+
+
+def heat_said(signals: Signals) -> str:
+    """The sensor, its reading and its limit, for the log line of a thermal step: what made the computer hot."""
+    cpu, gpu = signals.cpu, _hottest_gpu(signals)
+    said = f"processor {cpu.sensor or 'sensor'} {cpu.temp_c if cpu.temp_c is not None else '?'} °C of {cpu_hot_c(cpu)} °C"
+    return f"{said}, graphics card {gpu} °C of {GPU_HOT_C} °C" if gpu else said
 
 
 def pressure(signals: Signals) -> Why | None:

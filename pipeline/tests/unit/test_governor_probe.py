@@ -4,7 +4,18 @@ import json
 from pathlib import Path
 
 from hcm_pipeline.governor.probe import HINTS_FILE, HINTS_STALE_S, HostHints, parse_hints, read_hints
-from hcm_pipeline.governor.probe_linux import LinuxProbe, Sample, cpu_quota, meminfo, power_of, shares, stat_jiffies, usage_usec
+from hcm_pipeline.governor.probe_linux import (
+    LinuxProbe,
+    Sample,
+    cpu_hot,
+    cpu_quota,
+    cpu_temp,
+    meminfo,
+    power_of,
+    shares,
+    stat_jiffies,
+    usage_usec,
+)
 from hcm_pipeline.governor.signals import Gpu, Npu, Power
 
 from tests.fakes.world import FakeClock
@@ -141,3 +152,35 @@ def test_a_fixed_thermal_tree_is_read_instead_of_the_hosts(tmp_path: Path) -> No
     _write(cool, "sys/class/thermal/thermal_zone0/temp", "45000")
     assert LinuxProbe(root, tmp_path, FakeClock(), lambda: 4, thermal_root=cool).read().cpu.temp_c == 45.0
     assert LinuxProbe(root, tmp_path, FakeClock(), lambda: 4).read().cpu.temp_c == 91.0
+
+
+def _nuc(root: Path) -> None:
+    """The NUC's real sensors (2026-12-08, Core Ultra 7 255H with an integrated Arc 140T): ACPI, TCPU, the package, a Wi-Fi zone that
+    does not answer, and coretemp's TjMax of 105 °C beside the NVMe's own limit."""
+    zones = [("acpitz", "40000"), ("acpitz", "47000"), ("INT3400 Thermal", "20000"), ("TCPU", "101050"), ("x86_pkg_temp", "101000")]
+    for index, (kind, temp) in enumerate(zones):
+        _write(root, f"sys/class/thermal/thermal_zone{index}/type", kind)
+        _write(root, f"sys/class/thermal/thermal_zone{index}/temp", temp)
+    _write(root, "sys/class/thermal/thermal_zone6/type", "iwlwifi_1")
+    _write(root, "sys/class/hwmon/hwmon2/name", "nvme")
+    _write(root, "sys/class/hwmon/hwmon2/temp1_crit", "84850")
+    _write(root, "sys/class/hwmon/hwmon6/name", "coretemp")
+    _write(root, "sys/class/hwmon/hwmon6/temp1_crit", "105000")
+    _write(root, "sys/class/hwmon/hwmon6/temp2_crit", "105000")
+    _write(root, "sys/class/hwmon/hwmon6/temp3_crit", "junk")
+
+
+def test_the_nucs_sensors_name_the_hottest_zone_and_the_processors_own_limit(tmp_path: Path) -> None:
+    _nuc(tmp_path)
+    assert cpu_temp(tmp_path) == (101.05, "TCPU")
+    assert cpu_hot(tmp_path) == 103.0
+    signals = LinuxProbe(tmp_path, tmp_path / "work", FakeClock(0.0), cores=lambda: 16).read()
+    assert (signals.cpu.temp_c, signals.cpu.sensor, signals.cpu.hot_c) == (101.05, "TCPU", 103.0)
+
+
+def test_a_processor_without_a_limit_or_with_a_low_one_keeps_the_policys(tmp_path: Path) -> None:
+    assert cpu_temp(tmp_path) == (None, None)
+    assert cpu_hot(tmp_path) is None
+    _write(tmp_path, "sys/class/hwmon/hwmon0/name", "k10temp")
+    _write(tmp_path, "sys/class/hwmon/hwmon0/temp1_crit", "90000")
+    assert cpu_hot(tmp_path) is None

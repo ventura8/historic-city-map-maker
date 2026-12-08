@@ -117,6 +117,22 @@ describe('<hcm-worker-machine>', () => {
         expect(text).toContain(t('ro', 'adminWorkerLocal.machine.failed'));
     });
 
+    it('badPath_hotItSaysTheProcessorsReadingAndTheHeatItCountsAsHotAt @S-A141-BAD-THERMAL', async () => {
+        const local = new FakeLocal();
+        const hot: WorkerMachine = {
+            ...LAPTOP,
+            profile: { chosen: 'auto', active: 'paused', why: 'thermal' },
+            usage: { ...LAPTOP.usage, tempC: 103.4, hotC: 103, sensor: 'x86_pkg_temp' },
+        };
+        local.set({ phase: 'connected', machine: { kind: 'known', machine: hot, failed: false } });
+        const text = deepText(card(await shown(local)));
+        expect(text).toContain(t('en', 'adminWorkerLocal.machine.heat', { temp: '103', limit: '103' }));
+        // Cool, or an older worker that does not say its limit: no heat line.
+        local.set({ phase: 'connected', machine: { kind: 'known', machine: { ...hot, usage: LAPTOP.usage }, failed: false } });
+        const older = deepText(card(await shown(local)));
+        expect(older).not.toContain(t('en', 'adminWorkerLocal.machine.heat', { temp: '103', limit: '103' }));
+    });
+
     it('badPath_anNvidiaCardWithoutItsDriverSaysWhatToInstallAndWhere @S-A141-BAD-NO-DRIVER', async () => {
         const local = new FakeLocal();
         const machine: WorkerMachine = {

@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 from hcm_pipeline.governor.backends import Backend
 from hcm_pipeline.governor.budget import Budget
-from hcm_pipeline.governor.policy import Choice, PolicyState
+from hcm_pipeline.governor.policy import Choice, PolicyState, cpu_hot_c
 from hcm_pipeline.governor.signals import Gpu, Npu, Signals
 
 
@@ -31,6 +31,8 @@ def _usage(signals: Signals) -> dict[str, object]:
         gpuPct=busy,
         vramMb=vram,
         tempC=signals.cpu.temp_c,
+        hotC=cpu_hot_c(signals.cpu) if signals.cpu.temp_c is not None else None,
+        sensor=signals.cpu.sensor,
     )
 
 

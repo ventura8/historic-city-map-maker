@@ -51,6 +51,7 @@ export const ro = {
     'adminWorkerLocal.machine.why.others-busy': 'Alte programe folosesc procesorul: le lasă loc.',
     'adminWorkerLocal.machine.why.battery': 'Calculatorul merge pe baterie.',
     'adminWorkerLocal.machine.why.thermal': 'Calculatorul e fierbinte: lucrează mai încet până se răcește.',
+    'adminWorkerLocal.machine.heat': 'Procesorul are {temp} °C; e considerat fierbinte de la {limit} °C.',
     'adminWorkerLocal.machine.why.gpu-busy': 'Placa video e ocupată de alte programe: IA locală folosește procesorul.',
     'adminWorkerLocal.machine.why.host-memory': 'Windows are prea puțină memorie: încetinește sau așteaptă. Închideți un program mare.',
     'adminWorkerLocal.machine.why.owner': 'Așa ai ales.',

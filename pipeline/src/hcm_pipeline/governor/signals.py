@@ -47,11 +47,14 @@ class Npu:
 
 @dataclass(frozen=True)
 class Cpu:
-    """The processor: its logical cores, the cgroup's quota in cores (None: no quota), its hottest sensor."""
+    """The processor: its logical cores, the cgroup's quota in cores (None: no quota), its hottest sensor, that sensor's name and the
+    heat at which this processor counts as hot (None: the policy's `CPU_HOT_C`)."""
 
     cores: int
     quota: float | None = None
     temp_c: float | None = None
+    sensor: str | None = None
+    hot_c: float | None = None
 
 
 @dataclass(frozen=True)

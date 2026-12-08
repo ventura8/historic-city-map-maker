@@ -22,7 +22,7 @@ from hcm_pipeline.durable import write_json_atomic
 from hcm_pipeline.governor.actuate import Actuators, apply_budget
 from hcm_pipeline.governor.backends import IMAGES, Backend, Matcher, place
 from hcm_pipeline.governor.budget import Budget, budget_for, thermal_share
-from hcm_pipeline.governor.policy import TICK_S, Choice, PolicyState, decide, effective
+from hcm_pipeline.governor.policy import TICK_S, Choice, PolicyState, decide, effective, heat_said
 from hcm_pipeline.governor.probe import Probe
 from hcm_pipeline.governor.record import machine_record
 from hcm_pipeline.governor.signals import Chosen, Signals, Why
@@ -108,7 +108,7 @@ def headroom_of(reading: Reading) -> float:
     if reading.budget.profile == "paused":
         return 0.0
     signals = reading.signals
-    return min(thermal_share(signals.cpu.temp_c), max(0.0, 1 - signals.usage.others_cpu_pct / 100))
+    return min(thermal_share(signals.cpu), max(0.0, 1 - signals.usage.others_cpu_pct / 100))
 
 
 class Governor:
@@ -251,6 +251,8 @@ class Governor:
         """A log line when the state changed; the budget applied when it changed."""
         if before is None or _said(before) != _said(reading):
             LOG.info("this computer: %s (%s), %d threads, %d MB", *_said(reading), reading.budget.memory_mb)
+            if reading.why == "thermal":
+                LOG.info("this computer is hot: %s", heat_said(reading.signals))
         if before is None or before.budget != reading.budget:
             apply_budget(reading.budget, self._actuators)
 

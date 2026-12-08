@@ -242,10 +242,14 @@ def test_the_log_says_a_change_of_state_only(tmp_path: Path, caplog: pytest.LogC
         for available in (23_040, 23_000, 22_950, 23_080, 22_990):
             probe.signals = replace(LINUX_NVIDIA_CDI, idle_s=0.0, memory=replace(LINUX_NVIDIA_CDI.memory, available_mb=available))
             governor.tick()
-        probe.signals = replace(LINUX_NVIDIA_CDI, idle_s=0.0, cpu=Cpu(16, temp_c=96.0))
+        probe.signals = replace(LINUX_NVIDIA_CDI, idle_s=0.0, cpu=Cpu(16, temp_c=96.0, sensor="x86_pkg_temp"))
         governor.tick()
     said = [record.getMessage() for record in caplog.records if record.name == "hcm_pipeline.governor"]
-    assert said == ["this computer: quiet (user-active), 4 threads, 7936 MB", "this computer: paused (thermal), 0 threads, 0 MB"]
+    assert said == [
+        "this computer: quiet (user-active), 4 threads, 7936 MB",
+        "this computer: paused (thermal), 0 threads, 0 MB",
+        "this computer is hot: processor x86_pkg_temp 96.0 °C of 95.0 °C",
+    ]
 
 
 def test_the_headroom_follows_heat_load_and_the_pause(tmp_path: Path) -> None:

@@ -13,8 +13,9 @@ limit. GDAL's block cache and the warper's memory are `rasters.gdal_memory` of t
 a quarter of the budget at `TILE_PROCESS_MB` each, at most the threads.
 
 Before the thermal limit (2026-11-13: the laptop's worker paused for hours at 93 to 96 °C beside a local model, pytest and Prettier),
-the threads shrink smoothly: full share up to `WARM_C`, then in proportion to the degrees left to the policy's `CPU_HOT_C`, at least
-one thread; and other programs' load takes its cores off the top (the person's own work counts as theirs, not ours). The memory is
+the threads shrink smoothly: full share up to `WARM_C`, then in proportion to the degrees left to the processor's hot limit
+(`policy.cpu_hot_c`), at least one thread; and other programs' load takes its cores off the top (the person's own work counts as
+theirs, not ours). The memory is
 counted in `MEMORY_STEP_MB` steps, so the few megabytes that come and go every tick never change the budget (nor log a line).
 """
 
@@ -22,8 +23,8 @@ import math
 from dataclasses import dataclass
 from typing import Final
 
-from hcm_pipeline.governor.policy import CPU_HOT_C
-from hcm_pipeline.governor.signals import Gpu, Profile, Signals
+from hcm_pipeline.governor.policy import cpu_hot_c
+from hcm_pipeline.governor.signals import Cpu, Gpu, Profile, Signals
 from hcm_pipeline.rasters import gdal_memory
 
 MEMORY_SHARE: Final[dict[Profile, float]] = {"full": 0.60, "quiet": 0.35, "paused": 0.0}
@@ -72,11 +73,12 @@ def threads_for(profile: Profile, cores: int) -> int:
     return max(1, cores - reserve(cores))
 
 
-def thermal_share(temp_c: float | None) -> float:
-    """1 up to `WARM_C`, then down to 0 at `CPU_HOT_C`: the share of the profile's threads heat leaves."""
-    if temp_c is None or temp_c <= WARM_C:
+def thermal_share(cpu: Cpu) -> float:
+    """1 up to `WARM_C`, then down to 0 at the processor's hot limit (`cpu_hot_c`): the share of the profile's threads heat leaves."""
+    if cpu.temp_c is None or cpu.temp_c <= WARM_C:
         return 1.0
-    return max(0.0, (CPU_HOT_C - temp_c) / (CPU_HOT_C - WARM_C))
+    limit = cpu_hot_c(cpu)
+    return max(0.0, (limit - cpu.temp_c) / (limit - WARM_C))
 
 
 def others_cores(signals: Signals) -> int:
@@ -91,7 +93,7 @@ def headroom_threads(profile: Profile, signals: Signals) -> int:
         return 0
     cores = signals.cpu.cores
     room = cores - reserve(cores) - others_cores(signals)
-    return max(1, min(math.floor(base * thermal_share(signals.cpu.temp_c)), room))
+    return max(1, min(math.floor(base * thermal_share(signals.cpu)), room))
 
 
 def memory_for(profile: Profile, signals: Signals) -> int:

@@ -124,6 +124,17 @@ class HcmWorkerMachine extends LitElement {
         return matcher === 'cpu' && why !== 'gpu-busy' ? html`<p>${this.#t(key)}</p>` : html``;
     }
 
+    /** While hot: the processor's reading and the heat it counts as hot at, so a wrong sensor shows on screen. */
+    #heat(machine: WorkerMachine): TemplateResult {
+        const { tempC, hotC } = machine.usage;
+        if (machine.profile.why !== 'thermal' || tempC === undefined || hotC === undefined) {
+            return html``;
+        }
+        return html`<p>
+            ${this.#t('adminWorkerLocal.machine.heat', { temp: String(Math.round(tempC)), limit: String(Math.round(hotC)) })}
+        </p>`;
+    }
+
     #known(machine: WorkerMachine, failed: boolean): TemplateResult {
         const { budget, profile } = machine;
         const amounts = { threads: String(budget.threads), memory: gigabytes(budget.memoryMb) };
@@ -148,6 +159,7 @@ class HcmWorkerMachine extends LitElement {
                     ${this.#t(`adminWorkerLocal.machine.active.${profile.active}`, amounts)}
                     ${this.#t(`adminWorkerLocal.machine.why.${profile.why}`)}
                 </p>
+                ${this.#heat(machine)}
                 <p>${this.#t(`adminWorkerLocal.machine.matcher.${machine.backend.matcher}`)}</p>
                 ${this.#noGpu(machine)} ${machine.gpus.some((gpu) => gpu.why === 'no-driver') ? this.#noDriver() : nothing}
                 ${failed ? html`<p class="note">${this.#t('adminWorkerLocal.machine.failed')}</p>` : nothing}

@@ -5202,3 +5202,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: the pipeline's `autoplace.wait_unframed` wrote `frame-not-found` with a layout, while the admin, the functions and the Help queue accepted only `layout-check`; the grid by names dropped every sheet no grammar read and only counted them.
 - Fix: one shared test `waitsForTiles` (admin store, `layout-wait.ts`, `save-gcps.ts`, the Help queue, the version page); the wizard names the sheets with Put back and Go on without it; a `no-name` left-out reason, the rows-as-folders grid in `sheetnames`, and the grid path sends such series to the wizard with the names logged. Rows: S-A-HAPPY/BAD-TILE-WIZARD-BYHAND, S-P20-HAPPY-BYHAND-SHEET, S-P20-BAD-NAMELESS-SHEET.
 - **Every help reason the pipeline writes has a page that answers it, decided by one shared function, and a sheet left out is always named.**
+
+### 886. A fixed heat limit paused a processor made to run near its own (2026-12-08)
+
+- Symptom: the NUC's worker sat paused for `thermal` for over half an hour while its processor read 48 °C.
+- Cause: the sensors were right. The Core Ultra 7 255H (TjMax 105 °C) runs at 96 to 103 °C under the worker's four threads and cools in seconds once paused, so the fixed 95 °C step fired again after each two-minute hold; the log never said which sensor read what.
+- Fix: the probe reads the processor's own limit (`coretemp` / `k10temp` `temp*_crit`) and counts it hot 2 °C below that, never below 95 °C; every thermal step logs the sensor, its reading and the limit, and the admin's card shows them. Row: S-A141-BAD-THERMAL.
+- **Judge a pause by what the governor read when it paused, not by a reading taken after; a processor's limit is its own.**

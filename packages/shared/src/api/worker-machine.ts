@@ -69,6 +69,9 @@ export const workerMachineSchema = z.object({
         gpuPct: percent.optional(),
         vramMb: megabytes.optional(),
         tempC: z.number().min(-50).max(150).optional(),
+        /** The heat this processor counts as hot at (its own limit less 2 °C, else 95) and the sensor read (`x86_pkg_temp`). */
+        hotC: z.number().min(-50).max(150).optional(),
+        sensor: z.string().max(80).optional(),
     }),
 });
 export type WorkerMachine = z.infer<typeof workerMachineSchema>;

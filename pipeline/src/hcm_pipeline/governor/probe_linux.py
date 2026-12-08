@@ -4,7 +4,10 @@
 - Memory: `/proc/meminfo`'s MemTotal and MemAvailable, the cgroup's `memory.max` and `memory.current` (ours).
 - Load: the host's `/proc/stat` between two ticks, minus our cgroup's `cpu.stat` usage: what everyone else uses. On Linux the
   container's `/proc/stat` is the host's; under Docker Desktop (Windows, macOS) it is only the VM's, which is all Docker's own work.
-- `/sys/class/power_supply` (a battery discharging, its capacity) and `/sys/class/thermal` (the hottest processor zone).
+- `/sys/class/power_supply` (a battery discharging, its capacity) and `/sys/class/thermal` (the hottest processor zone, and its name).
+- `/sys/class/hwmon`'s `coretemp` / `k10temp` `temp*_crit`: the processor's own limit (Intel's TjMax). A laptop chip made to run near it
+  (2026-12-08: the NUC's Core Ultra 7 255H, TjMax 105 °C, sat at 96 to 103 °C under the worker's four threads and paused again and
+  again at the fixed 95 °C) counts as hot only `TJ_MARGIN_C` below its own limit, never below the policy's `CPU_HOT_C`.
 
 Every file is optional: a missing or unreadable one reads as unknown, never as an error.
 """
@@ -15,6 +18,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Final
 
+from hcm_pipeline.governor.policy import CPU_HOT_C
 from hcm_pipeline.governor.probe import HostHints, read_hints
 from hcm_pipeline.governor.signals import MB, Cpu, Memory, Power, Signals, Usage
 
@@ -25,6 +29,8 @@ BUSY_FIELDS: Final = 8
 IDLE_FIELDS: Final = (3, 4)
 CPU_ZONES: Final = ("x86_pkg_temp", "cpu", "tcpu", "soc", "k10temp", "coretemp", "acpitz")
 PERCENT: Final = 100.0
+CPU_HWMONS: Final = ("coretemp", "k10temp", "zenpower")
+TJ_MARGIN_C: Final = 2.0
 QUOTA_FIELDS: Final = 2
 # USER_HZ: what `/proc/stat` counts in on every Linux the pipeline runs on.
 TICKS_PER_S: Final = 100
@@ -105,18 +111,35 @@ def power_of(root: Path) -> Power:
     return Power("ac") if supplies else Power()
 
 
-def _zone_temp(folder: Path) -> float | None:
-    kind = (read_text(folder / "type") or "").lower()
-    if not kind.startswith(CPU_ZONES):
+def _zone_temp(folder: Path) -> tuple[float, str] | None:
+    """A processor zone's (degrees Celsius, type); None for another zone or one that does not answer."""
+    kind = read_text(folder / "type") or ""
+    if not kind.lower().startswith(CPU_ZONES):
         return None
     value = _int(read_text(folder / "temp"))
-    return value / MILLI if value is not None else None
+    return (value / MILLI, kind) if value is not None else None
 
 
-def cpu_temp(root: Path) -> float | None:
-    """The hottest processor zone, in degrees Celsius."""
-    temps = [each for each in map(_zone_temp, (root / "sys/class/thermal").glob("thermal_zone*")) if each is not None]
-    return max(temps, default=None)
+def cpu_temp(root: Path) -> tuple[float | None, str | None]:
+    """The hottest processor zone, in degrees Celsius, and its type (`x86_pkg_temp`); (None, None) when none answers."""
+    temps = [each for each in map(_zone_temp, sorted((root / "sys/class/thermal").glob("thermal_zone*"))) if each is not None]
+    hottest = max(temps, default=None, key=lambda each: each[0])
+    return hottest if hottest is not None else (None, None)
+
+
+def _crits(folder: Path) -> list[float]:
+    if read_text(folder / "name") not in CPU_HWMONS:
+        return []
+    values = (_int(read_text(path)) for path in folder.glob("temp*_crit"))
+    return [value / MILLI for value in values if value is not None and value > 0]
+
+
+def cpu_hot(root: Path) -> float | None:
+    """The heat this processor counts as hot at: `TJ_MARGIN_C` below its own limit (the lowest `temp*_crit` of its hwmon), when that
+    is above `CPU_HOT_C`; None (the policy's `CPU_HOT_C`) when the processor names no limit."""
+    crits = [value for folder in (root / "sys/class/hwmon").glob("hwmon*") for value in _crits(folder)]
+    limit = min(crits, default=None)
+    return limit - TJ_MARGIN_C if limit is not None and limit - TJ_MARGIN_C > CPU_HOT_C else None
 
 
 @dataclass(frozen=True)
@@ -181,7 +204,9 @@ class LinuxProbe:
         ours_pct, others_pct = shares(self._sample, now, self.ticks_per_s)
         self._sample = now
         memory, ours_mb = self._memory()
-        cpu = Cpu(self._cores() or 1, cpu_quota(self._file("sys/fs/cgroup/cpu.max")), cpu_temp(self._thermal_root))
+        temp, sensor = cpu_temp(self._thermal_root)
+        quota = cpu_quota(self._file("sys/fs/cgroup/cpu.max"))
+        cpu = Cpu(self._cores() or 1, quota, temp, sensor, cpu_hot(self._thermal_root))
         signals = Signals(cpu, memory, power_of(self._root), usage=Usage(ours_pct, others_pct, ours_mb))
         return merge(signals, read_hints(self._volume, self._clock))
 

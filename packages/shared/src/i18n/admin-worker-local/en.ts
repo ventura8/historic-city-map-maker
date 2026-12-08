@@ -52,6 +52,7 @@ export const en: Readonly<Record<AdminWorkerLocalKey, string>> = {
     'adminWorkerLocal.machine.why.others-busy': 'Other programs are using the processor: it makes room.',
     'adminWorkerLocal.machine.why.battery': 'The computer is on battery.',
     'adminWorkerLocal.machine.why.thermal': 'The computer is hot: it works more slowly until it cools.',
+    'adminWorkerLocal.machine.heat': 'The processor reads {temp} °C; it counts as hot from {limit} °C.',
     'adminWorkerLocal.machine.why.gpu-busy': 'Other programs hold the graphics card: the local AI uses the processor.',
     'adminWorkerLocal.machine.why.host-memory': 'Windows is short of memory: it slows or waits. Close a large program.',
     'adminWorkerLocal.machine.why.owner': 'You chose this.',

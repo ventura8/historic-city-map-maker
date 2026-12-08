@@ -22778,6 +22778,17 @@
             "notes": "M26. Tests: pipeline/tests/unit/test_governor_policy.py, test_governor_loop.py, test_governor_budget.py, test_worker_governor.py, packages/ui/test/admin/worker/machine.test.ts."
         },
         {
+            "id": "S-A141-BAD-THERMAL",
+            "behaviour": "A141",
+            "area": "admin",
+            "path": "bad",
+            "title": "A processor made to run near its own limit keeps working; when hot, the log and the card name the sensor, its reading and the limit",
+            "asserts": "the probe reads the hottest processor zone and its type (TCPU, x86_pkg_temp) and the processor's own limit from coretemp / k10temp temp*_crit (the NUC's Core Ultra 7 255H: 105 C); such a processor counts as hot 2 C below its limit (103 C), never below 95 C, and cools 5 C below that; a non-processor hwmon (nvme) or an unreadable crit is ignored; the thermal step logs 'this computer is hot: processor <sensor> <reading> C of <limit> C'; /state's usage carries hotC and sensor; the admin's card says the reading and the limit while hot, ro and en, and nothing for a cool or older worker",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-08: the NUC's worker paused for 'thermal' again and again at 96 to 103 C under four threads (a fixed 95 C limit on a chip whose TjMax is 105 C), and read 48 C once paused. Tests: pipeline/tests/unit/test_governor_probe.py, test_governor_policy.py, test_governor_loop.py, test_governor_budget.py, packages/ui/test/admin/worker/machine.test.ts."
+        },
+        {
             "id": "S-A141-BAD-NO-DRIVER",
             "behaviour": "A141",
             "area": "admin",

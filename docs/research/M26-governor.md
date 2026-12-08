@@ -21,7 +21,7 @@ branches. Its order is Probe → Signals → Policy → Budget → Actuators.
 | memory | `/proc/meminfo` MemTotal and MemAvailable; the cgroup's `memory.max` (limit) and `memory.current` (ours) |
 | others' load | the host's `/proc/stat` between two ticks, minus our cgroup's `cpu.stat` `usage_usec` |
 | power | `/sys/class/power_supply`: a battery that discharges, its capacity; a supply at all means mains |
-| heat | `/sys/class/thermal/thermal_zone*`: the hottest processor zone (`x86_pkg_temp`, `cpu*`, `k10temp`, `acpitz`, …) |
+| heat | `/sys/class/thermal/thermal_zone*`: the hottest processor zone (`x86_pkg_temp`, `cpu*`, `k10temp`, `acpitz`, …) and its type; `/sys/class/hwmon/*` named `coretemp` / `k10temp` / `zenpower`: the processor's own limit (`temp*_crit`, Intel's TjMax) |
 
 On Linux the container's `/proc/stat` is the host's. Under Docker Desktop (Windows, macOS) it is only the VM's, which is
 all Docker's own work, so others' load reads near zero there and the input hints carry the decision.
@@ -85,7 +85,7 @@ One pure function, `decide(signals, choice, before, now) -> PolicyState`, and `e
   a claim block: the server answers a paused worker's claim with no job. Chosen paused, the profile is `paused` with `why: owner`,
   whatever the heat or the battery; `governor.json` keeps `until` (epoch seconds) and `resumeTo` (the profile it goes back to); a tick
   past `until` resumes by itself. A running step is not held at the gate: the run hands its job back at its next checkpoint.
-- Heat steps **down one level** (full to quiet, quiet to paused) at 95 °C on the processor (90 until 2026-11-13: the
+- Heat steps **down one level** (full to quiet, quiet to paused) at 95 °C on the processor, or 2 °C below the processor's own limit when that is higher (2026-12-08: the NUC's Core Ultra 7 255H, TjMax 105 °C, ran at 96 to 103 °C under four threads and paused again and again at 95, reading 48 °C once paused; it now counts as hot at 103 °C; the step logs `this computer is hot: processor <sensor> <reading> °C of <limit> °C`, and `/state`'s `usage` carries `hotC` and `sensor`, which the admin's card shows while hot) (90 until 2026-11-13: the
   laptop's package reads 90 with only a local model running, so every mobile processor at work stepped down) or 83 °C on a card, and
   back up only 5 °C below both (`why: thermal`; 10 until 2026-11-13: with a local model, pytest and Prettier holding the laptop at
   88 to 93 °C, a resume at 85 never came and the worker paused for hours); once hot it stays hot at least two minutes, `HOT_HOLD_S`: on battery at 90 to 95 °C the laptop paused and resumed
