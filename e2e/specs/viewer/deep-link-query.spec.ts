@@ -52,3 +52,35 @@ test('An unknown layer in the link opens the map without it and says so', { tag:
     await Promise.all([expect(toast).toBeVisible({ timeout: 30_000 }), open(page, lang, 'layer=not-published', VIEW)]);
     await expect(slider(page, lang)).toHaveAttribute('aria-valuetext', t(lang, 'timeline.present'));
 });
+
+/** A link pasted into a tab that already shows the map arrives as a `hashchange`, not a load (the owner, 2026-12-08). */
+async function paste(page: Page, hash: string): Promise<void> {
+    await page.evaluate((next) => {
+        location.hash = next;
+    }, hash);
+}
+
+test(
+    'A layer link pasted into an open tab shows that layer at its year',
+    { tag: '@S-V09-HAPPY-PASTED-LAYER-LINK' },
+    async ({ page, lang }) => {
+        await open(page, lang, 'x=1', VIEW);
+        await paste(page, `${VIEW}&layers=${E2E_TILESET_LAYER.id}`);
+
+        await expect(slider(page, lang)).toHaveAttribute('aria-valuetext', new RegExp(t(lang, 'timeline.year', { year: '1966' })));
+        await expect.poll(() => hashParam(page, 'layers')).toBe(E2E_TILESET_LAYER.id);
+    },
+);
+
+test(
+    'A link without layers pasted over a layer link goes back to the map of today',
+    { tag: '@S-V09-BAD-PASTED-LINK-WITHOUT-LAYERS' },
+    async ({ page, lang }) => {
+        await open(page, lang, `layer=${E2E_TILESET_LAYER.id}`, VIEW);
+        await expect(slider(page, lang)).toHaveAttribute('aria-valuetext', new RegExp(t(lang, 'timeline.year', { year: '1966' })));
+        await paste(page, VIEW);
+
+        await expect(slider(page, lang)).toHaveAttribute('aria-valuetext', t(lang, 'timeline.present'));
+        await expect.poll(() => hashParam(page, 'layers')).toBeNull();
+    },
+);

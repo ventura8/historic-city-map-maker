@@ -5216,3 +5216,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: folders were read as rows; every working copy was stretched to the median cell although the sheets' content boxes differ by up to 10 % in width at one height; the abutting reading compared the outermost 3 px, which on these scans are the scanner's dark background; and the verdict counted a silent seam between framed sheets against sheets their neat lines had placed exactly.
 - Fix: `archive.grammar.quadrant_of` and `placing/quadrants.py` (a 2 x 2 super-grid, each block's row order and direction chosen by the seams); `sheetwork.true_size` (one factor, never stretched); `seams.inset` steps over the dark band and compares a 1.5 % band; framed sheets on cells count as placed (`autostitch._measures`, `by_frames`). With the true layout, strong seams went from 9 to 22 of 104; the series reads 49 of 60 cells right on its own.
 - **A sheet is compared at its own shape, past the scan's border, and a placement the frames prove is not judged by seams that cannot speak.**
+
+### 888. A link without `layers=` kept the layers of the link before it (2026-12-08)
+
+- Seen: the owner reported that `#14/44.4325/26.1031&layers=post-1847-ante-1852` opened on 1781 with the layer off. The live site opened that link at 1850 with the layer on, on first load and pasted into an open tab, desktop and phone; the 1781 state (`op=…:100`, a view flown to the 1781 map picture) matches a timeline gesture after the link opened. Reproducing it found a real bug: a hash without `layers=` pasted into an open tab kept the previous link's layers.
+- Cause: `applyDecodedHash` left the layers alone when `layers=` was absent; only the first load started from the manifest's defaults, so the `hashchange` path disagreed with URL hash v1 (no `layers=` means the defaults).
+- Fix: `withDefaultLayers` in `packages/engine/src/core/url-sync.ts`. Rows: S-V09-HAPPY-PASTED-LAYER-LINK, S-V09-BAD-PASTED-LINK-WITHOUT-LAYERS.
+- **A hash is the whole state: a parameter it leaves out means the default, on `hashchange` as on load.**

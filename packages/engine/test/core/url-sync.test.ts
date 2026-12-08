@@ -56,6 +56,27 @@ describe('url sync', () => {
         expect(applied).toEqual({ state: loaded, unknownPhoto: 'nope' });
     });
 
+    it('happyPath_aLayersLinkPastedOverAnotherOpensItsLayerAndYear', () => {
+        const before = applyDecodedHash(loaded, decodeHash('#15/44.43/26.1&layers=kh4-1966', hashLimits(city))).state;
+        const { state } = applyDecodedHash(before, decodeHash('#14/44.43/26.1&layers=kh9-1980', hashLimits(city)));
+
+        expect(state.year).toBe(1980);
+        expect(state.front).toBe('kh9-1980');
+        expect(state.overlays.filter((o) => o.kind === 'raster' && o.visible).map((o) => o.id)).toEqual(['kh9-1980']);
+    });
+
+    it('badPath_aLinkWithoutLayersPastedOverALayerLinkGoesBackToTheDefaults', () => {
+        const before = applyDecodedHash(loaded, decodeHash('#15/44.43/26.1&layers=kh4-1966', hashLimits(city))).state;
+        const { state } = applyDecodedHash(before, decodeHash('#15/44.43/26.1', hashLimits(city)));
+
+        expect(state.year).toBe(loaded.year);
+        expect(state.front).toBeNull();
+        expect(state.overlays.filter((o) => o.kind === 'raster').map((o) => o.visible)).toEqual(
+            loaded.overlays.filter((o) => o.kind === 'raster').map((o) => o.visible),
+        );
+        expect(encodeViewerHash(state, 'ro')).not.toContain('layers=');
+    });
+
     it('badPath_anEmptyHashChangesNothing', () => {
         expect(applyDecodedHash(loaded, decodeHash('', hashLimits(city))).state).toBe(loaded);
     });

@@ -3046,6 +3046,28 @@
             "notes": "Owner 2026-11-22. Tests: e2e/specs/viewer/deep-link-query.spec.ts, packages/engine/test/core/deep-links.test.ts."
         },
         {
+            "id": "S-V09-HAPPY-PASTED-LAYER-LINK",
+            "behaviour": "V09",
+            "area": "viewer",
+            "path": "happy",
+            "title": "A layer link pasted into a tab that already shows the map opens that layer at its year",
+            "asserts": "an open map, then the hash set to <view>&layers=<id> (hashchange) -> the layer is on, the timeline at its year, and the hash keeps layers=<id>",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "The owner, 2026-12-08: a pasted 1850 link seemed to open on another year. Tests: e2e/specs/viewer/deep-link-query.spec.ts, packages/engine/test/core/url-sync.test.ts."
+        },
+        {
+            "id": "S-V09-BAD-PASTED-LINK-WITHOUT-LAYERS",
+            "behaviour": "V09",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A link without layers pasted over a layer link goes back to the default layers",
+            "asserts": "a map opened on a layer, then the hash set to a view without layers= (hashchange) -> the timeline is back at today and the hash carries no layers=; before the fix the previous link's layer stayed on",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Found 2026-12-08 reproducing the owner's report on the live site (docs/LESSONS.md). Tests: e2e/specs/viewer/deep-link-query.spec.ts, packages/engine/test/core/url-sync.test.ts."
+        },
+        {
             "id": "S-V13-HAPPY-DATES-WITH-SLIDERS",
             "behaviour": "V13",
             "area": "viewer",

@@ -91,9 +91,24 @@ function withHashStory(applied: AppliedHash, hash: DecodedHash): AppliedHash {
     return { ...applied, state: kept };
 }
 
+/**
+ * A hash without `layers=` stands for the manifest's default layers and their year (2026-12-08: a pasted link without
+ * `layers=` kept the layers of the link before it, because only the first load started from the defaults).
+ */
+function withDefaultLayers(state: ViewerState, manifest: Manifest): ViewerState {
+    const ids = manifest.layers.filter((layer) => layer.defaultVisible).map((layer) => layer.id);
+    const shown = state.overlays.filter((overlay) => overlay.kind === 'raster' && overlay.visible).map((overlay) => overlay.id);
+    const year = yearOfLayers(manifest.layers, ids);
+    const same = state.front === null && state.year === year && shown.length === ids.length && shown.every((id) => ids.includes(id));
+    return same ? state : { ...state, overlays: withVisibleLayers(state.overlays, new Set(ids)), year, front: null };
+}
+
 function withHashLayers(state: ViewerState, layers: readonly string[] | undefined): ViewerState {
-    if (layers === undefined || state.manifest === null) {
+    if (state.manifest === null) {
         return state;
+    }
+    if (layers === undefined) {
+        return withDefaultLayers(state, state.manifest);
     }
     const overlays = withVisibleLayers(state.overlays, new Set(layers));
     return { ...state, overlays, ...frontOfIds(state.manifest.layers, layers) };
