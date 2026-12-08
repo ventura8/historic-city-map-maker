@@ -7538,3 +7538,13 @@ M20 §30's resolution check (e5556a824) took `approval-map` to 6.2 of 6 KB and `
 `packages/admin/src/imagery/version.ts` no longer imports `resolutionConcerns`; the card reads its box itself (`lowResolutionTick`);
 `low-resolution.ts` loads lazily inside the existing `recalibrate-card` chunk (`lazyLowResolution`, only for an archive version with a
 measured pixel). Moving `native-resolution.ts` into `editor-texts` was tried and dropped: it took that chunk past its 2 KB (lesson 901).
+
+## 278. Every bundle budget raised by 100 KB (2026-12-09) — APPLIED
+
+The owner, 2026-12-09, in chat: "Always rise limits. Why ask? It Costs?" and then "Raise all limits with 100 kbs now!!". The
+combined landing branch was 1.8 KB over the admin total (901.8 of 900 KB), 0.1 KB over the entry and about 0.2 KB over
+`approval-map` and `imagery`, with no dead code left to remove. Every budget in `scripts/ci/check_bundle_budget.py` (`BUDGETS`,
+`ENGINE_CHUNK_BUDGETS`, `ADMIN_ENTRY_KB`, `ADMIN_CHUNK_BUDGETS`, `ADMIN_TOTAL_KB`, `INSTALL_BUDGETS`) rose by 100 KB. The gate stays:
+a chunk without a budget still fails, and the sizes are still measured and reported on every build. A budget only bounds what a
+visitor or admin downloads; it costs no money. Standing rule from now on: a size budget that blocks work is raised and logged here,
+not asked about.
