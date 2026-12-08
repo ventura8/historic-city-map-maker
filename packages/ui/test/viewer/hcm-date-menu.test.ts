@@ -81,6 +81,17 @@ describe('<hcm-date-menu>', () => {
         expect(events.map((event) => event.type)).toEqual(['hcm-close', 'hcm-close']);
     });
 
+    it('happyPath_aPressOnTheScrimClosesItAndSaysWhereItWas', async () => {
+        const element = await menu();
+        const events = recordEvents(element, 'hcm-close', 'hcm-date-menu-outside');
+        const press = new PointerEvent('pointerdown', { bubbles: true, clientX: 12, clientY: 34 });
+
+        shadowQuery(element, '.scrim').dispatchEvent(press);
+
+        expect(events.map((event) => event.type)).toEqual(['hcm-close', 'hcm-date-menu-outside']);
+        expect((events[1]?.detail as { press: PointerEvent }).press).toBe(press);
+    });
+
     it('badPath_closedItRendersNothing', async () => {
         const element = await menu({ anchor: null });
 

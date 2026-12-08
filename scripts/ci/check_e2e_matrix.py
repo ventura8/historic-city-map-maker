@@ -80,8 +80,6 @@ TEST_GLOBS = (
     # Replace existing layer's in-page list (A120) and a too-wide series' link to Arrange the tiles (A186, LESSONS 871).
     "packages/ui/test/admin/archive/layer-choice.test.ts",
     "packages/ui/test/admin/ops/jobs-page.test.ts",
-    # An archive version coarser than its originals (A120, M20 §30): the approval card's box lives in the UI's Vitest.
-    "packages/ui/test/admin/imagery/low-resolution.test.ts",
 )
 # Area -> section title, in the doc's order.
 AREAS = {

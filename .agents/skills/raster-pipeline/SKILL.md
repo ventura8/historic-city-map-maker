@@ -164,15 +164,3 @@ with each layer's id, currentVersion and maxzoom, and a `versions` object keyed 
 Each output row gives the layer, version, published zoom and supported zoom.
 
 Archive imports keep the original scan dimensions and compose native mosaics from sheet windows. Trace saved pairs through the matcher, scan and warp coordinate systems. Test a long, narrow sheet beyond both former caps and check the window sizes used to render its mosaic.
-
-## Max resolution (the owner's rule; `docs/LESSONS.md` 890)
-
-- Never build, import or queue an intermediate mosaic, a stitched preview or a downscaled copy of a map. Always import the
-  originals at full size: the sheets of a series as a series (the archive or its folder), a single map as its own original scan.
-  The pipeline stitches and tiles the originals itself, at their own pixels.
-- Before queueing an import or a replacement (`imagery.queueLocalReplace`, a `reimport-*.md` row), compare the source's pixel size
-  with the originals' (`unzip -l` and the image headers; `hcm-wt/check-source-res.py` does it for the tracking files). A source
-  smaller than its original is refused, never "good enough".
-- After the import, read the version's `nativeResolution`: a map at 1:N should be about N x 2.54 cm / 300 m a pixel (1:2000: 0.17 m,
-  0.1-0.3 m is normal). Any `concerns` (`coarse-for-scale`, `one-for-series`, `coarser-than-live`, or a zoom short of the pixels)
-  means a downscaled source: fix the source, do not tick the owner's confirmation (M20 §30).

@@ -112,16 +112,6 @@ export const HELP_REASONS = [
     'off-place',
 ] as const;
 
-/**
- * M20 §30 (the 1:2000 plan of 1994, published from a mosaic of shrunk sheets, 2026-12-08): why an archive version's pixels look coarser
- * than its originals, measured by the pipeline (`pipeline/src/hcm_pipeline/resolution_check.py`). `coarse-for-scale`: coarser than a
- * 150 dpi scan of its stated scale; `one-for-series`: one picture replacing a layer placed from several sheets; `coarser-than-live`: a
- * replacing version coarser than the live one. Each makes Approve wait for the owner's explicit confirmation.
- */
-export const RESOLUTION_CONCERNS = ['coarse-for-scale', 'one-for-series', 'coarser-than-live'] as const;
-
-export type ResolutionConcern = (typeof RESOLUTION_CONCERNS)[number];
-
 const archiveYearSchema = z.number().int().min(ARCHIVE_MIN_YEAR).max(2100);
 
 /** §7: a series' rights, from the worker's pre-flag rules, then the owner's edits and confirmation. */

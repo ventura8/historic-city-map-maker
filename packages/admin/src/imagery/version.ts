@@ -12,7 +12,6 @@ import {
     jobLogDocSchema,
     layerVersionDocSchema,
     layerVersionReadSchema,
-    resolutionConcerns,
     tilesetName,
     usageDocSchema,
     usageMonth,
@@ -226,12 +225,9 @@ export class VersionPage {
         }
     }
 
-    /**
-     * M16: `acceptWorse` is the owner's choice of a recalibration not shown better (the page asks first). M20 §30: a version with
-     * resolution concerns carries `acceptLowResolution`, since the card lets Approve through only once its confirmation is ticked.
-     */
+    /** M16: `acceptWorse` is the owner's choice of a recalibration not shown better (the page asks first). */
     approve(acceptWorse = false): Promise<boolean> {
-        const choice = { ...(acceptWorse ? { acceptWorse: true as const } : {}), ...this.#lowResolutionChoice() };
+        const choice = acceptWorse ? { acceptWorse: true as const } : {};
         return this.#act('approve', 'imagery.approve', (id) => ({ cityId: this.#services.cityId, versionId: id, ...choice }), {
             key: 'adminContent.imagery.notice.approved',
         });
@@ -385,12 +381,6 @@ export class VersionPage {
             this.#services.notify({ key: 'adminContent.jobs.cancelRequested' });
         }
         return outcome.ok;
-    }
-
-    /** M20 §30: `acceptLowResolution` when the open version has resolution concerns (its card asked first). */
-    #lowResolutionChoice(): { acceptLowResolution?: true } {
-        const version = this.#state?.version.doc?.data;
-        return version !== undefined && resolutionConcerns(version).length > 0 ? { acceptLowResolution: true } : {};
     }
 
     /** The open version's Studio file and the name it is saved under, when the export made one. */

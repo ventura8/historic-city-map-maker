@@ -20,6 +20,7 @@ export interface DateMenuDock {
     readonly keepDates: () => void;
     readonly onMenuPointer: (event: CustomEvent<{ readonly inside: boolean }>) => void;
     readonly closeDates: () => void;
+    readonly onMenuOutside: (event: CustomEvent<{ readonly press: PointerEvent }>) => void;
 }
 
 export interface DockView {
@@ -109,6 +110,7 @@ export function dateMenu(view: DateMenuView, dock: DateMenuDock, on: DateMenuHan
         @hcm-date-show=${on.onDateShow}
         @hcm-date-menu-pointer=${dock.onMenuPointer}
         @hcm-close=${dock.closeDates}
+        @hcm-date-menu-outside=${dock.onMenuOutside}
         >${pictureSection(view, dock, on, dates.year)} ${side ?? EMPTY}</hcm-date-menu
     >`;
 }

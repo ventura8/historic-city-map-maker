@@ -20567,28 +20567,6 @@
             "notes": "M20 (docs/research/M20-import-local.md). Tests: functions/test/imagery/archive-approval.test.ts."
         },
         {
-            "id": "S-A120-HAPPY-LOW-RESOLUTION-CONFIRMED",
-            "behaviour": "A120",
-            "area": "admin",
-            "path": "happy",
-            "title": "The owner's confirmation approves an archive version coarser than its originals",
-            "asserts": "imagery.approve with acceptLowResolution on a version whose nativeResolution has concerns -> approved; the card lets Approve through once its box is ticked and the page sends the flag",
-            "tier": "functions",
-            "status": "exists",
-            "notes": "M20 §30. Tests: functions/test/imagery/archive-approval.test.ts, packages/ui/test/admin/imagery/low-resolution.test.ts, packages/admin/test/imagery/version.test.ts."
-        },
-        {
-            "id": "S-A120-BAD-LOW-RESOLUTION-UNCONFIRMED",
-            "behaviour": "A120",
-            "area": "admin",
-            "path": "bad",
-            "title": "An archive version coarser than its originals never publishes without the owner's confirmation",
-            "asserts": "imagery.approve without acceptLowResolution on a mosaic of shrunk sheets or a zoom short of its pixels -> apiError.imagery.lowResolution, it stays awaiting approval; the policy never approves it on its own; the card says why in plain words, links to Replace the layer image and Approve waits for the box",
-            "tier": "functions",
-            "status": "exists",
-            "notes": "M20 §30. Tests: functions/test/imagery/archive-approval.test.ts, packages/ui/test/admin/imagery/low-resolution.test.ts."
-        },
-        {
             "id": "S-A120-HAPPY-CONFIRM-RIGHTS",
             "behaviour": "A120",
             "area": "admin",
@@ -21610,28 +21588,6 @@
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "2026-12-07 live bug (docs/LESSONS.md 875, M20 §26). Tests: pipeline/tests/unit/test_placing_replacing.py."
-        },
-        {
-            "id": "S-P20-HAPPY-FULL-RESOLUTION",
-            "behaviour": "P20",
-            "area": "pipeline",
-            "path": "happy",
-            "title": "A full-resolution archive map raises no resolution concern",
-            "asserts": "a 1:2000 sheet warped at 0.17 m/px replacing a one-sheet layer: nativeResolution records expectedMetresPerPixel 0.1693 and no concerns",
-            "tier": "e2e-pipeline",
-            "status": "exists",
-            "notes": "2026-12-08 incident: the 1:2000 plan of 1994 published from a mosaic of shrunk sheets (docs/LESSONS.md, M20 §30). Tests: pipeline/tests/unit/test_resolution_check.py."
-        },
-        {
-            "id": "S-P20-BAD-COARSE-FOR-SCALE",
-            "behaviour": "P20",
-            "area": "pipeline",
-            "path": "bad",
-            "title": "A mosaic of shrunk sheets is flagged coarser than its originals",
-            "asserts": "one 1:2000 picture at 1.02 m/px replacing a layer placed from 514 sheets at 0.17 m/px: nativeResolution.concerns coarse-for-scale, one-for-series, coarser-than-live, each logged with its figures; with no live version coarse-for-scale alone",
-            "tier": "e2e-pipeline",
-            "status": "exists",
-            "notes": "2026-12-08 incident (docs/LESSONS.md, M20 §30). Tests: pipeline/tests/unit/test_resolution_check.py."
         },
         {
             "id": "S-P20-BAD-REPLACE-SEED-UNREADABLE",
@@ -28045,6 +28001,28 @@
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Test: e2e/specs/viewer/map-pictures.spec.ts."
+        },
+        {
+            "id": "S-V68-HAPPY-OUTSIDE-CLICK-PICKS-YEAR",
+            "behaviour": "V68",
+            "area": "viewer",
+            "path": "happy",
+            "title": "One click on another year closes an open menu and selects that year",
+            "asserts": "With 1842's picture menu open, one click on the 1980 stop closes the menu and the slider says 1980",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "The owner's report, 2026-12-08: the first click on another year only closed the menu. packages/ui/src/viewer/hcm-date-menu.ts. Test: e2e/specs/viewer/map-pictures.spec.ts."
+        },
+        {
+            "id": "S-V68-BAD-OUTSIDE-CLICK-EMPTY",
+            "behaviour": "V68",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A click on the empty map closes an open menu and changes no year",
+            "asserts": "With the picture menu open, a click on the map away from the timeline closes it and the slider keeps its year",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "The owner's report, 2026-12-08: the first click on another year only closed the menu. packages/ui/src/viewer/hcm-date-menu.ts. Test: e2e/specs/viewer/map-pictures.spec.ts."
         },
         {
             "id": "S-V68-BAD-MAP-OUTSIDE-RANGE",

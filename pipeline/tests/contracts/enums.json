@@ -276,7 +276,6 @@
     "RIGHTS_LICENCES": ["PD", "CC0", "CC-BY-4.0", "CC-BY-SA-4.0", "permission", "unclear", "unknown"],
     "RIGHTS_STATES": ["clear", "needs-confirmation", "do-not-publish"],
     "HELP_REASONS": ["no-path", "low-confidence", "frame-not-found", "no-scale", "archive-missing", "layout-check", "off-place"],
-    "RESOLUTION_CONCERNS": ["coarse-for-scale", "one-for-series", "coarser-than-live"],
     "SEAM_STATES": ["strong", "weak", "missing", "owner"],
     "SHEET_SOURCES": ["name", "overview", "seam", "order", "owner"],
     "SHEET_TURNS": [0, 90, 180, 270],

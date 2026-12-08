@@ -3,7 +3,7 @@
 from collections.abc import Callable
 
 import pytest
-from hcm_pipeline import contract, documents, paths, resolution_check
+from hcm_pipeline import contract, documents, paths
 from hcm_pipeline.archive import model
 
 from tests.contracts_loader import golden, record, records
@@ -68,8 +68,6 @@ def test_happy_path_the_constants_equal_the_shared_copy() -> None:
         "RIGHTS_LICENCES": list(model.RIGHTS_LICENCES),
         "RIGHTS_STATES": list(model.RIGHTS_STATES),
         "HELP_REASONS": list(model.HELP_REASONS),
-        # M20 §30: why an archive version's pixels look coarser than its originals (`resolution_check.py`).
-        "RESOLUTION_CONCERNS": list(resolution_check.RESOLUTION_CONCERNS),
         # The tile layout (docs/research/M20-import-local.md §19).
         "SEAM_STATES": list(model.SEAM_STATES),
         "SHEET_SOURCES": list(model.SHEET_SOURCES),

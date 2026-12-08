@@ -22,6 +22,7 @@ import { isPopup, type DockView, type TimelineHandlers } from './dock-date-menu.
 import { countOf, dateCounts, datesOpenEvent, type DatesOpenDetail } from './timeline-dates.js';
 import { announceDate } from './pill-date.js';
 import { LongPress } from './long-press.js';
+import { passToTimeline } from './press-through.js';
 export { dateMenu, shownLayers, type DockView } from './dock-date-menu.js';
 import { type opacitySheet, sliderPanel } from './opacity-sheet.js';
 import { PEEK_LEAVE_MS, type DatesPeekDetail } from './timeline-peek.js';
@@ -317,6 +318,11 @@ export class TimelineDock implements ReactiveController {
         void this.#host.updateComplete.then(() => {
             this.#timeline()?.focus();
         });
+    };
+
+    /** A press on the menu's scrim, after it closed the menu: once the frame is live again, the timeline under it gets it. */
+    readonly onMenuOutside = (event: CustomEvent<{ readonly press: PointerEvent }>): void => {
+        void this.#host.updateComplete.then(() => passToTimeline(this.#host, event.detail.press));
     };
 
     /** A press in the viewer outside the dock and the date picker: the visitor went back to the map. */

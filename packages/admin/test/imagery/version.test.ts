@@ -93,36 +93,6 @@ describe('the version page', () => {
     });
 });
 
-describe('the version page: a version whose pixels look coarser than its originals (M20 §30)', () => {
-    const coarse = {
-        metresPerPixel: 1.02,
-        crsMetresPerPixel: 1.43,
-        width: 26_500,
-        height: 31_000,
-        measuredAt: at('2026-12-08T08:00:00Z'),
-        expectedMetresPerPixel: 0.1693,
-        concerns: ['coarse-for-scale'],
-    };
-
-    it.each([
-        ['an archive version with a concern', { origin: 'archive', nativeResolution: coarse }, [{ acceptLowResolution: true }]],
-        ['a USGS frame', { nativeResolution: coarse }, [{}]],
-    ])(
-        'happyPath_approveOf%sSendsTheOwnersConfirmationOnlyWhenItHasOne @S-A120-HAPPY-LOW-RESOLUTION-CONFIRMED',
-        async (_name, doc, sent) => {
-            const { version, store, callables } = page();
-            store.docs.set(VERSIONS(ID), versionDoc(doc));
-            answer(callables, 'imagery.approve', () => ({ state: 'approved', jobId: ID }));
-            version.show(ID);
-
-            await expect(version.approve()).resolves.toBe(true);
-            expect(callsOf(callables, 'imagery.approve')).toEqual(
-                sent.map((choice) => ({ cityId: 'bucharest', versionId: ID, ...choice })),
-            );
-        },
-    );
-});
-
 describe('the version page: dismissing and what it cannot stop', () => {
     it('happyPath_aFailedVersionIsDismissedThroughReject', async () => {
         const { version, store, callables, notices } = page();

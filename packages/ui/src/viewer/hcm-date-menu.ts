@@ -16,7 +16,8 @@
  * (`.pair`, the owner 2026-11-23: never stacked, but for a room too narrow for both, 2026-11-24; never over each other), placed as one box; on a narrow phone the two columns
  * share the width and their labels wrap instead of being cut. Tab goes from the dates to them, Esc in them closes.
  *
- * Events (viewer-internal): `hcm-date-pick` (`{layerId}`), `hcm-date-show` (`{layerId, visible}`), `hcm-close`, `hcm-date-menu-pointer` (`{inside}`).
+ * Events (viewer-internal): `hcm-date-pick` (`{layerId}`), `hcm-date-show` (`{layerId, visible}`), `hcm-close`, `hcm-date-menu-pointer` (`{inside}`),
+ * `hcm-date-menu-outside` (`{press}`: a press on the scrim, after its `hcm-close`).
  */
 import { LitElement, html, type PropertyValues, type TemplateResult } from 'lit';
 
@@ -169,8 +170,14 @@ export class HcmDateMenu extends LitElement implements DateRowView {
 
     /** The modal menu's scrim, which takes a press anywhere else and closes it; a peek has none. */
     #scrim(): TemplateResult {
-        return this.peek ? EMPTY : html`<div class="scrim" @pointerdown=${this.#close}></div>`;
+        return this.peek ? EMPTY : html`<div class="scrim" @pointerdown=${this.#onScrim}></div>`;
     }
+
+    /** A press on the scrim closes the menu and says where it was (`hcm-date-menu-outside`), for the dock to pass it on. */
+    readonly #onScrim = (event: PointerEvent): void => {
+        this.#close();
+        this.dispatchEvent(new CustomEvent('hcm-date-menu-outside', { bubbles: true, composed: false, detail: { press: event } }));
+    };
 
     /** Places the menu again when it or the viewer changes size (a window resized, larger text spacing). */
     readonly #resize = new ResizeObserver(() => {

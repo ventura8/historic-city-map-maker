@@ -434,9 +434,6 @@ const EXPORTS = {
         'maxzoomShortfall',
         'rasterMaxZoom',
         'supportedMaxZoom',
-        // M20 §30: an archive version's resolution concerns, which make Approve wait for the owner's confirmation.
-        'RESOLUTION_CONCERNS',
-        'resolutionConcerns',
         // An archive scan kept as a map picture, shown on the map's years (318e0eba0).
         'mapPictures',
         'pictureYears',
