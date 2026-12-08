@@ -44,7 +44,7 @@ export const ro = {
     'adminTiles.out.not-part': 'nu face parte din hartă',
     'adminTiles.out.no-name': 'numele nu spune unde stă',
     'adminTiles.byHand': 'Aplicația nu a putut așeza singură {count} foi: {names}.',
-    'adminTiles.byHandWhy': 'Nu le-a găsit chenarul sau numele lor nu spune unde stau.',
+    'adminTiles.byHandWhy': 'Aplicația nu a găsit chenarul lor sau numele lor nu spune unde stau.',
     'adminTiles.byHandDo': 'Alege Pune înapoi și mută fiecare foaie în celula ei, sau alege Continuă fără ea.',
     'adminTiles.leaveOut': 'Continuă fără {name}',
     'adminTiles.out.no-seam': 'nicio îmbinare găsită',
