@@ -104,6 +104,16 @@ describe('<hcm-imagery-page>: Put back this version, the question before the lay
 });
 
 describe('makeLiveParams', () => {
+    it('keeps the live comparison while the chosen document is missing', () => {
+        const page = versionPage({ live: BAD_REPUBLISH });
+        expect(makeLiveParams('en', { ...page, version: { ...page.version, doc: null } })).toEqual({
+            chosen: '',
+            chosenError: '',
+            live: 'Plan of 1994, 1994',
+            liveError: 'checkpoint error 41.5 m',
+        });
+    });
+
     it('badPath_noVersionPageNamesTheVersionShownNowInGeneralWords @S-A231-BAD-TILES-GONE', () => {
         expect(makeLiveParams('ro', null)).toEqual({
             chosen: '',

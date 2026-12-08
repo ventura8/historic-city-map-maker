@@ -49,6 +49,29 @@ describe('the version page: Put back this version', () => {
         expect(state()).toBeNull();
     });
 
+    it('stops both live comparison reads when the open version becomes published', async () => {
+        const { version, store, state, denials } = page();
+        const superseded = versionDoc({ state: 'superseded' });
+        const layer = LAYER_PATH(String(superseded['layerId']));
+        const current = VERSIONS('job-1994-b');
+        store.docs.set(VERSIONS(ID), superseded);
+        store.docs.set(layer, layerDoc({ currentVersion: 'job-1994-b' }));
+        version.show(ID);
+
+        await vi.waitFor(() => {
+            expect(store.listeners(current)).toBe(1);
+        });
+        expect(state()?.live).toBeNull();
+        store.fail(current, { kind: 'denied', code: 'permission-denied' });
+        expect(denials.count).toBe(1);
+        store.put(VERSIONS(ID), versionDoc({ state: 'published' }));
+
+        expect(store.listeners(layer)).toBe(0);
+        expect(store.listeners(current)).toBe(0);
+        expect(state()?.live).toBeNull();
+        version.close();
+    });
+
     it('badPath_aVersionNotSupersededReadsNoLiveVersion @S-A231-BAD-TILES-GONE', () => {
         const { version, store, state } = page();
         const waiting = versionDoc();

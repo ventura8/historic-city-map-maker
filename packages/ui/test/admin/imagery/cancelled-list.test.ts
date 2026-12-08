@@ -3,8 +3,10 @@
  * is listed apart, closed at first, never among the live ones; Remove warns that it goes for good, then deletes it by id.
  */
 import { axeViolations } from '@hcm/test-support/axe';
+import { html, render, type TemplateResult } from 'lit';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
+import { cancelledGroup } from '../../../src/admin/imagery/cancelled-list.js';
 import { cleanup, deep, deepAll, deepText, updated } from '../shell/fake-app.js';
 import { click, defineImagery, imageryPage, imageryState, ready, versionItem } from './fixtures.js';
 
@@ -45,6 +47,28 @@ describe('<hcm-imagery-page>: Cancelled versions', () => {
 
         expect(deepAll(element, '[data-cancelled-versions]')).toHaveLength(0);
         expect(deepAll(element, '#imagery-cancelled')).toHaveLength(0);
+    });
+
+    it('renders an absent feed and a populated feed without removal intents', () => {
+        const context = {
+            locale: 'en' as const,
+            intents: null,
+            readOnly: false,
+            href: () => '',
+            go: () => undefined,
+            ask: () => undefined,
+            refresh: () => undefined,
+            focusDetail: () => undefined,
+            showMap: () => undefined,
+        };
+        const host = document.createElement('div');
+        const row = (item: typeof SNAPPED, extra: TemplateResult) => html`<li>${item.id}${extra}</li>`;
+        render(cancelledGroup({ ...context, view: imageryState() }, row), host);
+        expect(host.childElementCount).toBe(0);
+
+        render(cancelledGroup({ ...context, view: work() }, row), host);
+        expect(host.querySelector('li')?.textContent).toBe(SNAPPED.id);
+        expect(host.querySelector('[data-remove]')).toBeNull();
     });
 
     it('happyPath_removeWarnsThenDeletesTheVersionByItsId @S-A191-HAPPY', async () => {
