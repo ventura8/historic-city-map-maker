@@ -373,3 +373,8 @@ export function approvalFigures(version: VersionView, usage: UsageCounters | und
         ...{ checkpointRmseM: rmse, thresholdM, short, overThreshold: short > 0 || rmse === null || rmse > thresholdM },
     };
 }
+
+/** The owner's answers to Approve's questions: a recalibration not shown better (M16) and a map that lands outside the city. */
+export function approveAnswers(acceptWorse: boolean, acceptOutside: boolean): { acceptWorse?: true; acceptOutside?: true } {
+    return { ...(acceptWorse && { acceptWorse: true as const }), ...(acceptOutside && { acceptOutside: true as const }) };
+}

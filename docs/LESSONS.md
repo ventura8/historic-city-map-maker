@@ -5254,54 +5254,56 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 
 ### 890. A stitched canvas one pixel over its limit (2026-12-08)
 
+### 892. A stitched canvas one pixel over its limit (2026-12-08)
+
 - Seen: an archive layout capped at a longest side came out one pixel wider than the cap.
 - Cause: `autostitch.tiles_of` rounded `span * factor` up after a floating-point product landed just above the cap (85 px scaled by 13 / 85).
 - Fix: each canvas side is bounded by the cap after rounding up; `test_canvas_size_respects_the_limit_after_rounding` covers both orientations.
 - **Bound an integer size after rounding, not only the factor before it.**
 
-### 891. Reloading Setup lost the imagery update while the server built (2026-12-08)
+### 893. Reloading Setup lost the imagery update while the server built (2026-12-08)
 
 - Seen (2026-12-08, twice): the server updated while step d3 showed Done and the local worker kept the old pipeline image.
 - Cause: Update the map held the pipeline and site targets only in the tab's memory (`#afterServerTargets`); a reload or a missing Google token dropped them silently.
 - Fix: `HeldInstallTargets` (`packages/admin/src/setup/install-held.ts`) keeps them in the tab's session storage for the project and admin release; a fresh look at the installed server starts them, and without Google permission their cards show Waiting with Continue; a pipeline older than the installed server counts as due. Rows S-A56-HAPPY-RELOAD-HELD, S-A56-BAD-RELOAD-HELD.
 - **A step that waits for another build is remembered outside the page that started it, and never shows Done while it waits.**
 
-### 892. A place search result reached the georeferencer without a usable centre (2026-12-08)
+### 894. A place search result reached the georeferencer without a usable centre (2026-12-08)
 
 - Seen (2026-12-08): Find a place in the georeferencer could call `goToPlace` with `NaN`; commit 2c28e1b03 only stopped the map from flying there.
 - Cause: the Mapbox Search Box adapter (`packages/ui/src/map/geocoder.ts`) cast the response's JSON to a numeric `[lng, lat]` pair and passed `geometry.coordinates` through unchecked, so a missing, short, textual or out-of-range pair reached the place button.
 - Fix: the adapter converts numeric text and drops a result without two in-range coordinates, keeping the rest of the response (`geocoder.test.ts`, a mixed response).
 - **Data from an outside service is checked where it enters, not where it is used.**
 
-### 893. A 1:2000 city plan was published 30 km from the city (2026-12-08)
+### 895. A 1:2000 city plan was published 30 km from the city (2026-12-08)
 
 - Seen (2026-12-08): a city plan whose points agreed with each other was published about 30 km from Bucharest, unnoticed.
 - Cause: a low checkpoint error only says the pairs agree, not that they are in the city; the approval card's city guard warned in the admin, but neither `imagery.approve` nor the automatic approval policy checked the position.
 - Fix: `positionDistance` (`functions/src/imagery/approval.ts`, on `outsideDistanceKm` beside `landsInCity` in `packages/shared/src/schemas/autogcp.ts`) holds an out-of-city version from automatic approval, and `imagery.approve` refuses it with `apiError.imagery.outsideCity` (the distance in km) unless the city's owner confirms **Publish anyway** (`acceptOutside`); the card names the distance and links to the version's points, and an editor is told the owner decides. Rows S-A17-HAPPY-PUBLISH-POSITION, S-A17-BAD-PUBLISH-POSITION.
 - **A position check belongs on the server's approval path, automatic and manual, not only on the page that shows it.**
 
-### 894. Seeded `queued` jobs without `retryAt` raced with `imagery-dispatch` (2026-12-08)
+### 896. Seeded `queued` jobs without `retryAt` raced with `imagery-dispatch` (2026-12-08)
 
 - Seen: `e2e/admin/specs/imagery/jobs.spec.ts` failed now and then on `@S-A186-HAPPY-HEAVY-QUIET` and `@S-A120-HAPPY-ARCHIVE-HOLDER-JOBS`: the seeded `quiet` (`layer-join`) job turned `failed` and the `away` (`archive-holder`) job lost its `waitReason`.
 - Cause: both tests seeded `status: 'queued'` jobs without a `retryAt`, so the `imagery-dispatch` trigger saw them as due and ran `dispatchJoin` (failing `quiet` for missing parts) or `dispatchByPlace` (rewriting `archive-holder` to `worker`).
 - Fix: the seeded `queued` jobs carry `retryAt: RETRY_AT`, as the file's `WAITS` seeds do.
 - **A job seeded as `queued` to show a wait sets a future `retryAt` (or `dispatchAt`), or the dispatcher changes it first.**
 
-### 895. Retaining reduced sheets multiplied archive memory by the series length (2026-12-08)
+### 897. Retaining reduced sheets multiplied archive memory by the series length (2026-12-08)
 
 - Seen: reviewing the archive import for the 1:2000 and 1:500 plans (hundreds to thousands of Group 4 sheets of 7008 x 9933 px) against a 24 GB worker.
 - Cause: the atlas layout held every page cropped and grey for the whole run (1000 such sheets decode to about 65 GiB), the edge scores built a full page-by-page matrix, the native canvas sampled whole coordinate grids, and the scan's detail tiles were cut from one shrunk array in memory.
 - Fix: `assemble.Pages` keeps only each page's size and four edge profiles (`profile_layout`), the edges are scored 32 pages at a time, `native_canvas._sample` maps one axis at a time, and `steps/common._publish_tiles` reads and encodes one detail tile at a time into `scan-tiles.bin`; `test_native_g4_series_resident_memory_is_bounded` and `test_archive_streaming.py` measure the peak as the series grows.
 - **What a series keeps per sheet is a measurement, never the sheet; the sheet is read again when it is drawn.**
 
-### 896. Per-sheet redraws carried an earlier checkpoint figure (2026-12-08)
+### 898. Per-sheet redraws carried an earlier checkpoint figure (2026-12-08)
 
 - Seen: the version page of the 60-sheet 1895–1899 series (`ar-mxesig6d-1895-1899`) said the checkpoint error was 0 m.
 - Cause: a per-sheet redraw wrote the sheet records but left the whole-map figure from an earlier exact fit, and the approval and the version page read that figure instead of the archive report's.
 - Fix: the warp predicts each retained control from the others in joined scan coordinates (`sheets_io.joined_checks`), writes that figure to the georeference and the archive report, and clears it when it cannot be measured; the approval policy and the version page read the archive report's figure first. `test_placing_sheets.py` has exact fits on both sheets and a joined error of about 27 m.
 - **A figure that describes the joined picture is measured on the joined picture; a part's exact fit says nothing about the whole.**
 
-### 897. The supervisor's tests counted the keep-alive's waits on a WSL test machine (2026-12-08)
+### 899. The supervisor's tests counted the keep-alive's waits on a WSL test machine (2026-12-08)
 
 - Seen: `functions/test/worker/starter.test.ts` failed on the household's WSL test machine: the supervisor's calls read `sleep 60` where `run` and its waits were expected.
 - Cause: `supervise()` did not pin `HCM_PROC_VERSION`, so the starter read the host's `/proc/version`; under WSL `run_keepalive` started beside the supervisor and its `sleep 60` went to the same stand-in log.

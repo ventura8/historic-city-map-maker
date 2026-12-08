@@ -31,7 +31,7 @@ import type { NoticeInput } from '../state/state.js';
 import { callImagery, refusalOf, type ImageryCallName, type ImageryRequest, type ImageryResponse } from './api.js';
 import type { FilePort } from './files.js';
 import { LiveFollow } from './live-follow.js';
-import { jobViewOf, versionViewOf, type JobView, type VersionView } from './version-view.js';
+import { approveAnswers, jobViewOf, versionViewOf, type JobView, type VersionView } from './version-view.js';
 
 export type VersionAction =
     | 'approve'
@@ -232,11 +232,7 @@ export class VersionPage {
      * `acceptOutside`: the owner publishes a map that lands outside the city anyway (only the owner may).
      */
     approve(acceptWorse = false, acceptOutside = false): Promise<boolean> {
-        const choice = {
-            ...(acceptWorse && { acceptWorse: true as const }),
-            ...(acceptOutside && { acceptOutside: true as const }),
-            ...this.#lowResolutionChoice(),
-        };
+        const choice = { ...approveAnswers(acceptWorse, acceptOutside), ...this.#lowResolutionChoice() };
         return this.#act('approve', 'imagery.approve', (id) => ({ cityId: this.#services.cityId, versionId: id, ...choice }), {
             key: 'adminContent.imagery.notice.approved',
         });
