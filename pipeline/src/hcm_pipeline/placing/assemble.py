@@ -124,12 +124,26 @@ def ncc(first: FloatArray, second: FloatArray) -> float:
     return float(first @ second) / norm if norm > 0 else 0.0
 
 
-def _scores(profiles: Sequence[dict[str, FloatArray]], side: str, facing: str) -> FloatArray:
-    """How well each page's `side` edge continues into each other page's `facing` edge (-1 on the diagonal)."""
-    count = len(profiles)
-    scores = numpy.array([[ncc(profiles[i][side], profiles[j][facing]) for j in range(count)] for i in range(count)])
-    numpy.fill_diagonal(scores, -1.0)
-    return scores
+def _unit_edges(profiles: Sequence[dict[str, FloatArray]], side: str) -> FloatArray:
+    rows = numpy.stack([profile[side] for profile in profiles])
+    norms = numpy.linalg.norm(rows, axis=1, keepdims=True)
+    return numpy.asarray(rows / numpy.where(norms > 0, norms, 1.0), numpy.float64)
+
+
+def _best_edges(first: FloatArray, second: FloatArray) -> tuple[numpy.ndarray, FloatArray, NDArray[numpy.bool_]]:
+    """Each edge's best facing page, correlation and confidence, scoring at most 32 pages against the series at once."""
+    best = numpy.empty(len(first), numpy.intp)
+    score = numpy.empty(len(first), numpy.float64)
+    clear = numpy.empty(len(first), numpy.bool_)
+    for start in range(0, len(first), 32):
+        block = slice(start, start + 32)
+        scores = first[block] @ second.T
+        rows = numpy.arange(len(scores))
+        scores[rows, rows + start] = -1.0
+        best[block] = numpy.argmax(scores, axis=1)
+        score[block] = scores[rows, best[block]]
+        clear[block] = _clear(scores)
+    return best, score, clear
 
 
 def _clear(scores: FloatArray) -> NDArray[numpy.bool_]:
@@ -142,10 +156,11 @@ def _clear(scores: FloatArray) -> NDArray[numpy.bool_]:
 def _best_neighbours(profiles: Sequence[dict[str, FloatArray]], side: str, facing: str) -> dict[int, tuple[int, float]]:
     """For each page, the page whose `facing` edge best and clearly continues its `side` edge (kept when each is the other's best),
     with that score."""
-    scores = _scores(profiles, side, facing)
-    best, back = numpy.argmax(scores, axis=1), numpy.argmax(scores, axis=0)
-    mutual = (back[best] == numpy.arange(len(profiles))) & _clear(scores) & _clear(scores.T)[best]
-    return {int(i): (int(best[i]), float(scores[i, best[i]])) for i in numpy.flatnonzero(mutual)}
+    first, second = _unit_edges(profiles, side), _unit_edges(profiles, facing)
+    best, scores, clear = _best_edges(first, second)
+    back, _scores, clear_back = _best_edges(second, first)
+    mutual = (back[best] == numpy.arange(len(profiles))) & clear & clear_back[best]
+    return {int(i): (int(best[i]), float(scores[i])) for i in numpy.flatnonzero(mutual)}
 
 
 Link = tuple[float, int, int, int, int]
@@ -159,9 +174,8 @@ def _links(pairs: dict[int, tuple[int, float]], step: tuple[int, int]) -> list[L
     return found
 
 
-def page_cells(pages: Sequence[UInt8Array]) -> dict[int, tuple[int, int]]:
+def page_cells(profiles: Sequence[dict[str, FloatArray]]) -> dict[int, tuple[int, int]]:
     """Each laid-out page's (column, row): the strongest links first (a maximum spanning tree), a link to a taken cell refused."""
-    profiles = [edges_of(page) for page in pages]
     links = _links(_best_neighbours(profiles, "right", "left"), (1, 0)) + _links(_best_neighbours(profiles, "bottom", "top"), (0, 1))
     links.sort(key=lambda link: -link[0])
     cells = {links[0][1] if links else 0: (0, 0)}
@@ -207,44 +221,56 @@ def frame_crop(image: UInt8Array) -> UInt8Array:
 
 @dataclass(frozen=True)
 class Pages:
-    """An atlas's pages, held grey and cropped to their frames (what the layout reads); each read again in colour only while it is
+    """An atlas's cropped dimensions and edge profiles; each page is read again in its original colour only while it is
     pasted (reports/resource-audit.md: 60 colour pages beside the canvas were 735 MB more)."""
 
     paths: tuple[Path, ...]
     max_px: int
-    grey: tuple[UInt8Array, ...]
+    sizes: tuple[tuple[int, int], ...]
+    profiles: tuple[dict[str, FloatArray], ...]
     boxes: tuple[tuple[slice, slice], ...]
     colour: bool
 
     @classmethod
     def read(cls, paths: Sequence[Path], max_px: int) -> Pages:
-        grey, boxes, colour = [], [], False
+        sizes, profiles, boxes, colour = [], [], [], False
         for path in paths:
             image = read_working(path, max_px).image
             box = frame_box(image)
             colour = colour or image.ndim == RGB
-            grey.append(grey_of(image[box]))
+            page = grey_of(image[box])
+            sizes.append((page.shape[1], page.shape[0]))
+            profiles.append(edges_of(page))
+            del page, image
             boxes.append(box)
-        return cls(tuple(paths), max_px, tuple(grey), tuple(boxes), colour)
+        return cls(tuple(paths), max_px, tuple(sizes), tuple(profiles), tuple(boxes), colour)
 
     def page(self, index: int) -> UInt8Array:
         """Page `index` as it is pasted: read again, cropped to its frame."""
         return read_working(self.paths[index], self.max_px).image[self.boxes[index]]
 
 
-def _stretch(page: UInt8Array, cell: tuple[int, int], at: tuple[int, int]) -> FloatArray:
-    height, width = page.shape[:2]
+def _stretch(size: tuple[int, int], cell: tuple[int, int], at: tuple[int, int]) -> FloatArray:
+    width, height = size
     return numpy.array([[cell[0] / width, 0.0, at[0] * cell[0]], [0.0, cell[1] / height, at[1] * cell[1]]])
 
 
 def atlas_layout(pages: Sequence[UInt8Array], cell: tuple[int, int]) -> Layout:
     """The pages on whole cells of `cell` (width, height) canvas pixels: each page stretched to its cell."""
-    cells = page_cells([grey_of(page) for page in pages])
+    return profile_layout([edges_of(grey_of(page)) for page in pages], [(page.shape[1], page.shape[0]) for page in pages], cell)
+
+
+def profile_layout(profiles: Sequence[dict[str, FloatArray]], sizes: Sequence[tuple[int, int]], cell: tuple[int, int]) -> Layout:
+    """Lay out cropped sheets using only their edge profiles and dimensions."""
+    cells = page_cells(profiles)
     places = numpy.array(list(cells.values()))
     low, span = places.min(axis=0), places.max(axis=0) - places.min(axis=0) + 1
-    placed = {index: _stretch(pages[index], cell, (column - low[0], row - low[1])) for index, (column, row) in cells.items()}
-    left_out = tuple(sorted(set(range(len(pages))) - set(cells)))
-    return Layout(placed, (int(span[0]) * cell[0], int(span[1]) * cell[1]), left_out, int(span[0] * span[1]) - len(cells))
+    width, height = int(span[0]) * cell[0], int(span[1]) * cell[1]
+    scale = min(1.0, CANVAS_MAX_PX / max(width, height))
+    placed = {index: _stretch(sizes[index], cell, (column - low[0], row - low[1])) * scale for index, (column, row) in cells.items()}
+    left_out = tuple(sorted(set(range(len(sizes))) - set(cells)))
+    size = max(1, math.ceil(width * scale)), max(1, math.ceil(height * scale))
+    return Layout(placed, size, left_out, int(span[0] * span[1]) - len(cells))
 
 
 # --- the canvas ---------------------------------------------------------------------------------------------------------
@@ -255,16 +281,20 @@ def _owners(layout: Layout, sizes: Sequence[tuple[int, int]]) -> NDArray[numpy.i
     width, height = (max(1, layout.size[0] // OWNER_STEP), max(1, layout.size[1] // OWNER_STEP))
     best = numpy.full((height, width), numpy.inf)
     owner = numpy.full((height, width), -1, numpy.int32)
-    v, u = numpy.mgrid[0:height, 0:width] * OWNER_STEP + OWNER_STEP / 2
     for index, matrix in layout.placed.items():
+        left, top, right, bottom = _own_box(matrix, sizes[index], layout.size)
+        xs = slice(left // OWNER_STEP, max(0, min(width, math.ceil(right / OWNER_STEP))))
+        ys = slice(top // OWNER_STEP, max(0, min(height, math.ceil(bottom / OWNER_STEP))))
+        v, u = numpy.ogrid[ys, xs]
+        v, u = v * OWNER_STEP + OWNER_STEP / 2, u * OWNER_STEP + OWNER_STEP / 2
         inverse = invert(matrix)
         x = inverse[0, 0] * u + inverse[0, 1] * v + inverse[0, 2]
         y = inverse[1, 0] * u + inverse[1, 1] * v + inverse[1, 2]
         part_w, part_h = sizes[index]
         inside = (x >= 0) & (y >= 0) & (x < part_w) & (y < part_h)
         distance = numpy.hypot(x - part_w / 2, y - part_h / 2)
-        better = inside & (distance < best)
-        best[better], owner[better] = distance[better], index
+        better = inside & (distance < best[ys, xs])
+        best[ys, xs][better], owner[ys, xs][better] = distance[better], index
     return owner
 
 

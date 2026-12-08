@@ -101,3 +101,4 @@ Measure the EPSG:3857 output with `publish_warped` before generating previews an
 For archive placement, keep detection raster sizes independent of retained and warped pixels. Exercise native scan and warp dimensions with a narrow raster wider than 8192 pixels and verify bounded window reads for mosaics.
 
 For a capped archive layout, check the integer canvas dimensions after scaling. A floating-point product just above the cap rounds up to an extra pixel.
+For large scanned series, retain edge profiles during atlas planning. Exercise native window rendering with synthetic Group 4 sheets and compare peak allocations across series lengths. The detail tile pack reserves its offset table and streams each JPEG.

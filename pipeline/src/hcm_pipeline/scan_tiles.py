@@ -7,9 +7,10 @@ number of tiles), then one `uint32` per tile plus one (each tile's first byte, r
 length), then the tiles' JPEG bytes. `packages/ui/src/admin/georef/scan-tiles.ts` reads the same layout.
 """
 
+import io
 import struct
-from collections.abc import Iterator, Sequence
-from typing import Final
+from collections.abc import Iterable, Iterator, Sequence
+from typing import BinaryIO, Final
 
 from hcm_pipeline.images import UInt8Array
 
@@ -28,9 +29,20 @@ def cut(image: UInt8Array, tile: int) -> Iterator[UInt8Array]:
 
 def pack(tiles: Sequence[bytes], size: tuple[int, int], tile: int) -> bytes:
     """The tiles' file: the header, the offsets, the tiles (`size` is the whole picture's width and height)."""
-    first = HEADER.size + 4 * (len(tiles) + 1)
+    output = io.BytesIO()
+    write(output, tiles, size, tile, len(tiles))
+    return output.getvalue()
+
+
+def write(output: BinaryIO, tiles: Iterable[bytes], size: tuple[int, int], tile: int, count: int) -> None:
+    """Append JPEGs one at a time, then fill the reserved offset table."""
+    width, height = size
+    output.write(HEADER.pack(MAGIC, FORMAT_VERSION, tile, width, height, count))
+    first = HEADER.size + 4 * (count + 1)
+    output.seek(first)
     offsets = [first]
-    for encoded in tiles:
-        offsets.append(offsets[-1] + len(encoded))
-    header = HEADER.pack(MAGIC, FORMAT_VERSION, tile, size[0], size[1], len(tiles))
-    return b"".join((header, struct.pack(f"<{len(offsets)}I", *offsets), *tiles))
+    for _index, encoded in zip(range(count), tiles, strict=True):
+        output.write(encoded)
+        offsets.append(output.tell())
+    output.seek(HEADER.size)
+    output.write(struct.pack(f"<{len(offsets)}I", *offsets))

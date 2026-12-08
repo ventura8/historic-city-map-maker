@@ -27,6 +27,7 @@ from hcm_pipeline.placing.output import wait_for_help
 from hcm_pipeline.placing.overview import MosaicReport
 from hcm_pipeline.placing.overview_find import CanvasOpts, find_overview, overview_canvas
 from hcm_pipeline.placing.pdfpages import extract_pages
+from hcm_pipeline.placing.raster_io import RGB
 from hcm_pipeline.placing.series import SeriesJob, Sheet, series_of
 from hcm_pipeline.placing.single import Drawn, drawn_of, place_map
 from hcm_pipeline.placing.stitched import NO_JOIN, JoinQuality, Stitched, publish_single, publish_stitched
@@ -148,6 +149,7 @@ class Parts:
     layout: assemble.Layout
     quality: JoinQuality | None = None
     originals: tuple[fullres.Part, ...] = ()
+    colour: bool = False
 
 
 def _series_placed(ctx: JobContext, method: str, legacy: Callable[[Sequence[Sheet]], Parts | None]) -> StepResult:
@@ -196,13 +198,13 @@ def atlas_parts(sheets: Sequence[Sheet]) -> Parts:
     """The pages cropped to their frames and laid out on their median size by their edges, or by their overlaps when those join
     more pages."""
     pages, cell = _pages(sheets)
-    layout = assemble.atlas_layout(pages.grey, cell)
+    layout = assemble.profile_layout(pages.profiles, pages.sizes, cell)
     overlapping = _overlapping(sheets, len(layout.placed))
     if overlapping is not None:
         return _joined_parts(overlapping, [sheet.path for sheet in sheets])
-    sizes = [(page.shape[1], page.shape[0]) for page in pages.grey]
+    sizes = pages.sizes
     originals = fullres_parts.layout_parts([sheet.path for sheet in sheets], layout.placed, pages.max_px, _crops(pages))
-    return Parts(lambda: assemble.compose_parts(pages.page, sizes, pages.colour, layout), layout, None, originals)
+    return Parts(lambda: assemble.compose_parts(pages.page, sizes, pages.colour, layout), layout, None, originals, pages.colour)
 
 
 def _crops(pages: assemble.Pages) -> list[tuple[int, int]]:
@@ -213,7 +215,7 @@ def _crops(pages: assemble.Pages) -> list[tuple[int, int]]:
 def _pages(sheets: Sequence[Sheet]) -> tuple[assemble.Pages, tuple[int, int]]:
     """The pages cropped to their frames, held grey, and their median size."""
     pages = assemble.Pages.read([sheet.path for sheet in sheets], page_px(len(sheets)))
-    widths, heights = [page.shape[1] for page in pages.grey], [page.shape[0] for page in pages.grey]
+    widths, heights = [width for width, _height in pages.sizes], [height for _width, height in pages.sizes]
     return pages, (int(numpy.median(widths)), int(numpy.median(heights)))
 
 
@@ -262,7 +264,8 @@ def _overview_originals(series: SeriesJob, on_canvas: dict[str, numpy.ndarray], 
 
 def _joined_parts(found: joins.Joined, paths: Sequence[Path]) -> Parts:
     originals = fullres_parts.layout_parts(paths, found.layout.placed, joins.CANVAS_PX)
-    return Parts(lambda: assemble.compose_canvas(found.images, found.layout), found.layout, found.quality, originals)
+    colour = any(image.ndim == RGB for image in found.images)
+    return Parts(lambda: assemble.compose_canvas(found.images, found.layout), found.layout, found.quality, originals, colour)
 
 
 def pieces_parts(sheets: Sequence[Sheet]) -> Parts | None:

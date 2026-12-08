@@ -335,7 +335,9 @@ def _wait_unplaced(ctx: JobContext, series: SeriesJob, reason: str, note: str) -
         return wait_for_help(ctx, reason, note, stitched=publish_single(ctx, series.sheets[0].path))
     parts = atlas_parts(series.sheets)
     recorded = fullres.Recorded(parts.originals, parts.layout.size)
-    return wait_stitched(ctx, Stitched(parts.canvas(), "atlas", len(series.sheets), record=recorded), reason, note)
+    left_out = tuple((series.sheets[index].name, NO_JOIN) for index in parts.layout.left_out)
+    picture = Stitched(None, "atlas", len(series.sheets), left_out, record=recorded, colour=parts.colour)
+    return wait_stitched(ctx, picture, reason, note)
 
 
 def _all_framed(

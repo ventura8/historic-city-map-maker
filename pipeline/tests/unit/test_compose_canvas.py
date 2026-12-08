@@ -102,7 +102,7 @@ def grid_of_four() -> Layout:
     )
 
 
-def test_happy_path_pages_held_grey_and_read_again_in_colour_make_the_same_canvas(tmp_path: Path) -> None:
+def test_happy_path_pages_read_again_in_colour_make_the_same_canvas(tmp_path: Path) -> None:
     """Scenarios: S-P31-HAPPY-ATLAS-PAGES"""
     sheets = pages(4, (180, 130), colour=True)
     # A dark frame around the second page: its crop is kept, so the page read again is cut the same way.
@@ -111,7 +111,7 @@ def test_happy_path_pages_held_grey_and_read_again_in_colour_make_the_same_canva
     found = Pages.read(written(tmp_path, sheets), 400)
 
     held = list(map(assemble.frame_crop, sheets))
-    sizes = sizes_of(found.grey)
+    sizes = list(found.sizes)
     assert found.colour
     assert sizes == sizes_of(held)
     assert numpy.array_equal(found.page(1), held[1])

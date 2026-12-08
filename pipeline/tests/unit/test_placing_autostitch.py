@@ -141,10 +141,10 @@ def test_bad_path_the_older_joins_leave_an_overlapping_named_series_unfinished(t
     series = make_series(tmp_path, SheetsSpec(overlap=0.06, names="rc"))
     paths = [path for _name, path in series.named]
     pages = assemble.Pages.read(paths, maps.page_px(len(paths)))
-    cell = (int(numpy.median([page.shape[1] for page in pages.grey])), int(numpy.median([page.shape[0] for page in pages.grey])))
+    cell = (int(numpy.median([width for width, _height in pages.sizes])), int(numpy.median([height for _width, height in pages.sizes])))
     found = joins.joined(paths)
 
-    by_edges = len(assemble.atlas_layout(pages.grey, cell).placed)
+    by_edges = len(assemble.profile_layout(pages.profiles, pages.sizes, cell).placed)
     by_overlaps = 0 if found is None else len(found.layout.placed)
 
     assert max(by_edges, by_overlaps) < len(paths)

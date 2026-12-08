@@ -113,3 +113,10 @@ def test_bad_path_settings_an_earlier_test_left_behind_never_reach_a_probe(monke
     assert "HCM_GDAL_CACHE_MB" not in env
     assert "GDAL_NUM_THREADS" not in env
     assert env["PYTHONPATH"].endswith("pipeline")
+
+
+def test_native_g4_series_resident_memory_is_bounded(tmp_path: Path) -> None:
+    small = probe("native-series", "4", str(tmp_path))
+    large = probe("native-series", "256", str(tmp_path))
+    # The larger grey mosaic contains 64 MiB of pixels. Measure native GDAL and OpenCV allocations as well as Python's.
+    assert large["peakMb"] < small["peakMb"] + 32, (small, large)

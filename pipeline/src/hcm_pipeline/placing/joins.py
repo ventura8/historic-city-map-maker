@@ -22,6 +22,7 @@ import numpy
 from numpy.typing import NDArray
 
 from hcm_pipeline.placing import assemble
+from hcm_pipeline.placing.autostitch import PAIRWISE_MAX
 from hcm_pipeline.placing.geometry import FloatArray, compose, scale_of
 from hcm_pipeline.placing.raster_io import Working, read_working
 from hcm_pipeline.placing.stitched import JoinQuality
@@ -150,19 +151,21 @@ def _quality(used: list[Join], ratio: float) -> JoinQuality:
     return JoinQuality(len(used), inliers, float(numpy.mean([join.rms_px for join in used])) * ratio)
 
 
-def _on_canvas(fine: Sequence[Working], coarse: Sequence[Working], placed: dict[int, FloatArray]) -> tuple[dict[int, FloatArray], float]:
+def _on_canvas(fine: Sequence[float], coarse: Sequence[Working], placed: dict[int, FloatArray]) -> tuple[dict[int, FloatArray], float]:
     """Each placed part's transform from its canvas-size pixels to the canvas, drawn in the root's (the first placed part's) pixels at
     canvas size (the parts of one sheet share its dpi), and canvas pixels per fine pixel."""
     root = next(iter(placed))
-    ratio = fine[root].scale / coarse[root].scale
-    return {index: _scaled(matrix, coarse[index].scale / fine[index].scale, ratio) for index, matrix in placed.items()}, ratio
+    ratio = fine[root] / coarse[root].scale
+    return {index: _scaled(matrix, coarse[index].scale / fine[index], ratio) for index, matrix in placed.items()}, ratio
 
 
 def joined(paths: Sequence[Path]) -> Joined | None:
     """The parts chained on their joins and laid out for a canvas of `CANVAS_PX` parts; None when the chain would make a canvas
     larger than `assemble.CANVAS_MAX_PX` (the joins do not describe one sheet)."""
-    fine, coarse = _read(paths, JOIN_PX), _read(paths, CANVAS_PX)
-    joins = joins_of(list(map(features_of, _images(fine))))
+    if len(paths) > PAIRWISE_MAX:
+        return None
+    joins, fine = _fine_joins(paths)
+    coarse = [read_working(path, CANVAS_PX) for path in paths]
     placed, left_out = assemble.tree(len(paths), _edges(joins))
     on_canvas, ratio = _on_canvas(fine, coarse, placed)
     low, size = assemble.bounds(on_canvas, _sizes(coarse))
@@ -173,8 +176,14 @@ def joined(paths: Sequence[Path]) -> Joined | None:
     return Joined(_images(coarse), layout, _quality(_used(placed, joins), ratio))
 
 
-def _read(paths: Sequence[Path], longest: int) -> list[Working]:
-    return [read_working(path, longest) for path in paths]
+def _fine_joins(paths: Sequence[Path]) -> tuple[list[Join], list[float]]:
+    features, scales = [], []
+    for path in paths:
+        sheet = read_working(path, JOIN_PX)
+        features.append(features_of(sheet.image))
+        scales.append(sheet.scale)
+        del sheet
+    return joins_of(features), scales
 
 
 def _images(parts: Sequence[Working]) -> list[UInt8Array]:

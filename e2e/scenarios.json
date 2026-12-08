@@ -24901,7 +24901,7 @@
             "behaviour": "P31",
             "area": "pipeline",
             "path": "happy",
-            "title": "An atlas holds its pages grey and reads each in colour only to paste it",
+            "title": "An atlas keeps page edges for layout and reads each original again to paste it",
             "asserts": "36 colour sheets on disk composed as placing/maps.py does, in a process of its own -> peak memory under the budget; the canvas equals the one made of pages held in colour, a framed page cut the same way; the canvas is written once and published as the stitched picture",
             "tier": "e2e-pipeline",
             "status": "exists",

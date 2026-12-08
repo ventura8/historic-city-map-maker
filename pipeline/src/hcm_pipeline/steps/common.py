@@ -9,7 +9,7 @@ for the georeferencer and `georef` matches against the first.
 
 import json
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -260,11 +260,28 @@ def scan_preview(local: Path) -> tuple[UInt8Array, tuple[int, int]]:
     return _read_scaled(local, _preview_scale(width, height)), (width, height)
 
 
-def _publish_tiles(ctx: JobContext, detail: UInt8Array) -> str:
-    """The sharper scan as `scan-tiles.bin`: JPEG tiles of `SCAN_TILE_PX` in one object (`scan_tiles`); its path."""
-    encoded = [write_jpeg(ctx.local("scan-tile.jpg"), tile).read_bytes() for tile in scan_tiles.cut(detail, SCAN_TILE_PX)]
+def _detail_tiles(local: Path, size: tuple[int, int]) -> Iterator[UInt8Array]:
+    """Read tiles on one shared resampling grid, including the partial tiles along the edges."""
+    with gdal.Translate("", str(local), format="VRT", width=size[0], height=size[1], resampleAlg="average") as view:
+        for top in range(0, size[1], SCAN_TILE_PX):
+            for left in range(0, size[0], SCAN_TILE_PX):
+                window = left, top, min(SCAN_TILE_PX, size[0] - left), min(SCAN_TILE_PX, size[1] - top)
+                yield _tile_pixels(view, window)
+
+
+def _tile_pixels(view: gdal.Dataset, window: tuple[int, int, int, int]) -> UInt8Array:
+    count = RGB_BANDS if view.RasterCount >= RGB_BANDS else 1
+    bands = [view.GetRasterBand(index + 1).ReadAsArray(*window) for index in range(count)]
+    return numpy.asarray(bands[0] if count == 1 else numpy.dstack(bands), numpy.uint8)
+
+
+def _publish_tiles(ctx: JobContext, scan: Path, size: tuple[int, int]) -> str:
+    """Encode and pack one detail tile at a time."""
+    encoded = (write_jpeg(ctx.local("scan-tile.jpg"), tile).read_bytes() for tile in _detail_tiles(scan, size))
     local = ctx.local("scan-tiles.bin")
-    local.write_bytes(scan_tiles.pack(encoded, (int(detail.shape[1]), int(detail.shape[0])), SCAN_TILE_PX))
+    with local.open("wb") as output:
+        count = math.ceil(size[0] / SCAN_TILE_PX) * math.ceil(size[1] / SCAN_TILE_PX)
+        scan_tiles.write(output, encoded, size, SCAN_TILE_PX, count)
     return ctx.publish(local, ctx.version_file("scan-tiles.bin"), "application/octet-stream").path
 
 
@@ -273,8 +290,8 @@ def publish_scan(ctx: JobContext, local: Path, pixels: UInt8Array | None = None)
 
     The detail (long side at most `SCAN_DETAIL_MAX_PX`, area at most `SCAN_DETAIL_MAX_PIXELS`) is what the georeferencer draws once
     the owner zooms past the preview's own pixels (a 1966 Corona frame was a blur at high zoom, 2026-11-12). It is written as tiles
-    of `SCAN_TILE_PX`, so the browser decodes only the ones the pane shows; a scan no longer than its preview needs none. Both are
-    shrunk from `pixels` when the caller holds the scan anyway, else read shrunk out of the file.
+    of `SCAN_TILE_PX`, so the browser decodes only the ones the pane shows; a scan no longer than its preview needs none. Detail tiles
+    are sampled from the file in bounded windows. The preview can also be shrunk from pixels already held by the caller.
     """
     width, height = _size_of(local) if pixels is None else (int(pixels.shape[1]), int(pixels.shape[0]))
 
@@ -285,7 +302,7 @@ def publish_scan(ctx: JobContext, local: Path, pixels: UInt8Array | None = None)
     preview = write_jpeg(ctx.local("scan-preview.jpg"), shrunk(scale))
     ctx.publish(preview, ctx.version_file("scan-preview.jpg"), "image/jpeg")
     detail = None if scale >= 1.0 else detail_scale(width, height)
-    detail_path = None if detail is None else _publish_tiles(ctx, shrunk(detail))
+    detail_path = None if detail is None else _publish_tiles(ctx, local, (max(1, round(width * detail)), max(1, round(height * detail))))
     sha256 = sha256_of(local)
     scan = ctx.publish(local, ctx.version_file("scan.tif"), "image/tiff")
     return ScanInfo(scan.path, width, height, sha256, ctx.version_file("scan-preview.jpg"), scale, detail_path, detail)

@@ -25,7 +25,7 @@ from hcm_pipeline import rasters
 from hcm_pipeline.frames import FrameLayout, Placement
 from hcm_pipeline.georef.corners import Crop
 from hcm_pipeline.jobs import JobContext
-from hcm_pipeline.placing import assemble
+from hcm_pipeline.placing import assemble, fullres, native_canvas
 from hcm_pipeline.placing.raster_io import read_working
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.steps.common import scan_preview
@@ -70,7 +70,24 @@ def atlas(count: int, page: tuple[int, int], folder: Path, held: bool) -> None:
         assemble.compose_canvas([assemble.frame_crop(read_working(path, max(page)).image) for path in paths], layout)
         return
     pages = assemble.Pages.read(paths, max(page))
-    assemble.compose_parts(pages.page, [(each.shape[1], each.shape[0]) for each in pages.grey], pages.colour, layout)
+    assemble.compose_parts(pages.page, pages.sizes, pages.colour, layout)
+
+
+def native_series(count: int, folder: Path) -> None:
+    """Render distinct Group 4 sheets under the same GDAL block cache for both series lengths."""
+    edge = 512
+    gdal.SetCacheMax(8 * 1024**2)
+    pixels = numpy.zeros((edge, edge), numpy.uint8)
+    pixels[:, ::11] = 1
+    parts = []
+    for index in range(count):
+        path = folder / f"g4-{index}.tif"
+        with rasters.driver_of("GTiff").Create(str(path), edge, edge, 1, gdal.GDT_Byte, ["NBITS=1", "COMPRESS=CCITTFAX4"]) as dataset:
+            dataset.GetRasterBand(1).WriteArray(pixels)
+        matrix = numpy.eye(3)
+        matrix[0, 2] = index * edge
+        parts.append(fullres.Part(path, (0, 0, edge, edge), matrix))
+    native_canvas.render(folder / "series.tif", fullres.Recorded(tuple(parts), (edge * count, edge)), False)
 
 
 def _scan(path: Path, width: int, height: int) -> None:
@@ -193,6 +210,7 @@ def preview(side: int, folder: Path) -> None:
 def _run(arguments: Sequence[str]) -> None:
     what, rest = arguments[0], arguments[1:]
     calls: dict[str, Callable[[], None]] = {
+        "native-series": lambda: native_series(int(rest[0]), Path(rest[1])),
         "canvas": lambda: canvas(int(rest[0]), rest[1] == "colour", (int(rest[2]), int(rest[3]))),
         "atlas": lambda: atlas(int(rest[0]), (int(rest[1]), int(rest[2])), Path(rest[3]), rest[4:] == ["held"]),
         "warp": lambda: warp((int(rest[0]), int(rest[1])), rest[2], rest[3], Path(rest[4])),

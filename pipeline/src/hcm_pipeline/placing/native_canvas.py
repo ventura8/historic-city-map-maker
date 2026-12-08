@@ -35,19 +35,23 @@ def _windows(polygon: FloatArray, size: tuple[int, int]) -> Iterator[fullres.Box
 
 def _sample(source: gdal.Dataset, inverse: FloatArray, window: fullres.Box) -> numpy.ndarray:
     x, y, right, bottom = window
-    rows, cols = numpy.mgrid[y:bottom, x:right]
-    points = numpy.stack([cols, rows], axis=-1).astype(numpy.float64) + 0.5
-    coords = fullres.apply(inverse, points.reshape(-1, 2)).reshape(points.shape) - 0.5
-    limit = (source.RasterXSize - 1, source.RasterYSize - 1)
-    coords = numpy.clip(coords, (0, 0), limit)
-    left, top = numpy.floor(coords.min(axis=(0, 1))).astype(int)
-    last = numpy.ceil(coords.max(axis=(0, 1))).astype(int)
-    width, height = last - (left, top) + 1
-    indices = numpy.rint(coords - (left, top)).astype(numpy.intp)
+    rows, cols = numpy.ogrid[y:bottom, x:right]
+    u, v = cols + 0.5, rows + 0.5
+    denominator = inverse[2, 0] * u + inverse[2, 1] * v + inverse[2, 2]
+
+    def axis(which: int, limit: int) -> tuple[int, int, numpy.ndarray]:
+        line = inverse[which]
+        mapped = (line[0] * u + line[1] * v + line[2]) / denominator - 0.5
+        coords = numpy.clip(mapped, 0, limit - 1)
+        first = int(numpy.floor(coords.min()))
+        return first, int(numpy.ceil(coords.max())) - first + 1, numpy.rint(coords - first).astype(numpy.intp)
+
+    left, width, columns = axis(0, source.RasterXSize)
+    top, height, lines = axis(1, source.RasterYSize)
     planes = []
     for band in range(1, source.RasterCount + 1):
-        pixels = source.GetRasterBand(band).ReadAsArray(int(left), int(top), int(width), int(height))
-        planes.append(pixels[indices[:, :, 1], indices[:, :, 0]])
+        pixels = source.GetRasterBand(band).ReadAsArray(left, top, width, height)
+        planes.append(pixels[lines, columns])
     return numpy.dstack(planes)
 
 
@@ -58,13 +62,11 @@ def _mask(polygon: FloatArray, window: fullres.Box) -> numpy.ndarray:
     return mask.astype(bool)
 
 
-def _overlaps(first: FloatArray, second: FloatArray) -> bool:
-    return bool(numpy.all(first.min(axis=0) < second.max(axis=0)) and numpy.all(second.min(axis=0) < first.max(axis=0)))
-
-
 def _owners(polygon: FloatArray, neighbours: Sequence[FloatArray], window: fullres.Box) -> numpy.ndarray:
     """Cut a hard seam only where both sheets actually cover the same pixels."""
     mask = _mask(polygon, window)
+    if not neighbours:
+        return mask
     x, y, right, bottom = window
     rows, cols = numpy.ogrid[y:bottom, x:right]
     centre = polygon.mean(axis=0)
@@ -102,9 +104,12 @@ def _write(output: gdal.Dataset, pixels: numpy.ndarray, mask: numpy.ndarray, win
 
 def _paste_parts(output: gdal.Dataset, parts: Sequence[fullres.Part], size: tuple[int, int]) -> None:
     quads = [part.quad() for part in parts]
+    low = numpy.array([quad.min(axis=0) for quad in quads])
+    high = numpy.array([quad.max(axis=0) for quad in quads])
     for index, part in enumerate(parts):
-        others = quads[:index] + quads[index + 1 :]
-        neighbours = [quad for quad in others if _overlaps(quads[index], quad)]
+        overlap = numpy.all((low < high[index]) & (high > low[index]), axis=1)
+        overlap[index] = False
+        neighbours = [quads[other] for other in numpy.flatnonzero(overlap)]
         _paste(output, part, neighbours, size)
 
 

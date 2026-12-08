@@ -70,7 +70,7 @@ class JoinQuality:
 class Stitched:
     """A series' parts joined on one canvas: how (`model.STITCH_METHODS`), how many parts and which were left out."""
 
-    canvas: UInt8Array
+    canvas: UInt8Array | None
     method: str
     parts: int
     left_out: tuple[tuple[str, str], ...] = ()
@@ -147,8 +147,7 @@ def _linked(written: Path, target: Path) -> Path:
 def publish_single(ctx: JobContext, original: Path) -> dict[str, object]:
     """Stream the sheet to a tiled TIFF. Suggested junctions are already expressed in original pixels."""
     kept = tiled_copy(original, ctx.local("single-sheet.tif"))
-    small, _size = scan_preview(kept)
-    return publish_stitched(ctx, Stitched(small, "single", 1), written=kept)
+    return publish_stitched(ctx, Stitched(None, "single", 1), written=kept)
 
 
 def _available(canvas: Path | None) -> Path | None:
@@ -168,11 +167,13 @@ def _native(ctx: JobContext, stitched: Stitched, written: Path | None) -> tuple[
         size = native_canvas.planned_size(parts)
         fits(size)
         together(parts, size)
-        colour = stitched.colour or stitched.canvas.ndim == RGB
+        colour = stitched.colour or (stitched.canvas is not None and stitched.canvas.ndim == RGB)
         scratch.require_room(ctx.workdir, native_canvas.planned_bytes(parts, colour))
         return target, native_canvas.render(target, parts, colour)
     if written is not None:
         return _linked(written, target), 1.0
+    if stitched.canvas is None:
+        raise ValueError("the stitched picture needs a raster or placed sheets")
     return assemble.write_canvas(target, stitched.canvas), 1.0
 
 

@@ -311,6 +311,7 @@ def test_happy_path_a_colour_grid_series_keeps_its_colour_on_the_overview(
 
     assert picture is not None
     assert picture.method == "overview"
+    assert picture.canvas is not None
     assert picture.canvas.ndim == 3
     bands = picture.canvas.astype(int)
     assert float(numpy.mean(numpy.abs(bands[:, :, 0] - bands[:, :, 2]))) > 20
@@ -327,6 +328,7 @@ def test_bad_path_a_grey_grid_series_on_its_overview_stays_one_band(
     picture = grid._overview_picture(ctx, rectified, (), False)
 
     assert picture is not None
+    assert picture.canvas is not None
     assert picture.canvas.ndim == 2
 
 

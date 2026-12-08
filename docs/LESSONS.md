@@ -5286,3 +5286,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: both tests seeded `status: 'queued'` jobs without a `retryAt`, so the `imagery-dispatch` trigger saw them as due and ran `dispatchJoin` (failing `quiet` for missing parts) or `dispatchByPlace` (rewriting `archive-holder` to `worker`).
 - Fix: the seeded `queued` jobs carry `retryAt: RETRY_AT`, as the file's `WAITS` seeds do.
 - **A job seeded as `queued` to show a wait sets a future `retryAt` (or `dispatchAt`), or the dispatcher changes it first.**
+
+### 895. Retaining reduced sheets multiplied archive memory by the series length (2026-12-08)
+
+- Seen: reviewing the archive import for the 1:2000 and 1:500 plans (hundreds to thousands of Group 4 sheets of 7008 x 9933 px) against a 24 GB worker.
+- Cause: the atlas layout held every page cropped and grey for the whole run (1000 such sheets decode to about 65 GiB), the edge scores built a full page-by-page matrix, the native canvas sampled whole coordinate grids, and the scan's detail tiles were cut from one shrunk array in memory.
+- Fix: `assemble.Pages` keeps only each page's size and four edge profiles (`profile_layout`), the edges are scored 32 pages at a time, `native_canvas._sample` maps one axis at a time, and `steps/common._publish_tiles` reads and encodes one detail tile at a time into `scan-tiles.bin`; `test_native_g4_series_resident_memory_is_bounded` and `test_archive_streaming.py` measure the peak as the series grows.
+- **What a series keeps per sheet is a measurement, never the sheet; the sheet is read again when it is drawn.**

@@ -1454,3 +1454,9 @@ Seen live: "Planul Bucureștiului 1:2000, 1994" was published from a hand-built 
 - **Agents.** The raster-pipeline skill's **Max resolution** rule; `~/Projects/hcm-wt/check-source-res.py` compares the sources of the `reimport-*.md` tracking files with the originals in the owner's `harti.zip`.
 - **Deploy.** The worker image (Setup's **Update the map**) for the check, the functions for the refusal, Hosting for the card.
 - Tests: `pipeline/tests/unit/test_resolution_check.py`, `functions/test/imagery/archive-approval.test.ts`, `packages/ui/test/admin/imagery/low-resolution.test.ts`, `packages/admin/test/imagery/version.test.ts`; rows `S-P20-HAPPY-FULL-RESOLUTION`, `S-P20-BAD-COARSE-FOR-SCALE`, `S-A120-HAPPY-LOW-RESOLUTION-CONFIRMED`, `S-A120-BAD-LOW-RESOLUTION-UNCONFIRMED`.
+
+### Large sheet series on a local worker
+
+A 7008 × 9933 Group 4 plan uses about 66 MiB when decoded to one byte per pixel. Archive intake hashes and probes one file at a time. Atlas edge placement keeps each cropped sheet’s dimensions and four edge profiles. The optional all-pairs SIFT fallback shares the automatic layout’s limit of 400 sheets and releases each fine scan after extracting its features. Larger sets continue with the applicable grid, edge or layout-review path. Edge matching compares every pair in blocks of 32 rows, so its work grows quadratically while its score buffer grows linearly.
+
+The grid’s unplaced-series fallback passes the recorded transforms directly to the native TIFF writer. It reads each original through its own VRT, keeps grey plans in one band, and writes 256-pixel windows. Disk is budgeted for the native canvas. Calibration detail uses an averaged VRT at the target dimensions and writes JPEG tiles to the pack in row order, then fills in their offsets.
