@@ -37,18 +37,31 @@ class Block:
 
     def cells(self, row_order: Sequence[int], flip: bool) -> dict[int, Cell]:
         """The block's sheets on their cells: the `n`-th row of sheets on the block's row `row_order[n]`, columns mirrored on `flip`."""
-        found: dict[int, Cell] = {}
-        for position, index in enumerate(self.members):
-            row, col = divmod(position, self.cols)
-            found[index] = (self.origin[0] + row_order[row], self.origin[1] + (self.cols - 1 - col if flip else col))
-        return found
+        columns = _directed(self.cols, flip)
+        places = [divmod(position, self.cols) for position in range(len(self.members))]
+        return {
+            index: (self.origin[0] + row_order[row], self.origin[1] + columns[col])
+            for index, (row, col) in zip(self.members, places, strict=True)
+        }
 
     def options(self) -> list[dict[int, Cell]]:
         """Every row order and column direction to try, the default (outward from the centre) first."""
-        default = tuple(reversed(range(self.rows))) if self.north else tuple(range(self.rows))
-        orders = [default, *(order for order in _row_orders(self.rows) if order != default)]
-        flips = (self.west, not self.west)
-        return [self.cells(order, flip) for order in orders for flip in flips]
+        return [self.cells(order, flip) for order in _orders(self.rows, self.north) for flip in (self.west, not self.west)]
+
+
+def _directed(cols: int, flip: bool) -> list[int]:
+    return list(reversed(range(cols))) if flip else list(range(cols))
+
+
+def _orders(rows: int, north: bool) -> list[tuple[int, ...]]:
+    """The row orders to try, the default outward from the middle parallel first."""
+    default = _outward(rows, north)
+    return [default, *[order for order in _row_orders(rows) if order != default]]
+
+
+def _outward(rows: int, north: bool) -> tuple[int, ...]:
+    """A block's rows counted from the middle parallel: bottom up in a northern block, top down in a southern one."""
+    return tuple(reversed(range(rows))) if north else tuple(range(rows))
 
 
 def _row_orders(rows: int) -> list[tuple[int, ...]]:
@@ -60,9 +73,13 @@ def _row_orders(rows: int) -> list[tuple[int, ...]]:
 def folders_of(parents: Sequence[str]) -> dict[int, int] | None:
     """Each folder's quadrant (folder index to 1-4) when every folder names a different quadrant and there are at least two; else None."""
     found = [grammar.quadrant_of(parent.rsplit("/", 1)[-1]) for parent in parents]
-    if len(found) < MIN_QUADRANTS or None in found or len(set(found)) != len(found):
-        return None
-    return {position: quadrant for position, quadrant in enumerate(found) if quadrant is not None}
+    known = [quadrant for quadrant in found if quadrant is not None]
+    return dict(enumerate(known)) if _distinct(known, len(found)) else None
+
+
+def _distinct(known: Sequence[int], folders: int) -> bool:
+    """Every folder named a quadrant, no two the same one, and at least `MIN_QUADRANTS` of them."""
+    return len(known) == folders >= MIN_QUADRANTS and len(set(known)) == folders
 
 
 def blocks_of(members: Mapping[int, Sequence[int]], cols: int) -> list[Block]:

@@ -275,7 +275,7 @@ def solved(plan: Plan, grid: sheetnames.NameGrid, named_places: bool = False) ->
     from_order = set(cells) if grid.source == "order" else set()
     on_cells = _on_cells(plan, seams, named_places)
     answer = bundle.confirmed(cells, seams, plan.cell) if on_cells else bundle.solve(cells, seams, plan.cell, from_order)
-    by_frames = on_cells and neat_lined(plan.parts)
+    by_frames = _by_frames(plan, on_cells)
     return Proposal(plan, grid, _marked(seams, answer.dropped), answer, judged(_measures(plan, seams, answer, by_frames)))
 
 
@@ -285,6 +285,11 @@ def initial_out(parts: Sequence[Part], grid: sheetnames.NameGrid) -> dict[int, s
     blank = {part.index: "blank" for part in parts if part.blank}
     unread = {index: NO_NAME if index in grid.nameless else "no-join" for index in grid.unread}
     return blank | unread | unframed_out(parts)
+
+
+def _by_frames(plan: Plan, on_cells: bool) -> bool:
+    """The neat lines place the sheets (`_measures`): sheets cut at their neat lines, on their cells."""
+    return on_cells and neat_lined(plan.parts)
 
 
 def _on_cells(plan: Plan, seams: Sequence[Seam], named_places: bool) -> bool:
