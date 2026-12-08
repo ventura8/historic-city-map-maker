@@ -5300,3 +5300,11 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: a per-sheet redraw wrote the sheet records but left the whole-map figure from an earlier exact fit, and the approval and the version page read that figure instead of the archive report's.
 - Fix: the warp predicts each retained control from the others in joined scan coordinates (`sheets_io.joined_checks`), writes that figure to the georeference and the archive report, and clears it when it cannot be measured; the approval policy and the version page read the archive report's figure first. `test_placing_sheets.py` has exact fits on both sheets and a joined error of about 27 m.
 - **A figure that describes the joined picture is measured on the joined picture; a part's exact fit says nothing about the whole.**
+
+### 897. The supervisor's tests counted the keep-alive's waits on a WSL test machine (2026-12-08)
+
+- Seen: `functions/test/worker/starter.test.ts` failed on the household's WSL test machine: the supervisor's calls read `sleep 60` where `run` and its waits were expected.
+- Cause: `supervise()` did not pin `HCM_PROC_VERSION`, so the starter read the host's `/proc/version`; under WSL `run_keepalive` started beside the supervisor and its `sleep 60` went to the same stand-in log.
+- Fix: `supervise()` writes a plain Linux `/proc/version` and passes it as `HCM_PROC_VERSION`; the keep-alive keeps its own tests in `starter-keepalive.test.ts`.
+- **A test of a script that reads the host pins every host fact the script reads, or it passes only on the machines it was written on.**
+
