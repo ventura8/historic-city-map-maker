@@ -5251,3 +5251,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: a photo had no field naming a layer, so neither the manifest nor the viewer could tell a map picture was already shown as a layer.
 - Fix: the photo's optional `layerId` (Firestore schema and rules, the manifest's photo fields), the editor's **Shown on the map as layer** picker on a map picture (`packages/ui/src/admin/photos/editor-layer-link.ts`); publishing keeps the link only to a listed layer (`functions/src/publish/assemble.ts`), and the viewer drops a linked picture from the timeline and the date menu (`listedMapPictures`) and opens its layer instead (`linkedPictureLayer`). Rows: S-A241-HAPPY-PICTURE-LAYER, S-A241-BAD-PICTURE-LAYER-GONE, S-A241-HAPPY-RULES-LAYER-ID, S-A241-BAD-RULES-LAYER-ID.
 - **The same scan shown two ways gets one link between them, or the visitor meets it twice.**
+
+### 890. A stitched canvas one pixel over its limit (2026-12-08)
+
+- Seen: an archive layout capped at a longest side came out one pixel wider than the cap.
+- Cause: `autostitch.tiles_of` rounded `span * factor` up after a floating-point product landed just above the cap (85 px scaled by 13 / 85).
+- Fix: each canvas side is bounded by the cap after rounding up; `test_canvas_size_respects_the_limit_after_rounding` covers both orientations.
+- **Bound an integer size after rounding, not only the factor before it.**

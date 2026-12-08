@@ -187,7 +187,8 @@ def tiles_of(plan: Plan, positions: Mapping[int, tuple[float, float]], longest: 
         left, top = round((x - low[0]) * factor), round((y - low[1]) * factor)
         tile = Tile(part.path, part.box, plan.variants[index], left, top, width, height, plan.angles.get(index, 0.0), part.frame)
         found.append((index, tile))
-    return found, (max(1, math.ceil(span[0] * factor)), max(1, math.ceil(span[1] * factor)))
+    width, height = (max(1, min(longest, math.ceil(side * factor))) for side in span)
+    return found, (width, height)
 
 
 def _native(plan: Plan) -> float:

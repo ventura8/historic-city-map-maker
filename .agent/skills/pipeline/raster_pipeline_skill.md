@@ -98,3 +98,5 @@ For a second household computer, use the worker display code and the owner appro
 Measure the EPSG:3857 output with `publish_warped` before generating previews and tiles. See `docs/research/M3-interfaces.md` for the version record and offline zoom audit.
 
 For archive placement, keep detection raster sizes independent of retained and warped pixels. Exercise native scan and warp dimensions with a narrow raster wider than 8192 pixels and verify bounded window reads for mosaics.
+
+For a capped archive layout, check the integer canvas dimensions after scaling. A floating-point product just above the cap rounds up to an extra pixel.

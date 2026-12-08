@@ -195,3 +195,11 @@ def test_bad_path_a_framed_seam_that_contradicts_the_grid_still_counts_against_i
 
 def test_bad_path_no_placed_sheet_has_no_cell() -> None:
     assert autostitch._cells_of({}, (10, 10)) == {}
+
+
+@pytest.mark.parametrize(("offset", "size"), [((65.0, 0.0), (13, 4)), ((0.0, 65.0), (4, 13))])
+def test_canvas_size_respects_the_limit_after_rounding(offset: tuple[float, float], size: tuple[int, int]) -> None:
+    # Scaling the 85-pixel span by 13 / 85 rounds just above 13 before the canvas dimensions are rounded up.
+    _tiles, measured = autostitch.tiles_of(_framed_plan(2), {0: (0.0, 0.0), 1: offset}, 13)
+
+    assert measured == size
