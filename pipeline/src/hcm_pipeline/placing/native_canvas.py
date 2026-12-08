@@ -110,7 +110,7 @@ def _bounds(quads: Sequence[FloatArray]) -> tuple[FloatArray, FloatArray]:
 def _neighbours(quads: Sequence[FloatArray], low: FloatArray, high: FloatArray, index: int) -> list[FloatArray]:
     overlap = numpy.all((low < high[index]) & (high > low[index]), axis=1)
     overlap[index] = False
-    return [quads[other] for other in numpy.flatnonzero(overlap)]
+    return [quads[int(other)] for other in numpy.flatnonzero(overlap)]
 
 
 def _paste_parts(output: gdal.Dataset, parts: Sequence[fullres.Part], size: tuple[int, int]) -> None:

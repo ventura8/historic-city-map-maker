@@ -5307,4 +5307,3 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: `supervise()` did not pin `HCM_PROC_VERSION`, so the starter read the host's `/proc/version`; under WSL `run_keepalive` started beside the supervisor and its `sleep 60` went to the same stand-in log.
 - Fix: `supervise()` writes a plain Linux `/proc/version` and passes it as `HCM_PROC_VERSION`; the keep-alive keeps its own tests in `starter-keepalive.test.ts`.
 - **A test of a script that reads the host pins every host fact the script reads, or it passes only on the machines it was written on.**
-

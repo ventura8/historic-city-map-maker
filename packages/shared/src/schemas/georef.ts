@@ -55,6 +55,9 @@ export type CheckpointKind = (typeof CHECKPOINT_KINDS)[number];
 /** At most this many pairs per georeferencing (the automatic matcher keeps its best 200). */
 export const MAX_GCPS = 300;
 
+/** At most this many checks for one version: MAX_GCPS on each sheet of the largest series. */
+const MAX_CHECKPOINTS = MAX_GCPS * LAYOUT_SHEETS_MAX;
+
 /** The largest scan side, in pixels, the pipeline keeps (a KH-9 panoramic strip cropped to a city fits). */
 export const MAX_SCAN_PIXELS = 200_000;
 
@@ -174,8 +177,8 @@ export const georefSchema = z
         fitRmseM: z.number().min(0).optional(),
         /** RMSE of the held-out checks: the disabled pairs, or leave-one-out over the enabled ones. The approval reads it. */
         checkpointRmseM: z.number().min(0).optional(),
-        /** How many checks contributed, across all retained sheets of a composite: at most MAX_GCPS a sheet. */
-        checkpointCount: z.number().int().min(0).max(MAX_GCPS * LAYOUT_SHEETS_MAX).optional(),
+        /** How many checks contributed, across all retained sheets of a composite. */
+        checkpointCount: z.number().int().min(0).max(MAX_CHECKPOINTS).optional(),
         /** M9: what those checks are; `fit.ts` and the pipeline's `transforms.py` derive it the same way. */
         checkpointKind: z.enum(CHECKPOINT_KINDS).optional(),
         /**
