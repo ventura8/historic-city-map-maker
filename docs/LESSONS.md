@@ -5244,3 +5244,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: `<hcm-date-menu>` is modal: its scrim takes every press and the frame under it is inert, so the press closed the menu and never reached the timeline, which selects a year on `pointerdown`.
 - Fix: the scrim sends `hcm-date-menu-outside` with the press after its `hcm-close`; once the viewer has re-rendered (still in the press's task, before its release), the dock passes the press to the timeline under it (`press-through.ts`), never to the year pill (a press there only closes, as before) nor to the map. Keys and Esc are unchanged. Rows: S-V68-HAPPY-OUTSIDE-CLICK-PICKS-YEAR, S-V68-BAD-OUTSIDE-CLICK-EMPTY.
 - **A modal scrim that closes on a press passes that press on to the control the visitor aimed at, or the visitor has to click twice.**
+
+### 892. A map picture and its live layer could not be linked (2026-12-08)
+
+- Seen (2026-12-08): the map picture `map-1a6ade6223f9f5d882e178c7edfdfca9` and the layer `planul-municipiului-bucuresti-si-al` show the same scan, yet the timeline listed the picture as a separate item that was not on the map.
+- Cause: a photo had no field naming a layer, so neither the manifest nor the viewer could tell a map picture was already shown as a layer.
+- Fix: the photo's optional `layerId` (Firestore schema and rules, the manifest's photo fields), the editor's **Shown on the map as layer** picker on a map picture (`packages/ui/src/admin/photos/editor-layer-link.ts`); publishing keeps the link only to a listed layer (`functions/src/publish/assemble.ts`), and the viewer drops a linked picture from the timeline and the date menu (`listedMapPictures`) and opens its layer instead (`linkedPictureLayer`). Rows: S-A241-HAPPY-PICTURE-LAYER, S-A241-BAD-PICTURE-LAYER-GONE, S-A241-HAPPY-RULES-LAYER-ID, S-A241-BAD-RULES-LAYER-ID.
+- **The same scan shown two ways gets one link between them, or the visitor meets it twice.**

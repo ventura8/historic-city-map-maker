@@ -278,6 +278,8 @@ const photoFields = {
     placeIds: placeIdsSchema.optional(),
     /** An interior photo's level (M17 §14): the `order` of a plan's level. */
     level: levelOrderSchema.optional(),
+    /** A map picture's live layer (the owner, 2026-12-08): the same scan, so the timeline opens the layer, not the picture. */
+    layerId: idSchema.optional(),
     title: localizedPartial(200),
     description: localizedPartial(5000).optional(),
     year: yearSchema.optional(),

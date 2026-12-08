@@ -1513,6 +1513,13 @@
             "name": "Replace layers from files on a computer: queued in the admin, read by the worker only inside its allowed folders, imported over the layer, waiting for approval",
             "milestone": "M20",
             "source": "the owner's 46 full-resolution re-imports, 2026-12-02: docs/research/M20-import-local.md §23"
+        },
+        {
+            "id": "A241",
+            "area": "admin",
+            "name": "A map picture is linked to the live layer that shows the same scan: the manifest carries the link, the timeline opens the layer and no longer lists the picture",
+            "milestone": "M17",
+            "source": "the owner, 2026-12-08: picture map-1a6ade6223f9f5d882e178c7edfdfca9 and layer planul-municipiului-bucuresti-si-al"
         }
     ],
     "scenarios": [
@@ -28584,6 +28591,50 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Tests: e2e/admin/specs/imagery/georef-map-area.spec.ts, packages/admin/test/georef/map-area.test.ts, packages/ui/test/admin/georef/map-area.test.ts."
+        },
+        {
+            "id": "S-A241-HAPPY-PICTURE-LAYER",
+            "behaviour": "A241",
+            "area": "admin",
+            "path": "happy",
+            "title": "A map picture linked to a layer opens that layer",
+            "asserts": "the editor picker patches layerId; publish keeps a link to a listed layer; the timeline no longer lists the picture and openPhoto picks the layer",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/publish/assemble.test.ts, packages/ui/test/admin/photos/editor-layer-link.test.ts, packages/engine/test/core/store-linked-picture.test.ts."
+        },
+        {
+            "id": "S-A241-BAD-PICTURE-LAYER-GONE",
+            "behaviour": "A241",
+            "area": "admin",
+            "path": "bad",
+            "title": "A link to a layer the manifest does not list is dropped",
+            "asserts": "publish drops a link to an unlisted layer or on a non-map photo; the viewer lists such a picture on its own and opens it in the lightbox; the editor keeps the gone id visible so it can be cleared",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/publish/assemble.test.ts, packages/ui/test/admin/photos/editor-layer-link.test.ts, packages/engine/test/core/store-linked-picture.test.ts."
+        },
+        {
+            "id": "S-A241-HAPPY-RULES-LAYER-ID",
+            "behaviour": "A241",
+            "area": "admin",
+            "path": "happy",
+            "title": "The rules allow a photo layer id",
+            "asserts": "a create with layerId is allowed",
+            "tier": "rules",
+            "status": "exists",
+            "notes": "Test: firebase/rules-tests/test/photos.test.ts."
+        },
+        {
+            "id": "S-A241-BAD-RULES-LAYER-ID",
+            "behaviour": "A241",
+            "area": "admin",
+            "path": "bad",
+            "title": "The rules refuse a layer id that is not an id",
+            "asserts": "a create with a layerId outside [A-Za-z0-9_-]{1,40} is denied",
+            "tier": "rules",
+            "status": "exists",
+            "notes": "Test: firebase/rules-tests/test/photos.test.ts."
         }
     ]
 }

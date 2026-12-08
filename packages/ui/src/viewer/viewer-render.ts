@@ -2,7 +2,7 @@
  * Viewer frame, floating controls and modal sheets. The map container survives each Lit render so Mapbox keeps its canvas.
  * The layout tour checks each named control for overlap and keeps attribution visible beside an open sheet.
  */
-import { localized, mapPictures, translate, type Manifest, type ViewerLocale } from '@hcm/shared';
+import { listedMapPictures, localized, mapPictures, translate, type Manifest, type ViewerLocale } from '@hcm/shared';
 import { html, nothing, type TemplateResult } from 'lit';
 
 import { cssProperties, type CssPropertyValues } from '../components/css-properties.js';
@@ -246,7 +246,7 @@ function timeline(view: ViewerView, ready: Ready, handlers: ViewerHandlers): Tem
         year,
         orientation: view.layout.timeline,
         layers,
-        pictures: mapPictures(ready.manifest),
+        pictures: listedMapPictures(ready.manifest),
         collapsed: timelineCollapsed(view, ready),
         opacity,
         near,
@@ -366,7 +366,7 @@ function overlays(view: ViewerView, ready: Ready, handlers: ViewerHandlers): Tem
             orientation: view.layout.timeline,
             front: state.front,
             shown: shownLayers(state.overlays),
-            pictures: mapPictures(manifest),
+            pictures: listedMapPictures(manifest),
         },
         view.dock,
         handlers,

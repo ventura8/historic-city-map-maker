@@ -56,6 +56,7 @@ export const MANIFEST_FIELDS: Readonly<Record<HistoryEntity, readonly string[]>>
         'kind',
         'placeIds',
         'level',
+        'layerId',
         'title',
         'description',
         'year',

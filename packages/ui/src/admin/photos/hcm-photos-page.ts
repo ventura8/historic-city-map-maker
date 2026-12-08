@@ -161,6 +161,7 @@ export class HcmPhotosPage extends AreaPage<PhotosViewState, PhotosIntentsPort> 
             .editor=${view.editor}
             .assist=${view.assist}
             .places=${view.places}
+            .layers=${view.backgrounds.filter((layer) => layer.label !== null)}
             .intents=${this.intents}
             .locale=${locale}
             ?map-ready=${view.map === 'ready'}

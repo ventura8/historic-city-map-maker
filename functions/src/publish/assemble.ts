@@ -182,6 +182,7 @@ function photoCommon(photo: PhotoDoc & { readonly image: NonNullable<PhotoDoc['i
         kind: photo.kind,
         placeIds: stillListed(photo.placeIds, listed.pois),
         level: photo.level,
+        layerId: layerLinkOf(photo, listed),
         title: photo.title,
         description: photo.description,
         year: photo.year,
@@ -199,6 +200,11 @@ function photoCommon(photo: PhotoDoc & { readonly image: NonNullable<PhotoDoc['i
         image: imageEntry(photo.image),
         versions: versionEntries(photo),
     };
+}
+
+/** A map picture's live layer; a link to a layer the manifest does not list is dropped, so the picture is listed on its own. */
+function layerLinkOf({ kind, layerId }: PhotoDoc, listed: Listed): string | undefined {
+    return kind === 'map' && layerId !== undefined && listed.layers.has(layerId) ? layerId : undefined;
 }
 
 /** The public part of an image: its two addresses and its size. */

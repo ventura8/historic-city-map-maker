@@ -388,6 +388,7 @@ service cloud.firestore {
                 && data.get('permissionNote', 'x').matches(upTo2000())
                 && data.get('legacyId', 'x').matches('[\\s\\S]{1,64}')
                 && data.get('credit', 'x').matches('[\\s\\S]{1,100}')
+                && data.get('layerId', 'x').matches('[A-Za-z0-9_-]{1,40}')
                 && validVersionCredits(data.get('versionCredits', {}))
                 && validLinks(data.get('links', []))
                 && data.get('bearing', 0) >= 0 && data.get('bearing', 0) <= 360
@@ -447,7 +448,7 @@ service cloud.firestore {
                         && !changed.hasAny(['published', 'legacyId', 'rightsReview'])))
                 && changed.hasOnly(['kind', 'title', 'description', 'year', 'yearEnd', 'month', 'day', 'dateText', 'author', 'license',
                     'rightsHolder', 'sourceUrl', 'sourceLabel', 'permissionNote', 'legacyId', 'links', 'location', 'bearing', 'fov', 'viewedArea', 'published',
-                    'placeIds', 'level', 'rightsReview', 'credit', 'versionCredits', 'versions', 'updatedBy', 'updatedAt'])
+                    'placeIds', 'level', 'layerId', 'rightsReview', 'credit', 'versionCredits', 'versions', 'updatedBy', 'updatedAt'])
                 && (!('versions' in changed)
                     || (reviewer
                         && versionsOnlyRemoved(resource.data.get('versions', {}), request.resource.data.get('versions', {}))))
@@ -768,7 +769,7 @@ service cloud.firestore {
                     && isId(photo)
                     && request.resource.data.keys().hasOnly(['kind', 'title', 'description', 'year', 'yearEnd', 'month', 'day', 'dateText', 'author', 'license',
                         'rightsHolder', 'sourceUrl', 'sourceLabel', 'permissionNote', 'legacyId', 'links', 'location', 'bearing', 'fov', 'viewedArea',
-                        'placeIds', 'level', 'published', 'rightsReview', 'credit', 'versionCredits', 'reviewStatus', 'processing', 'createdAt', 'createdBy',
+                        'placeIds', 'level', 'layerId', 'published', 'rightsReview', 'credit', 'versionCredits', 'reviewStatus', 'processing', 'createdAt', 'createdBy',
                         'updatedBy', 'updatedAt'])
                     && validPhoto(request.resource.data)
                     && ('location' in request.resource.data

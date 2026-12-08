@@ -123,6 +123,8 @@ export interface PhotoValuePort extends StickyPort {
     readonly placeIds?: readonly string[] | undefined;
     /** M17 §14: an interior photo's level. */
     readonly level?: number | undefined;
+    /** A map picture's live layer, the same scan shown on the map (the owner, 2026-12-08). */
+    readonly layerId?: string | undefined;
     readonly viewedArea?: readonly { readonly lat: number; readonly lng: number }[] | undefined;
     readonly published: boolean;
     readonly rightsReview?: boolean | undefined;
@@ -304,4 +306,10 @@ export interface PlaceInput {
     readonly left: FieldsLeft;
     /** A revoked admin's editor: nothing that writes is on (`DECISIONS-for-review.md` §42d). */
     readonly readOnly: boolean;
+}
+
+/** A city layer a map picture's "Shown on the map as layer" picker offers. */
+export interface LayerPickPort {
+    readonly id: string;
+    readonly label: { readonly ro: string; readonly en?: string | undefined } | null;
 }

@@ -16,6 +16,7 @@ import {
     type ViewerLocale,
     type MapView,
     type MessageKey,
+    linkedPictureLayer,
     mapPictures,
     type PhotoView,
 } from '@hcm/shared';
@@ -198,6 +199,11 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
     };
 
     openPhoto(photoId: string | null): void {
+        const linked = linkedPictureLayer(this.#state.manifest, photoId);
+        if (linked !== undefined) {
+            this.pickLayer(linked);
+            return;
+        }
         this.#unmark();
         const state = this.#state;
         if (photoId === null) {

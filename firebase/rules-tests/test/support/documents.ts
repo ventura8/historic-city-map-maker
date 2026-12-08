@@ -162,6 +162,8 @@ function photoText(): Data {
         // M17 §12 and §14: the places whose Media list it, and an interior photo's level.
         placeIds: ['poi-1', 'poi-2'],
         level: 1,
+        // A map picture's live layer (the owner, 2026-12-08).
+        layerId: 'planul-1911',
     };
 }
 
@@ -654,6 +656,7 @@ export const EDITS: Readonly<Record<ClientCollection, Readonly<Data>>> = {
         kind: 'aerial',
         placeIds: ['poi-3'],
         level: -1,
+        layerId: 'kh4-1966',
         published: true,
         rightsReview: true,
         credit: 'Maria Popescu',

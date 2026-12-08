@@ -232,6 +232,8 @@ const photoDocObject = (viewedArea: typeof storedViewedAreaSchema) =>
             placeIds: placeIdsSchema.optional(),
             /** An interior photo's level (M17 §14). */
             level: levelOrderSchema.optional(),
+            /** A map picture's live layer, the same scan shown on the map (the owner, 2026-12-08). */
+            layerId: idSchema.optional(),
             title: localizedPartial(200),
             description: localizedPartial(5000).optional(),
             year: yearSchema.optional(),

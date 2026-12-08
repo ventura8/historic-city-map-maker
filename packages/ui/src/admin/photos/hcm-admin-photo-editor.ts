@@ -31,11 +31,12 @@ import {
     type SectionInput,
 } from './editor-sections.js';
 import { imageSection, placeSection } from './editor-place.js';
+import { layerLinkField } from './editor-layer-link.js';
 import { versionsSection } from './editor-versions.js';
 import { PHOTO_ACCEPT, photoFiles } from './hcm-admin-photo-list.js';
 import { historyHref, localized, photoText } from './photo-text.js';
 import { photoStyles } from './photo-styles.js';
-import type { PhotoEditorPort, PhotosIntentsPort, PhotoValuePort, PhotoVersionKindPort } from './photos-port.js';
+import type { LayerPickPort, PhotoEditorPort, PhotosIntentsPort, PhotoValuePort, PhotoVersionKindPort } from './photos-port.js';
 
 export const HCM_ADMIN_PHOTO_EDITOR_TAG = 'hcm-admin-photo-editor';
 
@@ -70,6 +71,7 @@ export class HcmAdminPhotoEditor extends LitElement {
         who: { attribute: false },
         assist: { attribute: false },
         places: { attribute: false },
+        layers: { attribute: false },
     };
 
     static override readonly styles = [...photoStyles, ...assistStyles];
@@ -86,6 +88,8 @@ export class HcmAdminPhotoEditor extends LitElement {
     declare assist: AssistViewPort | null;
     /** M17 §12: the city's places the place picker offers; null while they load. */
     declare places: readonly PlacePickPort[] | null;
+    /** The city's layers a map picture may be shown as. */
+    declare layers: readonly LayerPickPort[];
     /** The list-detail layout asked for the focus before the heading was there (the photo still loading). */
     #wantsFocus = false;
     /** The number fields left since the photo opened (they say their problem from then on). */
@@ -103,6 +107,7 @@ export class HcmAdminPhotoEditor extends LitElement {
         this.who = NOBODY;
         this.assist = null;
         this.places = null;
+        this.layers = [];
     }
 
     /**
@@ -169,7 +174,8 @@ export class HcmAdminPhotoEditor extends LitElement {
             ${this.#head(locale, editor, value)} ${this.#banners(locale, editor)} ${reconnectingStatus(locale, editor.reconnecting)}
             ${imageSection(place, this.#choose)} ${versionsSection({ ...place, edit: input.edit }, this.#chooseVersion)}
             ${textsSection(input)} ${datesSection(input)} ${creditsSection(input)} ${sourceSection(input)} ${linksSection(input)}
-            ${value.kind === 'map' ? nothing : placeSection(place)} ${publishingSection(input, editor)}
+            ${value.kind === 'map' ? layerLinkField({ ...place, layers: this.layers, edit: input.edit }) : placeSection(place)}
+            ${publishingSection(input, editor)}
             <input class="file-input" type="file" accept=${PHOTO_ACCEPT} hidden @change=${this.#chosen} />
             <input class="version-input" type="file" accept=${PHOTO_ACCEPT} hidden @change=${this.#chosenVersion} />
         </div>`;

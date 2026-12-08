@@ -439,6 +439,10 @@ const EXPORTS = {
         'resolutionConcerns',
         // An archive scan kept as a map picture, shown on the map's years (318e0eba0).
         'mapPictures',
+        // A map picture shown on the map as a layer (`layerId`, 2026-12-08).
+        'linkedPictureLayer',
+        'listedMapPictures',
+        'pictureLayerId',
         'pictureYears',
         'timelineEntries',
         'tilesetIdFor',

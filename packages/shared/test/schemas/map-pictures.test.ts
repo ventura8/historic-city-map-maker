@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { mapPictures, pictureYears, timelineEntries } from '../../src/schemas/map-pictures.js';
+import { linkedPictureLayer, listedMapPictures, mapPictures, pictureYears, timelineEntries } from '../../src/schemas/map-pictures.js';
 import { manifestSchema, photoSchema, unplacedPhotoSchema } from '../../src/schemas/manifest.js';
 import { validManifest } from '../fixtures/manifest.js';
 
@@ -34,5 +34,25 @@ describe('map pictures', () => {
 
     it('refuses a map picture in the marker collection', () => {
         expect(photoSchema.safeParse({ ...picture, location: { lng: 26, lat: 44 } }).success).toBe(false);
+    });
+
+    it('opens a picture linked to a listed layer as that layer and lists it no more', () => {
+        const base = manifestSchema.parse(validManifest());
+        const layerId = base.layers[0]?.id ?? '';
+        const linked = unplacedPhotoSchema.parse({ ...picture, layerId });
+        const manifest = manifestSchema.parse({ ...base, unplaced: [linked] });
+        expect(listedMapPictures(manifest)).toEqual([]);
+        expect(linkedPictureLayer(manifest, 'plan')).toBe(layerId);
+        expect(timelineEntries(manifest)).toEqual(manifest.layers);
+    });
+
+    it('lists a picture whose layer the manifest does not list, and links nothing for an unknown id', () => {
+        const stray = unplacedPhotoSchema.parse({ ...picture, layerId: 'gone' });
+        const manifest = manifestSchema.parse({ ...validManifest(), layers: [], unplaced: [stray] });
+        expect(listedMapPictures(manifest)).toEqual([stray]);
+        expect(linkedPictureLayer(manifest, 'plan')).toBeUndefined();
+        expect(linkedPictureLayer(manifest, 'other')).toBeUndefined();
+        expect(linkedPictureLayer(manifest, null)).toBeUndefined();
+        expect(unplacedPhotoSchema.safeParse({ ...picture, layerId: 'bad id!' }).success).toBe(false);
     });
 });

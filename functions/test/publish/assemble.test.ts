@@ -397,6 +397,32 @@ describe('assembleManifest: M13 (docs/research/M13-roles.md §§2, 5)', () => {
         expect(assembly.ok && assembly.counts.unplaced).toBe(1);
     });
 
+    const plan = (layerId: string, street = false) =>
+        photoDoc('plan', {
+            location: undefined,
+            bearing: undefined,
+            credit: 'Arhiva',
+            year: 1911,
+            layerId,
+            ...(street ? {} : { kind: 'map' as const }),
+        });
+
+    it('happyPath_aMapPictureKeepsItsLinkToAListedLayer @S-A241-HAPPY-PICTURE-LAYER', () => {
+        const manifest = manifestOf(
+            assembleManifest(content({ photos: result([['plan', plan('flight-1940')]]) }), TEST_CONFIG.errorEndpoint),
+        );
+        expect(manifest.unplaced?.[0]?.layerId).toBe('flight-1940');
+    });
+
+    it('badPath_aLinkToAnUnlistedLayerOrOnAStreetPhotoIsDropped @S-A241-BAD-PICTURE-LAYER-GONE', () => {
+        const gone = manifestOf(assembleManifest(content({ photos: result([['plan', plan('gone')]]) }), TEST_CONFIG.errorEndpoint));
+        expect(gone.unplaced?.[0]?.layerId).toBeUndefined();
+        const street = manifestOf(
+            assembleManifest(content({ photos: result([['plan', plan('flight-1940', true)]]) }), TEST_CONFIG.errorEndpoint),
+        );
+        expect(street.unplaced?.[0]?.layerId).toBeUndefined();
+    });
+
     it('badPath_aPlacedPhotoStillNeedsItsPlace @S-V40-BAD-PLACED-NEEDS-LOCATION', () => {
         const manifest = manifestOf(assembleManifest(content(), TEST_CONFIG.errorEndpoint));
         const withoutPlace = manifest.photos.map((photo) => omit(photo, ['location', 'bearing']));

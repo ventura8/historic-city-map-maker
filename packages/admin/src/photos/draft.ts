@@ -31,6 +31,8 @@ const PHOTO_EDITABLE = [
     'placeIds',
     /** An interior photo's level (M17 §14). */
     'level',
+    /** A map picture's live layer (the owner, 2026-12-08). */
+    'layerId',
     'rightsHolder',
     'sourceUrl',
     'sourceLabel',
