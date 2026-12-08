@@ -34,6 +34,13 @@ describe('the pasted rows', () => {
         });
     });
 
+    it('uses the picker for a blank third column and leaves the machine unset for any computer', () => {
+        const path = `${DOWNLOADS}/map.tif`;
+        const row = `plan-1911\t${path}\t  `;
+        expect(parseRows(row, 'desk')).toEqual({ items: [{ layerId: 'plan-1911', path, machine: 'desk' }] });
+        expect(parseRows(row, '')).toEqual({ items: [{ layerId: 'plan-1911', path }] });
+    });
+
     it('badPath_aLineWithoutATabAnOddComputerOrTooManyPartsIsNamedByItsNumber', () => {
         const text = `plan-1911 ${DOWNLOADS}/a.tif\nok\t${DOWNLOADS}/b.tif\nx\t${DOWNLOADS}/c.tif\tbad name\nx\t/d\tNUC\textra`;
 
@@ -54,6 +61,8 @@ describe('the replacements feed', () => {
             updatedBy: 'owner',
         };
         world.store.docs.set(`${workers}/connected`, { ...worker, host: 'nuc' });
+        world.store.docs.set(`${workers}/second`, { ...worker, host: 'desk' });
+        world.store.docs.set(`${workers}/duplicate`, { ...worker, host: 'nuc' });
         world.store.docs.set(`${workers}/unnamed`, worker);
         world.store.docs.set(`${workers}/removed`, { ...worker, host: 'old', revokedAt: at(T0) });
         world.store.docs.set(FIRESTORE_PATHS.localImport(CITY, 'li-a-old'), item({ state: 'failed', reason: 'outside-folders' }));
@@ -62,7 +71,7 @@ describe('the replacements feed', () => {
         feed.start();
         await settle();
 
-        expect(feed.state.computers).toEqual(['nuc']);
+        expect(feed.state.computers).toEqual(['desk', 'nuc']);
         expect(feed.state.rows).toEqual([
             expect.objectContaining({ id: 'li-a-old', state: 'failed', reason: 'outside-folders', machine: null, versionId: null }),
         ]);

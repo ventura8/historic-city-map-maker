@@ -72,6 +72,22 @@ describe('the georeferencer on one sheet', () => {
         expect([georef.state.dirty, notices]).toEqual([false, [{ key: 'adminContent.georef.sheet.saved' }]]);
     });
 
+    it('save points stores the edit on the open sheet and leaves the whole version alone', async () => {
+        const { georef, callables } = setup();
+        answer(callables, 'imagery.saveSheetGcps', (request) => ({ sheetId: request.sheetId, fitRmseM: 3 }));
+        georef.open([UPLOAD, 's0001']);
+        await settle();
+        georef.intents.movePixel('g1', { x: 4200, y: 200 });
+
+        expect(await georef.intents.savePoints()).toBe(true);
+        expect(callsOf(callables, 'imagery.saveSheetGcps')).toMatchObject([
+            { versionId: UPLOAD, sheetId: 's0001', gcps: [{ id: 'g1', pixel: { x: 4200, y: 200 } }, { id: 'g2' }, { id: 'g3' }] },
+        ]);
+        expect(callsOf(callables, 'imagery.saveGcps')).toEqual([]);
+        expect(georef.state.sheet?.id).toBe('s0001');
+        expect(georef.state.dirty).toBe(false);
+    });
+
     it('badPath_refusalsAreShownAndNothingIsSaved @S-A240-BAD-SHEET-GEOREF', async () => {
         const { georef, callables } = setup();
         callables.fail('imagery.saveSheetGcps', failure('invalid-argument', 'apiError.imagery.gcpOutsideSheet'));

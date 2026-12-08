@@ -127,7 +127,7 @@ A KH-9 panoramic frame often holds only part of a city, so M8 joins one date's f
 | (new) → `processing` | `imagery.import`, `imagery.onRasterUpload`, `imagery.saveGcps`, `imagery.crop` | the job is created |
 | `processing` → `needs_gcps` | pipeline (`georef` with too few matches, `inspect` of an upload without georeference) | the scan and reference are written |
 | `needs_gcps` → `processing` | `imagery.saveGcps` | the admin's points are saved; the same job continues |
-| `needs_gcps` (unchanged) | `imagery.saveGcps` with `saveOnly: true` (the georeferencer's **Save points**, 2026-12-08) | the points are stored on the waiting version; no job moves. Any other state is refused with `apiError.imagery.versionState`: a published version keeps the points its tiles were made with |
+| `needs_gcps` (unchanged) | `imagery.saveGcps` with `saveOnly: true` (the georeferencer's **Save points**, 2026-12-08) | the waiting version stores the points and any supplied crop. Saving points again without a crop preserves the saved ring. The job stays as it was. Any other state is refused with `apiError.imagery.versionState`: a published version keeps the points its tiles were made with |
 | `processing` → `awaiting_approval` | pipeline (`register`) | the output files exist |
 | `awaiting_approval` → `approved` | `imagery.onJobWrite` (policy, `approval.auto`) or `imagery.approve` | under the threshold, or Approve |
 | `approved` → `publishing` → `published` | `imagery.publish` | guard within (or a choice made), MTS success, smoke test |
