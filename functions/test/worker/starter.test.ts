@@ -196,7 +196,7 @@ async function supervise(
     }
     const script = join(folder, 'hcm-worker.sh');
     writeFileSync(script, (await file('linux', 'install')).body);
-    // A plain Linux whatever the test host is: under WSL the keep-alive's own waits would join the supervisor's (lesson 899).
+    // A plain Linux whatever the test host is: under WSL the keep-alive's own waits would join the supervisor's (lesson 900).
     const proc = join(folder, 'proc-version');
     writeFileSync(proc, 'Linux version 6.8.0-generic\n');
     const run = spawnSync('/bin/sh', [script, 'run'], {

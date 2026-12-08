@@ -7524,7 +7524,7 @@ and pushed `review` over its 5 KB.
 
 ## 276. Version page chunk back within its budget without raising it (2026-12-08) — APPLIED
 
-The publish-time position check (lesson 895) put the outside-the-city link and the owner's note on the version page, taking
+The publish-time position check (lesson 896) put the outside-the-city link and the owner's note on the version page, taking
 `approval-map` to 6,094 of 6,000 bytes. No budget rose. Put back this version's action and its question now load as a lazy chunk of
 their own, only for a superseded version (`packages/ui/src/admin/imagery/lazy-make-live.ts` and `make-live-chunk.ts`), with a new row
 `make-live-chunk` (budget 1) in `scripts/ci/check_bundle_budget.py`. `approval-map` measures 5,933 bytes and `make-live-chunk` 611
@@ -7537,4 +7537,4 @@ M20 §30's resolution check (e5556a824) took `approval-map` to 6.2 of 6 KB and `
 (the coordinator, 2026-12-08). The approval card passes the owner's tick to `VersionPage.approve(acceptWorse, acceptLowResolution)`, so
 `packages/admin/src/imagery/version.ts` no longer imports `resolutionConcerns`; the card reads its box itself (`lowResolutionTick`);
 `low-resolution.ts` loads lazily inside the existing `recalibrate-card` chunk (`lazyLowResolution`, only for an archive version with a
-measured pixel). Moving `native-resolution.ts` into `editor-texts` was tried and dropped: it took that chunk past its 2 KB (lesson 900).
+measured pixel). Moving `native-resolution.ts` into `editor-texts` was tried and dropped: it took that chunk past its 2 KB (lesson 901).

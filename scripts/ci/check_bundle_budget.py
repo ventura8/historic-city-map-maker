@@ -309,7 +309,7 @@ ADMIN_CHUNK_BUDGETS: Mapping[str, int] = {
     # Landsat version's page, 0.56 KB measured, a row of 1 KB.
     "landsat-report": 1,
     # Put back this version (lesson 759: the button or the note and the question's words, `make-live-chunk.ts` through
-    # `lazy-make-live.ts`), out of `approval-map` when the publish-time position check (lesson 895) took it to 6.09 KB (2026-12-08):
+    # `lazy-make-live.ts`), out of `approval-map` when the publish-time position check (lesson 896) took it to 6.09 KB (2026-12-08):
     # fetched only on a superseded version's page.
     "make-live-chunk": 1,
     # M17 (docs/research/M17-stories.md §6): the stories area (`packages/admin/src/pages/stories.ts`: the store, `<hcm-stories-page>`),
