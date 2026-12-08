@@ -32,21 +32,29 @@ function checked(layerId: string, path: string, typed: string | undefined): Repl
     return isId(layerId) && localImportPathSchema.safeParse(path).success && machine !== null ? { layerId, path, ...machine } : null;
 }
 
-function itemOf(line: string): ReplaceItem | null {
+/** The row's own computer name, else the one chosen for rows without it. */
+function rowMachine(typed: string | undefined, computer: string | undefined): string | undefined {
+    return typed === undefined || typed === '' ? computer : typed;
+}
+
+function itemOf(line: string, computer?: string): ReplaceItem | null {
     const parts = line.split('\t').map((part) => part.trim());
+    if (parts.length > 3) {
+        return null;
+    }
     const [layerId = '', path = '', typed] = parts;
-    return parts.length <= 3 ? checked(layerId, path, typed) : null;
+    return checked(layerId, path, rowMachine(typed, computer));
 }
 
 const SKIPPED = /^\s*(#.*)?$/;
 
 /** The pasted text read line by line. */
-export function parseRows(text: string): ParsedRows {
+export function parseRows(text: string, computer?: string): ParsedRows {
     const lines = text
         .split(/\r?\n/)
         .map((line, index) => ({ line, number: index + 1 }))
         .filter(({ line }) => !SKIPPED.test(line));
-    const parsed = lines.map(({ line, number }) => ({ number, item: itemOf(line) }));
+    const parsed = lines.map(({ line, number }) => ({ number, item: itemOf(line, computer) }));
     const badLines = parsed.filter(({ item }) => item === null).map(({ number }) => number);
     if (badLines.length > 0) {
         return { badLines };

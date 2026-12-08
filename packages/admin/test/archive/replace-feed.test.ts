@@ -26,10 +26,10 @@ describe('the pasted rows', () => {
     it('happyPath_eachLineIsALayerAPathAndMaybeAComputerBlankAndHashLinesSkipped', () => {
         const text = `# order 1\nplan-1911\t${DOWNLOADS}/plan 1911.tif\tNUC\r\n\n1974-02\t${DOWNLOADS}/harti.zip:Harti/1974/\n`;
 
-        expect(parseRows(text)).toEqual({
+        expect(parseRows(text, 'desk')).toEqual({
             items: [
                 { layerId: 'plan-1911', path: `${DOWNLOADS}/plan 1911.tif`, machine: 'NUC' },
-                { layerId: '1974-02', path: `${DOWNLOADS}/harti.zip:Harti/1974/` },
+                { layerId: '1974-02', path: `${DOWNLOADS}/harti.zip:Harti/1974/`, machine: 'desk' },
             ],
         });
     });
@@ -47,16 +47,26 @@ describe('the pasted rows', () => {
 describe('the replacements feed', () => {
     it('happyPath_queueSendsTheRowsAndTheItemsShowLiveNewestFirst @S-A236-HAPPY-CARD', async () => {
         const world = contentWorld();
+        const workers = FIRESTORE_PATHS.workers(CITY);
+        const worker = {
+            ...{ uid: 'owner', version: '1', state: 'idle', startedAt: at(T0), lastSeenAt: at(T0) },
+            updatedAt: at(T0),
+            updatedBy: 'owner',
+        };
+        world.store.docs.set(`${workers}/connected`, { ...worker, host: 'nuc' });
+        world.store.docs.set(`${workers}/unnamed`, worker);
+        world.store.docs.set(`${workers}/removed`, { ...worker, host: 'old', revokedAt: at(T0) });
         world.store.docs.set(FIRESTORE_PATHS.localImport(CITY, 'li-a-old'), item({ state: 'failed', reason: 'outside-folders' }));
         world.callables.answer('imagery.queueLocalReplace', () => ({ items: [{ id: 'li-b-new', layerId: 'plan-1911' }] }));
         const feed = createReplaceFeed(world.services);
         feed.start();
         await settle();
 
+        expect(feed.state.computers).toEqual(['nuc']);
         expect(feed.state.rows).toEqual([
             expect.objectContaining({ id: 'li-a-old', state: 'failed', reason: 'outside-folders', machine: null, versionId: null }),
         ]);
-        await expect(feed.intents.queue(`plan-1911\t${DOWNLOADS}/plan 1911.tif\tnuc`)).resolves.toBe(true);
+        await expect(feed.intents.queue(`plan-1911\t${DOWNLOADS}/plan 1911.tif`, 'nuc')).resolves.toBe(true);
         expect(world.callables.calls.at(-1)?.request).toEqual({
             cityId: CITY,
             items: [{ layerId: 'plan-1911', path: `${DOWNLOADS}/plan 1911.tif`, machine: 'nuc' }],

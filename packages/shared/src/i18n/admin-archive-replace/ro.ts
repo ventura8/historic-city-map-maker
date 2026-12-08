@@ -6,6 +6,9 @@
 export const ro = {
     'adminArchive.replace.title': 'Înlocuiește straturi din fișiere de pe un calculator',
     'adminArchive.replace.intro': 'Un rând pe strat: id, Tab, calea completă (a.zip:Dosar/), Tab, numele unui calculator sau nimic.',
+    'adminArchive.replace.computer': 'Calculator pentru rândurile fără nume de calculator',
+    'adminArchive.replace.anyComputer': 'Orice calculator al hărții',
+    'adminArchive.replace.disconnected': '{computer} s-a deconectat. Alege alt calculator.',
     'adminArchive.replace.label': 'Straturi și fișiere, câte unul pe rând',
     'adminArchive.replace.queue': 'Pune în coadă',
     'adminArchive.replace.remove': 'Elimină',

@@ -161,6 +161,7 @@ export type ReplaceOutcomePort =
     | { readonly kind: 'empty' };
 
 export interface ReplaceViewPort {
+    readonly computers: readonly string[];
     readonly status: LoadStatusPort;
     readonly failure: StoreFailurePort | null;
     readonly rows: readonly ReplaceRowPort[];
@@ -174,7 +175,7 @@ export interface ReplaceFeedPort {
     readonly state: ReplaceViewPort;
     subscribe(listener: (state: ReplaceViewPort) => void): () => void;
     readonly intents: {
-        queue(text: string): Promise<boolean>;
+        queue(text: string, computer?: string): Promise<boolean>;
         /** 2026-12-07: a replacement that waits or failed removed (`imagery.removeLocalReplace`); true once it is gone. */
         remove(itemId: string): Promise<boolean>;
         retry(): void;

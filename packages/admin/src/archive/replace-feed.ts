@@ -3,7 +3,7 @@
  * on a computer (`cities/{city}/localImports`, newest first, live: queued, reading, scanned, waiting with its version, failed with why),
  * and Queue, which sends the pasted rows to `imagery.queueLocalReplace` once every line parses.
  */
-import { FIRESTORE_PATHS, localImportDocSchema, type LocalImportDoc } from '@hcm/shared';
+import { FIRESTORE_PATHS, localImportDocSchema, workerDocSchema, type WorkerDoc, type LocalImportDoc } from '@hcm/shared';
 
 import type { LoadStatus } from '../content/list.js';
 import { LiveList } from '../content/list.js';
@@ -24,12 +24,13 @@ export interface ReplaceState {
     readonly status: LoadStatus;
     readonly failure: StoreFailure | null;
     readonly rows: readonly ReplaceRow[];
+    readonly computers: readonly string[];
     readonly queueing: boolean;
     readonly outcome: ReplaceOutcome | null;
     readonly refusal: NoticeInput | null;
 }
 
-const INITIAL: ReplaceState = { status: 'loading', failure: null, rows: [], queueing: false, outcome: null, refusal: null };
+const INITIAL: ReplaceState = { status: 'loading', failure: null, rows: [], computers: [], queueing: false, outcome: null, refusal: null };
 
 function outcomeOf(parsed: ReturnType<typeof parseRows>): ReplaceOutcome | null {
     if ('badLines' in parsed) {
@@ -45,7 +46,8 @@ export class ReplaceFeed {
     readonly #services: ContentServices;
     readonly #cell: Store<ReplaceState>;
     readonly #items: LiveList<LocalImportDoc, ReplaceRow>;
-    readonly intents: { queue(text: string): Promise<boolean>; remove(itemId: string): Promise<boolean>; retry(): void };
+    readonly #computers: LiveList<WorkerDoc, string | undefined>;
+    readonly intents: { queue(text: string, computer?: string): Promise<boolean>; remove(itemId: string): Promise<boolean>; retry(): void };
 
     constructor(services: ContentServices) {
         this.#services = services;
@@ -60,8 +62,21 @@ export class ReplaceFeed {
                 this.#cell.update({ status: list.status, failure: list.failure, rows: list.items });
             },
         });
+        this.#computers = new LiveList({
+            store,
+            clock,
+            collection: FIRESTORE_PATHS.workers(cityId),
+            schema: workerDocSchema,
+            pageSize: 50, // Same query limit and eligibility as imagery.queueLocalReplace.
+            map: ({ data }) => (data.revokedAt === undefined ? data.host : undefined),
+            denied: services.denied,
+            changed: (list) => {
+                const hosts = list.items.filter((host): host is string => host !== undefined);
+                this.#cell.update({ computers: [...new Set(hosts)].sort((left, right) => left.localeCompare(right)) });
+            },
+        });
         this.intents = {
-            queue: (text) => this.#queue(text),
+            queue: (text, computer) => this.#queue(text, computer),
             remove: (itemId) => this.#remove(itemId),
             retry: () => {
                 this.#items.retry();
@@ -78,15 +93,17 @@ export class ReplaceFeed {
     }
 
     start(): void {
+        this.#computers.show({});
         this.#items.show({ orderBy: [['createdAt', 'desc']] });
     }
 
     stop(): void {
+        this.#computers.stop();
         this.#items.stop();
     }
 
-    async #queue(text: string): Promise<boolean> {
-        const parsed = parseRows(text);
+    async #queue(text: string, computer?: string): Promise<boolean> {
+        const parsed = parseRows(text, computer);
         const said = outcomeOf(parsed);
         if (said !== null || !('items' in parsed) || this.#cell.state.queueing) {
             this.#cell.update({ outcome: said, refusal: null });

@@ -4,6 +4,9 @@ import type { AdminArchiveReplaceKey } from './ro.js';
 export const en: Readonly<Record<AdminArchiveReplaceKey, string>> = {
     'adminArchive.replace.title': 'Replace layers from files on a computer',
     'adminArchive.replace.intro': 'One line a layer: its id, Tab, the file’s full path (a.zip:Folder/), Tab, a computer’s name or nothing.',
+    'adminArchive.replace.computer': 'Computer for rows without a computer name',
+    'adminArchive.replace.anyComputer': 'Any computer on this map',
+    'adminArchive.replace.disconnected': '{computer} disconnected. Choose another computer.',
     'adminArchive.replace.label': 'Layers and files, one per line',
     'adminArchive.replace.queue': 'Queue',
     'adminArchive.replace.remove': 'Remove',

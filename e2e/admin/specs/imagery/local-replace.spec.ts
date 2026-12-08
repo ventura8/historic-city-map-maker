@@ -48,16 +48,23 @@ async function itemIds(imagery: ImageryWorld): Promise<string[]> {
 test(
     'Paste a layer and its file, Queue, and the item says where it is until its version waits for approval',
     {
-        tag: ['@S-A236-HAPPY-CARD', '@S-A236-HAPPY-QUEUE'],
+        tag: ['@S-A236-HAPPY-CARD', '@S-A236-HAPPY-PICKER', '@S-A236-BAD-PICKER', '@S-A236-HAPPY-QUEUE'],
     },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
         const owner = adminWorld.accounts.owner.uid;
         const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
         await seedLayer(imagery.cityWorld, 'plan-1911', NOW);
 
+        const worker = { uid: owner, version: '1', startedAt: NOW, lastSeenAt: NOW, state: 'idle', updatedAt: NOW, updatedBy: owner };
+        const workers = `cities/${imagery.city}/workers`;
+        await imagery.cityWorld.emulators.setDocument(`${workers}/w-0123456789abcdef`, { ...worker, host: 'nuc' });
+        await imagery.cityWorld.emulators.setDocument(`${workers}/w-fedcba9876543210`, { ...worker, host: 'old', revokedAt: NOW });
         const card = await openCard(page, lang);
         await expect(card.getByText(text(lang, 'adminArchive.replace.none'))).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
-        await card.getByLabel(text(lang, 'adminArchive.replace.label')).fill(`plan-1911\t${PATH}\tnuc`);
+        const picker = card.getByLabel(text(lang, 'adminArchive.replace.computer'));
+        await picker.selectOption('nuc');
+        await expect(picker.locator('option[value="old"]')).toHaveCount(0);
+        await card.getByLabel(text(lang, 'adminArchive.replace.label')).fill(`plan-1911\t${PATH}`);
         await card.getByRole('button', { name: text(lang, 'adminArchive.replace.queue') }).click();
 
         await expect(card.getByText(text(lang, 'adminArchive.replace.queued', { count: '1' }))).toBeVisible({

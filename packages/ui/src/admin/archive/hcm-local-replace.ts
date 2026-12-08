@@ -66,6 +66,7 @@ export class HcmLocalReplace extends LitElement {
         app: { attribute: false },
         locale: { type: String },
         view: { state: true },
+        computer: { state: true },
         text: { state: true },
     };
 
@@ -74,6 +75,7 @@ export class HcmLocalReplace extends LitElement {
     declare app: ArchiveHostPort | null;
     declare locale: UiLocale;
     declare view: ReplaceViewPort | null;
+    declare computer: string;
     /** What the owner pasted, kept until it is queued. */
     declare text: string;
     #feed: ReplaceFeedPort | null = null;
@@ -84,6 +86,7 @@ export class HcmLocalReplace extends LitElement {
         super();
         this.app = null;
         this.locale = DEFAULT_LOCALE;
+        this.computer = '';
         this.view = null;
         this.text = '';
     }
@@ -127,6 +130,8 @@ export class HcmLocalReplace extends LitElement {
 
     #leave(): void {
         this.#attempt += 1;
+        this.computer = '';
+        this.view = null;
         this.#unsubscribe?.();
         this.#feed?.stop();
         this.#unsubscribe = null;
@@ -149,7 +154,25 @@ export class HcmLocalReplace extends LitElement {
     }
 
     #form(view: ReplaceViewPort): TemplateResult {
-        return html`<label class="field" for="rows">${this.#t('adminArchive.replace.label')}</label>
+        const disconnected = this.computer !== '' && !view.computers.includes(this.computer);
+        return html`<label class="field" for="computer">${this.#t('adminArchive.replace.computer')}</label>
+            <select
+                id="computer"
+                @change=${(event: Event) => {
+                    this.computer = (event.currentTarget as HTMLSelectElement).value;
+                }}
+            >
+                <option value="">${this.#t('adminArchive.replace.anyComputer')}</option>
+                ${
+                    disconnected
+                        ? html`<option value=${this.computer} selected disabled>
+                              ${this.#t('adminArchive.replace.disconnected', { computer: this.computer })}
+                          </option>`
+                        : EMPTY
+                }
+                ${view.computers.map((host) => html`<option value=${host} .selected=${host === this.computer}>${host}</option>`)}
+            </select>
+            <label class="field" for="rows">${this.#t('adminArchive.replace.label')}</label>
             <textarea
                 id="rows"
                 rows="5"
@@ -165,7 +188,7 @@ export class HcmLocalReplace extends LitElement {
                     variant="filled"
                     icon="schedule"
                     data-replace-queue
-                    ?disabled=${view.queueing}
+                    ?disabled=${view.queueing || disconnected}
                     @click=${() => {
                         void this.#queue();
                     }}
@@ -181,7 +204,7 @@ export class HcmLocalReplace extends LitElement {
     }
 
     async #queue(): Promise<void> {
-        if (await this.#feed?.intents.queue(this.text)) {
+        if (await this.#feed?.intents.queue(this.text, this.computer)) {
             this.text = '';
         }
     }

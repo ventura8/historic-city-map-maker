@@ -5,7 +5,7 @@ import { translateAdminArchiveReplace, type AdminArchiveReplaceKey } from '@hcm/
 import { axeViolations } from '@hcm/test-support/axe';
 import { html, type LitElement } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import type { ArchiveHostPort, ReplaceFeedPort, ReplaceRowPort, ReplaceViewPort } from '../../../src/admin/archive/archive-port.js';
 import { defineArchiveElements } from '../../../src/admin/archive/define.js';
@@ -32,7 +32,7 @@ function row(id: string, more: Partial<ReplaceRowPort> = {}): ReplaceRowPort {
 }
 
 function view(more: Partial<ReplaceViewPort> = {}): ReplaceViewPort {
-    return { status: 'ready', failure: null, rows: [], queueing: false, outcome: null, refusal: null, ...more };
+    return { status: 'ready', failure: null, rows: [], computers: [], queueing: false, outcome: null, refusal: null, ...more };
 }
 
 class FakeFeed implements ReplaceFeedPort {
@@ -44,8 +44,9 @@ class FakeFeed implements ReplaceFeedPort {
     constructor(public state: ReplaceViewPort) {}
 
     readonly intents = {
-        queue: (text: string): Promise<boolean> => {
+        queue: (text: string, computer?: string): Promise<boolean> => {
             this.queued.push(text);
+            this.calls.push(`queue ${computer ?? ''}`);
             return Promise.resolve(this.answer);
         },
         remove: (itemId: string): Promise<boolean> => {
@@ -112,6 +113,7 @@ describe('<hcm-local-replace>', () => {
     it('happyPath_pastedRowsAreQueuedAndEachItemSaysWhereItIs @S-A236-HAPPY-CARD', async () => {
         const host = new FakeHost(
             view({
+                computers: ['nuc'],
                 rows: [
                     row('li-1', { machine: 'nuc' }),
                     row('li-2', { state: 'reading' }),
@@ -130,9 +132,11 @@ describe('<hcm-local-replace>', () => {
         expect(text).toContain(t('adminArchive.replace.state.scanned'));
         expect(deep(element, '[data-replace="li-4"] a').getAttribute('href')).toBe('#/imagery/version/ar-job-4');
         const area = deep(element, 'textarea') as HTMLTextAreaElement;
+        await page.getByRole('combobox', { name: t('adminArchive.replace.computer') }).selectOptions('nuc');
         await userEvent.fill(area, 'plan-1911\t/home/o/Downloads/plan.tif');
         deep(element, '[data-replace-queue]').click();
         await updated(element);
+        expect(host.feed?.calls).toContain('queue nuc');
         expect(host.feed?.queued).toEqual(['plan-1911\t/home/o/Downloads/plan.tif']);
         await updated(element);
         expect((deep(element, 'textarea') as HTMLTextAreaElement).value).toBe('');
@@ -140,6 +144,21 @@ describe('<hcm-local-replace>', () => {
         await updated(element);
         expect(deepText(element)).toContain(t('adminArchive.replace.queued', { count: '1' }));
         expect(await axeViolations(element)).toEqual([]);
+    });
+
+    it('keeps the draft and asks for another choice when the selected computer disconnects', async () => {
+        const host = new FakeHost(view({ computers: ['desk'] }));
+        const element = await card(host);
+        const picker = page.getByRole('combobox', { name: t('adminArchive.replace.computer') });
+        await picker.selectOptions('desk');
+        await userEvent.fill(deep(element, 'textarea'), 'plan\t/scan.tif');
+        host.feed?.set({ computers: [] });
+        await updated(element);
+        expect(deepText(element)).toContain(t('adminArchive.replace.disconnected', { computer: 'desk' }));
+        expect(deep(element, '[data-replace-queue]').hasAttribute('disabled')).toBe(true);
+        await picker.selectOptions('');
+        expect((deep(element, 'textarea') as HTMLTextAreaElement).value).toBe('plan\t/scan.tif');
+        expect(deep(element, '[data-replace-queue]').hasAttribute('disabled')).toBe(false);
     });
 
     it('happyPath_aWaitingOrFailedItemHasRemoveAndOneAComputerReadsHasNone @S-A236-HAPPY-REMOVE', async () => {

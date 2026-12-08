@@ -152,3 +152,5 @@ Pitfalls the M1 specs met:
 After dragging a map to turn it, wait for two consecutive bearing readings to agree before comparing the compass or saving a shot direction.
 
 For the georeferencer’s OSM streets control, serve the Streets v8 TileJSON and vector tile through page routes. Check rendered features over a published raster, including a non-church point that the filter excludes.
+
+For the local replacement picker, seed city workers with a host and include a revoked worker. The queue checks the same collection when it receives the chosen host.
