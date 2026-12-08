@@ -7511,3 +7511,13 @@ release (the fix is in 4.3.0). `pipeline/poetry.lock` does not hold `filelock`. 
 with the page, so it relocates code; `georef` is 18.8 KB. `replace-feed` (budget 2), `hcm-layer-choice` (2) and `delete` (1) are lazy chunks:
 the replace card's feed, the report's layer list (registered beside the report) and Delete archive; `archive` is 9.6 KB (budget 10). The new
 rows are in `scripts/ci/check_bundle_budget.py`.
+
+## 275. Imagery chunk back within its budget without raising it (2026-12-08) — APPLIED
+
+Put back this version (lesson 888) took `imagery` to 21.1 of 21 KB; on origin it was already at about 21.0. No budget rose (the
+coordinator, 2026-12-08: no relaxing). Two pieces left the chunk as lazy chunks of their own, each with a new row in
+`scripts/ci/check_bundle_budget.py`: Work's cancelled versions (`cancelled-list`, fetched only when there are any, budget 1) and the
+live version read beside a superseded one (`live-version`, via `packages/admin/src/imagery/live-follow.ts`, budget 1). The put-back
+question's words load with the version page's chunk (`approval-map`). `imagery` measures 20.8 KB (20,818 bytes at gzip 9). A
+`paid-frames` manual chunk for the join card's paid frames was tried and dropped: the bundler's group took their dependencies too
+and pushed `review` over its 5 KB.

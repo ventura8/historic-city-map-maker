@@ -7,7 +7,6 @@
 import { compareNewestFirst } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
-import { cancelledGroup } from './cancelled-list.js';
 import { current, errorTemplate, listWindow, loadingTemplate } from '../editing/states.js';
 import { EMPTY } from '../shell/empty.js';
 import { contentText } from '../shell/text.js';
@@ -15,6 +14,7 @@ import type { ImageryContext } from './context.js';
 import type { VersionItemPort } from './imagery-port.js';
 import { labelText, versionDetail } from './imagery-text.js';
 import { liveJoin, versionMark } from './join/live-join.js';
+import { chunkLoader, chunkTemplate } from './orders/lazy-card.js';
 import { openOrderCount, ordersGroup } from './orders/order-list.js';
 
 /** M8: a frame a live join holds has nothing to ask of the admin but its points; the join's own row asks the rest. */
@@ -111,5 +111,17 @@ export function workView(context: ImageryContext): TemplateResult {
         'adminContent.imagery.tooCoarse',
         list.items.filter((version) => version.tooCoarse),
     )}
-    ${cancelledGroup(context, (version, extra) => versionRow(context, version, extra))}`;
+    ${cancelledOrNone(context)}`;
+}
+
+/** t130: the cancelled versions' group as a chunk of its own (lesson 888: room in the Imagery chunk), fetched only when there are any. */
+export const CANCELLED_CHUNK = chunkLoader(async () => import('./cancelled-list.js'));
+
+function cancelledOrNone(context: ImageryContext): TemplateResult {
+    if ((context.view.cancelled?.items.length ?? 0) === 0) {
+        return EMPTY;
+    }
+    return chunkTemplate(context, CANCELLED_CHUNK, ({ cancelledGroup }) =>
+        cancelledGroup(context, (version, extra) => versionRow(context, version, extra)),
+    );
 }

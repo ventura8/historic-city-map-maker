@@ -29,7 +29,7 @@ import type { ContentServices, Stored } from '../content/services.js';
 import type { NoticeInput } from '../state/state.js';
 import { callImagery, refusalOf, type ImageryCallName, type ImageryRequest, type ImageryResponse } from './api.js';
 import type { FilePort } from './files.js';
-import { LiveVersion } from './live-version.js';
+import { LiveFollow } from './live-follow.js';
 import { jobViewOf, versionViewOf, type JobView, type VersionView } from './version-view.js';
 
 export type VersionAction =
@@ -160,7 +160,7 @@ export class VersionPage {
     /** M16: the version a recalibration was based on, read while the page shows the recalibration. */
     readonly #current: LiveDoc<LayerVersionDoc>;
     #currentId: string | null = null;
-    readonly #live: LiveVersion;
+    readonly #live: LiveFollow;
     #state: VersionPageState | null = null;
 
     constructor(services: ContentServices, files: FilePort, changed: (state: VersionPageState | null) => void) {
@@ -178,7 +178,7 @@ export class VersionPage {
         this.#job = new LiveDoc({ store, clock, denied, schema: jobDocSchema, changed: update });
         this.#usage = new LiveDoc({ store, clock, denied, schema: usageDocSchema, changed: update });
         this.#current = new LiveDoc({ store, clock, denied, schema: layerVersionDocSchema, changed: update });
-        this.#live = new LiveVersion(services, update);
+        this.#live = new LiveFollow(services, update);
         this.#logs = new LiveList({
             ...{ store, clock, denied, collection: '', schema: jobLogDocSchema, map: logLineOf, pageSize: LOG_LINES },
             changed: update,

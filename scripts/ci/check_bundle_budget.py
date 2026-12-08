@@ -349,6 +349,11 @@ ADMIN_CHUNK_BUDGETS: Mapping[str, int] = {
     # The archive report's layer list (`packages/ui/src/admin/archive/hcm-layer-choice.ts`), out of `archive` and fetched beside the report:
     # measured 2026-12-07 plus about 20 %, rounded up.
     "hcm-layer-choice": 2,
+    # Out of `imagery` (21.1 KB of its 21, which stays 21; DECISIONS-for-review.md §275): Work's cancelled versions
+    # (`packages/ui/src/admin/imagery/cancelled-list.ts`, fetched only when there are any) and the live version a superseded one is
+    # compared with before Put back this version (`packages/admin/src/imagery/live-version.ts`): each under 1 KB, budget 1.
+    "cancelled-list": 1,
+    "live-version": 1,
     # Replace layers from files on a computer (`packages/admin/src/archive/replace-feed.ts` with `replace-model.ts`, M20 §23), out
     # of `archive`
     # (11.4 KB of its 10, which stays 10), fetched when the card first shows: measured 2026-12-07 plus about 20 %.

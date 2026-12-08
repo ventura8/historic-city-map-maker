@@ -2,7 +2,7 @@
  * Make this version the live one on the version page (`packages/admin/src/imagery/version.ts`, S-A231-*; lesson 759): `imagery.makeLive`
  * with the open version's id; a refusal (its tiles gone) stays on the card as its code's text.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { VersionPage, type VersionPageState } from '../../src/imagery/version.js';
 import { failure } from '../app/fakes.js';
@@ -33,7 +33,7 @@ describe('the version page: Put back this version', () => {
         expect(notices.map((notice) => notice.key)).toEqual(['adminContent.imagery.notice.madeLive']);
     });
 
-    it('happyPath_aSupersededVersionReadsTheVersionItsLayerShowsNow @S-A231-HAPPY-MAKE-LIVE', () => {
+    it('happyPath_aSupersededVersionReadsTheVersionItsLayerShowsNow @S-A231-HAPPY-MAKE-LIVE', async () => {
         const { version, store, state } = page();
         const superseded = versionDoc({ state: 'superseded' });
         store.docs.set(VERSIONS(ID), superseded);
@@ -42,7 +42,9 @@ describe('the version page: Put back this version', () => {
 
         version.show(ID);
 
-        expect(state()?.live?.state).toBe('published');
+        await vi.waitFor(() => {
+            expect(state()?.live?.state).toBe('published');
+        });
         version.close();
         expect(state()).toBeNull();
     });
@@ -59,13 +61,15 @@ describe('the version page: Put back this version', () => {
         expect(state()?.live).toBeNull();
     });
 
-    it('badPath_aLayerShowingNoVersionReadsNone @S-A231-BAD-TILES-GONE', () => {
+    it('badPath_aLayerShowingNoVersionReadsNone @S-A231-BAD-TILES-GONE', async () => {
         const { version, store, state } = page();
         const superseded = versionDoc({ state: 'superseded' });
         store.docs.set(VERSIONS(ID), superseded);
         store.docs.set(LAYER_PATH(String(superseded['layerId'])), layerDoc());
+        await import('../../src/imagery/live-version.js');
 
         version.show(ID);
+        await Promise.resolve();
 
         expect(state()?.live).toBeNull();
     });
