@@ -25,7 +25,7 @@ export interface GeocoderPort {
 
 interface Feature {
     readonly id?: string;
-    readonly geometry: { readonly coordinates: LngLat };
+    readonly geometry?: { readonly coordinates?: unknown } | null;
     readonly properties: {
         readonly name: string;
         readonly mapbox_id?: string;
@@ -41,6 +41,32 @@ interface Feature {
  */
 const GEOCODER_URL = 'https://api.mapbox.com/search/searchbox/v1/forward';
 const GEOCODER_TYPES = 'poi,address,street,place,neighborhood';
+
+function coordinate(value: unknown): number {
+    if (typeof value === 'string' && value.trim() !== '') {
+        return Number(value);
+    }
+    return typeof value === 'number' ? value : Number.NaN;
+}
+
+function centerOf(coordinates: unknown): LngLat | null {
+    if (!Array.isArray(coordinates)) {
+        return null;
+    }
+    const lng = coordinate(coordinates[0]);
+    const lat = coordinate(coordinates[1]);
+    return Math.abs(lng) <= 180 && Math.abs(lat) <= 90 ? [lng, lat] : null;
+}
+
+function placeOf(feature: Feature, center: LngLat): GeocodedPlace {
+    const { properties } = feature;
+    return {
+        id: properties.mapbox_id ?? feature.id ?? properties.name,
+        title: properties.name,
+        subtitle: properties.full_address ?? properties.place_formatted ?? '',
+        center,
+    };
+}
 
 /** Mapbox Search Box forward adapter. Responses are temporary and must not be persisted. */
 export function mapboxGeocoder(fetcher: (url: URL, init: { signal: AbortSignal }) => Promise<Response>): GeocoderPort {
@@ -60,12 +86,10 @@ export function mapboxGeocoder(fetcher: (url: URL, init: { signal: AbortSignal }
                 throw new Error(`Geocoding failed (${String(response.status)})`);
             }
             const body = (await response.json()) as { readonly features: readonly Feature[] };
-            return body.features.map((feature) => ({
-                id: feature.properties.mapbox_id ?? feature.id ?? feature.properties.name,
-                title: feature.properties.name,
-                subtitle: feature.properties.full_address ?? feature.properties.place_formatted ?? '',
-                center: feature.geometry.coordinates,
-            }));
+            return body.features.flatMap((feature) => {
+                const center = centerOf(feature.geometry?.coordinates);
+                return center === null ? [] : [placeOf(feature, center)];
+            });
         },
     };
 }

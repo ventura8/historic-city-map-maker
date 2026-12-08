@@ -5265,3 +5265,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: Update the map held the pipeline and site targets only in the tab's memory (`#afterServerTargets`); a reload or a missing Google token dropped them silently.
 - Fix: `HeldInstallTargets` (`packages/admin/src/setup/install-held.ts`) keeps them in the tab's session storage for the project and admin release; a fresh look at the installed server starts them, and without Google permission their cards show Waiting with Continue; a pipeline older than the installed server counts as due. Rows S-A56-HAPPY-RELOAD-HELD, S-A56-BAD-RELOAD-HELD.
 - **A step that waits for another build is remembered outside the page that started it, and never shows Done while it waits.**
+
+### 892. A place search result reached the georeferencer without a usable centre (2026-12-08)
+
+- Seen (2026-12-08): Find a place in the georeferencer could call `goToPlace` with `NaN`; commit 2c28e1b03 only stopped the map from flying there.
+- Cause: the Mapbox Search Box adapter (`packages/ui/src/map/geocoder.ts`) cast the response's JSON to a numeric `[lng, lat]` pair and passed `geometry.coordinates` through unchecked, so a missing, short, textual or out-of-range pair reached the place button.
+- Fix: the adapter converts numeric text and drops a result without two in-range coordinates, keeping the rest of the response (`geocoder.test.ts`, a mixed response).
+- **Data from an outside service is checked where it enters, not where it is used.**

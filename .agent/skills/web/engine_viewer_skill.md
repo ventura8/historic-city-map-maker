@@ -78,7 +78,7 @@ Street View opens from the map menu and photo details. Use the link’s context 
 M27: the Layers panel keeps `renamed-streets` beside the city's existing disappeared-street category; its ID can be
 `strazi-disparute`, `lost-streets`, or a configured ID with the English label `Disappeared streets`.
 
-The display-only Mapbox forward geocoding adapter in `packages/ui/src/map/geocoder.ts` (Search Box `/search/searchbox/v1/forward`, types `poi,address,street,place,neighborhood`: Geocoding v6 has no points of interest, so landmarks came back as their streets) accepts an abort signal and uses the manifest bounds and viewer locale. Its caller must debounce, discard stale results, show attribution, and never persist responses. The viewer's search and the georeferencer's Find a place share it; e2e routes mock `**/search/searchbox/v1/forward?**`.
+The display-only Mapbox forward geocoding adapter in `packages/ui/src/map/geocoder.ts` (Search Box `/search/searchbox/v1/forward`, types `poi,address,street,place,neighborhood`: Geocoding v6 has no points of interest, so landmarks came back as their streets) accepts an abort signal and uses the manifest bounds and viewer locale. Before exposing a result, convert numeric coordinate strings and check both longitude and latitude against their bounds. Omit an unusable result while keeping the rest of the response. Its caller must debounce, discard stale results, show attribution, and never persist responses. The viewer's search and the georeferencer's Find a place share it; e2e routes mock `**/search/searchbox/v1/forward?**`.
 
 ## Focused year pill
 

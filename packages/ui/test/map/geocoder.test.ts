@@ -38,6 +38,23 @@ describe('Mapbox geocoder', () => {
         expect(results).toEqual([{ id: 'one', title: 'Street', subtitle: 'Street, City', center: [26, 44] }]);
     });
 
+    it('returns only selectable places and converts text coordinates before selection', async () => {
+        const features = [null, [], [26], [' ', 44], [null, 44], ['east', 44], [26, 91], [181, 44], ['26.1027', '44.4268']].map(
+            (coordinates) => ({ geometry: { coordinates }, properties: { name: 'Unirii' } }),
+        );
+        const results = await mapboxGeocoder(() => Promise.resolve(Response.json({ features }))).search({
+            query: 'Unirii',
+            bounds: [
+                [25, 43],
+                [27, 45],
+            ],
+            locale: 'ro',
+            token: 'test-public-token',
+            signal: new AbortController().signal,
+        });
+        expect(results.map((place) => place.center)).toEqual([[26.1027, 44.4268]]);
+    });
+
     it('rejects failed requests and falls back to the formatted place or an empty subtitle', async () => {
         const fetcher = vi.fn<typeof fetch>();
         const request = {
