@@ -108,8 +108,8 @@ describe('makeLiveParams', () => {
         expect(makeLiveParams('ro', null)).toEqual({
             chosen: '',
             chosenError: '',
-            live: 'versiunii arătate acum',
-            liveError: 'nemăsurată',
+            live: 'versiunii de acum',
+            liveError: 'eroare la punctele de control nemăsurată',
         });
     });
 });

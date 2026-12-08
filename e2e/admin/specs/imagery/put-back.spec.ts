@@ -78,7 +78,7 @@ test(
 test(
     'A superseded version whose tiles were removed offers no Put back and says to choose Calibrate again',
     { tag: ['@S-A231-BAD-TILES-GONE'] },
-    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+    async ({ page, lang, adminWorld, mockApiRequest, upstream, consoleErrors }) => {
         test.setTimeout(420_000);
         const fixtures = { emulators: adminWorld.emulators, api: mockApiRequest, upstream };
         const removedAt = { seconds: 1_790_000_000, nanoseconds: 0 };
@@ -93,5 +93,7 @@ test(
         await expect(detail(page).getByRole('button', { name: imageryText(lang, 'adminContent.imagery.makeLive') })).toHaveCount(0);
         const layer = await adminWorld.emulators.document(`cities/${world.imagery.city}/layers/${world.layer.id}`);
         expect(layer?.['currentVersion']).toBe(world.liveId);
+        // The page's preview of a version whose tiles are gone is refused (apiError.imagery.tilesGone): the browser logs that answer.
+        await expect.poll(() => consoleErrors.takeMatching(/status of 400 .*imagery-previewUrl/).length).toBeGreaterThan(0);
     },
 );
