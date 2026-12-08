@@ -10,6 +10,7 @@ export const ro = {
     'adminContent.putBack.metres': 'eroare la punctele de control {metres} m',
     'adminContent.putBack.unmeasured': 'eroare la punctele de control nemăsurată',
     'adminContent.putBack.now': 'versiunii de acum',
+    // [end putBack]
 } as const;
 
 export type AdminPutBackKey = keyof typeof ro;

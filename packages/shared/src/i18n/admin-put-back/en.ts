@@ -10,4 +10,5 @@ export const en: Readonly<Record<AdminPutBackKey, string>> = {
     'adminContent.putBack.metres': 'checkpoint error {metres} m',
     'adminContent.putBack.unmeasured': 'checkpoint error not measured',
     'adminContent.putBack.now': 'the version shown now',
+    // [end putBack]
 };

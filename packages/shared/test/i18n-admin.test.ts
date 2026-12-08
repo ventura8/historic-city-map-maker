@@ -87,6 +87,7 @@ const CONTENT_FOLDERS = {
     'admin-ops': ['admins', 'history', 'jobs', 'crashes', 'statistics'],
     'admin-imagery': ['imagery'],
     'admin-resolution': ['resolution'],
+    'admin-put-back': ['putBack'],
     'admin-georef': ['georef'],
     'admin-orders': ['orders'],
     'admin-notify': ['notify', 'assist'],
@@ -95,8 +96,8 @@ const CONTENT_FOLDERS = {
     'admin-cities': ['cities', 'budgets'],
     'admin-export': ['export'],
 } as const;
-const SECTION_START = /^\s*\/\/ \[section ([a-z]+)\]/;
-const SECTION_END = /^\s*\/\/ \[end ([a-z]+)\]/;
+const SECTION_START = /^\s*\/\/ \[section ([a-zA-Z]+)\]/;
+const SECTION_END = /^\s*\/\/ \[end ([a-zA-Z]+)\]/;
 const ENTRY_KEY = /^\s*'([^']+)':/;
 
 interface Scan {
