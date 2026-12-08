@@ -1402,3 +1402,18 @@ Live report of 2026-12-06/07: archive-import series whose archive lived on one c
 Rows: `S-A120-HAPPY-ARCHIVE-HOLDER-AWAY`, `S-A120-BAD-ARCHIVE-HOLDER-AWAY`.
 
 **A computer its person is using (live report of 2026-12-07).** A series sat "Waiting for the computer with these scanned maps to send a copy" while the NUC that holds them kept sharing: the laptop, pressed by its owner at it (governor `quiet` or `paused` for `user-active`), still took a copied series when no calm computer was free (W5's "take it anyway"), then waited for the copy and handed the series back once paused, which cleared the copy (`handedBack`) and sent it to `archive-copy` again; and `archive-share.ts` counted that laptop as a computer to share with. Now a pressed computer (`household.ts` `pressed`) takes no archive series or archive regeoref whose maps another computer holds (`claim.ts` `calmForArchive`; the holder, or a calm computer, runs it), and a computer held by its governor (`autoHold`, or a pressed share) is not a peer to share with (`available`). A computer the owner paused claims no §23 replacement either (`local-import.ts`). Rows: `S-A120-BAD-ARCHIVE-PRESSED`, `S-A236-BAD-CLAIM-PAUSED`.
+
+## 29. Sheets a person places by hand: no frame found, or a name that gives no place (2026-12-08)
+
+- An automatic layout with sheets whose neat line was not found (`no-frame`) or whose names give no cell among named ones (`no-name`)
+  waits with `frame-not-found` and its layout (`autoplace.wait_unframed`); the job log and the help note name the sheets. The tile wizard
+  opens for that wait too (`waitsForTiles` of `@hcm/shared`: `layout-check`, or `frame-not-found` with a layout); before, it said the
+  series "no longer waits for its tiles" and offered no way on. A note names the sheets; each one in **Sheets left out** has **Put back**
+  (then Move to its cell) and **Go on without it** (`not-part`). A `frame-not-found` without a layout (the grid-by-names mosaic) still
+  goes to the georeferencer.
+- The owner's layout places a `no-frame` sheet the owner put in a cell (`owner_layout.owner_plan`), whole as laid; one left in **Sheets
+  left out** stays out, named in the log.
+- A cadastral plan's rows as folders and columns as files (`Seria 11/C1`, `grammar.parse_folder_row`) is read by `sheetnames._folder_grid`;
+  a sheet named only by its street or landmark (`Seria 11/pta lahovari`) is `nameless` and left out as `no-name` for a person. No city's
+  names are hard-coded. On the grid-by-names path (`grid._by_names`) such sheets send the series to the tile wizard (atlas), with
+  the count and the names in the log, instead of dropping them without a word (the 1911-1914 plan: about 24 of 124 sheets).

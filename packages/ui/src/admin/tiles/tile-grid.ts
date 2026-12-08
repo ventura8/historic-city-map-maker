@@ -13,7 +13,7 @@ import { cssProperties } from '../../components/css-properties.js';
 import { adminBase } from '../shell/admin-styles.js';
 import { emptyCellsSection } from './empty-cells.js';
 import { gridSizeSection } from './grid-size.js';
-import { sheetLabel, tilesText as t } from './tiles-text.js';
+import { byHandOf, sheetLabel, tilesText as t } from './tiles-text.js';
 import { tileStyles } from './tiles-styles.js';
 import type { TileSheetPort, TilesIntentsPort, TilesViewState } from './tiles-port.js';
 
@@ -350,6 +350,7 @@ class HcmTileGrid extends LitElement {
         if (out.length === 0) {
             return html``;
         }
+        const byHand = new Set(byHandOf(out));
         return html`<section aria-labelledby="left-out">
             <h3 id="left-out">${t(this.locale, 'adminTiles.outLabel')}</h3>
             <ul>
@@ -360,6 +361,13 @@ class HcmTileGrid extends LitElement {
                             <hcm-button variant="text" icon="undo" @click=${() => this.intents?.putBack(sheet.index)}
                                 >${t(this.locale, 'adminTiles.putBack', { name: sheet.name })}</hcm-button
                             >
+                            ${
+                                byHand.has(sheet)
+                                    ? html`<hcm-button variant="text" icon="close" @click=${() => this.intents?.leaveOut(sheet.index)}
+                                          >${t(this.locale, 'adminTiles.leaveOut', { name: sheet.name })}</hcm-button
+                                      >`
+                                    : ''
+                            }
                         </li>`,
                 )}
             </ul>

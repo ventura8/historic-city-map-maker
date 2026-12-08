@@ -270,7 +270,7 @@
     "ARCHIVE_AUTO_LIKELIHOODS": ["likely", "possible", "points"],
     "ARCHIVE_PLACE_METHODS": ["embedded", "grid", "atlas", "pieces", "match", "gcps", "grid-names", "overview"],
     "STITCH_METHODS": ["grid", "atlas", "pieces", "single", "overview", "names", "owner"],
-    "LEFT_OUT_REASONS": ["no-frame", "no-join", "blank", "not-part", "no-seam"],
+    "LEFT_OUT_REASONS": ["no-frame", "no-join", "blank", "not-part", "no-seam", "no-name"],
     "STITCHED_LEFT_OUT_MAX": 200,
     "STITCHED_MAX_PX": 2147483647,
     "RIGHTS_LICENCES": ["PD", "CC0", "CC-BY-4.0", "CC-BY-SA-4.0", "permission", "unclear", "unknown"],

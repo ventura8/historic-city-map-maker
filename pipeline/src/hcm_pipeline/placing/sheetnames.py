@@ -3,6 +3,8 @@
 The schemes, tried on each name's stem, the first one most names agree on wins:
 
 - a city's Seria/Coloana grid (`17A'3`: row 17, column A', quarter 3; `archive.grammar`), its quarter order chosen by the seams;
+- a cadastral plan's rows as folders and columns as files (`Seria 11/C1`, `archive.grammar.parse_folder_row`); a sheet named only by
+  its street or landmark (`Seria 11/pta lahovari`) gives no cell and is left unread, for a person to place (`no-name`);
 - `r1c2` (row 1, column 2), `3_7` or `03-07` (row, column), `C12` (a letter row and a number column), all counted from 1;
 - a sheet number with a quadrant letter `A` to `D` (`12A`, `12-b`): sheet 12's top left, top right, bottom left and bottom right quarter,
   on a grid twice as fine;
@@ -18,7 +20,7 @@ import math
 import re
 from collections import Counter
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 from typing import Final
 
@@ -46,13 +48,14 @@ _NUMBER: Final = re.compile(r"\d+")
 @dataclass(frozen=True)
 class NameGrid:
     """The parts' cells (index to (row, column), 0-based), the grid's size, how the cells were read (`name` or `order`) and the parts
-    no scheme read (foreign sheets)."""
+    no scheme read (foreign sheets), of which `nameless` are sheets among named ones whose names give no cell (a person places them)."""
 
     cells: dict[int, Cell]
     rows: int
     cols: int
     source: str
     unread: tuple[int, ...] = ()
+    nameless: tuple[int, ...] = ()
 
     @property
     def named(self) -> bool:
@@ -148,6 +151,24 @@ def _quadrants(stems: Sequence[str]) -> NameGrid | None:
     base_cols = math.ceil(math.sqrt(max(1, len(bases))))
     found = {index: _quadrant_cell(bases.index(base), quarter, base_cols) for index, (base, quarter) in read.items()}
     return _grid(found, len(stems), "name") if found and _agreed(found, len(stems)) else None
+
+
+def _folder_cell(name: str) -> Cell | None:
+    """A cadastral sheet's cell from its folder (the row) and its file (the column); None for a name that says more (a street)."""
+    path = PurePosixPath(name)
+    cell = grammar.parse_folder_row(path.parent.name, path.stem)
+    return None if cell is None or cell.odd else (cell.row, cell.col)
+
+
+def _folder_grid(names: Sequence[str]) -> NameGrid | None:
+    """The sheets on a plan's rows-as-folders grid (`Seria 11/C1`) when most names read, the others unread (`no-name`, 2026-12-08: the
+    1911-1914 cadastral plan's sheets named by a street or landmark were left out without a word)."""
+    read = _read_by(_folder_cell, names)
+    found = _from_zero(read) if read else {}
+    if not found or not _agreed(found, len(names)):
+        return None
+    grid = _grid(found, len(names), "name")
+    return replace(grid, nameless=grid.unread)
 
 
 def _parent(name: str) -> str:
@@ -262,7 +283,7 @@ def grid_of(names: Sequence[str], aspect: float = 1.0) -> NameGrid:
     """The grid the names give: a city's Seria/Coloana grid, an explicit scheme, quadrants, folders as rows; else the natural order on
     the likeliest columns."""
     stems = [_stem(name) for name in names]
-    for found in (city(names), _explicit(stems), _quadrants(stems), _folders(names)):
+    for found in (city(names), _folder_grid(names), _explicit(stems), _quadrants(stems), _folders(names)):
         if found is not None:
             return found
     return ordered(names, col_candidates(order_count(names), aspect)[0])

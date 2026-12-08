@@ -8,6 +8,7 @@ import {
     type LayerVersionDoc,
     type LayoutAnswer,
     type StitchLayout,
+    waitsForTiles,
 } from '@hcm/shared';
 
 import { ApiError } from '../api/api-error.js';
@@ -38,7 +39,7 @@ function seriesWaits(version: LayerVersionDoc, job: JobDoc): boolean {
 
 /** The layout that waits for the owner's tiles, if any. */
 function layoutOf(help: HelpItem | undefined): StitchLayout | undefined {
-    return help?.reason === 'layout-check' ? help.stitched?.layout : undefined;
+    return waitsForTiles(help) ? help?.stitched?.layout : undefined;
 }
 
 /** The version and its job, both there and parked for a person, else `apiError.imagery.versionState`. */

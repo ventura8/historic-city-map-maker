@@ -24,7 +24,7 @@ detection on a printed grid (the IGA quadrants) are not built: the frames' homog
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Final
 
 import cv2
@@ -34,6 +34,7 @@ from hcm_pipeline.archive.grammar import Cell, parse
 from hcm_pipeline.georef.transforms import Transform
 from hcm_pipeline.jobs import JobContext, StepResult
 from hcm_pipeline.placing import assemble, fullres, fullres_parts, native_canvas, neatline, owner_layout, scratch
+from hcm_pipeline.placing.autoplace import names_of
 from hcm_pipeline.placing.checks import Checked
 from hcm_pipeline.placing.frame import content_frame, find_frame
 from hcm_pipeline.placing.framing import UNFRAMED
@@ -66,6 +67,10 @@ NO_FRAMES: Final = "No sheet's frame was found: add about four points on a few s
 NOT_PROVED: Final = "The grid could not be placed on its own: place three sheets on the map, and the rest follow."
 OWNER_METHOD: Final = "grid-names"
 OWNER_LAID: Final = "the owner's tile layout is kept: laid out as the owner arranged it"
+NAMELESS: Final = (
+    "{count} of {total} sheets have names that give no place on the grid ({names}): the series is laid out for the tile wizard, where a"
+    " person puts each in its cell or goes on without it"
+)
 
 
 @dataclass(frozen=True)
@@ -233,6 +238,7 @@ class Parsed:
     cells: list[tuple[Sheet, Cell]]
     scheme: CityGrid | None
     unread: int
+    nameless: tuple[str, ...] = ()
 
 
 def parsed(series: SeriesJob) -> Parsed:
@@ -240,7 +246,8 @@ def parsed(series: SeriesJob) -> Parsed:
     cells = [
         (sheet, cell) for sheet, cell in ((sheet, parse(sheet.relative)) for sheet in series.sheets) if cell is not None and not cell.odd
     ]
-    return Parsed(cells, _scheme(cells), len(series.sheets) - len(cells))
+    nameless = tuple(PurePosixPath(sheet.relative).name for sheet in series.sheets if parse(sheet.relative) is None)
+    return Parsed(cells, _scheme(cells), len(series.sheets) - len(cells), nameless)
 
 
 def _scheme(cells: list[tuple[Sheet, Cell]]) -> CityGrid | None:
@@ -286,6 +293,11 @@ def _by_names(ctx: JobContext) -> StepResult:
     read = parsed(series)
     if read.scheme is None:
         return _wait_unplaced(ctx, series, "low-confidence", NO_SCHEME)
+    if read.nameless and read.cells:
+        # 2026-12-08 (plan cadastral 1911-1914): ~24 of 124 sheets named by a street or landmark (`Seria 11/pta lahovari`) were left
+        # out of the grid without a word. Laid out as an atlas, they wait in the tile wizard for a person to place or leave out.
+        ctx.log.info(NAMELESS.format(count=len(read.nameless), total=len(series.sheets), names=names_of(read.nameless)), ctx.step)
+        return AtlasPlacer().place(ctx)
     rectified = framed(read.cells, read.scheme)
     if not rectified:
         return _wait_unplaced(ctx, series, "frame-not-found", NO_FRAMES)

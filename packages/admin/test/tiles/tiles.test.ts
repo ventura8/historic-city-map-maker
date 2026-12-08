@@ -250,6 +250,18 @@ describe('the tile-import wizard store refuses and recovers', () => {
         expect(made.tiles.state.versionId).toBe('');
     });
 
+    it('badPath_sheetsWithNoFrameWaitInTheWizardAndOneIsLeftOut @S-A-BAD-TILE-WIZARD-BYHAND', async () => {
+        const made = setup();
+        const version = golden('version.layout-check.json') as { help: Record<string, unknown> };
+        made.store.docs.set(VERSIONS(ID), { ...version, help: { ...version.help, reason: 'frame-not-found' } });
+        made.tiles.open([ID, 'tiles']);
+        await settle();
+        expect(made.tiles.state.status).toBe('ready');
+        made.tiles.intents.leaveOut(4);
+        expect(made.tiles.state.sheets[4]?.out).toBe('not-part');
+        expect(made.tiles.state.dirty).toBe(true);
+    });
+
     it('badPath_aReadThatFailsIsAnErrorUntilRetried', async () => {
         const made = await opened();
         made.store.fail(VERSIONS(ID), { kind: 'failed', code: 'internal' });

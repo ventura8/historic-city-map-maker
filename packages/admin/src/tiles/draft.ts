@@ -136,6 +136,15 @@ export function notPart(): Partial<DraftSheet> {
     return { out: 'not-part' };
 }
 
+/**
+ * A sheet still in **Sheets left out** kept out on purpose (`not-part`): the series goes on without it (2026-12-08: a sheet with no
+ * frame found or no name read waited with no way on). A sheet in the grid is left as it is.
+ */
+export function leaveOut(sheets: readonly DraftSheet[], index: number): readonly DraftSheet[] {
+    const sheet = sheets.find((found) => found.index === index);
+    return sheet === undefined || sheet.out === null ? sheets : changed(sheets, index, notPart());
+}
+
 /** The first empty cell, row by row. */
 export function firstEmpty(sheets: readonly DraftSheet[], grid: Grid): Cell | null {
     for (let row = 0; row < grid.rows; row += 1) {

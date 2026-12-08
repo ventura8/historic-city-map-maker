@@ -108,7 +108,7 @@ export const fr: Readonly<Partial<Record<AdminArchiveKey, string>>> = {
     'adminArchive.state.cancelled': 'Annulé',
     'adminArchive.help.no-path': "il n'existe pas encore de méthode automatique pour ce type de carte.",
     'adminArchive.help.low-confidence': 'la correspondance n’est pas certaine.',
-    'adminArchive.help.frame-not-found': "the sheets' frame was not found",
+    'adminArchive.help.frame-not-found': 'some sheets wait for you to place them by hand',
     'adminArchive.help.no-scale': 'la carte n’a pas d’échelle.',
     'adminArchive.help.archive-missing': 'l’ordinateur ne trouve plus les fichiers.',
     'adminArchive.help.off-place': 'elle tomberait hors de la ville, à une autre échelle ou loin de la carte du site : placez des points.',

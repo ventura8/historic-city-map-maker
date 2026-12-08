@@ -291,3 +291,44 @@ test(
         await expect.poll(() => consoleErrors.takeMatching(/status of 404 .*layout\.json/).length).toBeGreaterThan(0);
     },
 );
+
+/** The note naming the sheets that wait to be placed by hand. */
+function byHandNote(page: Page): Locator {
+    return page.getByRole('note').filter({ hasText: 'atlas/r2c2.jpg' });
+}
+
+test(
+    'A sheet with no frame found is put in its cell by hand and the series goes on with it',
+    { tag: '@S-A-HAPPY-TILE-WIZARD-BYHAND' },
+    async ({ page, lang, content }) => {
+        await seedWaitingSeries(content, { noFrame: true });
+        await openWizard(page, lang, content);
+        await expect(byHandNote(page)).toContainText(tilesText(lang, 'adminTiles.byHand', { count: '1', names: 'atlas/r2c2.jpg' }));
+        await page.getByRole('button', { name: tilesText(lang, 'adminTiles.putBack', { name: 'atlas/r2c2.jpg' }) }).click();
+        await expect(sheetCell(page, lang, 'atlas/r2c2.jpg')).toBeVisible();
+        await expect(byHandNote(page)).toHaveCount(0);
+        await step(page, lang, 'adminTiles.step.points').click();
+        await page.getByRole('button', { name: tilesText(lang, 'adminTiles.handOff') }).click();
+        await expect(page.getByText(tilesText(lang, 'adminTiles.handedOff'))).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+        const answer = (await seriesVersion(content))?.['help'] as { layoutAnswer: { sheets: { index: number; out?: string }[] } };
+        expect(answer.layoutAnswer.sheets.find((sheet) => sheet.index === 3)).toEqual({ index: 3, row: 1, col: 1, turn: 0, flip: false });
+    },
+);
+
+test(
+    'A sheet with no frame found is left out on purpose and the series goes on without it',
+    { tag: '@S-A-BAD-TILE-WIZARD-BYHAND' },
+    async ({ page, lang, content }) => {
+        await seedWaitingSeries(content, { noFrame: true });
+        await openWizard(page, lang, content);
+        await expect(page.getByText(tilesText(lang, 'adminTiles.notWaiting'))).toHaveCount(0);
+        await expectStateSound(page, adminVisit('tiles.order', lang));
+        await page.getByRole('button', { name: tilesText(lang, 'adminTiles.leaveOut', { name: 'atlas/r2c2.jpg' }) }).click();
+        await expect(page.getByText(`atlas/r2c2.jpg: ${tilesText(lang, 'adminTiles.out.not-part')}`)).toBeVisible();
+        await step(page, lang, 'adminTiles.step.points').click();
+        await page.getByRole('button', { name: tilesText(lang, 'adminTiles.handOff') }).click();
+        await expect(page.getByText(tilesText(lang, 'adminTiles.handedOff'))).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+        const answer = (await seriesVersion(content))?.['help'] as { layoutAnswer: { sheets: { index: number; out?: string }[] } };
+        expect(answer.layoutAnswer.sheets.find((sheet) => sheet.index === 3)?.out).toBe('not-part');
+    },
+);

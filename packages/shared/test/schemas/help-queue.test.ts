@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { helpItemsOf } from '../../src/schemas/imagery-tiles.js';
+import { helpItemsOf, waitsForTiles } from '../../src/schemas/imagery-tiles.js';
 
 describe('helpItemsOf', () => {
     it('happyPath_aLayoutCheckComesFirstAndOpensTheTileWizard', () => {
@@ -23,5 +23,20 @@ describe('helpItemsOf', () => {
 
     it('badPath_versionsThatDoNotWaitAreNotInTheQueue', () => {
         expect(helpItemsOf([{ id: 'v-done', state: 'published', help: { reason: 'layout-check' } }])).toEqual([]);
+    });
+});
+
+describe('waitsForTiles', () => {
+    it('happyPath_sheetsWithNoFrameAndALayoutOpenTheTileWizard', () => {
+        const help = { reason: 'frame-not-found', stitched: { layout: { revision: 1 } } };
+        expect(waitsForTiles(help)).toBe(true);
+        expect(helpItemsOf([{ id: 'v-hand', state: 'needs_gcps', help }])).toEqual([
+            { versionId: 'v-hand', code: 'layoutCheck', page: 'tiles' },
+        ]);
+    });
+
+    it('badPath_noFrameWithoutALayoutGoesToThePoints', () => {
+        expect(waitsForTiles({ reason: 'frame-not-found', stitched: {} })).toBe(false);
+        expect(waitsForTiles(undefined)).toBe(false);
     });
 });

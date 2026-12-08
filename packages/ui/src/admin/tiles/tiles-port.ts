@@ -106,6 +106,8 @@ export interface TilesIntentsPort {
     takeOut(): void;
     /** Puts a sheet left out back in the first empty cell. */
     putBack(index: number): void;
+    /** Keeps a sheet left out (no frame found, no name read) out of the map: the series goes on without it. */
+    leaveOut(index: number): void;
     /** The grid with a row or column more or fewer (`rows`, `cols`: -1, 0 or 1), never losing a sheet in it (M20 §19.17). */
     resize(rows: number, cols: number): void;
     /** The numbered files laid out row by row in `cols` columns. */

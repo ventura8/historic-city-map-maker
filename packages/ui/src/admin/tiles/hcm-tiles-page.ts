@@ -13,7 +13,7 @@ import type { AreaPort, ContentPort } from '../content-port.js';
 import { AreaPage } from '../editing/area-page.js';
 import { editingStyles } from '../editing/editing-styles.js';
 import { trackAreaFunnels } from '../editing/area-funnel.js';
-import { tilesText as t } from './tiles-text.js';
+import { byHandOf, tilesText as t } from './tiles-text.js';
 import { TILE_STEPS, type TilesIntentsPort, type TileStepPort, type TilesViewState } from './tiles-port.js';
 import { tilesFunnel } from './tiles-funnel.js';
 
@@ -139,9 +139,19 @@ class HcmTilesPage extends AreaPage<TilesViewState, TilesIntentsPort> {
     #wizard(locale: UiLocale, view: TilesViewState): TemplateResult {
         const n = String(TILE_STEPS.indexOf(view.step) + 1);
         return html`<p>${t(locale, 'adminTiles.intro')}</p>
-            ${this.#steps(locale, view)}
+            ${this.#byHand(locale, view)} ${this.#steps(locale, view)}
             <h2 tabindex="-1">${t(locale, 'adminTiles.stepOf', { n, step: t(locale, STEP_KEYS[view.step]) })}</h2>
             ${this.#refusal(locale, view)} ${this.#step(locale, view)} ${this.#bar(locale, view)}`;
+    }
+
+    /** The sheets that wait to be placed by hand, named, and the two ways on (2026-12-08). */
+    #byHand(locale: UiLocale, view: TilesViewState): TemplateResult | string {
+        const names = byHandOf(view.sheets).map((sheet) => sheet.name);
+        return names.length === 0
+            ? ''
+            : html`<p class="note" role="note">
+                  ${t(locale, 'adminTiles.byHand', { count: String(names.length), names: names.join(', ') })}
+              </p>`;
     }
 
     #steps(locale: UiLocale, view: TilesViewState): TemplateResult {

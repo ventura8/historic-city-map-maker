@@ -69,6 +69,28 @@ describe('<hcm-tiles-page>: step 1, the order @S-A-HAPPY-TILE-WIZARD-ORDER', () 
         expect(area.calls.filter((call) => !call.startsWith('open'))).toEqual(['place 0 1 1', 'select 0 0', 'putBack 3', 'rotate']);
     });
 
+    it('badPath_sheetsWithNoFrameOrNoNameAreNamedWithBothWaysOn @S-A-BAD-TILE-WIZARD-BYHAND', async () => {
+        const sheets = [
+            ...tilesView().sheets,
+            { ...tilesView().sheets[0], index: 4, name: 'pta lahovari.jpg', out: 'no-name' as const },
+            { ...tilesView().sheets[0], index: 5, name: 'B2.jpg', out: 'no-frame' as const },
+        ];
+        const { host, area } = await page(tilesView({ sheets }));
+        await settled(host);
+        expect(deepText(host)).toContain('could not place 2 sheets by itself (pta lahovari.jpg, B2.jpg)');
+        expect(deepText(host)).toMatch(/pta lahovari\.jpg\s*: its name gives no place/);
+        button(host, 'Go on without pta lahovari.jpg').click();
+        button(host, 'Put B2.jpg back').click();
+        expect(area.calls.filter((call) => !call.startsWith('open'))).toEqual(['leaveOut 4', 'putBack 5']);
+        expect(await axeViolations(host)).toEqual([]);
+    });
+
+    it('happyPath_noSheetWaitsByHandSoNoNote', async () => {
+        const { host } = await page(tilesView());
+        await settled(host);
+        expect(deepText(host)).not.toContain('by itself');
+    });
+
     it('badPath_aPointerLiftedOutsideTheGridMovesNothing', async () => {
         const { host, area } = await page(tilesView());
         await settled(host);

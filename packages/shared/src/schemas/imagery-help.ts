@@ -7,7 +7,7 @@
 import { z } from 'zod';
 
 import { sha256Schema } from './firestore-common.js';
-import { LEFT_OUT_REASONS, stitchLayoutSchema } from './imagery-tiles.js';
+import { LEFT_OUT_REASONS, stitchLayoutSchema, waitsForTiles } from './imagery-tiles.js';
 import { plainText } from './primitives.js';
 
 export { LEFT_OUT_REASONS } from './imagery-tiles.js';
@@ -61,7 +61,12 @@ export type Stitched = z.infer<typeof stitchedSchema>;
 export interface RestitchInput {
     readonly origin?: string | undefined;
     readonly state: string;
-    readonly help?: { readonly reason?: string; readonly stitched?: Pick<Stitched, 'method' | 'leftOutCount'> | undefined } | undefined;
+    readonly help?:
+        | {
+              readonly reason?: string;
+              readonly stitched?: (Pick<Stitched, 'method' | 'leftOutCount'> & { readonly layout?: unknown }) | undefined;
+          }
+        | undefined;
 }
 
 /** Pieces left out of an overview mosaic. */
@@ -82,7 +87,7 @@ const RELAYOUT_STATES: ReadonlySet<string> = new Set(['published', 'awaiting_app
 
 /** Parked for points (low confidence, "states no scale", ...), not for its tiles: the tile wizard is not open to it. */
 function parkedForPoints(version: Pick<RestitchInput, 'state' | 'help'>): boolean {
-    return version.state === 'needs_gcps' && version.help?.reason !== 'layout-check';
+    return version.state === 'needs_gcps' && !waitsForTiles(version.help);
 }
 
 /**
@@ -108,6 +113,6 @@ export interface HelpFlags {
  * (its 18 KB budget).
  */
 export function helpFlagsOf(version: RestitchInput): HelpFlags {
-    const layoutCheck = version.state === 'needs_gcps' && version.help?.reason === 'layout-check';
+    const layoutCheck = version.state === 'needs_gcps' && waitsForTiles(version.help);
     return { layoutCheck, restitchable: restitchable(version), relayoutable: relayoutable(version) };
 }

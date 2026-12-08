@@ -11,6 +11,7 @@ import {
     ownerSheetsOf,
     placeAt,
     placedCount,
+    leaveOut,
     putBack,
     sheetAt,
     sheetsOf,
@@ -89,6 +90,19 @@ describe('the draft of the sheets', () => {
         const out = changeAt(sheetsOf(sample()), { row: 0, col: 1 }, notPart);
         expect(firstEmpty(out, GRID)).toEqual({ row: 0, col: 1 });
         expect(sheetAt(putBack(out, 1, GRID), { row: 0, col: 1 })?.index).toBe(1);
+    });
+
+    it('happyPath_aSheetLeftOutIsKeptOutOnPurpose', () => {
+        const out = changeAt(sheetsOf(sample()), { row: 0, col: 1 }, () => ({ out: 'no-frame' }));
+        const kept = leaveOut(out, 1);
+        expect(kept.find((sheet) => sheet.index === 1)?.out).toBe('not-part');
+        expect(ownerSheetsOf(kept).find((sheet) => sheet.index === 1)?.out).toBe('not-part');
+    });
+
+    it('badPath_aSheetInTheGridOrUnknownIsNotLeftOut', () => {
+        const sheets = sheetsOf(sample());
+        expect(leaveOut(sheets, 0)).toBe(sheets);
+        expect(leaveOut(sheets, 99)).toBe(sheets);
     });
 
     it('badPath_aFullGridTakesNothingBack', () => {

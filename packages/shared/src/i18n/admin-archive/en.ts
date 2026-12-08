@@ -107,7 +107,7 @@ export const en: Readonly<Record<AdminArchiveKey, string>> = {
     'adminArchive.state.cancelled': 'Cancelled',
     'adminArchive.help.no-path': 'there is no automatic path for this kind of map yet',
     'adminArchive.help.low-confidence': 'the match is not certain',
-    'adminArchive.help.frame-not-found': "the sheets' frame was not found",
+    'adminArchive.help.frame-not-found': 'some sheets wait for you to place them by hand',
     'adminArchive.help.no-scale': 'the map has no scale',
     'adminArchive.help.archive-missing': 'the computer no longer finds the files',
     'adminArchive.help.off-place': 'it would land outside the city, off its scale or away from the map on the site: place a few points.',

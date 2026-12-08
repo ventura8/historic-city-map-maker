@@ -21,7 +21,7 @@ import { plainText } from './primitives.js';
  * Why a part is not in the stitched picture: no frame on the sheet, no edge or overlap shared with the others, a blank page, marked
  * "not part of this map" by the owner, or no seam found to its neighbours.
  */
-export const LEFT_OUT_REASONS = ['no-frame', 'no-join', 'blank', 'not-part', 'no-seam'] as const;
+export const LEFT_OUT_REASONS = ['no-frame', 'no-join', 'blank', 'not-part', 'no-seam', 'no-name'] as const;
 
 export type LeftOutReason = (typeof LEFT_OUT_REASONS)[number];
 
@@ -260,7 +260,7 @@ export type HelpItemCode = (typeof HELP_ITEM_CODES)[number];
 export interface HelpVersionInput {
     readonly id: string;
     readonly state: string;
-    readonly help?: { readonly reason: string } | undefined;
+    readonly help?: (TilesWaitInput & { readonly reason: string }) | undefined;
 }
 
 /** One row of the queue: the version, what it asks, and the page that answers it. */
@@ -270,8 +270,26 @@ export interface HelpQueueItem {
     readonly page: 'tiles' | 'georef';
 }
 
+/** What says whether a version's help waits for its tiles: why it waits, and the stitched picture's layout when it has one. */
+export interface TilesWaitInput {
+    readonly reason?: string | undefined;
+    readonly stitched?: { readonly layout?: unknown } | undefined;
+}
+
+/**
+ * The help the tile-import wizard answers: `layout-check`, or `frame-not-found` with a layout (an automatic layout whose sheets have no
+ * frame found, or no name the grid read, waits for a person to place each in its cell or to go on without it; M20 §19, 2026-12-08:
+ * the wizard said such a series "no longer waits for its tiles" and offered no way on).
+ */
+export function waitsForTiles(help: TilesWaitInput | undefined): boolean {
+    if (help === undefined) {
+        return false;
+    }
+    return help.reason === 'layout-check' || (help.reason === 'frame-not-found' && help.stitched?.layout !== undefined);
+}
+
 function helpItemOf(version: HelpVersionInput): HelpQueueItem {
-    return version.help?.reason === 'layout-check'
+    return waitsForTiles(version.help)
         ? { versionId: version.id, code: 'layoutCheck', page: 'tiles' }
         : { versionId: version.id, code: 'needsPoints', page: 'georef' };
 }

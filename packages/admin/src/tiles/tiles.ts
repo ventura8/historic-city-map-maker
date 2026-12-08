@@ -5,7 +5,15 @@
  * draft; sends it for the real preview (`imagery.saveLayout` with `preview`) or on to points (`imagery.saveLayout`, or
  * `imagery.acceptLayout` when nothing changed).
  */
-import { FIRESTORE_PATHS, isId, layerVersionDocSchema, type LayerVersionDoc, type Stitched, type StitchLayout } from '@hcm/shared';
+import {
+    FIRESTORE_PATHS,
+    isId,
+    layerVersionDocSchema,
+    type LayerVersionDoc,
+    type Stitched,
+    type StitchLayout,
+    waitsForTiles,
+} from '@hcm/shared';
 import type { TilesIntentsPort, TilesViewState } from '@hcm/ui/admin';
 
 import type { AreaModule, AreaStore } from '../content/areas.js';
@@ -28,9 +36,9 @@ function waitingLayout(version: LayerVersionDoc): (Stitched & { readonly layout:
     return stitched?.layout === undefined ? undefined : { ...stitched, layout: stitched.layout };
 }
 
-/** The stitched picture of a series parked with `layout-check`. */
+/** The stitched picture of a series parked for its tiles (`layout-check`, or `frame-not-found` with a layout: `waitsForTiles`). */
 function waitingStitched(version: LayerVersionDoc): Stitched | undefined {
-    return version.state === 'needs_gcps' && version.help?.reason === 'layout-check' ? version.help.stitched : undefined;
+    return version.state === 'needs_gcps' && waitsForTiles(version.help) ? version.help?.stitched : undefined;
 }
 
 /** A refused call as the page shows it (`callImagery` rejects with a `CallableFailure` only). */

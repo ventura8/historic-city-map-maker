@@ -34,8 +34,8 @@ export function tilesText(lang: 'ro' | 'en', key: AdminTilesKey, params: Readonl
     return translateAdminTiles(lang, key, params);
 }
 
-function layoutFile(revision: number, quality: Quality, noSeam = false): Record<string, unknown> {
-    const sheets = sample.sheets.map((sheet, index) => (noSeam && index === 3 ? { ...sheet, out: 'no-seam' } : sheet));
+function layoutFile(revision: number, quality: Quality, out: 'no-seam' | 'no-frame' | null = null): Record<string, unknown> {
+    const sheets = sample.sheets.map((sheet, index) => (out !== null && index === 3 ? { ...sheet, out } : sheet));
     return { ...sample, sheets, revision, quality };
 }
 
@@ -66,12 +66,19 @@ function versionOf(world: ContentWorld, revision: number, quality: Quality): Rec
 /** The layout's files: `layout.json` unless `withLayout` is false, and the three pictures. */
 async function storeFiles(world: ContentWorld, revision: number, quality: Quality, options: SeriesOptions): Promise<void> {
     if (options.withLayout ?? true) {
-        const file = layoutFile(revision, quality, options.noSeam ?? false);
+        const file = layoutFile(revision, quality, outOf(options));
         await store(world, 'layout.json', Buffer.from(JSON.stringify(file)), 'application/json');
     }
     await store(world, 'thumbs.jpg', await grey(640, 128, 170), 'image/jpeg');
     await store(world, 'seams.jpg', await grey(512, 512, 150), 'image/jpeg');
     await store(world, 'stitched.jpg', await grey(590, 395, 190), 'image/jpeg');
+}
+
+function outOf(options: SeriesOptions): 'no-seam' | 'no-frame' | null {
+    if (options.noFrame === true) {
+        return 'no-frame';
+    }
+    return options.noSeam === true ? 'no-seam' : null;
 }
 
 export interface SeriesOptions {
@@ -80,6 +87,8 @@ export interface SeriesOptions {
     readonly withLayout?: boolean;
     /** True: the pipeline left the sheet of row 2, column 2 out for no seam (M20 §19.17). */
     readonly noSeam?: boolean;
+    /** True: no frame was found on the sheet of row 2, column 2; the series waits with `frame-not-found` for a person (2026-12-08). */
+    readonly noFrame?: boolean;
 }
 
 /** The series' job as the worker leaves it parked for the owner: waiting with its version, `place` done. */
@@ -106,7 +115,12 @@ export async function seedWaitingSeries(world: ContentWorld, options: SeriesOpti
     await seedCity(world, AT);
     await seedWaitingJob(world);
     await storeFiles(world, 2, quality, options);
-    await world.emulators.setDocument(`cities/${world.city}/layerVersions/${SERIES}`, versionOf(world, 2, quality));
+    const version = versionOf(world, 2, quality);
+    const help = { ...(version['help'] as Record<string, unknown>), reason: 'frame-not-found' };
+    await world.emulators.setDocument(
+        `cities/${world.city}/layerVersions/${SERIES}`,
+        options.noFrame === true ? { ...version, help } : version,
+    );
 }
 
 /** What the worker leaves after placing the series again: a newer layout (`revision`), its job and version waiting with it again. */

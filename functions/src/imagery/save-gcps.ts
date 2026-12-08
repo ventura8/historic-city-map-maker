@@ -14,6 +14,7 @@ import {
     type Georef,
     type JobDoc,
     type LayerVersionDoc,
+    waitsForTiles,
 } from '@hcm/shared';
 
 import type { VerifiedCaller } from '../api/access.js';
@@ -107,7 +108,7 @@ export function requireWaiting(version: LayerVersionDoc | undefined, job: JobDoc
 
 /** `apiError.imagery.layoutWaits` for a series whose tiles wait for the owner (`help.reason` `layout-check`). */
 function refuseWaitingTiles(version: LayerVersionDoc): void {
-    if (version.help?.reason === 'layout-check') {
+    if (waitsForTiles(version.help)) {
         throw new ApiError('apiError.imagery.layoutWaits');
     }
 }

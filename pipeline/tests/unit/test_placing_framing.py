@@ -18,6 +18,7 @@ from hcm_pipeline.placing import (
     framing,
     fullres,
     fullres_parts,
+    grid,
     layout_files,
     owner_layout,
     sheetnames,
@@ -172,8 +173,9 @@ def test_bad_path_a_framed_series_names_its_sheet_without_a_frame_and_keeps_a_bl
     assert not parts[5].frame
     grid = sheetnames.grid_of([name for name, _path in named], 1.0)
     assert autostitch.initial_out(parts, grid)[4] == autostitch.NO_FRAME
-    # The owner's layout places the unframed sheet: it is still named, while the sheet the owner marked out stays theirs.
-    sheets: list[dict[str, object]] = [{"index": index, "row": 0, "col": index, "turn": 0, "flip": False} for index in range(5)]
+    # The owner's layout leaves the unframed sheet out (not named): it is still named, while the sheet the owner marked out stays
+    # theirs (a sheet the owner puts in a cell by hand is placed: `test_happy_path_an_unframed_sheet_the_owner_put_in_its_cell_is_placed`).
+    sheets: list[dict[str, object]] = [{"index": index, "row": 0, "col": index, "turn": 0, "flip": False} for index in range(4)]
     sheets.append({"index": 5, "row": 1, "col": 0, "turn": 0, "flip": False, "out": "not-part"})
     plan = owner_layout.owner_plan(named, owner_layout.Answer(0, tuple(sheets), (), False, {}))
     assert plan.out == {4: autostitch.NO_FRAME, 5: owner_layout.NOT_PART}
@@ -193,7 +195,8 @@ def test_happy_path_an_owner_layout_goes_on_without_its_unframed_sheet_named(wor
     Lesson of 2026-11-24: one sheet with no neat line held the owner's checked layout (and the points saved on it) at
     frame-not-found; the owner's layout is placed without it, the sheet named in the log and in leftOut."""
     ctx, _names = _framed_context(world, tmp_path)
-    sheets = [{"index": index, "row": index // 2, "col": index % 2, "turn": 0, "flip": False} for index in range(4)]
+    # The owner left the unframed sheet (index 3) in Sheets left out: the answer does not name it.
+    sheets = [{"index": index, "row": index // 2, "col": index % 2, "turn": 0, "flip": False} for index in range(3)]
     answer = {"revision": 2, "sheets": sheets, "seams": [], "preview": False, "by": "u-owner", "at": "2026-11-24T00:00:00Z"}
     ctx.update_version({"help": {"reason": "low-confidence", "layoutAnswer": answer}})
 
@@ -201,8 +204,24 @@ def test_happy_path_an_owner_layout_goes_on_without_its_unframed_sheet_named(wor
     GridPlacer().place(ctx)
 
     assert dig(world.version(), "help", "reason") != autoplace.FRAME_NOT_FOUND
-    assert any(autoplace.UNFRAMED_DROPPED.format(count=1, total=4) in line for line in world.log_lines())
+    dropped = autoplace.UNFRAMED_DROPPED.format(count=1, total=4, names="B2.png")
+    assert any(dropped in line for line in world.log_lines())
     assert series_of(ctx).sheets[3].name == "B2.png"
+
+
+def test_happy_path_an_unframed_sheet_the_owner_put_in_its_cell_is_placed(world: PipelineWorld, tmp_path: Path) -> None:
+    """Scenarios: S-P20-HAPPY-BYHAND-SHEET
+
+    2026-12-08: a sheet with no frame found waited with no way on; the owner puts it in its cell by hand in the tile wizard and the
+    layout places it, nothing dropped."""
+    ctx, names = _framed_context(world, tmp_path)
+    sheets = [{"index": index, "row": index // 2, "col": index % 2, "turn": 0, "flip": False} for index in range(4)]
+    answer = owner_layout.Answer(2, tuple(sheets), (), False, {})
+
+    plan = owner_layout.owner_plan([(name, originals(ctx) / name) for name in names], answer)
+
+    assert 3 not in plan.out
+    assert plan.cells[3] == (1, 1)
 
 
 def test_bad_path_an_automatic_layout_with_a_sheet_unframed_waits_with_it_named_and_its_parts_kept(
@@ -216,7 +235,7 @@ def test_bad_path_an_automatic_layout_with_a_sheet_unframed_waits_with_it_named_
 
     assert isinstance(result, Waiting)
     assert dig(world.version(), "help", "reason") == autoplace.FRAME_NOT_FOUND
-    assert dig(world.version(), "help", "note") == framing.UNFRAMED.format(count=1, total=4)
+    assert dig(world.version(), "help", "note") == autoplace.NOTE_BY_HAND.format(count=1, total=4, names="B2.png")
     stitched = dig(world.version(), "help", "stitched")
     assert isinstance(stitched, dict)
     assert stitched["leftOut"] == [{"name": "B2.png", "reason": autostitch.NO_FRAME}]
@@ -255,3 +274,25 @@ def test_happy_path_framed_sheets_abut_unless_their_strong_seams_step_less_than_
     assert autostitch.abutting([abut, below, weak], cell)
     assert autostitch.abutting([weak], cell)
     assert not autostitch.abutting([overlap, Seam(2, 3, "below", 0.0, 68.0, 0.9, 1.0, "strong")], cell)
+
+
+def test_bad_path_a_grid_series_with_a_sheet_named_by_its_street_goes_to_the_tile_wizard(world: PipelineWorld, tmp_path: Path) -> None:
+    """Scenarios: S-P20-BAD-NAMELESS-SHEET
+
+    2026-12-08: a sheet whose name gives no cell is named in the log and laid out for a person, never dropped without a word."""
+    names = ["Seria 1/A.png", "Seria 1/A1.png", "Seria 2/A.png", "Seria 2/pta lahovari.png"]
+    ctx = series_context(world, tmp_path, names, {"class": "grid", "encoding": "grey"})
+    for index, name in enumerate(names):
+        _write(originals(ctx) / name, _sheet(index * 10, LEFT + index * 3, TOP + index * 2, framed=True))
+
+    GridPlacer().place(ctx)
+
+    logged = grid.NAMELESS.format(count=1, total=4, names="pta lahovari.png")
+    assert any(logged in line for line in world.log_lines())
+
+
+def test_happy_path_a_long_list_of_names_is_cut_with_how_many_more() -> None:
+    names = [f"s{index}" for index in range(autoplace.NAMES_LOGGED + 2)]
+
+    assert autoplace.names_of(names).endswith(", s29 and 2 more")
+    assert autoplace.names_of(["a", "b"]) == "a, b"

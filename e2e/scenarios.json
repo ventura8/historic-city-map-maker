@@ -24923,6 +24923,28 @@
             "notes": "The review of 2026-11-13 (W1). Test: e2e/admin/specs/imagery/tiles.spec.ts; functions/test/imagery/save-gcps.test.ts; Vitest packages/ui/test/admin/imagery/tiles-link.test.ts."
         },
         {
+            "id": "S-A-HAPPY-TILE-WIZARD-BYHAND",
+            "behaviour": "A141",
+            "area": "admin",
+            "path": "happy",
+            "title": "A sheet with no frame found is put in its cell by hand and the series goes on with it",
+            "asserts": "a series waiting with frame-not-found and a layout opens the tile wizard (not 'no longer waits'); a note names the sheet and both ways on; Put back puts it in its cell; the hand-off's layoutAnswer names it at its cell; the pipeline places a no-frame sheet the owner put in a cell",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-08. Tests: e2e/admin/specs/imagery/tiles.spec.ts; packages/shared/test/schemas/help-queue.test.ts; pipeline/tests/unit/test_placing_framing.py."
+        },
+        {
+            "id": "S-A-BAD-TILE-WIZARD-BYHAND",
+            "behaviour": "A141",
+            "area": "admin",
+            "path": "bad",
+            "title": "A sheet with no frame found or no name read is left out on purpose and the series goes on without it",
+            "asserts": "the wizard opens for frame-not-found (no notWaiting text), the note names the sheets; Go on without <name> marks it not-part; the hand-off's layoutAnswer carries it as not-part; a frame-not-found without a layout still goes to the points",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-08. Tests: e2e/admin/specs/imagery/tiles.spec.ts; packages/admin/test/tiles/tiles.test.ts; packages/ui/test/admin/tiles/tiles-page.test.ts."
+        },
+        {
             "id": "S-A150-HAPPY-FUNNEL-ORDER",
             "behaviour": "A150",
             "area": "admin",
@@ -28199,6 +28221,28 @@
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "M20 §23. Tests: pipeline/tests/unit/test_local_imports.py."
+        },
+        {
+            "id": "S-P20-HAPPY-BYHAND-SHEET",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A sheet the owner put in its cell by hand is placed, though no frame was found on it",
+            "asserts": "owner_plan with the unframed sheet answered at a cell -> not out, at that cell; a plan's rows as folders and columns as files (Seria 11/C1) give each sheet its cell",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-08. Tests: pipeline/tests/unit/test_placing_framing.py, test_placing_sheetnames.py."
+        },
+        {
+            "id": "S-P20-BAD-NAMELESS-SHEET",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A sheet named only by its street or landmark goes to Help calibrate, never dropped without a word",
+            "asserts": "Seria 11/pta lahovari among read names -> unread and nameless, initial_out no-name; a grid series with such a sheet logs the count and the names and is laid out for the tile wizard; a long name list is cut with how many more; folders whose files mostly give no column are no cadastral grid",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-08 (plan cadastral 1911-1914, ~24 of 124 sheets). Tests: pipeline/tests/unit/test_placing_sheetnames.py, test_placing_framing.py."
         },
         {
             "id": "S-A236-HAPPY-IMPORT",

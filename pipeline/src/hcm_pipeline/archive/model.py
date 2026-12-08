@@ -31,7 +31,7 @@ ARCHIVE_PLACE_METHODS: Final = ("embedded", "grid", "atlas", "pieces", "match", 
 STITCH_METHODS: Final = ("grid", "atlas", "pieces", "single", "overview", "names", "owner")
 # Why a part is left out of the stitched picture, and how many of them `help.stitched.leftOut` names (`LEFT_OUT_REASONS`,
 # `STITCHED_LEFT_OUT_MAX` of @hcm/shared; the shared contract since 2026-11-12, lesson 579).
-LEFT_OUT_REASONS: Final = ("no-frame", "no-join", "blank", "not-part", "no-seam")
+LEFT_OUT_REASONS: Final = ("no-frame", "no-join", "blank", "not-part", "no-seam", "no-name")
 STITCHED_LEFT_OUT_MAX: Final = 200
 # A stitched picture's width and height at most (`stitchedSchema` of @hcm/shared): GDAL's raster limit. A real mosaic may be wider
 # than 100,000 px (the 1911-1914 cadastral plan, about 130,000 px, 2026-12-07); parts laid far apart are refused by their coverage.

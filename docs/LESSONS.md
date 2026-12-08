@@ -5195,3 +5195,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: `imagery.queueLocalReplace` accepted any name and nothing removed an item; a computer pressed by its person still took a copied series when no calm computer was free, handed it back when paused (which clears the copy), and counted as a peer to share with.
 - Fix: names checked against the city's computers (refusal names them), `imagery.removeLocalReplace` with Remove on the card, `calmForArchive` in `worker.claim`, governor-held computers left out of `available` in `archive-share.ts`, and an owner-paused computer claims no replacement. Rows: S-A236-BAD-QUEUE-COMPUTER, S-A236-*-REMOVE*, S-A120-BAD-ARCHIVE-PRESSED, S-A236-BAD-CLAIM-PAUSED.
 - **A name that must match another machine's is picked or checked against the names that exist, and every queued item has a way out.**
+
+### 885. A wait the pipeline writes must be one the admin opens (2026-12-08)
+
+- Seen (2026-12-08, live admin): an archive series parked with `frame-not-found` opened the tile wizard's address, which said the series no longer waited for its tiles; nothing led on. The plan cadastral 1911-1914 also lost about 24 of 124 sheets named only by a street (`Seria 11/pta lahovari`) without a word.
+- Cause: the pipeline's `autoplace.wait_unframed` wrote `frame-not-found` with a layout, while the admin, the functions and the Help queue accepted only `layout-check`; the grid by names dropped every sheet no grammar read and only counted them.
+- Fix: one shared test `waitsForTiles` (admin store, `layout-wait.ts`, `save-gcps.ts`, the Help queue, the version page); the wizard names the sheets with Put back and Go on without it; a `no-name` left-out reason, the rows-as-folders grid in `sheetnames`, and the grid path sends such series to the wizard with the names logged. Rows: S-A-HAPPY/BAD-TILE-WIZARD-BYHAND, S-P20-HAPPY-BYHAND-SHEET, S-P20-BAD-NAMELESS-SHEET.
+- **Every help reason the pipeline writes has a page that answers it, decided by one shared function, and a sheet left out is always named.**

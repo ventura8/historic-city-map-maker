@@ -38,6 +38,8 @@ PAIRWISE_MAX: Final = 400
 PRINTED_ORDER: Final = 0
 SIDES: Final = (("right", 0, 1), ("below", 1, 0))
 NO_FRAME: Final = "no-frame"
+# A sheet whose name gives no cell where most names do (`Seria 11/pta lahovari`): a person places it (2026-12-08).
+NO_NAME: Final = "no-name"
 Cell = tuple[int, int]
 
 
@@ -241,7 +243,8 @@ def initial_out(parts: Sequence[Part], grid: sheetnames.NameGrid) -> dict[int, s
     """The sheets kept out from the start: the blank pages, the foreign sheets the names did not read, and the sheets of a framed
     series whose own frame was not found (`no-frame`: named in Help calibrate, never mosaicked with their margins)."""
     blank = {part.index: "blank" for part in parts if part.blank}
-    return blank | {index: "no-join" for index in grid.unread} | unframed_out(parts)
+    unread = {index: NO_NAME if index in grid.nameless else "no-join" for index in grid.unread}
+    return blank | unread | unframed_out(parts)
 
 
 def _on_cells(plan: Plan, seams: Sequence[Seam], named_places: bool) -> bool:

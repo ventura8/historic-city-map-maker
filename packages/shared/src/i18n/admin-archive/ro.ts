@@ -107,7 +107,7 @@ export const ro = {
     'adminArchive.state.cancelled': 'Anulată',
     'adminArchive.help.no-path': 'încă nu există o cale automată pentru acest fel de hartă',
     'adminArchive.help.low-confidence': 'potrivirea nu e sigură',
-    'adminArchive.help.frame-not-found': 'chenarul foilor nu a fost găsit',
+    'adminArchive.help.frame-not-found': 'unele foi așteaptă să le așezi de mână',
     'adminArchive.help.no-scale': 'harta nu are scară',
     'adminArchive.help.archive-missing': 'calculatorul nu mai găsește fișierele',
     'adminArchive.help.off-place': 'ar ajunge în afara orașului, la altă scară sau departe de harta de pe site: pune câteva puncte pe ea.',

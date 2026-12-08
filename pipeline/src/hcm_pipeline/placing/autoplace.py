@@ -14,9 +14,8 @@ from typing import Final
 
 from hcm_pipeline.jobs import JobContext, StepResult, Waiting
 from hcm_pipeline.placing import fullres, fullres_parts
-from hcm_pipeline.placing.autostitch import CANVAS_MAX_PX, NO_FRAME, Proposal, propose
+from hcm_pipeline.placing.autostitch import CANVAS_MAX_PX, NO_FRAME, NO_NAME, Proposal, propose
 from hcm_pipeline.placing.canvas_window import Canvas, render
-from hcm_pipeline.placing.framing import UNFRAMED
 from hcm_pipeline.placing.layout_files import publish_layout, revision_of
 from hcm_pipeline.placing.raster_io import read_working
 from hcm_pipeline.placing.series import SeriesJob, Sheet
@@ -29,7 +28,14 @@ LAYOUT_CHECK: Final = "layout-check"
 FRAME_NOT_FOUND: Final = "frame-not-found"
 OWNER: Final = "owner"
 UNFRAMED_DROPPED: Final = (
-    "{count} of {total} sheets have no neat line found: the owner's layout is placed without them (listed as no-frame)"
+    "{count} of {total} sheets have no neat line found or no place in their name: the owner's layout is placed without them ({names})"
+)
+# Sheets a person places by hand (2026-12-08): no neat line found, or a name that gives no cell among named ones.
+BY_HAND: Final = (NO_FRAME, NO_NAME)
+NAMES_LOGGED: Final = 30
+NOTE_BY_HAND: Final = (
+    "{count} of {total} sheets could not be placed by themselves: open Help calibrate, put each in its cell by hand, or go on without"
+    " it. Sheets: {names}"
 )
 NOTE_CHECK: Final = "The pages' layout needs your check: open Help calibrate, move the pages that are off, then accept the layout."
 
@@ -75,10 +81,10 @@ def mosaicked(ctx: JobContext, series: SeriesJob, proposal: Proposal, methods: t
     """The layout mosaicked and placed as one map (`methods`: how it is placed, how it was stitched); its picture kept when it waits.
     With sheets of a framed series unframed, an automatic layout waits for them (`wait_unframed`); the owner's layout goes on without
     them, named in the log and in `leftOut` (lesson of 2026-11-24: one sheet held the owner's checked layout and saved points)."""
-    unframed = sum(reason == NO_FRAME for reason in proposal.left_out.values())
+    unframed = len(by_hand(proposal))
     if unframed and methods[1] != OWNER:
         return wait_unframed(ctx, series, proposal, (methods[1], unframed), revision)
-    _note_dropped(ctx, unframed, len(series.sheets))
+    _note_dropped(ctx, proposal, len(series.sheets))
     path, placed, longest = _canvas(ctx, proposal, CANVAS, CANVAS_MAX_PX, series.colour)
     result = place_map(ctx, series, drawn_of(path, methods[1], longest, framed=False), methods[0], placed)
     if isinstance(result, Waiting):
@@ -86,10 +92,23 @@ def mosaicked(ctx: JobContext, series: SeriesJob, proposal: Proposal, methods: t
     return result
 
 
-def _note_dropped(ctx: JobContext, unframed: int, total: int) -> None:
-    """The owner's layout goes on without its sheets that have no neat line: the log names how many (`leftOut` names them)."""
-    if unframed:
-        ctx.log.info(UNFRAMED_DROPPED.format(count=unframed, total=total), ctx.step)
+def by_hand(proposal: Proposal) -> list[str]:
+    """The names of the sheets left out for a person to place (`BY_HAND`), in the parts' order."""
+    parts = proposal.plan.parts
+    return [PurePosixPath(parts[index].name).name for index, reason in sorted(proposal.left_out.items()) if reason in BY_HAND]
+
+
+def names_of(names: Sequence[str]) -> str:
+    """At most `NAMES_LOGGED` names, then how many more."""
+    more = len(names) - NAMES_LOGGED
+    return ", ".join(names[:NAMES_LOGGED]) + (f" and {more} more" if more > 0 else "")
+
+
+def _note_dropped(ctx: JobContext, proposal: Proposal, total: int) -> None:
+    """The owner's layout goes on without the sheets left for a person: the log names them (`leftOut` too)."""
+    names = by_hand(proposal)
+    if names:
+        ctx.log.info(UNFRAMED_DROPPED.format(count=len(names), total=total, names=names_of(names)), ctx.step)
 
 
 def wait_unframed(
@@ -98,9 +117,14 @@ def wait_unframed(
     """Sheets of a framed series without a confident neat line (`unframed`: how the layout was stitched, how many): a preview of the
     others, those named in `leftOut` as `no-frame`, and the version waiting with `frame-not-found` (never placed without them)."""
     method, count = unframed
-    ctx.log.info(f"{count} of {len(series.sheets)} sheets have no neat line found: they wait in Help calibrate", ctx.step)
+    names = names_of(by_hand(proposal))
+    ctx.log.info(
+        f"{count} of {len(series.sheets)} sheets have no neat line found or no place in their name ({names}): they wait in Help calibrate"
+        " to be placed by hand",
+        ctx.step,
+    )
     path, _placed, _longest = _canvas(ctx, proposal, PREVIEW, PREVIEW_PX, series.colour)
-    note = UNFRAMED.format(count=count, total=len(series.sheets))
+    note = NOTE_BY_HAND.format(count=count, total=len(series.sheets), names=names)
     return wait_stitched(ctx, _stitched(ctx, proposal, path, method, revision), FRAME_NOT_FOUND, note, canvas=path)
 
 

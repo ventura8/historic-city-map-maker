@@ -8,6 +8,7 @@ import {
     carriedShift,
     changeAt,
     mirrored,
+    leaveOut,
     notPart,
     placeAt,
     putBack,
@@ -38,7 +39,9 @@ function grid(state: TilesViewState): { readonly rows: number; readonly cols: nu
     return { rows: state.rows, cols: state.cols };
 }
 
-function sheetEdits(host: TilesHost): Pick<TilesIntentsPort, 'select' | 'shift' | 'place' | 'rotate' | 'flip' | 'takeOut' | 'putBack'> {
+function sheetEdits(
+    host: TilesHost,
+): Pick<TilesIntentsPort, 'select' | 'shift' | 'place' | 'rotate' | 'flip' | 'takeOut' | 'putBack' | 'leaveOut'> {
     // The sheet carried by Shift and the arrows, while nothing else changed the sheets.
     let carry: Carry | null = null;
     const at = (change: (sheet: DraftSheet) => Partial<DraftSheet>): void => {
@@ -69,6 +72,9 @@ function sheetEdits(host: TilesHost): Pick<TilesIntentsPort, 'select' | 'shift' 
         },
         putBack: (index) => {
             host.setSheets(putBack(host.sheets, index, grid(host.state)));
+        },
+        leaveOut: (index) => {
+            host.setSheets(leaveOut(host.sheets, index));
         },
     };
 }
