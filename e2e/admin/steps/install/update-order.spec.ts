@@ -167,3 +167,57 @@ test(
         consoleErrors.takeMatching(/setup-analyticsConfig/);
     },
 );
+
+async function expectPipelineBuild(page: Page, upstream: UpstreamControl): Promise<void> {
+    await expect(async () => {
+        await page.clock.fastForward(10_000);
+        expect(await buildsOf(upstream, 'pipeline')).toHaveLength(1);
+    }).toPass({ timeout: 30_000 });
+}
+
+test.describe('Reload during the server build', () => {
+    test.beforeEach(async ({ page, lang, consent, inputBudget, upstream, adminWorld }) => {
+        await seedBothBehind(page, adminWorld.emulators, adminWorld.accounts.owner.uid);
+        await page.goto(adminPath(lang, 'setup/deploy'));
+        const setup = new SetupPage(page, lang);
+        const update = (await setup.show('deploy')).getByRole('button', { name: setupText(lang, 'adminSetup.install.updateAction') });
+        await withConsent(page, consent, update, inputBudget.flow('updateMap', 1), inputBudget.flow('updateMapConsent', 1));
+        await expect.poll(async () => (await buildsOf(upstream, 'server')).length).toBe(1);
+        await upstream.scenario('cloud-build.start', 'browser');
+        await recordsSettled(page);
+        await page.reload();
+        const pipeline = await setup.show('pipeline');
+        await setup.expectState('pipeline', 'pending');
+        await expect(pipeline).toContainText(setupText(lang, 'adminSetup.install.waitsForSignIn'));
+    });
+
+    test(
+        'Continue before the server finishes',
+        { tag: ['@S-A56-HAPPY-RELOAD-HELD'] },
+        async ({ page, lang, consent, inputBudget, upstream, consoleErrors }) => {
+            const pipeline = new SetupPage(page, lang).open('pipeline');
+            expect(await buildsOf(upstream, 'pipeline')).toHaveLength(0);
+            const proceed = pipeline.getByRole('button', { name: shellText(lang, 'adminShell.session.continue') });
+            await withConsent(page, consent, proceed, inputBudget.flow('followContinue', 1), inputBudget.flow('followContinueConsent', 1));
+            await expect(pipeline).toContainText(setupText(lang, 'adminSetup.install.waitsForServer'));
+            expect(await buildsOf(upstream, 'pipeline')).toHaveLength(0);
+            await upstream.scenario('cloud-build.finish', 'browser');
+            await expectPipelineBuild(page, upstream);
+            consoleErrors.takeMatching(/setup-analyticsConfig/);
+        },
+    );
+
+    test(
+        'Continue after the server finishes',
+        { tag: ['@S-A56-BAD-RELOAD-HELD'] },
+        async ({ page, lang, consent, inputBudget, upstream, consoleErrors }) => {
+            const pipeline = new SetupPage(page, lang).open('pipeline');
+            await upstream.scenario('cloud-build.finish', 'browser');
+            expect(await buildsOf(upstream, 'pipeline')).toHaveLength(0);
+            const proceed = pipeline.getByRole('button', { name: shellText(lang, 'adminShell.session.continue') });
+            await withConsent(page, consent, proceed, inputBudget.flow('followContinue', 1), inputBudget.flow('followContinueConsent', 1));
+            await expectPipelineBuild(page, upstream);
+            consoleErrors.takeMatching(/setup-analyticsConfig/);
+        },
+    );
+});

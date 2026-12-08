@@ -343,13 +343,11 @@ The state of a target, `InstallState` (`packages/shared/src/schemas/install.ts`,
 **Addendum 2026-11-12 (the update order).** The pipeline used to be submitted beside the server. On 2026-11-09 its build
 finished first: the job `raster-pipeline` ran the new image, so `worker.image` handed it to the local worker, whose claims
 the old server refused until its own build caught up. Update the map now holds the pipeline, like the site, until the
-server it submitted has settled installed (`packages/admin/src/setup/install.ts`, `#afterServerTargets`); a stopped server
+server it submitted has settled installed (`packages/admin/src/setup/install.ts`, `HeldInstallTargets`); a stopped server
 releases neither, and each card keeps Update the map. Installing a new map (Install the server) still submits both at
 once: no worker is paired before the server exists. The order is kept by the admin tab that clicked: the pipeline and
-the site are submitted from that tab once its look at the server's build sees it installed, with the live token. If the
-tab is closed during the server's build, or the token has expired by the time it looks again, the server's update still
-finishes on Google's side, the pipeline and the site are not submitted, and their cards offer Update the map again (the
-local worker keeps the old image meanwhile: safe, but a second click). An update started outside the admin (GitHub
+the site are submitted from that tab once its look at the server's build sees it installed, with the live token. The tab keeps the approved targets in session storage for this project and admin release. After a reload, a live
+look at the server resumes them in order. Without Google permission, their cards show Waiting and offer Continue. An update started outside the admin (GitHub
 Actions) has no such guard; the server-side one is proposed in `DECISIONS-for-review.md` §187.
 S-A56-HAPPY-UPDATE-AFTER-SERVER, S-A56-BAD-UPDATE-SERVER-STOPPED.
 
@@ -359,7 +357,7 @@ pipeline stayed on 62c7179, its card silent, so every computer kept the old proc
 froze on their last look until Check again; it now says so on the card (`adminSetup.install.followPaused`) and offers
 Continue, whose consent restarts every card's watch (`InstallFlowDeps.paused`); (2) a server seen in while the page held
 no live token dropped the pipeline's and the site's update with an info log line; they now stay held
-(`#afterServerTargets`), their cards say why with Continue (`adminSetup.install.waitsForSignIn`), and the next token's
+(`HeldInstallTargets`), their cards say why with Continue (`adminSetup.install.waitsForSignIn`), and the next token's
 look at the server submits them (Continue on the pipeline's card looks at the server first); a server that stopped says
 so on their cards (`adminSetup.install.serverStopped`, kept until the target builds again or is in place); (3) a refused
 submit (`apiError.install.adminOutdated` when the admin was redeployed while the server built) was shown inside a card

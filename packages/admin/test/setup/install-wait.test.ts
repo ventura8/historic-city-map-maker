@@ -129,6 +129,54 @@ describe("Update the map: the pipeline's update survives a token that ran out (2
     });
 });
 
+it('updates a pipeline recorded as installed at a release older than the installed server', async () => {
+    const world = behindWorld();
+    world.ctx.update((state) => ({
+        ...state,
+        install: {
+            ...state.install,
+            server: { ...state.install.server, state: 'installed', installedRelease: ADMIN_RELEASE },
+            pipeline: { ...state.install.pipeline, state: 'installed', installedRelease: '0.9.0' },
+        },
+    }));
+    world.harness.google.grant('cloudPlatform');
+    await world.cards.updateMap('pipeline');
+    expect(submitted(world)).toEqual(['pipeline']);
+    world.cards.dispose();
+});
+
+describe('reloading Setup while the server is building', () => {
+    it.each([true, false])('keeps the approved targets across a reload with live permission = %s', async (live) => {
+        const world = behindWorld();
+        world.harness.google.grant('cloudPlatform');
+        world.cards.watch(['site']);
+        await flush();
+        await updateBoth(world);
+        world.cards.dispose();
+        if (!live) {
+            world.harness.google.drop();
+        }
+        const state = initialSetupState(world.harness.host, 'normal');
+        const ctx = createSetupContext(world.harness.deps, createSetupStore(state));
+        const cards = createInstallCards(ctx, () => Promise.resolve());
+        cards.watch(['server', 'pipeline', 'site']);
+        await flush();
+        for (const target of ['pipeline', 'site'] as const) {
+            expect(ctx.state().steps[target]).toMatchObject({ state: 'pending', needsContinue: !live });
+        }
+        expect(submitted(world)).toEqual(['server']);
+        world.server.done = true;
+        if (live) {
+            await world.harness.clock.advance(10_000);
+        } else {
+            await cards.recheck('pipeline');
+        }
+        await flush();
+        expect(submitted(world)).toEqual(['server', 'pipeline', 'site']);
+        cards.dispose();
+    });
+});
+
 describe('a refused pipeline update is never hidden under a done chip (2026-11-14)', () => {
     it('badPath_anAdminRedeployedWhileTheServerBuiltShowsTheReasonWithAnAttentionChip', async () => {
         const world = behindWorld();

@@ -103,22 +103,29 @@ function fromRecord(view: InstallTargetView, record: InstallRecord, bundle: Bund
     };
 }
 
-function chipOf(view: InstallTargetView): ServiceState {
+function chipOf(view: InstallTargetView, message: string | undefined): ServiceState {
+    if (message === 'adminSetup.install.waitsForSignIn' || message === 'adminSetup.install.waitsForServer') {
+        return 'pending';
+    }
     return INSTALL_CHIP[view.state];
 }
 
 /** `state` with the recorded targets that are newer than what the cards saw (the pipeline's and site's chips with them). */
 export function withRecordedInstall(state: SetupState, recorded: SetupInstall | undefined): SetupState {
+    if (recorded === undefined) {
+        return state;
+    }
     return TARGETS.reduce((current, target) => {
-        const record = recorded?.[target];
+        const record = recorded[target];
         const view = current.install[target];
         if (record === undefined || !newer(record, view)) {
             return current;
         }
         const next = fromRecord(view, record, { release: current.install.release, time: current.install.releaseTime });
         const installed = { ...current, install: { ...current.install, [target]: next } };
+        const step = INSTALL_STEP_OF[target];
         return target === 'server'
             ? installed
-            : withStep(installed, INSTALL_STEP_OF[target], { state: chipOf(next), checkedAt: next.checkedAt });
+            : withStep(installed, step, { state: chipOf(next, current.steps[step].error?.key), checkedAt: next.checkedAt });
     }, state);
 }

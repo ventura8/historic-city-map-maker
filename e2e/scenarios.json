@@ -13050,6 +13050,28 @@
             "notes": "2026-11-12: the pipeline's build finished first and the local worker's claims on the new image were refused until the server caught up (DECISIONS-for-review.md, the last section). Test: e2e/admin/steps/install/update-order.spec.ts; packages/admin/test/setup/install.test.ts."
         },
         {
+            "id": "S-A56-HAPPY-RELOAD-HELD",
+            "behaviour": "A56",
+            "area": "admin",
+            "path": "happy",
+            "title": "Reload during a server build and restore Google permission before it finishes",
+            "asserts": "The pipeline waits for the server and starts once the approved release is installed.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "e2e/admin/steps/install/update-order.spec.ts and packages/admin/test/setup/install-wait.test.ts."
+        },
+        {
+            "id": "S-A56-BAD-RELOAD-HELD",
+            "behaviour": "A56",
+            "area": "admin",
+            "path": "bad",
+            "title": "Reload during a server build and leave Google permission paused",
+            "asserts": "The pipeline card shows Waiting and Continue after reload. The server finishes alone until Continue starts the held update.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "e2e/admin/steps/install/update-order.spec.ts and packages/admin/test/setup/install-wait.test.ts."
+        },
+        {
             "id": "S-A56-BAD-UPDATE-SERVER-STOPPED",
             "behaviour": "A56",
             "area": "admin",

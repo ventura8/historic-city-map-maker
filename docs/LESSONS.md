@@ -5258,3 +5258,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: `autostitch.tiles_of` rounded `span * factor` up after a floating-point product landed just above the cap (85 px scaled by 13 / 85).
 - Fix: each canvas side is bounded by the cap after rounding up; `test_canvas_size_respects_the_limit_after_rounding` covers both orientations.
 - **Bound an integer size after rounding, not only the factor before it.**
+
+### 891. Reloading Setup lost the imagery update while the server built (2026-12-08)
+
+- Seen (2026-12-08, twice): the server updated while step d3 showed Done and the local worker kept the old pipeline image.
+- Cause: Update the map held the pipeline and site targets only in the tab's memory (`#afterServerTargets`); a reload or a missing Google token dropped them silently.
+- Fix: `HeldInstallTargets` (`packages/admin/src/setup/install-held.ts`) keeps them in the tab's session storage for the project and admin release; a fresh look at the installed server starts them, and without Google permission their cards show Waiting with Continue; a pipeline older than the installed server counts as due. Rows S-A56-HAPPY-RELOAD-HELD, S-A56-BAD-RELOAD-HELD.
+- **A step that waits for another build is remembered outside the page that started it, and never shows Done while it waits.**
