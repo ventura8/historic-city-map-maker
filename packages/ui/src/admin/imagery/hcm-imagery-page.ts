@@ -33,7 +33,6 @@ import { chunkLoader, chunkTemplate } from './orders/lazy-card.js';
 import { APPROVAL_MAP_CHUNK } from './lazy-version.js';
 import { workView } from './work-list.js';
 import { imageryFunnels } from './imagery-funnels.js';
-import { makeLiveParams } from './make-live-question.js';
 
 export const HCM_IMAGERY_PAGE_TAG = 'hcm-imagery-page';
 
@@ -355,7 +354,7 @@ class HcmImageryPage extends AreaPage<ImageryViewState, ImageryIntentsPort> {
         const texts = QUESTIONS[question ?? 'reject'];
         const { locale } = context;
         const usd = usdOf(context.view, locale);
-        const params = question === 'makeLive' ? makeLiveParams(locale, context.view.version) : { usd };
+        const params = question === 'makeLive' ? makeLiveParams(context) : { usd };
         const actions = answers(context.intents, () => {
             context.go([]);
         });
@@ -393,6 +392,11 @@ function archiveReport(context: ImageryContext, archiveId: string): TemplateResu
 /** M20: the Upload view (Import local files) or an archive's report is on screen. */
 function showsArchive(view: ImageryViewState): boolean {
     return view.tab === 'upload' || view.detail?.kind === 'archive';
+}
+
+/** Put back this version: the question's words, from the version page's chunk (loaded: its button is in it). */
+function makeLiveParams(context: ImageryContext): Readonly<Record<string, string>> {
+    return APPROVAL_MAP_CHUNK.loaded()?.makeLiveParams(context.locale, context.view.version) ?? {};
 }
 
 /** The open version's overage cost in dollars, for the Pay question, as the Pay button writes it. */
