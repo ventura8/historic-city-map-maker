@@ -10,11 +10,13 @@ import type { ImageryContext } from '../context.js';
 import type { VersionPagePort, VersionViewPort } from '../imagery-port.js';
 import { chunkLoader, chunkTemplate, type ChunkLoader } from '../orders/lazy-card.js';
 import type { lowResolutionBlock } from '../low-resolution.js';
+import type { resolutionDetails } from '../resolution-details.js';
 import type { recalibrateCard } from './recalibrate-card.js';
 
 export interface RecalibrateChunk {
     readonly recalibrateCard: typeof recalibrateCard;
     readonly lowResolutionBlock: typeof lowResolutionBlock;
+    readonly resolutionDetails: typeof resolutionDetails;
 }
 
 export const RECALIBRATE_CHUNK: ChunkLoader<RecalibrateChunk> = chunkLoader(async () => import('./recalibrate-card.js'));
@@ -51,4 +53,13 @@ export function lazyLowResolution(
 ): TemplateResult {
     const measured = version.origin === 'archive' && version.nativeResolution !== undefined;
     return measured ? chunkTemplate(context, chunk, (loaded) => loaded.lowResolutionBlock(context.locale, version, disabled)) : EMPTY;
+}
+
+/** A version's native resolution on its page (`../resolution-details.ts`), once the chunk is in (a loading line before). */
+export function lazyResolutionDetails(
+    context: ImageryContext,
+    version: VersionViewPort,
+    chunk: ChunkLoader<RecalibrateChunk> = RECALIBRATE_CHUNK,
+): TemplateResult {
+    return chunkTemplate(context, chunk, (loaded) => loaded.resolutionDetails(context.locale, version));
 }

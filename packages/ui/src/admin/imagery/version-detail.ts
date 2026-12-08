@@ -27,8 +27,7 @@ import { liveJoin, versionMark } from './join/live-join.js';
 import { lazyMakeLive } from './lazy-make-live.js';
 import { lazyJoin } from './join/lazy-card.js';
 import { notFoundPane } from './not-found.js';
-import { lazyRecalibrate } from './recalibrate/lazy-recalibrate.js';
-import { resolutionDetails } from './resolution-details.js';
+import { lazyRecalibrate, lazyResolutionDetails } from './recalibrate/lazy-recalibrate.js';
 import { versionRunAgain } from './run-again.js';
 import { logs } from './version-logs.js';
 import { when, withValue } from './when.js';
@@ -485,7 +484,7 @@ function body(shown: Shown): TemplateResult {
     const { locale } = context;
     const reconnecting = page.version.reconnecting || page.job.reconnecting;
     return html`<div class="pane" data-version=${page.id} data-state=${stateOf(version, job)}>
-        ${heading(shown)} ${withValue(version, (known) => resolutionDetails(locale, known))} ${reconnectingStatus(locale, reconnecting)}
+        ${heading(shown)} ${withValue(version, (known) => lazyResolutionDetails(context, known))} ${reconnectingStatus(locale, reconnecting)}
         ${progress(locale, job)} ${failure(shown)}
         <div class="actions">
             ${pictureButton(shown)} ${retryButton(shown)} ${locateButton(shown)} ${fixTilesButton(shown)}
