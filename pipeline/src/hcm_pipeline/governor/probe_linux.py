@@ -127,11 +127,15 @@ def cpu_temp(root: Path) -> tuple[float | None, str | None]:
     return hottest if hottest is not None else (None, None)
 
 
+def _crit(path: Path) -> float:
+    """One `temp*_crit` in degrees Celsius; 0 when unreadable."""
+    return (_int(read_text(path)) or 0) / MILLI
+
+
 def _crits(folder: Path) -> list[float]:
     if read_text(folder / "name") not in CPU_HWMONS:
         return []
-    values = (_int(read_text(path)) or 0 for path in folder.glob("temp*_crit"))
-    return [value / MILLI for value in values if value > 0]
+    return [value for value in map(_crit, folder.glob("temp*_crit")) if value > 0]
 
 
 def cpu_hot(root: Path) -> float | None:
