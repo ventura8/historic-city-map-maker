@@ -5279,3 +5279,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: a low checkpoint error only says the pairs agree, not that they are in the city; the approval card's city guard warned in the admin, but neither `imagery.approve` nor the automatic approval policy checked the position.
 - Fix: `positionDistance` (`functions/src/imagery/approval.ts`, on `outsideDistanceKm` beside `landsInCity` in `packages/shared/src/schemas/autogcp.ts`) holds an out-of-city version from automatic approval, and `imagery.approve` refuses it with `apiError.imagery.outsideCity` (the distance in km) unless the city's owner confirms **Publish anyway** (`acceptOutside`); the card names the distance and links to the version's points, and an editor is told the owner decides. Rows S-A17-HAPPY-PUBLISH-POSITION, S-A17-BAD-PUBLISH-POSITION.
 - **A position check belongs on the server's approval path, automatic and manual, not only on the page that shows it.**
+
+### 894. Seeded `queued` jobs without `retryAt` raced with `imagery-dispatch` (2026-12-08)
+
+- Seen: `e2e/admin/specs/imagery/jobs.spec.ts` failed now and then on `@S-A186-HAPPY-HEAVY-QUIET` and `@S-A120-HAPPY-ARCHIVE-HOLDER-JOBS`: the seeded `quiet` (`layer-join`) job turned `failed` and the `away` (`archive-holder`) job lost its `waitReason`.
+- Cause: both tests seeded `status: 'queued'` jobs without a `retryAt`, so the `imagery-dispatch` trigger saw them as due and ran `dispatchJoin` (failing `quiet` for missing parts) or `dispatchByPlace` (rewriting `archive-holder` to `worker`).
+- Fix: the seeded `queued` jobs carry `retryAt: RETRY_AT`, as the file's `WAITS` seeds do.
+- **A job seeded as `queued` to show a wait sets a future `retryAt` (or `dispatchAt`), or the dispatcher changes it first.**

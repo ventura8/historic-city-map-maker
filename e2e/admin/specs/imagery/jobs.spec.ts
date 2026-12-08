@@ -354,7 +354,7 @@ test(
     async ({ page, lang, content }) => {
         await seedCity(content, AT);
         const join = { type: 'layer-join', params: { parts: [{ layerId: 'aerial-1974' }] }, layerId: 'aerial-1974', versionId: 'quiet' };
-        const queued = { status: 'queued', runOn: 'local', attempt: 0, createdBy: content.uid };
+        const queued = { status: 'queued', runOn: 'local', attempt: 0, retryAt: RETRY_AT, createdBy: content.uid };
         await seedJob(content, 'quiet', { ...join, ...queued, waitReason: 'heavy-quiet' }, AT);
         await seedJob(content, 'plain', { ...IMPORT, ...queued, versionId: 'plain', waitReason: 'worker' }, AT);
         await seedJob(content, 'deletion', { type: 'layer-delete', params: { layerId: 'old' }, ...queued, dispatchAt: RETRY_AT }, AT);
@@ -389,7 +389,7 @@ test(
     async ({ page, lang, content }) => {
         await seedCity(content, AT);
         const series = { type: 'archive-series', params: { archiveId: 'ar-1', seriesId: 's-0123456789ab' }, layerId: 'aerial-1974' };
-        const queued = { status: 'queued', runOn: 'local', attempt: 0, createdBy: content.uid, localOnly: true };
+        const queued = { status: 'queued', runOn: 'local', attempt: 0, retryAt: RETRY_AT, createdBy: content.uid, localOnly: true };
         await seedJob(content, 'away', { ...series, ...queued, versionId: 'away', waitReason: 'archive-holder', waitHost: 'NUC' }, AT);
         await seedJob(content, 'nameless', { ...series, ...queued, versionId: 'nameless', waitReason: 'archive-holder' }, AT);
         await seedJob(content, 'copy', { ...series, ...queued, versionId: 'copy', waitReason: 'archive-copy' }, AT);
