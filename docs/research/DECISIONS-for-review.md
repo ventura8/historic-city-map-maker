@@ -7514,7 +7514,7 @@ rows are in `scripts/ci/check_bundle_budget.py`.
 
 ## 275. Imagery chunk back within its budget without raising it (2026-12-08) — APPLIED
 
-Put back this version (lesson 888) took `imagery` to 21.1 of 21 KB; on origin it was already at about 21.0. No budget rose (the
+Put back this version (lesson 889) took `imagery` to 21.1 of 21 KB; on origin it was already at about 21.0. No budget rose (the
 coordinator, 2026-12-08: no relaxing). Two pieces left the chunk as lazy chunks of their own, each with a new row in
 `scripts/ci/check_bundle_budget.py`: Work's cancelled versions (`cancelled-list`, fetched only when there are any, budget 1) and the
 live version read beside a superseded one (`live-version`, via `packages/admin/src/imagery/live-follow.ts`, budget 1). The put-back

@@ -1,5 +1,5 @@
 /**
- * Put back this version (lesson 759, follow-up of 2026-12-08, lesson 888): beside a superseded version the version page reads the
+ * Put back this version (lesson 759, follow-up of 2026-12-08, lesson 889): beside a superseded version the version page reads the
  * version its layer shows now (the layer's `currentVersion`), so the question before `imagery.makeLive` names both and their
  * checkpoint errors.
  */

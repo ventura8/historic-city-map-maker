@@ -1,5 +1,5 @@
 /**
- * Put back this version (lesson 888): the reader of the layer's live version (`live-version.ts`) as a chunk of its own, fetched the
+ * Put back this version (lesson 889): the reader of the layer's live version (`live-version.ts`) as a chunk of its own, fetched the
  * first time a superseded version opens, so the Imagery chunk keeps its room.
  */
 import type { ContentServices } from '../content/services.js';

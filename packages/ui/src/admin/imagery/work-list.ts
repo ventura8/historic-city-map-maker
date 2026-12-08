@@ -114,7 +114,7 @@ export function workView(context: ImageryContext): TemplateResult {
     ${cancelledOrNone(context)}`;
 }
 
-/** t130: the cancelled versions' group as a chunk of its own (lesson 888: room in the Imagery chunk), fetched only when there are any. */
+/** t130: the cancelled versions' group as a chunk of its own (lesson 889: room in the Imagery chunk), fetched only when there are any. */
 export const CANCELLED_CHUNK = chunkLoader(async () => import('./cancelled-list.js'));
 
 function cancelledOrNone(context: ImageryContext): TemplateResult {
