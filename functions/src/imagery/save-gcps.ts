@@ -155,14 +155,30 @@ async function resumeIn(transaction: DocumentTransaction, resume: Resume): Promi
     return { jobId: version.jobId, versionId: request.versionId, resumed: true };
 }
 
-/** Where the points go: the waiting job itself, or a new rendition of the version. */
-async function save(deps: SaveGcpsDeps, caller: VerifiedCaller, request: Request, version: LayerVersionDoc): Promise<Response> {
-    const georef = refitted(request);
-    if (version.state === 'needs_gcps') {
-        return deps.documents.transaction((transaction) =>
-            resumeIn(transaction, { request, georef, by: caller.uid, now: deps.clock.now() }),
-        );
+/**
+ * The version that may store points without starting a run: one waiting for points (not a layout check). A published or
+ * awaiting-approval version keeps the points its tiles were made with; new points there go through a new rendition.
+ */
+function requireSaveable(version: LayerVersionDoc | undefined): LayerVersionDoc {
+    if (version?.state !== 'needs_gcps') {
+        throw new ApiError('apiError.imagery.versionState');
     }
+    refuseWaitingTiles(version);
+    return version;
+}
+
+/** Stores the fitted points on the waiting version without changing its state or queuing any job (`saveOnly: true`). */
+async function savePointsIn(transaction: DocumentTransaction, resume: Resume): Promise<Response> {
+    const { request, georef } = resume;
+    const versionPath = FIRESTORE_PATHS.layerVersion(request.cityId, request.versionId);
+    const version = requireSaveable(await transaction.get(versionPath, layerVersionDocSchema));
+    const crop = request.crop === undefined ? {} : { crop: request.crop };
+    await transaction.set(versionPath, layerVersionDocSchema, { ...version, georef, ...crop, ...stampOf(resume.by, resume.now) });
+    return { jobId: version.jobId, versionId: request.versionId, resumed: false };
+}
+
+/** A new `regeoref` job and version for a published or awaiting-approval version. */
+async function regeoref(deps: SaveGcpsDeps, caller: VerifiedCaller, request: Request, version: LayerVersionDoc): Promise<Response> {
     if (!REGEOREF_FROM.has(version.state)) {
         throw new ApiError('apiError.imagery.versionState');
     }
@@ -171,7 +187,7 @@ async function save(deps: SaveGcpsDeps, caller: VerifiedCaller, request: Request
         cityId: request.cityId,
         base: version,
         origin: 'regeoref',
-        georef,
+        georef: refitted(request),
         ...crop,
         by: caller.uid,
         ...(request.fullResolution === true ? { fullResolution: true } : {}),
@@ -179,6 +195,16 @@ async function save(deps: SaveGcpsDeps, caller: VerifiedCaller, request: Request
         recalibration: { route: 'manual' },
     });
     return { ...started, resumed: false };
+}
+
+/** Where the points go: stored on the version (`saveOnly`), the waiting job itself, or a new rendition of the version. */
+async function save(deps: SaveGcpsDeps, caller: VerifiedCaller, request: Request, version: LayerVersionDoc): Promise<Response> {
+    if (request.saveOnly === true || version.state === 'needs_gcps') {
+        const resume = { request, georef: refitted(request), by: caller.uid, now: deps.clock.now() };
+        const write = request.saveOnly === true ? savePointsIn : resumeIn;
+        return deps.documents.transaction((transaction) => write(transaction, resume));
+    }
+    return regeoref(deps, caller, request, version);
 }
 
 async function imagerySaveGcps(deps: SaveGcpsDeps, caller: VerifiedCaller, request: Request): Promise<Response> {

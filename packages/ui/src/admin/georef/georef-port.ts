@@ -196,6 +196,8 @@ export interface GeorefIntentsPort {
     togglePreview(show: boolean): void;
     setPane(pane: 'scan' | 'map'): void;
     save(): Promise<boolean>;
+    /** Stores the pairs on the version without starting a run. */
+    savePoints?(): Promise<boolean>;
     /** M16: the points placed since the page opened, snapped into a new version of a published or waiting one. */
     snap(): Promise<boolean>;
     /** M20 §24: Exclude sheet, or bring it back. */

@@ -38,6 +38,8 @@ export const ja: Readonly<Partial<Record<AdminGeorefKey, string>>> = {
         'このバージョンのマップは読み込まれませんでした：プレビューには、ペアの位置合わせが表示されます。',
     'adminContent.georef.snapped': '位置合わせ中です。新しいバージョンがまもなく公開されます。',
     'adminContent.georef.saving': '保存中…',
+    'adminContent.georef.savePoints': 'ポイントを保存',
+    'adminContent.georef.savedPoints': '処理を開始せずにポイントを保存しました。',
     'adminContent.georef.savedResumed': '位置合わせポイントを保存しました: 処理を継続します。',
     'adminContent.georef.savedNew':
         '位置合わせが完了しました。新しいバージョンが処理されます。それまでの間、レイヤーは現在のタイルを保持します。',

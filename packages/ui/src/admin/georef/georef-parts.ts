@@ -210,12 +210,29 @@ function snapButton(context: GeorefContext): TemplateResult {
         : html``;
 }
 
+/** Save points is off while nothing changed, a save runs, the fit is refused or nothing may be written. */
+function savePointsOff(context: GeorefContext): boolean {
+    const { view } = context;
+    return context.locked || !view.dirty || view.saving || view.fit.refusal !== null;
+}
+
+function savePointsButton(context: GeorefContext): TemplateResult {
+    const { locale, view, intents } = context;
+    // Only a version waiting for points keeps them without a run; a published one makes a new rendition on Save.
+    if ((view.sheet !== undefined && view.sheet !== null) || view.version?.state !== 'needs_gcps') {
+        return html``;
+    }
+    return html`<hcm-button variant="outlined" icon="check" ?disabled=${savePointsOff(context)} @click=${() => void intents?.savePoints?.()}
+        >${contentText(locale, 'adminContent.georef.savePoints')}</hcm-button
+    >`;
+}
+
 function saveButtons(context: GeorefContext): TemplateResult {
     const { locale, view, intents } = context;
     return html`<hcm-button variant="filled" icon="check" ?disabled=${saveOff(context)} @click=${() => void intents?.save()}
             >${contentText(locale, view.saving ? 'adminContent.georef.saving' : 'adminContent.georef.save')}</hcm-button
         >
-        ${snapButton(context)}
+        ${savePointsButton(context)} ${snapButton(context)}
         <hcm-button
             variant="text"
             icon="undo"

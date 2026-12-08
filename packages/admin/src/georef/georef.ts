@@ -26,7 +26,7 @@ import { PairHistory } from './history.js';
 import { moveGeo, movePixel, roundPixel, samePairs, unsaved, withPair, type GeoPosition, type PixelPosition } from './pairs.js';
 import { georefIntentsOf, type GeorefIntentActions } from './intents.js';
 import { ANIMATION_FRAME, linkedPanesOf, type FrameScheduler, type LinkedPanes } from './link.js';
-import { saveGeoref, snapGeoref, type PersistHost } from './persist.js';
+import { saveGeoref, savePointsGeoref, snapGeoref, type PersistHost } from './persist.js';
 import { SheetDoc } from './sheet-doc.js';
 import { dropGone, dropped, putBack, type MovingHost } from './moving.js';
 import { PlacingMark } from './placing.js';
@@ -219,7 +219,7 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
             showSuggestions: () => {
                 this.#showSuggestions();
             },
-            save: () => this.#save(),
+            save: (pointsOnly) => (pointsOnly === true ? savePointsGeoref(this.#persistHost()) : this.#save()),
             snap: () => this.#snap(),
             excludeSheet: (excluded) => this.#doc.exclude(excluded),
             listSheets: () => this.#doc.list(),

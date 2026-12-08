@@ -306,6 +306,8 @@ export interface GeorefIntents {
     setArea(area: MapArea | null): void;
     /** `imagery.saveGcps`: true when the job was queued (the page opens the version). */
     save(): Promise<boolean>;
+    /** `imagery.saveGcps` with `saveOnly: true`: stores the pairs on the version without starting a processing run. */
+    savePoints(): Promise<boolean>;
     /** M16: Snap my points (`snap.ts`). */
     snap(): Promise<boolean>;
     /** M20 §24: Exclude sheet (or bring it back) on the sheet being fitted; true when the server took it. */

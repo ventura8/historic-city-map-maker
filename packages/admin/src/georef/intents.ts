@@ -50,7 +50,8 @@ export interface GeorefIntentActions {
     setReference(kind: ReferenceKind): void;
     warp(): void;
     showSuggestions(): void;
-    save(): Promise<boolean>;
+    /** `pointsOnly`: store the pairs on the waiting version without starting a run (Save points). */
+    save(pointsOnly?: boolean): Promise<boolean>;
     snap(): Promise<boolean>;
 }
 
@@ -190,8 +191,10 @@ function linkIntents(actions: GeorefIntentActions): Pick<GeorefIntents, 'setLink
     };
 }
 
-function referenceIntents(actions: GeorefIntentActions): Pick<GeorefIntents, 'setOsmStreets' | 'setBase'> {
+function referenceIntents(actions: GeorefIntentActions): Pick<GeorefIntents, 'setOsmStreets' | 'setBase' | 'searchPlaces' | 'nudgeMap'> {
     return {
+        searchPlaces: (query, signal) => actions.map.places(query, signal),
+        nudgeMap: (dx, dy) => actions.map.nudgeSelected(dx, dy),
         setOsmStreets: (visible) => {
             const port = actions.map.port;
             const map = port === null ? null : nativeMap(port);
@@ -231,6 +234,7 @@ function pageIntents(actions: GeorefIntentActions): Pick<GeorefIntents, PageInte
             actions.cell.update({ pane });
         },
         save: () => actions.save(),
+        savePoints: () => actions.save(true),
         snap: () => actions.snap(),
         excludeSheet: (excluded) => actions.excludeSheet(excluded),
         listSheets: () => actions.listSheets(),
@@ -256,14 +260,12 @@ function pageIntents(actions: GeorefIntentActions): Pick<GeorefIntents, PageInte
         zoomBy: (delta) => {
             actions.map.zoomBy(delta);
         },
-        searchPlaces: (query, signal) => actions.map.places(query, signal),
         goToPlace: (center) => {
             actions.map.goTo(center);
         },
         setMapFocus: (focused) => {
             actions.map.setCrosshair(focused);
         },
-        nudgeMap: (dx, dy) => actions.map.nudgeSelected(dx, dy),
     };
 }
 

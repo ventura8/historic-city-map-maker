@@ -39,7 +39,7 @@ function requestOf(host: PersistHost): ImageryRequest<'imagery.saveGcps'> | null
     return plain === null || ring === null ? plain : { ...plain, crop: ring };
 }
 
-/** Saves the current pairs; returns whether the callable accepted them. */
+/** Saves the current pairs and starts or resumes processing; returns whether the callable accepted them. */
 export async function saveGeoref(host: PersistHost): Promise<boolean> {
     const request = requestOf(host);
     if (request === null) {
@@ -63,6 +63,37 @@ export async function saveGeoref(host: PersistHost): Promise<boolean> {
         host.history.clear();
         host.cell.update({ saving: false, dirty: false, canUndo: false, saved: answer.versionId, area: null, areaTool: false });
         host.services.notify({ key: answer.resumed ? 'adminContent.georef.savedResumed' : 'adminContent.georef.savedNew' });
+        return true;
+    } catch (error) {
+        host.cell.update({ saving: false, refusal: refusalOf(error) });
+        return false;
+    }
+}
+
+/** Saves the current pairs on the version without starting a run; the page stays open. */
+export async function savePointsGeoref(host: PersistHost): Promise<boolean> {
+    const request = requestOf(host);
+    if (request === null) {
+        return false;
+    }
+    const sheet = host.cell.state.sheet;
+    if (sheet !== null) {
+        return saveSheet(host, {
+            cityId: request.cityId,
+            versionId: request.versionId,
+            sheetId: sheet.id,
+            transform: request.transform,
+            gcps: request.gcps,
+        });
+    }
+    host.cell.update({ saving: true, refusal: null });
+    try {
+        await callImagery(host.services.callables, 'imagery.saveGcps', { ...request, saveOnly: true });
+        host.setBase({ pairs: host.cell.state.pairs, transform: request.transform });
+        host.setOwn(null);
+        host.history.clear();
+        host.cell.update({ saving: false, dirty: false, canUndo: false, area: null, areaTool: false });
+        host.services.notify({ key: 'adminContent.georef.savedPoints' });
         return true;
     } catch (error) {
         host.cell.update({ saving: false, refusal: refusalOf(error) });

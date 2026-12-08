@@ -34,6 +34,8 @@ export const ar: Readonly<Partial<Record<AdminGeorefKey, string>>> = {
     'adminContent.georef.mapUnavailable': 'لم يتم تحميل خريطة هذه النسخة: تعرض المعاينة مدى تطابق الأزواج.',
     'adminContent.georef.snapped': 'يتم الآن مطابقة النقاط التي حددتها: سيتم توفير نسخة جديدة قريبًا.',
     'adminContent.georef.saving': 'يتم الحفظ…',
+    'adminContent.georef.savePoints': 'حفظ النقاط',
+    'adminContent.georef.savedPoints': 'تم حفظ النقاط دون بدء المعالجة.',
     'adminContent.georef.savedResumed': 'تم حفظ النقاط: يستمر المعالجة.',
     'adminContent.georef.savedNew': 'تم حفظ النقاط: يتم الآن معالجة نسخة جديدة، وستحتفظ الطبقة بمربعات الخريطة الخاصة بها حتى ذلك الحين.',
     'adminContent.georef.addingHint': 'انقر على الصورة الممسوحة ضوئيًا، ثم على نفس المكان في الخريطة (أو العكس).',

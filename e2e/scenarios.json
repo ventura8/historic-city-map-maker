@@ -7941,6 +7941,28 @@
             "notes": "Milestone M3 (docs/research/M3-interfaces.md §11; owner: e2e-fakes; the integrator, 2026-10-24). Test: e2e/admin/specs/imagery/georeferencer.spec.ts. Leaving the georeferencer no longer throws (CR-M3-34). Marker parity: DECISIONS §143 (2026-11-11)."
         },
         {
+            "id": "S-A16-HAPPY-SAVE-POINTS",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "happy",
+            "title": "Save points stores pairs on the version without starting a warp run and restores them on reopen",
+            "asserts": "placing pairs and clicking Save points sends saveOnly: true to imagery.saveGcps, clears dirty state without leaving the page or queuing a job, shows the saved-points notice, and reopening the version restores the saved pairs",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/save-gcps.test.ts, packages/admin/test/georef/georef.test.ts, packages/ui/test/admin/georef/save-points.test.ts."
+        },
+        {
+            "id": "S-A16-BAD-SAVE-POINTS-TOO-FEW",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "bad",
+            "title": "Save points is disabled with too few pairs and surfaces server refusals",
+            "asserts": "fewer enabled pairs than the transform needs refuses the save; a processing, layout-check or published version is refused (a published version keeps the points its tiles were made with), the refusal banner shows and the pairs stay",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/save-gcps.test.ts, packages/admin/test/georef/georef.test.ts, packages/ui/test/admin/georef/save-points.test.ts."
+        },
+        {
             "id": "S-A16-BAD-TOO-FEW-GCPS",
             "behaviour": "A16",
             "area": "admin",

@@ -206,6 +206,8 @@ export const imagerySaveGcpsRequestSchema = z
         crop: cropRingSchema.optional(),
         /** 2026-11-24: Redraw at full resolution: the new version is warped from the originals, or fails saying they are missing. */
         fullResolution: z.boolean().optional(),
+        /** Store the pairs on the version without starting or resuming a processing run. */
+        saveOnly: z.boolean().optional(),
     })
     .refine((request) => enabledGcps(request.gcps) >= MIN_GCPS[request.transform], coded('validation.tooSmall', ['gcps']));
 

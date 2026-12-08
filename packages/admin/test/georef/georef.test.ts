@@ -554,3 +554,63 @@ describe('the georeferencer: an archive series (docs/LESSONS.md 565)', () => {
         expect(georef.state.version).toMatchObject({ state: 'processing', editable: false });
     });
 });
+
+describe('the georeferencer: save points without starting a run', () => {
+    it('happyPath_savePointsStoresPairsStaysOnPageAndRestoresOnReopen @S-A16-HAPPY-SAVE-POINTS', async () => {
+        const { map, maps } = mapWorld();
+        const { georef, callables, notices, store } = setup({ maps });
+        answer(callables, 'imagery.saveGcps', () => ({ jobId: UPLOAD, versionId: UPLOAD, resumed: false }));
+        georef.open([UPLOAD]);
+        georef.intents.attachMap(host());
+        await settle();
+
+        georef.intents.setAdding(true);
+        for (const [x, y, lng, lat] of [
+            [100, 100, 26.05, 44.48],
+            [7000, 100, 26.18, 44.48],
+            [3500, 5000, 26.11, 44.38],
+        ] as const) {
+            georef.intents.pickScan({ x, y });
+            map.clickMap([lng, lat]);
+        }
+
+        const ok = await georef.intents.savePoints();
+        expect(ok).toBe(true);
+        expect(callsOf(callables, 'imagery.saveGcps')[0]).toMatchObject({ versionId: UPLOAD, saveOnly: true });
+        expect([georef.state.dirty, georef.state.canUndo, georef.state.saved]).toEqual([false, false, null]);
+        expect(notices.at(-1)?.key).toBe('adminContent.georef.savedPoints');
+
+        const savedGcps = georef.state.pairs;
+        const doc = golden('version.needs-gcps.json');
+        store.docs.set(VERSIONS(UPLOAD), { ...doc, georef: { method: 'gcps', transform: 'affine', gcps: savedGcps } });
+        georef.close();
+        georef.open([UPLOAD]);
+        await settle();
+
+        expect(georef.state.pairs.map((each) => each.id)).toEqual(['g1', 'g2', 'g3']);
+        expect(georef.state.dirty).toBe(false);
+    });
+
+    it('badPath_savePointsRefusesTooFewPairsAndShowsServerError @S-A16-BAD-SAVE-POINTS-TOO-FEW', async () => {
+        const { map, maps } = mapWorld();
+        const { georef, callables } = setup({ maps });
+        georef.open([UPLOAD]);
+        georef.intents.attachMap(host());
+        await settle();
+
+        georef.intents.setAdding(true);
+        georef.intents.pickScan({ x: 100, y: 100 });
+        map.clickMap([26.05, 44.48]);
+        expect(await georef.intents.savePoints()).toBe(false);
+        expect(callsOf(callables, 'imagery.saveGcps')).toHaveLength(0);
+
+        georef.intents.pickScan({ x: 7000, y: 100 });
+        map.clickMap([26.18, 44.48]);
+        georef.intents.pickScan({ x: 3500, y: 5000 });
+        map.clickMap([26.11, 44.38]);
+        callables.fail('imagery.saveGcps', failure('failed-precondition', 'apiError.imagery.versionState'));
+
+        expect(await georef.intents.savePoints()).toBe(false);
+        expect(georef.state.refusal).not.toBeNull();
+    });
+});

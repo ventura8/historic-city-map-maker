@@ -572,3 +572,44 @@ describe('a redraw of a stitched series carries its layout (lesson 799)', () => 
         expect((await readJob(single, redrawn.jobId))?.params['layout']).toBeUndefined();
     });
 });
+
+describe('imagery.saveGcps with saveOnly', () => {
+    it('happyPath_saveOnlyStoresPointsOnWaitingVersionWithoutQueuingTheJob @S-A16-HAPPY-SAVE-POINTS', async () => {
+        const world = await waitingWorld();
+        const saved = pairs(6);
+
+        const response = await save(world, { versionId: PLAN, gcps: saved, saveOnly: true });
+
+        expect(response).toEqual({ jobId: PLAN, versionId: PLAN, resumed: false });
+        const version = await readVersion(world, PLAN);
+        expect(version).toMatchObject({ state: 'needs_gcps', georef: { method: 'gcps', transform: 'affine' } });
+        expect(version?.georef?.gcps.map((gcp) => gcp.id)).toEqual(saved.map((gcp) => gcp.id));
+        const untouched = await readJob(world, PLAN);
+        expect(untouched?.status).toBe('awaiting_gcps');
+    });
+
+    it('badPath_saveOnlyRefusesPublishedVersionAndKeepsItsPoints @S-A16-BAD-SAVE-POINTS-TOO-FEW', async () => {
+        const world = await publishedWorld();
+        const before = await readVersion(world, CORONA);
+
+        expect(await failureOf(save(world, { versionId: CORONA, gcps: pairs(6, 20480, 16384), saveOnly: true }))).toMatchObject({
+            code: 'failed-precondition',
+            details: { code: 'apiError.imagery.versionState' },
+        });
+        expect(await readVersion(world, CORONA)).toEqual(before);
+    });
+
+    it('badPath_saveOnlyRefusesProcessingVersionAndLayoutCheckSeries @S-A16-BAD-SAVE-POINTS-TOO-FEW', async () => {
+        const world = await waitingWorld();
+        await seedVersion(world, PLAN, { ...needsGcpsVersion(), state: 'processing' });
+        expect(await failureOf(save(world, { versionId: PLAN, gcps: pairs(6), saveOnly: true }))).toMatchObject({
+            code: 'failed-precondition',
+            details: { code: 'apiError.imagery.versionState' },
+        });
+        await seedVersion(world, PLAN, needsGcpsVersion({ help: layoutCheckVersion().help }));
+        expect(await failureOf(save(world, { versionId: PLAN, gcps: pairs(6), saveOnly: true }))).toMatchObject({
+            code: 'failed-precondition',
+            details: { code: 'apiError.imagery.layoutWaits' },
+        });
+    });
+});

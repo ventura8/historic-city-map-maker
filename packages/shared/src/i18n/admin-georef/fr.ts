@@ -35,6 +35,8 @@ export const fr: Readonly<Partial<Record<AdminGeorefKey, string>>> = {
     'adminContent.georef.snapUnavailable': 'Impossible de charger la fonction de repérage des points. Vérifiez la connexion et réessayez.',
     'adminContent.georef.mapUnavailable': "The version’s map did not load: the preview shows the pairs' fit.",
     'adminContent.georef.saving': 'Sauvegarde…',
+    'adminContent.georef.savePoints': 'Enregistrer les points',
+    'adminContent.georef.savedPoints': 'Les points ont été enregistrés sans lancer le traitement.',
     'adminContent.georef.savedResumed': 'Les points ont été sauvegardés : le traitement se poursuit.',
     'adminContent.georef.savedNew':
         'Les points ont été enregistrés : une nouvelle version est en cours de traitement, et le calque conserve ses tuiles jusqu’à ce moment.',
