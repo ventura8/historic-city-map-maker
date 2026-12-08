@@ -256,7 +256,7 @@ export const en: Readonly<Record<AdminImageryKey, string>> = {
     'adminContent.imagery.approval.gridNames': 'From sheet names, unproved on OpenStreetMap: seams {seam} (1 = perfect), {checks} checks.',
     'adminContent.imagery.approval.gridNamesApprove': 'Approve the sheet-name placement',
     'adminContent.imagery.approval.gridNamesOwner': "Only the city's owner can approve a placement from sheet names.",
-    'adminContent.imagery.approval.outsideOwner': "Only the city's owner can publish a map that lands outside the city. Ask them to check its points.",
+    'adminContent.imagery.approval.outsideOwner': 'Only the owner can publish a map outside the city. Ask them to check its points.',
     'adminContent.imagery.approval.cost': 'Publishing takes about {estimate} Mapbox compute units; {available} are left this month.',
     'adminContent.imagery.approval.over': "It does not fit this month's Mapbox budget ({available} compute units left). Choose:",
     'adminContent.imagery.approval.tilesetLimit': 'The Mapbox account is full ({limit} tilesets). Delete a layer, or use Studio.',

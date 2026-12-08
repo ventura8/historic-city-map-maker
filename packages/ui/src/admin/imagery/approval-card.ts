@@ -185,7 +185,9 @@ function ownerNote(context: ImageryContext, version: VersionViewPort): TemplateR
         return null;
     }
     if (byNames(version)) {
-        return html`<p class="note" data-state="grid-names-owner">${contentText(context.locale, 'adminContent.imagery.approval.gridNamesOwner')}</p>`;
+        return html`<p class="note" data-state="grid-names-owner">
+            ${contentText(context.locale, 'adminContent.imagery.approval.gridNamesOwner')}
+        </p>`;
     }
     return outsideDistance(context, version) === null
         ? null

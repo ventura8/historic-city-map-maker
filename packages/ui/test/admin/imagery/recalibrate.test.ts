@@ -269,7 +269,7 @@ describe('<hcm-imagery-page>: an editor and a map outside the city', () => {
         const state = imageryState({ detail: VERSION, version: versionPage({}, { ...off, output }), city: BUCHAREST });
         const { element } = await imageryPage(state, { params: ['version', VERSION.id], state: editor });
 
-        expect(deep(element, '[data-state="outside-owner"]').textContent).toContain("Only the city's owner can publish");
+        expect(deep(element, '[data-state="outside-owner"]').textContent).toContain('Only the owner can publish');
         expect(deepAll(element, 'hcm-button').map((target) => target.textContent.trim())).not.toContain('Approve and publish');
     });
 });

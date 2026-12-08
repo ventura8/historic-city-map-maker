@@ -258,7 +258,7 @@ export const ro = {
     'adminContent.imagery.approval.gridNames': 'După numele foilor, nedovedit pe OSM: îmbinări {seam} (1 = perfect), {checks} verificări.',
     'adminContent.imagery.approval.gridNamesApprove': 'Aprobă așezarea după numele foilor',
     'adminContent.imagery.approval.gridNamesOwner': 'Doar proprietarul orașului poate aproba o așezare după numele foilor.',
-    'adminContent.imagery.approval.outsideOwner': 'Doar proprietarul orașului poate publica o hartă care ajunge în afara orașului. Cere-i să verifice punctele.',
+    'adminContent.imagery.approval.outsideOwner': 'Doar proprietarul publică o hartă din afara orașului: cere-i să verifice punctele.',
     'adminContent.imagery.approval.cost': 'Publicarea folosește circa {estimate} unități de calcul Mapbox; luna asta mai sunt {available}.',
     'adminContent.imagery.approval.over': 'Nu încape în bugetul Mapbox al lunii (mai sunt {available} unități de calcul). Alege:',
     'adminContent.imagery.approval.tilesetLimit': 'Contul Mapbox e plin ({limit} seturi de dale). Șterge un strat sau folosește Studio.',
