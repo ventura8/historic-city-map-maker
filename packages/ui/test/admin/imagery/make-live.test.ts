@@ -57,8 +57,8 @@ describe('<hcm-imagery-page>: Put back this version', () => {
         const dialog = deep(element, 'hcm-confirm-dialog') as HTMLElement & { headline: string; body: string; confirmLabel: string };
         expect(dialog.headline).toBe('Put this version back on the map?');
         expect(dialog.body).toBe(
-            'The map shows KH-4A Corona, 12 July 1966 (1966-07-12) again, checkpoint error 8.2 m, instead of Plan of 1994 (1994), ' +
-                'checkpoint error 41.5 m. The one shown now is kept and can come back the same way.',
+            'Shows KH-4A Corona, 12 July 1966, 1966-07-12 (checkpoint error 8.2 m) instead of Plan of 1994, 1994 (checkpoint error 41.5 m). ' +
+                'The current one stays and can return.',
         );
         expect(dialog.confirmLabel).toBe(LABEL);
         expect(await axeViolations(element)).toEqual([]);
@@ -99,7 +99,7 @@ describe('<hcm-imagery-page>: Put back this version, the question before the lay
         click(button(element, LABEL));
         await updated(element);
         const dialog = deep(element, 'hcm-confirm-dialog') as HTMLElement & { body: string };
-        expect(dialog.body).toContain('checkpoint error not measured, instead of the version shown now, checkpoint error not measured.');
+        expect(dialog.body).toContain('(checkpoint error not measured) instead of the version shown now (checkpoint error not measured).');
     });
 });
 

@@ -117,7 +117,7 @@ const QUESTIONS = {
     // Lesson 759: the layer shows this version's tiles again; the version live now stays, superseded, and can come back the same way.
     makeLive: {
         headline: 'adminContent.imagery.confirm.makeLive',
-        body: 'adminContent.imagery.confirm.makeLiveBody',
+        body: 'adminContent.putBack.body',
         confirm: 'adminContent.imagery.makeLive',
     },
 } as const;

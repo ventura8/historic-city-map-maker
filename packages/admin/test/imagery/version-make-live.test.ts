@@ -37,7 +37,7 @@ describe('the version page: Put back this version', () => {
         const { version, store, state } = page();
         const superseded = versionDoc({ state: 'superseded' });
         store.docs.set(VERSIONS(ID), superseded);
-        store.docs.set(LAYER_PATH(String(superseded.layerId)), layerDoc({ currentVersion: 'job-1994-b' }));
+        store.docs.set(LAYER_PATH(String(superseded['layerId'])), layerDoc({ currentVersion: 'job-1994-b' }));
         store.docs.set(VERSIONS('job-1994-b'), versionDoc({ state: 'published' }));
 
         version.show(ID);
@@ -51,7 +51,7 @@ describe('the version page: Put back this version', () => {
         const { version, store, state } = page();
         const waiting = versionDoc();
         store.docs.set(VERSIONS(ID), waiting);
-        store.docs.set(LAYER_PATH(String(waiting.layerId)), layerDoc({ currentVersion: 'job-1994-b' }));
+        store.docs.set(LAYER_PATH(String(waiting['layerId'])), layerDoc({ currentVersion: 'job-1994-b' }));
         store.docs.set(VERSIONS('job-1994-b'), versionDoc({ state: 'published' }));
 
         version.show(ID);
@@ -63,7 +63,7 @@ describe('the version page: Put back this version', () => {
         const { version, store, state } = page();
         const superseded = versionDoc({ state: 'superseded' });
         store.docs.set(VERSIONS(ID), superseded);
-        store.docs.set(LAYER_PATH(String(superseded.layerId)), layerDoc());
+        store.docs.set(LAYER_PATH(String(superseded['layerId'])), layerDoc());
 
         version.show(ID);
 

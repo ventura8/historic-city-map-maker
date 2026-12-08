@@ -318,11 +318,6 @@ export const en: Readonly<Record<AdminImageryKey, string>> = {
     'adminContent.imagery.confirm.dismissBody': 'It leaves “Waiting for you” unpublished; the layer stays; you can import it again.',
     'adminContent.imagery.confirm.deleteVersion': 'Delete this version for good?',
     'adminContent.imagery.confirm.makeLive': 'Put this version back on the map?',
-    'adminContent.imagery.confirm.makeLiveBody':
-        'The map shows {chosen} again, checkpoint error {chosenError}, instead of {live}, checkpoint error {liveError}. The one shown now is kept and can come back the same way.',
-    'adminContent.imagery.confirm.makeLiveMetres': '{metres} m',
-    'adminContent.imagery.confirm.makeLiveUnmeasured': 'not measured',
-    'adminContent.imagery.confirm.makeLiveNow': 'the version shown now',
     'adminContent.imagery.confirm.deleteBody': "Its job, log and server files go for good. The map and your computer's originals stay.",
     'adminContent.imagery.confirm.resume': 'Resume processing?',
     'adminContent.imagery.confirm.resumeBody': 'Imports and publishes start again and may cost more; next month’s alert pauses them again.',

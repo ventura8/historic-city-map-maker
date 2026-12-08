@@ -320,11 +320,6 @@ export const ro = {
     'adminContent.imagery.confirm.dismissBody': 'Iese din „Așteaptă după tine” nepublicată; stratul rămâne cum este; o poți importa iar.',
     'adminContent.imagery.confirm.deleteVersion': 'Ștergi definitiv această versiune?',
     'adminContent.imagery.confirm.makeLive': 'Pui această versiune înapoi pe hartă?',
-    'adminContent.imagery.confirm.makeLiveBody':
-        'Harta arată din nou {chosen}, eroare la punctele de control {chosenError}, în locul {live}, eroare la punctele de control {liveError}. Cea arătată acum rămâne și poate reveni la fel.',
-    'adminContent.imagery.confirm.makeLiveMetres': '{metres} m',
-    'adminContent.imagery.confirm.makeLiveUnmeasured': 'nemăsurată',
-    'adminContent.imagery.confirm.makeLiveNow': 'versiunii arătate acum',
     'adminContent.imagery.confirm.deleteBody': 'Sarcina, jurnalul și fișierele de pe server dispar. Harta și originalele tale rămân.',
     'adminContent.imagery.confirm.resume': 'Reiei procesarea?',
     'adminContent.imagery.confirm.resumeBody': 'Importurile și publicările repornesc și pot costa; alerta lunii viitoare le oprește iar.',

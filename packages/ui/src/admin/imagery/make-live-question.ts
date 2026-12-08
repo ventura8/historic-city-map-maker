@@ -10,15 +10,15 @@ import { labelText, numberText } from './imagery-text.js';
 
 /** A version as the question names it: its label and its date (or year). */
 function versionName(locale: UiLocale, version: VersionViewPort): string {
-    return `${labelText(version.label, locale)} (${version.date ?? String(version.year)})`;
+    return `${labelText(version.label, locale)}, ${version.date ?? String(version.year)}`;
 }
 
 /** Its checkpoint error in metres, or that it was not measured. */
 function errorText(locale: UiLocale, version: VersionViewPort): string {
     const metres = version.georef?.checkpointRmseM ?? null;
     return metres === null
-        ? contentText(locale, 'adminContent.imagery.confirm.makeLiveUnmeasured')
-        : contentText(locale, 'adminContent.imagery.confirm.makeLiveMetres', { metres: numberText(locale, metres) });
+        ? contentText(locale, 'adminContent.putBack.unmeasured')
+        : contentText(locale, 'adminContent.putBack.metres', { metres: numberText(locale, metres) });
 }
 
 /** The version put back: empty while it is not read yet. */
@@ -32,8 +32,8 @@ function chosenParams(locale: UiLocale, chosen: VersionViewPort | null): Readonl
 function liveParams(locale: UiLocale, live: VersionViewPort | null): Readonly<Record<string, string>> {
     return live === null
         ? {
-              live: contentText(locale, 'adminContent.imagery.confirm.makeLiveNow'),
-              liveError: contentText(locale, 'adminContent.imagery.confirm.makeLiveUnmeasured'),
+              live: contentText(locale, 'adminContent.putBack.now'),
+              liveError: contentText(locale, 'adminContent.putBack.unmeasured'),
           }
         : { live: versionName(locale, live), liveError: errorText(locale, live) };
 }
