@@ -243,11 +243,14 @@ class Parsed:
 
 def parsed(series: SeriesJob) -> Parsed:
     """The sheets whose names give a cell (odd names left out), and the scheme of the first one's grammar."""
-    cells = [
-        (sheet, cell) for sheet, cell in ((sheet, parse(sheet.relative)) for sheet in series.sheets) if cell is not None and not cell.odd
-    ]
-    nameless = tuple(PurePosixPath(sheet.relative).name for sheet in series.sheets if parse(sheet.relative) is None)
-    return Parsed(cells, _scheme(cells), len(series.sheets) - len(cells), nameless)
+    read = [(sheet, parse(sheet.relative)) for sheet in series.sheets]
+    cells = [(sheet, cell) for sheet, cell in read if cell is not None and not cell.odd]
+    return Parsed(cells, _scheme(cells), len(series.sheets) - len(cells), _nameless(read))
+
+
+def _nameless(read: list[tuple[Sheet, Cell | None]]) -> tuple[str, ...]:
+    """The sheets whose names no grammar reads (a street or landmark alone)."""
+    return tuple(PurePosixPath(sheet.relative).name for sheet, cell in read if cell is None)
 
 
 def _scheme(cells: list[tuple[Sheet, Cell]]) -> CityGrid | None:
@@ -293,11 +296,8 @@ def _by_names(ctx: JobContext) -> StepResult:
     read = parsed(series)
     if read.scheme is None:
         return _wait_unplaced(ctx, series, "low-confidence", NO_SCHEME)
-    if read.nameless and read.cells:
-        # 2026-12-08 (plan cadastral 1911-1914): ~24 of 124 sheets named by a street or landmark (`Seria 11/pta lahovari`) were left
-        # out of the grid without a word. Laid out as an atlas, they wait in the tile wizard for a person to place or leave out.
-        ctx.log.info(NAMELESS.format(count=len(read.nameless), total=len(series.sheets), names=names_of(read.nameless)), ctx.step)
-        return AtlasPlacer().place(ctx)
+    if read.nameless:
+        return _nameless_to_wizard(ctx, series, read.nameless)
     rectified = framed(read.cells, read.scheme)
     if not rectified:
         return _wait_unplaced(ctx, series, "frame-not-found", NO_FRAMES)
@@ -307,6 +307,13 @@ def _by_names(ctx: JobContext) -> StepResult:
         ctx.log.info(f"only {len(rectified)} of {len(read.cells)} sheets framed: laid out as an atlas for the tile wizard", ctx.step)
         return AtlasPlacer().place(ctx)
     return _all_framed(ctx, series, rectified, read.cells, read.scheme)
+
+
+def _nameless_to_wizard(ctx: JobContext, series: SeriesJob, nameless: tuple[str, ...]) -> StepResult:
+    """2026-12-08 (plan cadastral 1911-1914): sheets named by a street or landmark alone (`Seria 11/pta lahovari`) were left out of the
+    grid without a word. Laid out as an atlas, they wait in the tile wizard for a person to place or leave out."""
+    ctx.log.info(NAMELESS.format(count=len(nameless), total=len(series.sheets), names=names_of(nameless)), ctx.step)
+    return AtlasPlacer().place(ctx)
 
 
 def _owner_laid(ctx: JobContext) -> bool:

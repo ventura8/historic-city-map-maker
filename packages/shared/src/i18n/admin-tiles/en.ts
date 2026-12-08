@@ -43,8 +43,9 @@ export const en: Readonly<Record<AdminTilesKey, string>> = {
     'adminTiles.out.not-part': 'not part of this map',
     'adminTiles.out.no-seam': 'no seam found',
     'adminTiles.out.no-name': 'its name gives no place',
-    'adminTiles.byHand':
-        'The app could not place {count} sheets by itself ({names}): it found no frame on them, or their names do not say where they go. Choose Put back and move each to its cell, or choose Go on without it.',
+    'adminTiles.byHand': 'The app could not place {count} sheets by itself: {names}.',
+    'adminTiles.byHandWhy': 'No frame was found on them, or their names do not say where they go.',
+    'adminTiles.byHandDo': 'Choose Put back and move each to its cell, or choose Go on without it.',
     'adminTiles.leaveOut': 'Go on without {name}',
     'adminTiles.sizeLabel': 'Grid size: {rows} rows, {cols} columns',
     'adminTiles.sizeHelp': 'More rows or columns than the app found? Add them, then drag sheets in. Move sheets out of a last line first.',

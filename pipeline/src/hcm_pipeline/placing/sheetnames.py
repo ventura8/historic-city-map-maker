@@ -163,12 +163,14 @@ def _folder_cell(name: str) -> Cell | None:
 def _folder_grid(names: Sequence[str]) -> NameGrid | None:
     """The sheets on a plan's rows-as-folders grid (`Seria 11/C1`) when most names read, the others unread (`no-name`, 2026-12-08: the
     1911-1914 cadastral plan's sheets named by a street or landmark were left out without a word)."""
-    read = _read_by(_folder_cell, names)
+    read = _one_a_cell(_read_by(_folder_cell, names), names)
     found = _from_zero(read) if read else {}
-    if not found or not _agreed(found, len(names)):
-        return None
-    grid = _grid(found, len(names), "name")
-    return replace(grid, nameless=grid.unread)
+    return _with_nameless(_grid(found, len(names), "name"), names) if found and _agreed(found, len(names)) else None
+
+
+def _with_nameless(grid: NameGrid, names: Sequence[str]) -> NameGrid:
+    """A second sheet of a cell (`A` and `A sos stefan c mare`) is a duplicate (`no-join`); a name with no column is for a person."""
+    return replace(grid, nameless=tuple(index for index in grid.unread if _folder_cell(names[index]) is None))
 
 
 def _parent(name: str) -> str:

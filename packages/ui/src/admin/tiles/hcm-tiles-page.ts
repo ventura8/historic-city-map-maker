@@ -151,6 +151,7 @@ class HcmTilesPage extends AreaPage<TilesViewState, TilesIntentsPort> {
             ? ''
             : html`<p class="note" role="note">
                   ${t(locale, 'adminTiles.byHand', { count: String(names.length), names: names.join(', ') })}
+                  ${t(locale, 'adminTiles.byHandWhy')} ${t(locale, 'adminTiles.byHandDo')}
               </p>`;
     }
 

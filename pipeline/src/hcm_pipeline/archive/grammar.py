@@ -37,7 +37,9 @@ _SMALL: Final = re.compile(r"-?mic(?=[1-4]$)", re.IGNORECASE)
 # A prime spelled as a word after a column letter (`13Aprim1` is 13A'1).
 _PRIME_WORD: Final = re.compile(r"(?<=[A-Z])prim(?=\d|'|$)", re.IGNORECASE)
 _FOLDER_ROW: Final = re.compile(r"^seria\s*(\d{1,2})('*)$", re.IGNORECASE)
-_FOLDER_COL: Final = re.compile(r"^([A-Z])(1)?(?:\s+(.+))?$", re.IGNORECASE)
+# The column letter, `1` for a prime, then an optional description glued or spaced (`A1mircea voda`, `B halale Unirii`, 2026-12-08:
+# the 1911-1914 plan's Seria 15 band was blank); a word that only starts with a letter (`atheneu`, `pta romana`) is no column.
+_FOLDER_COL: Final = re.compile(r"^([A-Z])(?:(1)\s*|\s+|$)(.*)$", re.IGNORECASE)
 _INTERNATIONAL: Final = re.compile(r"^([A-V])-(\d{1,2})(?:-(\d{1,3}))?(?:-([A-D]))?(?:-([a-d]))?$", re.IGNORECASE)
 _ROW_COL: Final = re.compile(r"^r?(\d{1,3})[-_ c](\d{1,3})$", re.IGNORECASE)
 _TWO_DIGITS: Final = 100
@@ -117,9 +119,10 @@ def parse_folder_row(folder: str, stem: str) -> Cell | None:
     row_match, col_match = _FOLDER_ROW.match(folder), _FOLDER_COL.match(stem)
     if row_match is None or col_match is None:
         return None
-    letter, primed, extra = col_match.groups()
+    letter, primed, _description = col_match.groups()
     col = column(letter, "'" if primed else "")
-    return Cell("folder-row", row(*row_match.groups()), col, odd=bool(extra)) if col > NO_COLUMN else None
+    # A description after the column names the place, it does not make the sheet odd.
+    return Cell("folder-row", row(*row_match.groups()), col) if col > NO_COLUMN else None
 
 
 def parse_international(stem: str) -> Cell | None:

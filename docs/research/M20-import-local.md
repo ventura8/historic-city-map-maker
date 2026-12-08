@@ -1417,3 +1417,7 @@ Rows: `S-A120-HAPPY-ARCHIVE-HOLDER-AWAY`, `S-A120-BAD-ARCHIVE-HOLDER-AWAY`.
   a sheet named only by its street or landmark (`Seria 11/pta lahovari`) is `nameless` and left out as `no-name` for a person. No city's
   names are hard-coded. On the grid-by-names path (`grid._by_names`) such sheets send the series to the tile wizard (atlas), with
   the count and the names in the log, instead of dropping them without a word (the 1911-1914 plan: about 24 of 124 sheets).
+- The `folder-row` grammar reads a leading column letter (and `1` for a prime) followed by a description, spaced or glued
+  (`Seria 15/B halale Unirii`, `Seria 15/A1mircea voda parfumului dudesti`): the description no longer makes the sheet odd, so the
+  1911-1914 plan's Seria 15 band is placed. Checked on the plan's 118 names: every one with a leading letter reads; the four with none
+  (`pta lahovari`, `parc ioanid spate`, `viitorului gemeni`, `mosilor caluseilor`) go to the help list.

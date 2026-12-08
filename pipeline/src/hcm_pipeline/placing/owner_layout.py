@@ -125,12 +125,21 @@ def owner_plan(named: Sequence[tuple[str, Path]], answer: Answer) -> Plan:
     plan = Plan(parts, {}, {part.index: allowed(part, cell)[0] for part in parts}, cell, _unnamed(named, parts))
     for sheet in answer.sheets:
         place_sheet(plan, sheet)
-    # Lesson of 2026-11-24: a sheet of a framed series without its own frame is named (`no-frame`). 2026-12-08: unless the owner put it
-    # in a cell by hand (the tile wizard's Put back), the one way to place it; then it is placed whole, as the owner laid it.
-    placed = {number(sheet, "index") for sheet in answer.sheets if sheet.get("out") is None}
-    plan.out |= {index: reason for index, reason in unframed_out(parts).items() if plan.out.get(index) != NOT_PART and index not in placed}
+    plan.out |= _still_unframed(plan, answer)
     plan.fixed = _fixed(plan, answer.seams)
     return plan
+
+
+def _still_unframed(plan: Plan, answer: Answer) -> dict[int, str]:
+    """Lesson of 2026-11-24: a sheet of a framed series without its own frame is named (`no-frame`). 2026-12-08: unless the owner put it
+    in a cell by hand (the tile wizard's Put back), the one way to place it; then it is placed whole, as the owner laid it."""
+    kept = _placed(answer) | {index for index, reason in plan.out.items() if reason == NOT_PART}
+    return {index: reason for index, reason in unframed_out(plan.parts).items() if index not in kept}
+
+
+def _placed(answer: Answer) -> set[int]:
+    """The sheets the owner's answer puts in a cell."""
+    return {number(sheet, "index") for sheet in answer.sheets if sheet.get("out") is None}
 
 
 def _fixed(plan: Plan, seams: Sequence[Mapping[str, object]]) -> dict[tuple[int, int], tuple[float, float]]:

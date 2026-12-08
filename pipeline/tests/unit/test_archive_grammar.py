@@ -30,9 +30,15 @@ from hcm_pipeline.archive.grammar import Cell
         ("x/1_500/2/2C.tif", Cell("quarter", 2, -3, 0, 1, None, True)),
         ("x/1_500/31/31A-MIC3.TIF", Cell("quarter", 31, -1, 3, 1, None, True)),
         ("x/1_500/3'/3'S'.tif", Cell("quarter", -3, 16, 0, 1, None, True)),
-        # The cadastral plan: the row in the folder, A1 for A'; a street name after the letter is odd.
+        # The cadastral plan: the row in the folder, A1 for A'; a street name after the letter, spaced or glued, only describes the
+        # sheet (2026-12-08: the 1911-1914 plan's Seria 15 band was blank).
         ("x/cadastral/Seria 11/C1.tif", Cell("folder-row", 11, 2)),
-        ("x/cadastral/Seria 11/E pta matache.tif", Cell("folder-row", 11, -5, odd=True)),
+        ("x/cadastral/Seria 11/E pta matache.tif", Cell("folder-row", 11, -5)),
+        ("x/Seria 15/B halale Unirii.tif", Cell("folder-row", 15, -2)),
+        ("x/Seria 15/C antim apostoli.tif", Cell("folder-row", 15, -3)),
+        ("x/Seria 15/A1mircea voda parfumului dudesti.tif", Cell("folder-row", 15, 0)),
+        ("x/Seria 15/D arsenalu, putu cu a rece.tif", Cell("folder-row", 15, -4)),
+        ("x/Seria 15/E.tif", Cell("folder-row", 15, -5)),
         # The international 1:1,000,000 scheme and a plain row-column grid.
         ("x/L-35-12-A-b.tif", Cell("international-1m", 11, 35, 12)),
         ("x/12-07.tif", Cell("row-col", 12, 7)),
@@ -50,6 +56,10 @@ def test_happy_path_a_grammar_reads_where_a_sheet_lies(path: str, expected: Cell
         "x/1_500/17/17J1.tif",  # no J in the grid's letters
         "x/1_2000/5-6/5-6qp.tif",  # nor Q
         "x/Seria 11/J.tif",
+        # A sheet named by its street or landmark alone has no column (a person places it).
+        "x/Seria 11/pta lahovari.tif",
+        "x/Seria 11/viitorului gemeni.tif",
+        "x/Seria 12/atheneu palat regal.tif",
         "x/NE.jpg",
         "x/1871-Maior-D-Pappasoglu.jpg",
         "x/12.jpg",
