@@ -304,3 +304,38 @@ def test_happy_path_a_live_fit_that_cannot_be_made_does_not_block_the_seeded_pai
     """Scenarios: S-P20-HAPPY-REPLACE-SEEDED"""
     same = tuple(replace(gcp, x=10.0, y=10.0) for gcp in live_gcps(drawing()))
     assert landing_of(world, tmp_path, same, None) is not None
+
+
+def test_bad_path_a_match_whose_ransac_finds_no_model_is_none(monkeypatch: pytest.MonkeyPatch) -> None:
+    many = numpy.zeros((replacing.MATCH_MIN_INLIERS, 2), numpy.float32)
+    monkeypatch.setattr(replacing, "_seen", lambda image: image)
+    monkeypatch.setattr(replacing, "_pairs", lambda old, new: (many, many))
+    monkeypatch.setattr(cv2, "estimateAffinePartial2D", lambda *args, **kwargs: (None, numpy.zeros(len(many))))
+    picture = numpy.zeros((8, 8), numpy.uint8)
+    assert replacing.image_match(picture, picture) is None
+
+
+def test_bad_path_matched_scans_with_nothing_in_common_are_none(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(replacing, "read_working", lambda path, max_px: path)
+    monkeypatch.setattr(replacing, "image_match", lambda old, new: None)
+    assert replacing.matched(tmp_path / "old.tif", tmp_path / "new.tif") is None
+
+
+def _live(width: int, height: int) -> replacing.Replaced:
+    info = ScanInfo("scan.tif", width, height, "0" * 64, "scan.tif", 1.0)
+    return replacing.Replaced(LIVE, GeorefInfo("gcps", "affine", live_gcps(drawing())), info, None)
+
+
+def test_bad_path_another_aspect_without_a_match_offers_no_candidate(
+    world: PipelineWorld, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = series_context(world, tmp_path, ["Harti/plan.tif"], PARAMS)
+    monkeypatch.setattr(replacing, "scan_size", lambda path: (2000, 1000))
+    monkeypatch.setattr(replacing, "_match", lambda ctx, replaced, path: None)
+    assert list(replacing.candidates(ctx, _live(1000, 1000), tmp_path / "new.tif")) == []
+
+
+def test_bad_path_seeded_pairs_that_make_no_fit_do_not_land(world: PipelineWorld, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    ctx = series_context(world, tmp_path, ["Harti/plan.tif"], PARAMS)
+    monkeypatch.setattr(replacing, "fit", lambda transform, gcps: None)
+    assert replacing._landing(ctx, _live(*SIZE), (), SIZE) is None

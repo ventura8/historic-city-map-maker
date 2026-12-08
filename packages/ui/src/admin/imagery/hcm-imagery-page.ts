@@ -439,9 +439,15 @@ function answers(
         drop: () => void intents?.reject(),
         rejectRecalibration: () => void intents?.reject(),
         resume: () => void intents?.resumeGuard(),
-        approveWorse: () => approve(true, false),
-        approveOutside: () => approve(false, true),
-        approveOutsideWorse: () => approve(true, true),
+        approveWorse: () => {
+            approve(true, false);
+        },
+        approveOutside: () => {
+            approve(false, true);
+        },
+        approveOutsideWorse: () => {
+            approve(true, true);
+        },
         deleteVersion: () => void deleteAndLeave(intents, leave),
         makeLive: () => void intents?.makeLive(),
     };

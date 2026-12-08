@@ -180,14 +180,19 @@ function approve(context: ImageryContext, version: VersionViewPort, event: Event
         context.ask(question);
         return;
     }
-    void (tick === 'ticked' ? context.intents?.approve(false, false, true) : context.intents?.approve());
+    sendApprove(context, tick === 'ticked');
+}
+
+/** Approve with no question asked; `ticked`: the owner ticked the low-resolution box. */
+function sendApprove(context: ImageryContext, ticked: boolean): void {
+    void (ticked ? context.intents?.approve(false, false, true) : context.intents?.approve());
 }
 
 /**
  * M20 §30: the low-resolution box under `root` (`low-resolution.ts`): `held` while shown and unticked (the browser then points at it),
  * `ticked` once ticked, `none` when the card shows none.
  */
-export function lowResolutionTick(root: ParentNode): 'none' | 'held' | 'ticked' {
+function lowResolutionTick(root: ParentNode): 'none' | 'held' | 'ticked' {
     const box = root.querySelector<HTMLInputElement>('[data-low-resolution-ok]');
     if (box === null) {
         return 'none';

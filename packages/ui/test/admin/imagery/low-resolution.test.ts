@@ -68,6 +68,10 @@ describe('<hcm-imagery-page>: a version coarser than its originals', () => {
         expect(deepAll(archive.element, '[data-concern="maxzoom-short"]')).toHaveLength(1);
         cleanup();
 
+        const fine = await imageryPage(shown(versionView({ origin: 'archive', nativeResolution: { ...short, crsMetresPerPixel: 40 } })));
+        expect(deepAll(fine.element, '[data-resolution-check]')).toHaveLength(0);
+        cleanup();
+
         const frame = await imageryPage(shown(versionView({ nativeResolution: MOSAIC })));
         expect(deepAll(frame.element, '[data-resolution-check]')).toHaveLength(0);
         click(button(frame.element, 'Approve and publish'));
