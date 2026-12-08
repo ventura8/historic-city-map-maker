@@ -115,6 +115,11 @@ export const IMAGERY_STATES = {
         title: 'Historical imagery: a version awaiting approval, its own tiles on the map, what it holds of the city, its cost in words, Actual pixels',
         visit: 'specs/imagery/own-tiles.spec.ts',
     },
+    // Lesson 759 follow-up (docs/research/M12-own-tiles.md §8): the question before a superseded version goes back on the map.
+    'imagery.version-put-back': {
+        title: 'Historical imagery: a superseded version, Put back this version asked first, both versions named with their checkpoint errors',
+        visit: 'specs/imagery/put-back.spec.ts',
+    },
     // M16 (docs/research/M16-recalibrate.md §7)
     'imagery.version-recalibrate': {
         title: 'Historical imagery: a version awaiting approval offering Calibrate again: Refine automatically and Place rough points',

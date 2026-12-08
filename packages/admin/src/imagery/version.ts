@@ -29,6 +29,7 @@ import type { ContentServices, Stored } from '../content/services.js';
 import type { NoticeInput } from '../state/state.js';
 import { callImagery, refusalOf, type ImageryCallName, type ImageryRequest, type ImageryResponse } from './api.js';
 import type { FilePort } from './files.js';
+import { LiveVersion } from './live-version.js';
 import { jobViewOf, versionViewOf, type JobView, type VersionView } from './version-view.js';
 
 export type VersionAction =
@@ -72,6 +73,8 @@ export interface VersionPageState {
     /** M16 (`docs/research/M16-recalibrate.md` §7): the version a recalibration would replace, and which of the two the map shows. */
     readonly current: VersionView | null;
     readonly showing: 'new' | 'current';
+    /** Put back this version: beside a superseded version, the one its layer shows now (null: none, or not read yet). */
+    readonly live: VersionView | null;
 }
 
 const LOG_LINES = 500;
@@ -123,7 +126,7 @@ function usageOf(state: DocState<UsageDoc>): UsageView | null {
 function emptyVersionPage(id: string): VersionPageState {
     return {
         ...{ id, version: LOADING_DOC, job: LOADING_DOC, logs: LOADING_LIST, usage: null, acting: null, refusal: null, downloaded: false },
-        ...{ current: null, showing: 'new' as const },
+        ...{ current: null, showing: 'new' as const, live: null },
     };
 }
 
@@ -157,6 +160,7 @@ export class VersionPage {
     /** M16: the version a recalibration was based on, read while the page shows the recalibration. */
     readonly #current: LiveDoc<LayerVersionDoc>;
     #currentId: string | null = null;
+    readonly #live: LiveVersion;
     #state: VersionPageState | null = null;
 
     constructor(services: ContentServices, files: FilePort, changed: (state: VersionPageState | null) => void) {
@@ -174,6 +178,7 @@ export class VersionPage {
         this.#job = new LiveDoc({ store, clock, denied, schema: jobDocSchema, changed: update });
         this.#usage = new LiveDoc({ store, clock, denied, schema: usageDocSchema, changed: update });
         this.#current = new LiveDoc({ store, clock, denied, schema: layerVersionDocSchema, changed: update });
+        this.#live = new LiveVersion(services, update);
         this.#logs = new LiveList({
             ...{ store, clock, denied, collection: '', schema: jobLogDocSchema, map: logLineOf, pageSize: LOG_LINES },
             changed: update,
@@ -208,6 +213,7 @@ export class VersionPage {
         this.#logs.stop();
         this.#current.stop();
         this.#currentId = null;
+        this.#live.stop();
         this.#set(null);
     }
 
@@ -447,6 +453,7 @@ export class VersionPage {
         }
         const version = mapped(this.#version.state, versionViewOf);
         this.#followCurrent(version.doc?.data);
+        this.#live.follow(version.doc?.data);
         const current = this.#currentView();
         this.#set({
             ...state,
@@ -456,6 +463,7 @@ export class VersionPage {
             usage: usageOf(this.#usage.state),
             current,
             showing: current === null ? 'new' : state.showing,
+            live: this.#live.view(),
         });
     }
 

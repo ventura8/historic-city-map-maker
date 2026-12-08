@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { VersionPage, type VersionPageState } from '../../src/imagery/version.js';
 import { failure } from '../app/fakes.js';
+import { layerDoc, LAYER_PATH } from '../layers/fixtures.js';
 import { answer, callsOf, imageryWorld, VERSIONS, versionDoc } from './world.js';
 
 const ID = 'job-1966-0712';
@@ -19,7 +20,7 @@ function page() {
     return { ...world, version, state: () => state };
 }
 
-describe('the version page: Make this version the live one', () => {
+describe('the version page: Put back this version', () => {
     it('happyPath_aSupersededVersionIsMadeLive @S-A231-HAPPY-MAKE-LIVE', async () => {
         const { version, store, callables, notices } = page();
         store.docs.set(VERSIONS(ID), versionDoc({ state: 'superseded' }));
@@ -30,6 +31,43 @@ describe('the version page: Make this version the live one', () => {
 
         expect(callsOf(callables, 'imagery.makeLive')).toEqual([{ cityId: 'bucharest', versionId: ID }]);
         expect(notices.map((notice) => notice.key)).toEqual(['adminContent.imagery.notice.madeLive']);
+    });
+
+    it('happyPath_aSupersededVersionReadsTheVersionItsLayerShowsNow @S-A231-HAPPY-MAKE-LIVE', () => {
+        const { version, store, state } = page();
+        const superseded = versionDoc({ state: 'superseded' });
+        store.docs.set(VERSIONS(ID), superseded);
+        store.docs.set(LAYER_PATH(String(superseded.layerId)), layerDoc({ currentVersion: 'job-1994-b' }));
+        store.docs.set(VERSIONS('job-1994-b'), versionDoc({ state: 'published' }));
+
+        version.show(ID);
+
+        expect(state()?.live?.state).toBe('published');
+        version.close();
+        expect(state()).toBeNull();
+    });
+
+    it('badPath_aVersionNotSupersededReadsNoLiveVersion @S-A231-BAD-TILES-GONE', () => {
+        const { version, store, state } = page();
+        const waiting = versionDoc();
+        store.docs.set(VERSIONS(ID), waiting);
+        store.docs.set(LAYER_PATH(String(waiting.layerId)), layerDoc({ currentVersion: 'job-1994-b' }));
+        store.docs.set(VERSIONS('job-1994-b'), versionDoc({ state: 'published' }));
+
+        version.show(ID);
+
+        expect(state()?.live).toBeNull();
+    });
+
+    it('badPath_aLayerShowingNoVersionReadsNone @S-A231-BAD-TILES-GONE', () => {
+        const { version, store, state } = page();
+        const superseded = versionDoc({ state: 'superseded' });
+        store.docs.set(VERSIONS(ID), superseded);
+        store.docs.set(LAYER_PATH(String(superseded.layerId)), layerDoc());
+
+        version.show(ID);
+
+        expect(state()?.live).toBeNull();
     });
 
     it('badPath_tilesGoneStaysOnTheCard @S-A231-BAD-TILES-GONE', async () => {

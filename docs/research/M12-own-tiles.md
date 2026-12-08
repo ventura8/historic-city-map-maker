@@ -182,11 +182,14 @@ The owner's screenshot of the live 1980 layer showed two faults beside a frame t
 
 The own tiles of an archive single map placed from the owner's points come from its original, not the 6000 px working copy the points were placed on (`placing/owner.py`, docs/research/M20-import-local.md §3 c item 5). The level count is still the series' `maxzoom`, so the bucket's tile count and the storage estimate do not change; tiles only carry more detail (a little larger each as WebP).
 
-## Make this version the live one (2026-11-22, lesson 759)
+## Put back this version (2026-11-22, lesson 759; renamed 2026-12-08, lesson 889)
 
 A superseded version keeps its own public archive for `LAYER_DELETE_GRACE_DAYS` (`own-tiles-clean.ts`). While it is there
-(`own.removedAt` unset and the object still in the public bucket), the version's page offers **Make this version the live one**
-(ro: „Fă această versiune cea curentă”), asked first. `imagery.makeLive` (a city editor or the owner; S-A231-*,
+(`own.removedAt` unset and the object still in the public bucket), the version's page offers **Put back this version**
+(ro: „Repune această versiune”; until 2026-12-08 „Make this version the live one”), asked first. The question names the version put
+back and the one the layer shows now (the page follows the layer's `currentVersion`, `packages/admin/src/imagery/live-version.ts`),
+each with its checkpoint error or „not measured” (`packages/ui/src/admin/imagery/make-live-question.ts`), so the owner sees which
+fit is better before undoing a bad republish. `imagery.makeLive` (a city editor or the owner; S-A231-*,
 `functions/src/imagery/make-live.ts`) then, in one transaction that reads the version and its layer again:
 
 - points the layer's `source` at `{ type: 'pmtiles', url: own.url }`, sets its zooms and data bounds from the version's output and
@@ -197,7 +200,9 @@ A superseded version keeps its own public archive for `LAYER_DELETE_GRACE_DAYS` 
 Refusals: a version that is not superseded (`apiError.imagery.versionState`); one whose own tiles are gone, never existed (a Mapbox
 publish) or whose output is missing (`apiError.imagery.liveTilesGone`, whose text names Calibrate again); a layer gone
 (`apiError.notFound`); a moderator or uploader (`apiError.city.notEditor`). When the tiles are gone the page shows no button and
-says so, with Calibrate again as the fix.
+says so, with Calibrate again as the fix. Tests: `functions/test/imagery/make-live.test.ts` (emulators),
+`packages/admin/test/imagery/version-make-live.test.ts`, `packages/ui/test/admin/imagery/make-live.test.ts` and the Playwright spec
+`e2e/admin/specs/imagery/put-back.spec.ts` (tour state `imagery.version-put-back`).
 
 ## Checking rendered image resolution
 

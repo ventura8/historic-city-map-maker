@@ -5223,3 +5223,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: `applyDecodedHash` left the layers alone when `layers=` was absent; only the first load started from the manifest's defaults, so the `hashchange` path disagreed with URL hash v1 (no `layers=` means the defaults).
 - Fix: `withDefaultLayers` in `packages/engine/src/core/url-sync.ts`. Rows: S-V09-HAPPY-PASTED-LAYER-LINK, S-V09-BAD-PASTED-LINK-WITHOUT-LAYERS.
 - **A hash is the whole state: a parameter it leaves out means the default, on `hashchange` as on load.**
+
+### 889. A bad republish looked impossible to undo (2026-12-08)
+
+- Seen (2026-12-08): after a bad republish of the 1994 plan the owner found no way back: the superseded version's button read "Make this version the live one", which did not say it puts the old version back, and its question named neither version nor how well each fits.
+- Cause: the action existed since lesson 759 (`imagery.makeLive`), but its words were about "live", not about undoing, and the version page read only the open version, so the question could not compare the two.
+- Fix: the button reads **Put back this version** (ro „Repune această versiune”); the version page follows the layer's `currentVersion` beside a superseded version (`packages/admin/src/imagery/live-version.ts`), and the question names both versions with their checkpoint errors (`make-live-question.ts`); a Playwright spec drives it against the Functions emulator (`e2e/admin/specs/imagery/put-back.spec.ts`).
+- **A way back is named after what the owner wants to undo, and its question shows both sides of the choice.**

@@ -1,6 +1,6 @@
 /**
  * Lesson 759: a superseded version's way back to the map. While its own tiles are still in the public bucket (`publicUrl`), the page
- * offers **Make this version the live one** (`imagery.makeLive`, asked first); once they were removed after the grace, it says so and
+ * offers **Put back this version** (`imagery.makeLive`, asked first); once they were removed after the grace, it says so and
  * points at Calibrate again, which makes new tiles. A version published through Mapbox has no own tiles: the same note.
  */
 import { html, type TemplateResult } from 'lit';

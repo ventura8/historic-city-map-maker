@@ -33,6 +33,7 @@ import { chunkLoader, chunkTemplate } from './orders/lazy-card.js';
 import { APPROVAL_MAP_CHUNK } from './lazy-version.js';
 import { workView } from './work-list.js';
 import { imageryFunnels } from './imagery-funnels.js';
+import { makeLiveParams } from './make-live-question.js';
 
 export const HCM_IMAGERY_PAGE_TAG = 'hcm-imagery-page';
 
@@ -354,6 +355,7 @@ class HcmImageryPage extends AreaPage<ImageryViewState, ImageryIntentsPort> {
         const texts = QUESTIONS[question ?? 'reject'];
         const { locale } = context;
         const usd = usdOf(context.view, locale);
+        const params = question === 'makeLive' ? makeLiveParams(locale, context.view.version) : { usd };
         const actions = answers(context.intents, () => {
             context.go([]);
         });
@@ -361,7 +363,7 @@ class HcmImageryPage extends AreaPage<ImageryViewState, ImageryIntentsPort> {
             ?destructive=${question !== 'pay' && question !== 'resume'}
             .open=${question !== null}
             .headline=${contentText(locale, texts.headline)}
-            .body=${contentText(locale, texts.body, { usd })}
+            .body=${contentText(locale, texts.body, params)}
             .confirmLabel=${contentText(locale, texts.confirm, { usd })}
             .cancelLabel=${contentText(locale, 'adminContent.common.cancel')}
             .closeLabel=${contentText(locale, 'adminContent.common.close')}

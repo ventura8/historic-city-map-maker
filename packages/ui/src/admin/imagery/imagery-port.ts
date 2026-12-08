@@ -329,6 +329,8 @@ export interface VersionPagePort {
     /** M16: the version a recalibration would replace, and which of the two the map shows. */
     readonly current: VersionViewPort | null;
     readonly showing: 'new' | 'current';
+    /** Put back this version: beside a superseded version, the one its layer shows now (absent or null: none, or not read yet). */
+    readonly live?: VersionViewPort | null | undefined;
 }
 
 /** M12: `small`: only the small picture exists; `loading`: on its way; `ready`: its tiles are on the map; `failed`: why not. */
