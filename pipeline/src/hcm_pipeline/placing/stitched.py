@@ -167,14 +167,23 @@ def _native(ctx: JobContext, stitched: Stitched, written: Path | None) -> tuple[
         size = native_canvas.planned_size(parts)
         fits(size)
         together(parts, size)
-        colour = stitched.colour or (stitched.canvas is not None and stitched.canvas.ndim == RGB)
+        colour = _colour(stitched)
         scratch.require_room(ctx.workdir, native_canvas.planned_bytes(parts, colour))
         return target, native_canvas.render(target, parts, colour)
+    return _unplaced(stitched, written, target), 1.0
+
+
+def _colour(stitched: Stitched) -> bool:
+    return stitched.colour or (stitched.canvas is not None and stitched.canvas.ndim == RGB)
+
+
+def _unplaced(stitched: Stitched, written: Path | None, target: Path) -> Path:
+    """No placed sheets: the written picture as it is, or the in-memory canvas."""
     if written is not None:
-        return _linked(written, target), 1.0
+        return _linked(written, target)
     if stitched.canvas is None:
         raise ValueError("the stitched picture needs a raster or placed sheets")
-    return assemble.write_canvas(target, stitched.canvas), 1.0
+    return assemble.write_canvas(target, stitched.canvas)
 
 
 def retain_placed(ctx: JobContext, picture: Path, colour: bool) -> None:

@@ -102,15 +102,22 @@ def _write(output: gdal.Dataset, pixels: numpy.ndarray, mask: numpy.ndarray, win
         band.WriteArray(region, x, y)
 
 
+def _bounds(quads: Sequence[FloatArray]) -> tuple[FloatArray, FloatArray]:
+    """Every sheet's bounding box at once, so finding neighbours is one comparison per sheet, not one per pair."""
+    return numpy.array([quad.min(axis=0) for quad in quads]), numpy.array([quad.max(axis=0) for quad in quads])
+
+
+def _neighbours(quads: Sequence[FloatArray], low: FloatArray, high: FloatArray, index: int) -> list[FloatArray]:
+    overlap = numpy.all((low < high[index]) & (high > low[index]), axis=1)
+    overlap[index] = False
+    return [quads[other] for other in numpy.flatnonzero(overlap)]
+
+
 def _paste_parts(output: gdal.Dataset, parts: Sequence[fullres.Part], size: tuple[int, int]) -> None:
     quads = [part.quad() for part in parts]
-    low = numpy.array([quad.min(axis=0) for quad in quads])
-    high = numpy.array([quad.max(axis=0) for quad in quads])
+    low, high = _bounds(quads)
     for index, part in enumerate(parts):
-        overlap = numpy.all((low < high[index]) & (high > low[index]), axis=1)
-        overlap[index] = False
-        neighbours = [quads[other] for other in numpy.flatnonzero(overlap)]
-        _paste(output, part, neighbours, size)
+        _paste(output, part, _neighbours(quads, low, high, index), size)
 
 
 def _native_size(record: fullres.Recorded) -> tuple[float, tuple[int, int]]:
