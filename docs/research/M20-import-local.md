@@ -687,26 +687,43 @@ admin's half (DECISIONS-for-review.md §182).
 ### 19.1 The grid from the names (`sheetnames.py`)
 
 `r1c2`, `3_7` / `03-07`, a letter row and a number column (`C12`), a sheet number with an `A`-`D` quadrant (each base sheet's quarters on a
-grid twice as fine), folders as rows, else the natural order (`img003`, a PDF's pages). A scheme must read 80 % of the names, no two on one
+grid twice as fine), four quadrant folders, folders as rows, else the natural order (`img003`, a PDF's pages). A scheme must read 80 % of the names, no two on one
 cell; the names it does not read are foreign (`no-join`). For names in order alone the likeliest column counts (the whole map nearest a
 square for the median sheet's shape, exact factorisations first) are each tried and the one whose seams join best is kept. The overview's
 name hint (`overview.grid_hint`) reads names through the same parser (`cell_of`).
+
+Quadrant folders (`quadrants.py`, 2026-12-08): folders named `quadrat`, `quadrant`, `quadrante` or `cadran` with one number 1-4 or I-IV
+(`archive.grammar.quadrant_of`) are the map's quarters as a plane numbers them: I north-east, II north-west, III south-west, IV south-east,
+a 2 x 2 super-grid of blocks. Each folder's files in natural order fill its block, its columns from its count and the sheets' shape (the
+same `col_candidates`). The default counts outward from the centre (a western block right to left, a northern one bottom up); each block's
+row order (every permutation up to four rows, else the default and its reverse) and column direction are options, and the one whose seams
+join best is kept, scored on the seams that touch the block with its neighbours as chosen so far, in two passes. The 1895-1899 plan of
+Bucharest (60 sheets, 15 a folder) was laid 4 x 15, one row per folder; it now reads 6 x 10 with 49 of 60 sheets on their true cells, the
+other 11 being two rows the scanner itself filed out of order inside a row (one sheet swapped, one row's last sheet first), which the owner's
+layout puts right.
 
 ### 19.2 The working copies (`sheetwork.py`, `frame.py`)
 
 Each sheet is read reduced (at most 1024 px, smaller for a long series so all copies stay within 160 MB), in grey, cropped to its content:
 inside its frame when the frame has a paper margin around it (an outline inside the drawing, a ring of streets, is no frame), with the
 frame's line trimmed off; else with paper margins of at least 2 % trimmed (a street along the edge is content). The paper level is the
-98th percentile (a map of dark blocks has little paper). A page under 0.3 % ink is `blank`. Every copy is stretched to the series' cell
-(the median shape), which takes out scale differences; its turn and flip are one of eight variants, those its shape allows.
+98th percentile (a map of dark blocks has little paper). A page under 0.3 % ink is `blank`. Every copy is brought to the series' cell (the median shape) by one
+factor for both sides, the side whose ratio to the cell's is nearer 1 matching it (`true_size`): a sheet scanned larger is brought to the
+cell whole, one whose content box was cut narrower keeps its true width. Stretching each copy to the cell (as before 2026-12-08) put the
+1895-1899 plan's sheets, 4390 to 4895 px wide at one height, up to 10 % off their neighbours' scale across the seam. The features' and the
+edges' layouts still compare stretched copies (`Plan.stretched`); each tile is drawn at the size its seams were measured at. Its turn and
+flip are one of eight variants, those its shape allows.
 
 ### 19.3 The seams (`seams.py`)
 
 Only edge strips (25 % of the side) are compared. Line art (under 30 % ink) goes through a distance transform clipped at 12 px; filled
 maps are compared on their lightly smoothed grey. Overlap: the first sheet's outermost 2 %, 5 % and 10 % are each searched in the second's
 strip by normalised cross-correlation at a sub-pixel peak, and the reading whose overlap correlates best after alignment wins; its
-residual is the phase correlation (`cv2.phaseCorrelate`, Hanning window) of the aligned overlaps. Abutting pages: the edges' ink profiles,
-shifted, correlated. `strong` from 0.6, `weak` from 0.3, else `missing`. A seam below is a right seam of the sheets transposed.
+residual is the phase correlation (`cv2.phaseCorrelate`, Hanning window) of the aligned overlaps. Abutting pages: the edges' ink profiles
+(a band 1.5 % of the width, smoothed over 3 px), shifted, correlated; a dark band at the very edge, the scanner's background or the
+paper's shadow the content box kept (up to 3 % of the width, columns under 80 % of the edge's usual level), is stepped over first. On the
+1895-1899 plan the outermost 3 px compared before were that band: with the true layout only 9 of 104 seams were strong; with the band
+stepped over and the true sizes, 22. `strong` from 0.6, `weak` from 0.3, else `missing`. A seam below is a right seam of the sheets transposed.
 Each sheet's variant is chosen surest first: a sheet not strong as it is turns to a variant that fits strongly and gains 0.2, each checked
 again just before it turns, in two passes.
 
@@ -724,7 +741,10 @@ joins.
 `STITCH_GOOD_*` twins); `poor` under 50 % placed or a median under 0.25; else `check`. A sheet is placed for the verdict only when a kept
 seam touches it (one its cell's prior alone holds proves nothing), and every seam the bundle did not keep (missing, or dropped) scores 0 in
 the median: names read right over pictures whose seams say nothing (the 1895 quadrants read in the wrong order, or noise) are never `good`
-(review of 2026-11-13; `test_placing_stitch_guards.py`, S-P20-BAD-STITCH-NAMES-NO-SEAMS).
+(review of 2026-11-13; `test_placing_stitch_guards.py`, S-P20-BAD-STITCH-NAMES-NO-SEAMS). Sheets cut at their neat lines on a named grid
+(`bundle.confirmed`) are the exception: the neat lines place each one, so every such sheet counts as placed and a seam that says nothing
+(a blank edge) is no evidence either way; only a seam that contradicts the grid scores 0 (2026-12-08: the 1911-1914 cadastral plan's 113
+framed sheets were `poor` at 19 % "joined"; S-P20-HAPPY-STITCH-FRAMED, S-P20-BAD-STITCH-FRAMED).
 
 ### 19.6 The fallback order and the windowed mosaic (`maps.py`, `autoplace.py`, `canvas_window.py`)
 

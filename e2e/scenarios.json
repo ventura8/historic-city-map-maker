@@ -22987,6 +22987,50 @@
             "notes": "M20 §19 (track/autostitch, 2026-11-12). Tests: pipeline/tests/unit/test_placing_sheetnames.py, pipeline/tests/unit/test_placing_autostitch.py, pipeline/tests/unit/test_placing_autoplace.py, pipeline/tests/unit/test_placing_bundle.py."
         },
         {
+            "id": "S-P20-HAPPY-STITCH-QUADRANTS",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A map scanned as four quadrant folders is laid out as its four quarters",
+            "asserts": "folders 1_quadrat..4_quadrat, Quadrant IV, cadran-3 -> quadrants I NE, II NW, III SW, IV SE as a 2 x 2 super-grid, each folder's sheets in natural order in its block counted outward from the centre, every sheet on its true cell, seam error median <= 1.5 px, verdict good; a block's row order chosen by its seams",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-08 (the 1895-1899 plan of Bucharest). Tests: pipeline/tests/unit/test_placing_quadrants.py."
+        },
+        {
+            "id": "S-P20-BAD-STITCH-QUADRANTS",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "Folders that are not four distinct quadrants are never read as quarters, and a block filed in another row order is put back",
+            "asserts": "quadrat with no number, 5_quadrat, V quadrant, a foreign folder, a quadrant twice or one folder -> no super-grid; a block whose rows were filed out of order -> its seams put every sheet on its true cell",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-08. Tests: pipeline/tests/unit/test_placing_quadrants.py."
+        },
+        {
+            "id": "S-P20-HAPPY-STITCH-FRAMED",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "Sheets cut at their neat lines on a named grid count as placed by their frames",
+            "asserts": "framed sheets confirmed on their cells -> every sheet counts as placed, a missing seam (a blank edge) is no evidence either way",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-08 (the 1911-1914 cadastral plan judged poor at 19 % joined). Tests: pipeline/tests/unit/test_placing_quadrants.py."
+        },
+        {
+            "id": "S-P20-BAD-STITCH-FRAMED",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A seam that contradicts a framed grid still counts against it",
+            "asserts": "a framed seam a cell and a half off the grid -> dropped and scored 0 in the verdict's median",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-08. Tests: pipeline/tests/unit/test_placing_quadrants.py."
+        },
+        {
             "id": "S-P20-HAPPY-STITCH-SEAMS",
             "behaviour": "P20",
             "area": "pipeline",

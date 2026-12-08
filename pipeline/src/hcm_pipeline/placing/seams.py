@@ -183,7 +183,7 @@ def overlapping(a: UInt8Array, b: UInt8Array, ia: int, ib: int) -> Seam:
 
 def _profile(strip: UInt8Array) -> FloatArray:
     ink = 255.0 - strip.astype(numpy.float64).mean(axis=1)
-    smooth = numpy.convolve(ink, numpy.ones(SMOOTH_PX) / SMOOTH_PX, "same") if len(ink) >= SMOOTH_PX else ink
+    smooth = numpy.convolve(ink, numpy.ones(SMOOTH_PX) / SMOOTH_PX, "valid") if len(ink) >= SMOOTH_PX else ink
     return numpy.asarray(smooth - smooth.mean(), numpy.float64)
 
 

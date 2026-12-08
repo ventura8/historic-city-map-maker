@@ -47,7 +47,7 @@ _ROW_COL: Final = re.compile(r"^r?(\d{1,3})[-_ c](\d{1,3})$", re.IGNORECASE)
 _TWO_DIGITS: Final = 100
 # A quarter of the map as a folder: its number (1-4 or I-IV) before or after the word, in Romanian, German, Italian or English.
 _QUADRANT_FOLDER: Final = re.compile(
-    r"^(?:(?P<before>[1-4]|IV|I{1,3})[\s_.-]*)?(?:quadrat|quadrant|cadran|quadrante)\w*(?:[\s_.-]*(?P<after>[1-4]|IV|I{1,3}))?$", re.IGNORECASE
+    r"^(?:(?P<before>[1-4]|IV|I{1,3})[\s_.-]*)?(?:quadrat|quadrant|cadran)[a-z]*(?:[\s_.-]*(?P<after>[1-4]|IV|I{1,3}))?$", re.IGNORECASE
 )
 _ROMAN: Final = {"I": 1, "II": 2, "III": 3, "IV": 4}
 # Each quadrant's block (row, column) on the 2 x 2 super-grid: I north-east, II north-west, III south-west, IV south-east.

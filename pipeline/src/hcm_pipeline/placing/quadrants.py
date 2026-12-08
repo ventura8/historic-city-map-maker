@@ -20,6 +20,8 @@ Cell = tuple[int, int]
 # A block's rows are permuted only up to this many rows (4! = 24 options); a taller block keeps its default and its reverse.
 PERMUTED_ROWS: Final = 4
 PASSES: Final = 2
+# Fewer quadrant folders than this are no super-grid (one folder is a plain folder of sheets).
+MIN_QUADRANTS: Final = 2
 
 
 @dataclass(frozen=True)
@@ -58,7 +60,7 @@ def _row_orders(rows: int) -> list[tuple[int, ...]]:
 def folders_of(parents: Sequence[str]) -> dict[int, int] | None:
     """Each folder's quadrant (folder index to 1-4) when every folder names a different quadrant and there are at least two; else None."""
     found = [grammar.quadrant_of(parent.rsplit("/", 1)[-1]) for parent in parents]
-    if len(found) < 2 or None in found or len(set(found)) != len(found):
+    if len(found) < MIN_QUADRANTS or None in found or len(set(found)) != len(found):
         return None
     return {position: quadrant for position, quadrant in enumerate(found) if quadrant is not None}
 

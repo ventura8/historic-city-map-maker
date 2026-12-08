@@ -1,6 +1,7 @@
 """A map scanned as four quadrant folders, abutting seams past a dark edge band, sheets at their true size and the framed verdict
 (docs/research/M20-import-local.md §19.1, §19.3, §19.5), against names and synthetic series."""
 
+from collections.abc import Mapping
 from pathlib import Path
 
 import numpy
@@ -67,7 +68,7 @@ def test_happy_path_each_block_takes_the_option_its_seams_prefer_and_the_default
     blocks = quadrants.blocks_of({1: [0, 1, 2, 3], 2: [4, 5, 6, 7]}, 2)
     wanted = blocks[0].cells((0, 1), False)
 
-    def support(cells: dict[int, tuple[int, int]], members: frozenset[int]) -> float:
+    def support(cells: Mapping[int, tuple[int, int]], members: frozenset[int]) -> float:
         return 1.0 if members == frozenset(blocks[0].members) and all(cells[index] == wanted[index] for index in members) else 0.0
 
     found = quadrants.best_cells(blocks, support)
@@ -148,16 +149,30 @@ def test_bad_path_a_narrower_sheet_s_common_area_stays_within_it() -> None:
 
 
 def _framed_plan(count: int) -> autostitch.Plan:
-    parts = [sheetwork.Part(index, f"{index}.tif", Path(f"{index}.tif"), numpy.zeros((20, 20), numpy.uint8), 1.0, (0, 0, 20, 20), False,
-                            frame=((0, 0), (20, 0), (20, 20), (0, 20))) for index in range(count)]
+    parts = [
+        sheetwork.Part(
+            index,
+            f"{index}.tif",
+            Path(f"{index}.tif"),
+            numpy.zeros((20, 20), numpy.uint8),
+            1.0,
+            (0, 0, 20, 20),
+            False,
+            frame=((0, 0), (20, 0), (20, 20), (0, 20)),
+        )
+        for index in range(count)
+    ]
     return autostitch.Plan(parts, {index: (0, index) for index in range(count)}, dict.fromkeys(range(count), 0), (20, 20))
 
 
 def test_happy_path_framed_sheets_on_their_cells_count_as_placed_and_a_silent_seam_is_no_evidence() -> None:
     """Scenarios: S-P20-HAPPY-STITCH-FRAMED"""
     plan = _framed_plan(4)
-    found = [Seam(0, 1, "right", 20.0, 0.0, 0.9, 0.5, "strong"), Seam(1, 2, "right", 20.0, 0.0, 0.0, 0.0, "missing"),
-             Seam(2, 3, "right", 20.0, 0.0, 0.8, 0.5, "strong")]
+    found = [
+        Seam(0, 1, "right", 20.0, 0.0, 0.9, 0.5, "strong"),
+        Seam(1, 2, "right", 20.0, 0.0, 0.0, 0.0, "missing"),
+        Seam(2, 3, "right", 20.0, 0.0, 0.8, 0.5, "strong"),
+    ]
     answer = bundle.confirmed(plan.cells, found, plan.cell)
 
     framed = autostitch._measures(plan, found, answer, by_frames=True)
@@ -176,3 +191,7 @@ def test_bad_path_a_framed_seam_that_contradicts_the_grid_still_counts_against_i
     framed = autostitch._measures(plan, found, answer, by_frames=True)
 
     assert list(framed.scores) == [0.9, 0.0]
+
+
+def test_bad_path_no_placed_sheet_has_no_cell() -> None:
+    assert autostitch._cells_of({}, (10, 10)) == {}

@@ -5209,3 +5209,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: the sensors were right. The Core Ultra 7 255H (TjMax 105 °C) runs at 96 to 103 °C under the worker's four threads and cools in seconds once paused, so the fixed 95 °C step fired again after each two-minute hold; the log never said which sensor read what.
 - Fix: the probe reads the processor's own limit (`coretemp` / `k10temp` `temp*_crit`) and counts it hot 2 °C below that, never below 95 °C; every thermal step logs the sensor, its reading and the limit, and the admin's card shows them. Row: S-A141-BAD-THERMAL.
 - **Judge a pause by what the governor read when it paused, not by a reading taken after; a processor's limit is its own.**
+
+### 887. Quadrant folders, stretched sheets and the scan's dark edge (2026-12-08)
+
+- Seen (2026-12-08, the 1895-1899 plan of Bucharest, 60 sheets in `1_quadrat` … `4_quadrat`): laid out 4 x 15, one row per folder; once the owner fixed the cells, 68 % of sheets joined with a 13.7 px seam error and whole sheets sat 30-50 m off. The 1911-1914 cadastral plan's 113 framed sheets were judged `poor` with 19 % joined.
+- Cause: folders were read as rows; every working copy was stretched to the median cell although the sheets' content boxes differ by up to 10 % in width at one height; the abutting reading compared the outermost 3 px, which on these scans are the scanner's dark background; and the verdict counted a silent seam between framed sheets against sheets their neat lines had placed exactly.
+- Fix: `archive.grammar.quadrant_of` and `placing/quadrants.py` (a 2 x 2 super-grid, each block's row order and direction chosen by the seams); `sheetwork.true_size` (one factor, never stretched); `seams.inset` steps over the dark band and compares a 1.5 % band; framed sheets on cells count as placed (`autostitch._measures`, `by_frames`). With the true layout, strong seams went from 9 to 22 of 104; the series reads 49 of 60 cells right on its own.
+- **A sheet is compared at its own shape, past the scan's border, and a placement the frames prove is not judged by seams that cannot speak.**
