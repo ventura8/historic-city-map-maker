@@ -20,6 +20,7 @@ import { UPLOAD_PANEL_CHUNK } from '../../../src/admin/imagery/hcm-imagery-page.
 import { JOIN_CARD_CHUNK } from '../../../src/admin/imagery/join/lazy-card.js';
 import { ORDER_CARD_CHUNK } from '../../../src/admin/imagery/orders/lazy-card.js';
 import { MAPBOX_CHOICES_CHUNK } from '../../../src/admin/imagery/lazy-approval.js';
+import { MAKE_LIVE_CHUNK } from '../../../src/admin/imagery/lazy-make-live.js';
 import { SCENE_USE_CHUNK } from '../../../src/admin/imagery/scene-detail.js';
 import { CANCELLED_CHUNK } from '../../../src/admin/imagery/work-list.js';
 import { APPROVAL_MAP_CHUNK } from '../../../src/admin/imagery/lazy-version.js';
@@ -43,6 +44,7 @@ export async function defineImagery(): Promise<void> {
     await JOIN_CARD_CHUNK.load();
     await UPLOAD_PANEL_CHUNK.load();
     await APPROVAL_MAP_CHUNK.load();
+    await MAKE_LIVE_CHUNK.load();
     await MAPBOX_CHOICES_CHUNK.load();
     await SCENE_USE_CHUNK.load();
     await CANCELLED_CHUNK.load();

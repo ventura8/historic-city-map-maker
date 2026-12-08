@@ -24,7 +24,7 @@ import type { AdminNoticeInputPort } from '../notice-port.js';
 import type { JobViewPort, VersionPagePort, VersionViewPort } from './imagery-port.js';
 import { labelText, numberText, versionStateText, waitText, wordedWait } from './imagery-text.js';
 import { liveJoin, versionMark } from './join/live-join.js';
-import { makeLiveAction } from './make-live.js';
+import { lazyMakeLive } from './lazy-make-live.js';
 import { lazyJoin } from './join/lazy-card.js';
 import { notFoundPane } from './not-found.js';
 import { lazyRecalibrate } from './recalibrate/lazy-recalibrate.js';
@@ -491,7 +491,7 @@ function body(shown: Shown): TemplateResult {
             ${pictureButton(shown)} ${retryButton(shown)} ${locateButton(shown)} ${fixTilesButton(shown)}
             ${sheetButtons(shown.context.locale, shown.version, (offered) => action(shown, { offered, icon: 'tune', label: 'adminContent.georef.sheet.drawSheets' }, () => shown.context.intents?.drawSheets?.()))}
             ${redrawButton(shown)} ${uploadAnother(shown)} ${mapboxSetupLink(shown)} ${tilesLink(shown)} ${georefLink(shown)}
-            ${deleteVersionButton(shown)} ${makeLiveAction(shown.context, shown.page, shown.version)}
+            ${deleteVersionButton(shown)} ${lazyMakeLive(shown.context, shown.page, shown.version)}
         </div>
         ${versionRunAgain(context, version)} ${runPlace(shown)} ${refusal(shown)}
         ${withValue(version, (known) => lazyJoin(context, known, (chunk) => chunk.versionJoin(context, known, job)))} ${imageView(shown)}

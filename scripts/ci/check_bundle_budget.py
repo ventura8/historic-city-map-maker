@@ -308,6 +308,10 @@ ADMIN_CHUNK_BUDGETS: Mapping[str, int] = {
     # out of `approval-map`, which M20 §24's sheet buttons took to 6.05 KB (budget 6; 5.78 without it, 2026-12-02): fetched only on a
     # Landsat version's page, 0.56 KB measured, a row of 1 KB.
     "landsat-report": 1,
+    # Put back this version (lesson 759: the button or the note and the question's words, `make-live-chunk.ts` through
+    # `lazy-make-live.ts`), out of `approval-map` when the publish-time position check (lesson 893) took it to 6.09 KB (2026-12-08):
+    # fetched only on a superseded version's page.
+    "make-live-chunk": 1,
     # M17 (docs/research/M17-stories.md §6): the stories area (`packages/admin/src/pages/stories.ts`: the store, `<hcm-stories-page>`),
     # fetched when its route first opens; its texts are the admin's catalogues in the entry. 4.3 KB measured on 2026-11-08 plus about 20 %,
     # rounded up; the total stays within its 650 KB (DECISIONS-for-review.md §102a).

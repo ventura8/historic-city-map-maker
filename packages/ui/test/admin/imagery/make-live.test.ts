@@ -7,7 +7,9 @@ import { axeViolations } from '@hcm/test-support/axe';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type { VersionViewPort } from '../../../src/admin/imagery/imagery-port.js';
+import { makeLiveParams as lazyParams } from '../../../src/admin/imagery/lazy-make-live.js';
 import { makeLiveParams } from '../../../src/admin/imagery/make-live-question.js';
+import { chunkLoader } from '../../../src/admin/imagery/orders/lazy-card.js';
 import { cleanup, deep, deepAll, updated } from '../shell/fake-app.js';
 import { button, click, defineImagery, imageryPage, imageryState, jobView, versionPage, versionView } from './fixtures.js';
 
@@ -104,6 +106,11 @@ describe('<hcm-imagery-page>: Put back this version, the question before the lay
 });
 
 describe('makeLiveParams', () => {
+    it('badPath_noWordsBeforeThePutBackChunkIsIn', () => {
+        const pending = chunkLoader(async () => new Promise<never>(() => undefined));
+        expect(lazyParams('en', versionPage({ live: BAD_REPUBLISH }), pending)).toEqual({});
+    });
+
     it('keeps the live comparison while the chosen document is missing', () => {
         const page = versionPage({ live: BAD_REPUBLISH });
         expect(makeLiveParams('en', { ...page, version: { ...page.version, doc: null } })).toEqual({

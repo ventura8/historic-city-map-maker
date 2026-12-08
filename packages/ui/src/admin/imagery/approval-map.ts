@@ -5,4 +5,4 @@
 export { versionDetail } from './version-detail.js';
 
 /** Put back this version: the question's words, read by the page's dialog once this chunk is loaded. */
-export { makeLiveParams } from './make-live-question.js';
+export { makeLiveParams } from './lazy-make-live.js';
