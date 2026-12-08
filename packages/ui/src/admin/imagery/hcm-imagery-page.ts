@@ -355,9 +355,14 @@ class HcmImageryPage extends AreaPage<ImageryViewState, ImageryIntentsPort> {
         const { locale } = context;
         const usd = usdOf(context.view, locale);
         const params = question === 'makeLive' ? makeLiveParams(context) : { usd };
-        const actions = answers(context.intents, () => {
-            context.go([]);
-        });
+        const ticked = (): boolean => this.renderRoot.querySelector<HTMLInputElement>('[data-low-resolution-ok]')?.checked === true;
+        const actions = answers(
+            context.intents,
+            () => {
+                context.go([]);
+            },
+            ticked,
+        );
         return html`<hcm-confirm-dialog
             ?destructive=${question !== 'pay' && question !== 'resume'}
             .open=${question !== null}
@@ -411,8 +416,22 @@ async function deleteAndLeave(intents: ImageryIntentsPort | null, leave: () => v
     }
 }
 
-/** What each question does once confirmed (`leave`: back to the list). */
-function answers(intents: ImageryIntentsPort | null, leave: () => void): Readonly<Record<ImageryQuestion, () => void>> {
+/**
+ * What each question does once confirmed (`leave`: back to the list; `ticked`: the card's low-resolution box, M20 §30, sent with an
+ * approval asked about first).
+ */
+function answers(
+    intents: ImageryIntentsPort | null,
+    leave: () => void,
+    ticked: () => boolean,
+): Readonly<Record<ImageryQuestion, () => void>> {
+    const approve = (worse: boolean, outside: boolean): void => {
+        const args = [worse, outside, ticked()];
+        while (args.length > 0 && args.at(-1) === false) {
+            args.pop();
+        }
+        void intents?.approve(...args);
+    };
     return {
         reject: () => void intents?.reject(),
         pay: () => void intents?.choose('pay' satisfies PublishChoice),
@@ -420,9 +439,9 @@ function answers(intents: ImageryIntentsPort | null, leave: () => void): Readonl
         drop: () => void intents?.reject(),
         rejectRecalibration: () => void intents?.reject(),
         resume: () => void intents?.resumeGuard(),
-        approveWorse: () => void intents?.approve(true),
-        approveOutside: () => void intents?.approve(false, true),
-        approveOutsideWorse: () => void intents?.approve(true, true),
+        approveWorse: () => approve(true, false),
+        approveOutside: () => approve(false, true),
+        approveOutsideWorse: () => approve(true, true),
         deleteVersion: () => void deleteAndLeave(intents, leave),
         makeLive: () => void intents?.makeLive(),
     };

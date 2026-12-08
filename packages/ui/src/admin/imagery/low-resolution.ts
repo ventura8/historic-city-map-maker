@@ -2,7 +2,8 @@
  * M20 §30 (`docs/research/M20-import-local.md`; the 1:2000 plan of 1994, published from a mosaic of shrunk sheets): an archive version
  * whose pixels look coarser than its originals says why on its approval card, each reason in plain words, how to fix it (import the
  * original sheets at full size, with the Replace the layer image link), and asks the owner to tick that no sharper original exists.
- * Approve stays put until the box is ticked (`lowResolutionHeld`); the page then sends `acceptLowResolution`.
+ * Approve stays put until the box is ticked (`lowResolutionTick` of `approval-card.ts`); the page then sends `acceptLowResolution`.
+ * Loaded with the Calibrate again chunk (`recalibrate/lazy-recalibrate.ts`), so the version's page chunk keeps its budget.
  */
 import { resolutionConcerns, type UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
@@ -48,21 +49,4 @@ export function lowResolutionBlock(locale: UiLocale, version: VersionViewPort, d
             ${contentText(locale, 'adminContent.resolution.lowConfirm')}</label
         >
     </div>`;
-}
-
-/**
- * True when Approve must wait: the version has a concern and its box is not ticked; the browser then points at the box. `event` is
- * Approve's click, whose root holds the box.
- */
-export function lowResolutionHeld(event: Event, version: VersionViewPort): boolean {
-    if (resolutionConcerns(version).length === 0) {
-        return false;
-    }
-    const root = (event.currentTarget as HTMLElement).getRootNode() as ParentNode;
-    const box = root.querySelector<HTMLInputElement>(`#${fieldId(version)}`);
-    if (box?.checked === true) {
-        return false;
-    }
-    box?.reportValidity();
-    return true;
 }

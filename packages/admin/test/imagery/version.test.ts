@@ -105,17 +105,18 @@ describe('the version page: a version whose pixels look coarser than its origina
     };
 
     it.each([
-        ['an archive version with a concern', { origin: 'archive', nativeResolution: coarse }, [{ acceptLowResolution: true }]],
-        ['a USGS frame', { nativeResolution: coarse }, [{}]],
-    ])(
-        'happyPath_approveOf%sSendsTheOwnersConfirmationOnlyWhenItHasOne @S-A120-HAPPY-LOW-RESOLUTION-CONFIRMED',
-        async (_name, doc, sent) => {
+        ['an archive version the owner ticked', [false, false, true], [{ acceptLowResolution: true }]],
+        ['a worse recalibration also ticked', [true, false, true], [{ acceptWorse: true, acceptLowResolution: true }]],
+        ['a version with no tick', [], [{}]],
+    ] as const)(
+        'happyPath_approveOf%sSendsTheOwnersConfirmationOnlyWhenTicked @S-A120-HAPPY-LOW-RESOLUTION-CONFIRMED',
+        async (_name, args, sent) => {
             const { version, store, callables } = page();
-            store.docs.set(VERSIONS(ID), versionDoc(doc));
+            store.docs.set(VERSIONS(ID), versionDoc({ origin: 'archive', nativeResolution: coarse }));
             answer(callables, 'imagery.approve', () => ({ state: 'approved', jobId: ID }));
             version.show(ID);
 
-            await expect(version.approve()).resolves.toBe(true);
+            await expect(version.approve(...args)).resolves.toBe(true);
             expect(callsOf(callables, 'imagery.approve')).toEqual(
                 sent.map((choice) => ({ cityId: 'bucharest', versionId: ID, ...choice })),
             );

@@ -125,7 +125,7 @@ export interface ImageryIntents {
     importScene(id: string, again?: boolean): Promise<string | null>;
     retryBrowse(id: string): void;
     /** M16: `acceptWorse`: the owner chose a recalibration not shown better. */
-    approve(acceptWorse?: boolean, acceptOutside?: boolean): Promise<boolean>;
+    approve(acceptWorse?: boolean, acceptOutside?: boolean, acceptLowResolution?: boolean): Promise<boolean>;
     /** M16: Refine automatically (the new version's id, or null), and the map between the new version and the current one. */
     recalibrate(): Promise<string | null>;
     toggleCurrent(): void;

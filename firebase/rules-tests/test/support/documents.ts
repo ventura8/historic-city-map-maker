@@ -296,6 +296,8 @@ export function jobDoc(creator: string, status = 'running'): Data {
         error: { code: 'apiError.usgs.unavailable', message: 'USGS did not answer.', params: { attempt: '1' } },
         ...{ layerId: 'corona-1966', versionId: 'job-1966' },
         waitReason: 'usgs-preparing',
+        // 2026-12-07: the computer an archive series waits for (`archive-holder`; Jobs names it).
+        waitHost: 'laptop',
         startedAt: past(),
         finishedAt: later(),
         // M7 (docs/research/M7-local-worker.md §3, §4): where it runs, the worker that claimed it, the free-tier OK, the count.

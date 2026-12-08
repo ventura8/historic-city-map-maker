@@ -5309,3 +5309,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: `supervise()` did not pin `HCM_PROC_VERSION`, so the starter read the host's `/proc/version`; under WSL `run_keepalive` started beside the supervisor and its `sleep 60` went to the same stand-in log.
 - Fix: `supervise()` writes a plain Linux `/proc/version` and passes it as `HCM_PROC_VERSION`; the keep-alive keeps its own tests in `starter-keepalive.test.ts`.
 - **A test of a script that reads the host pins every host fact the script reads, or it passes only on the machines it was written on.**
+
+### 900. One commit left three gates red: a catalogue folder, a job field and two chunks (2026-12-08)
+
+- Seen: on `feat/engine-rewrite` at e5556a824 the `tests` stage failed `i18n-admin.test.ts` (the four `adminContent.putBack.*` keys merged but in no listed folder) and the rules tests (`waitHost` not in the complete job fixture), and `build` put `approval-map` at 6.2 KB of 6 and `imagery` at 21.2 KB of 21.
+- Cause: the new folder `admin-put-back/` had no `[end putBack]` marker and no row in the test's `CONTENT_FOLDERS`; the new job field `waitHost` was added to the schema only; the resolution check and its block landed eagerly in both the version page (`imagery`) and its approval card (`approval-map`). Moving `native-resolution.ts` into `editor-texts` was tried first and only pushed that chunk over its 2 KB.
+- Fix: the marker and the folder's row; `waitHost` in `firebase/rules-tests/test/support/documents.ts`. For the chunks, no budget and no row was added: the approval card now passes the owner's tick to `VersionPage.approve(acceptWorse, acceptLowResolution)` (so the admin's `version.ts` no longer imports `resolutionConcerns`), the card reads the box itself (`lowResolutionTick`), and `low-resolution.ts` loads lazily inside the Calibrate again chunk (`lazyLowResolution` of `recalibrate/lazy-recalibrate.ts`), which had room.
+- **A new catalogue folder gets its section markers and its row in `CONTENT_FOLDERS`; a new document field goes into the rules tests' complete fixture in the same commit; run `build` before pushing anything the admin imports.**

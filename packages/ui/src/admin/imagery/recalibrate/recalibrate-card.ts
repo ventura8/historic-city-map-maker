@@ -83,6 +83,9 @@ function offer(context: ImageryContext, page: VersionPagePort, version: VersionV
     </section>`;
 }
 
+/** M20 §30: the approval card's low-resolution block rides in this chunk (`lazyLowResolution`), which has room. */
+export { lowResolutionBlock } from '../low-resolution.js';
+
 /** `offered`: the version may be calibrated again (`lazy-recalibrate.ts`). */
 export function recalibrateCard(
     context: ImageryContext,

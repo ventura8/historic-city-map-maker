@@ -7530,3 +7530,11 @@ their own, only for a superseded version (`packages/ui/src/admin/imagery/lazy-ma
 `make-live-chunk` (budget 1) in `scripts/ci/check_bundle_budget.py`. `approval-map` measures 5,933 bytes and `make-live-chunk` 611
 (gzip 9); the admin in all is 899.8 of 900 KB. A lazy chunk for the sheet actions was tried first and dropped: it did not shrink
 `approval-map`.
+
+## 277. Approval-map and imagery back within budget after the resolution check (2026-12-08) — APPLIED
+
+M20 §30's resolution check (e5556a824) took `approval-map` to 6.2 of 6 KB and `imagery` to 21.2 of 21 KB. No budget and no row rose
+(the coordinator, 2026-12-08). The approval card passes the owner's tick to `VersionPage.approve(acceptWorse, acceptLowResolution)`, so
+`packages/admin/src/imagery/version.ts` no longer imports `resolutionConcerns`; the card reads its box itself (`lowResolutionTick`);
+`low-resolution.ts` loads lazily inside the existing `recalibrate-card` chunk (`lazyLowResolution`, only for an archive version with a
+measured pixel). Moving `native-resolution.ts` into `editor-texts` was tried and dropped: it took that chunk past its 2 KB (lesson 900).

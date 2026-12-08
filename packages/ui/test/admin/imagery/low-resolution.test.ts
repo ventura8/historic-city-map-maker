@@ -7,6 +7,7 @@ import { axeViolations } from '@hcm/test-support/axe';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type { ImageryIntentsPort, ImageryViewState, VersionViewPort } from '../../../src/admin/imagery/imagery-port.js';
+import { RECALIBRATE_CHUNK } from '../../../src/admin/imagery/recalibrate/lazy-recalibrate.js';
 import type { FakeArea } from '../editing/fake-area.js';
 import { cleanup, deep, deepAll } from '../shell/fake-app.js';
 import { button, click, defineImagery, imageryPage, imageryState, versionPage, versionView } from './fixtures.js';
@@ -31,7 +32,10 @@ function approvals(area: FakeArea<ImageryViewState, ImageryIntentsPort>): readon
 }
 
 describe('<hcm-imagery-page>: a version coarser than its originals', () => {
-    beforeAll(defineImagery);
+    beforeAll(async () => {
+        await defineImagery();
+        await RECALIBRATE_CHUNK.load();
+    });
     afterEach(cleanup);
 
     it('badPath_itSaysWhyAndApproveWaitsForTheBox @S-A120-BAD-LOW-RESOLUTION-UNCONFIRMED', async () => {
@@ -55,7 +59,7 @@ describe('<hcm-imagery-page>: a version coarser than its originals', () => {
         (deep(element, '[data-low-resolution-ok]') as HTMLInputElement).checked = true;
         click(button(element, 'Approve and publish'));
 
-        expect(approvals(area)).toEqual(['approve']);
+        expect(approvals(area)).toEqual(['approve false false true']);
     });
 
     it('happyPath_aZoomShortOfItsPixelsIsAReasonAndAUsgsFrameHasNone', async () => {

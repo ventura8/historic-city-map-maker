@@ -23,8 +23,8 @@ import { numberText } from './imagery-text.js';
 import { lazyJoin } from './join/lazy-card.js';
 import { lazyMapboxChoices } from './lazy-approval.js';
 import { lazyLandsat } from './lazy-landsat.js';
-import { lowResolutionBlock, lowResolutionHeld } from './low-resolution.js';
 import type { Guard } from './mapbox-choices.js';
+import { lazyLowResolution } from './recalibrate/lazy-recalibrate.js';
 import { withValue } from './when.js';
 
 /** True when the version has no rights gate, or its rights already allow a publish. */
@@ -171,7 +171,8 @@ function approveQuestion(outside: boolean, worse: boolean): ImageryQuestion | nu
  * warnings and confirming sends `acceptWorse`.
  */
 function approve(context: ImageryContext, version: VersionViewPort, event: Event): void {
-    if (lowResolutionHeld(event, version)) {
+    const tick = lowResolutionTick((event.currentTarget as HTMLElement).getRootNode() as ParentNode);
+    if (tick === 'held') {
         return;
     }
     const question = approveQuestion(outsideDistance(context, version) !== null, notBetter(version));
@@ -179,7 +180,23 @@ function approve(context: ImageryContext, version: VersionViewPort, event: Event
         context.ask(question);
         return;
     }
-    void context.intents?.approve();
+    void (tick === 'ticked' ? context.intents?.approve(false, false, true) : context.intents?.approve());
+}
+
+/**
+ * M20 §30: the low-resolution box under `root` (`low-resolution.ts`): `held` while shown and unticked (the browser then points at it),
+ * `ticked` once ticked, `none` when the card shows none.
+ */
+export function lowResolutionTick(root: ParentNode): 'none' | 'held' | 'ticked' {
+    const box = root.querySelector<HTMLInputElement>('[data-low-resolution-ok]');
+    if (box === null) {
+        return 'none';
+    }
+    if (box.checked) {
+        return 'ticked';
+    }
+    box.reportValidity();
+    return 'held';
 }
 
 /** The note an editor sees in place of Approve: a placement from sheet names, or a map outside the city, is the owner's call. */
@@ -257,7 +274,7 @@ function rightsBlock(context: ImageryContext, page: VersionPagePort, version: Ve
 }
 
 function decision(context: ImageryContext, page: VersionPagePort, version: VersionViewPort): TemplateResult {
-    return html`${rightsBlock(context, page, version)} ${lowResolutionBlock(context.locale, version, busy(context, page))}
+    return html`${rightsBlock(context, page, version)} ${lazyLowResolution(context, version, busy(context, page))}
         <div class="actions">${approveButton(context, page, version)} ${deleteButton(context, page, version)}</div>`;
 }
 

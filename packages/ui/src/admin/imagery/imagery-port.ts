@@ -410,7 +410,8 @@ export interface ImageryIntentsPort {
     importScene(id: string, again?: boolean): Promise<string | null>;
     retryBrowse(id: string): void;
     /** M16: `acceptWorse`: the owner chose a recalibration not shown better. */
-    approve(acceptWorse?: boolean, acceptOutside?: boolean): Promise<boolean>;
+    /** `acceptOutside`: published outside the city anyway; M20 §30: `acceptLowResolution`, the tick on the card's resolution box. */
+    approve(acceptWorse?: boolean, acceptOutside?: boolean, acceptLowResolution?: boolean): Promise<boolean>;
     reject(): Promise<boolean>;
     /** M20 (§7): the city's owner confirms who granted the permission (`imagery.confirmRights`). */
     confirmRights(confirmedBy: string): Promise<boolean>;
