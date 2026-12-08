@@ -111,6 +111,13 @@ def headroom_of(reading: Reading) -> float:
     return min(thermal_share(signals.cpu), max(0.0, 1 - signals.usage.others_cpu_pct / 100))
 
 
+def _log_state(reading: Reading) -> None:
+    """The change of state, and while hot, the sensor, its reading and the limit that made it hot."""
+    LOG.info("this computer: %s (%s), %d threads, %d MB", *_said(reading), reading.budget.memory_mb)
+    if reading.why == "thermal":
+        LOG.info("this computer is hot: %s", heat_said(reading.signals))
+
+
 class Governor:
     def __init__(
         self,
@@ -250,9 +257,7 @@ class Governor:
     def _changed(self, before: Reading | None, reading: Reading) -> None:
         """A log line when the state changed; the budget applied when it changed."""
         if before is None or _said(before) != _said(reading):
-            LOG.info("this computer: %s (%s), %d threads, %d MB", *_said(reading), reading.budget.memory_mb)
-            if reading.why == "thermal":
-                LOG.info("this computer is hot: %s", heat_said(reading.signals))
+            _log_state(reading)
         if before is None or before.budget != reading.budget:
             apply_budget(reading.budget, self._actuators)
 

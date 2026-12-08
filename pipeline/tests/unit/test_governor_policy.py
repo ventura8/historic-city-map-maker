@@ -74,7 +74,8 @@ def test_heat_steps_down_one_level_and_back_five_degrees_below() -> None:
 
 
 def test_a_processor_made_to_run_near_its_own_limit_is_hot_only_near_it() -> None:
-    """Scenarios: S-A141-BAD-THERMAL. The NUC's Core Ultra 7 255H (TjMax 105 °C, hot at 103) at 96 to 101 °C keeps working."""
+    """Scenarios: S-A141-BAD-THERMAL"""
+    # The NUC's Core Ultra 7 255H (TjMax 105 °C, hot at 103) at 96 to 101 °C keeps working.
     nuc = Cpu(16, temp_c=101.0, sensor="x86_pkg_temp", hot_c=103.0)
     assert not is_hot(replace(LINUX_NVIDIA_CDI, cpu=nuc), was_hot=False)
     assert is_hot(replace(LINUX_NVIDIA_CDI, cpu=replace(nuc, temp_c=103.0)), was_hot=False)

@@ -31,9 +31,13 @@ def _usage(signals: Signals) -> dict[str, object]:
         gpuPct=busy,
         vramMb=vram,
         tempC=signals.cpu.temp_c,
-        hotC=cpu_hot_c(signals.cpu) if signals.cpu.temp_c is not None else None,
-        sensor=signals.cpu.sensor,
-    )
+    ) | _heat(signals)
+
+
+def _heat(signals: Signals) -> dict[str, object]:
+    """The hot limit and the sensor, beside a reading only."""
+    cpu = signals.cpu
+    return {} if cpu.temp_c is None else _some(hotC=cpu_hot_c(cpu), sensor=cpu.sensor)
 
 
 def _iso(epoch: float | None) -> str | None:
