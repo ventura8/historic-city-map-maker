@@ -131,7 +131,7 @@ describe('<hcm-imagery-page>: calibrate again', () => {
         const output = off.output === null ? null : { ...off.output, bounds: OUTSIDE };
         const { element, area } = await shown({ ...off, output }, null, BUCHAREST);
 
-        expect(deep(element, '[data-city="outside"]').textContent).toContain('lies mostly outside the city');
+        expect(deep(element, '[data-city="outside"]').textContent).toContain('km from the city centre');
         click(button(element, 'Approve and publish'));
         await updated(element);
         expect(calls(area)).toEqual([]);
@@ -139,8 +139,19 @@ describe('<hcm-imagery-page>: calibrate again', () => {
         click(deep(deep(element, 'hcm-confirm-dialog'), '.confirm'));
         await updated(element);
 
-        expect(calls(area)).toEqual(['approve']);
+        expect(calls(area)).toEqual(['approve false true']);
         expect(await axeViolations(deep(element, 'section[aria-labelledby="approval-title"]'))).toEqual([]);
+    });
+
+    it('badPath_anEditorIsToldTheOwnerPublishesAMapOutsideTheCity_noApproveButton @S-A17-BAD-PUBLISH-POSITION', async () => {
+        const off = versionView();
+        const output = off.output === null ? null : { ...off.output, bounds: OUTSIDE };
+        const editor = { cities: [{ id: 'bucharest', role: 'editor' as const, name: { ro: 'București', en: 'Bucharest' } }] };
+        const state = imageryState({ detail: VERSION, version: versionPage({}, { ...off, output }), city: BUCHAREST });
+        const { element } = await imageryPage(state, { params: ['version', VERSION.id], state: editor });
+
+        expect(deep(element, '[data-state="outside-owner"]').textContent).toContain("Only the city's owner can publish");
+        expect(deepAll(element, 'hcm-button').map((target) => target.textContent.trim())).not.toContain('Approve and publish');
     });
 
     it('badPath_aRefusedRefineStaysOnThePageAndTheMapShowsTheCurrentOneUntilSwappedBack @S-A89-BAD-BUSY', async () => {
@@ -212,7 +223,7 @@ describe('<hcm-imagery-page>: approve a version outside the city and not better'
         const output = off.output === null ? null : { ...off.output, bounds: OUTSIDE };
         const { element, area } = await shown({ ...off, output }, null, BUCHAREST);
 
-        expect(deep(element, '[data-city="outside"]').textContent).toContain('lies mostly outside the city');
+        expect(deep(element, '[data-city="outside"]').textContent).toContain('km from the city centre');
         expect(deep(element, '[data-verdict="worse"]').textContent).toBeDefined();
         click(button(element, 'Approve and publish'));
         await updated(element);
@@ -222,7 +233,7 @@ describe('<hcm-imagery-page>: approve a version outside the city and not better'
         click(deep(dialog, '.confirm'));
         await updated(element);
 
-        expect(calls(area)).toEqual(['approve true']);
+        expect(calls(area)).toEqual(['approve true true']);
     });
 
     it('badPath_cancellingTheCombinedOutsideAndWorseConfirmMakesNoApproveCall @S-A89-BAD-APPROVE-OUTSIDE-WORSE-CANCELLED', async () => {

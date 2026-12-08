@@ -421,8 +421,8 @@ function answers(intents: ImageryIntentsPort | null, leave: () => void): Readonl
         rejectRecalibration: () => void intents?.reject(),
         resume: () => void intents?.resumeGuard(),
         approveWorse: () => void intents?.approve(true),
-        approveOutside: () => void intents?.approve(),
-        approveOutsideWorse: () => void intents?.approve(true),
+        approveOutside: () => void intents?.approve(false, true),
+        approveOutsideWorse: () => void intents?.approve(true, true),
         deleteVersion: () => void deleteAndLeave(intents, leave),
         makeLive: () => void intents?.makeLive(),
     };

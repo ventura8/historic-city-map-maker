@@ -141,6 +141,7 @@ export const ro = {
     'apiError.imagery.notImproved': 'Nimic mai bun: {after} m față de {before} m acum, pe aceleași verificări. Rămâne cea actuală.',
     'apiError.imagery.refineRefused': 'Zonele imaginii nu s-au potrivit destul cu harta. Rămâne potrivirea actuală.',
     'apiError.imagery.refineUnmeasured': 'Prea puține verificări pentru a compara potrivirea nouă cu cea actuală. Rămâne cea actuală.',
+    'apiError.imagery.outsideCity': 'Punctele plasează harta la {km} km de centrul orașului. Verifică-le în georeferențiator.',
     'apiError.imagery.notBetter': 'Noua potrivire nu s-a dovedit mai bună. Confirmă ca să o înlocuiești totuși pe cea actuală.',
     'apiError.imagery.lowResolution': 'Imaginea e mai neclară decât originalele hărții: importă originalele sau bifează confirmarea.',
     'apiError.imagery.joinRecalibrate': 'Un strat unit nu poate fi încă recalibrat: nu are o scanare proprie. Rămâne cel actual.',

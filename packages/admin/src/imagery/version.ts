@@ -229,9 +229,14 @@ export class VersionPage {
     /**
      * M16: `acceptWorse` is the owner's choice of a recalibration not shown better (the page asks first). M20 §30: a version with
      * resolution concerns carries `acceptLowResolution`, since the card lets Approve through only once its confirmation is ticked.
+     * `acceptOutside`: the owner publishes a map that lands outside the city anyway (only the owner may).
      */
-    approve(acceptWorse = false): Promise<boolean> {
-        const choice = { ...(acceptWorse ? { acceptWorse: true as const } : {}), ...this.#lowResolutionChoice() };
+    approve(acceptWorse = false, acceptOutside = false): Promise<boolean> {
+        const choice = {
+            ...(acceptWorse && { acceptWorse: true as const }),
+            ...(acceptOutside && { acceptOutside: true as const }),
+            ...this.#lowResolutionChoice(),
+        };
         return this.#act('approve', 'imagery.approve', (id) => ({ cityId: this.#services.cityId, versionId: id, ...choice }), {
             key: 'adminContent.imagery.notice.approved',
         });

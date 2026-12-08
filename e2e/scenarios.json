@@ -8738,6 +8738,28 @@
             "notes": "Milestone M3 (docs/research/M3-interfaces.md §11; owner: e2e-fakes; the integrator, 2026-10-24). Test: e2e/admin/specs/imagery/published.spec.ts. The state check passes at every admin project since the CR-M3-35 fixes. Per push at admin-c360-ro and admin-l1440-ro, at the other three admin projects in tour-matrix (DECISIONS-for-review.md §49k)."
         },
         {
+            "id": "S-A17-BAD-PUBLISH-POSITION",
+            "behaviour": "A17",
+            "area": "admin",
+            "path": "bad",
+            "title": "A misplaced plan stays private",
+            "asserts": "Automatic and manual approval refuse the misplaced plan. An editor cannot override the position check.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Tests: e2e/admin/specs/imagery/recalibrate.spec.ts and functions/test/imagery/publish-position.test.ts."
+        },
+        {
+            "id": "S-A17-HAPPY-PUBLISH-POSITION",
+            "behaviour": "A17",
+            "area": "admin",
+            "path": "happy",
+            "title": "Owner confirms an outside placement",
+            "asserts": "The warning gives the distance and links to the points. Publish anyway approves the version.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Tests: e2e/admin/specs/imagery/recalibrate.spec.ts and functions/test/imagery/publish-position.test.ts."
+        },
+        {
             "id": "S-A17-BAD-RMSE-ABOVE-THRESHOLD",
             "behaviour": "A17",
             "area": "admin",

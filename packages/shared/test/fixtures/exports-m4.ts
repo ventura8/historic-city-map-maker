@@ -30,6 +30,7 @@ export const M4_EXPORTS: readonly string[] = [
     'acceptSuggestions',
     'gcpSuggestionsSchema',
     'landsInCity',
+    'outsideDistanceKm',
     'pendingSuggestions',
     'AI_MONTHLY_CAP',
     'AI_PRICE_USD_PER_MILLION_TOKENS',

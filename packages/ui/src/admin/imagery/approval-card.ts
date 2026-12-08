@@ -11,7 +11,7 @@
  * plainly, and Approve asks first (`approveOutside`): a low checkpoint error only says the pairs agree, not that they are in the city.
  * M20 §30: an archive version whose pixels look coarser than its originals says why, and Approve waits for its box (`low-resolution.ts`).
  */
-import { landsInCity, pairsShort, recalibrationVerdict, type UiLocale } from '@hcm/shared';
+import { outsideDistanceKm, pairsShort, recalibrationVerdict, type UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { EMPTY } from '../shell/empty.js';
@@ -132,16 +132,19 @@ function deleteButton(context: ImageryContext, page: VersionPagePort, version: V
 }
 
 /** The city guard: the version's footprint lies mostly outside the city's bounds, or its centre far from them. */
-function landsOutside(context: ImageryContext, version: VersionViewPort): boolean {
+function outsideDistance(context: ImageryContext, version: VersionViewPort): number | null {
     const { city } = context.view;
-    return city !== null && version.output !== null && !landsInCity(version.output.bounds, city);
+    return city !== null && version.output !== null ? outsideDistanceKm(version.output.bounds, city, context.view.cityCenter) : null;
 }
 
 function outsideText(context: ImageryContext, version: VersionViewPort): TemplateResult {
-    return landsOutside(context, version)
+    const distance = outsideDistance(context, version);
+    return distance !== null
         ? html`<p class="alert" data-city="outside">
-              ${contentText(context.locale, 'adminContent.imagery.approval.outsideCity')}
-              ${contentText(context.locale, 'adminContent.imagery.approval.outsideCityFix')}
+              ${contentText(context.locale, 'adminContent.imagery.approval.outsideCity', { km: numberText(context.locale, distance) })}
+              <a href=${['#/georef', version.id].join('/')}
+                  >${contentText(context.locale, 'adminContent.imagery.approval.outsideCityFix')}</a
+              >
           </p>`
         : EMPTY;
 }
@@ -168,7 +171,7 @@ function approve(context: ImageryContext, version: VersionViewPort, event: Event
     if (lowResolutionHeld(event, version)) {
         return;
     }
-    const question = approveQuestion(landsOutside(context, version), notBetter(version));
+    const question = approveQuestion(outsideDistance(context, version) !== null, notBetter(version));
     if (question !== null) {
         context.ask(question);
         return;
@@ -176,14 +179,25 @@ function approve(context: ImageryContext, version: VersionViewPort, event: Event
     void context.intents?.approve();
 }
 
-/** Approve, or for a placement from sheet names the owner's own Approve; an editor is told the owner decides. */
+/** The note an editor sees in place of Approve: a placement from sheet names, or a map outside the city, is the owner's call. */
+function ownerNote(context: ImageryContext, version: VersionViewPort): TemplateResult | null {
+    if (context.owner === true) {
+        return null;
+    }
+    if (byNames(version)) {
+        return html`<p class="note" data-state="grid-names-owner">${contentText(context.locale, 'adminContent.imagery.approval.gridNamesOwner')}</p>`;
+    }
+    return outsideDistance(context, version) === null
+        ? null
+        : html`<p class="note" data-state="outside-owner">${contentText(context.locale, 'adminContent.imagery.approval.outsideOwner')}</p>`;
+}
+
+/** Approve, or for a placement from sheet names the owner's own Approve; an editor is told when the owner decides. */
 function approveButton(context: ImageryContext, page: VersionPagePort, version: VersionViewPort): TemplateResult {
     const { locale } = context;
-    const names = byNames(version);
-    if (names && context.owner !== true) {
-        return html`<p class="note" data-state="grid-names-owner">
-            ${contentText(locale, 'adminContent.imagery.approval.gridNamesOwner')}
-        </p>`;
+    const note = ownerNote(context, version);
+    if (note !== null) {
+        return note;
     }
     return html`<hcm-button
         variant="filled"
@@ -192,7 +206,7 @@ function approveButton(context: ImageryContext, page: VersionPagePort, version: 
         @click=${(event: Event) => {
             approve(context, version, event);
         }}
-        >${contentText(locale, names ? 'adminContent.imagery.approval.gridNamesApprove' : 'adminContent.imagery.approve')}</hcm-button
+        >${contentText(locale, byNames(version) ? 'adminContent.imagery.approval.gridNamesApprove' : 'adminContent.imagery.approve')}</hcm-button
     >`;
 }
 

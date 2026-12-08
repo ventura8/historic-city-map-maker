@@ -945,7 +945,7 @@ implementation, `maxInstances` 3, as `fn-admin@`; the schemas are done (`package
 | `imagery.browse` | enforce | `{cityId, entityId}` → `{path, contentType}` | `notFound`, `imagery.browseUnavailable`, `imagery.browseNotImage`, `imagery.browseTooLarge` |
 | `imagery.markScene` | enforce | `{cityId, entityId, unusable: 'clouds' \| 'haze' \| 'area' \| 'other' \| null}` → `{status}` (M4 §1.9) | `notFound`, `imagery.alreadyImported`, `city.notEditor` |
 | `imagery.import` | enforce | `{cityId, entityId}` → `{jobId, versionId, layerId}` | `notFound`, `usgs.notConfigured`, `usgs.accessPending`, `imagery.notScanned`, `imagery.alreadyImported`, `imagery.dailyLimit`, `guardPaused` |
-| `imagery.approve` | enforce | `{cityId, versionId}` → `{state, jobId}` | `notFound`, `imagery.versionState` |
+| `imagery.approve` | enforce | `{cityId, versionId, acceptOutside?: true, acceptWorse?: true}` → `{state, jobId}` | `notFound`, `imagery.versionState`, `imagery.outsideCity` (km from city centre), `city.notOwner` |
 | `imagery.reject` | enforce | `{cityId, versionId}` → `{state: 'rejected'}` | `notFound`, `imagery.versionState` |
 | `imagery.deleteVersion` | enforce | `{cityId, versionId}` → `{deleted: true}` | `notFound`, `imagery.deletePublished`, `imagery.deleteRunning`, `imagery.deleteInUse`, `imagery.joinPartHeld`, `imagery.versionState`, `city.notEditor` |
 | `imagery.makeLive` | enforce | `{cityId, versionId}` → `{live: true}` | `notFound`, `imagery.versionState`, `imagery.liveTilesGone`, `city.notEditor` (M12-own-tiles.md, lesson 759) |

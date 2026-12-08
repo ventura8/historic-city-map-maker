@@ -58,9 +58,9 @@ export function recalibrate(found: ImageryWorld, data: Record<string, unknown>, 
     return recalibrateFunction(() => deps).run(adminCall({ cityId: CITY, versionId: CURRENT, route: 'auto', ...data }));
 }
 
-export function approve(found: ImageryWorld, versionId: string, acceptWorse?: true) {
+export function approve(found: ImageryWorld, versionId: string, acceptWorse?: true, acceptOutside?: true) {
     const data = acceptWorse === undefined ? {} : { acceptWorse };
-    return approveFunction(() => found.deps).run(adminCall({ cityId: CITY, versionId, ...data }));
+    return approveFunction(() => found.deps).run(adminCall({ cityId: CITY, versionId, ...data, ...(acceptOutside && { acceptOutside }) }));
 }
 
 export async function required<T>(read: Promise<T | undefined>): Promise<T> {

@@ -139,3 +139,31 @@ test(
         expect((await imagery.version(current))?.['state']).toBe('published');
     },
 );
+
+test(
+    'A misplaced plan waits until the owner confirms its position',
+    { tag: ['@S-A17-HAPPY-PUBLISH-POSITION', '@S-A17-BAD-PUBLISH-POSITION'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        test.setTimeout(420_000);
+        const fixtures = { emulators: adminWorld.emulators, api: mockApiRequest, upstream };
+        const imagery = await readyImagery(fixtures, adminWorld.accounts.owner.uid, { autoPublish: false, publishThroughMapbox: false });
+        await imagery.script({ attempts: [{ outcome: 'over' }] });
+        const id = await importFromList(page, lang, SCENE);
+        await expect(versionState(page, lang, 'adminContent.imagery.version.awaitingApproval')).toBeVisible({
+            timeout: FUNCTIONS_TIMEOUT_MS,
+        });
+        const bounds = { west: 26.09, east: 26.11, south: 44.71, north: 44.73 };
+        await fixtures.emulators.updateFields(`cities/${imagery.city}/layerVersions/${id}`, { output: { bounds } }, ['output.bounds']);
+        const warning = detail(page).locator('[data-city="outside"]');
+        await expect(warning).toContainText(/\d km/);
+        await expect(warning.getByRole('link')).toHaveAttribute('href', `#/georef/${id}`);
+        await detail(page)
+            .getByRole('button', { name: imageryText(lang, 'adminContent.imagery.approve') })
+            .click();
+        const dialog = page.locator('hcm-dialog[open]');
+        await expect(dialog).toBeVisible();
+        expect((await imagery.version(id))?.['state']).toBe('awaiting_approval');
+        await dialog.getByRole('button', { name: imageryText(lang, 'adminContent.imagery.confirm.approveOutsideConfirm') }).click();
+        await expect.poll(async () => (await imagery.version(id))?.['state'], { timeout: PUBLISH_TIMEOUT_MS }).toBe('published');
+    },
+);

@@ -112,7 +112,7 @@ describe("a recalibration's figures and the layer's published version", () => {
     it('happyPath_aWorseRecalibrationOutsideTheCityApprovesWithAcceptWorse @S-A89-HAPPY-APPROVE-OUTSIDE-WORSE', async () => {
         const found = await seedOutsideWorse('rg-outside-worse');
 
-        await expect(approve(found, 'rg-outside-worse', true)).resolves.toMatchObject({ state: 'approved' });
+        await expect(approve(found, 'rg-outside-worse', true, true)).resolves.toMatchObject({ state: 'approved' });
     });
 
     it('badPath_aWorseRecalibrationOutsideTheCityWithoutAcceptWorseIsRefused @S-A89-BAD-APPROVE-OUTSIDE-WORSE-CANCELLED', async () => {

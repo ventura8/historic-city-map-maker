@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { BBox } from '../../src/geo/bbox.js';
 import type { LngLat } from '../../src/geo/math.js';
-import { landsInCity } from '../../src/schemas/autogcp.js';
+import { landsInCity, outsideDistanceKm } from '../../src/schemas/autogcp.js';
 
 interface Row {
     readonly name: string;
@@ -39,6 +39,7 @@ describe('landsInCity, the shared table of the pipeline', () => {
         ];
 
         expect(landsInCity(placed, bounds, center)).toBe(lands);
+        expect(outsideDistanceKm(placed, bounds, center) === null).toBe(lands);
     });
 
     it('badPath_aPlanNearBufteaLiesOutsideBucharestsAreaThoughItsBoundsHoldIt @S-P20-BAD-CITY-AREA-TWIN', () => {

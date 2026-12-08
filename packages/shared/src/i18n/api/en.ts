@@ -137,6 +137,7 @@ export const en: ApiMessages = {
     'apiError.imagery.notImproved': 'No better fit: {after} m against the current {before} m on the same checks. The current one stays.',
     'apiError.imagery.refineRefused': "The image's areas did not agree with the map well enough. The current fit stays.",
     'apiError.imagery.refineUnmeasured': 'Too few checks to compare the new fit with the current one. The current fit stays.',
+    'apiError.imagery.outsideCity': 'Points put the map {km} km from the city centre. Check them in the georeferencer.',
     'apiError.imagery.notBetter': 'The new fit is not shown to be better. Confirm to replace the current one anyway.',
     'apiError.imagery.lowResolution': 'The image is blurrier than the map’s originals: import the originals or tick the confirmation.',
     'apiError.imagery.joinRecalibrate': 'A joined layer cannot be calibrated again yet: it has no scan of its own. The current one stays.',

@@ -6688,6 +6688,9 @@ components:
                     $ref: '#/components/schemas/Id'
                 acceptWorse:
                     type: boolean
+                acceptOutside:
+                    type: boolean
+                    enum: [true]
         ImageryApproveResponse:
             type: object
             required:

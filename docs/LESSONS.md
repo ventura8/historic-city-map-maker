@@ -5272,3 +5272,10 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: the Mapbox Search Box adapter (`packages/ui/src/map/geocoder.ts`) cast the response's JSON to a numeric `[lng, lat]` pair and passed `geometry.coordinates` through unchecked, so a missing, short, textual or out-of-range pair reached the place button.
 - Fix: the adapter converts numeric text and drops a result without two in-range coordinates, keeping the rest of the response (`geocoder.test.ts`, a mixed response).
 - **Data from an outside service is checked where it enters, not where it is used.**
+
+### 893. A 1:2000 city plan was published 30 km from the city (2026-12-08)
+
+- Seen (2026-12-08): a city plan whose points agreed with each other was published about 30 km from Bucharest, unnoticed.
+- Cause: a low checkpoint error only says the pairs agree, not that they are in the city; the approval card's city guard warned in the admin, but neither `imagery.approve` nor the automatic approval policy checked the position.
+- Fix: `positionDistance` (`functions/src/imagery/approval.ts`, on `outsideDistanceKm` beside `landsInCity` in `packages/shared/src/schemas/autogcp.ts`) holds an out-of-city version from automatic approval, and `imagery.approve` refuses it with `apiError.imagery.outsideCity` (the distance in km) unless the city's owner confirms **Publish anyway** (`acceptOutside`); the card names the distance and links to the version's points, and an editor is told the owner decides. Rows S-A17-HAPPY-PUBLISH-POSITION, S-A17-BAD-PUBLISH-POSITION.
+- **A position check belongs on the server's approval path, automatic and manual, not only on the page that shows it.**

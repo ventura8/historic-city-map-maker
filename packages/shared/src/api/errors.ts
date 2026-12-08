@@ -205,6 +205,7 @@ export const API_ERRORS: Readonly<Record<ApiErrorCode, ApiErrorSpec>> = {
     'apiError.imagery.notImproved': spec('failed-precondition'),
     'apiError.imagery.refineRefused': spec('failed-precondition'),
     'apiError.imagery.refineUnmeasured': spec('failed-precondition'),
+    'apiError.imagery.outsideCity': spec('failed-precondition'),
     'apiError.imagery.notBetter': spec('failed-precondition'),
     // M20 §30: an archive version whose pixels look coarser than its originals publishes only once its owner confirms it.
     'apiError.imagery.lowResolution': spec('failed-precondition'),

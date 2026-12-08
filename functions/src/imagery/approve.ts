@@ -3,6 +3,7 @@ import '../global-options.js';
 import {
     FINISHED_JOB_STATUSES,
     FIRESTORE_PATHS,
+    cityDocSchema,
     jobDocSchema,
     layerDocSchema,
     layerVersionDocSchema,
@@ -25,7 +26,7 @@ import { ApiError } from '../api/api-error.js';
 import { defineCallable, type CallableDeps } from '../api/callable.js';
 import type { DocumentTransaction } from '../ports/documents.js';
 import type { Ports } from '../ports/index.js';
-import { approved, estimateOf, queuePublish, type ApprovalDeps } from './approval.js';
+import { approved, estimateOf, positionDistance, queuePublish, type ApprovalDeps } from './approval.js';
 import { endWork } from './end.js';
 import { refuseHeldPart } from './join-parts.js';
 import { deleteVersionTiles } from './own-tiles-clean.js';
@@ -91,6 +92,10 @@ function refuseUnconfirmedRights(version: LayerVersionDoc): void {
     }
 }
 
+function isCityOwner(caller: VerifiedCaller, cityId: string): boolean {
+    return caller.membership?.roleIn(cityId) === 'owner';
+}
+
 /**
  * M20 §30 (`docs/research/M20-import-local.md`; S-A120-BAD-LOW-RESOLUTION-UNCONFIRMED): an archive version whose pixels look coarser than
  * its originals (a mosaic of shrunk sheets, a smaller copy of the live version, a zoom short of its pixels) publishes only with the
@@ -107,7 +112,29 @@ function refuseUnconfirmedResolution(version: LayerVersionDoc, request: ApproveR
  * approved by the city's owner alone (Approve the sheet-name placement); an editor's approval is `apiError.city.notOwner`.
  */
 function refuseGridNamesUnlessOwner(version: LayerVersionDoc, caller: VerifiedCaller, cityId: string): void {
-    if (version.archive?.method === 'grid-names' && caller.membership?.roleIn(cityId) !== 'owner') {
+    if (version.archive?.method === 'grid-names' && !isCityOwner(caller, cityId)) {
+        throw new ApiError('apiError.city.notOwner');
+    }
+}
+
+async function requirePosition(
+    transaction: DocumentTransaction,
+    output: NonNullable<LayerVersionDoc['output']>,
+    caller: VerifiedCaller,
+    request: ApproveRequest,
+): Promise<void> {
+    const city = await transaction.get(FIRESTORE_PATHS.city(request.cityId), cityDocSchema);
+    if (city === undefined) {
+        throw new ApiError('apiError.notFound');
+    }
+    const distance = positionDistance(output, city);
+    if (distance === null) {
+        return;
+    }
+    if (!request.acceptOutside) {
+        throw new ApiError('apiError.imagery.outsideCity', { km: String(distance) });
+    }
+    if (!isCityOwner(caller, request.cityId)) {
         throw new ApiError('apiError.city.notOwner');
     }
 }
@@ -129,6 +156,7 @@ async function approveVersion(deps: ApprovalDeps, caller: VerifiedCaller, reques
         refuseUnconfirmedResolution(version, request);
         refuseGridNamesUnlessOwner(version, caller, request.cityId);
         await refuseUnchosenWorse(transaction, version, request);
+        await requirePosition(transaction, version.output, caller, request);
         const result = approved({ ...version, estimate: version.estimate ?? estimateOf(version.output, now) }, caller.uid, now);
         await transaction.set(path, layerVersionDocSchema, result);
         return result;

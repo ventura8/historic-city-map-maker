@@ -229,17 +229,16 @@ export const fr: Readonly<Partial<Record<AdminImageryKey, string>>> = {
         'Pas d’amélioration lors des mêmes vérifications, ou non mesurée : ne remplacer que si vous le souhaitez.',
     'adminContent.imagery.confirm.approveWorseConfirm': 'Remplacer quand même.',
     'adminContent.imagery.approval.outsideCity':
-        'Cette image se trouve surtout hors de la ville : ses points ont sans doute trouvé le mauvais endroit.',
-    'adminContent.imagery.approval.outsideCityFix':
-        'Vérifiez-la sur la carte ; si elle est fausse, ajoutez environ quatre points dans l’outil de géoréférencement.',
+        'La carte serait placée à {km} km du centre-ville. Ses points correspondent peut-être à un autre lieu.',
+    'adminContent.imagery.approval.outsideCityFix': 'Vérifiez les points dans l’outil de géoréférencement.',
     'adminContent.imagery.confirm.approveOutside': 'Approuver une image située hors de la ville ?',
     'adminContent.imagery.confirm.approveOutsideBody':
         'Elle apparaîtrait au mauvais endroit sur la carte. N’approuvez que si vous l’avez vérifiée.',
-    'adminContent.imagery.confirm.approveOutsideConfirm': 'Approuver quand même',
+    'adminContent.imagery.confirm.approveOutsideConfirm': 'Publier quand même',
     'adminContent.imagery.confirm.approveOutsideWorse': 'La remplacer par une image hors de la ville et pas meilleure ?',
     'adminContent.imagery.confirm.approveOutsideWorseBody':
         'Elle est surtout hors de la ville et pas meilleure sur les mêmes contrôles. Ne remplacez que si vous l’avez vérifiée.',
-    'adminContent.imagery.confirm.approveOutsideWorseConfirm': 'Remplacer quand même',
+    'adminContent.imagery.confirm.approveOutsideWorseConfirm': 'Publier quand même',
     'adminContent.imagery.confirm.rejectRecalibration': 'Supprimer cette nouvelle correspondance ?',
     'adminContent.imagery.confirm.rejectRecalibrationBody':
         'Se conserve uniquement le nouvel ajustement ; la version publiée reste sur la carte.',

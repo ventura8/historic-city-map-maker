@@ -345,6 +345,7 @@ export interface ImageryViewState {
     readonly usgs: ServiceState | null;
     /** The city's bounds (null until read): the approval's city guard. */
     readonly city: BBox | null;
+    readonly cityCenter?: LngLat | undefined;
     readonly settings: {
         readonly autoPublish: boolean;
         readonly rmseThresholdM: number;
@@ -409,7 +410,7 @@ export interface ImageryIntentsPort {
     importScene(id: string, again?: boolean): Promise<string | null>;
     retryBrowse(id: string): void;
     /** M16: `acceptWorse`: the owner chose a recalibration not shown better. */
-    approve(acceptWorse?: boolean): Promise<boolean>;
+    approve(acceptWorse?: boolean, acceptOutside?: boolean): Promise<boolean>;
     reject(): Promise<boolean>;
     /** M20 (§7): the city's owner confirms who granted the permission (`imagery.confirmRights`). */
     confirmRights(confirmedBy: string): Promise<boolean>;

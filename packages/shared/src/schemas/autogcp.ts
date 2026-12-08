@@ -9,6 +9,7 @@
  */
 import { z } from 'zod';
 
+import { distanceMeters } from '../geo/bearing.js';
 import { bboxCenter, bboxContains, type BBox } from '../geo/bbox.js';
 import { clamp, toDegrees, toRadians, type LngLat } from '../geo/math.js';
 import { timestampSchema } from './firestore-common.js';
@@ -182,4 +183,12 @@ export function landsInCity(footprint: BBox, city: BBox, center?: LngLat): boole
         return false;
     }
     return inCityArea(city, center, toMetres(middle));
+}
+
+/** Distance from the city centre to a rejected footprint's centre, rounded for the approval warning. */
+export function outsideDistanceKm(footprint: BBox, city: BBox, center?: LngLat): number | null {
+    if (landsInCity(footprint, city, center)) {
+        return null;
+    }
+    return Math.round(distanceMeters(bboxCenter(footprint), center ?? bboxCenter(city)) / 1000);
 }

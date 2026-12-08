@@ -17,7 +17,10 @@ import {
     AUTO_MIN_MEASURED_PCT,
     CITY_MIN_COVERAGE_PCT,
     FIRESTORE_PATHS,
+    bboxFromRecord,
     cityDocSchema,
+    outsideDistanceKm,
+    type CityDoc,
     estimateComputeUnits,
     imagerySettingsOf,
     jobDocSchema,
@@ -61,6 +64,12 @@ export function estimateOf(output: Output, now: Date): NonNullable<LayerVersionD
         areaKm2: output.areaKm2,
         at: timestampFromDate(now),
     };
+}
+
+/** Compare the rendered bounds to the same city area used for point suggestions. */
+export function positionDistance(output: Output, city: CityDoc): number | null {
+    const center = city.center;
+    return outsideDistanceKm(bboxFromRecord(output.bounds), bboxFromRecord(city.bounds), center && [center.lng, center.lat]);
 }
 
 /** What a georeference must show to publish on its own, each condition on its own. */
@@ -224,11 +233,15 @@ function isRendered(version: LayerVersionDoc | undefined): version is Rendered {
     return version?.state === 'awaiting_approval' && version.output !== undefined;
 }
 
+function holdsApproval(version: Rendered, city: CityDoc): boolean {
+    return version.partOf !== undefined || positionDistance(version.output, city) !== null;
+}
+
 interface Awaiting {
     readonly path: string;
     readonly version: Rendered;
     readonly settings: ImagerySettings;
-    /** A join named this frame: the policy records its estimate and leaves it for that join, or for an admin once it ended. */
+    /** A join holds this frame or its position requires an owner decision. */
     readonly held: boolean;
 }
 
@@ -241,10 +254,10 @@ async function readAwaiting(transaction: DocumentTransaction, cityId: string, jo
     const path = FIRESTORE_PATHS.layerVersion(cityId, versionIdOf(jobId, job));
     const version = await transaction.get(path, layerVersionDocSchema);
     const city = await transaction.get(FIRESTORE_PATHS.city(cityId), cityDocSchema);
-    if (!isRendered(version)) {
+    if (!isRendered(version) || city === undefined) {
         return undefined;
     }
-    return { path, version, settings: imagerySettingsOf(city?.imagery), held: version.partOf !== undefined };
+    return { path, version, settings: imagerySettingsOf(city.imagery), held: holdsApproval(version, city) };
 }
 
 async function policyIn(transaction: DocumentTransaction, cityId: string, jobId: string, now: Date): Promise<boolean> {

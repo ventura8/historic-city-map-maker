@@ -31,7 +31,7 @@ export type VersionPageIntents = Pick<
 /** The open version's actions, each bound to it. */
 export function versionPageIntents(version: VersionPage): VersionPageIntents {
     return {
-        approve: (acceptWorse?: boolean) => version.approve(acceptWorse),
+        approve: version.approve.bind(version),
         recalibrate: () => version.recalibrate(),
         toggleCurrent: version.toggleCurrent.bind(version),
         reject: () => version.reject(),

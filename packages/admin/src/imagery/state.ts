@@ -6,6 +6,7 @@
 import {
     imagerySettingsOf,
     type BBox,
+    type LngLat,
     type DatePlanRow,
     type ImagerySettings,
     type PublishChoice,
@@ -58,6 +59,7 @@ export interface ImageryState extends OrderActionsState, JoinActionsState {
     readonly settings: ImagerySettings;
     /** The city's bounds (null until the city was read): a version whose footprint lies mostly outside them asks before Approve. */
     readonly city: BBox | null;
+    readonly cityCenter?: LngLat | undefined;
     /** M28: the city's sources (defaults until it chose): the USGS search and the local import follow them. */
     readonly sources: SourceChoices;
     readonly search: SearchState;
@@ -123,7 +125,7 @@ export interface ImageryIntents {
     importScene(id: string, again?: boolean): Promise<string | null>;
     retryBrowse(id: string): void;
     /** M16: `acceptWorse`: the owner chose a recalibration not shown better. */
-    approve(acceptWorse?: boolean): Promise<boolean>;
+    approve(acceptWorse?: boolean, acceptOutside?: boolean): Promise<boolean>;
     /** M16: Refine automatically (the new version's id, or null), and the map between the new version and the current one. */
     recalibrate(): Promise<string | null>;
     toggleCurrent(): void;

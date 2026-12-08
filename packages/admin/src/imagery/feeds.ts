@@ -19,6 +19,7 @@ import {
     setupStatusReadSchema,
     usgsSceneDocSchema,
     type BBox,
+    type LngLat,
     type CityDoc,
     type CityImagery,
     type DatePlanDoc,
@@ -66,6 +67,7 @@ export interface FeedsPatch {
     readonly frame?: CityFrame;
     /** The city's bounds: the approval's city guard reads them. */
     readonly city?: BBox;
+    readonly cityCenter?: LngLat | undefined;
     /** The footprints' colours, from the city's theme (finding 51). */
     readonly colors?: FootprintColors;
     /** The newest harvest (ISO), null for none. */
@@ -327,9 +329,10 @@ export class ImageryFeeds {
     #cityChanged(state: DocState<CityDoc>): void {
         const city = state.doc?.data;
         if (city !== undefined) {
+            const frame = frameOf(city);
             this.#changed({
                 ...{ settings: imagerySettingsOf(city.imagery), sources: sourcesOf(city.sources) },
-                ...{ frame: frameOf(city), city: frameOf(city).bounds, colors: footprintColorsOf(city.theme) },
+                ...{ frame, city: frame.bounds, cityCenter: city.center && frame.view.center, colors: footprintColorsOf(city.theme) },
             });
         }
     }

@@ -54,6 +54,17 @@ function rendered(overrides: Partial<LayerVersionDoc> = {}): LayerVersionDoc {
 }
 
 describe('the approval policy: M9', () => {
+    it('holds a proved frame whose reported coverage disagrees with its position @S-A17-BAD-PUBLISH-POSITION', async () => {
+        const world = await readyWorld();
+        const bounds = { west: 26.09, east: 26.11, south: 44.71, north: 44.73 };
+        await seedJob(world, JOB, awaitingJob());
+        await seedVersion(world, JOB, rendered({ output: { ...goldenOutput(), bounds, coveragePct: 100 } }));
+
+        expect(await applyApprovalPolicy(world.deps, CITY, JOB)).toBe(false);
+        expect((await readVersion(world, JOB))?.state).toBe('awaiting_approval');
+        expect(world.deps.tasks.queued).toEqual([]);
+    });
+
     it('happyPath_aFrameCoveringTheCityOnChecksHeldOutPublishesItself @S-A17-HAPPY-WHOLE-CITY', async () => {
         const world = await readyWorld();
         await seedJob(world, JOB, awaitingJob());

@@ -36,3 +36,5 @@ Mapbox account `ventura86`. How tokens are handled, how historical layers reach 
 
 - The fake Mapbox of `@hcm/test-support/fakes` and its fixtures for `tokens/v2` (retrieve, list, create, update, delete; the demo account and the billing block), `tilesets/v1` (list; `MapboxTilesetsApi.listTilesets` of `functions/src/adapters/mapbox.ts`, joining the `MapboxApi` port with its first user, the M3 publisher); M3 adds sources, recipe validate, publish, jobs; the e2e mock APIs serve TileJSON and tiles, styles, fonts, sprites and `events` (204, counted).
 - Test tokens: `sk.e2e-trial`, `sk.e2e-missing-scopes`, `pk.e2e-fake-token` (not JWT-shaped).
+
+Check the rendered bounds with `landsInCity` before automatic or manual approval, including for own-bucket tiles. Only the city owner can confirm an outside placement with `acceptOutside`.

@@ -138,11 +138,13 @@ export const imageryVersionRequestSchema = z.strictObject(versionIdField);
 /**
  * M16: Approve of a recalibration not shown to be better (`recalibrationVerdict`) needs the owner's `acceptWorse`. M20 §30: an archive
  * version with resolution concerns (`resolutionConcerns`) needs `acceptLowResolution`, the owner's check that no sharper original exists.
+ * A map that lands outside the city needs the owner's `acceptOutside`.
  */
 export const imageryApproveRequestSchema = z.strictObject({
     ...versionIdField,
     acceptWorse: z.literal(true).optional(),
     acceptLowResolution: z.literal(true).optional(),
+    acceptOutside: z.literal(true).optional(),
 });
 export const imageryApproveResponseSchema = z.strictObject({ state: z.enum(LAYER_VERSION_STATES), jobId: idSchema });
 export const imageryRejectResponseSchema = z.strictObject({ state: z.literal('rejected') });
