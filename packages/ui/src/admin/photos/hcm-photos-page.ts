@@ -17,7 +17,7 @@ import type { AreaPort, ContentPort } from '../content-port.js';
 import { AreaPage } from '../editing/area-page.js';
 import { splitsAt } from '../editing/hcm-list-detail.js';
 import { EMPTY } from '../shell/empty.js';
-import { deleteDialog, reportDialog, setFieldsDialog } from './photo-dialogs.js';
+import { defaultsDialog, deleteDialog, reportDialog, setFieldsDialog } from './photo-dialogs.js';
 import { photoStyles } from './photo-styles.js';
 import { photoText } from './photo-text.js';
 import type { PhotosIntentsPort, PhotosViewState, StickyPort } from './photos-port.js';
@@ -32,13 +32,19 @@ function backgroundTitle(locale: UiLocale, label: PhotosViewState['backgrounds']
 }
 
 export class HcmPhotosPage extends AreaPage<PhotosViewState, PhotosIntentsPort> {
-    static override readonly properties = { ...AreaPage.properties, settingFields: { state: true } };
+    static override readonly properties = {
+        ...AreaPage.properties,
+        settingFields: { state: true },
+        editingDefaults: { state: true },
+    };
 
     static override readonly styles = photoStyles;
 
     protected readonly route: AdminRouteIdPort = 'photos';
     /** The Author, source and licence dialog is open (for this many photos). */
     declare settingFields: { readonly count: number } | null;
+    /** The Defaults for new photos dialog is open. */
+    declare editingDefaults: boolean;
     readonly #size = new WindowClassController(this);
     /** The admin map box's drawing element, once it rendered (`hcm-map-host`). */
     #container: HTMLElement | null = null;
@@ -48,6 +54,7 @@ export class HcmPhotosPage extends AreaPage<PhotosViewState, PhotosIntentsPort> 
     constructor() {
         super();
         this.settingFields = null;
+        this.editingDefaults = false;
     }
 
     protected storeOf(content: ContentPort): AreaPort<PhotosViewState, PhotosIntentsPort> | null {
@@ -110,6 +117,9 @@ export class HcmPhotosPage extends AreaPage<PhotosViewState, PhotosIntentsPort> 
                     ?read-only=${this.readOnly}
                     @hcm-set-fields=${() => {
                         this.settingFields = { count: view.list.selection.length };
+                    }}
+                    @hcm-edit-defaults=${() => {
+                        this.editingDefaults = true;
                     }}
                 ></hcm-admin-photo-list>
                 <div slot="detail" class="detail">
@@ -188,12 +198,22 @@ export class HcmPhotosPage extends AreaPage<PhotosViewState, PhotosIntentsPort> 
             this.settingFields = null;
             void intents?.bulk({ kind: 'setFields', fields });
         };
+        const saveDefaults = (fields: StickyPort): void => {
+            this.editingDefaults = false;
+            intents?.setSticky(fields);
+        };
         return html`${deleteDialog(locale, view.confirm, { confirm: () => void this.#confirmDelete(view.confirm?.ids ?? []), cancel: () => intents?.cancelConfirm() })}
         ${reportDialog(locale, view.report, () => intents?.closeReport())}
         ${setFieldsDialog(locale, this.settingFields, {
             apply,
             close: () => {
                 this.settingFields = null;
+            },
+        })}
+        ${defaultsDialog(locale, this.editingDefaults, view.sticky, {
+            save: saveDefaults,
+            close: () => {
+                this.editingDefaults = false;
             },
         })}`;
     }

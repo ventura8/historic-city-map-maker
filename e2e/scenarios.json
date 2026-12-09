@@ -10250,10 +10250,32 @@
             "area": "admin",
             "path": "bad",
             "title": "Remembered fields are never asked twice",
-            "asserts": "after a reload the next upload carries the last author, source and licence and the last pin, and a new place the last category; nothing is typed again",
+            "asserts": "after a reload the next upload carries the chosen default author, source and licence and the last pin, and a new place the last category; nothing is typed again",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Milestone M2c (docs/research/M2c-interfaces.md §5.6; owner: photos and pois)."
+        },
+        {
+            "id": "S-A30-HAPPY-PHOTO-DEFAULTS",
+            "behaviour": "A30",
+            "area": "admin",
+            "path": "happy",
+            "title": "Editing the photo defaults sets author, source and licence for new uploads",
+            "asserts": "Edit defaults -> author, source and licence saved -> reload -> New photos get line shows them and the next upload inherits them",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Test: e2e/admin/specs/editing/sticky.spec.ts."
+        },
+        {
+            "id": "S-A30-BAD-PHOTO-EDIT-OVERWRITES-DEFAULTS",
+            "behaviour": "A30",
+            "area": "admin",
+            "path": "bad",
+            "title": "Editing an individual photo never overwrites the new-photo defaults",
+            "asserts": "defaults set to one author, source and licence -> an individual photo saved with a different author, source and licence -> New photos get line and the next upload still use the owner's defaults, never the individual photo's values",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Test: e2e/admin/specs/editing/sticky.spec.ts."
         },
         {
             "id": "S-A30-HAPPY-NO-TERMINAL",

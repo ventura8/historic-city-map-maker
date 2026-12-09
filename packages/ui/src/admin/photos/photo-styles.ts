@@ -54,6 +54,14 @@ export const photoStyles = [
             background: color-mix(in srgb, var(--md-sys-color-primary, Highlight) 8%, transparent);
         }
 
+        .sticky-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
         .file-input {
             position: absolute;
             inline-size: 1px;

@@ -5355,3 +5355,9 @@ The 1:5000 atlas prints a frame only on the outer sides of adjoining sheets. On 
 ### 893. Approving a replacement version left its layer hidden (2026-12-09)
 
 Finalization copied the existing layer’s publication switch, including the off switch left by an earlier join. Manual publication now enables the layer when its new tiles become current and clears the previous retirement marker. Automatic updates preserve the existing switch.
+### 893. New-photo defaults were silently overwritten by individual photo saves (2026-12-08)
+
+- Seen (2026-12-08): in the admin Photos page, the "New photos get:" defaults (author, source, licence) were overwritten whenever an individual photo was saved or bulk-updated, so the next upload silently inherited another item's credit and licence.
+- Cause: `PhotoEditing.#saved` and `PhotoActions.#bulk` (`setFields`) both called `memory.rememberSticky(...)`, and there was no dedicated control to edit the defaults directly.
+- Fix: removed `rememberSticky` from individual photo saves and bulk `setFields`, replaced it with `PhotoMemory.setSticky` driven by `PhotosIntents.setSticky`, and added an **Edit defaults** button and dialog (`defaultsDialog` in `packages/ui/src/admin/photos/photo-dialogs.ts`) beside the "New photos get:" line. Rows: S-A30-HAPPY-PHOTO-DEFAULTS, S-A30-BAD-PHOTO-EDIT-OVERWRITES-DEFAULTS.
+- **Defaults change only when the owner edits the defaults themselves; saving an individual item must never silently overwrite them.**

@@ -532,3 +532,39 @@ describe('the photo placement background', () => {
         expect(photos.named('selectBackground')).toEqual(['selectBackground "image"']);
     });
 });
+
+describe('<hcm-photos-page>: the defaults for new photos', () => {
+    beforeAll(defineAll);
+    afterEach(cleanup);
+
+    it('happyPath_editingNewPhotoDefaultsCallsSetSticky', async () => {
+        const photos = area(photosState({ sticky: { author: 'Old', license: 'CC-BY-4.0' } }));
+        const { element } = await photosPage(photos);
+
+        deep(deep(element, '.sticky-bar hcm-button'), 'button').click();
+        await updated(element);
+        const dialog = deep(element, 'hcm-dialog.edit-defaults');
+        expect((dialog as HTMLElement & { open: boolean }).open).toBe(true);
+        (deep(dialog, '#defaults-author') as HTMLInputElement).value = 'Arhiva';
+        (deep(dialog, '#defaults-license') as HTMLSelectElement).value = 'PD';
+        deep(dialog.querySelectorAll('hcm-button')[1] as HTMLElement, 'button').click();
+        await updated(element);
+
+        expect(photos.named('setSticky')).toEqual(['setSticky {"author":"Arhiva","license":"PD"}']);
+        expect((dialog as HTMLElement & { open: boolean }).open).toBe(false);
+    });
+
+    it('badPath_closingTheDefaultsDialogChangesNothing', async () => {
+        const photos = area(photosState({ sticky: { author: 'Old' } }));
+        const { element } = await photosPage(photos);
+
+        deep(deep(element, '.sticky-bar hcm-button'), 'button').click();
+        await updated(element);
+        const dialog = deep(element, 'hcm-dialog.edit-defaults');
+        deep(dialog.querySelectorAll('hcm-button')[0] as HTMLElement, 'button').click();
+        await updated(element);
+
+        expect(photos.named('setSticky')).toEqual([]);
+        expect((dialog as HTMLElement & { open: boolean }).open).toBe(false);
+    });
+});

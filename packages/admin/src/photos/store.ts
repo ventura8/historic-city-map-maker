@@ -21,7 +21,7 @@ import { PhotoList } from './list.js';
 import { PhotoMapSession, type MapIntents, type MapPhoto } from './map.js';
 import { nullable, type PhotoFilter, type PhotoSearch } from './model.js';
 import type { PhotosServices } from './ports.js';
-import { PhotoMemory } from './session.js';
+import { PhotoMemory, type StickyFields } from './session.js';
 import { initialPhotosState, type PhotosState } from './state.js';
 import type { PhotoFile } from './upload-plan.js';
 import { UploadQueue } from './upload-queue.js';
@@ -45,6 +45,7 @@ export interface UploadIntents {
     cancelUpload(key: number): void;
     dismissUpload(key: number): void;
     clearUploads(): void;
+    setSticky(fields: StickyFields): void;
 }
 
 export type PhotosIntents = ListIntents & UploadIntents & EditingIntents & ActionIntents & MapIntents & PhotoAssistIntents;
@@ -373,6 +374,10 @@ export class PhotosArea implements PhotosStore {
             },
             clearUploads: () => {
                 uploads.clearFinished();
+            },
+            setSticky: (fields) => {
+                this.#context.memory.setSticky(fields);
+                this.#set({ sticky: this.#context.memory.sticky() });
             },
         };
     }

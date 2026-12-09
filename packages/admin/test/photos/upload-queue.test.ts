@@ -53,7 +53,7 @@ describe('UploadQueue: a batch', () => {
 
     it('happyPath_eachFileGetsItsPhotoWithTheStickyFieldsAndTheLastPin', async () => {
         const { world, memory, queue } = queueWorld();
-        memory.rememberSticky({ author: 'Ion', license: 'CC-BY-4.0' });
+        memory.setSticky({ author: 'Ion', license: 'CC-BY-4.0' });
         memory.rememberPin([26.12, 44.44]);
 
         queue.add([file('Calea Victoriei.jpg')]);

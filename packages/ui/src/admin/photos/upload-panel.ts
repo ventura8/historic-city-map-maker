@@ -26,6 +26,8 @@ export interface UploadPanelInput {
     readonly intents: PhotosIntentsPort | null;
     /** The address of a photo (`#/photos/<id>`). */
     readonly href: (photoId: string) => string;
+    readonly readOnly?: boolean;
+    readonly editDefaults?: () => void;
 }
 
 function progress(locale: UiLocale, item: UploadItemPort): TemplateResult {
@@ -122,6 +124,15 @@ export function uploadPanel(input: UploadPanelInput): TemplateResult {
                       ${items.map((item) => itemTemplate(input, item))}
                   </ul>
                   ${clearButton(input)}`;
-    return html`<p class="note">${stickyText(locale, input.sticky)}</p>
+    const editButton =
+        input.editDefaults === undefined || input.readOnly === true
+            ? EMPTY
+            : html`<hcm-button variant="text" icon="edit" @click=${input.editDefaults}
+                  >${photoText(locale, 'adminContent.photos.defaults.edit')}</hcm-button
+              >`;
+    return html`<div class="sticky-bar">
+            <p class="note">${stickyText(locale, input.sticky)}</p>
+            ${editButton}
+        </div>
         ${list}`;
 }

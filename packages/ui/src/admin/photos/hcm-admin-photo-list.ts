@@ -120,7 +120,17 @@ export class HcmAdminPhotoList extends LitElement {
             </div>
             <div class="drop" ?data-over=${this.over}>
                 <p class="note">${photoText(locale, this.over ? 'adminContent.photos.dropActive' : 'adminContent.photos.dropHint')}</p>
-                ${uploadPanel({ locale, items: view.uploads, sticky: view.sticky, intents: this.intents, href: photoHref })}
+                ${uploadPanel({
+                    locale,
+                    items: view.uploads,
+                    sticky: view.sticky,
+                    intents: this.intents,
+                    href: photoHref,
+                    readOnly: this.readOnly || view.role === 'moderator',
+                    editDefaults: () => {
+                        emit(this, 'hcm-edit-defaults');
+                    },
+                })}
             </div>
             ${this.#filters(locale, view)} ${this.#search(locale, view)} ${this.#bulk(locale, view)}
             ${reconnectingStatus(locale, view.list.reconnecting)} ${this.#body(locale, view)}

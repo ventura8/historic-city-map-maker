@@ -6,17 +6,17 @@ import { poisText, seedCategories } from '../pois/places.js';
 
 /**
  * What the editors remember per admin (docs/research/M2c-interfaces.md §5.6; behaviour A30), in a city of the admin's own:
- * the author, source and licence of the last photo saved and its place become the next upload's, and the category of the
- * last place saved the next place's, across a reload, with nothing typed again.
+ * the owner edits the new-photo defaults (author, source, licence) directly; saving an individual photo with different
+ * values never overwrites them, while its place becomes the fallback pin and the last place's category is remembered.
  */
 
 const AT = new Date('2026-10-17T09:00:00.000Z');
 const PIN = { lat: 44.4392, lng: 26.0975 };
 
 test(
-    'After a reload the next upload carries the last author, source, licence and pin, and a new place the last category',
+    'After a reload the next upload carries the chosen defaults and last pin, never overwritten by an individual photo',
     {
-        tag: ['@S-A30-BAD-STICKY-FIELDS'],
+        tag: ['@S-A30-BAD-STICKY-FIELDS', '@S-A30-HAPPY-PHOTO-DEFAULTS', '@S-A30-BAD-PHOTO-EDIT-OVERWRITES-DEFAULTS'],
     },
     async ({ page, lang, content, consoleErrors }, testInfo) => {
         test.setTimeout(150_000);
@@ -25,21 +25,32 @@ test(
         await seedCategories(content, AT);
         await seedPhoto(content, { id: 'cv', title: 'Calea Victoriei' }, AT);
 
-        // A photo's author, source, licence and place, saved.
+        // Set the new-photo defaults directly.
+        await page.goto(content.address(lang, 'photos', { map: false }));
+        await page.getByRole('button', { name: photosText(lang, 'adminContent.photos.defaults.edit'), exact: true }).click();
+        const defaults = page.locator('hcm-dialog.edit-defaults');
+        const defaultField = (key: Parameters<typeof photosText>[1]) => defaults.getByLabel(photosText(lang, key), { exact: true });
+        await defaultField('adminContent.photos.field.author').fill('Ion Popescu');
+        await defaultField('adminContent.photos.field.sourceLabel').fill('Arhiva Națională');
+        await defaultField('adminContent.photos.field.sourceUrl').fill('https://arhiva.example/cv');
+        await defaultField('adminContent.photos.field.license').selectOption('CC0');
+        await defaults.getByRole('button', { name: photosText(lang, 'adminContent.photos.defaults.save'), exact: true }).click();
+
+        // An individual photo saved with different credit/licence and a pin: the pin is remembered, the defaults stay intact.
         await page.goto(content.address(lang, 'photos/cv', { map: false }));
         const editor = page.locator('hcm-admin-photo-editor');
         const field = (key: Parameters<typeof photosText>[1]) => editor.getByLabel(photosText(lang, key), { exact: true });
-        await field('adminContent.photos.field.author').fill('Ion Popescu');
-        await field('adminContent.photos.field.sourceLabel').fill('Arhiva Națională');
-        await field('adminContent.photos.field.sourceUrl').fill('https://arhiva.example/cv');
-        await field('adminContent.photos.field.license').selectOption('CC0');
+        await field('adminContent.photos.field.author').fill('Alt Autor');
+        await field('adminContent.photos.field.sourceLabel').fill('Altă Sursă');
+        await field('adminContent.photos.field.sourceUrl').fill('https://alt.example/cv');
+        await field('adminContent.photos.field.license').selectOption('CC-BY-4.0');
         await field('adminContent.photos.field.lat').fill(String(PIN.lat));
         await field('adminContent.photos.field.lng').fill(String(PIN.lng));
         await page.getByRole('button', { name: photosText(lang, 'adminContent.photos.editor.save'), exact: true }).click();
         // The page says it is saved (the server may have the write a moment before the page has its answer; leaving
         // before that, while the Save is on its way, asks first).
         await expect(page.getByText(photosText(lang, 'adminContent.photos.saved')).first()).toBeVisible();
-        expect((await content.document('photos/cv'))?.['author']).toBe('Ion Popescu');
+        expect((await content.document('photos/cv'))?.['author']).toBe('Alt Autor');
 
         // A place in the markets, saved.
         await page.goto(content.address(lang, 'pois', { map: false }));

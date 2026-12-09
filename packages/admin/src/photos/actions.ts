@@ -56,11 +56,8 @@ export class PhotoActions {
             action,
             photos,
         );
-        if (action.kind === 'setFields') {
-            memory.rememberSticky(action.fields);
-        }
         this.#report = report;
-        this.#context.set({ busy: false, sticky: memory.sticky() });
+        this.#context.set({ busy: false });
         list.select(report.skipped.map((skip) => skip.id));
         const params = { done: String(report.done), skipped: String(report.skipped.length) };
         const seeWhy =

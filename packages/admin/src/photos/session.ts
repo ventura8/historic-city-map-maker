@@ -64,9 +64,9 @@ export class PhotoMemory {
         return read(this.#local, STICKY_KEY, stickySchema) ?? {};
     }
 
-    /** Remembers the sticky fields of a photo the admin saved (or of a bulk Set author, source and licence). */
-    rememberSticky(fields: StickyFields): void {
-        const next = { ...definedSticky(this.sticky()), ...definedSticky(fields) };
+    /** Replaces the default author, source, licence and rights holder for new uploads (only when edited directly). */
+    setSticky(fields: StickyFields): void {
+        const next = definedSticky(fields);
         if (stickySchema.safeParse(next).success) {
             this.#local.set(STICKY_KEY, JSON.stringify(next));
         }

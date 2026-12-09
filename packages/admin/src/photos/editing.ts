@@ -224,10 +224,6 @@ export class PhotoEditing {
 
     #saved(photoId: string, value: PhotoValue | null, moved: boolean): void {
         const { memory, services, list } = this.#context;
-        if (value !== null) {
-            memory.rememberSticky(value);
-            this.#context.set({ sticky: memory.sticky() });
-        }
         if (value?.location !== undefined && moved) {
             memory.rememberPin([value.location.lng, value.location.lat]);
             memory.markCheckPlace(photoId, false);

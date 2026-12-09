@@ -250,6 +250,7 @@ export interface PhotosIntentsPort extends AssistActionsPort {
     cancelUpload(key: number): void;
     dismissUpload(key: number): void;
     clearUploads(): void;
+    setSticky(fields: StickyPort): void;
     confirmPlace(photoId: string): void;
     confirmRights(photoId: string): Promise<void>;
     edit(patch: PhotoPatchPort): void;

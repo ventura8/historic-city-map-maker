@@ -6,20 +6,19 @@ import { CHECK_PLACE_KEY, LAST_PIN_KEY, PhotoMemory, STICKY_KEY, definedSticky }
 import { MemoryStore } from '../app/fakes.js';
 
 describe('PhotoMemory: sticky fields', () => {
-    it('happyPath_theLastChosenAuthorSourceAndLicenceAreRemembered', () => {
+    it('happyPath_setStickyReplacesAndClearsDefaults', () => {
         const local = new MemoryStore();
         const memory = new PhotoMemory(local);
 
-        memory.rememberSticky({ author: 'Ion', license: 'CC-BY-4.0', title: { ro: 'ignored' } } as never);
-        memory.rememberSticky({ sourceLabel: 'Arhiva', sourceUrl: 'https://arhiva.example', author: undefined });
+        memory.setSticky({ author: 'Ion', license: 'CC-BY-4.0', title: { ro: 'ignored' } } as never);
+        expect(memory.sticky()).toEqual({ author: 'Ion', license: 'CC-BY-4.0' });
+        expect(JSON.parse(local.get(STICKY_KEY) ?? '{}')).not.toHaveProperty('title');
 
+        memory.setSticky({ sourceLabel: 'Arhiva', sourceUrl: 'https://arhiva.example', author: undefined });
         expect(memory.sticky()).toEqual({
-            author: 'Ion',
-            license: 'CC-BY-4.0',
             sourceLabel: 'Arhiva',
             sourceUrl: 'https://arhiva.example',
         });
-        expect(JSON.parse(local.get(STICKY_KEY) ?? '{}')).not.toHaveProperty('title');
     });
 
     it('badPath_aStoredValueThatDoesNotValidateIsIgnored', () => {
@@ -31,7 +30,7 @@ describe('PhotoMemory: sticky fields', () => {
         local.set(STICKY_KEY, JSON.stringify({ sourceUrl: 'http://insecure.example' }));
         expect(memory.sticky()).toEqual({});
 
-        memory.rememberSticky({ sourceUrl: 'javascript:alert(1)' });
+        memory.setSticky({ sourceUrl: 'javascript:alert(1)' });
         expect(local.get(STICKY_KEY)).toBe(JSON.stringify({ sourceUrl: 'http://insecure.example' }));
     });
 

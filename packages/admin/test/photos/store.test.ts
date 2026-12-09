@@ -134,8 +134,9 @@ describe('the photos area: list and bulk', () => {
         expect(store.state.report).not.toBeNull();
     });
 
-    it('happyPath_setFieldsRemembersThemForNewPhotos', async () => {
+    it('happyPath_setFieldsUpdatesSelectedPhotosWithoutOverwritingDefaults', async () => {
         const { world, store } = area();
+        store.intents.setSticky({ author: 'Default Author', license: 'CC-BY-4.0' });
         seedPhoto(world, 'a');
         store.open([]);
         store.intents.selectAll();
@@ -143,8 +144,20 @@ describe('the photos area: list and bulk', () => {
         await store.intents.bulk({ kind: 'setFields', fields: { author: 'Ion', license: 'CC0' } });
 
         expect(world.store.docs.get(photoPath('a'))).toMatchObject({ author: 'Ion', license: 'CC0' });
-        expect(store.state.sticky).toEqual({ author: 'Ion', license: 'CC0' });
+        expect(store.state.sticky).toEqual({ author: 'Default Author', license: 'CC-BY-4.0' });
         expect(world.notices.at(-1)).not.toHaveProperty('action');
+    });
+
+    it('happyPath_setStickyUpdatesAndPersistsDefaults', () => {
+        const { world, store } = area();
+        store.intents.setSticky({ author: 'Arhiva', sourceLabel: 'Fond', license: 'PD' });
+
+        expect(store.state.sticky).toEqual({ author: 'Arhiva', sourceLabel: 'Fond', license: 'PD' });
+        expect(JSON.parse(world.services.local.get(STICKY_KEY) ?? '{}')).toEqual({
+            author: 'Arhiva',
+            sourceLabel: 'Fond',
+            license: 'PD',
+        });
     });
 
     it('happyPath_oneClickRightsAndPlaceConfirmations', async () => {
@@ -261,8 +274,30 @@ describe('the photos area: the editor and its map', () => {
             location: { lat: 44.44, lng: 26.12 },
         });
         expect(JSON.parse(world.services.local.get(LAST_PIN_KEY) ?? '[]')).toEqual([26.12, 44.44]);
-        expect(store.state.sticky).toMatchObject({ author: 'Ion', license: 'CC-BY-4.0' });
+        expect(store.state.sticky).toEqual({});
         expect(world.notices.at(-1)).toEqual({ key: 'adminContent.photos.saved' });
+    });
+
+    it('badPath_savingAnIndividualPhotoNeverOverwritesDefaults', async () => {
+        const { world, store } = area();
+        store.intents.setSticky({ author: 'Default Author', sourceLabel: 'Default Archive', license: 'CC-BY-4.0' });
+        seedPhoto(world, 'p1');
+        store.open(['p1']);
+        await settle();
+
+        store.intents.edit({ author: 'Other Photographer', sourceLabel: 'Other Source', license: 'CC0' });
+        await expect(store.intents.save()).resolves.toBe(true);
+
+        expect(world.store.docs.get(photoPath('p1'))).toMatchObject({
+            author: 'Other Photographer',
+            sourceLabel: 'Other Source',
+            license: 'CC0',
+        });
+        expect(store.state.sticky).toEqual({
+            author: 'Default Author',
+            sourceLabel: 'Default Archive',
+            license: 'CC-BY-4.0',
+        });
     });
 
     it('happyPath_theKeyboardSetsTheDirectionFromTheMapsCentre', async () => {
