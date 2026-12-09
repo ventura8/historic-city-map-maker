@@ -5463,6 +5463,7 @@ A plan can share a year with a citywide layer. Filter the layers themselves befo
 - Cause: `elementsFromPoint` beside a handle returned `button.section-toggle > h3.section-heading` first. The sticky header (z-index 2, opaque) lay over rows that had scrolled under it, so a target's ring, and sometimes all of the target, was under the header. Snapping the scroller to rows did not help: whatever is above a snapped row is still under the header, and the peek sheet is too short for a header and a row. `visibility: hidden` on the covered rows took Tab away from them.
 - Fix: a row's part fades out and takes no pointer once its top comes within 12 px of the header's foot. This is a scroll-driven animation (`animation-timeline: view(block 60px 0px)`, range `exit 0%`–`exit 1%`, `--hcm-sticky-inset`), and the part stays focusable. The scroll padding grew to 60 px, so a focused row lands below that band. Compare got a 4 px top margin so its ring clears the pinned header. The tour container also got `--shm-size 2g`, because Docker's 64 MB `/dev/shm` is a known cause of Chromium's "Target crashed".
 - **A sticky element in a scroller covers rows the checkers still count. Fade what comes under it and let it take no pointer, but keep it focusable. Never leave it painted over.**
+
 ## Fit sheet by sheet refused on a series whose sheet record could not be read (2026-12-09)
 
 The 1895-1899 plan (60 sheets on a 6 x 10 owner layout) answered "Only a map of several sheets is fitted sheet by sheet" although
