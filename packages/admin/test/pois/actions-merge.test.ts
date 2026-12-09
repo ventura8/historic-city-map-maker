@@ -47,7 +47,10 @@ describe('PlaceActions.merge', () => {
         const world = seededWorld();
         const busy: (boolean | undefined)[] = [];
         const actions = new PlaceActions(world.services, (patch) => busy.push(patch.busy));
-        const stamp = world.store.docs.get(FIRESTORE_PATHS.poi(CITY, 'stavropoleos'))?.['updatedAt'] as { seconds: number; nanoseconds: number };
+        const stamp = world.store.docs.get(FIRESTORE_PATHS.poi(CITY, 'stavropoleos'))?.['updatedAt'] as {
+            seconds: number;
+            nanoseconds: number;
+        };
         const version = new Date(stamp.seconds * 1000 + stamp.nanoseconds / 1_000_000).toISOString();
         let closed = 0;
 

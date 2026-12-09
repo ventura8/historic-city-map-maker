@@ -228,7 +228,7 @@ describe('mergePlaceInto when moving media fails', () => {
     it('badPath_layersUnreadable_stopsBeforeDeletingTheSource', async () => {
         const update = vi.fn().mockResolvedValue({ ok: true });
         const remove = vi.fn();
-        const watchQuery = makeWatchQuery([photoPage, { kind: 'failed', code: 'internal' } as StoreFailure]);
+        const watchQuery = makeWatchQuery([photoPage, { kind: 'failed', code: 'internal' }]);
         const store = { update, remove, watchQuery } as unknown as ContentStore;
         expect(await mergePlaceInto(request(store))).toEqual({ ok: false, reason: 'offline' });
         expect(remove).not.toHaveBeenCalled();

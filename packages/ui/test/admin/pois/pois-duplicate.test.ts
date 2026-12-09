@@ -65,18 +65,25 @@ describe('<hcm-pois-page>: a duplicate place on Save', () => {
 });
 
 describe('duplicateDialog', () => {
-    it('badPath_anUnknownCategoryShowsItsIdAndOpenWithoutADuplicateDoesNothing', () => {
+    it('badPath_anUnknownCategoryShowsItsIdAndOpenWithoutADuplicateDoesNothing', async () => {
         const opened: string[] = [];
-        const handlers = { open: (id: string) => opened.push(id), merge: () => undefined, saveAnyway: () => undefined, close: () => undefined };
+        const handlers = {
+            open: (id: string) => opened.push(id),
+            merge: () => undefined,
+            saveAnyway: () => undefined,
+            close: () => undefined,
+        };
         const box = document.createElement('div');
         document.body.append(box);
 
         render(html`${duplicateDialog('ro', { ...DUPLICATE, category: 'gone' }, CATEGORIES, handlers)}`, box);
         expect(box.textContent).toContain('(gone)');
         expect(box.textContent).toContain('12 m');
+        await updated(deep(box, 'hcm-dialog'));
 
         render(html`${duplicateDialog('ro', null, CATEGORIES, handlers)}`, box);
-        (box.querySelector('hcm-button.duplicate-open') as HTMLElement).click();
+        await updated(deep(box, 'hcm-dialog'));
+        click(box, 'hcm-button.duplicate-open');
         expect(opened).toEqual([]);
         box.remove();
     });
