@@ -6,7 +6,7 @@ numbered south from a zero row (a prime north of it), columns lettered west and 
 cell's four quarters, a `block` sheet two rows by two columns, a `folder-row` sheet one cell. The grid's metres run east (x) and north
 (y) from the zero row's top and the zero meridian; the grid's place on the Earth is the solve's (`grid`), never this module's.
 
-The quarter numbering is one of eight (`QUARTER_ORDERS`: the four quarters read along rows or columns, from any corner); the series
+The quarters can run along rows, along columns or around the perimeter in either direction, starting at any corner. The series
 says which by its seams (the order whose neighbouring sheets continue each other's lines best), never by a guess.
 """
 
@@ -15,7 +15,7 @@ from typing import Final
 
 from hcm_pipeline.archive.grammar import Cell
 
-# Quarters 1-4 as (column, row) halves of the cell, row 0 the northern half: the eight ways of reading a 2 x 2 square.
+# Quarters 1-4 as (column, row) halves of the cell, row 0 the northern half: earlier orders win tied seam scores.
 QUARTER_ORDERS: Final = (
     ((0, 0), (1, 0), (0, 1), (1, 1)),
     ((1, 0), (0, 0), (1, 1), (0, 1)),
@@ -25,6 +25,15 @@ QUARTER_ORDERS: Final = (
     ((1, 0), (1, 1), (0, 0), (0, 1)),
     ((0, 1), (0, 0), (1, 1), (1, 0)),
     ((1, 1), (1, 0), (0, 1), (0, 0)),
+    # Clockwise, then counter-clockwise, starting at NW, NE, SE and SW.
+    ((0, 0), (1, 0), (1, 1), (0, 1)),
+    ((1, 0), (1, 1), (0, 1), (0, 0)),
+    ((1, 1), (0, 1), (0, 0), (1, 0)),
+    ((0, 1), (0, 0), (1, 0), (1, 1)),
+    ((0, 0), (0, 1), (1, 1), (1, 0)),
+    ((1, 0), (0, 0), (0, 1), (1, 1)),
+    ((1, 1), (1, 0), (0, 0), (0, 1)),
+    ((0, 1), (1, 1), (1, 0), (0, 0)),
 )
 CITY_CELL_M: Final = 500.0
 CITY_GRAMMARS: Final = frozenset({"quarter", "block", "folder-row"})

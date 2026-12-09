@@ -178,7 +178,7 @@ def test_happy_path_the_city_grid_places_quarters_blocks_and_cells() -> None:
     assert (quarter.west, quarter.north, quarter.width, quarter.height) == (0.0, -8750.0, 250.0, 250.0)
     assert (block.west, block.north, block.width) == (-1500.0, -14500.0, 1000.0)
     assert (cell.west, cell.north, cell.south) == (1000.0, 500.0, 0.0)
-    assert len(set(QUARTER_ORDERS)) == 8
+    assert len(set(QUARTER_ORDERS)) == 16
     assert scheme_for("row-col") is None
     assert scheme_for("quarter", 400.0) == CityGrid(400.0)
 
