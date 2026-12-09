@@ -5352,3 +5352,6 @@ The 1:5000 atlas prints a frame only on the outer sides of adjoining sheets. On 
 
 - Local workers keep job scratch on the owner's computer. A server callable cannot rely on that scratch to recover sheet placements. Keep the native mosaic's parts record with the version and list the joined sheets before waiting for control points. Older versions can recover boxes from their saved layout.
 - **A parked version keeps everything the server needs to resume it; job scratch on the owner's computer is never the record.**
+### 893. Approving a replacement version left its layer hidden (2026-12-09)
+
+Finalization copied the existing layer’s publication switch, including the off switch left by an earlier join. Manual publication now enables the layer when its new tiles become current and clears the previous retirement marker. Automatic updates preserve the existing switch.

@@ -38,3 +38,4 @@ Mapbox account `ventura86`. How tokens are handled, how historical layers reach 
 - Test tokens: `sk.e2e-trial`, `sk.e2e-missing-scopes`, `pk.e2e-fake-token` (not JWT-shaped).
 
 Check the rendered bounds with `landsInCity` before automatic or manual approval, including for own-bucket tiles. Only the city owner can confirm an outside placement with `acceptOutside`.
+Manual publication makes an existing layer public in the finalization transaction. Test a visible layer and one hidden by an earlier join. Automated replacement keeps the existing visibility.

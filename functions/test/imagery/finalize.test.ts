@@ -81,6 +81,32 @@ async function finish(version: LayerVersionDoc) {
     return { world, done };
 }
 
+describe('layer visibility after publication', () => {
+    it.each([true, false])('manual publish shows the layer (was public: %s) @S-A17-HAPPY-REPUBLISH', async (published) => {
+        const world = await readyWorld();
+        await seedJob(world, JOB, job());
+        await seedLayer(world, LAYER, { published, ...(published ? {} : { retired: { by: 'jn-previous', at: at(NOW) } }) });
+        await seedVersion(world, JOB, uploaded());
+
+        await finalizeVersion(world.deps, { cityId: CITY, jobId: JOB, versionId: JOB, origin: 'mts', tilesetId: TILESET });
+
+        const layer = await readLayer(world, LAYER);
+        expect(layer).toMatchObject({ published: true, currentVersion: JOB });
+        expect(layer?.retired).toBeUndefined();
+    });
+
+    it('automatic publication preserves a hidden layer @S-A17-BAD-HIDDEN-AUTO', async () => {
+        const world = await readyWorld();
+        await seedJob(world, JOB, job());
+        await seedLayer(world, LAYER, { published: false });
+        await seedVersion(world, JOB, uploaded({ approval: { auto: true, by: 'system:imagery', at: at(NOW) } }));
+
+        await finalizeVersion(world.deps, { cityId: CITY, jobId: JOB, versionId: JOB, origin: 'mts', tilesetId: TILESET });
+
+        expect(await readLayer(world, LAYER)).toMatchObject({ published: false, currentVersion: JOB });
+    });
+});
+
 describe('finalizeVersion', () => {
     it('happyPath_anUploadedPlanBecomesAMapLayerCreditedToItsFile', async () => {
         const { world, done } = await finish(uploaded());

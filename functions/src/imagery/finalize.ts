@@ -239,6 +239,9 @@ function layerAfter(held: Held, finish: Finish, order: number, stamp: Stamp): La
         ...stamp,
     };
     const base = layer === undefined ? newLayer(version, order, stamp) : withoutOwnMark(layer, finish.versionId);
+    if (version.approval?.auto === false) {
+        return { ...omit(base, ['retired']), ...tiles, published: true };
+    }
     return { ...base, ...tiles };
 }
 

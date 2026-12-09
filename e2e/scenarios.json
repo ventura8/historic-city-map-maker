@@ -8749,6 +8749,28 @@
             "notes": "The owner's requests for beta.1, 2026-11-12 (DECISIONS-for-review.md §173). Tests: e2e/admin/specs/imagery/georef-linked.spec.ts, packages/admin/test/georef/rotation.test.ts, packages/ui/test/admin/georef/scan-rotate.test.ts."
         },
         {
+            "id": "S-A17-HAPPY-REPUBLISH",
+            "behaviour": "A17",
+            "area": "admin",
+            "path": "happy",
+            "title": "Approve and publish shows an existing layer",
+            "asserts": "An already visible layer stays visible and a layer hidden by an earlier join becomes public again",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "e2e/admin/specs/imagery/published.spec.ts and functions/test/imagery/finalize.test.ts"
+        },
+        {
+            "id": "S-A17-BAD-HIDDEN-AUTO",
+            "behaviour": "A17",
+            "area": "admin",
+            "path": "bad",
+            "title": "An automatic update preserves a hidden layer",
+            "asserts": "The current version advances and the layer stays hidden",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "functions/test/imagery/finalize.test.ts"
+        },
+        {
             "id": "S-A17-HAPPY",
             "behaviour": "A17",
             "area": "admin",

@@ -4,6 +4,7 @@ import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
 import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
 import { ADMIN_LOCK, adminPath, expect, test } from '../../support/test.js';
+import { seedLayer } from '../settings/world.js';
 import { PUBLISH_TIMEOUT_MS } from './layer.js';
 import {
     detail,
@@ -35,7 +36,7 @@ const SCENE = 'DS1035-1057DA023';
 
 test(
     'A free scene imports to a draft, is approved and appears in the viewer',
-    { tag: ['@S-A12-HAPPY', '@S-A17-BAD-RMSE-ABOVE-THRESHOLD'] },
+    { tag: ['@S-A12-HAPPY', '@S-A17-BAD-RMSE-ABOVE-THRESHOLD', '@S-A17-HAPPY-REPUBLISH'] },
     async ({ page, lang, adminWorld, mockApiRequest, upstream, inputBudget }) => {
         test.setTimeout(420_000);
         const fixtures = { emulators: adminWorld.emulators, api: mockApiRequest, upstream };
@@ -66,6 +67,16 @@ test(
         await expect(detail(page).locator('[data-estimate]')).toBeVisible();
         await expectStateSound(page, adminVisit('imagery.version-approval', lang));
         expect(await upstream.calls('server', 'mapbox.tilesets')).toEqual([]);
+
+        // An earlier join removed the frame's layer from the public map.
+        const version = await imagery.version(versionId);
+        const at = new Date('2026-10-01T00:00:00Z');
+        await seedLayer(imagery.cityWorld, String(version?.['layerId']), at, {
+            label: version?.['label'],
+            attribution: version?.['attribution'] ?? 'USGS EarthExplorer',
+            published: false,
+            retired: { by: 'jn-previous', at },
+        });
 
         // Approve (one click) -> the fake MTS -> published, and the viewer shows it.
         const approving = inputBudget.flow('approveVersion', 1);
