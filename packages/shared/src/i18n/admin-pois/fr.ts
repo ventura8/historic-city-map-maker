@@ -198,7 +198,7 @@ export const fr: Readonly<Partial<Record<AdminPoisKey, string>>> = {
     'adminContent.pois.duplicate.title': 'Un lieu similaire existe déjà ici',
     'adminContent.pois.duplicate.body': '« {title} » ({category}) est à {distance} m. Ouvrez-le ou fusionnez pour garder les catégories.',
     'adminContent.pois.duplicate.open': 'Ouvrir l’autre lieu',
-    'adminContent.pois.duplicate.merge': 'Fusionner avec lui',
+    'adminContent.pois.duplicate.merge': 'Fusionner avec ce lieu',
     'adminContent.pois.duplicate.saveAnyway': 'Enregistrer quand même',
     'adminContent.pois.duplicate.merged': 'Lieux fusionnés. Les deux catégories et toutes les photos ont été conservées.',
 };
