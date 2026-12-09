@@ -7,6 +7,7 @@ from pathlib import Path
 from hcm_pipeline.contract import Errors
 from hcm_pipeline.geo import ground_scale, to_lnglat
 from hcm_pipeline.jobs import Done, JobContext, StepFailedError
+from hcm_pipeline.paper_margin import trim_paper
 from hcm_pipeline.rasters import raster_info
 from hcm_pipeline.resolution_check import check
 
@@ -72,3 +73,9 @@ def publish_warped(ctx: JobContext, path: Path, base: RedrawBase | None = None) 
         }
     )
     return Done(result)
+
+
+def publish_scan_warp(ctx: JobContext, path: Path, base: RedrawBase | None = None) -> Done:
+    """Apply the version's paper margin before any consumer reads the warped scan."""
+    trim_paper(path, ctx.version)
+    return publish_warped(ctx, path, base)

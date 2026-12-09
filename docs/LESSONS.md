@@ -5364,3 +5364,10 @@ Finalization copied the existing layer’s publication switch, including the off
 ### 893. A redraw could report a refusal and render a smaller picture (2026-12-09)
 
 A parts record can outlive its original files. Full-resolution redraws must check the actual warp and its dimensions before publishing. Retrying while the same redraw holds the layer should return its queued version.
+### 893. A plan's blank sheet margin covered the surrounding streets (2026-12-09)
+
+On `parcul-carol-plan-1906`, the sheet extended beyond the mapped area. The warp assigned opaque alpha to the paper there.
+A white building or courtyard can have exactly the same colour. Follow near-white pixels from the exterior and change the warped
+alpha before export so the preview, COG and tiles share the boundary. An open plan can connect interior paper to its edge, so the owner
+can keep the sheet for that version.
+The Romanian margin selector overflowed the 360 px georeferencer in Playwright. Its label now sits above a select that can shrink to the panel width.

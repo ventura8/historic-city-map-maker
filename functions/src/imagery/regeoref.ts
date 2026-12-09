@@ -53,6 +53,7 @@ export interface Regeoref {
      */
     readonly recalibration?: Recalibration;
     /** 2026-11-24: Redraw at full resolution: the pipeline must warp the originals, or fail with `apiError.imagery.originalMissing`. */
+    readonly marginMode?: LayerVersionDoc['marginMode'];
     readonly fullResolution?: boolean;
     /** M20 §24: the version whose sheet documents the warp reads (each sheet through its own pairs, the excluded left out). */
     readonly sheetsFrom?: string;
@@ -71,6 +72,7 @@ function fieldsOf(regeoref: Regeoref): Fields {
         // `partOf`: a frame a join named stays out of the approval policy with its new points (`approval.ts`).
         ...pickDefined(base, ['source', 'date', 'sensor', 'scan', 'reference', 'partOf']),
         georef: regeoref.georef,
+        marginMode: regeoref.marginMode ?? base.marginMode,
         ...(crop === undefined ? {} : { crop }),
         ...(regeoref.recalibration === undefined ? {} : { recalibration: regeoref.recalibration }),
     };

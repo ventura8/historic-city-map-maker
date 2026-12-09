@@ -139,7 +139,7 @@ async function resumeIn(transaction: DocumentTransaction, resume: Resume): Promi
         await transaction.get(jobPath, jobDocSchema),
     );
     const stamp = stampOf(resume.by, resume.now);
-    const crop = request.crop === undefined ? {} : { crop: request.crop };
+    const crop = pickDefined(request, ['crop', 'marginMode']);
     await transaction.set(versionPath, layerVersionDocSchema, {
         ...omit(version, ['error']),
         state: 'processing',
@@ -175,26 +175,26 @@ async function savePointsIn(transaction: DocumentTransaction, resume: Resume): P
     const { request, georef } = resume;
     const versionPath = FIRESTORE_PATHS.layerVersion(request.cityId, request.versionId);
     const version = requireSaveable(await transaction.get(versionPath, layerVersionDocSchema));
-    const crop = request.crop === undefined ? {} : { crop: request.crop };
+    const crop = pickDefined(request, ['crop', 'marginMode']);
     await transaction.set(versionPath, layerVersionDocSchema, { ...version, georef, ...crop, ...stampOf(resume.by, resume.now) });
     return { jobId: version.jobId, versionId: request.versionId, resumed: false };
 }
 
-function rendition(request: Request, version: LayerVersionDoc): Pick<Regeoref, 'georef' | 'crop' | 'fullResolution'> {
+function rendition(request: Request, version: LayerVersionDoc): Pick<Regeoref, 'georef' | 'crop' | 'marginMode' | 'fullResolution'> {
     if (request.fullResolution !== true) {
-        return { georef: refitted(request), ...pickDefined(request, ['crop']) };
+        return { georef: refitted(request), ...pickDefined(request, ['crop', 'marginMode']) };
     }
     return redrawFields(version);
 }
 
-function redrawFields(version: LayerVersionDoc): Pick<Regeoref, 'georef' | 'crop' | 'fullResolution'> {
+function redrawFields(version: LayerVersionDoc): Pick<Regeoref, 'georef' | 'crop' | 'marginMode' | 'fullResolution'> {
     if (version.nativeResolution === undefined && version.output?.cogPath === undefined) {
         throw new ApiError('apiError.imagery.redrawResolution');
     }
     if (version.georef === undefined) {
         throw new ApiError('apiError.imagery.versionState');
     }
-    return { fullResolution: true, georef: version.georef, ...pickDefined(version, ['crop']) };
+    return { fullResolution: true, georef: version.georef, ...pickDefined(version, ['crop', 'marginMode']) };
 }
 
 /** A new `regeoref` job and version for a published or awaiting-approval version. */

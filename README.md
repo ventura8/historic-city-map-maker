@@ -45,6 +45,7 @@ A new city starts from the starter kit (from v1.0.0-beta.1, once it is published
 Schematic and sketched plans can be kept as map pictures. Choose their year in the viewer to open and zoom the scan.
 
 The layer editor and georeferencer use the viewer’s compass. Press it to return the preview or reference map to north. In the georeferencer, turn on **OSM streets** to match present-day roads, rivers and churches to the scan. A stitched archive map supports **Fit sheet by sheet**. For an older mosaic, **List the sheets** recovers their positions from the saved layout when available.
+The layer editor and georeferencer use the viewer’s compass. Press it to return the preview or reference map to north. In the georeferencer, turn on **OSM streets** to match present-day roads, rivers and churches to the scan. Under **Map area → Paper margin**, keep the entire sheet, remove its white border, or trim around the control points.
 
 Street View opens from the map menu and photo details. Use the link’s context menu to choose split view where the browser offers it. Activating the link opens a new tab.
 

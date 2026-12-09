@@ -117,3 +117,5 @@ For per-sheet warps, verify the version’s checkpoint RMSE against leave-one-ou
 Step timeouts use gate-open seconds. Test a complete governor pause between checkpoints and a continuous pause at the wall ceiling.
 
 When changing archive mosaic output, check the version's parts record and sheet documents before the worker waits for points. Local job scratch is private to the worker. Verify the second sheet's offset on the native scan and cover recovery from a saved layout.
+For paper margins, exercise both edge-connected and enclosed white pixels in the final warp. The COG and tiles consume its alpha.
+The version choices and the control-point buffer are documented in the Paper margins section of `docs/research/M3-interfaces.md`.

@@ -12,7 +12,7 @@ import { USGS_DATASETS } from '../schemas/firestore.js';
 import { cropRingSchema, enabledGcps, GEOREF_TRANSFORMS, gcpSchema, MAX_GCPS, MIN_GCPS } from '../schemas/georef.js';
 import { RECALIBRATE_MAX_POINTS, RECALIBRATE_STARTED, roughPointSchema } from '../schemas/imagery-recalibration.js';
 import { JOIN_MAX_FRAMES, JOIN_MAX_PARTS } from '../schemas/imagery-settings.js';
-import { LAYER_VERSION_STATES, PUBLISH_CHOICES } from '../schemas/imagery.js';
+import { LAYER_VERSION_STATES, marginModeSchema, PUBLISH_CHOICES } from '../schemas/imagery.js';
 import { cityIdSchema } from '../schemas/paths.js';
 import { coded, idSchema, isoDateSchema, plainText } from '../schemas/primitives.js';
 import { UNUSABLE_REASONS } from '../schemas/usgs-scene.js';
@@ -215,6 +215,7 @@ export const imagerySaveGcpsRequestSchema = z
         crop: cropRingSchema.optional(),
         /** 2026-11-24: Redraw at full resolution: the new version is warped from the originals, or fails saying they are missing. */
         fullResolution: z.boolean().optional(),
+        marginMode: marginModeSchema.optional(),
         /** Store the pairs on the version without starting or resuming a processing run. */
         saveOnly: z.boolean().optional(),
     })

@@ -1545,3 +1545,16 @@ Placing points on old Bucharest plans needs churches, palaces and museums, which
 ### Addendum (2026-12-07): the Map area
 
 An old map scan can fit within its error limit and still have its white paper frame and its title strip published as map content. The pipeline already cuts a version to a crop ring (`version.crop`, a closed polygon in `{lat, lng}`; `steps/warp.py` → `gdalwarp -cutline -crop_to_cutline`, an alpha band, everything outside transparent), which the layer editor's Crop and `imagery.crop` fill by drawing on the map. The georeferencer now fills the same ring from the scan. **Map area** (a button among the tools, `packages/ui/src/admin/georef/map-area-panel.ts`) opens a panel with the four sides in full-resolution scan pixels (Left, Top, Right, Bottom: number fields, the keyboard's way) and Clear the drawn area; with the tool open a drag on the scan draws the rectangle (`<hcm-scan-viewer area-mode>`, event `hcm-area`; Shift and a drag pans, the wheel and + / - zoom; `scan-area.ts` dims the scan outside it). The store keeps `area` (an unsaved change, so Discard drops it and the page warns on leaving) and `areaTool` (`packages/admin/src/georef/map-area.ts`: `clampArea` orders, rounds and holds the rectangle inside the scan, one under 8 pixels on a side is no area). Save turns the rectangle into the ring through the current fit (32 vertices, 8 along each side, so a spline's bent sides are followed) and sends it as `imagery.saveGcps`'s `crop`; the new version carries it, so the same pairs redraw cut to the area. A version that already has a ring says so, and a new area replaces it; an omitted `crop` keeps the base's, so a saved area is removed by **Whole scan**, which saves a ring around the whole scan (cut to nothing). Not an archive series' sheet fit (`saveSheetGcps`), which has no crop.
+
+### Paper margins on warped plans
+
+In the georeferencer, open **Map area → Paper margin** before saving. Uploaded scans and archive plans default to **Hide the white border**.
+Choose **Keep the whole sheet** for a plan whose unprinted interior opens onto the edge. For a sheet with a title or illustrations beyond
+the surveyed area, choose **Hide the border and trim around the points**. Place enabled control points around the mapped area first.
+Saving a published plan creates a rendition. Existing tiles change when the new rendition is published.
+
+The optional version and `imagery.saveGcps` field `marginMode` accepts `edge`, `off` or `hull`. A redraw inherits the base version's
+choice. Warped byte and unsigned 16-bit rasters qualify as near-white when every colour channel reaches 245/255 of its range.
+Starting at all four edges, the fill can cross transparent or near-white pixels through shared sides. Enclosed white areas keep their
+original alpha. Hull mode additionally cuts beyond the enabled points' convex hull in Web Mercator with a buffer of 2% of the shorter
+warp dimension (at least one pixel). A degenerate hull falls back to the white-border cut. The manual crop still applies in all modes.

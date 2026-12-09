@@ -38,6 +38,20 @@ export const areaPanelStyles = css`
         gap: 8px;
     }
 
+    .area-panel .paper-margin {
+        display: grid;
+        inline-size: min(100%, 28rem);
+        min-inline-size: 0;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .area-panel select {
+        inline-size: 100%;
+        min-inline-size: 0;
+        min-block-size: 48px;
+        font: inherit;
+    }
+
     .area-panel input {
         box-sizing: border-box;
         inline-size: 7rem;
@@ -115,6 +129,33 @@ function openOn(view: GeorefViewState): NonNullable<GeorefViewState['version']>[
     return view.areaTool === true ? (view.version?.scan ?? null) : null;
 }
 
+function marginField({ locale, view, intents, locked }: AreaContext): TemplateResult {
+    const chosen = view.marginChoice ?? view.version?.marginMode ?? 'edge';
+    const modes = ['edge', 'hull', 'off'] as const;
+    const change = (event: Event): void => {
+        const mode = modes[(event.currentTarget as HTMLSelectElement).selectedIndex];
+        if (mode !== undefined) {
+            intents?.setMarginMode?.(mode);
+        }
+    };
+    return html`<label class="paper-margin">
+        ${contentText(locale, 'adminContent.georef.area.paper')}
+        <select name="paper-margin" @change=${change} ?disabled=${locked}>
+            ${modes.map(
+                (mode) =>
+                    html`<option value=${mode} .selected=${chosen === mode}>
+                        ${contentText(locale, `adminContent.georef.area.paper.${mode}`)}
+                    </option>`,
+            )}
+        </select>
+    </label>`;
+}
+
+/** The paper margin choice, for a whole scan only (a sheet of a series is cut by its own area). */
+function marginOf(context: AreaContext): TemplateResult | typeof nothing {
+    return (context.view.sheet ?? null) === null ? marginField(context) : nothing;
+}
+
 /** The panel: how to draw the area, its four sides, Whole scan and Clear; nothing while the tool is closed. */
 export function areaPanel(context: AreaContext): TemplateResult {
     const { locale, view, intents } = context;
@@ -130,6 +171,7 @@ export function areaPanel(context: AreaContext): TemplateResult {
         aria-label=${contentText(locale, 'adminContent.georef.area.tool')}
         data-state="map-area"
     >
+        ${marginOf(context)}
         <p class="note">${helpOf(locale, view)}</p>
         ${view.areaRefused === true ? refusedNote(locale) : nothing} ${sidesOf(context, shown, scan)}
         <hcm-button

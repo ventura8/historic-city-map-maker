@@ -105,11 +105,12 @@ describe('imagery.saveGcps', () => {
             { lat: 44.4, lng: 26.1 },
         ];
 
-        const response = await save(world, { versionId: PLAN, gcps: pairs(8), crop });
+        const response = await save(world, { versionId: PLAN, gcps: pairs(8), crop, marginMode: 'hull' });
 
         expect(response).toEqual({ jobId: PLAN, versionId: PLAN, resumed: true });
         const version = await readVersion(world, PLAN);
         expect(version).toMatchObject({ state: 'processing', crop, georef: { method: 'gcps', transform: 'affine', checkpointCount: 2 } });
+        expect(version?.marginMode).toBe('hull');
         // A plain affine in degrees is not one in Web Mercator metres: a metre or two of error over the plan.
         expect(version?.georef?.fitRmseM).toBeLessThan(5);
         expect(version?.georef?.checkpointRmseM).toBeLessThan(5);
@@ -578,11 +579,11 @@ describe('imagery.saveGcps with saveOnly', () => {
         const world = await waitingWorld();
         const saved = pairs(6);
 
-        const response = await save(world, { versionId: PLAN, gcps: saved, saveOnly: true });
+        const response = await save(world, { versionId: PLAN, gcps: saved, marginMode: 'off', saveOnly: true });
 
         expect(response).toEqual({ jobId: PLAN, versionId: PLAN, resumed: false });
         const version = await readVersion(world, PLAN);
-        expect(version).toMatchObject({ state: 'needs_gcps', georef: { method: 'gcps', transform: 'affine' } });
+        expect(version).toMatchObject({ state: 'needs_gcps', marginMode: 'off', georef: { method: 'gcps', transform: 'affine' } });
         expect(version?.georef?.gcps.map((gcp) => gcp.id)).toEqual(saved.map((gcp) => gcp.id));
         const untouched = await readJob(world, PLAN);
         expect(untouched?.status).toBe('awaiting_gcps');

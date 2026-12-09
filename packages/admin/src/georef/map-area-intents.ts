@@ -15,8 +15,12 @@ interface AreaHost {
 }
 
 /** The Map area: the tool and the rectangle; a refit counts it among the unsaved changes (`dirty`). */
-export function areaIntents(actions: AreaHost): Pick<GeorefIntents, 'setAreaTool' | 'setArea'> {
+export function areaIntents(actions: AreaHost): Pick<GeorefIntents, 'setAreaTool' | 'setArea' | 'setMarginMode'> {
     return {
+        setMarginMode: (mode) => {
+            actions.cell.update({ marginChoice: mode === actions.cell.state.version?.marginMode ? undefined : mode });
+            actions.refit(actions.cell.state.pairs, actions.cell.state.transform);
+        },
         setAreaTool: (areaTool) => {
             actions.cell.update({ areaTool, areaRefused: false, adding: false, half: null });
             actions.map.setAdding(false);

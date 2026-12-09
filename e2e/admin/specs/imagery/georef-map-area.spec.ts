@@ -34,6 +34,8 @@ test(
         const save = page.getByRole('button', { name: georefText(lang, 'adminContent.georef.save') });
 
         await page.getByRole('button', { name: georefText(lang, 'adminContent.georef.area.tool') }).click();
+        const margin = page.getByRole('combobox', { name: georefText(lang, 'adminContent.georef.area.paper') });
+        await margin.selectOption('hull');
         const from = await scanPointOf(page, lang, { x: SCAN_SIZE.width * 0.1, y: SCAN_SIZE.height * 0.1 });
         const to = await scanPointOf(page, lang, { x: SCAN_SIZE.width * 0.9, y: SCAN_SIZE.height * 0.9 });
         await page.mouse.move(from.x, from.y);
@@ -53,6 +55,7 @@ test(
                 timeout: FUNCTIONS_TIMEOUT_MS,
             })
             .toBe(32);
+        expect((await imagery.version(versionId))?.['marginMode']).toBe('hull');
     },
 );
 

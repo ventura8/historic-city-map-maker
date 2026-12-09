@@ -370,6 +370,8 @@ class Version:
     # M16: a recalibration's route, rough points and figures (`recalibrationSchema`): `georef` measures and adds to it.
     recalibration: Record = field(default_factory=dict)
 
+    margin_mode: str | None = None
+
     @classmethod
     def of(cls, version_id: str, record: Mapping[str, object]) -> Version:
         scan, reference, georef = record.get("scan"), record.get("reference"), record.get("georef")
@@ -384,6 +386,7 @@ class Version:
             scan=None if scan is None else ScanInfo.of(scan),
             reference=None if reference is None else ReferenceInfo.of(reference),
             georef=None if georef is None else GeorefInfo.of(georef),
+            margin_mode=optional_str(record.get("marginMode")),
             crop=_ring_of(record.get("crop")),
             machines=_machines_of(record.get("machines")),
             calibration=optional_record(record.get("calibration")),

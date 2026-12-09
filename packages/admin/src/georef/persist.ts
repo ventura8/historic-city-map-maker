@@ -61,7 +61,15 @@ export async function saveGeoref(host: PersistHost): Promise<boolean> {
         host.setBase({ pairs: host.cell.state.pairs, transform: request.transform });
         host.setOwn(null);
         host.history.clear();
-        host.cell.update({ saving: false, dirty: false, canUndo: false, saved: answer.versionId, area: null, areaTool: false });
+        host.cell.update({
+            saving: false,
+            dirty: false,
+            canUndo: false,
+            saved: answer.versionId,
+            area: null,
+            areaTool: false,
+            marginChoice: undefined,
+        });
         host.services.notify({ key: answer.resumed ? 'adminContent.georef.savedResumed' : 'adminContent.georef.savedNew' });
         return true;
     } catch (error) {
@@ -92,7 +100,7 @@ export async function savePointsGeoref(host: PersistHost): Promise<boolean> {
         host.setBase({ pairs: host.cell.state.pairs, transform: request.transform });
         host.setOwn(null);
         host.history.clear();
-        host.cell.update({ saving: false, dirty: false, canUndo: false, area: null, areaTool: false });
+        host.cell.update({ saving: false, dirty: false, canUndo: false, area: null, areaTool: false, marginChoice: undefined });
         host.services.notify({ key: 'adminContent.georef.savedPoints' });
         return true;
     } catch (error) {

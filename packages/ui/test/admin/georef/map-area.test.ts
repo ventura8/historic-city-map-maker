@@ -99,6 +99,11 @@ describe('the georeferencer page with the Map area tool', () => {
         expect(deepText(element)).toContain('Drag a rectangle on the scan');
         const left = deep(element, 'input[name="left"]') as HTMLInputElement;
         expect(deepAll(element, '.area-panel input').map((input) => (input as HTMLInputElement).value)).toEqual(['0', '0', '2000', '1000']);
+        const margin = deep(element, 'select[name="paper-margin"]') as HTMLSelectElement;
+        expect(margin.value).toBe('edge');
+        margin.value = 'off';
+        margin.dispatchEvent(new Event('change'));
+        expect(area.calls).toContain('setMarginMode "off"');
         left.value = '120';
         left.dispatchEvent(new Event('change'));
         click(button(element, 'Whole scan'));

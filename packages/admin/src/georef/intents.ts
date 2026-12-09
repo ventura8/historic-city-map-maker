@@ -167,6 +167,7 @@ type PageIntent = Exclude<
     | 'scanMoved'
     | 'setRotateLinked'
     | 'rotateMap'
+    | 'setMarginMode'
     | 'setAreaTool'
     | 'setArea'
 >;
@@ -241,7 +242,7 @@ function pageIntents(actions: GeorefIntentActions): Pick<GeorefIntents, PageInte
         discard: () => {
             const base = actions.base();
             actions.history.clear();
-            actions.cell.update({ area: null });
+            actions.cell.update({ area: null, marginChoice: undefined });
             actions.refit(base.pairs, base.transform);
         },
         undo: () => {

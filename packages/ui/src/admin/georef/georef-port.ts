@@ -65,6 +65,7 @@ export interface GeorefVersionPort {
         readonly s2Path: string | null;
         readonly s2Date: string | null;
     } | null;
+    readonly marginMode?: 'edge' | 'hull' | 'off';
     readonly editable: boolean;
     /** The ring the version is already cut to (a map area saved before); null: none. */
     readonly crop?: readonly unknown[] | null;
@@ -136,6 +137,7 @@ export interface GeorefViewState {
     /** M20 §24: the route names a sheet not listed yet. */
     readonly sheetMissing?: boolean;
     /** The Map area tool is open: a drag on the scan draws the rectangle. */
+    readonly marginChoice?: 'edge' | 'hull' | 'off' | undefined;
     readonly areaTool?: boolean;
     /** The map area drawn and not saved yet (null: none). */
     readonly area?: MapAreaPort | null;
@@ -158,6 +160,7 @@ export interface SheetPort {
 export interface GeorefIntentsPort {
     retry(): void;
     setAdding(adding: boolean): void;
+    setMarginMode?(mode: 'edge' | 'hull' | 'off'): void;
     setAreaTool?(on: boolean): void;
     setArea?(area: MapAreaPort | null): void;
     pickScan(pixel: PixelPositionPort): void;

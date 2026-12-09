@@ -16,7 +16,7 @@ from hcm_pipeline.geo import MercatorBox, to_lnglat, zoom_resolution
 from hcm_pipeline.georef.autogcp import MAX_SUGGESTIONS, GcpSuggestions
 from hcm_pipeline.georef.transforms import Gcp
 from hcm_pipeline.jobs import Done, JobContext, Waiting
-from hcm_pipeline.native_resolution import publish_warped
+from hcm_pipeline.native_resolution import publish_scan_warp
 from hcm_pipeline.placing.checks import Checked
 from hcm_pipeline.placing.city_guard import area_note, bounded_pairs
 from hcm_pipeline.placing.raster_io import Pair
@@ -99,7 +99,7 @@ def finish(ctx: JobContext, placement: Placement, warped: Path, placed: int) -> 
         return wait_for_help(ctx, OFF_PLACE, note)
     ctx.update_version({"archive": placement.as_record(), "source.placedCount": placed})
     ctx.log.info(f"placed by {placement.method}: {placed} parts, {placement.checked.count} checks", ctx.step)
-    return publish_warped(ctx, warped)
+    return publish_scan_warp(ctx, warped)
 
 
 def guarded(ctx: JobContext, box: MercatorBox, method: str) -> str | None:

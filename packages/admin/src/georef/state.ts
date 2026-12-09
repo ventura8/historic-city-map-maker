@@ -53,6 +53,7 @@ export interface GeorefVersion {
         readonly s2Date: string | null;
     } | null;
     readonly crop: CropRing | null;
+    readonly marginMode?: 'edge' | 'hull' | 'off';
     readonly editable: boolean;
     /** Where the city likely lies in the scan (its pixels), for the scan pane to open on; null: the whole scan (admin sweep 2026-11-14). */
     readonly opening: { readonly x: number; readonly y: number; readonly width: number; readonly height: number } | null;
@@ -110,6 +111,12 @@ function openingOf(version: LayerVersionDoc, box: GeorefVersion['opening']): Geo
     return box ?? version.calibration?.expected?.[0] ?? null;
 }
 
+/** The paper margin a version is drawn with: its own, else hidden for uploaded and archive scans and kept for USGS frames. */
+function marginModeOf(version: LayerVersionDoc): NonNullable<GeorefVersion['marginMode']> {
+    const kind = version.source?.kind;
+    return version.marginMode ?? (kind === 'archive' || kind === 'upload' ? 'edge' : 'off');
+}
+
 /** M20 §24: the scan pane opens on the sheet being fitted (`sheet-doc.ts`), else where the city likely lies. */
 export function georefVersionOf(id: string, version: LayerVersionDoc, box: GeorefVersion['opening'] = null): GeorefVersion {
     const series = seriesOf(version);
@@ -117,6 +124,7 @@ export function georefVersionOf(id: string, version: LayerVersionDoc, box: Geore
         ...{ id, layerId: version.layerId, label: version.label, state: version.state },
         ...pictureOf(version, series.series),
         ...{ reference: referenceOf(version.reference), crop: version.crop ?? null },
+        marginMode: marginModeOf(version),
         opening: openingOf(version, box),
         ...series,
     };
@@ -207,6 +215,8 @@ export interface GeorefState {
     readonly sheet: SheetView | null;
     /** M20 §24: the route names a sheet the series has not listed yet (List the sheets lists them). */
     readonly sheetMissing: boolean;
+    /** The paper margin chosen in the Map area tool, not saved yet (undefined: the version's own). */
+    readonly marginChoice?: 'edge' | 'hull' | 'off' | undefined;
     /** The Map area tool is open: a drag on the scan draws the rectangle (`map-area.ts`). */
     readonly areaTool: boolean;
     /** The rectangle of the scan that is the map, in scan pixels, not saved yet (null: none drawn; Save sends the crop it makes). */
@@ -257,6 +267,7 @@ export const INITIAL_GEOREF: GeorefState = {
         scanAngle: 0,
         sheet: null,
         sheetMissing: false,
+        marginChoice: undefined,
         areaTool: false,
         area: null,
         areaRefused: false,
@@ -301,6 +312,8 @@ export interface GeorefIntents {
     setPreviewOpacity(percent: number): void;
     togglePreview(show: boolean): void;
     setPane(pane: 'scan' | 'map'): void;
+    /** The paper margin to save with the points. */
+    setMarginMode(mode: 'edge' | 'hull' | 'off'): void;
     /** The Map area tool on or off. */
     setAreaTool(on: boolean): void;
     /** The map area, in scan pixels (null: drawn again from nothing); one under the smallest side is dropped. Saved with Save. */

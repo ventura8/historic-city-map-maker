@@ -34,7 +34,7 @@ from hcm_pipeline.georef.lattice import LatticeNode, sampled
 from hcm_pipeline.georef.transforms import enabled_gcps, fit_transform
 from hcm_pipeline.jobs import JobContext, StepFailedError, StepResult
 from hcm_pipeline.join.canvas import aligned_box
-from hcm_pipeline.native_resolution import RedrawBase, publish_warped, redraw_base
+from hcm_pipeline.native_resolution import RedrawBase, publish_scan_warp, redraw_base
 from hcm_pipeline.placing import fullres, sheets_io
 from hcm_pipeline.placing.original import based_original
 from hcm_pipeline.placing.raster_io import Pair, WarpPlan
@@ -327,7 +327,7 @@ class WarpStep:
         base = redraw_base(ctx)
         composite = composite_originals(ctx, scan, georef, base)
         if composite is not None:
-            return publish_warped(ctx, composite, base)
+            return publish_scan_warp(ctx, composite, base)
         require_original(ctx, scan != staged or version.source.get("kind") in {"upload", "usgs"})
         source, method = self._source(ctx, scan, georef)
         original = ctx.job.params.get("fullResolution") is True
@@ -351,7 +351,7 @@ class WarpStep:
             **clipped(ctx, version),
         }
         gdal_step(ctx, lambda: gdal.Warp(str(warped), str(source), **options).Close(), "warp the scan")
-        return publish_warped(ctx, warped, base)
+        return publish_scan_warp(ctx, warped, base)
 
     def _source(self, ctx: JobContext, scan: Path, georef: GeorefInfo) -> tuple[Path, dict[str, object]]:
         """What GDAL warps, and how: the upload as it is, else the scan with its map (`attached`)."""

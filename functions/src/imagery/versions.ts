@@ -204,6 +204,7 @@ function processingVersion(work: NewWork, fields: VersionFields): LayerVersionDo
         scan: fields.scan,
         reference: fields.reference,
         georef: fields.georef,
+        marginMode: fields.marginMode,
         partOf: fields.partOf,
         recalibration: fields.recalibration,
         refining: undefined,

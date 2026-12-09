@@ -301,6 +301,8 @@ function hasStateFields(version: { readonly state: LayerVersionState } & Partial
     return tilesKnown && requiredOf(version).every((field) => version[field] !== undefined);
 }
 
+export const marginModeSchema = z.enum(['edge', 'hull', 'off']);
+
 /**
  * A layer version's fields, without the rule of which ones each state needs: what `layerVersionReadSchema` keeps of a record the full schema
  * refuses (`legacy-reads.ts`).
@@ -323,6 +325,7 @@ export const layerVersionFieldsSchema = z.strictObject({
     scan: scanSchema.optional(),
     reference: referenceSchema.optional(),
     georef: georefSchema.optional(),
+    marginMode: marginModeSchema.optional(),
     /** M9: how `locate` found the frame and what proved it, or why nothing did (`georef` adds its own figures). */
     calibration: calibrationSchema.optional(),
     /** M4: the matcher's pairs below the confidence, for the georeferencer's Accept (never in the fit until saved). */
