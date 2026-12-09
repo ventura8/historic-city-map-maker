@@ -7,6 +7,7 @@ the admin sees which sheets the whole map bends. A series of more than `SHEETS_M
 import math
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import replace
+from pathlib import Path
 from typing import Final
 
 import cv2
@@ -121,6 +122,21 @@ def _document(part: fullres.Part, index: int, cell: numpy.ndarray, carried: Reco
     kept = {key: carried[key] for key in ("georef", "excluded") if carried is not None and key in carried}
     measured = {} if error is None else {"wholeMapErrorM": round(error, 2)}
     return {"index": index, "name": part.path.name[:200], "box": _box(cell), **kept, **measured}
+
+
+def list_stitched(ctx: JobContext, picture: Path) -> None:
+    """List the joined originals on the native scan before the series waits for points."""
+    record = fullres.read_parts(picture)
+    if record is None or not 1 < len(record.parts) <= SHEETS_MAX:
+        return
+    collection = _collection(ctx, ctx.version.id)
+    existing = set(ctx.services.store.list_ids(collection))
+    for index, part in enumerate(record.parts):
+        identifier = sheet_id(index)
+        if identifier not in existing:
+            cell = numpy.clip(part.quad(), (0, 0), record.size)
+            doc = _document(part, index, cell, None, None)
+            ctx.services.store.create(f"{collection}/{identifier}", {**doc, **stamp(ctx.now())})
 
 
 def write_sheets(

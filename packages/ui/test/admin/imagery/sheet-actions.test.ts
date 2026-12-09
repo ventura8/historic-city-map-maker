@@ -19,7 +19,7 @@ function shown(version: ReturnType<typeof versionView> | null): HTMLElement {
 
 describe('sheet actions on the version page', () => {
     it('happyPath_aParkedSeriesOffersFitSheetBySheetAndDraw @S-A240-HAPPY-PARKED-SHEETS', () => {
-        const host = shown(versionView({ id: 'ar-1969', origin: 'archive', state: 'needs_gcps' }));
+        const host = shown(versionView({ multiSheet: true, id: 'ar-1969', origin: 'archive', state: 'needs_gcps' }));
 
         expect(host.querySelector('a[data-action="fit-sheets"]')?.getAttribute('href')).toBe('#/georef/ar-1969/s0000');
         expect(host.querySelector('a')?.textContent).toBe('Fit sheet by sheet');
@@ -28,8 +28,8 @@ describe('sheet actions on the version page', () => {
 
     it('badPath_aFrameAProcessingSeriesOrOneWithoutAScanOffersNothing @S-A240-BAD-PARKED-SHEETS', () => {
         expect(sheetsOffered(versionView())).toBe(false);
-        expect(sheetsOffered(versionView({ origin: 'archive', state: 'processing' }))).toBe(false);
-        expect(sheetsOffered(versionView({ origin: 'archive', state: 'published', hasScan: false }))).toBe(false);
+        expect(sheetsOffered(versionView({ multiSheet: true, origin: 'archive', state: 'processing' }))).toBe(false);
+        expect(sheetsOffered(versionView({ multiSheet: true, origin: 'archive', state: 'published', hasScan: false }))).toBe(false);
         expect(sheetsOffered(null)).toBe(false);
         expect(shown(null).children).toHaveLength(0);
     });

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     insideBox,
+    multiSheetArchive,
     neighbourSheets,
     sheetErrorM,
     sheetIdOf,
@@ -43,6 +44,14 @@ describe('versionSheetDocSchema', () => {
 });
 
 describe('sheet helpers', () => {
+    it('recognises a multi-file archive and a single file expanded to multiple sheets', () => {
+        const source = { kind: 'archive' as const, seriesId: 's-000000000001', archiveId: 'ar-0123456789abcdef', sheetCount: 1 };
+        expect(multiSheetArchive({})).toBe(false);
+        expect(multiSheetArchive({ source })).toBe(false);
+        expect(multiSheetArchive({ source: { ...source, sheetCount: 60 } })).toBe(true);
+        expect(multiSheetArchive({ source: { ...source, placedCount: 4 } })).toBe(true);
+    });
+
     it('names a sheet by its index and places it under its version', () => {
         expect(sheetIdOf(7)).toBe('s0007');
         expect(SHEET_ID_PATTERN.test(sheetIdOf(143))).toBe(true);

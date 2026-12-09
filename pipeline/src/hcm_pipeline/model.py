@@ -377,6 +377,7 @@ _ARCHIVE_SERIES_KEYS: Final = frozenset(
         "restitch",
         # Fix the tiles: the series laid out again for its owner's check (`steps/place.py`, M20 §19.13); only this job type.
         "relayout",
+        "listSheets",
         # M20 §24: the version whose sheets (own pairs, exclusions) the warp reads (`placing/sheets_io.py`).
         "sheetsFrom",
     }

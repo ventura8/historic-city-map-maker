@@ -243,6 +243,7 @@ export const archiveSeriesParamsSchema = z.strictObject({
      * owner's check in the tile wizard (`layout-check`), seeded with the base's layout, whatever its class placed it by.
      */
     relayout: z.boolean().optional(),
+    listSheets: z.boolean().optional(),
     /** M20 §24: the version whose sheets the warp reads, each through its own pairs (`imagery.applySheets` on a parked series). */
     sheetsFrom: idSchema.optional(),
 });

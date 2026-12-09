@@ -12,6 +12,7 @@ import {
     isApiErrorCode,
     JOB_STEPS,
     jobRetryable,
+    multiSheetArchive,
     rightsAllowPublish,
     type ArchiveReport,
     type BBox,
@@ -123,6 +124,7 @@ export interface VersionView {
         readonly allowPublish: boolean;
     } | null;
     /** Finding of 2026-11-14: an archive map, offered **Join with…**. */
+    readonly multiSheet: boolean;
     readonly archiveMap: boolean;
 }
 
@@ -234,6 +236,7 @@ export function versionViewOf(doc: Stored<LayerVersionDoc>): VersionView {
         ...{ ...sourceOf(version.source), partOf: orNull(version.partOf), join: orNull(version.join) },
         ...{ basedOn: orNull(version.basedOn), recalibration: orNull(version.recalibration), publicUrl: publicUrlOf(version.own) },
         archive: orNull(version.archive),
+        multiSheet: multiSheetArchive(version),
         archiveMap: version.source?.kind === 'archive',
         ...helpFlagsOf(version),
         rights: rightsOf(version.rights),

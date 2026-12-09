@@ -135,7 +135,14 @@ export class SheetDoc {
             return false;
         }
         try {
-            await callImagery(services.callables, 'imagery.applySheets', { cityId: services.cityId, versionId });
+            const result = await callImagery(services.callables, 'imagery.applySheets', {
+                cityId: services.cityId,
+                versionId,
+                listOnly: true,
+            });
+            if (result.versionId !== versionId) {
+                globalThis.location.hash = `#/georef/${encodeURIComponent(result.versionId)}/s0000`;
+            }
             services.notify({ key: 'adminContent.georef.sheet.listing' });
             return true;
         } catch (error) {

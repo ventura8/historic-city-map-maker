@@ -85,6 +85,14 @@ def parts_fit(local: Path, size: tuple[int, int]) -> bool:
     return False
 
 
+def _saved_scan(ctx: JobContext, scan: ScanInfo) -> Picture:
+    path = ctx.stage(scan.path, "scan.tif")
+    record = ctx.version_file(fullres.VERSION_RECORD)
+    if ctx.services.objects.stat(record) is not None:
+        ctx.stage(record, fullres.sidecar(path).name)
+    return Picture(path, 1.0, 1.0)
+
+
 def picture_of(ctx: JobContext, scan: ScanInfo) -> Picture:
     """A single map's original, else `stitched.tif` where this run or the parked one left it, else the scan the pairs were placed on."""
     original = _original(ctx, scan)
@@ -93,7 +101,7 @@ def picture_of(ctx: JobContext, scan: ScanInfo) -> Picture:
     local = _stitched_here(ctx)
     if not local.is_file():
         ctx.log.info(PICTURE_GONE, ctx.step)
-        return Picture(ctx.stage(scan.path, "scan.tif"), 1.0, 1.0)
+        return _saved_scan(ctx, scan)
     _stage_parts(ctx, local)
     width, height = scan_size(local)
     if not parts_fit(local, (width, height)):

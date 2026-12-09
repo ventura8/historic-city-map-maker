@@ -10,7 +10,7 @@ from hcm_pipeline.jobs import Done
 from hcm_pipeline.placing import fullres, fullres_parts
 from hcm_pipeline.placing.canvas_window import Tile
 from hcm_pipeline.placing.raster_io import RGB, WARP_MEMORY_MB, Pair, WarpPlan, warp_by_pairs
-from hcm_pipeline.placing.stitched import STITCHED, Stitched, publish_stitched
+from hcm_pipeline.placing.stitched import STITCHED
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.rasters import driver_of
 from hcm_pipeline.steps.place import PlaceStep
@@ -217,17 +217,3 @@ def test_happy_path_the_owners_pairs_warp_the_parked_composites_originals(world:
     for got, expected in zip(bounds(tmp_path / "scratch" / "warped.tif"), footprint(drawing()), strict=True):
         assert abs(got - expected) < TOLERANCE_M
     assert any("from their originals" in line for line in world.log_lines())
-
-
-def test_happy_path_the_stitched_picture_keeps_its_canvas_parts(world: PipelineWorld, tmp_path: Path) -> None:
-    """Scenarios: S-P20-HAPPY-FULLRES"""
-    ctx = parked(world, tmp_path, "affine", 8)
-    canvas = write(tmp_path / "scratch" / "canvas.tif", numpy.full((40, 60), 200, numpy.uint8))
-    fullres.write_parts(canvas, [fullres.Part(canvas, (0, 0, 60, 40), numpy.eye(3))], (60, 40))
-    stitched = Stitched(numpy.full((40, 60), 200, numpy.uint8), "pieces", 1)
-
-    publish_stitched(ctx, stitched, canvas=canvas)
-    assert ctx.services.objects.stat(ctx.work_file(f"{STITCHED}{fullres.SUFFIX}")) is not None
-    publish_stitched(ctx, stitched, written=canvas)
-    assert fullres.read_parts(tmp_path / "scratch" / STITCHED) is not None
-    publish_stitched(ctx, stitched, canvas=tmp_path / "nothing.tif")

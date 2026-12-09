@@ -3,6 +3,7 @@ import '../global-options.js';
 import {
     FIRESTORE_PATHS,
     insideBox,
+    multiSheetArchive,
     versionSheetDocSchema,
     type CallableRequest,
     type CallableResponse,
@@ -18,7 +19,7 @@ import { gcpsInside } from './geometry.js';
 import { requireCity, requireVersion, stampOf } from './records.js';
 import { startRegeoref, type RegeorefDeps } from './regeoref.js';
 import { refitted } from './save-gcps.js';
-import { applyParked, type ParkedDeps } from './sheets-parked.js';
+import { listSheets, resumeSheets, type Parked, type ParkedDeps } from './sheets-parked.js';
 
 /**
  * M20 §24 (`docs/research/M20-import-local.md`): per-sheet georeferencing of an archive series whose sheets do not fit one transform.
@@ -38,7 +39,7 @@ const SHEETS_FROM: ReadonlySet<LayerVersionDoc['state']> = new Set<LayerVersionD
 
 /** An archive version with its scan, rendered or parked for points, else `apiError.imagery.notSeries` or `versionState`. */
 function requireSeries(version: LayerVersionDoc): LayerVersionDoc & { readonly scan: NonNullable<LayerVersionDoc['scan']> } {
-    if (version.source?.kind !== 'archive' || version.scan === undefined) {
+    if (!multiSheetArchive(version) || version.scan === undefined) {
         throw new ApiError('apiError.imagery.notSeries');
     }
     if (!SHEETS_FROM.has(version.state)) {
@@ -118,9 +119,20 @@ async function applySheets(
 ): Promise<CallableResponse<'imagery.applySheets'>> {
     const version = requireSeries(await requireVersion(deps.documents, request.cityId, request.versionId));
     const sheets = await sheetDocs(deps, request.cityId, request.versionId);
-    if (version.state === 'needs_gcps') {
-        return applyParked(deps, { cityId: request.cityId, versionId: request.versionId, version, sheets, by: caller.uid });
+    const series = { ...request, version, sheets, by: caller.uid };
+    if (sheets.length === 0 || request.listOnly === true) {
+        const listed = await listSheets(deps, series);
+        if (listed !== undefined) {
+            return listed;
+        }
+    } else if (version.state === 'needs_gcps') {
+        return resumeSheets(deps, series);
     }
+    return renderSheets(deps, series);
+}
+
+async function renderSheets(deps: SheetsDeps, series: Parked): Promise<CallableResponse<'imagery.applySheets'>> {
+    const { version, sheets } = series;
     if (version.georef === undefined) {
         throw new ApiError('apiError.imagery.notSeries');
     }
@@ -128,17 +140,18 @@ async function applySheets(
         throw new ApiError('apiError.imagery.allSheetsExcluded');
     }
     const started = await startRegeoref(deps, {
-        cityId: request.cityId,
+        cityId: series.cityId,
         base: version,
         origin: 'regeoref',
         georef: version.georef,
-        by: caller.uid,
+        by: series.by,
         sheetsFrom: version.jobId,
+        fullResolution: sheets.length === 0,
     });
     deps.log.info('series rendered with its sheets', {
-        uid: caller.uid,
-        cityId: request.cityId,
-        versionId: request.versionId,
+        uid: series.by,
+        cityId: series.cityId,
+        versionId: series.versionId,
         jobId: started.jobId,
     });
     return started;

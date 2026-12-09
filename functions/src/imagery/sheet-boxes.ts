@@ -3,7 +3,17 @@
  * (`rasters/C/L/V/parts.json`, written by `pipeline/src/hcm_pipeline/placing/fullres.py`): each part's box on the version's scan, its
  * original's name, its index. A parked series has no render to list them, so `imagery.applySheets` lists them here first.
  */
-import { RASTER_PATHS, partsRecordSchema, sheetIdOf, validate, type LayerVersionDoc, type PartsRecord, type SheetBox } from '@hcm/shared';
+import {
+    RASTER_PATHS,
+    SHEETS_MAX,
+    layoutFileSchema,
+    partsRecordSchema,
+    sheetIdOf,
+    validate,
+    type LayerVersionDoc,
+    type PartsRecord,
+    type SheetBox,
+} from '@hcm/shared';
 
 import { ApiError } from '../api/api-error.js';
 
@@ -81,6 +91,32 @@ function nameOf(path: string): string {
 export function sheetsOf(bytes: Uint8Array, scan: NonNullable<LayerVersionDoc['scan']>): ListedSheet[] {
     const { size, parts } = parseParts(bytes);
     return parts.map((part, index) => ({ id: sheetIdOf(index), index, name: nameOf(part.path), box: boxOn(part, size, scan) }));
+}
+
+/** Older local workers kept the originals' transforms on disk and uploaded the oriented sheets' layout. */
+export function layoutSheets(bytes: Uint8Array, scan: NonNullable<LayerVersionDoc['scan']>): ListedSheet[] {
+    const result = validate(layoutFileSchema, json(bytes));
+    if (!result.ok) {
+        throw new ApiError('apiError.imagery.notSeries');
+    }
+    const layout = result.value;
+    const placed = layout.sheets.filter((sheet) => sheet.out === undefined);
+    if (placed.length === 0 || placed.length > SHEETS_MAX) {
+        throw new ApiError('apiError.imagery.notSeries');
+    }
+    return placed.map((sheet, index) => {
+        const [a, b, c, d, e, f] = sheet.matrix;
+        const part: RecordedPart = {
+            path: sheet.name,
+            box: [0, 0, sheet.width, sheet.height],
+            matrix: [
+                [a, b, c],
+                [d, e, f],
+                [0, 0, 1],
+            ],
+        };
+        return { id: sheetIdOf(index), index, name: nameOf(sheet.name), box: boxOn(part, [layout.width, layout.height], scan) };
+    });
 }
 
 /** Where the version's parts record is kept. */

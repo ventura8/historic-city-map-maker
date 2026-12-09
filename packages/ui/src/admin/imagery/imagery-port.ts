@@ -245,6 +245,7 @@ export interface VersionViewPort {
     /** M20 §19.13: an archive series on the map or waiting for approval: offered **Fix the tiles** (a new version at its tile layout). */
     readonly relayoutable?: boolean;
     /** Finding of 2026-11-14: an archive map (its source is an archive), offered **Join with…** (`join/hcm-archive-join.ts`). */
+    readonly multiSheet?: boolean;
     readonly archiveMap?: boolean;
     /**
      * M20 (§7): rights summary for the approval card (null: none). Approve stays off until `allowPublish`; Confirm when

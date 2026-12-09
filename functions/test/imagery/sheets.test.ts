@@ -153,11 +153,11 @@ describe('imagery.applySheets', () => {
         expect((await readVersion(ready, jobId))?.state).toBe('processing');
     });
 
-    it('happyPath_aSeriesWithNoSheetsYetIsRenderedToMakeThem @S-A240-HAPPY-APPLY-SHEETS', async () => {
+    it('happyPath_aSeriesWithoutGeometryRebuildsFromTheOriginals @S-A240-HAPPY-APPLY-SHEETS', async () => {
         const ready = await world(PUBLISHED, {});
 
         const { jobId } = await apply(ready);
-        expect((await readJob(ready, jobId))?.params).toMatchObject({ sheetsFrom: BASE });
+        expect((await readJob(ready, jobId))?.params).toMatchObject({ sheetsFrom: BASE, fullResolution: true });
     });
 
     it('badPath_everySheetExcludedDrawsNothing @S-A240-BAD-EXCLUDE-ALL', async () => {

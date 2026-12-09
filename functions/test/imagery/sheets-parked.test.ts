@@ -3,13 +3,16 @@
  * atlas). The first call lists its sheets from its parts record; a later one joins the sheets' own pairs and resumes the waiting job.
  */
 import { FIRESTORE_PATHS, RASTER_PATHS, versionSheetDocSchema, type JobDoc, type LayerVersionDoc, type VersionSheetDoc } from '@hcm/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { boxOn, parseParts } from '../../src/imagery/sheet-boxes.js';
+import { archiveImportFunction } from '../../src/imagery/archive-import.js';
+import { boxOn, layoutSheets, parseParts } from '../../src/imagery/sheet-boxes.js';
 import { joinedPairs } from '../../src/imagery/sheets-parked.js';
 import { applySheetsFunction } from '../../src/imagery/sheets.js';
+import { UpstreamError } from '../../src/ports/errors.js';
 import { failureOf } from '../admin/world.js';
 import { adminCall } from '../publish/fakes.js';
+import { ARCHIVE, archiveDoc, archiveSeries, seedArchive, seriesIdOf } from './archive-world.js';
 import {
     CITY,
     NOW,
@@ -20,6 +23,7 @@ import {
     readVersion,
     readyWorld,
     seedJob,
+    seedLayer,
     seedVersion,
     type ImageryWorld,
 } from './world.js';
@@ -145,6 +149,70 @@ describe('imagery.applySheets on a series parked for points', () => {
         expect((await readVersion(ready, ID))?.state).toBe('needs_gcps');
     });
 
+    it('keeps the incoming series count when replacing a layer with a stitched plan', async () => {
+        const world = await readyWorld();
+        await seedArchive(world, { ...archiveDoc(1), series: [archiveSeries(0, { class: 'grid', files: 60 })] });
+        await seedLayer(world, 'planul-1846');
+        const series = [{ seriesId: seriesIdOf(0), include: true, replaces: 'planul-1846' }];
+        const response = await archiveImportFunction(() => world.deps).run(adminCall({ cityId: CITY, archiveId: ARCHIVE, series }));
+        const id = response.jobs[0]?.jobId ?? '';
+        expect(await readVersion(world, id)).toMatchObject({ layerId: 'planul-1846', source: { kind: 'archive', sheetCount: 60 } });
+        expect((await readJob(world, id))?.params).toMatchObject({ seriesId: seriesIdOf(0), sheets: 60 });
+    });
+
+    it('finishes a partial list without changing a sheet already edited', async () => {
+        const ready = await world();
+        await seedSheet(ready, 's0000', { excluded: true });
+        const request = { cityId: CITY, versionId: ID, listOnly: true };
+        expect(await applySheetsFunction(() => ready.deps).run(adminCall(request))).toMatchObject({ listed: 2 });
+        expect(await readSheet(ready, 's0000')).toMatchObject({ excluded: true });
+        expect(await readSheet(ready, 's0001')).toMatchObject({ name: 'pag-002.tif' });
+    });
+
+    it('queues the parked local worker when only the original series remains', async () => {
+        const ready = await world(null);
+        const version = parkedVersion();
+        const stitched = {
+            previewPath: 'stitched.jpg',
+            width: 8000,
+            height: 6000,
+            previewScale: 0.1,
+            method: 'grid' as const,
+            parts: 60,
+            joined: 60,
+            leftOut: [],
+            leftOutCount: 0,
+        };
+        await seedVersion(ready, ID, { ...version, help: { reason: 'low-confidence', note: 'grid', at: at(NOW), stitched } });
+        expect(await apply(ready)).toEqual({ jobId: ID, versionId: ID });
+        expect(await readJob(ready, ID)).toMatchObject({
+            status: 'queued',
+            params: { listSheets: true },
+            steps: { place: { status: 'pending' } },
+        });
+        await ready.deps.documents.delete(FIRESTORE_PATHS.job(CITY, ID));
+        expect(await failureOf(apply(ready))).toMatchObject({ details: { code: 'apiError.imagery.versionState' } });
+    });
+
+    it('keeps a transient storage failure distinct from a missing layout', async () => {
+        const ready = await world(null);
+        vi.spyOn(ready.deps.blobs, 'read').mockRejectedValueOnce(new UpstreamError('cloud-storage', 'unavailable'));
+        expect(await failureOf(apply(ready))).toMatchObject({ details: { code: 'apiError.unavailable' } });
+        expect((await readJob(ready, ID))?.status).toBe('awaiting_gcps');
+    });
+
+    it('rebuilds the sheet boxes from a legacy stitched job', async () => {
+        const ready = await world(null);
+        const bytes = new TextEncoder().encode(JSON.stringify(PARTS));
+        await ready.deps.blobs.write('private', RASTER_PATHS.work(CITY, ID, 'stitched.tif.parts.json'), bytes, {
+            contentType: 'application/json',
+        });
+        expect(await apply(ready)).toEqual({ jobId: ID, versionId: ID, listed: 2 });
+        expect((await readSheet(ready, 's0001'))?.box).toEqual({ x: 4000, y: 0, width: 4000, height: 6000 });
+    });
+});
+
+describe('applying per-sheet fits to a parked series', () => {
     it('happyPath_aLaterCallJoinsTheSheetsPairsAndResumesTheJob @S-A240-HAPPY-PARKED-SHEETS', async () => {
         const ready = await world();
         const georef = { ...goldenGeoref(), method: 'gcps' as const };
@@ -179,6 +247,41 @@ describe('imagery.applySheets on a series parked for points', () => {
         await seedSheet(excluded, 's0000', { excluded: true });
         expect(await failureOf(apply(excluded))).toMatchObject({ details: { code: 'apiError.imagery.allSheetsExcluded' } });
         expect((await readJob(excluded, ID))?.status).toBe('awaiting_gcps');
+    });
+});
+
+describe('sheet boxes on the saved mosaic', () => {
+    it('uses the oriented placement of joined sheets from a legacy layout', () => {
+        const scan = parkedVersion().scan;
+        if (scan === undefined) {
+            throw new Error('test fixture requires a scan');
+        }
+        const sheet = {
+            name: 'series/b.tif',
+            row: 0,
+            col: 1,
+            turn: 90,
+            flip: true,
+            source: 'name',
+            width: 100,
+            height: 300,
+            matrix: [2, 0, 200, 0, 1, 0],
+        };
+        const layout = {
+            revision: 1,
+            rows: 1,
+            cols: 2,
+            width: 400,
+            height: 300,
+            seams: [],
+            quality: { placedPct: 50, seamMedian: 1, seamRmsPx: 0, verdict: 'check' },
+        };
+        const bytes = (sheets: unknown[]) => new TextEncoder().encode(JSON.stringify({ ...layout, sheets }));
+        expect(layoutSheets(bytes([{ ...sheet, out: 'no-frame' }, sheet]), scan)).toEqual([
+            { id: 's0000', index: 0, name: 'b.tif', box: { x: 4000, y: 0, width: 4000, height: 6000 } },
+        ]);
+        expect(() => layoutSheets(bytes([{}]), scan)).toThrow();
+        expect(() => layoutSheets(bytes([{ ...sheet, out: 'no-frame' }]), scan)).toThrow();
     });
 
     it('boxes_followAClipAndStayOnTheScan', () => {

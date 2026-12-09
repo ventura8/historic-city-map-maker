@@ -14,16 +14,18 @@ map imported over a layer whose live version has accepted pairs is placed from t
 """
 
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Final, Protocol
 
+from hcm_pipeline.contract import Errors
 from hcm_pipeline.documents import GeorefInfo
-from hcm_pipeline.jobs import JobContext, StepResult
-from hcm_pipeline.placing import autoplace, owner_layout, replacing, restitch
+from hcm_pipeline.jobs import JobContext, StepFailedError, StepResult, Waiting
+from hcm_pipeline.placing import autoplace, fullres, owner_layout, rebuild, replacing, restitch, sheets_io
 from hcm_pipeline.placing.embedded import EmbeddedPlacer
 from hcm_pipeline.placing.grid import GridPlacer
 from hcm_pipeline.placing.maps import AtlasPlacer, PiecesPlacer, SinglePlacer, paged
 from hcm_pipeline.placing.output import wait_for_help
-from hcm_pipeline.placing.owner import owner_pairs, place_from_pairs
+from hcm_pipeline.placing.owner import owner_pairs, picture_of, place_from_pairs
 from hcm_pipeline.placing.series import series_of
 from hcm_pipeline.steps.gather import text_param
 
@@ -57,11 +59,16 @@ class PlaceStep:
     def run(self, ctx: JobContext) -> StepResult:
         # The owner's saved pairs come first, even on a series once sent to Fix the tiles (`relayout` stays in its params): the
         # plan cadastral 1911-1914's 17 pairs were laid aside for its tile layout again, which waited as before (lesson of 2026-11-24).
+        if recovery_requested(ctx):
+            return recover_sheets(ctx)
         pairs = owner_pairs(ctx.version.georef)
         if pairs is not None:
             return self._from_pairs(ctx, pairs)
         if ctx.job.params.get(RELAYOUT) is True:
             return relaid(ctx)
+        return self._auto(ctx)
+
+    def _auto(self, ctx: JobContext) -> StepResult:
         # A replacing version of a placed single map starts from the live version's pairs (M20 §26); every automatic placement
         # of a layer's next version meets the replacing guard in `finish` (§26).
         seeded = replacing.seed(ctx)
@@ -90,3 +97,34 @@ def relaid(ctx: JobContext) -> StepResult:
     if answer is not None:
         return owner_layout.place(ctx, series, answer, "atlas")
     return autoplace.wait_layout(ctx, series, autoplace.proposed(ctx, series))
+
+
+def recovery_requested(ctx: JobContext) -> bool:
+    return ctx.job.params.get("listSheets") is True and ctx.services.objects.stat(ctx.version_file(fullres.VERSION_RECORD)) is None
+
+
+def recovered_record(ctx: JobContext, picture: Path, size: tuple[int, int]) -> fullres.Recorded:
+    record = fullres.read_parts(picture)
+    if record is None and rebuild.rebuilt(ctx, picture, size):
+        record = fullres.read_parts(picture)
+    if record is None or not fullres.same_shape(record.size, size):
+        raise StepFailedError(Errors.ORIGINAL_MISSING, "the archived sheets could not be matched to the saved scan")
+    return record
+
+
+def recover_sheets(ctx: JobContext) -> Waiting:
+    """Recover a parked version's placements from the local stitched sidecar or its original series."""
+    scan = ctx.version.scan
+    if scan is None:
+        raise StepFailedError(Errors.ORIGINAL_MISSING, "the stitched series has no scan")
+    picture = picture_of(ctx, scan).path
+    size = (scan.width, scan.height)
+    record = recovered_record(ctx, picture, size)
+    if not 1 < len(record.parts) <= sheets_io.SHEETS_MAX:
+        raise StepFailedError(Errors.ORIGINAL_MISSING, "the recorded mosaic cannot be fitted sheet by sheet")
+    target = ctx.local("sheet-list.tif")
+    fullres.write_parts(target, record.on(size), size)
+    sheets_io.list_stitched(ctx, target)
+    fullres.keep_for_version(ctx, target)
+    ctx.update_version({"state": "needs_gcps"})
+    return Waiting("awaiting_gcps", "gcps", "the archive sheets are listed on the saved scan")

@@ -114,7 +114,7 @@ function workFor(base: LayerVersionDoc, job: JobDoc, ask: { cityId: string; uid:
         cityId,
         jobId: jobIdFor('ar', now, base.layerId),
         type: 'archive-series',
-        params: { ...omit(job.params, ['restitch']), relayout: true },
+        params: { ...omit(job.params, ['restitch', 'listSheets']), relayout: true },
         layerId: base.layerId,
         createdBy: uid,
         now,

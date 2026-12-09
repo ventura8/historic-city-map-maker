@@ -10,6 +10,7 @@ import { z } from 'zod';
 
 import { timestampSchema, uidSchema } from './firestore-common.js';
 import { georefSchema } from './georef.js';
+import type { LayerVersionDoc } from './imagery.js';
 import { plainText } from './primitives.js';
 
 /** A sheet's id: `s` and its index in the series' parts record, four digits (`s0007`). */
@@ -17,6 +18,20 @@ export const SHEET_ID_PATTERN = /^s\d{4}$/;
 
 /** At most this many sheets per version: what one `worker.step` list returns (a larger series keeps one transform). */
 export const SHEETS_MAX = 1000;
+
+function joinedSheets(help: LayerVersionDoc['help']): number {
+    return help?.stitched?.joined ?? 0;
+}
+
+/** Whether the imported archive contains several sheets, including a replacement or a later rendition. */
+export function multiSheetArchive(version: Pick<LayerVersionDoc, 'source' | 'help'>): boolean {
+    const source = version.source;
+    if (source?.kind !== 'archive') {
+        return false;
+    }
+    // A single PDF can expand to several joined sheets.
+    return Math.max(source.sheetCount, source.placedCount ?? 0, joinedSheets(version.help)) > 1;
+}
 
 /** The sheet's id from its index in the parts record. */
 export function sheetIdOf(index: number): string {

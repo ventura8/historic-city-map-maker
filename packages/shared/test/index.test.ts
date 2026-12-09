@@ -508,6 +508,7 @@ const EXPORTS = {
         'SHEET_ID_PATTERN',
         'SHEETS_MAX',
         'sheetIdOf',
+        'multiSheetArchive',
         'sheetBoxSchema',
         'versionSheetDocSchema',
         'sheetErrorM',

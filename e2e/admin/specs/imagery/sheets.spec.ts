@@ -35,7 +35,7 @@ function text(lang: Lang, key: Parameters<typeof translateAdminContent>[1], valu
 }
 
 /** The atlas parked for points as the worker leaves it, with its parts record; `origin` usgs for a frame. */
-async function seedAtlas(world: ContentWorld, origin: 'archive' | 'usgs'): Promise<string> {
+async function seedAtlas(world: ContentWorld, origin: 'archive' | 'usgs', files = 2): Promise<string> {
     const folder = `rasters/${world.city}/${LAYER}/${SERIES}`;
     const golden = JSON.parse(
         readFileSync(GOLDEN, 'utf8').replaceAll('rasters/bucharest/kh-4a-corona-1966/job-1966-0712', folder),
@@ -52,7 +52,27 @@ async function seedAtlas(world: ContentWorld, origin: 'archive' | 'usgs'): Promi
     const grey = sharp({ create: { width: 64, height: 48, channels: 3, background: { r: 180, g: 180, b: 170 } } });
     await uploadObject(`${folder}/preview.png`, new Uint8Array(await grey.clone().png().toBuffer()), 'image/png');
     await uploadObject(`${folder}/scan-preview.jpg`, new Uint8Array(await grey.clone().jpeg().toBuffer()), 'image/jpeg');
-    await uploadObject(`${folder}/parts.json`, new TextEncoder().encode(JSON.stringify(parts)), 'application/json');
+    const layout = {
+        revision: 1,
+        rows: 1,
+        cols: 2,
+        width: 400,
+        height: 300,
+        seams: [],
+        quality: { placedPct: 100, seamMedian: 1, seamRmsPx: 0, verdict: 'check' },
+        sheets: parts.parts.map((part, col) => ({
+            name: part.path,
+            row: 0,
+            col,
+            turn: 0,
+            flip: false,
+            source: 'name',
+            width: 200,
+            height: 300,
+            matrix: [1, 0, col * 200, 0, 1, 0],
+        })),
+    };
+    await uploadObject(`${folder}/layout.json`, new TextEncoder().encode(JSON.stringify(layout)), 'application/json');
     await seedCity(world, AT);
     await seedJob(
         world,
@@ -68,7 +88,7 @@ async function seedAtlas(world: ContentWorld, origin: 'archive' | 'usgs'): Promi
     const kept = Object.fromEntries(Object.entries(golden).filter(([key]) => !['sensor', 'georef'].includes(key)));
     // No sharper scan: zooming onto a sheet then stays on the preview this spec uploads.
     const scan = Object.fromEntries(Object.entries(golden['scan'] as Record<string, unknown>).filter(([key]) => !key.startsWith('detail')));
-    const archive = { kind: 'archive', archiveId: 'ar-0123456789abcdef', seriesId: 's-b250f2e03a5f', sheetCount: 2 };
+    const archive = { kind: 'archive', archiveId: 'ar-0123456789abcdef', seriesId: 's-b250f2e03a5f', sheetCount: files };
     await world.emulators.setDocument(`cities/${world.city}/layerVersions/${SERIES}`, {
         ...kept,
         scan,
@@ -82,7 +102,7 @@ async function seedAtlas(world: ContentWorld, origin: 'archive' | 'usgs'): Promi
 
 test(
     'A parked series lists its sheets and opens its first one',
-    { tag: ['@S-A240-HAPPY-PARKED-SHEETS', '@S-A240-HAPPY-SHEET-GEOREF'] },
+    { tag: ['@S-A240-HAPPY-PARKED-SHEETS', '@S-A240-HAPPY-SHEET-GEOREF', '@S-A240-HAPPY-STITCH-LIST'] },
     async ({ page, lang, content }) => {
         const sheets = await seedAtlas(content, 'archive');
         await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
@@ -128,3 +148,10 @@ test(
         expect(consoleErrors.takeMatching(/status of 400 .*imagery-applySheets/)).toHaveLength(1);
     },
 );
+
+test('A single-sheet archive offers whole-map fitting', { tag: '@S-A240-BAD-STITCH-LIST' }, async ({ page, lang, content }) => {
+    await seedAtlas(content, 'archive', 1);
+    await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
+    await expect(page.getByRole('heading').first()).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+    await expect(page.getByRole('link', { name: text(lang, 'adminContent.georef.sheet.fitSheets') })).toHaveCount(0);
+});

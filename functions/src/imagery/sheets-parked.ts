@@ -1,6 +1,7 @@
 import {
     FIRESTORE_PATHS,
     MAX_GCPS,
+    RASTER_PATHS,
     MIN_GCPS,
     enabledGcps,
     jobDocSchema,
@@ -18,7 +19,7 @@ import { UpstreamError } from '../ports/errors.js';
 import type { Ports } from '../ports/index.js';
 import { stampOf } from './records.js';
 import { attemptForPoints, refitted, requireWaiting } from './save-gcps.js';
-import { partsPath, sheetsOf } from './sheet-boxes.js';
+import { layoutSheets, partsPath, sheetsOf } from './sheet-boxes.js';
 
 /**
  * M20 §24 (`docs/research/M20-import-local.md`): `imagery.applySheets` on a series parked for points (the 1969 atlas). The first call
@@ -38,24 +39,67 @@ export interface Parked {
     readonly by: string;
 }
 
-async function partsOf(deps: ParkedDeps, parked: Parked): Promise<Uint8Array> {
+async function readParts(deps: ParkedDeps, path: string): Promise<Uint8Array | undefined> {
     try {
-        return await deps.blobs.read('private', partsPath(parked.cityId, parked.version, parked.versionId));
+        return await deps.blobs.read('private', path);
     } catch (error) {
-        if (error instanceof UpstreamError) {
-            throw new ApiError('apiError.imagery.notSeries');
+        if (error instanceof UpstreamError && error.failure === 'notFound') {
+            return undefined;
         }
         throw error;
     }
 }
 
+async function sourceSheets(deps: ParkedDeps, parked: Parked) {
+    const version = partsPath(parked.cityId, parked.version, parked.versionId);
+    const work = RASTER_PATHS.work(parked.cityId, parked.version.jobId, 'stitched.tif.parts.json');
+    const bytes = (await readParts(deps, version)) ?? (await readParts(deps, work));
+    if (bytes !== undefined) {
+        return sheetsOf(bytes, parked.version.scan);
+    }
+    const layout = RASTER_PATHS.version(parked.cityId, parked.version.layerId, parked.versionId, 'layout.json');
+    const saved = await readParts(deps, layout);
+    return saved === undefined ? undefined : layoutSheets(saved, parked.version.scan);
+}
+
+async function queueSheetRecovery(deps: ParkedDeps, parked: Parked): Promise<Response> {
+    if (parked.version.help?.stitched === undefined) {
+        throw new ApiError('apiError.imagery.notSeries');
+    }
+    const path = FIRESTORE_PATHS.job(parked.cityId, parked.version.jobId);
+    await deps.documents.transaction(async (transaction) => {
+        const job = await transaction.get(path, jobDocSchema);
+        if (job?.type !== 'archive-series' || job.status !== 'awaiting_gcps') {
+            throw new ApiError('apiError.imagery.versionState');
+        }
+        await transaction.set(path, jobDocSchema, {
+            ...omit(job, ['waitReason', 'error']),
+            ...attemptForPoints(job),
+            status: 'queued',
+            params: { ...job.params, listSheets: true },
+            steps: { ...job.steps, place: { status: 'pending' } },
+            ...stampOf(parked.by, deps.clock.now()),
+        });
+    });
+    deps.log.info('queued sheet recovery from local archive', { cityId: parked.cityId, versionId: parked.versionId });
+    return { jobId: parked.version.jobId, versionId: parked.versionId };
+}
+
 /** The first call: one sheet document a part of the record. */
-async function listSheets(deps: ParkedDeps, parked: Parked): Promise<Response> {
-    const listed = sheetsOf(await partsOf(deps, parked), parked.version.scan);
+export async function listSheets(deps: ParkedDeps, parked: Parked): Promise<Response | undefined> {
+    const listed = await sourceSheets(deps, parked);
+    if (listed === undefined) {
+        return parked.version.state === 'needs_gcps' ? queueSheetRecovery(deps, parked) : undefined;
+    }
     const stamp = stampOf(parked.by, deps.clock.now());
     for (const sheet of listed) {
         const doc: VersionSheetDoc = { index: sheet.index, name: sheet.name, box: sheet.box, ...stamp };
-        await deps.documents.set(FIRESTORE_PATHS.versionSheet(parked.cityId, parked.versionId, sheet.id), versionSheetDocSchema, doc);
+        const path = FIRESTORE_PATHS.versionSheet(parked.cityId, parked.versionId, sheet.id);
+        await deps.documents.transaction(async (transaction) => {
+            if ((await transaction.get(path, versionSheetDocSchema)) === undefined) {
+                await transaction.create(path, versionSheetDocSchema, doc);
+            }
+        });
     }
     deps.log.info('series sheets listed', { cityId: parked.cityId, versionId: parked.versionId, sheets: listed.length });
     return { jobId: parked.version.jobId, versionId: parked.versionId, listed: listed.length };
@@ -71,7 +115,7 @@ export function joinedPairs(sheets: Parked['sheets']): Gcp[] {
 }
 
 /** A later call: the joined pairs become the version's points and its job goes on from `place`, reading its own sheets. */
-async function resumeSheets(deps: ParkedDeps, parked: Parked): Promise<Response> {
+export async function resumeSheets(deps: ParkedDeps, parked: Parked): Promise<Response> {
     if (parked.sheets.every((sheet) => sheet.data.excluded === true)) {
         throw new ApiError('apiError.imagery.allSheetsExcluded');
     }
@@ -100,9 +144,4 @@ async function resumeSheets(deps: ParkedDeps, parked: Parked): Promise<Response>
     });
     deps.log.info('parked series resumed with its sheets', { cityId: parked.cityId, versionId: parked.versionId, pairs: gcps.length });
     return { jobId: parked.version.jobId, versionId: parked.versionId };
-}
-
-/** `imagery.applySheets` on a series parked for points. */
-export function applyParked(deps: ParkedDeps, parked: Parked): Promise<Response> {
-    return parked.sheets.length === 0 ? listSheets(deps, parked) : resumeSheets(deps, parked);
 }

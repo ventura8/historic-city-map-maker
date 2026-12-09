@@ -14,7 +14,7 @@ const SHEET_STATES: ReadonlySet<string> = new Set(['published', 'awaiting_approv
 
 /** Whether the version is a series that can be fitted sheet by sheet. */
 export function sheetsOffered(version: VersionViewPort | null): version is VersionViewPort {
-    return version?.origin === 'archive' && version.hasScan && SHEET_STATES.has(version.state);
+    return version?.multiSheet === true && version.hasScan && SHEET_STATES.has(version.state);
 }
 
 /** Fit sheet by sheet, then the page's Draw with each sheet's points button. */

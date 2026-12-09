@@ -26,7 +26,7 @@ from hcm_pipeline.geo import Grid
 from hcm_pipeline.images import write_jpeg, write_png
 from hcm_pipeline.jobs import JobContext, StepFailedError, Waiting
 from hcm_pipeline.osm import draw
-from hcm_pipeline.placing import assemble, fullres, native_canvas, scratch
+from hcm_pipeline.placing import assemble, fullres, native_canvas, scratch, sheets_io
 from hcm_pipeline.placing.map_picture import keep_picture
 from hcm_pipeline.placing.output import wait_for_help
 from hcm_pipeline.placing.raster_io import RGB, tiled_copy
@@ -194,6 +194,7 @@ def retain_placed(ctx: JobContext, picture: Path, colour: bool) -> None:
         scratch.require_room(ctx.workdir, native_canvas.planned_bytes(parts, colour))
         native_canvas.render(target, parts, colour)
         fullres.keep_for_version(ctx, target)
+        sheets_io.list_stitched(ctx, target)
     else:
         tiled_copy(picture, target)
     ctx.publish(target, ctx.work_file(STITCHED), "image/tiff")
@@ -214,6 +215,8 @@ def publish_stitched(ctx: JobContext, stitched: Stitched, written: Path | None =
     ctx.publish(kept, ctx.work_file(STITCHED), "image/tiff")
     sidecar = fullres.sidecar(kept)
     if sidecar.is_file():
+        fullres.keep_for_version(ctx, kept)
+        sheets_io.list_stitched(ctx, kept)
         ctx.publish(sidecar, ctx.work_file(sidecar.name), "application/json")
     small, (width, height) = scan_preview(kept)
     scale = small.shape[1] / width if width >= height else small.shape[0] / height
