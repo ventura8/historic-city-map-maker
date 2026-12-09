@@ -460,7 +460,7 @@ def remote_script(name: str) -> str:
     """The bash a function of e2e-split.sh sends to the host (its REMOTE heredoc)."""
     text = SCRIPT.read_text(encoding="utf-8")
     body = text.split(f"{name}() {{", 1)[1]
-    return body.split("<<'REMOTE'\n", 1)[1].split("\nREMOTE\n", 1)[0]
+    return body.split("<<'REMOTE'", 1)[1].split("\n", 1)[1].split("\nREMOTE\n", 1)[0]
 
 
 def test_two_splits_never_both_take_a_host_even_with_a_non_exclusive_mkdir(tmp_path: Path) -> None:
@@ -474,9 +474,10 @@ def test_two_splits_never_both_take_a_host_even_with_a_non_exclusive_mkdir(tmp_p
     env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
     target = str(tmp_path / "hcm-ci")
     prepare = remote_script("prepare_remote")
-    runs = [subprocess.run(["bash", "-s", "--", target], input=prepare, env=env, capture_output=True, text=True, check=False)
-            for _ in range(2)]
+    runs = [
+        subprocess.run(["bash", "-s", "--", target], input=prepare, env=env, capture_output=True, text=True, check=False) for _ in range(2)
+    ]
     assert [r.returncode for r in runs] == [0, 4]
-    subprocess.run(["bash", "-s", "--", target], input=remote_script("release_remote"), env=env, check=True)
+    subprocess.run(["bash", "-s", "--", target], input=remote_script("release_remote"), env=env, text=True, check=True)
     again = subprocess.run(["bash", "-s", "--", target], input=prepare, env=env, capture_output=True, text=True, check=False)
     assert again.returncode == 0
