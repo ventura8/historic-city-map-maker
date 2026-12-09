@@ -19,11 +19,11 @@ function remove(world: ImageryWorld, itemId: string, deps = world.deps) {
     return removeLocalReplaceFunction(() => deps).run(adminCall({ cityId: CITY, itemId }));
 }
 
-async function seedItem(world: ImageryWorld, state: LocalImportDoc['state'], machine: string | undefined = 'nuc'): Promise<void> {
+async function seedItem(world: ImageryWorld, state: LocalImportDoc['state'], machine: string | null = 'nuc'): Promise<void> {
     await world.deps.documents.set(FIRESTORE_PATHS.localImport(CITY, ITEM), localImportDocSchema, {
         layerId: 'plan-1911',
         path: PATH,
-        ...(machine === undefined ? {} : { machine }),
+        ...(machine === null ? {} : { machine }),
         state,
         createdBy: 'u-admin',
         createdAt: at(NOW),
@@ -51,7 +51,7 @@ describe('imagery.removeLocalReplace', () => {
         await expect(queued).resolves.toMatchObject({ items: [{ layerId: 'plan-1911' }] });
     });
 
-    it.each([['nuc'], [undefined]])('happyPath_aFailedItemOn%sIsRemovedToo', async (machine) => {
+    it.each([['nuc'], [null]])('happyPath_aFailedItemOn%sIsRemovedToo', async (machine) => {
         const world = await readyWorld();
         await seedItem(world, 'failed', machine);
 

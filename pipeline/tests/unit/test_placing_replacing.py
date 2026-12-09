@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import cv2
 import numpy
@@ -316,7 +317,7 @@ def test_bad_path_a_match_whose_ransac_finds_no_model_is_none(monkeypatch: pytes
 
 
 def test_bad_path_matched_scans_with_nothing_in_common_are_none(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setattr(replacing, "read_working", lambda path, max_px: path)
+    monkeypatch.setattr(replacing, "read_working", lambda path, max_px: SimpleNamespace(image=path, scale=1.0))
     monkeypatch.setattr(replacing, "image_match", lambda old, new: None)
     assert replacing.matched(tmp_path / "old.tif", tmp_path / "new.tif") is None
 
