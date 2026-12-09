@@ -5,6 +5,7 @@ import { expect, test } from '../../support/content-test.js';
 import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
 import type { ContentWorld } from '../../support/content.js';
 import { awaitManifest, entry, openPublicViewer, seedPublicCity } from '../../support/flows.js';
+import { dropFiles } from '../../support/drop.js';
 import { heicBytes, jpegBytes, photoFile } from '../../support/images.js';
 import { photoError, photoInput, photosText, rememberPhotoChoices, servePhotoImages } from '../../support/photos.js';
 
@@ -235,5 +236,50 @@ test(
         await expect(section.getByText(photoError(lang, 'apiError.photo.unsupportedType'))).toBeVisible();
         expect(await content.emulators.objectNames(`uploads/photos/${content.city}/`)).toEqual(uploadsBefore);
         expect((await content.document(`photos/${photo.id}`))?.['versions']).toBeUndefined();
+    },
+);
+
+/** Drops one file on the open photo's form, as dragging it from the desktop does. */
+async function dropOnEditor(page: Page, name: string, mimeType: string, bytes: Buffer): Promise<void> {
+    await dropFiles(page, page.locator('hcm-admin-photo-editor .pane.form'), [{ name, mimeType, bytes }]);
+}
+
+test(
+    "A photo dropped on a published photo's editor replaces its image",
+    { tag: ['@S-A37-HAPPY-DROP'] },
+    async ({ page, lang, content }, testInfo) => {
+        test.setTimeout(180_000);
+        const photo = await publishedPhoto(
+            page,
+            content,
+            lang,
+            await photoFile(testInfo, 'Ateneul.jpg', await jpegBytes('#8b5e3c', ATENEU)),
+        );
+
+        await dropOnEditor(page, 'Ateneul-restaurat.jpg', 'image/jpeg', await jpegBytes('#3c5e8b', ATENEU));
+
+        await expect(banner(page, lang, 'adminContent.photos.replace.replaced')).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+        const after = await content.document(`photos/${photo.id}`);
+        expect((after?.['image'] as { sha256: string }).sha256).not.toBe(photo.sha256);
+        expect(after).toMatchObject({ published: true });
+    },
+);
+
+test(
+    'A HEIC dropped on the editor is refused and the photo keeps its image',
+    { tag: ['@S-A37-BAD-DROP-HEIC'] },
+    async ({ page, lang, content }, testInfo) => {
+        test.setTimeout(180_000);
+        const photo = await publishedPhoto(
+            page,
+            content,
+            lang,
+            await photoFile(testInfo, 'Ateneul.jpg', await jpegBytes('#8b5e3c', ATENEU)),
+        );
+
+        await dropOnEditor(page, 'Ateneul.heic', 'image/heic', heicBytes());
+
+        await expect(banner(page, lang, 'adminContent.photos.replace.refused')).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+        expect(await content.document(`photos/${photo.id}`)).toMatchObject({ published: true, image: { sha256: photo.sha256 } });
     },
 );

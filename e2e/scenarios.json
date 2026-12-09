@@ -11090,6 +11090,28 @@
             "notes": "Milestone M2c (docs/research/M2c-interfaces.md §6.4; owner: photos)."
         },
         {
+            "id": "S-A37-HAPPY-DROP",
+            "behaviour": "A37",
+            "area": "admin",
+            "path": "happy",
+            "title": "A photo dropped on a published photo's editor replaces its image",
+            "asserts": "a JPEG dropped on the open photo's form uploads as Replace image does: the banner says replaced, the image digest changes and the photo stays published",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-09 (12ec69f93: the upload areas take dropped files). Tests: e2e/admin/specs/photos/replace.spec.ts."
+        },
+        {
+            "id": "S-A37-BAD-DROP-HEIC",
+            "behaviour": "A37",
+            "area": "admin",
+            "path": "bad",
+            "title": "A HEIC dropped on the editor is refused and the photo keeps its image",
+            "asserts": "a HEIC dropped on the open photo's form -> the banner says refused and the photo keeps its published image",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-09 (12ec69f93: the upload areas take dropped files). Tests: e2e/admin/specs/photos/replace.spec.ts."
+        },
+        {
             "id": "S-A38-HAPPY",
             "behaviour": "A38",
             "area": "admin",
@@ -21298,6 +21320,28 @@
             "notes": "Test: functions/test/imagery/archive-import.test.ts."
         },
         {
+            "id": "S-A121-HAPPY-DROP-ZIP",
+            "behaviour": "A121",
+            "area": "admin",
+            "path": "happy",
+            "title": "A zip dropped on the Upload card goes to the worker as Choose a zip does",
+            "asserts": "with the computer connected, a zip dropped on the archive panel is sent to the worker as a zip import and the card says done",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-09 (12ec69f93: the upload areas take dropped files). Tests: e2e/admin/specs/imagery/archive.spec.ts."
+        },
+        {
+            "id": "S-A121-BAD-DROP-NO-WORKER",
+            "behaviour": "A121",
+            "area": "admin",
+            "path": "bad",
+            "title": "A zip dropped while no computer is connected sends nothing",
+            "asserts": "with no computer connected, a zip dropped on the archive panel sends no import request and shows no done status",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-09 (12ec69f93: the upload areas take dropped files). Tests: e2e/admin/specs/imagery/archive.spec.ts."
+        },
+        {
             "id": "S-P20-HAPPY-INTAKE",
             "behaviour": "P20",
             "area": "pipeline",
@@ -24255,6 +24299,28 @@
             "tier": "rules",
             "status": "exists",
             "notes": "The owner's request of 2026-11-08 (docs/research/M2-interfaces.md → The city's tab icon). Test: firebase/rules-tests/test/cities.test.ts, firebase/rules-tests/test/storage.test.ts."
+        },
+        {
+            "id": "S-A101-HAPPY-DROP",
+            "behaviour": "A101",
+            "area": "admin",
+            "path": "happy",
+            "title": "A PNG dropped on the icon card becomes the city's tab icon",
+            "asserts": "a 256 px PNG dropped on the Browser tab icon card is saved (snackbar), the icon record turns custom and the card loses its drop highlight",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-09 (12ec69f93: the upload areas take dropped files). Tests: e2e/admin/specs/settings/icon.spec.ts."
+        },
+        {
+            "id": "S-A101-BAD-DROP-SVG",
+            "behaviour": "A101",
+            "area": "admin",
+            "path": "bad",
+            "title": "An SVG dropped on the icon card is refused and the icon stays",
+            "asserts": "an SVG dropped on the card shows the bad-type message and the icon does not become custom",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-09 (12ec69f93: the upload areas take dropped files). Tests: e2e/admin/specs/settings/icon.spec.ts."
         },
         {
             "id": "S-V60-HAPPY",

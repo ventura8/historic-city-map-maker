@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '../../support/content-test.js';
 import type { ContentWorld } from '../../support/content.js';
+import { dropFiles } from '../../support/drop.js';
 import { seedPublicCity } from '../../support/flows.js';
 import { feature, poisText, seedCategories } from './places.js';
 
@@ -19,20 +20,10 @@ async function openPlaces(page: Page, content: ContentWorld, lang: 'ro' | 'en'):
     await expect(page.locator('hcm-poi-list .list-head')).toBeVisible();
 }
 
-/** Drags `file` (or only text when null) over the places list's head and drops it there. */
+/** Drops `file` (or only text when null) on the places list's head. */
 async function dropOnList(page: Page, file: { readonly name: string; readonly text: string } | null): Promise<void> {
-    const transfer = await page.evaluateHandle((dropped) => {
-        const data = new DataTransfer();
-        if (dropped === null) {
-            data.setData('text/plain', 'not a file');
-        } else {
-            data.items.add(new File([dropped.text], dropped.name, { type: 'application/geo+json' }));
-        }
-        return data;
-    }, file);
-    const head = page.locator('hcm-poi-list .list-head');
-    await head.dispatchEvent('dragover', { dataTransfer: transfer });
-    await head.dispatchEvent('drop', { dataTransfer: transfer });
+    const files = file === null ? [] : [{ name: file.name, mimeType: 'application/geo+json', bytes: Buffer.from(file.text) }];
+    await dropFiles(page, page.locator('hcm-poi-list .list-head'), files);
 }
 
 test(

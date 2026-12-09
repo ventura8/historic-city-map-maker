@@ -7,6 +7,7 @@ import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
 import { expect, test } from '../../support/content-test.js';
 import type { ContentWorld } from '../../support/content.js';
+import { dropFiles } from '../../support/drop.js';
 import { seedPublicCity } from '../../support/flows.js';
 import { text } from './world.js';
 
@@ -127,6 +128,37 @@ test(
         expect(consoleErrors.take()).toEqual([expect.stringMatching(/status of 400 .*cities-setIcon/)]);
 
         // Nothing changed: no upload became the city's icon (the build may have drawn the default meanwhile).
+        expect((await iconRecord(content))?.['source']).not.toBe('custom');
+    },
+);
+
+test("A PNG dropped on the icon card becomes the city's tab icon", { tag: ['@S-A101-HAPPY-DROP'] }, async ({ page, lang, content }) => {
+    test.setTimeout(180_000);
+    await seedPublicCity(content, AT);
+    await serveIcons(page, content);
+    await page.goto(content.address(lang, 'settings/icon', { map: false }));
+    await expect(card(page)).toBeVisible();
+
+    await dropFiles(page, card(page), [{ name: 'sigla.png', mimeType: 'image/png', bytes: await png(256, '#1d4e89') }]);
+
+    await expect(page.locator('hcm-snackbar').filter({ hasText: text(lang, 'adminContent.settings.icon.saved') })).toBeVisible();
+    await expect.poll(async () => (await iconRecord(content))?.['source']).toBe('custom');
+    await expect(card(page).locator('[data-over]')).toHaveCount(0);
+});
+
+test(
+    'An SVG dropped on the icon card is refused and the icon stays',
+    { tag: ['@S-A101-BAD-DROP-SVG'] },
+    async ({ page, lang, content }) => {
+        await seedPublicCity(content, AT);
+        await serveIcons(page, content);
+        await page.goto(content.address(lang, 'settings/icon', { map: false }));
+        await expect(card(page)).toBeVisible();
+
+        const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"></svg>');
+        await dropFiles(page, card(page), [{ name: 'sigla.svg', mimeType: 'image/svg+xml', bytes: svg }]);
+
+        await expect(card(page).locator('[data-icon-error]')).toHaveText(refusal(lang, 'apiError.cityIcon.badType'));
         expect((await iconRecord(content))?.['source']).not.toBe('custom');
     },
 );

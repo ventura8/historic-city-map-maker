@@ -7,6 +7,7 @@ import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
 import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
 import type { ImageryWorld } from '../../support/imagery.js';
+import { dropFiles } from '../../support/drop.js';
 import { ADMIN_LOCK, adminPath, expect, test } from '../../support/test.js';
 import { seedLayer } from '../settings/world.js';
 import { imageryText, readyImagery } from './world.js';
@@ -486,5 +487,65 @@ test(
 
         await expect(page).toHaveURL(/#\/imagery\/upload$/, { timeout: FUNCTIONS_TIMEOUT_MS });
         await expect.poll(() => adminWorld.emulators.document(path), { timeout: FUNCTIONS_TIMEOUT_MS }).toBeUndefined();
+    },
+);
+
+/** Answers the worker's import requests on the computer's loopback and records them (as the zip test above does). */
+async function routeLoopback(page: Page): Promise<string[]> {
+    const asked: string[] = [];
+    await page.context().route('http://127.0.0.1:8765/**', async (route) => {
+        const request = route.request();
+        const url = new URL(request.url());
+        const cors = {
+            'access-control-allow-origin': (await request.headerValue('origin')) ?? '*',
+            'access-control-allow-headers': 'content-type, x-hcm-path, x-hcm-session',
+            'access-control-allow-private-network': 'true',
+        };
+        if (request.method() === 'OPTIONS') {
+            await route.fulfill({ status: 204, headers: cors });
+            return;
+        }
+        asked.push(`${request.method()} ${url.pathname}`);
+        await route.fulfill({ contentType: 'application/json', headers: cors, ...loopbackAnswer(url.pathname) });
+    });
+    return asked;
+}
+
+const ZIP = { name: 'harti.zip', mimeType: 'application/zip', bytes: Buffer.from('PK\u0005\u0006'.padEnd(22, '\u0000')) };
+
+test(
+    'A zip dropped on the Upload card goes to the worker as Choose a zip does',
+    { tag: ['@S-A121-HAPPY-DROP-ZIP'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const owner = adminWorld.accounts.owner.uid;
+        const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
+        await seedWorker(imagery, owner, 30);
+        const asked = await routeLoopback(page);
+        const panel = await openUpload(page, lang);
+        await expect(panel.getByRole('link', { name: text(lang, 'adminArchive.local.fallback') })).toBeVisible({
+            timeout: FUNCTIONS_TIMEOUT_MS,
+        });
+
+        await dropFiles(page, panel.locator('section[data-archive-panel]'), [ZIP]);
+
+        await expect(panel.getByRole('status').filter({ hasText: text(lang, 'adminArchive.local.done') })).toBeVisible();
+        expect(asked).toContain(`POST /import/${LOCAL_ID}/zip`);
+    },
+);
+
+test(
+    'A zip dropped while no computer is connected sends nothing',
+    { tag: ['@S-A121-BAD-DROP-NO-WORKER'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const owner = adminWorld.accounts.owner.uid;
+        await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
+        const asked = await routeLoopback(page);
+        const panel = await openUpload(page, lang);
+        await expect(panel.locator('section[data-archive-panel]')).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+
+        await dropFiles(page, panel.locator('section[data-archive-panel]'), [ZIP]);
+
+        await expect(panel.getByRole('status').filter({ hasText: text(lang, 'adminArchive.local.done') })).toHaveCount(0);
+        expect(asked.filter((call) => call.startsWith('POST /import'))).toEqual([]);
     },
 );
