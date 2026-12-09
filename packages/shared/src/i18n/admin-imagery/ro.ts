@@ -273,7 +273,7 @@ export const ro = {
     'adminContent.imagery.rights.by': 'Permisiune de la',
     'adminContent.imagery.rights.confirm': 'Confirmă drepturile',
     'adminContent.imagery.rights.ownerOnly': 'Doar proprietarul orașului poate confirma aceste drepturi înainte de publicare.',
-    'adminContent.imagery.view.coverage': 'Această imagine cuprinde {percent} % din oraș; partea umbrită este ce îi lipsește.',
+    'adminContent.imagery.view.coverage': 'Imaginea acoperă {percent} % din zona hărții stabilită în setările orașului.',
     'adminContent.imagery.view.actualPixels': 'Pixeli reali',
     'adminContent.imagery.view.seeImage': 'Vezi imaginea',
     'adminContent.imagery.view.small': 'Imaginea la rezoluție completă e în lucru; până atunci vezi o variantă mică.',

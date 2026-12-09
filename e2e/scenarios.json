@@ -16463,7 +16463,7 @@
             "area": "pipeline",
             "path": "bad",
             "title": "A crop's coverage is measured against the whole city",
-            "asserts": "a raster over half of the city -> coveragePct about 50, not the 100 the share of its own grid gives; a raster off the city -> 0; no city document, no figure",
+            "asserts": "a known footprint fills a small reference rectangle and a quarter of a wider one; a raster over half of the city -> coveragePct about 50, not the 100 the share of its own grid gives; a raster off the city -> 0; no city document, no figure",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "docs/research/M9-calibration.md §0, §5. Test: pipeline/tests/integration/test_calibration_job.py."
@@ -17804,7 +17804,7 @@
             "behaviour": "A74",
             "area": "admin",
             "path": "happy",
-            "title": "The page says how much of the city the image holds",
+            "title": "The page names the configured map area used to measure coverage",
             "asserts": "coveragePct 57 and a measured edge -> the words beside the map, what it misses shaded",
             "tier": "e2e-admin",
             "status": "exists",
@@ -17849,7 +17849,7 @@
             "area": "admin",
             "path": "bad",
             "title": "A version with no tiles yet shows its small picture and says so",
-            "asserts": "no output.tiles -> no previewUrl call, the small picture, the note, no size named",
+            "asserts": "no output.tiles and zero overlap -> the small picture, the note, no size named, and 0 % of the configured map area",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "M12 (docs/research/M12-own-tiles.md). Test: e2e/admin/specs/imagery/own-tiles.spec.ts."

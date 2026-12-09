@@ -255,6 +255,21 @@ def _alpha_raster(path: Path, grid: Grid, covered: numpy.ndarray) -> None:
     dataset.Close()
 
 
+def test_reference_area_sets_the_share_for_the_same_footprint(tmp_path: Path) -> None:
+    """Scenarios: S-P06-BAD-CROP-COVERAGE"""
+    grid = Grid(0.0, 100.0, 10.0, 10, 10)
+    path = tmp_path / "plan.tif"
+    mask = numpy.zeros((10, 10), numpy.uint8)
+    mask[:, :5] = 1
+    _alpha_raster(path, grid, mask)
+    source = DatasetSource(path)
+
+    assert coverage_pct(source, grid, MercatorBox(0, 0, 50, 100)) == 100
+    assert coverage_pct(source, grid, MercatorBox(45, 0, 65, 100)) == 25
+    assert coverage_pct(source, grid, MercatorBox(0, 0, 200, 100)) == 25
+    source.close()
+
+
 def test_bad_path_a_crop_is_measured_against_the_whole_city_not_against_its_own_grid(tmp_path: Path) -> None:
     """Scenarios: S-P06-BAD-CROP-COVERAGE"""
     city = Bounds.of(city_bounds()).mercator()

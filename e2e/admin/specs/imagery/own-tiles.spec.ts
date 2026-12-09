@@ -87,7 +87,9 @@ test(
         ];
         await expect(detail(page).locator('[data-own-cost]')).toHaveText(words.join(' '));
         await expect(detail(page).locator('[data-estimate]')).toHaveCount(0);
-        await expect(detail(page).locator('[data-coverage]')).toContainText('57');
+        await expect(detail(page).locator('[data-coverage]')).toHaveText(
+            imageryText(lang, 'adminContent.imagery.view.coverage', { percent: '57' }),
+        );
         await detail(page)
             .getByRole('button', { name: imageryText(lang, 'adminContent.imagery.view.seeImage') })
             .click();
@@ -227,13 +229,16 @@ test(
         test.setTimeout(420_000);
         const fixtures = { emulators: adminWorld.emulators, api: mockApiRequest, upstream };
         const imagery = await readyImagery(fixtures, adminWorld.accounts.owner.uid, { publishThroughMapbox: false });
-        await imagery.script({ attempts: [{ outcome: 'over', noTiles: true }] });
+        await imagery.script({ attempts: [{ outcome: 'over', noTiles: true, coveragePct: 0 }] });
 
         const versionId = await importFromList(page, lang, SCENE);
 
         await expect(detail(page).locator('[data-image="small"]')).toHaveText(imageryText(lang, 'adminContent.imagery.view.small'), {
             timeout: FUNCTIONS_TIMEOUT_MS,
         });
+        await expect(detail(page).locator('[data-coverage]')).toHaveText(
+            imageryText(lang, 'adminContent.imagery.view.coverage', { percent: '0' }),
+        );
         await expect(detail(page).locator('[data-own-cost]')).toHaveCount(0);
         await adminMapReady(page);
         await expectStateSound(page, adminVisit('imagery.version-tiles-small', lang));

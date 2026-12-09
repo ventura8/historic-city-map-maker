@@ -5374,3 +5374,7 @@ The Romanian margin selector overflowed the 360 px georeferencer in Playwright. 
 ### 893. A missed crop corner can cut part of a plan away (2026-12-09)
 
 An owner lost part of a plan after clicks near its edge failed to add corners. The crop editor now counts each accepted click, including the first two, and checks it against the published layer bounds when available. Edit corners selects the traced polygon so its vertex and midpoint handles can correct the outline before saving. See S-A16-HAPPY-CROP-HANDLES and S-A16-BAD-CROP-OUTSIDE-CLICK.
+On the unattended NUC, logind kept reporting `IdleHint=no` for an open session. The starter converted each reading into zero seconds since input. Use the desktop input monitor’s elapsed time and leave the hint unknown when unavailable.
+### 893. A cadastral plan's coverage label hid its reference area (2026-12-09)
+
+The version page described the 1911–1914 plan's 0.7 % as a share of Bucharest. Export divides the covered area by the entire rectangle saved in city settings at render time. A plan can cover the centre while filling a small share of that rectangle. The label now names the configured area. The regression fixture checks the same footprint against three rectangles, including one whose edge crosses a raster pixel.

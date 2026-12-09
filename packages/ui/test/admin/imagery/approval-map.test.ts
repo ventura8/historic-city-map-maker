@@ -144,7 +144,7 @@ describe('<hcm-imagery-page>: coverage and image detail', () => {
         const map = deep(element, 'hcm-admin-map');
         const scroll = vi.spyOn(map, 'scrollIntoView');
 
-        expect(deep(element, '[data-coverage]').textContent).toContain('78.4 % of the city; the shaded part is what it misses.');
+        expect(deep(element, '[data-coverage]').textContent).toContain('78.4 % of the map area set in city settings.');
         click(button(element, 'See the image'));
 
         expect(scroll).toHaveBeenCalledOnce();

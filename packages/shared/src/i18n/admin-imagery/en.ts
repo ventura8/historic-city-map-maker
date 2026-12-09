@@ -271,7 +271,7 @@ export const en: Readonly<Record<AdminImageryKey, string>> = {
     'adminContent.imagery.rights.by': 'Permission from',
     'adminContent.imagery.rights.confirm': 'Confirm the rights',
     'adminContent.imagery.rights.ownerOnly': "Only the city's owner can confirm these rights before they are published.",
-    'adminContent.imagery.view.coverage': 'This image holds {percent} % of the city; the shaded part is what it misses.',
+    'adminContent.imagery.view.coverage': 'This image covers {percent} % of the map area set in city settings.',
     'adminContent.imagery.view.actualPixels': 'Actual pixels',
     'adminContent.imagery.view.seeImage': 'See the image',
     'adminContent.imagery.view.small': 'The full-resolution image is on its way; a small version shows until then.',

@@ -202,7 +202,7 @@ export const fr: Readonly<Partial<Record<AdminImageryKey, string>>> = {
     'adminContent.imagery.rights.by': 'Autorisation de',
     'adminContent.imagery.rights.confirm': 'Confirmer les droits.',
     'adminContent.imagery.rights.ownerOnly': "Only the city's owner can confirm these rights before they are published.",
-    'adminContent.imagery.view.coverage': 'Cette image couvre {percent} % de la ville ; la partie grisée indique ce qui manque.',
+    'adminContent.imagery.view.coverage': 'Cette image couvre {percent} % de la zone de la carte définie dans les paramètres de la ville.',
     'adminContent.imagery.view.actualPixels': 'Pixels réels',
     'adminContent.imagery.view.seeImage': 'Voir l’image',
     'adminContent.imagery.view.small':
