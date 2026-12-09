@@ -26,10 +26,18 @@ def ipb_sheets() -> list[Rectified]:
 
 
 def test_ipb_quarters_follow_the_seams_clockwise_from_the_northwest() -> None:
+    """IPB quarters numbered clockwise from the northwest are laid out by their seams.
+
+    Scenarios: S-P20-HAPPY-QUARTER-CLOCKWISE
+    """
     order = quarter_order(ipb_sheets(), CityGrid())
 
     assert QUARTER_ORDERS[order] == ((0, 0), (1, 0), (1, 1), (0, 1))
 
 
 def test_two_top_quarters_tie_with_clockwise_and_keep_the_row_order() -> None:
+    """A tie between the row and the clockwise order keeps the row order.
+
+    Scenarios: S-P20-BAD-QUARTER-TIE
+    """
     assert quarter_order(ipb_sheets()[:2], CityGrid()) == 0

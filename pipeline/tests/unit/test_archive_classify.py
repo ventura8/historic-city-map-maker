@@ -338,4 +338,8 @@ def test_bad_path_a_permission_nobody_granted_or_a_copyright_mark_never_publishe
     [(44.43, 0.429, 18), (0, 0.429, 19), (-60, 0.429, 18), (0, 0.96, 17), (0, 0.95, 18), (0, 1000, 10), (0, 0.001, 22), (44.43, 0.03, 22)],
 )
 def test_archive_tile_zoom_matches_the_native_ground_pixel(latitude: float, gsd: float, expected: int) -> None:
+    """The archive layer's max zoom follows the native ground pixel, from z10 to z22.
+
+    Scenarios: S-P20-HAPPY-ARCHIVE-ZOOM-22, S-P20-BAD-ARCHIVE-ZOOM-COARSE
+    """
     assert encoding.resolution_zoom(gsd, latitude) == expected

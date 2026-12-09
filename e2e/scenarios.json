@@ -10914,6 +10914,28 @@
             "notes": "The owner's request of 2026-11-22 (places with no years, docs/research/M27-lost-streets.md → Places without years). Tests: e2e/admin/specs/pois/no-years.spec.ts, packages/admin/test/pois/geojson.test.ts."
         },
         {
+            "id": "S-A34-HAPPY-DROP-FILE",
+            "behaviour": "A34",
+            "area": "admin",
+            "path": "happy",
+            "title": "A GeoJSON file dropped on the places list is previewed for import",
+            "asserts": "a GeoJSON file with one place dropped on the places list head opens the import dialog with one place to create, as Import file does",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-09 (12ec69f93: four of six upload surfaces took no dropped file). Tests: e2e/admin/specs/pois/import-drop.spec.ts; packages/ui/test/admin/pois/pois-page.test.ts."
+        },
+        {
+            "id": "S-A34-BAD-DROP-NO-FILE",
+            "behaviour": "A34",
+            "area": "admin",
+            "path": "bad",
+            "title": "A drop that carries no file opens no import",
+            "asserts": "text dropped on the places list head opens no import dialog and leaves no drop highlight",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "2026-12-09. Tests: e2e/admin/specs/pois/import-drop.spec.ts."
+        },
+        {
             "id": "S-A35-HAPPY",
             "behaviour": "A35",
             "area": "admin",
@@ -28721,6 +28743,72 @@
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "2026-12-08 (plan cadastral 1911-1914, ~24 of 124 sheets). Tests: pipeline/tests/unit/test_placing_sheetnames.py, test_placing_framing.py."
+        },
+        {
+            "id": "S-P20-HAPPY-QUARTER-CLOCKWISE",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "Quarter sheets numbered clockwise from the northwest are placed by their seams",
+            "asserts": "four IPB 1:500 quarters cut from one drawing, numbered clockwise from the northwest, are laid out by their seams in that order",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-09 (6214d2982, lesson 905). Tests: pipeline/tests/unit/test_placing_quarter_order.py."
+        },
+        {
+            "id": "S-P20-BAD-QUARTER-TIE",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "Quarters whose seams tie keep the row order",
+            "asserts": "two top quarters scoring the same row and clockwise orders keep the row order",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-09 (6214d2982). Tests: pipeline/tests/unit/test_placing_quarter_order.py."
+        },
+        {
+            "id": "S-P20-HAPPY-ATLAS-PRINTED-SIDES",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "An atlas sheet's content box is trimmed only on the sides its border prints",
+            "asserts": "a sheet framed on four sides is trimmed to the inside; one framed on two sides, in each of four turns, is trimmed on those two only; a single street near the margin survives",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-09 (620bfcb90). Tests: pipeline/tests/unit/test_placing_atlas_edges.py."
+        },
+        {
+            "id": "S-P20-BAD-ATLAS-INNER-GRID",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "An inner grid with sparse ink beyond it is not taken for a border",
+            "asserts": "a sheet whose inner grid line has sparse ink beyond it keeps the seam side untrimmed",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-09 (620bfcb90). Tests: pipeline/tests/unit/test_placing_atlas_edges.py."
+        },
+        {
+            "id": "S-P20-HAPPY-ARCHIVE-ZOOM-22",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "An archive layer's max zoom follows the scan's ground pixel, up to z22",
+            "asserts": "a ground pixel of 0.03 m at 44.43 N or 0.001 m at the equator gives z22; 0.429 m gives z18 at 44.43 N and z19 at the equator",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-09 (2120fb66e). Tests: pipeline/tests/unit/test_archive_classify.py."
+        },
+        {
+            "id": "S-P20-BAD-ARCHIVE-ZOOM-COARSE",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A coarse scan is never given zoom it cannot fill",
+            "asserts": "a ground pixel of 1000 m gives z10, 0.96 m z17 and not z18",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-09 (2120fb66e). Tests: pipeline/tests/unit/test_archive_classify.py."
         },
         {
             "id": "S-A236-HAPPY-IMPORT",

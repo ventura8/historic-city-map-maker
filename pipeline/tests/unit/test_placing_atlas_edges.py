@@ -21,6 +21,10 @@ def test_a_four_sided_frame_is_trimmed_to_its_inside() -> None:
 
 @pytest.mark.parametrize("turn", range(4))
 def test_only_the_two_printed_sides_are_trimmed(turn: int) -> None:
+    """Only the sides the border prints are trimmed.
+
+    Scenarios: S-P20-HAPPY-ATLAS-PRINTED-SIDES
+    """
     page = _sheet()
     page[20, 300:] = 0
     page[220:, 24] = 0
@@ -29,6 +33,10 @@ def test_only_the_two_printed_sides_are_trimmed(turn: int) -> None:
 
 
 def test_an_inner_grid_with_sparse_ink_beyond_it_keeps_the_seam() -> None:
+    """An inner grid line is not taken for the border.
+
+    Scenarios: S-P20-BAD-ATLAS-INNER-GRID
+    """
     page = _sheet()
     page[205, 24:300] = 0
     page[20:220, 285] = 0
