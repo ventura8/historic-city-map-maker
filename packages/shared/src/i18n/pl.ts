@@ -188,7 +188,7 @@ export const pl: Messages = {
     'poi.media.ground': 'Na zewnątrz',
     'poi.media.interior': 'Wnętrza',
     'poi.openMap': 'Pokaż plan na mapie: {title}',
-    'poi.hideMap': 'Ukryj plan na mapie: {title}',
+    'poi.hideMap': 'Ukryj plan z mapy: {title}',
     'poi.facts': 'O miejscu',
     'poi.facts.architects': 'Architekt',
     'poi.facts.built': 'Zbudowano',

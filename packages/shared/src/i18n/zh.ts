@@ -187,7 +187,7 @@ export const zh: Messages = {
     'poi.media.ground': '外景',
     'poi.media.interior': '内景',
     'poi.openMap': '在地图上显示平面图：{title}',
-    'poi.hideMap': '从地图上隐藏平面图: {title}',
+    'poi.hideMap': '从地图上隐藏平面图：{title}',
     'poi.facts': '关于此地',
     'poi.facts.architects': '建筑师',
     'poi.facts.built': '建成',
