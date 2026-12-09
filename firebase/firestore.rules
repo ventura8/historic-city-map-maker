@@ -559,8 +559,8 @@ service cloud.firestore {
 
         function validPoi(data) {
             return isId(data.category)
-                && data.get('extraCategories', []) is list
-                && data.get('extraCategories', []).size() <= 10
+                // Absent, one expression; present, a list of at most ten (a place merged into another keeps both categories).
+                && (!('extraCategories' in data) || (data.extraCategories is list && data.extraCategories.size() <= 10))
                 && validGeometry(data.geometry)
                 && titled(data.title, '[\\s\\S]{1,200}')
                 && (!('currentName' in data) || titled(data.currentName, '[\\s\\S]{1,200}'))

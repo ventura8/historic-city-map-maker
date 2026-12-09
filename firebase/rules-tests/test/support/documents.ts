@@ -231,6 +231,8 @@ export function layerDoc(): Data {
 function poiText(): Data {
     return {
         category: 'cladiri',
+        extraCategories: ['biserici'],
+        featured: true,
         title: { ro: 'Biserica Enei', en: 'Enei Church' },
         currentName: { ro: 'Strada actuală', en: 'Current street' },
         description: { ro: 'Demolată în **1977**.', en: 'Demolished in **1977**.' },
@@ -667,6 +669,8 @@ export const EDITS: Readonly<Record<ClientCollection, Readonly<Data>>> = {
     layer: LAYER_EDITS,
     poi: {
         category: 'strazi',
+        extraCategories: ['poduri'],
+        featured: false,
         geometry: { type: 'LineString', points: line(500) },
         title: { ro: 'Strada Sfinților' },
         currentName: { ro: 'Strada nouă' },

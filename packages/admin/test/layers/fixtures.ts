@@ -31,6 +31,13 @@ export function layerDoc(overrides: Partial<LayerDoc> = {}): LayerDoc {
     };
 }
 
+/** A layer saved before a licence was required (no `rights`): the archive's tests of a layer without one. */
+export function unlicensedLayerDoc(overrides: Partial<LayerDoc> = {}): LayerDoc {
+    const doc = layerDoc(overrides);
+    delete doc.rights;
+    return doc;
+}
+
 export function cityDoc(overrides: Partial<CityDoc> = {}): CityDoc {
     return {
         name: { ro: 'București', en: 'Bucharest' },

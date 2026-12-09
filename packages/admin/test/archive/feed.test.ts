@@ -8,7 +8,7 @@ import { IMAGERY_MODULE } from '../../src/imagery/imagery.js';
 import { failure } from '../app/fakes.js';
 import { at, CITY, contentWorld, type ContentWorld } from '../content/world.js';
 import { cityDoc, golden } from '../imagery/world.js';
-import { LAYER_PATH, layerDoc } from '../layers/fixtures.js';
+import { LAYER_PATH, layerDoc, unlicensedLayerDoc } from '../layers/fixtures.js';
 
 const ARCHIVE = 'ar-0123456789abcdef';
 const WORKER = 'w-0123456789abcdef';
@@ -380,9 +380,9 @@ describe('the archive feed: the admin tab’s import (batch 4)', () => {
 describe('the archive feed: Replace existing layer', () => {
     it('happyPath_aSeriesReplacesAnExistingLayerChosenFromTheCitysLayers @S-A120-HAPPY-REPLACE-PICK', async () => {
         const world = seeded();
-        world.store.docs.set(LAYER_PATH('plan-1911'), layerDoc({ year: 1911, label: { ro: 'Planul 1911', en: 'Plan 1911' } }));
-        world.store.docs.set(LAYER_PATH('plan-1846'), layerDoc({ year: 1846, label: { ro: 'Borroczyn' } }));
-        world.store.docs.set(LAYER_PATH('plan-x'), layerDoc({ year: 1900, label: { ro: 'Plan X' } }));
+        world.store.docs.set(LAYER_PATH('plan-1911'), unlicensedLayerDoc({ year: 1911, label: { ro: 'Planul 1911', en: 'Plan 1911' } }));
+        world.store.docs.set(LAYER_PATH('plan-1846'), unlicensedLayerDoc({ year: 1846, label: { ro: 'Borroczyn' } }));
+        world.store.docs.set(LAYER_PATH('plan-x'), unlicensedLayerDoc({ year: 1900, label: { ro: 'Plan X' } }));
         world.callables.answer('imagery.archiveImport', () => ({ jobs: [], today: 1, waiting: 0 }));
         const { feed } = feedOf(world);
         feed.intents.open(ARCHIVE);

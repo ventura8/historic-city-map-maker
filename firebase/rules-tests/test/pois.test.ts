@@ -123,6 +123,7 @@ describe('POI fields', () => {
                     heightM: 12.5,
                     lmiCode: 'B-II-m-A-18925',
                     relatedPlaceIds: ['p2'],
+                    addresses: [{ text: 'Strada Lipscani 12', current: true }],
                 },
             },
         ],
@@ -155,6 +156,8 @@ describe('POI fields', () => {
         ['a fact the place does not know @S-A200-BAD-FACTS-IMPORT', { facts: { colour: 'red' } }],
         ['a bad LMI code', { facts: { lmiCode: 'B-V-x' } }],
         ['a year built before 1500', { facts: { yearBuilt: 1400 } }],
+        ['addresses that are not a list', { facts: { addresses: 'Strada Lipscani 12' } }],
+        ['more than 20 addresses', { facts: { addresses: Array.from({ length: 21 }, (_, index) => ({ text: `Nr. ${String(index)}` })) } }],
         ['a sub-group over 60 characters', { group: 'x'.repeat(61) }],
         ['a featured flag that is not a boolean @S-V81-BAD-FEATURED', { featured: 'yes' }],
     ])('badPath_adminCannotCreateAPoiWith_%s', async (_label, changes) => {

@@ -48,7 +48,7 @@ describe('the photos texts', () => {
             yearsText('en', 1936, 1936),
             yearsText('en', 1936, 1940),
         ]).toEqual(['No year', '1936', '1936', '1936–1940']);
-        expect(stickyText('en', {})).toBe('New photos have no author, source or licence yet: set them on the first photo.');
+        expect(stickyText('en', {})).toBe('New photos have no default author, source or licence yet.');
         expect(stickyText('en', { license: 'PD' })).toBe('New photos get: Public domain');
         expect([phaseText('en', upload()), phaseText('en', upload({ phase: 'done' }))]).toEqual(['Uploading: 40 %', 'Done']);
     });

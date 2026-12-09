@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { choicesOf, editsOf, importUrlOf, layerChoiceOf, progressOf } from '../../src/archive/model.js';
 import type { Stored } from '../../src/content/services.js';
-import { layerDoc } from '../layers/fixtures.js';
+import { layerDoc, unlicensedLayerDoc } from '../layers/fixtures.js';
 
 function stored<T>(id: string, data: T): Stored<T> {
     return { id, path: `x/${id}`, data, version: '1', pending: false };
@@ -87,8 +87,8 @@ describe('the archive model', () => {
     });
 
     it('happyPath_aLayerToReplaceIsNamedInTheAdminsLanguage_andBadPath_withoutAnEnglishLabelInRomanian', () => {
-        const both = stored('plan-1911', layerDoc({ year: 1911, label: { ro: 'Planul 1911', en: 'Plan 1911' } }));
-        const roOnly = stored('plan-1846', layerDoc({ year: 1846, label: { ro: 'Borroczyn' } }));
+        const both = stored('plan-1911', unlicensedLayerDoc({ year: 1911, label: { ro: 'Planul 1911', en: 'Plan 1911' } }));
+        const roOnly = stored('plan-1846', unlicensedLayerDoc({ year: 1846, label: { ro: 'Borroczyn' } }));
 
         expect(layerChoiceOf(both, 'en')).toEqual({ id: 'plan-1911', label: 'Plan 1911', year: 1911, licence: null, credit: null });
         expect(layerChoiceOf(both, 'ro').label).toBe('Planul 1911');
@@ -99,7 +99,7 @@ describe('the archive model', () => {
         const rights = { licence: 'PD' as const, author: 'Primăria', source: { label: 'PMB' } };
         const credited = stored(
             'a2000',
-            layerDoc({ year: 1994, label: { ro: 'Plan 1:2000' }, attribution: 'Institutul Proiect · scan: DocuBucurești' }),
+            unlicensedLayerDoc({ year: 1994, label: { ro: 'Plan 1:2000' }, attribution: 'Institutul Proiect · scan: DocuBucurești' }),
         );
         const blank = stored('b2000', layerDoc({ year: 1994, label: { ro: 'Plan' }, attribution: ' ', rights }));
 
@@ -125,7 +125,7 @@ describe('the archive model', () => {
 
     it('badPath_aReplacedLayerWithoutRightsStillSendsTheOwnersConfirmation @S-A120-BAD-REPLACE-RIGHTS', () => {
         const archive = { series: [{ ...SERIES, rights: { licence: 'unknown', state: 'needs-confirmation' } }] } as unknown as ArchiveDoc;
-        const layer = layerChoiceOf(stored('plan-2000', layerDoc({ year: 2000 })), 'en');
+        const layer = layerChoiceOf(stored('plan-2000', unlicensedLayerDoc({ year: 2000 })), 'en');
         const edit = { include: true, title: 'Plan 1911', year: '', confirmedBy: 'Arhiva', replaces: 'plan-2000' };
 
         expect(choicesOf(archive, { [SERIES.seriesId]: edit }, [layer])).toEqual([
