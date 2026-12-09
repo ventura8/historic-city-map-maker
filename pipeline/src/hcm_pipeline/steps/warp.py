@@ -34,7 +34,7 @@ from hcm_pipeline.georef.lattice import LatticeNode, sampled
 from hcm_pipeline.georef.transforms import enabled_gcps, fit_transform
 from hcm_pipeline.jobs import JobContext, StepFailedError, StepResult
 from hcm_pipeline.join.canvas import aligned_box
-from hcm_pipeline.native_resolution import publish_warped
+from hcm_pipeline.native_resolution import RedrawBase, publish_warped, redraw_base
 from hcm_pipeline.placing import fullres, sheets_io
 from hcm_pipeline.placing.original import based_original
 from hcm_pipeline.placing.raster_io import Pair, WarpPlan
@@ -176,7 +176,7 @@ def _original(ctx: JobContext) -> Path | None:
 
 def full_resolution(ctx: JobContext, scan: Path, georef: GeorefInfo) -> tuple[Path, GeorefInfo]:
     """A `regeoref` of an archive single map warps its original with the points scaled to it (`placing/original.py`), else the scan."""
-    original = _original(ctx) if georef.method == "gcps" else None
+    original = _original(ctx) if georef.method != "embedded" and georef.terrain is None else None
     if original is None:
         return scan, georef
     (width, height), (scan_w, scan_h) = scan_size(original), scan_size(scan)
@@ -198,7 +198,7 @@ def _zoom(found: object) -> int | None:
 
 def _plain_archive(version: Version, georef: GeorefInfo) -> bool:
     """An archive version placed by points, with no crop ring and no terrain."""
-    return georef.method == "gcps" and georef.terrain is None and not version.crop and version.source.get("kind") == "archive"
+    return georef.method != "embedded" and georef.terrain is None and not version.crop and version.source.get("kind") == "archive"
 
 
 def record_paths(ctx: JobContext) -> list[str]:
@@ -229,30 +229,40 @@ def _rebuilt(ctx: JobContext, scan: Path) -> bool:
     return True
 
 
-def _composite_record(ctx: JobContext, scan: Path, georef: GeorefInfo) -> int | None:
+def _composite_record(ctx: JobContext, scan: Path, georef: GeorefInfo, base: RedrawBase | None) -> int | None:
     """A regeoref of an archive composite with its parts record (`parts.json`, kept by its placing) staged beside the scan: the zoom
     it was published at; else None. A crop ring or a map over terrain keeps the usual warp."""
     if not _plain_archive(ctx.version, georef) or not _staged_record(ctx, scan):
         return None
-    return _published_zoom(ctx)
+    return _published_zoom(ctx) if base is None else encoding.resolution_zoom(base.pixel, 0.0)
 
 
-def composite_originals(ctx: JobContext, scan: Path, georef: GeorefInfo) -> Path | None:
+_CompositeResult = Callable[[Path, Path, WarpPlan, Callable[[str], None], SheetPlans], tuple[Path, fullres.Recorded | None]]
+
+
+def _composite_warp(ctx: JobContext) -> tuple[_CompositeResult, str]:
+    if ctx.job.params.get("fullResolution") is True:
+        return fullres.originals_result, Errors.ORIGINAL_MISSING
+    return fullres.composite_result, Errors.PROCESSING_FAILED
+
+
+def composite_originals(ctx: JobContext, scan: Path, georef: GeorefInfo, base: RedrawBase | None = None) -> Path | None:
     """A regeoref of an archive composite warped from its parts' originals through the points (M20 §19.18), else None."""
-    maxzoom = _composite_record(ctx, scan, georef)
+    maxzoom = _composite_record(ctx, scan, georef, base)
     if maxzoom is None:
         return None
     pairs = [Pair(column, row, x, y) for x, y, column, row in rendered_points(georef, scan_size(scan))]
     plan = WarpPlan(pairs, zoom_resolution(maxzoom), tps=True)
     deeper = originals_zoom(ctx, scan, plan, maxzoom)
-    plan = replace(plan, resolution=zoom_resolution(deeper))
+    plan = replace(plan, resolution=redraw_resolution(base, deeper))
     target = ctx.local("warped.tif")
     sheets = sheets_io.read_sheets(ctx)
 
     def log(line: str) -> None:
         ctx.log.info(line, ctx.step)
 
-    warped, originals = gdal_step(ctx, lambda: fullres.composite_result(scan, target, plan, log, sheets[0]), "warp the parts")
+    result, failure = _composite_warp(ctx)
+    warped, originals = gdal_step(ctx, lambda: result(scan, target, plan, log, sheets[0]), "warp the parts", failure)
     if sheets_io.sheets_from(ctx) is not None:
         gdal_step(ctx, lambda: _list_sheets(ctx, scan, plan, sheets, georef if originals else None), "list the sheets")
     return warped
@@ -293,6 +303,11 @@ def _budget_zoom(ctx: JobContext, plan: WarpPlan, found: fullres.Originals) -> i
     return encoding.estimate(ground_m2, encoding.scan_zoom(found.mercator_m), kind, 0, latitude).maxzoom
 
 
+def redraw_resolution(base: RedrawBase | None, zoom: int) -> float:
+    resolution = zoom_resolution(zoom)
+    return resolution if base is None else min(resolution, base.pixel)
+
+
 def require_original(ctx: JobContext, from_original: bool) -> None:
     """Redraw at full resolution (`fullResolution`) with neither the original nor the parts' originals fails, plainly (2026-11-24)."""
     if ctx.job.params.get("fullResolution") is True and not from_original:
@@ -309,16 +324,17 @@ class WarpStep:
             raise StepFailedError(Errors.NO_SCAN, "the version has no georeferenced scan")
         staged = ctx.stage(version.scan.path, "scan.tif")
         scan, georef = full_resolution(ctx, staged, version.georef)
-        composite = composite_originals(ctx, scan, georef)
+        base = redraw_base(ctx)
+        composite = composite_originals(ctx, scan, georef, base)
         if composite is not None:
-            return publish_warped(ctx, composite)
-        require_original(ctx, scan != staged)
+            return publish_warped(ctx, composite, base)
+        require_original(ctx, scan != staged or version.source.get("kind") in {"upload", "usgs"})
         source, method = self._source(ctx, scan, georef)
-        original = scan != staged and ctx.job.params.get("fullResolution") is True
+        original = ctx.job.params.get("fullResolution") is True
         native = gdal_step(ctx, lambda: native_zoom(source, method, ctx.local("probe.vrt"), original), "measure the scan")
         _, maxzoom = zooms(version, native)
         warped = ctx.local("warped.tif")
-        resolution = zoom_resolution(maxzoom)
+        resolution = redraw_resolution(base, maxzoom)
         options = {
             "dstSRS": "EPSG:3857",
             "xRes": resolution,
@@ -335,7 +351,7 @@ class WarpStep:
             **clipped(ctx, version),
         }
         gdal_step(ctx, lambda: gdal.Warp(str(warped), str(source), **options).Close(), "warp the scan")
-        return publish_warped(ctx, warped)
+        return publish_warped(ctx, warped, base)
 
     def _source(self, ctx: JobContext, scan: Path, georef: GeorefInfo) -> tuple[Path, dict[str, object]]:
         """What GDAL warps, and how: the upload as it is, else the scan with its map (`attached`)."""

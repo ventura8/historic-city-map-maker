@@ -15602,6 +15602,28 @@
             "notes": "Owner 2026-11-23. Tests: packages/admin/test/imagery/version.test.ts, packages/ui/test/admin/imagery/imagery-fix-tiles.test.ts."
         },
         {
+            "id": "S-A16-HAPPY-REDRAW-QUEUE",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "happy",
+            "title": "A repeated redraw returns its queued version",
+            "asserts": "Both requests return the same job and version, and the layer points to that one pending version",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/redraw-queue.test.ts."
+        },
+        {
+            "id": "S-A16-BAD-REDRAW-QUEUE",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "bad",
+            "title": "A busy layer refuses a redraw without creating work",
+            "asserts": "A different pending job keeps its claim and the job and version counts stay unchanged",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/redraw-queue.test.ts."
+        },
+        {
             "id": "S-A65-BAD-DATA-BOUNDS",
             "behaviour": "A65",
             "area": "admin",

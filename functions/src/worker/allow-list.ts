@@ -295,6 +295,9 @@ function inputsOf(scope: ObjectScope): string[] {
     const upload = uploadOf(scope.job);
     return [
         ...(base === undefined ? [] : [RASTER_PATHS.version(scope.cityId, scope.layerId, base, 'scan.tif')]),
+        ...(base !== undefined && scope.job.params['fullResolution'] === true
+            ? [RASTER_PATHS.version(scope.cityId, scope.layerId, base, 'cog.tif')]
+            : []),
         ...joinPartsOf(scope.job).map((part) => RASTER_PATHS.version(scope.cityId, part.layerId, part.versionId, 'scan.tif')),
         ...(upload === undefined ? [] : [upload]),
         ...partsRecordsOf(scope),

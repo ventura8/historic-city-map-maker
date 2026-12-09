@@ -1,11 +1,13 @@
 import '../global-options.js';
 
 import {
+    FINISHED_JOB_STATUSES,
     FIRESTORE_PATHS,
     JOB_MAX_ATTEMPTS,
     MIN_GCPS,
     fitTransform,
     jobDocSchema,
+    layerDocSchema,
     layerVersionDocSchema,
     type CallableRequest,
     type CallableResponse,
@@ -13,6 +15,7 @@ import {
     type Gcp,
     type Georef,
     type JobDoc,
+    type JobStatus,
     type LayerVersionDoc,
     waitsForTiles,
 } from '@hcm/shared';
@@ -23,8 +26,8 @@ import { defineCallable, type CallableDeps } from '../api/callable.js';
 import { omit } from '../api/objects.js';
 import type { DocumentTransaction } from '../ports/documents.js';
 import { gcpsInside } from './geometry.js';
-import { requireCity, requireVersion, stampOf } from './records.js';
-import { startRegeoref, type RegeorefDeps } from './regeoref.js';
+import { pickDefined, requireCity, requireVersion, stampOf } from './records.js';
+import { startRegeoref, type Regeoref, type RegeorefDeps } from './regeoref.js';
 
 /**
  * `imagery.saveGcps` (admin; `docs/research/M3-interfaces.md` §4.1, §6; S-A16-*, S-P02-*): the georeferencer's points,
@@ -177,20 +180,34 @@ async function savePointsIn(transaction: DocumentTransaction, resume: Resume): P
     return { jobId: version.jobId, versionId: request.versionId, resumed: false };
 }
 
+function rendition(request: Request, version: LayerVersionDoc): Pick<Regeoref, 'georef' | 'crop' | 'fullResolution'> {
+    if (request.fullResolution !== true) {
+        return { georef: refitted(request), ...pickDefined(request, ['crop']) };
+    }
+    return redrawFields(version);
+}
+
+function redrawFields(version: LayerVersionDoc): Pick<Regeoref, 'georef' | 'crop' | 'fullResolution'> {
+    if (version.nativeResolution === undefined && version.output?.cogPath === undefined) {
+        throw new ApiError('apiError.imagery.redrawResolution');
+    }
+    if (version.georef === undefined) {
+        throw new ApiError('apiError.imagery.versionState');
+    }
+    return { fullResolution: true, georef: version.georef, ...pickDefined(version, ['crop']) };
+}
+
 /** A new `regeoref` job and version for a published or awaiting-approval version. */
 async function regeoref(deps: SaveGcpsDeps, caller: VerifiedCaller, request: Request, version: LayerVersionDoc): Promise<Response> {
     if (!REGEOREF_FROM.has(version.state)) {
         throw new ApiError('apiError.imagery.versionState');
     }
-    const crop = request.crop === undefined ? {} : { crop: request.crop };
     const started = await startRegeoref(deps, {
         cityId: request.cityId,
         base: version,
         origin: 'regeoref',
-        georef: refitted(request),
-        ...crop,
+        ...rendition(request, version),
         by: caller.uid,
-        ...(request.fullResolution === true ? { fullResolution: true } : {}),
         // M16: every pair editable, the manual route; the pipeline measures both fits on its disabled pairs.
         recalibration: { route: 'manual' },
     });
@@ -199,6 +216,9 @@ async function regeoref(deps: SaveGcpsDeps, caller: VerifiedCaller, request: Req
 
 /** Where the points go: stored on the version (`saveOnly`), the waiting job itself, or a new rendition of the version. */
 async function save(deps: SaveGcpsDeps, caller: VerifiedCaller, request: Request, version: LayerVersionDoc): Promise<Response> {
+    if (request.fullResolution === true) {
+        return regeoref(deps, caller, request, version);
+    }
     if (request.saveOnly === true || version.state === 'needs_gcps') {
         const resume = { request, georef: refitted(request), by: caller.uid, now: deps.clock.now() };
         const write = request.saveOnly === true ? savePointsIn : resumeIn;
@@ -207,13 +227,51 @@ async function save(deps: SaveGcpsDeps, caller: VerifiedCaller, request: Request
     return regeoref(deps, caller, request, version);
 }
 
+const FINISHED: ReadonlySet<JobStatus> = new Set(FINISHED_JOB_STATUSES);
+
+function drawingBase(job: JobDoc | undefined, base: string): boolean {
+    return job?.params['fullResolution'] === true && job.params['basedOn'] === base && !FINISHED.has(job.status);
+}
+
+/** A second delivery of the redraw returns the job already holding the layer for this base. */
+async function pendingRedraw(transaction: DocumentTransaction, cityId: string, version: LayerVersionDoc): Promise<Response | undefined> {
+    const layer = await transaction.get(FIRESTORE_PATHS.layer(cityId, version.layerId), layerDocSchema);
+    const id = layer?.pendingVersion;
+    if (id === undefined) {
+        return undefined;
+    }
+    const job = await transaction.get(FIRESTORE_PATHS.job(cityId, id), jobDocSchema);
+    return drawingBase(job, version.jobId) ? { jobId: id, versionId: id, resumed: false } : undefined;
+}
+
+function redrawConflict(request: Request, error: unknown): boolean {
+    if (request.fullResolution !== true || !(error instanceof ApiError)) {
+        return false;
+    }
+    return error.code === 'apiError.layers.busy' || error.code === 'apiError.imagery.versionState';
+}
+
+async function saveOrExisting(deps: SaveGcpsDeps, caller: VerifiedCaller, request: Request, version: LayerVersionDoc): Promise<Response> {
+    try {
+        return await save(deps, caller, request, version);
+    } catch (error) {
+        if (redrawConflict(request, error)) {
+            const existing = await deps.documents.transaction((transaction) => pendingRedraw(transaction, request.cityId, version));
+            if (existing !== undefined) {
+                return existing;
+            }
+        }
+        throw error;
+    }
+}
+
 async function imagerySaveGcps(deps: SaveGcpsDeps, caller: VerifiedCaller, request: Request): Promise<Response> {
     const city = await requireCity(deps.documents, request.cityId);
     const version = await requireVersion(deps.documents, request.cityId, request.versionId);
     if (!gcpsInside(request.gcps, requireScan(version), city.bounds)) {
         throw new ApiError('apiError.imagery.gcpOutside');
     }
-    const response = await save(deps, caller, request, version);
+    const response = await saveOrExisting(deps, caller, request, version);
     deps.log.info('georeferencing points saved', {
         uid: caller.uid,
         cityId: request.cityId,

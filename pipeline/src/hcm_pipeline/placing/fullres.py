@@ -11,7 +11,7 @@ as a convex cell (the part's quad cut by the half-planes of its neighbours' cent
 window by window within `WARP_MEMORY_MB` and its block cache is held to `CACHE_BYTES`; nothing is read whole.
 
 An original that is gone, unreadable, or a canvas with no sidecar (a grid's mosaic, an overview canvas) leaves the canvas warped as
-before, with the reason in the job's log: the job never fails on an original.
+before for ordinary placement. An explicit full-resolution redraw requires every original.
 """
 
 import json
@@ -437,3 +437,36 @@ def composite_result(
             reason = f"warping the originals failed ({error})"
     log(f"{reason}: the reduced canvas is warped instead{_lost(sheets)}")
     return warp_by_pairs(source, target, plan), None
+
+
+class NoPartsRecordError(RuntimeError):
+    """The source has no readable record of its original sheets."""
+
+
+def _required_record(source: Path) -> Recorded:
+    recorded = read_parts(source)
+    if recorded is None or not recorded.parts:
+        raise NoPartsRecordError("no readable parts record for the originals")
+    return recorded
+
+
+def originals_result(
+    source: Path, target: Path, plan: WarpPlan, log: Callable[[str], None], sheets: SheetPlans
+) -> tuple[Path, Recorded | None]:
+    """A full-resolution redraw: the parts' originals warped, never the reduced canvas (a missing original fails the step)."""
+    recorded = _required_record(source)
+    return warp_originals(source, target, plan, log, sheets), recorded
+
+
+def warp_originals(source: Path, target: Path, plan: WarpPlan, log: Callable[[str], None], sheets: SheetPlans = NO_SHEETS) -> Path:
+    recorded = _required_record(source)
+    size = size_of(source)
+    parts = recorded.on(size)
+    reason = missing(parts) if same_shape(recorded.size, size) else "the parts record does not fit this picture"
+    if reason is not None:
+        raise RuntimeError(reason)
+    log(f"the {len(parts)} parts are warped from their originals at full resolution")
+    try:
+        return warp_parts(parts, size, target, plan, sheets)
+    except RuntimeError as error:
+        raise RuntimeError(f"warping the originals failed ({error})") from error

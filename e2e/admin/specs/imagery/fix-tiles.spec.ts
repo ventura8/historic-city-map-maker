@@ -10,6 +10,7 @@ import { expect, test } from '../../support/content-test.js';
 import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
 import { uploadObject } from '../../support/imagery-store.js';
 import { seedCity, seedJob } from '../../support/ops.js';
+import { errorText } from './world.js';
 
 /**
  * Fix the tiles (docs/research/M20-import-local.md §19.13): an archive series waiting for approval (or on the map) is laid out again in
@@ -171,7 +172,7 @@ test(
         await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
         await expect(page.getByText(/1024 × 768/)).toBeVisible();
         await expect(page.getByText(text(lang, 'adminContent.resolution.short'))).toBeVisible();
-        await expect(page.getByRole('link', { name: text(lang, 'adminContent.resolution.fix') })).toHaveAttribute(
+        await expect(page.getByRole('link', { name: text(lang, 'adminContent.resolution.fix') }).first()).toHaveAttribute(
             'href',
             `#/imagery/replace/${LAYER}`,
         );
@@ -187,5 +188,76 @@ test(
         await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
         await expect(page.getByText(text(lang, 'adminContent.resolution.missing'))).toBeVisible();
         await expectStateSound(page, adminVisit('imagery.resolution-legacy', lang));
+    },
+);
+
+async function seedLiveRedraw(world: ContentWorld): Promise<void> {
+    await seedSeries(world, 'usgs');
+    const city = `cities/${world.city}`;
+    const fields = {
+        state: 'published',
+        origin: 'archive',
+        source: { kind: 'archive', archiveId: 'ar-0123456789abcdef', seriesId: 's-b250f2e03a5f', sheetCount: 120 },
+        mapbox: { tilesetId: 'owner.layer', origin: 'mts' },
+    };
+    await world.emulators.updateFields(`${city}/layerVersions/${SERIES}`, fields, Object.keys(fields));
+    await world.emulators.updateFields(`${city}/jobs/${SERIES}`, { status: 'succeeded' }, ['status']);
+    await world.emulators.setDocument(`${city}/layers/${LAYER}`, {
+        year: 1960,
+        label: { ro: 'București' },
+        kind: 'satellite',
+        source: { type: 'mapbox', tilesetId: 'owner.layer' },
+        minzoom: 10,
+        maxzoom: 16,
+        order: 1,
+        opacity: 1,
+        defaultVisible: false,
+        status: 'ready',
+        published: true,
+        currentVersion: SERIES,
+        updatedBy: world.uid,
+        updatedAt: AT,
+    });
+}
+
+async function redrawIds(world: ContentWorld, collection: string): Promise<string[]> {
+    const docs = await world.emulators.collection(`cities/${world.city}/${collection}`);
+    return Object.keys(docs).filter((id) => id.startsWith('rg-') && docs[id]?.['layerId'] === LAYER);
+}
+
+test(
+    'A repeated full-resolution redraw confirms the one queued version',
+    { tag: '@S-A16-HAPPY-REDRAW-QUEUE' },
+    async ({ page, lang, content }) => {
+        await seedLiveRedraw(content);
+        await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
+        const button = page.getByRole('button', { name: text(lang, 'adminContent.imagery.redraw') });
+        const queued = page.locator('hcm-snackbar').filter({ hasText: text(lang, 'adminContent.imagery.notice.redrawing') });
+        await button.click();
+        await expect(queued).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+        const ids = await redrawIds(content, 'layerVersions');
+        expect(ids).toHaveLength(1);
+        await page.reload();
+        await button.click();
+        await expect(queued).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+        expect(await redrawIds(content, 'jobs')).toEqual(ids);
+        expect(await redrawIds(content, 'layerVersions')).toEqual(ids);
+    },
+);
+
+test(
+    'A busy layer refuses a redraw without queueing one',
+    { tag: '@S-A16-BAD-REDRAW-QUEUE' },
+    async ({ page, lang, content, consoleErrors }) => {
+        await seedLiveRedraw(content);
+        await seedJob(content, 'busy-work', { type: 'regeoref', status: 'running', layerId: LAYER, createdBy: content.uid }, AT);
+        await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
+        await page.getByRole('button', { name: text(lang, 'adminContent.imagery.redraw') }).click();
+        await expect(page.getByRole('alert').filter({ hasText: errorText(lang, 'apiError.layers.busy') })).toBeVisible({
+            timeout: FUNCTIONS_TIMEOUT_MS,
+        });
+        expect(consoleErrors.takeMatching(/status of 400 .*imagery-saveGcps/)).toHaveLength(1);
+        expect(await redrawIds(content, 'jobs')).toEqual([]);
+        expect(await redrawIds(content, 'layerVersions')).toEqual([]);
     },
 );

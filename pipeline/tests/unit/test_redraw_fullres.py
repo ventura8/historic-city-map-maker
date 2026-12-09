@@ -9,7 +9,9 @@ import pytest
 from hcm_pipeline import paths
 from hcm_pipeline.archive import encoding
 from hcm_pipeline.contract import Errors
+from hcm_pipeline.documents import ScanInfo
 from hcm_pipeline.jobs import JobContext, StepFailedError
+from hcm_pipeline.native_resolution import RedrawBase, redraw_base
 from hcm_pipeline.placing import fullres, rebuild
 from hcm_pipeline.placing.original import ORIGINAL
 from hcm_pipeline.placing.raster_io import Pair, WarpPlan
@@ -18,12 +20,14 @@ from hcm_pipeline.raster import gdal
 from hcm_pipeline.rasters import WEB_MERCATOR, driver_of, srs_wkt
 from hcm_pipeline.steps.warp import (
     MAX_UPLOAD_ZOOM,
+    WarpStep,
     composite_originals,
     cutline,
     full_resolution,
     native_zoom,
     originals_zoom,
     record_paths,
+    redraw_resolution,
     require_original,
 )
 
@@ -185,3 +189,67 @@ def test_happy_path_a_single_original_goes_past_18_only_in_a_redraw(tmp_path: Pa
 
     assert native_zoom(path, {}, tmp_path / "a.vrt") == MAX_UPLOAD_ZOOM
     assert native_zoom(path, {}, tmp_path / "b.vrt", original=True) == encoding.scan_zoom(0.15)
+
+
+def test_redraw_rejects_a_smaller_or_coarser_raster_before_upload(world: PipelineWorld, tmp_path: Path) -> None:
+    """Scenarios: S-P20-BAD-REDRAW-ZOOM"""
+    ctx, _ = regeoref(world, tmp_path)
+    assert redraw_base(ctx) is None
+    world.store.update(world.version_path(), {"nativeResolution": {"width": 400, "height": 300, "crsMetresPerPixel": 0.25}})
+    base = redraw_base(redraw(ctx, basedOn=ctx.version.id))
+    assert base == RedrawBase(400, 300, 0.25)
+    assert base is not None
+    assert redraw_resolution(base, 12) == 0.25
+    base.check(400, 300, 0.25)
+    for width, height, pixel in ((399, 300, 0.25), (400, 299, 0.25), (400, 300, 0.5)):
+        with pytest.raises(StepFailedError, match="redraw"):
+            base.check(width, height, pixel)
+
+
+def test_redraw_measures_an_older_base_cog_and_refuses_an_unmeasurable_base(world: PipelineWorld, tmp_path: Path) -> None:
+    """Scenarios: S-P20-BAD-REDRAW-ZOOM"""
+    ctx, _ = regeoref(world, tmp_path)
+    ctx = redraw(ctx, basedOn=ctx.version.id)
+    world.store.update(world.version_path(), {"nativeResolution": None, "output": {}})
+    with pytest.raises(StepFailedError) as failed:
+        redraw_base(ctx)
+    assert failed.value.code == Errors.REDRAW_RESOLUTION
+
+    cog = tmp_path / "cog.tif"
+    dataset = driver_of("GTiff").Create(str(cog), 32, 24, 1, gdal.GDT_Byte)
+    dataset.SetGeoTransform((100.0, 0.5, 0.0, 100.0, 0.0, -0.5))
+    dataset.SetProjection(srs_wkt(WEB_MERCATOR))
+    dataset.Close()
+    stored = ctx.version_file("cog.tif")
+    ctx.publish(cog, stored, "image/tiff")
+    world.store.update(world.version_path(), {"output": {"cogPath": stored}})
+    assert redraw_base(ctx) == RedrawBase(32, 24, 0.5)
+
+
+@pytest.mark.parametrize("base_width", [300, 30_000])
+def test_warp_only_publishes_a_full_resolution_redraw_at_least_as_large_as_the_base(
+    world: PipelineWorld, tmp_path: Path, base_width: int
+) -> None:
+    """Scenarios: S-P20-HAPPY-REDRAW-ZOOM S-P20-BAD-REDRAW-ZOOM"""
+    ctx, scan = composite(world, tmp_path)
+    base_id = "ar-base"
+    source = ctx.version_file("scan.tif")
+    ctx.publish(scan, source, "image/tiff")
+    size = {"width": base_width, "height": 240, "crsMetresPerPixel": 0.35}
+    world.store.seed(ctx.version_path(base_id), {"nativeResolution": size})
+    info = ScanInfo(source, *SCAN, "0" * 64, ctx.version_file("preview.png"), 1.0)
+    ctx = redraw(replace(ctx, version=replace(ctx.version, scan=info, georef=corner_georef())), basedOn=base_id)
+
+    if base_width == 300:
+        WarpStep().run(ctx)
+        native = world.version()["nativeResolution"]
+        assert isinstance(native, dict)
+        assert native["width"] >= base_width
+        assert native["height"] >= 240
+        assert native["crsMetresPerPixel"] <= 0.35
+        assert ctx.services.objects.stat(ctx.work_file("warped.tif")) is not None
+    else:
+        with pytest.raises(StepFailedError) as failed:
+            WarpStep().run(ctx)
+        assert failed.value.code == Errors.REDRAW_RESOLUTION
+        assert ctx.services.objects.stat(ctx.work_file("warped.tif")) is None

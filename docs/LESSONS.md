@@ -5361,3 +5361,6 @@ Finalization copied the existing layer’s publication switch, including the off
 - Cause: `PhotoEditing.#saved` and `PhotoActions.#bulk` (`setFields`) both called `memory.rememberSticky(...)`, and there was no dedicated control to edit the defaults directly.
 - Fix: removed `rememberSticky` from individual photo saves and bulk `setFields`, replaced it with `PhotoMemory.setSticky` driven by `PhotosIntents.setSticky`, and added an **Edit defaults** button and dialog (`defaultsDialog` in `packages/ui/src/admin/photos/photo-dialogs.ts`) beside the "New photos get:" line. Rows: S-A30-HAPPY-PHOTO-DEFAULTS, S-A30-BAD-PHOTO-EDIT-OVERWRITES-DEFAULTS.
 - **Defaults change only when the owner edits the defaults themselves; saving an individual item must never silently overwrite them.**
+### 893. A redraw could report a refusal and render a smaller picture (2026-12-09)
+
+A parts record can outlive its original files. Full-resolution redraws must check the actual warp and its dimensions before publishing. Retrying while the same redraw holds the layer should return its queued version.

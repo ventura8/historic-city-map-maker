@@ -145,6 +145,7 @@ export const en: ApiMessages = {
     'apiError.imagery.localOnly': 'This series’ files are only on your computer, so it cannot run in Google Cloud.',
     'apiError.imagery.rightsUnconfirmed': 'Confirm this map’s rights before it is published.',
     'apiError.imagery.archiveMissing': 'The scanned maps are on the computer that imported them: turn it on, then Try again.',
+    'apiError.imagery.redrawResolution': 'The redraw came out smaller than the current image. Import the original sheets in Imagery.',
     'apiError.imagery.originalMissing': 'The full-size scan was not found: turn on the computer that imported the maps, then redraw.',
     'apiError.imagery.filmMissing': 'The film of this frame is no longer on any computer: choose Locate again, or import the frame again.',
     'apiError.imagery.archiveImported': 'This archive was already imported.',

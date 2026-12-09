@@ -104,6 +104,10 @@ def test_bad_path_an_original_gone_warps_the_canvas_and_says_why(tmp_path: Path)
     assert transform[1] == pytest.approx(1.0)
     assert pixels[PART_H // 2, 40:120, 0].std() < 5
     assert "right.tif is not on this computer" in said[0]
+    target = tmp_path / "redraw.tif"
+    with pytest.raises(RuntimeError, match=r"right\.tif"):
+        fullres.warp_originals(canvas, target, WarpPlan(pairs, 1.0), said.append)
+    assert not target.exists()
 
 
 def test_bad_path_an_unreadable_original_or_a_failed_warp_falls_back_to_the_canvas(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

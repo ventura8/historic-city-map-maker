@@ -233,7 +233,7 @@ export const ro = {
     'adminContent.imagery.pictureSaved': 'Imaginea hărții a fost salvată. Verifică detaliile în Fotografii.',
     'adminContent.imagery.locateAgain': 'Localizează din nou',
     'adminContent.imagery.redraw': 'Redesenează la rezoluție maximă',
-    'adminContent.imagery.notice.redrawing': 'Se redesenează din original cu aceleași puncte; harta veche rămâne până aprobi.',
+    'adminContent.imagery.notice.redrawing': 'Redesenarea, cu aceleași puncte, e în coadă. Harta actuală rămâne până o aprobi pe cea nouă.',
     'adminContent.imagery.fixTiles': 'Repară foile',
     // M9 (docs/research/M9-calibration.md §8)
     'adminContent.imagery.calibration.how.votes': 'Găsită automat',

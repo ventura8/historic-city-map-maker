@@ -319,6 +319,7 @@
         "apiError.imagery.originalMissing",
         "apiError.imagery.pipelineOutdated",
         "apiError.imagery.processingFailed",
+        "apiError.imagery.redrawResolution",
         "apiError.imagery.referenceUnavailable",
         "apiError.imagery.refineRefused",
         "apiError.imagery.refineUnmeasured",

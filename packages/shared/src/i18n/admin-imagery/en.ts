@@ -231,7 +231,7 @@ export const en: Readonly<Record<AdminImageryKey, string>> = {
     'adminContent.imagery.pictureSaved': 'Map picture saved. Review its details in Photos.',
     'adminContent.imagery.locateAgain': 'Locate again',
     'adminContent.imagery.redraw': 'Redraw at full resolution',
-    'adminContent.imagery.notice.redrawing': 'Drawing it again from the original, same points; the old map stays till approved.',
+    'adminContent.imagery.notice.redrawing': 'Redraw queued with the same points. The current map stays live until you approve it.',
     'adminContent.imagery.fixTiles': 'Fix the tiles',
     // M9 (docs/research/M9-calibration.md §8)
     'adminContent.imagery.calibration.how.votes': 'Found automatically',

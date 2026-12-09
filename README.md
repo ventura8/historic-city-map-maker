@@ -85,6 +85,7 @@ PIPELINE_STAGE=build bash scripts/ci/run-all-checks.sh    # engine and admin bun
 Local archive imports keep native scan detail for calibration and map tiles, arrange quadrant folders as a 2×2 super-grid with true-size seams, stitch dense mosaics past 100,000 px (using a coverage check instead of a fixed pixel cap), hold sheets with no frame or no grid name in the tile wizard (**Put back** or **Go on without**), and validate computer names and allow removing waiting local replacements; in the georeferencer **Save points** keeps the pairs without starting a run, and **Put back this version** undoes a bad republish. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
 Local archive imports render native sheet mosaics in tiled windows and stream the calibration detail tiles to disk. Per-sheet warps report the checkpoint error measured on the joined picture. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
 Deleting a pending replacement frees the layer for another archive import.
+Local archive imports keep native scan detail for calibration and map tiles. Full-resolution redraws keep the source version’s measured image size. The Version page confirms when the redraw is queued. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
 
 - [Roadmap](ROADMAP.md) — current priorities and completed work
 - [Architecture](docs/ARCHITECTURE.md)

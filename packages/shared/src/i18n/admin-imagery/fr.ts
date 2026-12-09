@@ -5,6 +5,7 @@ import type { AdminImageryKey } from './ro.js';
  * Partial while the translation goes on: a key not here shows in English.
  */
 export const fr: Readonly<Partial<Record<AdminImageryKey, string>>> = {
+    'adminContent.imagery.notice.redrawing': 'Nouveau dessin en attente. La carte actuelle reste en ligne jusqu’à votre accord.',
     'adminContent.imagery.title': "Images d'époque",
     'adminContent.imagery.score': 'Note de {score} sur 100',
     'adminContent.imagery.reason.free': 'Gratuit : l’image est déjà numérisée.',

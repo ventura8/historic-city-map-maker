@@ -176,6 +176,9 @@ describe('a redraw reads the parts records of the versions it was drawn from (le
     const record = (version: string) => `rasters/${CITY}/${LAYER}/${version}/parts.json`;
 
     it('happyPath_theRecordFromVersionsPartsRecordsAreRead @S-P20-HAPPY-REDRAW-RECORD-READ', () => {
+        const cog = `rasters/${CITY}/${LAYER}/rg-base/cog.tif`;
+        expect(mayRead(scope(redraw), cog)).toBe(true);
+        expect(mayWrite(scope(redraw), cog)).toBe(false);
         expect(mayRead(scope(redraw), record('rg-base'))).toBe(true);
         expect(mayRead(scope(redraw), record('ar-first'))).toBe(true);
     });

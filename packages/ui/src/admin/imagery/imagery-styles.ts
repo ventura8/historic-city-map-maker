@@ -12,6 +12,24 @@ export const imageryStyles = [
     ...editingStyles,
     visuallyHidden,
     css`
+        /* The low-resolution confirmation box: drawn with a 2 px border of 3:1 against the surface (the native box measured 1:1). */
+        [data-resolution-check] .choice input {
+            box-sizing: border-box;
+            inline-size: 20px;
+            block-size: 20px;
+            margin: 0;
+            border: 2px solid var(--md-sys-color-on-surface-variant, CanvasText);
+            border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+            appearance: none;
+            cursor: pointer;
+        }
+
+        [data-resolution-check] .choice input:checked {
+            border-color: var(--md-sys-color-primary, Highlight);
+            background: var(--md-sys-color-primary, Highlight);
+            box-shadow: inset 0 0 0 3px var(--md-sys-color-surface, Canvas);
+        }
+
         /* §251: the line that says the scene list took its new order; empty, it keeps no room (its live region stays). */
         .note.resorted {
             margin-block: 0 8px;

@@ -213,10 +213,10 @@ function archiveOf(base: LayerVersionDoc): { readonly archiveId: string; readonl
 async function paramsOf(deps: RegeorefDeps, regeoref: Regeoref): Promise<Record<string, unknown>> {
     const { base } = regeoref;
     const archive = archiveOf(base);
-    if (archive === undefined) {
-        return { basedOn: base.jobId };
-    }
     const full = regeoref.fullResolution === true ? { fullResolution: true } : {};
+    if (archive === undefined) {
+        return { basedOn: base.jobId, ...full };
+    }
     const recordFrom = await recordChain(deps.documents, regeoref.cityId, base);
     const layout = regeoref.fullResolution === true ? await redrawLayout(deps.documents, regeoref.cityId, recordFrom) : undefined;
     const laid = layout === undefined ? {} : { layout };
@@ -233,7 +233,8 @@ async function paramsOf(deps: RegeorefDeps, regeoref: Regeoref): Promise<Record<
 
 /** M20 §24: the version whose sheets the warp reads, when one is named. */
 function sheetsOf(regeoref: Regeoref): { readonly sheetsFrom?: string } {
-    return regeoref.sheetsFrom === undefined ? {} : { sheetsFrom: regeoref.sheetsFrom };
+    const sheetsFrom = regeoref.fullResolution === true ? regeoref.base.jobId : regeoref.sheetsFrom;
+    return sheetsFrom === undefined ? {} : { sheetsFrom };
 }
 
 /** M20 §19.18: a regeoref of an archive version warps its originals, which only the owner's computers have. */

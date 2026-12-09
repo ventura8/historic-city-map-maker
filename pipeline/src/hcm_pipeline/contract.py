@@ -313,6 +313,7 @@ class Errors:
     # M20: an archive series' originals are not on this computer, or are no longer the files its scan read.
     ARCHIVE_MISSING: Final = "apiError.imagery.archiveMissing"
     # 2026-11-24: Redraw at full resolution found neither the original nor the parts' originals.
+    REDRAW_RESOLUTION: Final = "apiError.imagery.redrawResolution"
     ORIGINAL_MISSING: Final = "apiError.imagery.originalMissing"
     # M25: a Landsat delivery without a band the true colour needs.
     MISSING_BAND: Final = "apiError.imagery.missingBand"
