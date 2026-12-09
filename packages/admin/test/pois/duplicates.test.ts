@@ -118,3 +118,16 @@ describe('findDuplicatePlace', () => {
         expect(match?.distanceM).toBe(0);
     });
 });
+
+describe('findDuplicatePlace edges', () => {
+    it('keeps the nearer match when a farther one follows it, and anchors a one-point or empty ring', () => {
+        const exact = makeItem('p-exact', { geometry: SPOT, title: { ro: 'Hotel Dunarea' } });
+        const near = makeItem('p-near', { geometry: NEARBY, title: { ro: 'Hotel Dunărea' } });
+        expect(findDuplicatePlace('p-new', makeValue(), [exact, near])?.id).toBe('p-exact');
+
+        const onePoint: Geometry = { type: 'Polygon', coordinates: [[[26.0963, 44.4358]]] };
+        expect(anchorOf(onePoint)).toEqual([26.0963, 44.4358]);
+        const empty: Geometry = { type: 'Polygon', coordinates: [] };
+        expect(anchorOf(empty)).toHaveLength(2);
+    });
+});

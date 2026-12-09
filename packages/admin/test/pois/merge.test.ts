@@ -198,3 +198,39 @@ describe('mergePlaceInto', () => {
         ).toEqual({ ok: false, reason: 'offline' });
     });
 });
+
+describe('mergePlaceInto when moving media fails', () => {
+    const request = (store: ContentStore) => ({
+        store,
+        clock: fakeClock,
+        cityId: 'bucharest',
+        sourceId: 'p-1977',
+        sourceIsNew: false,
+        sourceVersion: 'sv1',
+        sourceValue: makeValue({ category: 'eq-1977' }),
+        target: makeItem('p-1940'),
+    });
+    const photoPage: StoredPage<unknown> = {
+        docs: [{ id: 'ph1', path: 'cities/bucharest/photos/ph1', version: 'pv1', pending: false, data: { placeIds: ['p-1977'] } }],
+        invalid: [],
+        hasMore: false,
+        fromCache: false,
+    };
+
+    it('badPath_aPhotoThatCannotBeRewritten_stopsBeforeDeletingTheSource', async () => {
+        const update = vi.fn().mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: false, reason: 'conflict' });
+        const remove = vi.fn();
+        const store = { update, remove, watchQuery: makeWatchQuery([photoPage]) } as unknown as ContentStore;
+        expect(await mergePlaceInto(request(store))).toEqual({ ok: false, reason: 'conflict' });
+        expect(remove).not.toHaveBeenCalled();
+    });
+
+    it('badPath_layersUnreadable_stopsBeforeDeletingTheSource', async () => {
+        const update = vi.fn().mockResolvedValue({ ok: true });
+        const remove = vi.fn();
+        const watchQuery = makeWatchQuery([photoPage, { kind: 'failed', code: 'internal' } as StoreFailure]);
+        const store = { update, remove, watchQuery } as unknown as ContentStore;
+        expect(await mergePlaceInto(request(store))).toEqual({ ok: false, reason: 'offline' });
+        expect(remove).not.toHaveBeenCalled();
+    });
+});
