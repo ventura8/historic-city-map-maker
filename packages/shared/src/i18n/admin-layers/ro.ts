@@ -53,8 +53,7 @@ export const ro = {
     'adminContent.layers.attributionHelp': 'Apare mereu împreună cu stratul.',
     'adminContent.layers.licence': 'Licență',
     'adminContent.layers.licenceMissing': 'Licența lipsește',
-    'adminContent.layers.licenceRequired':
-        'Alege o licență pentru a publica stratul. Dacă drepturile sunt neclare, alege „Drepturi neclare — afișat cu atribuire”.',
+    'adminContent.layers.licenceRequired': 'Alege licența ca să publici. Drepturi neclare? Alege „Drepturi neclare — afișat cu atribuire”.',
     'adminContent.layers.licence.none': 'Nesetată',
     'adminContent.layers.licence.PD': 'Domeniu public',
     'adminContent.layers.licence.CC0': 'CC0 (fără drepturi rezervate)',

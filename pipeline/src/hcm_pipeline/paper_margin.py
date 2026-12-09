@@ -37,14 +37,19 @@ def candidates(dataset: gdal.Dataset, row: int, height: int) -> UInt8Array:
     return numpy.asarray(white | (alpha == 0), dtype=numpy.uint8)
 
 
+def hull_places(version: Version) -> list[tuple[float, float]]:
+    """The enabled pairs' places in Web Mercator, or none when the version is not cut to its hull."""
+    if version.margin_mode != "hull" or version.georef is None:
+        return []
+    return [to_mercator(point.lng, point.lat) for point in version.georef.gcps if point.enabled]
+
+
 def hull_of(dataset: gdal.Dataset, version: Version) -> NDArray[numpy.int32] | None:
     """Enabled pairs in output pixels. Fewer than three distinct non-collinear points give no cut."""
-    if version.margin_mode != "hull" or version.georef is None:
-        return None
-    left, dx, _, top, _, dy = dataset.GetGeoTransform()
-    places = [to_mercator(point.lng, point.lat) for point in version.georef.gcps if point.enabled]
+    places = hull_places(version)
     if len(places) < HULL_MIN_POINTS:
         return None
+    left, dx, _, top, _, dy = dataset.GetGeoTransform()
     pixels = numpy.rint([((x - left) / dx, (y - top) / dy) for x, y in places]).astype(numpy.int32)
     hull = numpy.asarray(cv2.convexHull(pixels), numpy.int32)
     return hull if cv2.contourArea(hull) > 0 else None
@@ -80,11 +85,20 @@ def trim(dataset: gdal.Dataset, version: Version, directory: Path) -> None:
             cut_rows(dataset, row, paper[row + 1 : row + count + 1, 1:-1], hull)
 
 
-def trim_paper(path: Path, version: Version) -> None:
+def margin_mode(version: Version) -> str:
+    """The version's margin mode; an upload or an archive scan trims its edge by default, the rest nothing."""
     default = "edge" if version.source.get("kind") in {"upload", "archive"} else "off"
-    if (version.margin_mode or default) == "off":
+    return version.margin_mode or default
+
+
+def has_alpha(dataset: gdal.Dataset) -> bool:
+    band = dataset.GetRasterBand(dataset.RasterCount)
+    return band.GetColorInterpretation() == gdal.GCI_AlphaBand and band.DataType in {gdal.GDT_Byte, gdal.GDT_UInt16}
+
+
+def trim_paper(path: Path, version: Version) -> None:
+    if margin_mode(version) == "off":
         return
     with gdal.Open(str(path), gdal.GA_Update) as dataset:
-        band = dataset.GetRasterBand(dataset.RasterCount)
-        if band.GetColorInterpretation() == gdal.GCI_AlphaBand and band.DataType in {gdal.GDT_Byte, gdal.GDT_UInt16}:
+        if has_alpha(dataset):
             trim(dataset, version, path.parent)

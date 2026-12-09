@@ -51,8 +51,7 @@ export const en: Readonly<Record<AdminLayersKey, string>> = {
     'adminContent.layers.attributionHelp': 'Always shown with the layer.',
     'adminContent.layers.licence': 'Licence',
     'adminContent.layers.licenceMissing': 'Licence missing',
-    'adminContent.layers.licenceRequired':
-        'Choose a licence to publish this layer. If the rights are unclear, choose “Rights unclear — shown with credit”.',
+    'adminContent.layers.licenceRequired': 'Choose a licence to publish. Rights unclear? Choose “Rights unclear — shown with credit”.',
     'adminContent.layers.licence.none': 'Not set',
     'adminContent.layers.licence.PD': 'Public domain',
     'adminContent.layers.licence.CC0': 'CC0 (no rights reserved)',

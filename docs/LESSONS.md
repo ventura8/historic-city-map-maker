@@ -5352,18 +5352,22 @@ The 1:5000 atlas prints a frame only on the outer sides of adjoining sheets. On 
 
 - Local workers keep job scratch on the owner's computer. A server callable cannot rely on that scratch to recover sheet placements. Keep the native mosaic's parts record with the version and list the joined sheets before waiting for control points. Older versions can recover boxes from their saved layout.
 - **A parked version keeps everything the server needs to resume it; job scratch on the owner's computer is never the record.**
+
 ### 893. Approving a replacement version left its layer hidden (2026-12-09)
 
 Finalization copied the existing layer’s publication switch, including the off switch left by an earlier join. Manual publication now enables the layer when its new tiles become current and clears the previous retirement marker. Automatic updates preserve the existing switch.
+
 ### 893. New-photo defaults were silently overwritten by individual photo saves (2026-12-08)
 
 - Seen (2026-12-08): in the admin Photos page, the "New photos get:" defaults (author, source, licence) were overwritten whenever an individual photo was saved or bulk-updated, so the next upload silently inherited another item's credit and licence.
 - Cause: `PhotoEditing.#saved` and `PhotoActions.#bulk` (`setFields`) both called `memory.rememberSticky(...)`, and there was no dedicated control to edit the defaults directly.
 - Fix: removed `rememberSticky` from individual photo saves and bulk `setFields`, replaced it with `PhotoMemory.setSticky` driven by `PhotosIntents.setSticky`, and added an **Edit defaults** button and dialog (`defaultsDialog` in `packages/ui/src/admin/photos/photo-dialogs.ts`) beside the "New photos get:" line. Rows: S-A30-HAPPY-PHOTO-DEFAULTS, S-A30-BAD-PHOTO-EDIT-OVERWRITES-DEFAULTS.
 - **Defaults change only when the owner edits the defaults themselves; saving an individual item must never silently overwrite them.**
+
 ### 893. A redraw could report a refusal and render a smaller picture (2026-12-09)
 
 A parts record can outlive its original files. Full-resolution redraws must check the actual warp and its dimensions before publishing. Retrying while the same redraw holds the layer should return its queued version.
+
 ### 893. A plan's blank sheet margin covered the surrounding streets (2026-12-09)
 
 On `parcul-carol-plan-1906`, the sheet extended beyond the mapped area. The warp assigned opaque alpha to the paper there.
@@ -5371,19 +5375,23 @@ A white building or courtyard can have exactly the same colour. Follow near-whit
 alpha before export so the preview, COG and tiles share the boundary. An open plan can connect interior paper to its edge, so the owner
 can keep the sheet for that version.
 The Romanian margin selector overflowed the 360 px georeferencer in Playwright. Its label now sits above a select that can shrink to the panel width.
+
 ### 893. A missed crop corner can cut part of a plan away (2026-12-09)
 
 An owner lost part of a plan after clicks near its edge failed to add corners. The crop editor now counts each accepted click, including the first two, and checks it against the published layer bounds when available. Edit corners selects the traced polygon so its vertex and midpoint handles can correct the outline before saving. See S-A16-HAPPY-CROP-HANDLES and S-A16-BAD-CROP-OUTSIDE-CLICK.
 On the unattended NUC, logind kept reporting `IdleHint=no` for an open session. The starter converted each reading into zero seconds since input. Use the desktop input monitor’s elapsed time and leave the hint unknown when unavailable.
+
 ### 893. A cadastral plan's coverage label hid its reference area (2026-12-09)
 
 The version page described the 1911–1914 plan's 0.7 % as a share of Bucharest. Export divides the covered area by the entire rectangle saved in city settings at render time. A plan can cover the centre while filling a small share of that rectangle. The label now names the configured area. The regression fixture checks the same footprint against three rectangles, including one whose edge crosses a raster pixel.
+
 ### 893. Admin file inputs were hidden with `hidden` and unlabelled inside shadow DOM (2026-12-09)
 
 - Seen (2026-12-09): automation and assistive tools could not reach the admin's file upload inputs (`imagery/upload-panel.ts`, `settings/icon-section.ts`, `photos/hcm-admin-photo-list.ts`, `photos/hcm-admin-photo-editor.ts`, `archive/hcm-archive-panel.ts`, `pois/hcm-poi-list.ts`), forcing workarounds that injected temporary inputs.
 - Cause: every `<input type="file">` used the `hidden` attribute (`display: none`) with no `aria-label`, removing it from the accessibility tree, and four of the six upload surfaces had no drag-and-drop handler.
 - Fix: replaced `hidden` with `.visually-hidden` (added to `editingStyles`), `tabindex="-1"` (the visible `<hcm-button>` remains the single keyboard Tab stop and forwards activation), `aria-hidden="true"` (a label made each input a second control of the button's name: e2e role queries found two and axe judged the 1 px input's border), and `?disabled` mirroring the button; added drag-and-drop to the icon card, photo editor, archive panel and places list.
 - **Never use `hidden` on a file input behind a trigger button: keep it `.visually-hidden`, `aria-hidden` and out of the Tab order (automation sets its files through the DOM; the button carries the name), and accept drag-and-drop on every upload surface.**
+
 ### 893. Saving a place allowed duplicates with the same name at the same spot (2026-12-09)
 
 - Seen (2026-12-09): the admin allowed saving two places with the same name at the same spot (e.g. two "Hotel Dunărea" entries, one under "1977 earthquake" and one under "1940 earthquake").
@@ -5396,17 +5404,20 @@ offset is lost. A folder containing only a landmark-named sheet still proves the
 
 The admin router normally accepts two parameters. Add sheets needs the layer and base version after the action, so verify its
 three-parameter address by following the link through the router and opening the path field.
+
 ### 893. Archive import had no explicit "Rights unclear" option for unconfirmed series (2026-12-09)
 
 - Seen (2026-12-09): while the layer editor already offered `unclear` ("Rights unclear"), the archive import report only offered a named-permission confirmation and `imagery.archiveImport` refused any confirmation without `confirmedBy`, forcing items of unclear rights to be marked as another licence or left blocked.
 - Cause: `confirmedRights` in `functions/src/imagery/archive-import.ts` required `sent.confirmedBy !== undefined` for every confirmation, and `hcm-archive-report.ts` only exposed `confirmRights(seriesId, by)`.
 - Fix: `canConfirmRights` allows `licence: 'unclear'` with `state: 'clear'` without `confirmedBy` (still refusing `do-not-publish` and non-owners); the archive report and feed add `markRightsUnclear` ("Rights unclear — shown with credit" / "Drepturi neclare — afișată cu credit" in `admin-archive/{ro,en,fr}.ts`). Rows: S-A121-HAPPY-RIGHTS-UNCLEAR, S-A121-BAD-RIGHTS-UNCLEAR-DNP.
 - **When a licence value is valid on a published layer, the import flow that creates that layer must offer and accept it too.**
+
 ### 893. A published cadastral map had no licence in its credit
 
 The owner found that `plan-cadastral-centru-1962-nord` was public with **Licence** set to **Not set**. Both the layer editor and manifest builder accepted a ready, published layer without rights. Approval now records a licence, and the public manifest requires it even for legacy records. The Layers list flags records that need repair. Scenarios S-A197-BAD-MISSING-LICENCE and S-A197-HAPPY-REPAIR-LICENCE cover the repair.
 
 **Check the licence where the public credit is built as well as where the owner approves it.**
+
 ### 893. Featured places had no explicit flag and were inferred from having facts (2026-12-09)
 
 - Seen (2026-12-09): a place could not be marked or unmarked as featured independently of whether it had a facts sheet.
