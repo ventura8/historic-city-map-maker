@@ -181,7 +181,7 @@ class RunSettings:
     asked_to_stop: Callable[[], bool] = lambda: False
     # The computer's pause (the local worker): the run stops at its next checkpoint and hands the job back.
     asked_to_release: Callable[[], bool] = lambda: False
-    # Each step's wall-time limit in seconds, over `STEP_LIMIT_SECONDS` (the rest keep `DEFAULT_STEP_LIMIT_SECONDS`).
+    # Each step's running-time limit in seconds, over `STEP_LIMIT_SECONDS` (the rest keep `DEFAULT_STEP_LIMIT_SECONDS`).
     step_limits: Mapping[str, float] = field(default_factory=dict)
     # 2026-12-02 (jn-mx0y3mkc): the folder the job's scratch goes in; the worker's is on its disk-backed `/work`, never the container's
     # `/tmp`, a tmpfs held in RAM (16 GB on the laptop). None: the system's temporary folder (Cloud Run).
@@ -233,7 +233,7 @@ class JobRunner:
         except RunStoppedError as stop:
             return self._stopped(ctx, stop)
         except Exception as error:  # a crash still ends the job with a code, never a silent lapse
-            return self._broke(ctx, error)
+            return self._broke(ctx, ctx.flags.gdal_timeout or error)
 
     def _broke(self, ctx: JobContext, error: Exception) -> RunOutcome:
         """A step that failed fails the job, a crash too (with a code), but a full disk on the owner's computer hands it back."""
@@ -347,7 +347,7 @@ class JobRunner:
         _record_machine(ctx, name)
         limit = self._settings.limit_of(name)
         clock = self._services.clock
-        ctx.flags.enter(name, base, weight, StepDeadline(name, clock() + limit, limit, clock))
+        ctx.flags.enter(name, base, weight, StepDeadline(name, clock(), limit, clock))
         started = self._now()
         ctx.update_job({"step": name, f"steps.{name}": StepRecord("running", started_at=started).as_record(), "progress": round(base, 4)})
         self._log.info(f"step {name} started", name)

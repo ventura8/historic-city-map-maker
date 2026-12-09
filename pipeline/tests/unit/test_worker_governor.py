@@ -180,16 +180,15 @@ def test_happy_path_the_matcher_request_carries_its_budget(tmp_path: Path) -> No
     assert read_request(old).budget == MatcherBudget()
 
 
-def test_bad_path_a_paused_computer_holds_the_step_and_moves_its_time_limit() -> None:
+def test_cancellation_interrupts_a_governor_hold_before_the_time_limit() -> None:
     """Scenarios: S-A141-BAD-BATTERY"""
-    gate = Gate(iter([0.0, 30.0, 30.0, 30.0]).__next__)
-    flags = RunFlags(hold=gate.hold)
-    flags.deadline = StepDeadline("warp", 100.0, 100.0, lambda: 110.0)
+    gate = Gate(lambda: 0.0)
+    flags = RunFlags(gate=gate)
+    flags.enter("warp", 0.0, 1.0, StepDeadline("warp", 0.0, 100.0, lambda: 110.0))
     gate.pause()
     flags.raise_flag(CancelledRunError)
     with pytest.raises(CancelledRunError):
         flags.check()
-    assert flags.deadline.ends_at == 130.0
     assert flags.gdal_progress(0.5, "", None) == 0
 
 

@@ -1,4 +1,4 @@
-"""A step held to its wall-time limit and `locate`'s search to its camera's budget, on a fake clock (live 2026-11-12: an hour in `locate`
+"""A step held to its running-time limit and `locate`'s search to its camera's budget, on a fake clock (live 2026-11-12: an hour in `locate`
 on the KH-5 frame DS09065A089MC039 held the computer's queue): the step fails with one clear line, the search crops by the footprint."""
 
 from collections.abc import Callable
@@ -8,6 +8,7 @@ from typing import cast
 import pytest
 from hcm_pipeline.calibrate.chain import Found, FrameSearch
 from hcm_pipeline.contract import SENSOR_SPECS, Errors
+from hcm_pipeline.governor.actuate import Gate
 from hcm_pipeline.jobs import JobContext, RunFlags, StepDeadline, StepTimeLimitError
 from hcm_pipeline.runner import JobRunner, RunOutcome, RunSettings
 from hcm_pipeline.steps import locate
@@ -46,8 +47,8 @@ def test_bad_path_a_step_past_its_limit_fails_the_job_with_one_clear_line(world:
     outcome = JobRunner(seed(world), world.services(), scripted(georef=Scripted("georef", action=stuck)), settings).run()
 
     assert outcome is RunOutcome.FAILED
-    assert dig(world.job(JOB), "error", "code") == Errors.STEP_TIME_LIMIT
-    assert dig(world.job(JOB), "error", "params") == {"step": "georef", "minutes": "45"}
+    assert dig(world.job(JOB), "error", "code") == Errors.STEP_DURATION_LIMIT
+    assert dig(world.job(JOB), "error", "params") == {"step": "georef", "running": "3000", "paused": "0"}
     assert statuses(world)["georef"] == "failed"
 
 
@@ -63,16 +64,47 @@ def test_happy_path_every_step_has_a_limit_and_locate_the_shortest_of_the_long_o
 def test_bad_path_a_deadline_passed_stops_at_the_next_checkpoint_only() -> None:
     now = [0.0]
     flags = RunFlags()
-    flags.enter("place", 0.0, 1.0, StepDeadline("place", 10.0, 10.0, lambda: now[0]))
+    flags.enter("place", 0.0, 1.0, StepDeadline("place", 0.0, 10.0, lambda: now[0]))
     flags.check()
     now[0] = 11.0
 
     with pytest.raises(StepTimeLimitError) as stopped:
         flags.check()
 
-    assert stopped.value.params == {"step": "place", "minutes": "1"}
+    assert stopped.value.params == {"step": "place", "running": "11", "paused": "0"}
     flags.enter("export", 0.0, 1.0)
     flags.check()
+
+
+def test_only_pauses_during_this_step_reduce_its_running_time() -> None:
+    now = [0.0]
+    gate = Gate(lambda: now[0])
+    flags = RunFlags(gate=gate)
+    gate.pause()
+    now[0] = 100
+    flags.enter("place", 0, 1, StepDeadline("place", now[0], 10, lambda: now[0]))
+    now[0] += 200
+    gate.resume()
+    now[0] += 10
+    flags.check()
+    now[0] += 1
+    with pytest.raises(StepTimeLimitError) as stopped:
+        flags.check()
+    assert stopped.value.params == {"step": "place", "running": "11", "paused": "200"}
+
+
+def test_wall_ceiling_ends_a_continuous_pause() -> None:
+    now = [0.0]
+    gate = Gate(lambda: now[0])
+    flags = RunFlags(gate=gate)
+    deadline = StepDeadline("place", 0, 60, lambda: now[0])
+    flags.enter("place", 0, 1, deadline)
+    gate.pause()
+    now[0] = deadline.wall_limit() + 1
+    assert flags.gdal_progress(0.5, "", None) == 0
+    with pytest.raises(StepTimeLimitError) as stopped:
+        flags.check()
+    assert stopped.value.params == {"step": "place", "running": "0", "paused": "604801"}
 
 
 def _budget(world: PipelineWorld, seconds: float) -> tuple[SearchBudget, list[int]]:

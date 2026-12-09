@@ -108,7 +108,7 @@ def test_happy_path_the_heartbeat_reads_a_release_and_a_cancel_still_wins() -> N
 def test_bad_path_the_run_flags_release_only_when_nothing_else_stops_the_run(
     stop: bool, release: bool, expected: type[RunStoppedError] | None
 ) -> None:
-    flags = RunFlags(lambda: stop, lambda _waiting: 0.0, lambda: release)
+    flags = RunFlags(lambda: stop, asked_to_release=lambda: release)
 
     assert flags.stopping is expected
     if expected is not None:

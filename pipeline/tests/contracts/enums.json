@@ -322,6 +322,7 @@
         "apiError.imagery.referenceUnavailable",
         "apiError.imagery.refineRefused",
         "apiError.imagery.refineUnmeasured",
+        "apiError.imagery.stepDurationLimit",
         "apiError.imagery.stepTimeLimit",
         "apiError.imagery.stitchedTooLarge",
         "apiError.imagery.tooFewGcps",

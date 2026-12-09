@@ -133,7 +133,7 @@ VERSION_FILES: Final = (
 )
 LEASE_SECONDS: Final = 600
 HEARTBEAT_SECONDS: Final = 60
-# Each step's wall-time limit (live 2026-11-12: an hour in `locate` on a KH-5 frame held the computer's whole queue). Generous: a step
+# Each step's running-time limit (live 2026-11-12: an hour in `locate` on a KH-5 frame held the computer's whole queue). Generous: a step
 # past it fails at its next checkpoint (`StepTimeLimitError`); `RunSettings.step_limits` overrides them (tests, a slow computer).
 DEFAULT_STEP_LIMIT_SECONDS: Final = 3 * 3600
 STEP_LIMIT_SECONDS: Final[Mapping[str, int]] = {"locate": 45 * 60, "place": 4 * 3600, "align": 4 * 3600, "merge": 4 * 3600}
@@ -303,6 +303,7 @@ class Errors:
     STITCHED_TOO_LARGE: Final = "apiError.imagery.stitchedTooLarge"
     # An archive maps' join whose parts share no seam on the ground (finding of 2026-11-14).
     JOIN_MAPS_APART: Final = "apiError.imagery.joinMapsApart"
+    STEP_DURATION_LIMIT: Final = "apiError.imagery.stepDurationLimit"
     STEP_TIME_LIMIT: Final = "apiError.imagery.stepTimeLimit"
     # M16: a refine that renders nothing ends declined with one of these (`jobs.DeclinedError`).
     NOT_IMPROVED: Final = "apiError.imagery.notImproved"

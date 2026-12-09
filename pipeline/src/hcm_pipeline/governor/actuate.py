@@ -5,7 +5,8 @@
 - At each change, `apply_budget`: GDAL's thread count (also the tile step's `num-threads` and the rim's compression), its block cache
   and the warp's memory (`rasters.warp_memory_mb` takes the least of it and the machine's), and OpenCV's threads.
 - `Gate`: paused, a running step's next checkpoint or GDAL progress call waits until the profile allows work again. Its memory stays
-  held, its processor time drops to nothing, and the time it waited is added to the step's time limit (`jobs.RunFlags`).
+  held, its processor time drops to nothing, and the gate measures every closed interval for the step's running-time limit
+  (`jobs.RunFlags`).
 - Outside: the starter (`hcm-worker.sh`, `.bat`) runs `docker update --cpus <threads>` when the budget's threads change; the cgroup's
   `cpu.max` the probe reads back is the proof it took.
 """
@@ -84,27 +85,38 @@ class Gate:
         self._open = threading.Event()
         self._open.set()
         self._clock = clock
+        self._lock = threading.Lock()
+        self._closed_at: float | None = None
+        self._closed_seconds = 0.0
 
     @property
     def paused(self) -> bool:
         return not self._open.is_set()
 
     def pause(self) -> None:
-        if not self.paused:
-            LOG.info("the worker pauses: the running step waits until this computer has room again")
-        self._open.clear()
+        with self._lock:
+            if self._closed_at is None:
+                self._closed_at = self._clock()
+                self._open.clear()
+                LOG.info("the worker pauses: the running step waits until this computer has room again")
 
     def resume(self) -> None:
-        if self.paused:
-            LOG.info("the worker resumes")
-        self._open.set()
+        with self._lock:
+            if self._closed_at is not None:
+                self._closed_seconds += self._clock() - self._closed_at
+                self._closed_at = None
+                self._open.set()
+                LOG.info("the worker resumes")
 
-    def hold(self, stopping: Callable[[], bool]) -> float:
-        """Seconds waited at the gate (0 when it was open)."""
-        started = self._clock()
+    def paused_seconds(self) -> float:
+        """Cumulative closed time, including the current pause, shared by every checkpoint."""
+        with self._lock:
+            current = 0.0 if self._closed_at is None else self._clock() - self._closed_at
+            return self._closed_seconds + current
+
+    def hold(self, stopping: Callable[[], bool]) -> None:
         while self.paused and not stopping():
             self._open.wait(WAIT_S)
-        return self._clock() - started
 
 
 # The process's gate: the worker's governor closes it, every run's checkpoints wait at it.

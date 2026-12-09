@@ -10,7 +10,7 @@ with `ctx.report_bytes` (finding 55 of 2026-11-01: a long download looked stuck)
 
 import threading
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final, Protocol
 
@@ -21,7 +21,7 @@ from hcm_pipeline.calibrate.ports import NullProposalMatcher, ProposalMatcher
 from hcm_pipeline.config import Config
 from hcm_pipeline.contract import Errors
 from hcm_pipeline.documents import Version
-from hcm_pipeline.governor.actuate import GATE
+from hcm_pipeline.governor.actuate import GATE, Gate
 from hcm_pipeline.joblog import JobLog
 from hcm_pipeline.model import Job, Record, Timestamp, stamp
 from hcm_pipeline.objects import ObjectInfo, ObjectStore
@@ -60,28 +60,30 @@ class NoRoomError(StepFailedError):
 
 
 class StepTimeLimitError(StepFailedError):
-    """A step ran past its wall-time limit (`contract.STEP_LIMIT_SECONDS`): raised at its next checkpoint, so the job fails with one
-    clear line instead of holding the computer's queue (live 2026-11-12: an hour in `locate` on a KH-5 frame)."""
+    """A checkpoint found the running-time or wall-clock ceiling exceeded."""
 
-    def __init__(self, step: str, limit_seconds: float) -> None:
-        minutes = max(1, round(limit_seconds / 60))
+    def __init__(self, step: str, running: float, paused: float) -> None:
+        ran, held = round(running), round(paused)
         super().__init__(
-            Errors.STEP_TIME_LIMIT, f"the step {step} ran longer than {minutes} min and was stopped", {"step": step, "minutes": minutes}
+            Errors.STEP_DURATION_LIMIT,
+            f"step {step} reached its time limit after running for {ran} s and pausing for {held} s",
+            {"step": step, "running": ran, "paused": held},
         )
         self.step = step
 
 
 @dataclass(frozen=True)
 class StepDeadline:
-    """When the running step must stop: `limit_seconds` after it started, read on `clock` (seconds)."""
-
     step: str
-    ends_at: float
+    started_at: float
     limit_seconds: float
     clock: Callable[[], float]
 
-    def passed(self) -> bool:
-        return self.clock() > self.ends_at
+    def elapsed(self) -> float:
+        return max(0.0, self.clock() - self.started_at)
+
+    def wall_limit(self) -> float:
+        return max(7 * 24 * 3600, 2 * self.limit_seconds)
 
 
 class DeclinedError(StepFailedError):
@@ -163,12 +165,13 @@ class RunFlags:
     def __init__(
         self,
         asked_to_stop: Callable[[], bool] = lambda: False,
-        hold: Callable[[Callable[[], bool]], float] = GATE.hold,
+        gate: Gate = GATE,
         asked_to_release: Callable[[], bool] = lambda: False,
     ) -> None:
         self._lock = threading.Lock()
         # The governor's gate (docs/research/M26-governor.md §4): while this computer has no room, a checkpoint waits here.
-        self._hold = hold
+        self._gate = gate
+        self._pause_baseline = 0.0
         self._stop: type[RunStoppedError] | None = None
         self._interrupted = False
         # The local worker's stop (M7): a signal it took before the run's own handler was in place counts too.
@@ -181,6 +184,7 @@ class RunFlags:
         self.step_weight = 0.0
         self.step_fraction = 0.0
         self.deadline: StepDeadline | None = None
+        self.gdal_timeout: StepTimeLimitError | None = None
 
     def raise_flag(self, stop: type[RunStoppedError]) -> None:
         with self._lock:
@@ -205,26 +209,33 @@ class RunFlags:
         return ReleasedRunError if self._asked_to_release() else None
 
     def _held(self) -> None:
-        """Waits at the governor's gate while it is closed; the time waited is added to the step's time limit."""
-        waited = self._hold(lambda: self.stopping is not None)
+        self._gate.hold(lambda: self.stopping is not None or self._time_error() is not None)
+
+    def _time_error(self) -> StepTimeLimitError | None:
         deadline = self.deadline
-        if waited > 0 and deadline is not None:
-            self.deadline = replace(deadline, ends_at=deadline.ends_at + waited)
+        if deadline is None:
+            return None
+        elapsed = deadline.elapsed()
+        paused = min(elapsed, self._gate.paused_seconds() - self._pause_baseline)
+        running = elapsed - paused
+        if running > deadline.limit_seconds or elapsed > deadline.wall_limit():
+            return StepTimeLimitError(deadline.step, running, paused)
+        return None
 
     def check(self) -> None:
         self._held()
         stop = self.stopping
         if stop is not None:
             raise stop(f"the run stops: {stop.__name__}")
-        deadline = self.deadline
-        if deadline is not None and deadline.passed():
-            raise StepTimeLimitError(deadline.step, deadline.limit_seconds)
+        if error := self._time_error():
+            raise error
 
     def gdal_progress(self, complete: float, _message: str, _data: object) -> int:
         """GDAL's progress callback: 0 makes GDAL stop (and raise) when the run must stop."""
         self.progress_within(complete)
         self._held()
-        return GDAL_ABORT if self.stopping is not None else GDAL_CONTINUE
+        self.gdal_timeout = self._time_error()
+        return GDAL_ABORT if self.stopping is not None or self.gdal_timeout is not None else GDAL_CONTINUE
 
     def progress_within(self, fraction: float) -> None:
         """How far the running step is (0 to 1): the heartbeat adds that share of its weight to the job's progress."""
@@ -234,6 +245,8 @@ class RunFlags:
     def enter(self, step: str, base: float, weight: float, deadline: StepDeadline | None = None) -> None:
         with self._lock:
             self.step, self.base_progress, self.step_weight, self.step_fraction = step, base, weight, 0.0
+            self._pause_baseline = self._gate.paused_seconds()
+            self.gdal_timeout = None
             self.deadline = deadline
 
     @property
