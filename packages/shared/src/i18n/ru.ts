@@ -190,6 +190,7 @@ export const ru: Messages = {
     'poi.media.ground': 'Снаружи',
     'poi.media.interior': 'Интерьер',
     'poi.openMap': 'Показать план на карте: {title}',
+    'poi.hideMap': 'Скрыть план с карты: {title}',
     'poi.facts': 'О месте',
     'poi.facts.architects': 'Архитектор',
     'poi.facts.built': 'Построено',

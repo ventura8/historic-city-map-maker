@@ -186,6 +186,7 @@ export const hu: Messages = {
     'poi.media.ground': 'Külső',
     'poi.media.interior': 'Belső',
     'poi.openMap': 'Tervrajz megjelenítése a térképen: {title}',
+    'poi.hideMap': 'Alaprajz elrejtése a térképről: {title}',
     'poi.facts': 'A helyről',
     'poi.facts.architects': 'Építész',
     'poi.facts.built': 'Épült',

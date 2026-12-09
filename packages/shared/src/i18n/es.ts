@@ -187,6 +187,7 @@ export const es: Messages = {
     'poi.media.ground': 'Exteriores',
     'poi.media.interior': 'Interiores',
     'poi.openMap': 'Mostrar el plano en el mapa: {title}',
+    'poi.hideMap': 'Ocultar el plano del mapa: {title}',
     'poi.facts': 'Sobre el lugar',
     'poi.facts.architects': 'Arquitecto',
     'poi.facts.built': 'Construido',

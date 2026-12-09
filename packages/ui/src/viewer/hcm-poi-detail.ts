@@ -46,6 +46,11 @@ export const HCM_POI_DETAIL_TAG = 'hcm-poi-detail';
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 /** M17 §12: the viewer-internal event asking to show a place's map (switched on, at its year, fitted). */
+/** Takes the place's plan off the map (the store's `toggleOverlay` of the plan, off). */
+function planHideEvent(id: string): CustomEvent<{ readonly id: string; readonly visible: boolean }> {
+    return new CustomEvent('hcm-overlay-visibility', { bubbles: true, composed: true, detail: { id, visible: false } });
+}
+
 function layerShowEvent(layerId: string): CustomEvent<{ readonly layerId: string }> {
     return new CustomEvent('hcm-layer-show', { bubbles: true, composed: true, detail: { layerId } });
 }
@@ -350,19 +355,17 @@ export class HcmPoiDetail extends LitElement {
 
     #map(layer: Layer): TemplateResult {
         const title = localized(layer.label, this.locale);
-        const action = translate(this.locale, 'poi.openMap', { title });
-        const show = (): void => {
-            this.dispatchEvent(layerShowEvent(layer.id));
+        const shown = this.planId === layer.id;
+        const action = translate(this.locale, shown ? 'poi.hideMap' : 'poi.openMap', { title });
+        // A toggle (the owner, 2026-12-09): pressed while the plan is on the map, and a second press hides it.
+        const toggle = (): void => {
+            this.dispatchEvent(shown ? planHideEvent(layer.id) : layerShowEvent(layer.id));
         };
         return html`<li>
-            <button type="button" aria-label=${action} @click=${show}>
+            <button type="button" aria-label=${action} aria-pressed=${shown ? 'true' : 'false'} @click=${toggle}>
                 <hcm-icon name="map"></hcm-icon><span>${title} · ${String(layer.year)}</span>
             </button>
-            ${
-                this.planId === layer.id
-                    ? opacitySlider(this, { ids: [layer.id], percent: Math.round(this.planOpacity * 100), name: title }, this.locale)
-                    : nothing
-            }
+            ${shown ? opacitySlider(this, { ids: [layer.id], percent: Math.round(this.planOpacity * 100), name: title }, this.locale) : nothing}
         </li>`;
     }
 

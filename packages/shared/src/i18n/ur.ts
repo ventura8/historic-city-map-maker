@@ -182,6 +182,7 @@ export const ur: Messages = {
     'poi.media.ground': 'بیرونی',
     'poi.media.interior': 'اندرونی',
     'poi.openMap': 'خاکہ نقشے پر دکھائیں: {title}',
+    'poi.hideMap': 'منصوبہ نقشے سے چھپائیں: {title}',
     'poi.facts': 'مقام کے بارے میں',
     'poi.facts.architects': 'معمار',
     'poi.facts.built': 'تعمیر',

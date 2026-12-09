@@ -183,6 +183,7 @@ export const en: Messages = {
     'poi.media.ground': 'Exterior',
     'poi.media.interior': 'Interior',
     'poi.openMap': 'Show the plan on the map: {title}',
+    'poi.hideMap': 'Hide the plan from the map: {title}',
     'poi.facts': 'About the place',
     'poi.facts.architects': 'Architect',
     'poi.facts.built': 'Built',

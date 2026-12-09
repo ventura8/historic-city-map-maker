@@ -183,6 +183,7 @@ export const hi: Messages = {
     'poi.media.ground': 'बाहरी',
     'poi.media.interior': 'भीतरी',
     'poi.openMap': 'मानचित्र पर प्लान दिखाएँ: {title}',
+    'poi.hideMap': 'मानचित्र से प्लान छिपाएँ: {title}',
     'poi.facts': 'स्थान के बारे में',
     'poi.facts.architects': 'वास्तुकार',
     'poi.facts.built': 'निर्माण',

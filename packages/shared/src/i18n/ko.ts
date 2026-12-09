@@ -188,6 +188,7 @@ export const ko: Messages = {
     'poi.media.ground': '외부',
     'poi.media.interior': '내부',
     'poi.openMap': '지도에 평면도 표시: {title}',
+    'poi.hideMap': '지도에서 평면도 숨기기: {title}',
     'poi.facts': '장소 정보',
     'poi.facts.architects': '건축가',
     'poi.facts.built': '건립',

@@ -91,4 +91,23 @@ describe('place plan links', () => {
         const dimmed = { ...ready, overlays: withOverlayOpacity(ready.overlays, 'plan', 0.4) };
         expect(findOverlay(withFrontLayer(dimmed, 'plan').overlays, 'plan')?.opacity).toBeCloseTo(0.4, 9);
     });
+
+    it('happyPath_aPlanTheManifestStillHasStaysOpenWhenTheManifestLoadsAgain', () => {
+        const open = withFrontLayer(withYear(ready, 1966), 'plan');
+        const hash = decodeHash(encodeViewerHash(open, 'ro'), hashLimits(city));
+        const again = applyDecodedHash(withManifest(open, city), hash).state;
+        expect(again).toMatchObject({ planId: 'plan', selectedPoiId: 'casa-uranus', sheet: 'poi' });
+        const without = manifest({ layers: [layer()] });
+        const dropped = applyDecodedHash(withManifest(open, without), decodeHash(encodeViewerHash(open, 'ro'), hashLimits(without))).state;
+        expect(dropped).toMatchObject({ planId: undefined, selectedPoiId: 'casa-uranus', sheet: 'poi' });
+    });
+
+    it('badPath_anUnknownOrForeignPlanStillOpensItsPlaceWithoutAPlan', () => {
+        const unknown = applyDecodedHash(ready, { legacy: false, place: 'casa-uranus', plan: 'gone' }).state;
+        expect(unknown).toMatchObject({ planId: undefined, selectedPoiId: 'casa-uranus', sheet: 'poi' });
+        const other = manifest({ layers: [layer(), { ...plan, placeIds: ['strada'] }] });
+        const foreign = applyDecodedHash(withManifest(ready, other), { legacy: false, place: 'casa-uranus', plan: 'plan' }).state;
+        expect(foreign).toMatchObject({ planId: undefined, selectedPoiId: 'casa-uranus', sheet: 'poi' });
+        expect(applyDecodedHash(ready, { legacy: false, place: 'missing', plan: 'gone' }).state.sheet).toBe('none');
+    });
 });

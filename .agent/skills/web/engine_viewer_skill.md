@@ -88,4 +88,4 @@ Today's streets (Străzile de azi) in Layers uses the loaded style's road lines 
 
 Map pictures belong to the manifest's `unplaced` list. Use their inclusive dates for the year picker and its lightbox. Keep them out of the location-suggestion gallery and the map's photo source.
 
-Place plans use the manifest layer's existing `placeIds`. Use `timelineLayers` for historical choices and the complete manifest for map sources and place media. The plan's temporary visibility follows its place card.
+Place plans use the manifest layer's existing `placeIds`. Use `timelineLayers` for historical choices and the complete manifest for map sources and place media. The plan's temporary visibility follows its place card. Its card button toggles it (`aria-pressed`, `poi.hideMap` in every viewer catalogue); a link naming an unknown or foreign plan opens the place's card without it.

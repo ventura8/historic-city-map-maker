@@ -183,6 +183,7 @@ export const bn: Messages = {
     'poi.media.ground': 'বাইরের দৃশ্য',
     'poi.media.interior': 'অভ্যন্তরীণ',
     'poi.openMap': 'মানচিত্রে নকশা দেখান: {title}',
+    'poi.hideMap': 'মানচিত্র থেকে নকশা লুকান: {title}',
     'poi.facts': 'স্থানটি সম্পর্কে',
     'poi.facts.architects': 'স্থপতি',
     'poi.facts.built': 'নির্মিত',

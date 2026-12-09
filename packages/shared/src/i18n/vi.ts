@@ -184,6 +184,7 @@ export const vi: Messages = {
     'poi.media.ground': 'Ngoại thất',
     'poi.media.interior': 'Nội thất',
     'poi.openMap': 'Hiển thị sơ đồ trên bản đồ: {title}',
+    'poi.hideMap': 'Ẩn sơ đồ khỏi bản đồ: {title}',
     'poi.facts': 'Về địa điểm',
     'poi.facts.architects': 'Kiến trúc sư',
     'poi.facts.built': 'Xây dựng',

@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 225 | 2516 | 1103 | 1413 | 2450 | 66 | 667 |
+| 225 | 2518 | 1104 | 1414 | 2452 | 66 | 667 |
 
 ## Viewer
 
@@ -478,8 +478,10 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-V80-HAPPY-PLACE-MEDIA` | V80 | happy | A place's sheet lists its media by kind and shows a map on the map | a place with a linked map, a listed photo and an interior photo naming it -> Media chips Maps, Exterior, Interior; the map's button switches it on (pickLayer) and fits its bounds; Interior shows one thumbnail; the photo list gets an Interior filter | functions | exists | `functions/test/publish/assemble.test.ts` |
 | `S-V80-HAPPY-PLAN` | V80 | happy | Open a plan from its place | The plan has a live opacity slider, reopens from its link and disappears when the place closes. | e2e-viewer | exists | `e2e/specs/viewer/place-plan.spec.ts`<br>`e2e/tour/viewer.tour.ts` |
 | `S-V80-HAPPY-PLAN-REOPEN-OPAQUE` | V80 | happy | A plan dragged to 0 and closed reopens at its default opacity | the plan's slider at 0, the place closed and the plan shown again -> the slider is back at its first value and the plan is drawn | e2e-viewer | exists | `e2e/specs/viewer/place-plan.spec.ts` |
+| `S-V80-HAPPY-PLAN-TOGGLE` | V80 | happy | The plan's button is a toggle: pressed while the plan is shown, and it hides it | with the plan shown its button is named Hide the plan and aria-pressed true; pressing it hides the plan and its slider, keeps the place's card open, and the button reads Show the plan with aria-pressed false | e2e-viewer | exists | `e2e/specs/viewer/place-plan.spec.ts` |
 | `S-V80-BAD-NO-MEDIA` | V80 | bad | A place without media shows no Media section | a place with no photos and no layer naming it -> no .media section; a new place resets the chosen chip | e2e-viewer | planned | - |
-| `S-V80-BAD-PLAN` | V80 | bad | Ignore a plan linked to another place | The place card stays closed and the plan is absent from the layer menu. | e2e-viewer | exists | `e2e/specs/viewer/place-plan.spec.ts` |
+| `S-V80-BAD-PLAN` | V80 | bad | A plan linked to a different place stays hidden and the link's place still opens | place=fixture-strada&plan=<another place's plan> -> the place's card opens with no plan slider, the plan is not drawn and the Layers panel does not list it | e2e-viewer | exists | `e2e/specs/viewer/place-plan.spec.ts` |
+| `S-V80-BAD-PLAN-HIDDEN-NOT-RESTORED` | V80 | bad | A plan hidden from its card is gone from the link and not restored on reload | after Hide the plan the link has no plan=, and a reload draws no plan | e2e-viewer | exists | `e2e/specs/viewer/place-plan.spec.ts` |
 | `S-V80-BAD-PLAN-REOPEN-DIMMED` | V80 | bad | A plan dimmed to a value of its own keeps it when shown again | the slider at 1 %, the place closed and the plan shown again -> the slider still says 1 | e2e-viewer | exists | `e2e/specs/viewer/place-plan.spec.ts` |
 | `S-V80-BAD-UNKNOWN-PLACE` | V80 | bad | An unknown place or a map without bounds breaks nothing | the builder drops a placeId the manifest does not list and keeps the photo; a manifest naming an unknown place is refused; a map without bounds or unknown leaves the camera alone | functions | exists | `functions/test/publish/assemble.test.ts` |
 | `S-V81-HAPPY-FACTS` | V81 | happy | A place's facts reach the manifest and its sheet | facts with architect, years, style, floors, height, LMI, uses, addresses and a related place -> the builder copies them (an unlisted related place left out); the sheet's About the place lists each and the related place's button opens it | functions | exists | `functions/test/publish/assemble.test.ts`<br>`packages/shared/test/schemas/place-facts.test.ts` |

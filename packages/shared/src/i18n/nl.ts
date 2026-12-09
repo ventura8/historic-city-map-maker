@@ -186,6 +186,7 @@ export const nl: Messages = {
     'poi.media.ground': 'Buitenkant',
     'poi.media.interior': 'Interieur',
     'poi.openMap': 'Plattegrond op de kaart tonen: {title}',
+    'poi.hideMap': 'Plattegrond op de kaart verbergen: {title}',
     'poi.facts': 'Over de plaats',
     'poi.facts.architects': 'Architecten',
     'poi.facts.built': 'Gebouwd',

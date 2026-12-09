@@ -185,6 +185,7 @@ export const id: Messages = {
     'poi.media.ground': 'Eksterior',
     'poi.media.interior': 'Dalam ruangan',
     'poi.openMap': 'Tampilkan denah pada peta: {title}',
+    'poi.hideMap': 'Sembunyikan denah dari peta: {title}',
     'poi.facts': 'Tentang tempat ini',
     'poi.facts.architects': 'Arsitek',
     'poi.facts.built': 'Dibangun',

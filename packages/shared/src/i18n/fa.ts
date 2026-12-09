@@ -183,6 +183,7 @@ export const fa: Messages = {
     'poi.media.ground': 'نمای بیرونی',
     'poi.media.interior': 'داخلی',
     'poi.openMap': 'نمایش طرح روی نقشه: {title}',
+    'poi.hideMap': 'پنهان کردن طرح از نقشه: {title}',
     'poi.facts': 'درباره این مکان',
     'poi.facts.architects': 'معمار',
     'poi.facts.built': 'ساخته‌شده',

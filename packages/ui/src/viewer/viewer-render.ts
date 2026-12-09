@@ -295,6 +295,7 @@ function photoSheet(view: ViewerView, ready: Ready, placement: Placement, handle
         .thumbnail=${thumbnail}
         .planId=${ready.state.planId}
         .planOpacity=${planOpacity(ready.state)}
+        @hcm-overlay-visibility=${handlers.onOverlayVisibility}
         @hcm-overlay-opacity=${handlers.onOverlayOpacity}
         .layers=${ready.manifest.layers}
         .photos=${ready.manifest.photos}

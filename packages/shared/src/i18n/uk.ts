@@ -186,6 +186,7 @@ export const uk: Messages = {
     'poi.media.ground': 'Зовні',
     'poi.media.interior': 'Інтер’єр',
     'poi.openMap': 'Показати план на мапі: {title}',
+    'poi.hideMap': 'Сховати план з мапи: {title}',
     'poi.facts': 'Про місце',
     'poi.facts.architects': 'Архітектор',
     'poi.facts.built': 'Збудовано',

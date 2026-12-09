@@ -189,6 +189,7 @@ export const it: Messages = {
     'poi.media.ground': 'Esterno',
     'poi.media.interior': 'Interno',
     'poi.openMap': 'Mostra la pianta sulla mappa: {title}',
+    'poi.hideMap': 'Nascondi la pianta dalla mappa: {title}',
     'poi.facts': 'Sul luogo',
     'poi.facts.architects': 'Architetto',
     'poi.facts.built': 'Costruito',

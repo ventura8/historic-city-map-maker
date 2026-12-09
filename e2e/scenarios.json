@@ -27594,11 +27594,11 @@
             "behaviour": "V80",
             "area": "viewer",
             "path": "bad",
-            "title": "Ignore a plan linked to another place",
-            "asserts": "The place card stays closed and the plan is absent from the layer menu.",
+            "title": "A plan linked to a different place stays hidden and the link's place still opens",
+            "asserts": "place=fixture-strada&plan=<another place's plan> -> the place's card opens with no plan slider, the plan is not drawn and the Layers panel does not list it",
             "tier": "e2e-viewer",
             "status": "exists",
-            "notes": "Test: e2e/specs/viewer/place-plan.spec.ts."
+            "notes": "Test: e2e/specs/viewer/place-plan.spec.ts. 2026-12-09: the place opens without the plan (the owner's decision)."
         },
         {
             "id": "S-V80-HAPPY-PLAN",
@@ -27665,6 +27665,28 @@
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "2026-12-09, review of 513c24975 (lesson 912). Tests: e2e/specs/viewer/place-plan.spec.ts; packages/engine/test/core/deep-link-places.test.ts, packages/shared/test/overlays/model.test.ts."
+        },
+        {
+            "id": "S-V80-HAPPY-PLAN-TOGGLE",
+            "behaviour": "V80",
+            "area": "viewer",
+            "path": "happy",
+            "title": "The plan's button is a toggle: pressed while the plan is shown, and it hides it",
+            "asserts": "with the plan shown its button is named Hide the plan and aria-pressed true; pressing it hides the plan and its slider, keeps the place's card open, and the button reads Show the plan with aria-pressed false",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "2026-12-09, the owner's decisions on the place-plan review. Tests: e2e/specs/viewer/place-plan.spec.ts; packages/ui/test/viewer/hcm-poi-detail.test.ts, packages/engine/test/core/deep-link-places.test.ts."
+        },
+        {
+            "id": "S-V80-BAD-PLAN-HIDDEN-NOT-RESTORED",
+            "behaviour": "V80",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A plan hidden from its card is gone from the link and not restored on reload",
+            "asserts": "after Hide the plan the link has no plan=, and a reload draws no plan",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "2026-12-09, the owner's decisions on the place-plan review. Tests: e2e/specs/viewer/place-plan.spec.ts; packages/ui/test/viewer/hcm-poi-detail.test.ts, packages/engine/test/core/deep-link-places.test.ts."
         },
         {
             "id": "S-A198-HAPPY-PHOTO-PLACES",

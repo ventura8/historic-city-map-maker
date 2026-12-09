@@ -327,3 +327,39 @@ describe('<hcm-poi-detail> media (M17 §12)', () => {
         expect(shadowQueryAll(element, '.maps button')).toHaveLength(1);
     });
 });
+
+describe('<hcm-poi-detail> the plan button (2026-12-09)', () => {
+    beforeAll(() => {
+        defineKitDoubles();
+        defineHcmPoiDetail();
+    });
+
+    afterEach(() => {
+        document.body.replaceChildren();
+    });
+
+    it('happyPath_theShownPlansButtonIsPressedAndHidesIt', async () => {
+        const place = poi('casa-uranus');
+        const layer = MANIFEST.layers[0];
+        if (layer === undefined) {
+            throw new Error('fixture');
+        }
+        const element = await detail({ poi: place, layers: [{ ...layer, placeIds: [place.id] }], planId: layer.id, locale: 'en' });
+        const button = page.getByRole('button', { name: `Hide the plan from the map: ${layer.label.en}` });
+        await expect.element(button).toHaveAttribute('aria-pressed', 'true');
+        const events = recordEvents(element, 'hcm-overlay-visibility');
+        await button.click();
+        expect(events).toEqual([{ type: 'hcm-overlay-visibility', detail: { id: layer.id, visible: false } }]);
+    });
+
+    it('badPath_aPlanNotShownIsNotPressedAndShowsIt', async () => {
+        const place = poi('casa-uranus');
+        const layer = MANIFEST.layers[0];
+        if (layer === undefined) {
+            throw new Error('fixture');
+        }
+        await detail({ poi: place, layers: [{ ...layer, placeIds: [place.id] }], locale: 'en' });
+        const button = page.getByRole('button', { name: `Show the plan on the map: ${layer.label.en}` });
+        await expect.element(button).toHaveAttribute('aria-pressed', 'false');
+    });
+});
