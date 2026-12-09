@@ -3,13 +3,15 @@ import type { ResolutionConcern } from './schemas/imagery-archive.js';
 export { RESOLUTION_CONCERNS } from './schemas/imagery-archive.js';
 
 /** Ground resolution of a 256-pixel Web Mercator tile at zoom zero, in metres per pixel. */
-const EQUATOR_MPP = 156543.03;
+const EQUATOR_MPP = (2 * Math.PI * 6378137) / 256;
+const MAX_PIXEL_RATIO = 1.25;
 
 export function supportedMaxZoom(groundMpp: number, lat: number): number | null {
     if (!Number.isFinite(groundMpp) || groundMpp <= 0 || !Number.isFinite(lat) || Math.abs(lat) >= 90) {
         return null;
     }
-    return Math.floor(Math.log2(EQUATOR_MPP * Math.cos((lat * Math.PI) / 180)) - Math.log2(groundMpp));
+    const zoomZero = EQUATOR_MPP * Math.cos((lat * Math.PI) / 180);
+    return Math.min(22, Math.ceil(Math.log2(zoomZero) - Math.log2(groundMpp) - Math.log2(MAX_PIXEL_RATIO)));
 }
 
 export function maxzoomShortfall(layerMaxzoom: number, supported: number | null): boolean {

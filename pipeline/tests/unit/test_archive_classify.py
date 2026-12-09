@@ -260,7 +260,7 @@ def test_happy_path_a_1_500_plan_at_300_dpi_gets_zoom_19_under_the_2_gb_budget()
 
     whole = encoding.estimate(284e6, encoding.resolution_zoom(gsd, 44.43), "lineart", 4545, 44.43)
 
-    assert encoding.resolution_zoom(gsd, 44.43) == 21
+    assert encoding.resolution_zoom(gsd, 44.43) == 22
     assert whole.maxzoom == 19
     assert 0.5e9 < whole.tiles_bytes < 2e9
     assert encoding.ground_m_per_px(None, 500) is None
@@ -331,3 +331,11 @@ def test_bad_path_a_permission_nobody_granted_or_a_copyright_mark_never_publishe
     assert (oltean["action"], oltean["reason"], oltean_rights["state"]) == ("skip", "do-not-publish", "do-not-publish")
     ordered = report.report_of(classify.classify(bucharest()).series, [], context).series
     assert ordered[-1]["title"] == "harta București 1939"
+
+
+@pytest.mark.parametrize(
+    ("latitude", "gsd", "expected"),
+    [(44.43, 0.429, 18), (0, 0.429, 19), (-60, 0.429, 18), (0, 0.96, 17), (0, 0.95, 18), (0, 1000, 10), (0, 0.001, 22), (44.43, 0.03, 22)],
+)
+def test_archive_tile_zoom_matches_the_native_ground_pixel(latitude: float, gsd: float, expected: int) -> None:
+    assert encoding.resolution_zoom(gsd, latitude) == expected

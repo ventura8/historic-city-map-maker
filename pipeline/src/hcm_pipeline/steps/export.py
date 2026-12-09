@@ -196,6 +196,7 @@ class ExportStep:
         preview = gdal_step(ctx, lambda: write_preview(warped, ctx.local("preview.png")), "write the preview")
         preview_info = ctx.publish(preview, ctx.version_file("preview.png"), "image/png")
         publish_align(ctx, ctx.stage(ctx.work_file("warped.tif"), "warped.tif"))
+        # Both pixel sizes are in EPSG:3857 metres, so the ground-scale factors cancel.
         native = resolution_zoom(warped.grid.resolution, 0.0) if ctx.version.origin == "archive" else warped.zoom
         minzoom, maxzoom = zooms(ctx.version, native)
         output = OutputInfo(

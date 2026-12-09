@@ -223,7 +223,7 @@ def test_happy_path_the_reports_parts_and_the_suggestions_are_well_formed(world:
     assert made["pairs"][0]["score"] == 1.0
     assert placed["paperTransparent"] is False
     assert placed["measuredPct"] == 100.0
-    assert resolution_of({"maxzoom": 25}) == pytest.approx(156_543.03392804097 / 2**21)
+    assert resolution_of({"maxzoom": 25}) == pytest.approx(156_543.03392804097 / 2**22)
     assert series_of(ctx).paper_transparent is False
     assert dpi_of(write_geotiff(tmp_path / "plain.tif", GeoTiff([numpy.zeros((4, 4), numpy.uint8)], None))) is None
 

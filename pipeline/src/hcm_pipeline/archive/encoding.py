@@ -2,7 +2,8 @@
 
 `lineart` (1-bit or two-tone scans): lossless WebP with a palette, nearest at the deepest zoom, the paper made transparent; `grey`: lossy
 WebP as today; `colour`: lossy WebP in RGB. The maximum zoom follows the scan's ground resolution, `gsd = 25.4 mm / dpi x scale`, then
-`zRes = floor(log2(156543.03 x cos(lat) / gsd))`, lowered until the estimated tiles fit `ARCHIVE_SERIES_MAX_BYTES`, and never past 21.
+`zRes = ceil(log2(156543.03 x cos(lat) / (1.25 x gsd)))`, lowered until the estimated tiles fit
+`ARCHIVE_SERIES_MAX_BYTES`, and never past 22 (Mapbox raster tiles end there; building plans at 0.03 m a pixel need it).
 """
 
 import math
@@ -15,8 +16,9 @@ from hcm_pipeline.archive.model import ARCHIVE_SERIES_MAX_BYTES, Probe
 from hcm_pipeline.geo import ZOOM0_RESOLUTION_M
 
 EQUATOR_M_PER_PX: Final = ZOOM0_RESOLUTION_M
+MAX_PIXEL_RATIO: Final = 1.25
 INCH_M: Final = 0.0254
-MAX_ZOOM: Final = 21
+MAX_ZOOM: Final = 22
 # 2026-11-24: a redraw from the originals goes as deep as about two scan pixels an output pixel, never past 20.
 REDRAW_MAX_ZOOM: Final = 20
 SCAN_PX_PER_OUTPUT_PX: Final = 2
@@ -53,8 +55,9 @@ def ground_m_per_px(dpi: float | None, scale: int | None) -> float | None:
 
 
 def resolution_zoom(gsd: float, latitude: float) -> int:
-    """The deepest zoom whose pixel is no smaller than the scan's own, at most 21."""
-    return min(MAX_ZOOM, max(MIN_ZOOM, math.floor(math.log2(EQUATOR_M_PER_PX * math.cos(math.radians(latitude)) / gsd))))
+    """The first archive zoom whose tile pixel is at most 25% coarser than the scan pixel."""
+    zoom_zero = EQUATOR_M_PER_PX * math.cos(math.radians(latitude))
+    return min(MAX_ZOOM, max(MIN_ZOOM, math.ceil(math.log2(zoom_zero / (MAX_PIXEL_RATIO * gsd)))))
 
 
 @dataclass(frozen=True)

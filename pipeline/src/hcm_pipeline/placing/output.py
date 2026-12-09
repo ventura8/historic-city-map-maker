@@ -24,7 +24,7 @@ from hcm_pipeline.placing.replace_guard import OFF_PLACE, guard_note, raster_box
 from hcm_pipeline.store import DELETE
 
 DEFAULT_MAXZOOM: Final = 18
-ARCHIVE_MAX_ZOOM: Final = 21
+ARCHIVE_MAX_ZOOM: Final = 22
 JUNCTIONS: Final = "junctions"
 LAYOUT_ANSWER: Final = "layoutAnswer"
 # The owner's pairs (`placing/owner.py`): their call, never the replacing guard's.
@@ -39,7 +39,7 @@ def param_int(params: Mapping[str, object], name: str, default: int | None = Non
 
 
 def resolution_of(params: Mapping[str, object]) -> float:
-    """The series' Mercator metres per pixel: its `maxzoom`'s (18 when the job has none), never deeper than 21."""
+    """The series' Mercator metres per pixel: its `maxzoom`'s (18 when the job has none), never deeper than 22."""
     zoom = min(ARCHIVE_MAX_ZOOM, param_int(params, "maxzoom", DEFAULT_MAXZOOM) or DEFAULT_MAXZOOM)
     return zoom_resolution(zoom)
 

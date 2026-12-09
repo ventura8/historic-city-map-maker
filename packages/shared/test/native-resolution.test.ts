@@ -4,8 +4,12 @@ import { maxzoomShortfall, rasterMaxZoom, supportedMaxZoom } from '../src/native
 
 describe('native ground resolution', () => {
     it('uses latitude and allows one zoom level of rounding', () => {
-        expect(supportedMaxZoom(1, 44.43)).toBe(16);
+        expect(supportedMaxZoom(1, 44.43)).toBe(17);
+        expect(supportedMaxZoom(0.429, 44.43)).toBe(18);
         expect(rasterMaxZoom(1)).toBe(17);
+        // A building plan at 0.03 m a pixel (Hotel Dunărea) holds detail down to z22, Mapbox's last raster zoom; nothing goes deeper.
+        expect(supportedMaxZoom(0.03, 44.43)).toBe(22);
+        expect(supportedMaxZoom(0.001, 44.43)).toBe(22);
         expect(maxzoomShortfall(15, 16)).toBe(false);
         expect(maxzoomShortfall(14, 16)).toBe(true);
         expect(maxzoomShortfall(0, 2)).toBe(true);
