@@ -183,9 +183,20 @@ export function area(state: PoisViewState = poisState(), answers: Partial<Record
 /** Mounts the places page at `#/pois/<params>` over an app whose places store is `store`; `width` in CSS px. */
 export async function poisPage(
     store: PoisArea | null,
-    options: { readonly params?: readonly string[]; readonly width?: number; readonly locale?: 'ro' | 'en' } = {},
+    options: {
+        readonly params?: readonly string[];
+        readonly width?: number;
+        readonly locale?: 'ro' | 'en';
+        readonly revoked?: boolean;
+    } = {},
 ): Promise<{ readonly app: FakeAdminApp; readonly element: HTMLElement }> {
-    const app = new FakeAdminApp(adminState({ route: { id: 'pois', params: options.params ?? [] }, locale: options.locale ?? 'en' }));
+    const app = new FakeAdminApp(
+        adminState({
+            route: { id: 'pois', params: options.params ?? [] },
+            locale: options.locale ?? 'en',
+            revoked: options.revoked === true,
+        }),
+    );
     app.areas.pois = store;
     const element = document.createElement('hcm-pois-page') as HTMLElement & { app: unknown; state: unknown };
     element.app = app;

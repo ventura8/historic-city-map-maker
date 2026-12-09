@@ -46,14 +46,35 @@ function preview(locale: UiLocale, icon: IconRecord | undefined): TemplateResult
         ${noneYet(locale, icon)}`;
 }
 
-function chosen(context: SectionContext, event: Event): void {
-    const input = event.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
+function acceptFile(context: SectionContext, file: File | undefined): void {
     if (file !== undefined) {
         void readIcon(file).then((read) => {
             sendIcon(context, read);
         });
+    }
+}
+
+function chosen(context: SectionContext, event: Event): void {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    acceptFile(context, file);
+}
+
+function over(event: DragEvent): void {
+    event.preventDefault();
+    (event.currentTarget as HTMLElement).setAttribute('data-over', '');
+}
+
+function leave(event: Event): void {
+    (event.currentTarget as HTMLElement).removeAttribute('data-over');
+}
+
+function dropped(context: SectionContext, event: DragEvent): void {
+    event.preventDefault();
+    (event.currentTarget as HTMLElement).removeAttribute('data-over');
+    if (!context.view.icon.busy && !context.readOnly) {
+        acceptFile(context, event.dataTransfer?.files[0]);
     }
 }
 
@@ -88,10 +109,12 @@ function actions(context: SectionContext, custom: boolean): TemplateResult {
                     : nothing
             }
             <input
-                class="file-input"
+                class="file-input visually-hidden"
                 type="file"
+                tabindex="-1"
+                aria-hidden="true"
                 accept=${ICON_ACCEPT}
-                hidden
+                ?disabled=${busy}
                 @change=${(event: Event) => {
                     chosen(context, event);
                 }}
@@ -112,7 +135,15 @@ export function iconSection(context: SectionContext): TemplateResult {
     const { locale } = context;
     const icon = context.view.city.doc?.data.icon;
     return html`<h2 tabindex="-1" data-detail-heading>${sectionRowTexts(locale, 'icon').title}</h2>
-        <section class="group" data-section="icon">
+        <section
+            class="group"
+            data-section="icon"
+            @dragover=${over}
+            @dragleave=${leave}
+            @drop=${(event: DragEvent) => {
+                dropped(context, event);
+            }}
+        >
             <p class="note">${contentText(locale, 'adminContent.settings.icon.intro')}</p>
             ${preview(locale, icon)} ${actions(context, icon?.source === 'custom')} ${status(context)}
             <p class="note">${contentText(locale, 'adminContent.settings.icon.cache')}</p>

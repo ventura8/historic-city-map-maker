@@ -65,9 +65,12 @@ function chooser(locale: UiLocale, handlers: UploadHandlers): TemplateResult {
     >
         <p>${contentText(locale, 'adminContent.imagery.upload.drop')}</p>
         <input
+            class="visually-hidden"
             type="file"
-            hidden
+            tabindex="-1"
+            aria-hidden="true"
             accept=".tif,.tiff,image/tiff"
+            ?disabled=${handlers.readOnly}
             @change=${(event: Event) => {
                 picked(event, handlers);
             }}

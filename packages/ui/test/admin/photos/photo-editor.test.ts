@@ -13,7 +13,7 @@ import { area, editor, files, photosState, VALUE, type PhotosArea } from './fixt
 
 async function editorOf(
     state: PhotoEditorPort,
-    options: { locale?: 'ro' | 'en'; mapReady?: boolean } = {},
+    options: { locale?: 'ro' | 'en'; mapReady?: boolean; readOnly?: boolean } = {},
 ): Promise<{ element: HcmAdminPhotoEditor; photos: PhotosArea }> {
     const photos = area(photosState({ editor: state }));
     const element = await mount<HcmAdminPhotoEditor>(
@@ -22,6 +22,7 @@ async function editorOf(
             .intents=${photos.intents}
             .locale=${options.locale ?? 'en'}
             ?map-ready=${options.mapReady === true}
+            .readOnly=${options.readOnly === true}
         ></hcm-admin-photo-editor>`,
         900,
     );
@@ -434,6 +435,33 @@ describe('<hcm-admin-photo-editor>: the image', () => {
         const { element } = await editorOf(editor(overrides));
 
         expect(deepText(element)).toContain(text);
+    });
+
+    it('happyPath_editorFileInputsAreLabelledAndAcceptDragAndDrop', async () => {
+        const { element, photos } = await editorOf(editor());
+        const fileInput = deep(element, '.file-input') as HTMLInputElement;
+        const versionInput = deep(element, '.version-input') as HTMLInputElement;
+        const form = deep(element, '.pane.form');
+        const transfer = new DataTransfer();
+        transfer.items.add(new File(['img'], 'new.jpg', { type: 'image/jpeg' }));
+
+        expect(fileInput.hidden).toBe(false);
+        expect(fileInput.getAttribute('aria-hidden')).toBe('true');
+        expect(fileInput.tabIndex).toBe(-1);
+        expect(versionInput.hidden).toBe(false);
+        expect(versionInput.getAttribute('aria-hidden')).toBe('true');
+        expect(versionInput.tabIndex).toBe(-1);
+
+        form.dispatchEvent(new DragEvent('dragover', { dataTransfer: transfer, cancelable: true }));
+        expect(form.hasAttribute('data-over')).toBe(true);
+        form.dispatchEvent(new DragEvent('dragleave'));
+        expect(form.hasAttribute('data-over')).toBe(false);
+        form.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, cancelable: true }));
+        expect(photos.calls.filter((call) => call.startsWith('replaceImage'))).toHaveLength(1);
+
+        const ro = await editorOf(editor(), { readOnly: true });
+        deep(ro.element, '.pane.form').dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, cancelable: true }));
+        expect(ro.photos.calls).toEqual([]);
     });
 });
 

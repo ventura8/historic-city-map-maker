@@ -137,6 +137,34 @@ describe('<hcm-settings-page> browser tab icon', () => {
 
         expect(settings.named('setIcon')).toEqual([]);
     });
+
+    it('happyPath_iconFileInputIsLabelledAndAcceptsDragAndDrop', async () => {
+        const settings = area(iconState(undefined));
+        const { element } = await page('settings', settings, { params: ['icon'] });
+        const input = deep(element, 'input[type="file"]') as HTMLInputElement;
+        const section = deep(element, '[data-section="icon"]');
+        const files = new DataTransfer();
+        files.items.add(new File(['<svg xmlns="http://www.w3.org/2000/svg"/>'], 'icon.png', { type: 'image/png' }));
+
+        expect(input.hidden).toBe(false);
+        expect(input.classList.contains('visually-hidden')).toBe(true);
+        expect(input.getAttribute('aria-hidden')).toBe('true');
+        expect(input.tabIndex).toBe(-1);
+
+        section.dispatchEvent(new DragEvent('dragover', { dataTransfer: files, cancelable: true }));
+        expect(section.hasAttribute('data-over')).toBe(true);
+        section.dispatchEvent(new DragEvent('dragleave'));
+        expect(section.hasAttribute('data-over')).toBe(false);
+        section.dispatchEvent(new DragEvent('drop', { dataTransfer: files, cancelable: true }));
+
+        await expect.poll(() => settings.named('refuseIcon')).toEqual(['refuseIcon {"key":"apiError.cityIcon.badType"}']);
+
+        const busy = area(iconState(undefined, { icon: { busy: true, error: null } }));
+        const busyPage = await page('settings', busy, { params: ['icon'] });
+        deep(busyPage.element, '[data-section="icon"]').dispatchEvent(new DragEvent('drop', { dataTransfer: files, cancelable: true }));
+        expect((deep(busyPage.element, 'input[type="file"]') as HTMLInputElement).disabled).toBe(true);
+        expect(busy.named('refuseIcon')).toEqual([]);
+    });
 });
 
 describe('the browser tab icon card’s chunk', () => {

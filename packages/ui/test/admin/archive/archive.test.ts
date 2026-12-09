@@ -148,6 +148,47 @@ describe('<hcm-archive-panel>', () => {
     });
 });
 
+describe('<hcm-archive-panel>: file inputs and drag-and-drop', () => {
+    afterEach(cleanup);
+
+    it('happyPath_archiveInputsAreLabelledAndAcceptDragAndDrop', async () => {
+        const host = new FakeHost();
+        const element = await panel(host);
+        const folderInput = deep(element, 'input[data-pick="folder"]') as HTMLInputElement;
+        const zipInput = deep(element, 'input[data-pick="zip"]') as HTMLInputElement;
+        const section = deep(element, '[data-archive-panel]');
+
+        expect(folderInput.hidden).toBe(false);
+        expect(folderInput.getAttribute('aria-hidden')).toBe('true');
+        expect(folderInput.tabIndex).toBe(-1);
+        expect(zipInput.hidden).toBe(false);
+        expect(zipInput.getAttribute('aria-hidden')).toBe('true');
+        expect(zipInput.tabIndex).toBe(-1);
+
+        const zipTransfer = new DataTransfer();
+        zipTransfer.items.add(new File(['zip'], 'maps.zip', { type: 'application/zip' }));
+        section.dispatchEvent(new DragEvent('dragover', { dataTransfer: zipTransfer, cancelable: true }));
+        expect(section.hasAttribute('data-over')).toBe(true);
+        section.dispatchEvent(new DragEvent('dragleave'));
+        expect(section.hasAttribute('data-over')).toBe(false);
+        section.dispatchEvent(new DragEvent('drop', { dataTransfer: zipTransfer, cancelable: true }));
+
+        const folderTransfer = new DataTransfer();
+        folderTransfer.items.add(new File(['tif'], 'a.tif', { type: 'image/tiff' }));
+        section.dispatchEvent(new DragEvent('drop', { dataTransfer: folderTransfer, cancelable: true }));
+
+        expect(host.feed.calls.filter((call) => call.startsWith('importLocal'))).toEqual([
+            'importLocal zip maps.zip maps.zip',
+            'importLocal folder a.tif a.tif',
+        ]);
+
+        host.feed.set({ connected: false });
+        await updated(element);
+        section.dispatchEvent(new DragEvent('drop', { dataTransfer: zipTransfer, cancelable: true }));
+        expect(host.feed.calls.filter((call) => call.startsWith('importLocal'))).toHaveLength(2);
+    });
+});
+
 describe('<hcm-archive-report>', () => {
     afterEach(cleanup);
 

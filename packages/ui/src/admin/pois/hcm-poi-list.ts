@@ -104,7 +104,7 @@ export class HcmPoiList extends LitElement {
         if (view === null) {
             return EMPTY;
         }
-        return html`<div class="list-head">
+        return html`<div class="list-head" @dragover=${this.#onDragOver} @dragleave=${this.#onDragLeave} @drop=${this.#onDrop}>
                 ${this.#head()} ${this.#filters(view)} ${view.selection.length > 0 ? this.#bulk(view) : nothing}
             </div>
             ${reconnectingStatus(this.locale, view.list.reconnecting)}
@@ -166,12 +166,14 @@ export class HcmPoiList extends LitElement {
             }
         };
         const selection = (this.view?.selection.length ?? 0) > 0;
-        // The chooser is hidden (no Tab stop of its own): the kit button opens it, as the photos page's Add photos does.
+        // Visually hidden (no duplicate Tab stop: the kit button forwards clicks and keyboard activation), hidden from assistive technology: the button is the one named control.
         return html`<input
-                class="file-input"
+                class="file-input visually-hidden"
                 type="file"
+                tabindex="-1"
+                aria-hidden="true"
                 accept=".geojson,.json,application/geo+json,application/json"
-                hidden
+                ?disabled=${this.readOnly}
                 @change=${chosen}
             />
             <hcm-button
@@ -316,6 +318,26 @@ export class HcmPoiList extends LitElement {
         ];
         return (place.published ? parts : [...parts, poiText(this.locale, 'adminContent.pois.chip.unpublished')]).join(' · ');
     }
+
+    readonly #onDragOver = (event: DragEvent): void => {
+        if (!this.readOnly && event.dataTransfer?.types.includes('Files') === true) {
+            event.preventDefault();
+            (event.currentTarget as HTMLElement).setAttribute('data-over', '');
+        }
+    };
+
+    readonly #onDragLeave = (event: DragEvent): void => {
+        (event.currentTarget as HTMLElement).removeAttribute('data-over');
+    };
+
+    readonly #onDrop = (event: DragEvent): void => {
+        event.preventDefault();
+        (event.currentTarget as HTMLElement).removeAttribute('data-over');
+        const file = event.dataTransfer?.files[0];
+        if (file !== undefined && !this.readOnly) {
+            emit(this, 'hcm-import', { file });
+        }
+    };
 }
 
 /** A place with no years yet (research ongoing; the owner's request of 2026-11-22): its row says No years, the filter finds it. */

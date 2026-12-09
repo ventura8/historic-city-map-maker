@@ -5378,3 +5378,9 @@ On the unattended NUC, logind kept reporting `IdleHint=no` for an open session. 
 ### 893. A cadastral plan's coverage label hid its reference area (2026-12-09)
 
 The version page described the 1911–1914 plan's 0.7 % as a share of Bucharest. Export divides the covered area by the entire rectangle saved in city settings at render time. A plan can cover the centre while filling a small share of that rectangle. The label now names the configured area. The regression fixture checks the same footprint against three rectangles, including one whose edge crosses a raster pixel.
+### 893. Admin file inputs were hidden with `hidden` and unlabelled inside shadow DOM (2026-12-09)
+
+- Seen (2026-12-09): automation and assistive tools could not reach the admin's file upload inputs (`imagery/upload-panel.ts`, `settings/icon-section.ts`, `photos/hcm-admin-photo-list.ts`, `photos/hcm-admin-photo-editor.ts`, `archive/hcm-archive-panel.ts`, `pois/hcm-poi-list.ts`), forcing workarounds that injected temporary inputs.
+- Cause: every `<input type="file">` used the `hidden` attribute (`display: none`) with no `aria-label`, removing it from the accessibility tree, and four of the six upload surfaces had no drag-and-drop handler.
+- Fix: replaced `hidden` with `.visually-hidden` (added to `editingStyles`), `tabindex="-1"` (the visible `<hcm-button>` remains the single keyboard Tab stop and forwards activation), `aria-label` matching the button's localized label, and `?disabled` mirroring the button; added drag-and-drop to the icon card, photo editor, archive panel and places list.
+- **Never use `hidden` on a file input behind a trigger button: keep it `.visually-hidden` with an accessible name so automation and assistive tools can reach it by label, and accept drag-and-drop on every upload surface.**

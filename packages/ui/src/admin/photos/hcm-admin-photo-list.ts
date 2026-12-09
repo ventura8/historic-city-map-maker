@@ -100,23 +100,34 @@ export class HcmAdminPhotoList extends LitElement {
         this.addEventListener('drop', this.#onDrop);
     }
 
+    /** A read-only admin or a moderator adds no photos. */
+    #locked(view: NonNullable<HcmAdminPhotoList['view']>): boolean {
+        return this.readOnly || view.role === 'moderator';
+    }
+
     override render(): TemplateResult {
         const view = this.view;
         if (view === null) {
             return EMPTY;
         }
         const locale = this.locale;
+        const locked = this.#locked(view);
         return html`<div class="pane">
             <div class="toolbar">
                 <h2>${photoText(locale, 'adminContent.photos.title')}</h2>
-                <hcm-button
-                    variant="filled"
-                    icon="add_photo_alternate"
-                    ?disabled=${this.readOnly || view.role === 'moderator'}
-                    @click=${this.#choose}
+                <hcm-button variant="filled" icon="add_photo_alternate" ?disabled=${locked} @click=${this.#choose}
                     >${photoText(locale, 'adminContent.photos.add')}</hcm-button
                 >
-                <input class="file-input" type="file" multiple accept=${PHOTO_ACCEPT} hidden @change=${this.#chosen} />
+                <input
+                    class="file-input visually-hidden"
+                    type="file"
+                    tabindex="-1"
+                    multiple
+                    accept=${PHOTO_ACCEPT}
+                    aria-hidden="true"
+                    ?disabled=${locked}
+                    @change=${this.#chosen}
+                />
             </div>
             <div class="drop" ?data-over=${this.over}>
                 <p class="note">${photoText(locale, this.over ? 'adminContent.photos.dropActive' : 'adminContent.photos.dropHint')}</p>
@@ -126,7 +137,7 @@ export class HcmAdminPhotoList extends LitElement {
                     sticky: view.sticky,
                     intents: this.intents,
                     href: photoHref,
-                    readOnly: this.readOnly || view.role === 'moderator',
+                    readOnly: locked,
                     editDefaults: () => {
                         emit(this, 'hcm-edit-defaults');
                     },

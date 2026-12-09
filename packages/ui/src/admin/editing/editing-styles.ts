@@ -7,11 +7,13 @@
  */
 import { css } from 'lit';
 
+import { visuallyHidden } from '../../components/styles.js';
 import { adminBase } from '../shell/admin-styles.js';
 import { bulkBarStyles } from './bulk-bar.js';
 
 export const editingStyles = [
     adminBase,
+    visuallyHidden,
     css`
         :host {
             display: block;

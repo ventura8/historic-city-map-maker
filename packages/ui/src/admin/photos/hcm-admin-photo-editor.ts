@@ -170,15 +170,34 @@ export class HcmAdminPhotoEditor extends LitElement {
             ...{ locale, editor, value, issues: editor.issues, intents: this.intents },
             ...{ mapReady: this.mapReady, left, readOnly: this.readOnly },
         };
-        return html`<div class="pane form">
+        return html`<div class="pane form" @dragover=${this.#onDragOver} @dragleave=${this.#onDragLeave} @drop=${this.#onDrop}>
             ${this.#head(locale, editor, value)} ${this.#banners(locale, editor)} ${reconnectingStatus(locale, editor.reconnecting)}
             ${imageSection(place, this.#choose)} ${versionsSection({ ...place, edit: input.edit }, this.#chooseVersion)}
             ${textsSection(input)} ${datesSection(input)} ${creditsSection(input)} ${sourceSection(input)} ${linksSection(input)}
             ${value.kind === 'map' ? layerLinkField({ ...place, layers: this.layers, edit: input.edit }) : placeSection(place)}
-            ${publishingSection(input, editor)}
-            <input class="file-input" type="file" accept=${PHOTO_ACCEPT} hidden @change=${this.#chosen} />
-            <input class="version-input" type="file" accept=${PHOTO_ACCEPT} hidden @change=${this.#chosenVersion} />
+            ${publishingSection(input, editor)} ${this.#fileInputs(locale, editor)}
         </div>`;
+    }
+
+    #fileInputs(locale: UiLocale, editor: PhotoEditorPort): TemplateResult {
+        return html`<input
+                class="file-input visually-hidden"
+                type="file"
+                tabindex="-1"
+                accept=${PHOTO_ACCEPT}
+                aria-hidden="true"
+                ?disabled=${this.readOnly || editor.replace?.phase === 'uploading'}
+                @change=${this.#chosen}
+            />
+            <input
+                class="version-input visually-hidden"
+                type="file"
+                tabindex="-1"
+                accept=${PHOTO_ACCEPT}
+                aria-hidden="true"
+                ?disabled=${this.readOnly}
+                @change=${this.#chosenVersion}
+            />`;
     }
 
     #head(locale: UiLocale, editor: PhotoEditorPort, value: PhotoValuePort): TemplateResult {
@@ -280,6 +299,32 @@ export class HcmAdminPhotoEditor extends LitElement {
             this.intents?.replaceImage(file);
         }
     };
+
+    readonly #onDragOver = (event: DragEvent): void => {
+        if (event.dataTransfer?.types.includes('Files') === true) {
+            event.preventDefault();
+            (event.currentTarget as HTMLElement).setAttribute('data-over', '');
+        }
+    };
+
+    readonly #onDragLeave = (event: DragEvent): void => {
+        (event.currentTarget as HTMLElement).removeAttribute('data-over');
+    };
+
+    readonly #onDrop = (event: DragEvent): void => {
+        event.preventDefault();
+        (event.currentTarget as HTMLElement).removeAttribute('data-over');
+        if (!this.readOnly && event.dataTransfer !== null) {
+            this.#replaceDropped(event.dataTransfer.files);
+        }
+    };
+
+    #replaceDropped(files: FileList): void {
+        const [file] = photoFiles(files);
+        if (file !== undefined) {
+            this.intents?.replaceImage(file);
+        }
+    }
 }
 
 /** Registers `<hcm-admin-photo-editor>` once; calling it again is a no-op. */

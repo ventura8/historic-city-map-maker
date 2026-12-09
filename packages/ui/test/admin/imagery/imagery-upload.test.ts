@@ -123,6 +123,11 @@ describe('<hcm-imagery-page>: Upload', () => {
 
         expect((button(element, 'Choose a GeoTIFF') as HTMLElement & { disabled: boolean }).disabled).toBe(true);
         expect((button(element, 'Upload') as HTMLElement & { disabled: boolean }).disabled).toBe(true);
+        const input = deep(element, '.drop input[type="file"]') as HTMLInputElement;
+        expect(input.hidden).toBe(false);
+        expect(input.disabled).toBe(true);
+        expect(input.getAttribute('aria-hidden')).toBe('true');
+        expect(input.tabIndex).toBe(-1);
         expect(calls(area)).toEqual([]);
     });
     it('happyPath_replaceImageSaysItReplacesTheLayersImage', async () => {

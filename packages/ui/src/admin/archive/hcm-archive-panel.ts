@@ -38,6 +38,11 @@ export function archiveName(path: string, source: 'folder' | 'zip'): string {
     return source === 'zip' || slash < 0 ? path : path.slice(0, slash);
 }
 
+/** A single dropped zip imports as a zip; any other drop imports as a folder. */
+function dropSource(files: readonly LocalFilePort[]): 'folder' | 'zip' {
+    return files.length === 1 && files[0]?.path.toLowerCase().endsWith('.zip') === true ? 'zip' : 'folder';
+}
+
 export class HcmArchivePanel extends ArchiveElement {
     /** The archives listed when the card first read them (null before): any other one arrived since. */
     #known: ReadonlySet<string> | null = null;
@@ -74,7 +79,7 @@ export class HcmArchivePanel extends ArchiveElement {
     }
     override render(): TemplateResult {
         const view = this.view;
-        return html`<section data-archive-panel>
+        return html`<section data-archive-panel @dragover=${this.#onDragOver} @dragleave=${this.#onDragLeave} @drop=${this.#onDrop}>
             <h3 class="title">${this.t('adminArchive.title')}</h3>
             <p class="note">${this.t('adminArchive.intro')}</p>
             ${view === null ? EMPTY : this.#body(view)}
@@ -117,32 +122,41 @@ export class HcmArchivePanel extends ArchiveElement {
                     >${this.t('adminArchive.local.zip')}</hcm-button
                 >
             </div>
-            <input
-                type="file"
-                data-pick="folder"
-                webkitdirectory
-                multiple
-                hidden
-                @change=${(event: Event) => {
-                    this.#picked(event, 'folder');
-                }}
-            />
-            <input
-                type="file"
-                data-pick="zip"
-                accept=".zip,application/zip"
-                hidden
-                @change=${(event: Event) => {
-                    this.#picked(event, 'zip');
-                }}
-            />
-            ${this.#local(view.local)}
+            ${this.#fileInputs(busy)} ${this.#local(view.local)}
             <p class="note">
                 ${this.t('adminArchive.chooseNote')}
                 <a class="external" data-fallback href=${view.importUrl} target="_blank" rel="noopener noreferrer"
                     >${this.t('adminArchive.local.fallback')}</a
                 >
             </p>`;
+    }
+
+    #fileInputs(busy: boolean): TemplateResult {
+        return html`<input
+                class="visually-hidden"
+                type="file"
+                tabindex="-1"
+                data-pick="folder"
+                aria-hidden="true"
+                webkitdirectory
+                multiple
+                ?disabled=${busy}
+                @change=${(event: Event) => {
+                    this.#picked(event, 'folder');
+                }}
+            />
+            <input
+                class="visually-hidden"
+                type="file"
+                tabindex="-1"
+                data-pick="zip"
+                aria-hidden="true"
+                accept=".zip,application/zip"
+                ?disabled=${busy}
+                @change=${(event: Event) => {
+                    this.#picked(event, 'zip');
+                }}
+            />`;
     }
 
     #pick(source: 'folder' | 'zip'): void {
@@ -154,11 +168,41 @@ export class HcmArchivePanel extends ArchiveElement {
         const input = event.currentTarget as HTMLInputElement;
         const files = pickedFiles(input.files);
         input.value = '';
+        this.#importFiles(files, source);
+    }
+
+    #importFiles(files: readonly LocalFilePort[], source: 'folder' | 'zip'): void {
         const first = files[0];
         if (first !== undefined) {
             void this.feed?.intents.importLocal(files, source, archiveName(first.path, source));
         }
     }
+
+    #canImport(): boolean {
+        const view = this.view;
+        return view !== null && view.connected && view.local.phase !== 'upload' && view.local.phase !== 'scan';
+    }
+
+    readonly #onDragOver = (event: DragEvent): void => {
+        if (this.#canImport() && event.dataTransfer?.types.includes('Files') === true) {
+            event.preventDefault();
+            (event.currentTarget as HTMLElement).setAttribute('data-over', '');
+        }
+    };
+
+    readonly #onDragLeave = (event: DragEvent): void => {
+        (event.currentTarget as HTMLElement).removeAttribute('data-over');
+    };
+
+    readonly #onDrop = (event: DragEvent): void => {
+        event.preventDefault();
+        (event.currentTarget as HTMLElement).removeAttribute('data-over');
+        if (!this.#canImport()) {
+            return;
+        }
+        const files = pickedFiles(event.dataTransfer?.files ?? null);
+        this.#importFiles(files, dropSource(files));
+    };
 
     /** The import's progress while it runs, with Cancel; how it ended once it did. */
     #local(local: LocalImportPort): TemplateResult {

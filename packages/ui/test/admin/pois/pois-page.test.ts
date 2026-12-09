@@ -177,12 +177,36 @@ describe('<hcm-pois-page>: bulk actions and files', () => {
         expect(store.named('exportPlaces')).toEqual(['exportPlaces true']);
         expect(store.named('chooseImport')).toHaveLength(1);
         expect(opened).toHaveBeenCalledOnce();
-        expect(input.hidden).toBe(true);
+        expect(input.hidden).toBe(false);
+        expect(input.classList.contains('visually-hidden')).toBe(true);
+        expect(input.getAttribute('aria-hidden')).toBe('true');
+        expect(input.tabIndex).toBe(-1);
         expect(created).toHaveBeenCalledOnce();
         expect(clicked).toHaveBeenCalledOnce();
         expect(revoked).toHaveBeenCalledWith('blob:places');
         expect(deepText(element)).toContain('Export the selection (GeoJSON)');
         vi.restoreAllMocks();
+    });
+
+    it('happyPath_droppingAGeoJsonFileStartsImportAndReadOnlyIgnoresDrop', async () => {
+        const store = area(poisState());
+        const { element } = await poisPage(store);
+        const head = deep(deep(element, 'hcm-poi-list'), '.list-head');
+        const files = new DataTransfer();
+        files.items.add(new File(['{}'], 'places.geojson', { type: 'application/geo+json' }));
+
+        head.dispatchEvent(new DragEvent('dragover', { dataTransfer: files, cancelable: true }));
+        expect(head.hasAttribute('data-over')).toBe(true);
+        head.dispatchEvent(new DragEvent('dragleave'));
+        expect(head.hasAttribute('data-over')).toBe(false);
+        head.dispatchEvent(new DragEvent('drop', { dataTransfer: files, cancelable: true }));
+        expect(store.named('chooseImport')).toHaveLength(1);
+
+        const revoked = await poisPage(area(poisState()), { revoked: true });
+        deep(deep(revoked.element, 'hcm-poi-list'), '.list-head').dispatchEvent(
+            new DragEvent('drop', { dataTransfer: files, cancelable: true }),
+        );
+        expect((deep(deep(revoked.element, 'hcm-poi-list'), '.file-input') as HTMLInputElement).disabled).toBe(true);
     });
 
     it('badPath_aListThatFailsOffersTryAgainAndMore', async () => {
