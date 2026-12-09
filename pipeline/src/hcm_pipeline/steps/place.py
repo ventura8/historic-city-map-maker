@@ -99,8 +99,21 @@ def relaid(ctx: JobContext) -> StepResult:
     return autoplace.wait_layout(ctx, series, autoplace.proposed(ctx, series))
 
 
+KEPT_RECORD = "kept-record.tif"
+
+
 def recovery_requested(ctx: JobContext) -> bool:
-    return ctx.job.params.get("listSheets") is True and ctx.services.objects.stat(ctx.version_file(fullres.VERSION_RECORD)) is None
+    """A sheet listing the server queued: the version keeps no parts record, or one that does not parse (the server could not read
+    it either; the 1895-1899 plan, 2026-12-09). A job resumed with its sheets' points (`sheetsFrom`) places instead."""
+    if ctx.job.params.get("listSheets") is not True:
+        return False
+    kept = ctx.version_file(fullres.VERSION_RECORD)
+    if ctx.services.objects.stat(kept) is None:
+        return True
+    if "sheetsFrom" in ctx.job.params:
+        return False
+    staged = ctx.stage(kept, KEPT_RECORD + fullres.SUFFIX)
+    return fullres.read_parts(staged.with_name(KEPT_RECORD)) is None
 
 
 def recovered_record(ctx: JobContext, picture: Path, size: tuple[int, int]) -> fullres.Recorded:

@@ -29064,12 +29064,23 @@
             "notes": "M20 §24. Tests: functions/test/imagery/sheets-parked.test.ts, e2e/admin/specs/imagery/sheets.spec.ts, packages/ui/test/admin/imagery/sheet-actions.test.ts."
         },
         {
+            "id": "S-A240-HAPPY-UNREADABLE-RECORD",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "happy",
+            "title": "A series whose kept sheet record cannot be read is listed again from its stitched series",
+            "asserts": "an unreadable parts.json and layout.json on an owner-laid-out series queue the job with params.listSheets (a warning names the record) instead of apiError.imagery.notSeries; the worker rebuilds the record unless the job resumes with sheetsFrom",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "The 1895-1899 plan, 2026-12-09. Tests: functions/test/imagery/sheets-parked.test.ts, pipeline/tests/unit/test_placing_sheet_recovery.py."
+        },
+        {
             "id": "S-A240-BAD-PARKED-SHEETS",
             "behaviour": "A240",
             "area": "admin",
             "path": "bad",
             "title": "A parked series without a parts record, with too few pairs or every sheet excluded is refused",
-            "asserts": "no parts.json, one that is not JSON or a malformed part answer apiError.imagery.notSeries; fewer than 10 joined pairs apiError.imagery.tooFewGcps; every sheet excluded apiError.imagery.allSheetsExcluded and the job keeps waiting",
+            "asserts": "no parts.json, one that is not JSON or a malformed part, with no stitched series to rebuild it from, answer apiError.imagery.notSeries; fewer than 10 joined pairs apiError.imagery.tooFewGcps; every sheet excluded apiError.imagery.allSheetsExcluded and the job keeps waiting",
             "tier": "functions",
             "status": "exists",
             "notes": "M20 §24. Tests: functions/test/imagery/sheets-parked.test.ts, e2e/admin/specs/imagery/sheets.spec.ts, packages/ui/test/admin/imagery/sheet-actions.test.ts."

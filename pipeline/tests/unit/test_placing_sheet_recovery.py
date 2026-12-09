@@ -8,7 +8,7 @@ import pytest
 from hcm_pipeline.jobs import Done, StepFailedError, Waiting
 from hcm_pipeline.placing import fullres
 from hcm_pipeline.placing.stitched import STITCHED, Stitched, publish_stitched
-from hcm_pipeline.steps.place import PlaceStep
+from hcm_pipeline.steps.place import PlaceStep, recovery_requested
 
 from tests.fakes.world import PipelineWorld
 from tests.unit.test_placing_fullres import write
@@ -30,6 +30,33 @@ def test_recover_sheets_from_the_workers_local_stitched_series(world: PipelineWo
     assert sheet is not None
     assert sheet["name"] == "b.tif"
     assert sheet["box"] == {"x": width / 4, "y": 0, "width": width / 4, "height": height / 2}
+
+
+def test_an_unreadable_version_record_is_listed_again_from_the_stitched_series(world: PipelineWorld, tmp_path: Path) -> None:
+    """The 1895-1899 plan (2026-12-09): the version kept a record nobody could read, so "Fit sheet by sheet" was refused."""
+    ctx = parked(world, tmp_path, "affine", 8)
+    ctx = replace(ctx, job=replace(ctx.job, params={**ctx.job.params, "listSheets": True}), version=replace(ctx.version, georef=None))
+    bad = tmp_path / "bad.json"
+    bad.write_text("not json")
+    ctx.publish(bad, ctx.version_file(fullres.VERSION_RECORD), "application/json")
+    width, height = SIZE
+    box = (0, 0, width // 2, height)
+    parts = [fullres.Part(tmp_path / n, box, fullres.affine(1, 0, x, 0, 1, 0)) for n, x in (("a.tif", 0), ("b.tif", width // 2))]
+    record = fullres.write_parts(tmp_path / "source.tif", parts, SIZE)
+    ctx.publish(record, ctx.work_file(fullres.sidecar(Path(STITCHED)).name), "application/json")
+
+    assert isinstance(PlaceStep().run(ctx), Waiting)
+    assert world.store.get(f"{ctx.version_path()}/sheets/s0001") is not None
+
+
+def test_a_resumed_job_with_an_unreadable_record_is_not_listed_again(world: PipelineWorld, tmp_path: Path) -> None:
+    ctx = parked(world, tmp_path, "affine", 8)
+    params = {**ctx.job.params, "listSheets": True, "sheetsFrom": ctx.version.id}
+    ctx = replace(ctx, job=replace(ctx.job, params=params))
+    bad = tmp_path / "bad.json"
+    bad.write_text("not json")
+    ctx.publish(bad, ctx.version_file(fullres.VERSION_RECORD), "application/json")
+    assert not recovery_requested(ctx)
 
 
 def test_a_parked_series_uses_the_retained_parts_and_excludes_the_right_sheet(world: PipelineWorld, tmp_path: Path) -> None:

@@ -19,7 +19,7 @@ import { UpstreamError } from '../ports/errors.js';
 import type { Ports } from '../ports/index.js';
 import { stampOf } from './records.js';
 import { attemptForPoints, refitted, requireWaiting } from './save-gcps.js';
-import { layoutSheets, partsPath, sheetsOf } from './sheet-boxes.js';
+import { layoutSheets, partsPath, sheetsOf, type ListedSheet } from './sheet-boxes.js';
 
 /**
  * M20 §24 (`docs/research/M20-import-local.md`): `imagery.applySheets` on a series parked for points (the 1969 atlas). The first call
@@ -50,16 +50,39 @@ async function readParts(deps: ParkedDeps, path: string): Promise<Uint8Array | u
     }
 }
 
-async function sourceSheets(deps: ParkedDeps, parked: Parked) {
+/** The sheets of one record, else undefined when it is missing or cannot be read (logged with its path, so the worker rebuilds it). */
+async function readable(
+    deps: ParkedDeps,
+    parked: Parked,
+    path: string,
+    list: (bytes: Uint8Array) => ListedSheet[],
+): Promise<ListedSheet[] | undefined> {
+    const bytes = await readParts(deps, path);
+    if (bytes === undefined) {
+        return undefined;
+    }
+    try {
+        return list(bytes);
+    } catch (error) {
+        if (!(error instanceof ApiError)) {
+            throw error;
+        }
+        deps.log.warn('sheet record unreadable, rebuilt from the series', { cityId: parked.cityId, versionId: parked.versionId, path });
+        return undefined;
+    }
+}
+
+async function sourceSheets(deps: ParkedDeps, parked: Parked): Promise<ListedSheet[] | undefined> {
+    const scan = parked.version.scan;
     const version = partsPath(parked.cityId, parked.version, parked.versionId);
     const work = RASTER_PATHS.work(parked.cityId, parked.version.jobId, 'stitched.tif.parts.json');
-    const bytes = (await readParts(deps, version)) ?? (await readParts(deps, work));
-    if (bytes !== undefined) {
-        return sheetsOf(bytes, parked.version.scan);
-    }
     const layout = RASTER_PATHS.version(parked.cityId, parked.version.layerId, parked.versionId, 'layout.json');
-    const saved = await readParts(deps, layout);
-    return saved === undefined ? undefined : layoutSheets(saved, parked.version.scan);
+    const parts = (bytes: Uint8Array) => sheetsOf(bytes, scan);
+    return (
+        (await readable(deps, parked, version, parts)) ??
+        (await readable(deps, parked, work, parts)) ??
+        (await readable(deps, parked, layout, (bytes) => layoutSheets(bytes, scan)))
+    );
 }
 
 async function queueSheetRecovery(deps: ParkedDeps, parked: Parked): Promise<Response> {

@@ -194,6 +194,31 @@ describe('imagery.applySheets on a series parked for points', () => {
         expect(await failureOf(apply(ready))).toMatchObject({ details: { code: 'apiError.imagery.versionState' } });
     });
 
+    it('happyPath_anUnreadableRecordOfAnOwnerLayoutQueuesItsRebuild @S-A240-HAPPY-UNREADABLE-RECORD', async () => {
+        // The 1895-1899 plan (6 x 10 sheets, owner layout): a record the server cannot read refused "Fit sheet by sheet" (2026-12-09).
+        const ready = await world('not json');
+        const layout = new TextEncoder().encode(JSON.stringify({ revision: 4, sheets: [{}] }));
+        await ready.deps.blobs.write('private', RASTER_PATHS.version(CITY, LAYER, ID, 'layout.json'), layout, {
+            contentType: 'application/json',
+        });
+        const stitched = {
+            previewPath: 'stitched.jpg',
+            width: 8000,
+            height: 6000,
+            previewScale: 0.1,
+            method: 'owner' as const,
+            parts: 60,
+            joined: 60,
+            leftOut: [],
+            leftOutCount: 0,
+        };
+        await seedVersion(ready, ID, { ...parkedVersion(), help: { reason: 'low-confidence', note: 'owner', at: at(NOW), stitched } });
+        const warn = vi.spyOn(ready.deps.log, 'warn');
+        expect(await apply(ready)).toEqual({ jobId: ID, versionId: ID });
+        expect(await readJob(ready, ID)).toMatchObject({ status: 'queued', params: { listSheets: true } });
+        expect(warn).toHaveBeenCalledWith('sheet record unreadable, rebuilt from the series', expect.objectContaining({ versionId: ID }));
+    });
+
     it('keeps a transient storage failure distinct from a missing layout', async () => {
         const ready = await world(null);
         vi.spyOn(ready.deps.blobs, 'read').mockRejectedValueOnce(new UpstreamError('cloud-storage', 'unavailable'));
