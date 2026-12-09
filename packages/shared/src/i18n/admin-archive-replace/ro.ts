@@ -30,8 +30,7 @@ export const ro = {
     'adminArchive.replace.why.notAFile': 'calea e un dosar sau un fișier special. Numește chiar imaginea sau zip-ul.',
     'adminArchive.replace.why.missing': 'nu e niciun fișier la acea cale. Verifică numele și calculatorul, apoi reia.',
     'adminArchive.replace.why.sheetConflict': 'o foaie nouă are calea altei foi originale. Pune în zip doar foile lipsă și reîncearcă.',
-    'adminArchive.replace.why.originalsMissing':
-        'o foaie inițială a fost mutată. Pune-o la loc pe calculatorul care a importat-o, apoi reîncearcă.',
+    'adminArchive.replace.why.originalsMissing': 'o foaie inițială a fost mutată. Pune-o la loc pe calculatorul de import și reîncearcă.',
     'adminArchive.replace.why.unreadable': 'calculatorul nu a putut citi fișierul (fără drept sau zip stricat). Verifică-l.',
     'adminArchive.replace.why.wrongType': 'nu e imagine JPEG, TIFF, PNG sau zip, orice ar spune numele. Salvează-l așa.',
     'adminArchive.replace.why.zipEntry': 'zip-ul nu are nimic la locul de după „:”. Verifică acea parte, apoi reia.',
