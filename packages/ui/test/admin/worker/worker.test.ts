@@ -72,7 +72,8 @@ class FakeFeed implements WorkerFeedPort {
 
     readonly intents = {
         setChoice: (choice: string): Promise<boolean> => this.#record(`setChoice ${choice}`),
-        runJob: (place: string, ok: boolean): Promise<boolean> => this.#record(`runJob ${place} ${String(ok)}`),
+        runJob: (place: string, ok: boolean, waitHost?: string): Promise<boolean> =>
+            this.#record(waitHost === undefined ? `runJob ${place} ${String(ok)}` : `runJob ${place} ${String(ok)} ${waitHost}`),
         retry: (): void => {
             this.calls.push('retry');
         },
@@ -498,6 +499,36 @@ describe('<hcm-run-place>', () => {
         expect(deepAll(waiting, 'hcm-button')).toHaveLength(0);
         const queued = await place(new FakeHost(view({ job: job({ runOn: 'local', waitReason: null, localOnly: true }) })));
         expect(deepAll(queued, 'hcm-button')).toHaveLength(0);
+    });
+
+    it('happyPath_steersAWaitingJobToAPairedComputerFromTheRunOnPicker @S-A62-HAPPY-STEER-HOST', async () => {
+        const workers = [
+            seen({ id: 'w-free', name: 'NUC', state: 'idle', paused: null }),
+            seen({ id: 'w-busy', name: 'Desktop', state: 'busy', paused: null }),
+            seen({ id: 'w-paused', name: 'Laptop', state: 'idle', paused: { by: 'u-1', at: '2026-11-02T09:00:00.000Z', until: null } }),
+            seen({ id: 'w-revoked', name: 'Old', state: 'idle', revoked: true }),
+        ];
+        const host = new FakeHost(view({ workers, job: job({ runOn: 'local', waitReason: 'worker', waitHost: 'w-free' }) }));
+        const element = await place(host);
+
+        const select = deep(element, 'select#run-on-host') as HTMLSelectElement;
+        const labels = Array.from(select.options).map((option) => option.textContent.trim());
+        expect(labels).toEqual([
+            t('en', 'adminWorker.host.any'),
+            `NUC (${t('en', 'adminWorker.host.free')})`,
+            `Desktop (${t('en', 'adminWorker.host.busy')})`,
+            `Laptop (${t('en', 'adminWorker.host.paused')})`,
+        ]);
+        expect(deepText(element)).toContain(t('en', 'adminWorker.host.waiting', { computer: 'NUC' }));
+
+        select.value = 'w-busy';
+        select.dispatchEvent(new Event('change'));
+        expect(host.feed.calls).toContain('runJob local false w-busy');
+
+        select.value = '';
+        select.dispatchEvent(new Event('change'));
+        expect(host.feed.calls).toContain('runJob local false');
+        expect(await axeViolations(element)).toEqual([]);
     });
 
     it('badPath_aRunningJobOrNoneShowsNothing', async () => {

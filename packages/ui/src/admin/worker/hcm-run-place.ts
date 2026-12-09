@@ -10,7 +10,7 @@
 import { WORKER_WAIT_MINUTES, type JobStatus, type RunPlace } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
-import type { WorkerJobPort, WorkerViewPort } from './worker-port.js';
+import type { WorkerJobPort, WorkerSeenPort, WorkerViewPort } from './worker-port.js';
 import { count, meter, WorkerElement, workerStyles } from './worker-element.js';
 
 export const HCM_RUN_PLACE_TAG = 'hcm-run-place';
@@ -46,6 +46,19 @@ function offered(job: WorkerJobPort, place: RunPlace): boolean {
     return place === 'local' || job.localOnly !== true;
 }
 
+/** The computer's state key for the Run on picker: paused, busy or free. */
+function hostStateKey(worker: WorkerSeenPort): 'adminWorker.host.paused' | 'adminWorker.host.busy' | 'adminWorker.host.free' {
+    if (worker.paused !== null) {
+        return 'adminWorker.host.paused';
+    }
+    return worker.state === 'busy' ? 'adminWorker.host.busy' : 'adminWorker.host.free';
+}
+
+/** The chosen computer id when the job is steered to one (archive-holder stores a display name, not a steering choice). */
+function steeredHost(job: WorkerJobPort): string {
+    return job.waitHost !== undefined && job.waitHost !== null && job.waitReason !== 'archive-holder' ? job.waitHost : '';
+}
+
 export class HcmRunPlace extends WorkerElement {
     static override readonly properties = { ...WorkerElement.properties, job: { type: String } };
 
@@ -71,7 +84,7 @@ export class HcmRunPlace extends WorkerElement {
         }
         return html`<section aria-labelledby="place-title" data-run-on=${job.runOn ?? 'auto'}>
             <h3 id="place-title">${this.t('adminWorker.place')}</h3>
-            ${this.#body(view, job)} ${this.refusal(view)}
+            ${this.#body(view, job)} ${this.#hostPicker(view, job)} ${this.refusal(view)}
         </section>`;
     }
 
@@ -108,6 +121,41 @@ export class HcmRunPlace extends WorkerElement {
             return html``;
         }
         return html`<div class="actions">${this.#button(view, 'cloud', false, job.overdue)}</div>`;
+    }
+
+    /** Steer a waiting, unclaimed job to one of the city's paired computers (`imagery.runOn` with `waitHost`). */
+    #hostPicker(view: WorkerViewPort, job: WorkerJobPort): TemplateResult {
+        const workers = (view.workers ?? []).filter((worker) => !worker.revoked);
+        if (workers.length === 0) {
+            return html``;
+        }
+        const selected = steeredHost(job);
+        const pick = (event: Event): void => {
+            const value = (event.currentTarget as HTMLSelectElement).value;
+            void this.feed?.intents.runJob('local', false, value === '' ? undefined : value);
+        };
+        return html`<div class="field" data-run-on-host>
+                <label for="run-on-host">${this.t('adminWorker.host.label')}</label>
+                <select id="run-on-host" .value=${selected} ?disabled=${view.acting} @change=${pick}>
+                    <option value="" ?selected=${selected === ''}>${this.t('adminWorker.host.any')}</option>
+                    ${workers.map(
+                        (worker) =>
+                            html`<option value=${worker.id} ?selected=${worker.id === selected}>
+                                ${worker.name ?? worker.id} (${this.t(hostStateKey(worker))})
+                            </option>`,
+                    )}
+                </select>
+            </div>
+            ${this.#steeredNote(workers, selected)}`;
+    }
+
+    /** Note naming the chosen computer once a waiting job has been steered to it. */
+    #steeredNote(workers: readonly WorkerSeenPort[], selected: string): TemplateResult {
+        if (selected === '') {
+            return html``;
+        }
+        const chosen = workers.find((worker) => worker.id === selected);
+        return html`<p class="note" data-steered-host>${this.t('adminWorker.host.waiting', { computer: chosen?.name ?? selected })}</p>`;
     }
 
     /** Run on my computer, Run in Google Cloud (instead, filled, once no computer came), or Run in Google Cloud anyway. */

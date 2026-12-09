@@ -4,6 +4,7 @@ import {
     FIRESTORE_PATHS,
     jobDocSchema,
     runChoiceDocSchema,
+    workerDocSchema,
     type CallableRequest,
     type CallableResponse,
     type JobDoc,
@@ -41,13 +42,14 @@ const MOVABLE: ReadonlySet<JobStatus> = new Set<JobStatus>(['queued', 'waiting_u
 /** The waits a move keeps: M8's join for its frames, M20's archive series for a later day's share (a move must not skip the cap). */
 const HELD_WAITS: ReadonlySet<JobDoc['waitReason']> = new Set<JobDoc['waitReason']>(['parts', 'daily']);
 
-/** Which job moves where, by whom, with or without the OK. */
+/** Which job moves where, by whom, with or without the OK or a chosen computer (`waitHost`). */
 interface Move {
     readonly cityId: string;
     readonly jobId: string;
     readonly place: RunPlace;
     readonly ok: boolean;
     readonly uid: string;
+    readonly waitHost?: string;
 }
 
 /** Where a job waiting for points ran, and so where its files lie. */
@@ -66,19 +68,46 @@ function countedOnMove(job: JobDoc, move: Move, stamp: Stamp): Pick<JobDoc, 'cou
     return move.place === 'cloud' && countsOnMove(job) ? { countedAt: stamp.updatedAt } : {};
 }
 
+/** A steered job waits for that specific computer until it claims it. */
+function steeredOnMove(move: Move): Pick<JobDoc, 'waitHost' | 'waitReason'> {
+    return move.waitHost === undefined ? {} : { waitHost: move.waitHost, waitReason: 'worker' };
+}
+
 /**
  * The job as moved: its worker and wait reason cleared, the OK recorded or dropped. M8: a join's wait for its frames stays,
  * or a worker could claim it before they rendered (the dispatcher moves it on once they did).
  */
 function movedJob(job: JobDoc, move: Move, stamp: Stamp): JobDoc {
-    const kept = omit(
-        job,
-        move.place === 'local' ? ['worker', 'waitReason', 'freeTierOk', 'workerOverdueAt'] : ['worker', 'waitReason', 'workerOverdueAt'],
-    );
+    const dropped =
+        move.place === 'local'
+            ? (['worker', 'waitReason', 'waitHost', 'freeTierOk', 'workerOverdueAt'] as const)
+            : (['worker', 'waitReason', 'waitHost', 'workerOverdueAt'] as const);
+    const kept = omit(job, dropped);
     const okay = move.place === 'cloud' && move.ok ? { freeTierOk: { by: move.uid, at: stamp.updatedAt } } : {};
+    const steered = steeredOnMove(move);
     const held = HELD_WAITS.has(job.waitReason) ? { waitReason: job.waitReason } : {};
     const counted = countedOnMove(job, move, stamp);
-    return { ...omit(kept, ['filesOn']), runOn: move.place, ...okay, ...held, ...counted, ...filesLeftOn(job, move.place), ...stamp };
+    return {
+        ...omit(kept, ['filesOn']),
+        runOn: move.place,
+        ...okay,
+        ...steered,
+        ...held,
+        ...counted,
+        ...filesLeftOn(job, move.place),
+        ...stamp,
+    };
+}
+
+/** A chosen computer must be one of the city's paired, active computers (`apiError.notFound` otherwise). */
+async function requireWorkerHost(transaction: DocumentTransaction, move: Move): Promise<void> {
+    if (move.waitHost === undefined) {
+        return;
+    }
+    const worker = await transaction.get(FIRESTORE_PATHS.worker(move.cityId, move.waitHost), workerDocSchema);
+    if (worker === undefined || worker.revokedAt !== undefined) {
+        throw new ApiError('apiError.notFound');
+    }
 }
 
 async function moveJob(transaction: DocumentTransaction, move: Move, stamp: Stamp): Promise<void> {
@@ -94,6 +123,7 @@ async function moveJob(transaction: DocumentTransaction, move: Move, stamp: Stam
     if (job.localOnly === true && move.place === 'cloud') {
         throw new ApiError('apiError.imagery.localOnly');
     }
+    await requireWorkerHost(transaction, move);
     await transaction.set(path, jobDocSchema, movedJob(job, move, stamp));
     await transaction.set(FIRESTORE_PATHS.runChoice(move.cityId), runChoiceDocSchema, { choice: move.place, ...stamp });
 }
@@ -117,11 +147,12 @@ async function imageryRunOn(deps: RunOnDeps, caller: VerifiedCaller, request: Re
     }
     // The request's schema refuses `auto` with a job: a job runs in one place.
     const place: RunPlace = request.runOn === 'local' ? 'local' : 'cloud';
-    const move: Move = { cityId: request.cityId, jobId, place, ok: request.freeTierOk === true, uid: caller.uid };
+    const host = request.waitHost === undefined ? {} : { waitHost: request.waitHost };
+    const move: Move = { cityId: request.cityId, jobId, place, ok: request.freeTierOk === true, uid: caller.uid, ...host };
     await refuseMoveOverCap(deps, move);
     await deps.documents.transaction((transaction) => moveJob(transaction, move, stamp));
-    deps.log.info('job place chosen', { uid: caller.uid, cityId: request.cityId, jobId, runOn: place, ok: move.ok });
-    return { choice: place, runOn: place };
+    deps.log.info('job place chosen', { uid: caller.uid, cityId: request.cityId, jobId, runOn: place, ok: move.ok, ...host });
+    return { choice: place, runOn: place, ...host };
 }
 
 /** The `imagery-runOn` callable. */

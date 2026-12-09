@@ -100,6 +100,16 @@ function claimable(
     return job !== undefined && CLAIM_RULES.every((rule) => rule(job, now)) && takesHere(job, now, call, jobId);
 }
 
+/** A job steered to a specific computer (`waitHost` with `waitReason !== 'archive-holder'`) is claimed only by that computer. */
+function hostFits(job: JobDoc, workerId: string): boolean {
+    return job.waitHost === undefined || job.waitReason === 'archive-holder' || job.waitHost === workerId;
+}
+
+/** Whether this worker is allowed to take the job (steered host and lost-handover window). */
+function workerMayTake(job: JobDoc, now: Date, workerId: string): boolean {
+    return hostFits(job, workerId) && handedOver(job, now, workerId);
+}
+
 /**
  * What the claiming worker itself decides: the computers that lost it, the types it runs, the films and archives it holds, its disk,
  * and the job's weight against its share (`weight.ts`).
@@ -111,7 +121,7 @@ function takesHere(
     jobId: string,
 ): boolean {
     return (
-        handedOver(job, now, call.workerId) &&
+        workerMayTake(job, now, call.workerId) &&
         runsHere(call.runs, job.type) &&
         filmHere(job, jobId, call.films) &&
         archiveHere(job, call.archives) &&

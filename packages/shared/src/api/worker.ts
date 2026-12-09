@@ -78,7 +78,7 @@ export const WORKER_STARTER_TEMPLATES = { posix: 'hcm-worker.sh', windows: 'hcm-
  * build hold equal to the templates' own lines and to the pipeline's `STARTER_VERSION`). The worker's `/state` says the version of
  * the starter that runs it; the admin's "This computer" says whether it is this release's.
  */
-export const WORKER_STARTER_VERSION = '60c0ed1f6091';
+export const WORKER_STARTER_VERSION = 'fcabc94e94be';
 /** The release's list of the starter files on Hosting, `<admin>/starter.json`: the version and each template's SHA-256. */
 export const WORKER_STARTER_LIST_FILE = 'starter.json';
 /** What an installed starter's last look for a newer one said (`HCM_STARTER_UPDATE`, the worker's `/state` `starter.update`). */
@@ -162,12 +162,27 @@ export const UPLOADS_FREE_MAX_BYTES = STUDIO_MAX_BYTES;
 
 /**
  * `imagery.runOn` (admin): without `jobId`, the city's remembered choice; with `jobId`, where that job runs (and the
- * city's choice with it), while it holds no run; `freeTierOk` is the OK to run it in the cloud past the free tier.
+ * city's choice with it), while it holds no run; `freeTierOk` is the OK to run it in the cloud past the free tier;
+ * `waitHost` (with `jobId` and `runOn: 'local'`) steers a waiting job to one paired computer of the city.
  */
 export const imageryRunOnRequestSchema = z
-    .strictObject({ cityId: cityIdSchema, jobId: idSchema.optional(), runOn: z.enum(RUN_CHOICES), freeTierOk: z.boolean().optional() })
-    .refine((request) => request.jobId === undefined || request.runOn !== 'auto', coded('validation.format', ['runOn']));
-export const imageryRunOnResponseSchema = z.strictObject({ choice: z.enum(RUN_CHOICES), runOn: z.enum(RUN_PLACES).optional() });
+    .strictObject({
+        cityId: cityIdSchema,
+        jobId: idSchema.optional(),
+        runOn: z.enum(RUN_CHOICES),
+        freeTierOk: z.boolean().optional(),
+        waitHost: z.string().regex(WORKER_ID_PATTERN).optional(),
+    })
+    .refine((request) => request.jobId === undefined || request.runOn !== 'auto', coded('validation.format', ['runOn']))
+    .refine(
+        (request) => request.waitHost === undefined || (request.jobId !== undefined && request.runOn === 'local'),
+        coded('validation.format', ['waitHost']),
+    );
+export const imageryRunOnResponseSchema = z.strictObject({
+    choice: z.enum(RUN_CHOICES),
+    runOn: z.enum(RUN_PLACES).optional(),
+    waitHost: z.string().regex(WORKER_ID_PATTERN).optional(),
+});
 
 /**
  * `imagery.pause` (admin; the owner's request of 2026-11-13): `pause` or `resume` one job (`jobId`), one computer (`workerId`, with

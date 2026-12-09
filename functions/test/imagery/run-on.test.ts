@@ -3,7 +3,7 @@
  * remembered choice, and a job's place (with the city's choice) while it holds no run; the OK past the free tier; a
  * running job, a job that is not there and `auto` for a job are refused, nothing changed.
  */
-import { FIRESTORE_PATHS, runChoiceDocSchema, type JobDoc } from '@hcm/shared';
+import { FIRESTORE_PATHS, runChoiceDocSchema, workerDocSchema, type JobDoc, type WorkerDoc } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import { runOnFunction } from '../../src/imagery/run-on.js';
@@ -158,5 +158,57 @@ describe('imagery.runOn', () => {
         await world.deps.documents.delete(FIRESTORE_PATHS.city(CITY));
         expect(await failureOf(runOn(world, { runOn: 'local' }))).toMatchObject({ details: { code: 'apiError.notFound' } });
         expect(await choice(world)).toBeUndefined();
+    });
+
+    it('happyPath_steersAWaitingJobToAPairedComputerAndClearsWaitHostWhenOmitted @S-A62-HAPPY-STEER-HOST', async () => {
+        const world = await readyWorld();
+        const worker: WorkerDoc = {
+            uid: 'u-admin',
+            state: 'idle',
+            version: '1.0.0',
+            startedAt: at(NOW),
+            lastSeenAt: at(NOW),
+            updatedBy: 'u-admin',
+            updatedAt: at(NOW),
+        };
+        await world.deps.documents.set(FIRESTORE_PATHS.worker(CITY, WORKER.id), workerDocSchema, worker);
+        await seedJob(world, JOB, queued({ runOn: 'local', waitReason: 'worker' }));
+
+        await expect(runOn(world, { jobId: JOB, runOn: 'local', waitHost: WORKER.id })).resolves.toEqual({
+            choice: 'local',
+            runOn: 'local',
+            waitHost: WORKER.id,
+        });
+        expect(await readJob(world, JOB)).toMatchObject({ runOn: 'local', waitReason: 'worker', waitHost: WORKER.id });
+
+        await expect(runOn(world, { jobId: JOB, runOn: 'local' })).resolves.toEqual({ choice: 'local', runOn: 'local' });
+        expect((await readJob(world, JOB))?.waitHost).toBeUndefined();
+    });
+
+    it('badPath_steeringToAnUnknownRevokedOrCloudTargetIsRefused @S-A62-BAD-STEER-HOST', async () => {
+        const world = await readyWorld();
+        const revoked: WorkerDoc = {
+            uid: 'u-admin',
+            state: 'idle',
+            version: '1.0.0',
+            startedAt: at(NOW),
+            lastSeenAt: at(NOW),
+            revokedAt: at(NOW),
+            updatedBy: 'u-admin',
+            updatedAt: at(NOW),
+        };
+        await world.deps.documents.set(FIRESTORE_PATHS.worker(CITY, WORKER.id), workerDocSchema, revoked);
+        await seedJob(world, JOB, queued({ runOn: 'local', waitReason: 'worker' }));
+
+        expect(await failureOf(runOn(world, { jobId: JOB, runOn: 'local', waitHost: 'w-fedcba9876543210' }))).toMatchObject({
+            details: { code: 'apiError.notFound' },
+        });
+        expect(await failureOf(runOn(world, { jobId: JOB, runOn: 'local', waitHost: WORKER.id }))).toMatchObject({
+            details: { code: 'apiError.notFound' },
+        });
+        expect(await failureOf(runOn(world, { jobId: JOB, runOn: 'cloud', waitHost: WORKER.id }))).toMatchObject({
+            code: 'invalid-argument',
+            details: { code: 'apiError.invalidRequest' },
+        });
     });
 });

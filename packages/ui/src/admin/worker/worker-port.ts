@@ -38,6 +38,8 @@ export type PauseLengthPort = 'forever' | 'hour' | 'tomorrow';
 
 export interface WorkerSeenPort {
     readonly id: string;
+    /** The owner's name for it, else the computer's host, else null. */
+    readonly name?: string | null;
     readonly state: 'idle' | 'busy';
     readonly seenAt: string;
     readonly jobId: string | null;
@@ -58,6 +60,8 @@ export interface WorkerJobPort {
     readonly status: JobStatus;
     readonly runOn: RunPlace | null;
     readonly waitReason: JobWaitReason | null;
+    /** The computer the job waits for (steered by the admin, or an away archive holder), or null. */
+    readonly waitHost?: string | null;
     readonly estimate: CloudRunUsePort;
     readonly step: string | null;
     readonly progress: number | null;
@@ -73,6 +77,8 @@ export interface WorkerViewPort {
     readonly status: LoadStatusPort;
     readonly failure: StoreFailurePort | null;
     readonly worker: WorkerSeenPort | null;
+    /** All paired, non-revoked computers of the city, newest seen first (for steering a waiting job). */
+    readonly workers?: readonly WorkerSeenPort[];
     readonly connected: boolean;
     readonly choice: RunChoice;
     /** The pipeline image's digest; null without one, undefined while asked for. */
@@ -222,7 +228,7 @@ export interface HouseholdPort {
 
 interface WorkerIntentsPort {
     setChoice(choice: RunChoice): Promise<boolean>;
-    runJob(runOn: RunPlace, freeTierOk: boolean): Promise<boolean>;
+    runJob(runOn: RunPlace, freeTierOk: boolean, waitHost?: string): Promise<boolean>;
     retry(): void;
     disconnect(): Promise<boolean>;
     /** Finding 72: this computer's part, from the lazy `worker-local` chunk (its element registered first). */

@@ -45,6 +45,8 @@ import { legacyPause, pauseEnded, pausedOf, pauseUntil, type PausedView, type Pa
 
 export interface WorkerSeen {
     readonly id: string;
+    /** The owner's name for it, else the computer's host, else null. */
+    readonly name?: string | null;
     readonly state: WorkerDoc['state'];
     readonly seenAt: string;
     readonly jobId: string | null;
@@ -68,6 +70,8 @@ interface WorkerJob {
     readonly status: JobStatus;
     readonly runOn: RunPlace | null;
     readonly waitReason: JobWaitReason | null;
+    /** The computer the job waits for (steered by the admin, or an away archive holder), or null. */
+    readonly waitHost?: string | null;
     readonly estimate: CloudRunUse;
     /** Its pipeline step and progress (0–1) while it runs. */
     readonly step: string | null;
@@ -88,6 +92,8 @@ export interface WorkerState {
     readonly failure: StoreFailure | null;
     /** The city's most recently seen worker, or null when none ever was. */
     readonly worker: WorkerSeen | null;
+    /** All paired, non-revoked computers of the city, newest seen first (for steering a waiting job). */
+    readonly workers: readonly WorkerSeen[];
     readonly connected: boolean;
     readonly choice: RunChoice;
     /** The pipeline image's digest; null without one, undefined while asked for. */
@@ -103,8 +109,8 @@ export interface WorkerState {
 export interface WorkerIntents {
     /** The city's choice (`imagery.runOn` without a job); true once the server took it. */
     setChoice(choice: RunChoice): Promise<boolean>;
-    /** The watched job's place, with the OK past the free tier when `freeTierOk`; true once the server took it. */
-    runJob(runOn: RunPlace, freeTierOk: boolean): Promise<boolean>;
+    /** The watched job's place, with the OK past the free tier when `freeTierOk` or a chosen computer `waitHost`. */
+    runJob(runOn: RunPlace, freeTierOk: boolean, waitHost?: string): Promise<boolean>;
     /** Try again after the workers' listener stopped. */
     retry(): void;
     /** Disconnect this computer (`worker.revoke`, finding 67); true once the server took it. */
@@ -122,16 +128,20 @@ export interface WorkerIntents {
 const NO_USE: CloudRunUse = { vcpuSeconds: 0, gibSeconds: 0 };
 
 const INITIAL: Omit<WorkerState, 'city'> = {
-    ...{ status: 'loading', failure: null, worker: null, connected: false, choice: 'auto', image: undefined },
+    ...{ status: 'loading', failure: null, worker: null, workers: [], connected: false, choice: 'auto', image: undefined },
     ...{ usage: NO_USE, job: null, acting: false, refusal: null },
 };
+
+function workerName(data: WorkerDoc): string | null {
+    return data.name ?? data.host ?? null;
+}
 
 function seenOf(doc: Stored<WorkerDoc>): WorkerSeen {
     const { state, jobId, lastJob, lastSeenAt } = doc.data;
     const last = lastJob === undefined ? null : { id: lastJob.id, outcome: lastJob.outcome, at: isoOf(lastJob.at) };
     const flags = { autoHold: doc.data.autoHold, outdated: doc.data.outdated === true, revoked: doc.data.revokedAt !== undefined };
     const paused = pausedOf(doc.data.paused) ?? legacyPause(doc.data.pausedAt);
-    const said = { version: doc.data.version, ai: doc.data.ai ?? null, paused };
+    const said = { name: workerName(doc.data), version: doc.data.version, ai: doc.data.ai ?? null, paused };
     return { id: doc.id, state, seenAt: isoOf(lastSeenAt), jobId: jobId ?? null, lastJob: last, ...said, ...flags };
 }
 
@@ -158,8 +168,13 @@ function jobOf(doc: Stored<JobDoc> | null): WorkerJob | null {
 }
 
 /** Finding 68: how far a running job got, and whether no computer came for it. */
-function runOf(job: JobDoc): Pick<WorkerJob, 'step' | 'progress' | 'overdue' | 'localOnly'> {
-    const run = { step: job.step ?? null, progress: job.progress ?? null, overdue: job.workerOverdueAt !== undefined };
+function runOf(job: JobDoc): Pick<WorkerJob, 'step' | 'progress' | 'overdue' | 'localOnly' | 'waitHost'> {
+    const run = {
+        step: job.step ?? null,
+        progress: job.progress ?? null,
+        overdue: job.workerOverdueAt !== undefined,
+        waitHost: job.waitHost ?? null,
+    };
     return job.localOnly === true ? { ...run, localOnly: true } : run;
 }
 
@@ -205,7 +220,7 @@ export class WorkerFeed {
         };
         const common = { store, clock, denied };
         this.#workers = new LiveList({
-            ...{ ...common, collection: FIRESTORE_PATHS.workers(services.cityId), pageSize: 1, schema: workerDocSchema, map: seenOf },
+            ...{ ...common, collection: FIRESTORE_PATHS.workers(services.cityId), pageSize: 20, schema: workerDocSchema, map: seenOf },
             changed: (list) => {
                 this.#seen(list);
             },
@@ -232,7 +247,7 @@ export class WorkerFeed {
         });
         this.intents = {
             setChoice: (choice) => this.#runOn({ runOn: choice }),
-            runJob: (runOn, freeTierOk) => this.#runJob(runOn, freeTierOk),
+            runJob: (runOn, freeTierOk, waitHost) => this.#runJob(runOn, freeTierOk, waitHost),
             retry: () => {
                 this.#workers.retry();
             },
@@ -374,8 +389,10 @@ export class WorkerFeed {
     /** The workers' answer; while the worker counts as connected, a timer says when it no longer does. */
     #seen(list: ListState<WorkerSeen>): void {
         const { clock } = this.#services;
-        const worker = withoutEnded(list.items[0] ?? null, clock.now());
-        const left = worker === null || worker.revoked ? 0 : Date.parse(worker.seenAt) + WORKER_FRESH_SECONDS * 1000 - clock.now();
+        const now = clock.now();
+        const workers = list.items.filter((item) => !item.revoked).map((item) => withoutEnded(item, now) ?? item);
+        const worker = withoutEnded(list.items[0] ?? null, now);
+        const left = worker === null || worker.revoked ? 0 : Date.parse(worker.seenAt) + WORKER_FRESH_SECONDS * 1000 - now;
         clock.clearTimeout(this.#stale);
         if (left > 0) {
             this.#stale = clock.setTimeout(() => {
@@ -383,19 +400,26 @@ export class WorkerFeed {
             }, left);
         }
         this.#reread(worker);
-        this.#cell.update({ status: list.status, failure: list.failure, worker, connected: left > 0 });
+        this.#cell.update({ status: list.status, failure: list.failure, worker, workers, connected: left > 0 });
         this.#follow(worker);
     }
 
-    async #runJob(runOn: RunPlace, freeTierOk: boolean): Promise<boolean> {
+    async #runJob(runOn: RunPlace, freeTierOk: boolean, waitHost?: string): Promise<boolean> {
         const job = this.#cell.state.job;
         if (job === null) {
             return false;
         }
-        return this.#runOn(freeTierOk ? { jobId: job.id, runOn, freeTierOk } : { jobId: job.id, runOn });
+        const ok = freeTierOk ? { freeTierOk } : {};
+        const host = waitHost === undefined ? {} : { waitHost };
+        return this.#runOn({ jobId: job.id, runOn, ...ok, ...host });
     }
 
-    async #runOn(request: { readonly jobId?: string; readonly runOn: RunChoice; readonly freeTierOk?: boolean }): Promise<boolean> {
+    async #runOn(request: {
+        readonly jobId?: string;
+        readonly runOn: RunChoice;
+        readonly freeTierOk?: boolean;
+        readonly waitHost?: string;
+    }): Promise<boolean> {
         return this.#act(() => this.#services.callables.call('imagery.runOn', { cityId: this.#services.cityId, ...request }));
     }
 }
