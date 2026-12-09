@@ -89,6 +89,7 @@ Local archive imports keep native scan detail for calibration and map tiles, arr
 Local archive imports render native sheet mosaics in tiled windows and stream the calibration detail tiles to disk. Per-sheet warps report the checkpoint error measured on the joined picture. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
 Deleting a pending replacement frees the layer for another archive import.
 Local archive imports keep native scan detail for calibration and map tiles. Full-resolution redraws keep the source version’s measured image size. The Version page confirms when the redraw is queued. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
+Local archive imports keep native scan detail for calibration and map tiles. The layout check and version page name gaps in numbered cadastral series. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
 
 - [Roadmap](ROADMAP.md) — current priorities and completed work
 - [Architecture](docs/ARCHITECTURE.md)

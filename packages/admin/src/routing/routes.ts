@@ -192,9 +192,10 @@ export function parseAdminRoute(hash: string): AdminRoute | null {
     return cityId === null ? { id: first, params } : { id: first, params, cityId };
 }
 
-/** A known route with at most two well-formed id segments. */
+/** Add sheets names both the layer and its version after the action. Other routes take at most two segments. */
 function isRoute(first: string, params: readonly string[]): first is AdminRouteId {
-    return isRouteId(first) && params.length <= MAX_PARAMS && params.every((param) => SEGMENT.test(param));
+    const limit = first === 'imagery' && params[0] === 'add-sheets' ? 3 : MAX_PARAMS;
+    return isRouteId(first) && params.length <= limit && params.every((param) => SEGMENT.test(param));
 }
 
 /** The address of a route, the inverse of `parseAdminRoute`. */

@@ -51,6 +51,45 @@ async function openWizard(page: Page, lang: Lang, content: ContentWorld): Promis
 }
 
 test(
+    'Missing sheets are named on both pages and lead to the same layer',
+    { tag: '@S-A141-BAD-MISSING-SHEETS' },
+    async ({ page, lang, content }) => {
+        const sheets = ['Seria 10', 'Seria 11/B'];
+        await seedWaitingSeries(content, { missingSheets: sheets });
+        await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
+        const warning = translateAdminContent(lang, 'adminContent.missingSheets.notice', { sheets: sheets.join(', ') });
+        const add = page.getByRole('link', { name: translateAdminContent(lang, 'adminContent.missingSheets.add') });
+        await expect(page.getByText(warning)).toBeVisible();
+        await expect(add).toHaveAttribute('href', new RegExp(`imagery/add-sheets/atlas-1911/${SERIES}$`));
+        await page.getByRole('link', { name: translateAdminContent(lang, 'adminContent.imagery.openTiles') }).click();
+        await expect(page.getByText(warning)).toBeVisible();
+        await expectStateSound(page, adminVisit('tiles.missing-sheets', lang));
+        await add.click();
+        await expect(page.getByLabel(translateAdminContent(lang, 'adminContent.missingSheets.zipPath'))).toBeVisible();
+        await expectStateSound(page, adminVisit('tiles.add-sheets', lang));
+    },
+);
+
+test(
+    'An earlier archive version reads missing names from its saved layout',
+    { tag: '@S-A141-BAD-MISSING-SHEETS' },
+    async ({ page, lang, content }) => {
+        await seedWaitingSeries(content, { names: ['Seria 9/A.jpg', 'Seria 9/B.jpg', 'Seria 11/A.jpg', 'Seria 11/C.jpg'] });
+        const warning = translateAdminContent(lang, 'adminContent.missingSheets.notice', { sheets: 'Seria 10, Seria 11/B' });
+        await page.goto(content.address(lang, `imagery/version/${SERIES}`, { map: false }));
+        await expect(page.getByText(warning)).toBeVisible();
+        await page.getByRole('link', { name: translateAdminContent(lang, 'adminContent.imagery.openTiles') }).click();
+        await expect(page.getByText(warning)).toBeVisible();
+    },
+);
+
+test('Complete inventory offers no repair', { tag: '@S-A141-HAPPY-COMPLETE-SHEETS' }, async ({ page, lang, content }) => {
+    await seedWaitingSeries(content, { missingSheets: [] });
+    await openWizard(page, lang, content);
+    await expect(page.getByRole('link', { name: translateAdminContent(lang, 'adminContent.missingSheets.add') })).toHaveCount(0);
+});
+
+test(
     'The owner arranges the tiles with the pointer and the keyboard',
     { tag: ['@S-A-HAPPY-TILE-WIZARD-ORDER', '@S-A-HAPPY-TILE-WIZARD-KEYBOARD'] },
     async ({ page, lang, content }) => {

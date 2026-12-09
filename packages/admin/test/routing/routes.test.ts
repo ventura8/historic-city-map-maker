@@ -20,6 +20,7 @@ describe('parseAdminRoute', () => {
         ['#/setup/usgs', { id: 'setup', params: ['usgs'] }],
         ['#/photos/coltul-strada-fonteriei', { id: 'photos', params: ['coltul-strada-fonteriei'] }],
         ['#/history/photo/arionoaia-1980', { id: 'history', params: ['photo', 'arionoaia-1980'] }],
+        ['#/imagery/add-sheets/plan/v1', { id: 'imagery', params: ['add-sheets', 'plan', 'v1'] }],
         ['#/home', { id: 'home', params: [] }],
     ])('happyPath_%s', (hash, route) => {
         expect(parseAdminRoute(hash)).toEqual(route);
@@ -31,6 +32,7 @@ describe('parseAdminRoute', () => {
         ['an unknown route', '#/billing'],
         ['a route of another case', '#/Setup'],
         ['three segments', '#/history/photo/a/b'],
+        ['a fourth add-sheets segment', '#/imagery/add-sheets/plan/v1/extra'],
         ['a segment with a dot', '#/photos/../setup'],
         ['an empty segment', '#/photos//'],
     ])('badPath_%s_isNotARoute', (_name, hash) => {

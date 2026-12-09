@@ -256,6 +256,7 @@ export const archiveSourceSchema = z.strictObject({
     archiveId: z.string().regex(ARCHIVE_ID_PATTERN),
     seriesId: z.string().regex(SERIES_ID_PATTERN),
     sheetCount: z.number().int().min(1),
+    missingSheets: z.array(plainText(50)).max(10_000).optional(),
     placedCount: z.number().int().min(0).optional(),
     skipped: z.partialRecord(z.enum(ARCHIVE_SKIP_REASONS), z.number().int().min(1)).optional(),
 });

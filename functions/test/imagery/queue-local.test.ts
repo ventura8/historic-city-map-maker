@@ -17,7 +17,8 @@ import { queueLocalReplaceFunction } from '../../src/imagery/queue-local.js';
 import { failureOf } from '../admin/world.js';
 import { adminCall } from '../publish/fakes.js';
 import { fakeAdmins } from '../support/fakes.js';
-import { CITY, NOW, at, readyWorld, seedJob, seedLayer, type ImageryWorld } from './world.js';
+import { ARCHIVE, archiveDoc, archiveVersion, seedArchive, seriesIdOf } from './archive-world.js';
+import { CITY, NOW, at, readyWorld, seedJob, seedLayer, seedVersion, type ImageryWorld } from './world.js';
 
 const PATH = '/home/owner/Downloads/plan-1911.tif';
 
@@ -215,5 +216,27 @@ describe('imagery.queueLocalReplace, the named computer (2026-12-07)', () => {
         await expect(failureOf(queue(world, [{ layerId: 'plan-1911', path: PATH, machine: 'nuc' }]))).resolves.toMatchObject({
             details: { code: 'apiError.imagery.localUnknownComputer', params: { computer: 'nuc', computers: '-' } },
         });
+    });
+});
+
+describe('imagery.queueLocalReplace, Add sheets', () => {
+    it('binds additions to the selected live version and its archive computer', async () => {
+        const world = await readyWorld();
+        const layerId = 'plan-1911';
+        const version = 'v-original';
+        const add = { layerId, path: PATH, addSheets: version };
+        await seedLayer(world, layerId, { currentVersion: version });
+        await expect(failureOf(queue(world, [{ ...add, addSheets: 'v-older' }]))).resolves.toMatchObject({
+            details: { code: 'apiError.layers.busy' },
+        });
+        await expect(failureOf(queue(world, [add]))).resolves.toMatchObject({ details: { code: 'apiError.imagery.archiveMissing' } });
+        await seedVersion(world, version, archiveVersion({ layerId }));
+        await expect(failureOf(queue(world, [add]))).resolves.toMatchObject({ details: { code: 'apiError.imagery.archiveMissing' } });
+        const archive = archiveDoc(1);
+        await seedArchive(world, archive);
+        await queue(world, [add]);
+        expect(await items(world)).toMatchObject([
+            { originals: { archiveId: ARCHIVE, seriesId: seriesIdOf(1), workerId: archive.workerId } },
+        ]);
     });
 });

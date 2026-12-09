@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 import { timestampSchema, uidSchema } from './firestore-common.js';
 import { WORKER_ID_PATTERN } from './firestore-ops.js';
-import { ARCHIVE_ID_PATTERN } from './imagery-archive.js';
+import { ARCHIVE_ID_PATTERN, SERIES_ID_PATTERN } from './imagery-archive.js';
 import { coded, idSchema, plainText } from './primitives.js';
 import { WORKER_HOST_PATTERN } from './worker.js';
 
@@ -41,6 +41,8 @@ export const LOCAL_IMPORT_REASONS = [
     'not-a-file',
     'missing',
     'unreadable',
+    'sheet-conflict',
+    'originals-missing',
     'wrong-type',
     'zip-entry',
     'scan-failed',
@@ -59,6 +61,8 @@ export const LOCAL_IMPORT_WORKER_REASONS = [
     'not-a-file',
     'missing',
     'unreadable',
+    'sheet-conflict',
+    'originals-missing',
     'wrong-type',
     'zip-entry',
     'scan-failed',
@@ -81,9 +85,18 @@ export const localImportIdSchema = z.string().regex(LOCAL_IMPORT_ID_PATTERN);
 /** A computer's name as its starter reports it (`worker.hello`'s `host.name`), compared without case. */
 export const localImportMachineSchema = z.string().regex(WORKER_HOST_PATTERN);
 
+/** The verified source series and the worker holding its originals. */
+export const originalSeriesSchema = z.strictObject({
+    versionId: idSchema,
+    archiveId: z.string().regex(ARCHIVE_ID_PATTERN),
+    seriesId: z.string().regex(SERIES_ID_PATTERN),
+    workerId: z.string().regex(WORKER_ID_PATTERN),
+});
+
 /** `cities/{city}/localImports/{item}`: one queued replacement, written by the server only. */
 export const localImportDocSchema = z.strictObject({
     layerId: idSchema,
+    originals: originalSeriesSchema.optional(),
     path: localImportPathSchema,
     /** The computer that must read it; any of the city's workers when absent. */
     machine: localImportMachineSchema.optional(),

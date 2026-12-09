@@ -57,6 +57,12 @@ function entityOf(version: VersionPageState | null): string | null {
     return version?.version.doc?.data.entityId ?? null;
 }
 
+/** `#/imagery/add-sheets/<layer>/<version>`: the version an archive series' missing sheets are added to. */
+function addSheetsOf(params: readonly string[]): { readonly layerId: string; readonly versionId: string } | null {
+    const [route, layerId, versionId] = params;
+    return route === 'add-sheets' && isId(layerId) && isId(versionId) ? { layerId, versionId } : null;
+}
+
 class ImageryStore implements AreaStore<ImageryState, ImageryIntents> {
     readonly #services: ContentServices;
     readonly #cell: Store<ImageryState>;
@@ -140,8 +146,9 @@ class ImageryStore implements AreaStore<ImageryState, ImageryIntents> {
         }
         const replaceLayer = replaceOf(params);
         // M28: `#/imagery/upload` (the Sources step's "bring it into the app") opens the Upload tab.
-        const upload = replaceLayer !== null || params[0] === 'upload';
-        this.#cell.update(upload ? { replaceLayer, tab: 'upload' } : { replaceLayer });
+        const addSheets = addSheetsOf(params);
+        const upload = replaceLayer !== null || addSheets !== null || params[0] === 'upload';
+        this.#cell.update({ replaceLayer, addSheets, ...(upload ? { tab: 'upload' as const } : {}) });
         this.#select(detailOf(params));
     }
 

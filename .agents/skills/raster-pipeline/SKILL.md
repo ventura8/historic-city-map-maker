@@ -191,3 +191,4 @@ After a layer publishes, walk it on the real map (`docs/MANUAL_TEST_PLAN.md` →
 - [ ] The credit shows in the footer.
 - [ ] The version page's checkpoint error is not a suspicious 0 m for a stitched series.
 For large scanned series, retain edge profiles during atlas planning. Exercise native window rendering with synthetic Group 4 sheets and compare peak allocations across series lengths. The detail tile pack reserves its offset table and streams each JPEG.
+Use original Seria folder and column names to describe archive inventory gaps. A missing sheet and a supplied sheet awaiting placement require different actions.

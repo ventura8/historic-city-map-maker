@@ -10,7 +10,7 @@ import { html, LitElement, type PropertyValues, type TemplateResult } from 'lit'
 
 import { errorTemplate, loadingTemplate } from '../editing/states.js';
 import { EMPTY } from '../shell/empty.js';
-import { noticeOf } from '../shell/text.js';
+import { contentText, noticeOf } from '../shell/text.js';
 import { archiveStyles, count } from './archive-element.js';
 import type { ArchiveHostPort, ReplaceFeedPort, ReplaceOutcomePort, ReplaceRowPort, ReplaceViewPort } from './archive-port.js';
 
@@ -23,6 +23,8 @@ const WHY: Readonly<Record<LocalImportReason, AdminArchiveReplaceKey>> = {
     'outside-folders': 'adminArchive.replace.why.outsideFolders',
     'not-a-file': 'adminArchive.replace.why.notAFile',
     missing: 'adminArchive.replace.why.missing',
+    'sheet-conflict': 'adminArchive.replace.why.sheetConflict',
+    'originals-missing': 'adminArchive.replace.why.originalsMissing',
     unreadable: 'adminArchive.replace.why.unreadable',
     'wrong-type': 'adminArchive.replace.why.wrongType',
     'zip-entry': 'adminArchive.replace.why.zipEntry',
@@ -64,6 +66,8 @@ async function replaceFeedOf(app: ArchiveHostPort | null): Promise<ReplaceFeedPo
 export class HcmLocalReplace extends LitElement {
     static override readonly properties = {
         app: { attribute: false },
+        layerId: { attribute: false },
+        versionId: { attribute: false },
         locale: { type: String },
         view: { state: true },
         computer: { state: true },
@@ -75,6 +79,8 @@ export class HcmLocalReplace extends LitElement {
     declare app: ArchiveHostPort | null;
     declare locale: UiLocale;
     declare view: ReplaceViewPort | null;
+    declare versionId: string | undefined;
+    declare layerId: string;
     declare computer: string;
     /** What the owner pasted, kept until it is queued. */
     declare text: string;
@@ -85,6 +91,7 @@ export class HcmLocalReplace extends LitElement {
     constructor() {
         super();
         this.app = null;
+        this.layerId = '';
         this.locale = DEFAULT_LOCALE;
         this.computer = '';
         this.view = null;
@@ -104,6 +111,9 @@ export class HcmLocalReplace extends LitElement {
     }
 
     protected override willUpdate(changed: PropertyValues): void {
+        if (changed.has('layerId')) {
+            this.text = '';
+        }
         if (changed.has('app')) {
             void this.#follow();
         }
@@ -140,8 +150,14 @@ export class HcmLocalReplace extends LitElement {
 
     override render(): TemplateResult {
         return html`<section data-local-replace>
-            <h4>${this.#t('adminArchive.replace.title')}</h4>
-            <p class="note">${this.#t('adminArchive.replace.intro')}</p>
+            ${
+                this.layerId
+                    ? html`<h3>${contentText(this.locale, 'adminContent.missingSheets.add')}</h3>`
+                    : html`<h4>${this.#t('adminArchive.replace.title')}</h4>`
+            }
+            <p class="note">
+                ${this.layerId ? contentText(this.locale, 'adminContent.missingSheets.seriesZip') : this.#t('adminArchive.replace.intro')}
+            </p>
             ${this.view === null ? EMPTY : this.#body(this.view)}
         </section>`;
     }
@@ -150,39 +166,13 @@ export class HcmLocalReplace extends LitElement {
         if (view.status === 'error') {
             return errorTemplate(this.locale, view.failure, () => this.#feed?.intents.retry());
         }
-        return html`${this.#form(view)} ${view.status === 'loading' ? loadingTemplate(this.locale) : this.#rows(view.rows)}`;
+        const rows = this.layerId ? view.rows.filter((row) => row.layerId === this.layerId) : view.rows;
+        return html`${this.#form(view)} ${view.status === 'loading' ? loadingTemplate(this.locale) : this.#rows(rows)}`;
     }
 
     #form(view: ReplaceViewPort): TemplateResult {
         const disconnected = this.computer !== '' && !view.computers.includes(this.computer);
-        return html`<label class="field" for="computer">${this.#t('adminArchive.replace.computer')}</label>
-            <select
-                id="computer"
-                @change=${(event: Event) => {
-                    this.computer = (event.currentTarget as HTMLSelectElement).value;
-                }}
-            >
-                <option value="">${this.#t('adminArchive.replace.anyComputer')}</option>
-                ${
-                    disconnected
-                        ? html`<option value=${this.computer} selected disabled>
-                              ${this.#t('adminArchive.replace.disconnected', { computer: this.computer })}
-                          </option>`
-                        : EMPTY
-                }
-                ${view.computers.map((host) => html`<option value=${host} .selected=${host === this.computer}>${host}</option>`)}
-            </select>
-            <label class="field" for="rows">${this.#t('adminArchive.replace.label')}</label>
-            <textarea
-                id="rows"
-                rows="5"
-                spellcheck="false"
-                data-replace-rows
-                .value=${this.text}
-                @input=${(event: Event) => {
-                    this.text = (event.currentTarget as HTMLTextAreaElement).value;
-                }}
-            ></textarea>
+        return html`${this.layerId ? EMPTY : this.#computer(view, disconnected)} ${this.layerId ? this.#path() : this.#batch()}
             <div class="actions">
                 <hcm-button
                     variant="filled"
@@ -199,12 +189,58 @@ export class HcmLocalReplace extends LitElement {
             <div role="alert">${this.#refusal(view)}</div>`;
     }
 
+    #computer(view: ReplaceViewPort, disconnected: boolean): TemplateResult {
+        return html`<label class="field" for="computer">${this.#t('adminArchive.replace.computer')}</label>
+            <select
+                id="computer"
+                @change=${(event: Event) => {
+                    this.computer = (event.currentTarget as HTMLSelectElement).value;
+                }}
+            >
+                <option value="">${this.#t('adminArchive.replace.anyComputer')}</option>
+                ${
+                    disconnected
+                        ? html`<option value=${this.computer} selected disabled>
+                              ${this.#t('adminArchive.replace.disconnected', { computer: this.computer })}
+                          </option>`
+                        : EMPTY
+                }
+                ${view.computers.map((host) => html`<option value=${host} .selected=${host === this.computer}>${host}</option>`)}
+            </select>`;
+    }
+
+    #path(): TemplateResult {
+        return html`<label class="field" for="path">${contentText(this.locale, 'adminContent.missingSheets.zipPath')}</label>
+            <input
+                id="path"
+                .value=${this.text}
+                @input=${(event: Event) => {
+                    this.text = (event.currentTarget as HTMLInputElement).value;
+                }}
+            />`;
+    }
+
+    #batch(): TemplateResult {
+        return html`<label class="field" for="rows">${this.#t('adminArchive.replace.label')}</label>
+            <textarea
+                id="rows"
+                rows="5"
+                spellcheck="false"
+                data-replace-rows
+                .value=${this.text}
+                @input=${(event: Event) => {
+                    this.text = (event.currentTarget as HTMLTextAreaElement).value;
+                }}
+            ></textarea>`;
+    }
+
     #refusal(view: ReplaceViewPort): TemplateResult {
         return view.refusal === null ? EMPTY : html`<p class="alert">${noticeOf(this.locale, view.refusal)}</p>`;
     }
 
     async #queue(): Promise<void> {
-        if (await this.#feed?.intents.queue(this.text, this.computer)) {
+        const rows = this.layerId ? [this.layerId, this.text.replaceAll(/[\t\r\n]/g, ' ')].join('\t') : this.text;
+        if (await this.#feed?.intents.queue(rows, this.layerId ? undefined : this.computer, this.versionId)) {
             this.text = '';
         }
     }
@@ -273,12 +309,15 @@ export class HcmLocalReplace extends LitElement {
         if (row.state === 'failed') {
             return this.#t('adminArchive.replace.state.failed', { why: this.#t(WHY[row.reason ?? 'scan-failed']) });
         }
-        return row.state === 'queued' ? this.#queuedText(row.machine) : this.#t(UNDER_WAY[row.state]);
+        return row.state === 'queued' ? this.#queuedText(row) : this.#t(UNDER_WAY[row.state]);
     }
 
-    #queuedText(machine: string | null): string {
-        return machine === null
+    #queuedText(row: ReplaceRowPort): string {
+        if (row.addsSheets) {
+            return contentText(this.locale, 'adminContent.imagery.wait.archiveHolderAway');
+        }
+        return row.machine === null
             ? this.#t('adminArchive.replace.state.queuedAny')
-            : this.#t('adminArchive.replace.state.queued', { computer: machine });
+            : this.#t('adminArchive.replace.state.queued', { computer: row.machine });
     }
 }

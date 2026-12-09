@@ -59,6 +59,22 @@ def test_happy_path_gather_finds_the_series_sheets_as_the_scan_read_them(world: 
     assert "1 sheets of series" in world.log_lines()[-1]
 
 
+def test_gather_records_the_named_gap_on_the_version(world: PipelineWorld, tmp_path: Path) -> None:
+    work = tmp_path / "work"
+    store = ArchiveStore(work, lambda _path: Probe("jpeg", 4000, 3000, 3, 8, "rgb"))
+    archive_id = store.create()
+    for row in (9, 11):
+        for column in ("A", "B"):
+            name = f"Plan 1911/Seria {row}/{column}.jpg"
+            store.receive(archive_id, name, [name.encode()], len(name.encode()))
+    scanned = store.scan(archive_id, report.Context(44.43, 2026, sidecar.Sidecar()))
+    ctx = context(world, tmp_path, {**SERIES_PARAMS, "archiveId": archive_id, "seriesId": scanned.series[0]["seriesId"]}, work)
+    assert isinstance(GatherStep().run(ctx), Done)
+    source = world.version()["source"]
+    assert isinstance(source, dict)
+    assert source["missingSheets"] == ["Seria 10"]
+
+
 def changed(store: ArchiveStore, archive_id: str) -> None:
     for path in store.files(archive_id).rglob("*.jpg"):
         path.write_bytes(b"another map")

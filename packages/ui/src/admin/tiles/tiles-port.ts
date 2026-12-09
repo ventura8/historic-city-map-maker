@@ -61,6 +61,8 @@ export interface TileQualityPort {
 }
 
 export interface TilesViewState {
+    readonly layerId?: string;
+    readonly missingSheets?: readonly string[];
     readonly versionId: string;
     /** `moved`: the version exists but waits for no tiles (handed off, or another wait). */
     readonly status: 'loading' | 'ready' | 'error' | 'notFound' | 'moved';

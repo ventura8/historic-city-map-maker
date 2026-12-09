@@ -106,6 +106,7 @@ export interface VersionView {
     /** Batch 4: an archive series' placement report. */
     readonly archive: ArchiveReport | null;
     /** An archive series waiting with `layout-check`: the tile-import wizard opens it (`helpFlagsOf`, M20 §19). */
+    readonly missingSheets?: readonly string[];
     readonly layoutCheck: boolean;
     /** M20 (§216): published with pieces left out of its overview mosaic: Locate again lays it on it again. */
     readonly restitchable: boolean;
@@ -238,6 +239,7 @@ export function versionViewOf(doc: Stored<LayerVersionDoc>): VersionView {
         archive: orNull(version.archive),
         multiSheet: multiSheetArchive(version),
         archiveMap: version.source?.kind === 'archive',
+        missingSheets: version.source?.kind === 'archive' ? (version.source.missingSheets ?? []) : [],
         ...helpFlagsOf(version),
         rights: rightsOf(version.rights),
     };

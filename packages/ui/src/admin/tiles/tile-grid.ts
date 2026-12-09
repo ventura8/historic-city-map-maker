@@ -11,6 +11,7 @@ import { css, html, LitElement, type PropertyValues, type TemplateResult } from 
 
 import { cssProperties } from '../../components/css-properties.js';
 import { adminBase } from '../shell/admin-styles.js';
+import { missingSheetsNotice } from '../imagery/missing-sheets.js';
 import { emptyCellsSection } from './empty-cells.js';
 import { gridSizeSection } from './grid-size.js';
 import { byHandOf, sheetLabel, tilesText as t } from './tiles-text.js';
@@ -217,7 +218,7 @@ class HcmTileGrid extends LitElement {
             </div>
             <p class="note" role="status">${this.said}</p>
             ${this.#tools(view)} ${gridSizeSection(this.locale, view, this.intents)} ${this.#left(view)}
-            ${emptyCellsSection(this.locale, view)}`;
+            ${missingSheetsNotice(this.locale, view)} ${emptyCellsSection(this.locale, view)}`;
     }
 
     /** The sheet in the chosen cell, if any. */

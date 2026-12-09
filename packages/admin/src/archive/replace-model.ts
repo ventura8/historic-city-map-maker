@@ -68,6 +68,7 @@ export function parseRows(text: string, computer?: string): ParsedRows {
 
 /** One queued replacement as the card lists it, newest first. */
 export interface ReplaceRow {
+    readonly addsSheets?: boolean;
     readonly id: string;
     readonly layerId: string;
     readonly path: string;
@@ -82,6 +83,7 @@ export function replaceRowOf(doc: { readonly id: string; readonly data: LocalImp
     const { data } = doc;
     return {
         id: doc.id,
+        ...(data.originals ? { addsSheets: true } : {}),
         layerId: data.layerId,
         path: data.path,
         machine: data.machine ?? null,

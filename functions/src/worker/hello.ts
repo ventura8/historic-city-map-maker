@@ -28,7 +28,7 @@ async function localFields(deps: HelloDeps, call: WorkerCall, request: CallableR
     if (request.claimLocal !== true || outdated) {
         return {};
     }
-    const claimed = await claimLocalImport(deps, call, request.host?.name);
+    const claimed = await claimLocalImport(deps, call, { host: request.host?.name, appendSheets: request.appendSheets === true });
     return claimed === undefined ? {} : { localImport: claimed };
 }
 

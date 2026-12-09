@@ -239,6 +239,7 @@ export interface VersionViewPort {
     /** M20, batch 4: what an archive series' placement measured (`grid-names`: placed from its sheets' names, its owner approves). */
     readonly archive?: ArchiveReport | null;
     /** An archive series waiting with `layout-check`: its tiles wait for the tile-import wizard (`#/help/<id>/tiles`). */
+    readonly missingSheets?: readonly string[];
     readonly layoutCheck?: boolean;
     /** M20 (§216): published with pieces left out of its overview mosaic: offered Locate again (a new version). */
     readonly restitchable?: boolean;
@@ -373,6 +374,7 @@ export interface ImageryViewState {
     readonly map: MapStatusPort;
     readonly previewOpacity: number;
     /** `#/imagery/replace/<layerId>`: the upload replaces that layer's image. */
+    readonly addSheets?: { readonly layerId: string; readonly versionId: string } | null;
     readonly replaceLayer: string | null;
     /** The budget guard (null while reading; CR-M3-47). */
     readonly guard: GuardPort | null;

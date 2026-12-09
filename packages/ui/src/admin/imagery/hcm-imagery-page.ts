@@ -121,6 +121,18 @@ const QUESTIONS = {
     },
 } as const;
 
+/** Add sheets: the missing sheets of an archive series queued for the computer that holds its originals. */
+function addSheetsView(context: ImageryContext, target: { readonly layerId: string; readonly versionId: string }): TemplateResult {
+    return context.view.sources.archives
+        ? html`<hcm-local-replace
+              .app=${context.app}
+              .locale=${context.locale}
+              .layerId=${target.layerId}
+              .versionId=${target.versionId}
+          ></hcm-local-replace>`
+        : sourcesOff(context, 'archives');
+}
+
 class HcmImageryPage extends AreaPage<ImageryViewState, ImageryIntentsPort> {
     static override readonly properties = { ...AreaPage.properties, question: { state: true }, mapCss: { attribute: false } };
 
@@ -278,6 +290,9 @@ class HcmImageryPage extends AreaPage<ImageryViewState, ImageryIntentsPort> {
         }
         if (view.tab === 'work') {
             return workView(context);
+        }
+        if (view.addSheets) {
+            return addSheetsView(context, view.addSheets);
         }
         const archive = !view.sources.archives
             ? sourcesOff(context, 'archives')

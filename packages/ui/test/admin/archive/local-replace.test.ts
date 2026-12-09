@@ -44,8 +44,11 @@ class FakeFeed implements ReplaceFeedPort {
     constructor(public state: ReplaceViewPort) {}
 
     readonly intents = {
-        queue: (text: string, computer?: string): Promise<boolean> => {
+        queue: (text: string, computer?: string, addSheets?: string): Promise<boolean> => {
             this.queued.push(text);
+            if (addSheets) {
+                this.calls.push(`add sheets ${addSheets}`);
+            }
             this.calls.push(`queue ${computer ?? ''}`);
             return Promise.resolve(this.answer);
         },
@@ -225,5 +228,19 @@ describe('<hcm-local-replace>', () => {
         expect(deepAll(await card(new FakeHost()), '[data-state="no-replacements"]')).toHaveLength(1);
         element.remove();
         expect(failing.feed?.calls).toEqual(['start', 'stop']);
+    });
+});
+
+describe('<hcm-local-replace>: Add sheets', () => {
+    it('queues a completed archive for the layer that requested additional sheets', async () => {
+        const host = new FakeHost();
+        const element = await card(host);
+        Object.assign(element, { layerId: 'plan-1911', versionId: 'plan-v1' });
+        await updated(element);
+        await userEvent.fill(deep(element, '#path'), '/home/o/Downloads/complete.zip');
+        deep(element, '[data-replace-queue]').click();
+        await updated(element);
+        expect(host.feed?.queued).toEqual(['plan-1911\t/home/o/Downloads/complete.zip']);
+        expect(host.feed?.calls).toContain('add sheets plan-v1');
     });
 });

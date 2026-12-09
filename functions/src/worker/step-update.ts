@@ -155,7 +155,7 @@ function serverSource(version: LayerVersionDoc): unknown {
     if (source?.kind !== 'archive') {
         return source;
     }
-    return Object.fromEntries(Object.entries(source).filter(([key]) => key !== 'placedCount' && key !== 'skipped'));
+    return Object.fromEntries(Object.entries(source).filter(([key]) => !['placedCount', 'skipped', 'missingSheets'].includes(key)));
 }
 
 /**

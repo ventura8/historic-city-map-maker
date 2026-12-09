@@ -89,6 +89,7 @@ export interface ImageryState extends OrderActionsState, JoinActionsState {
     /** The version's opacity on the map, 0 to 1: 1 at first, as its layer starts once published (`functions/src/imagery/finalize.ts`). */
     readonly previewOpacity: number;
     /** `#/imagery/replace/<layerId>` (the layer editor's Replace image): the upload replaces that layer's image. */
+    readonly addSheets?: { readonly layerId: string; readonly versionId: string } | null;
     readonly replaceLayer: string | null;
     /** The budget guard (null while reading): paused, with the spend the alert reported (CR-M3-47). */
     readonly guard: GuardView | null;

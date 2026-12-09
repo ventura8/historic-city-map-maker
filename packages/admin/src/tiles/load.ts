@@ -34,7 +34,7 @@ function parsed(text: string): unknown {
 }
 
 /** `layout.json`, or null when it is missing, no JSON, or not the contract's shape. */
-async function layoutOf(files: FilePort, place: VersionPlace): Promise<LayoutFile | null> {
+export async function layoutOf(files: FilePort, place: VersionPlace): Promise<LayoutFile | null> {
     const blob = await files.read(pathOf(place, 'layout.json'));
     if (blob === null) {
         return null;

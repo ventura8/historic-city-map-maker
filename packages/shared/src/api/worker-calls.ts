@@ -74,6 +74,7 @@ export const workerHelloRequestSchema = z.strictObject({
         })
         .optional(),
     /** M20 §23: also claim the next queued replacement of this computer (the worker's local-imports thread asks so). */
+    appendSheets: z.literal(true).optional(),
     claimLocal: z.literal(true).optional(),
 });
 export const workerHelloResponseSchema = z.strictObject({

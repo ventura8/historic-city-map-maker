@@ -42,6 +42,7 @@ describe('worker.step and an archive series (M20)', () => {
     it('happyPath_aRunWritesItsReportAndWhatBecameOfItsSheets @S-P20-HAPPY-GRID', async () => {
         const world = await archiveRun();
 
+        await expect(update(world, { 'source.missingSheets': ['Seria 10'] })).resolves.toEqual({ ok: true });
         await expect(update(world, { archive: REPORT, 'source.placedCount': 62, 'source.skipped': { 'too-small': 2 } })).resolves.toEqual({
             ok: true,
         });

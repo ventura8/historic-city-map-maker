@@ -64,6 +64,17 @@ function report(world: WorkerWorld, extra: Readonly<Record<string, unknown>> = {
 }
 
 describe('worker.hello claimLocal', () => {
+    it('only the archive holder with append support claims additions', async () => {
+        const world = await workerWorld();
+        const originals = { versionId: 'v-original', workerId: WORKER, archiveId: ARCHIVE, seriesId: 's-000000000001' };
+        await seedItem(world, ITEM, { originals });
+        expect((await hello(world)).localImport).toBeUndefined();
+        const claim = { version: '1.0.0', claimLocal: true, appendSheets: true };
+        await seedWorker(world, OTHER_WORKER);
+        expect((await callAs(world, helloFunction, { ...claim, workerId: OTHER_WORKER })).localImport).toBeUndefined();
+        expect((await callAs(world, helloFunction, { ...claim, workerId: WORKER })).localImport).toMatchObject({ originals });
+    });
+
     it('happyPath_theOldestItemOfThisComputerIsClaimedAndMarkedReading @S-A236-HAPPY-CLAIM', async () => {
         const world = await workerWorld();
         await seedItem(world, 'li-b-newer', { createdAt: minutes(-1) });

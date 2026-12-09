@@ -4,6 +4,14 @@
  * (a phone, a tablet, a laptop).
  */
 export const TILES_STATES = {
+    'tiles.missing-sheets': {
+        title: 'The layout names the missing archive sheets and the gaps they leave on the map',
+        visit: 'specs/imagery/tiles.spec.ts',
+    },
+    'tiles.add-sheets': {
+        title: 'The owner selects the archive of new sheets for the same layer',
+        visit: 'specs/imagery/tiles.spec.ts',
+    },
     'tiles.order': {
         title: "The tile-import wizard, step 1: the sheets' thumbnails in their grid with their sources, Turn, Mirror, the sheets left out",
         visit: 'specs/imagery/tiles.spec.ts',

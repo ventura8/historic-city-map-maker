@@ -123,15 +123,21 @@ def _neighbours_of(cols: Sequence[int], top: int, bottom: int) -> bool:
     return cols[1] - cols[0] == 1 and bottom - top == 1
 
 
+def folder_row(folder: str) -> int | None:
+    """The numbered cadastral row, even when a file inside it has no column mark."""
+    match = _FOLDER_ROW.fullmatch(folder)
+    return row(*match.groups()) if match else None
+
+
 def parse_folder_row(folder: str, stem: str) -> Cell | None:
     """`Seria 11/C1`: row 11, column C' (the cadastral plan writes A1 for A')."""
-    row_match, col_match = _FOLDER_ROW.match(folder), _FOLDER_COL.match(stem)
-    if row_match is None or col_match is None:
+    number, col_match = folder_row(folder), _FOLDER_COL.match(stem)
+    if number is None or col_match is None:
         return None
     letter, primed, _description = col_match.groups()
     col = column(letter, "'" if primed else "")
     # A description after the column names the place, it does not make the sheet odd.
-    return Cell("folder-row", row(*row_match.groups()), col) if col > NO_COLUMN else None
+    return Cell("folder-row", number, col) if col > NO_COLUMN else None
 
 
 def parse_international(stem: str) -> Cell | None:

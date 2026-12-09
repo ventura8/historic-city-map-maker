@@ -58,7 +58,11 @@ async function importOver(deps: ArchiveImportDeps, report: Report, item: LocalIm
     const choice = { seriesId, include: true, replaces: item.layerId, year: layer.year };
     const request = { cityId: report.cityId, archiveId: report.archiveId, series: [choice] };
     try {
-        const answer = await importArchive(deps, request, { uid: item.createdBy, owner: false });
+        const answer = await importArchive(deps, request, {
+            uid: item.createdBy,
+            owner: false,
+            expectedVersion: item.originals?.versionId,
+        });
         // One series, one job: its id.
         return { jobId: answer.jobs.map((job) => job.jobId).join() };
     } catch (error) {

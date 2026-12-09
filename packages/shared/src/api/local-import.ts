@@ -14,6 +14,7 @@ import {
     localImportIdSchema,
     localImportMachineSchema,
     localImportPathSchema,
+    originalSeriesSchema,
 } from '../schemas/local-import.js';
 import { cityIdSchema } from '../schemas/paths.js';
 import { coded, idSchema } from '../schemas/primitives.js';
@@ -21,6 +22,7 @@ import { coded, idSchema } from '../schemas/primitives.js';
 /** One requested replacement: the layer, the file on the worker's disk, and optionally the computer that must read it. */
 const localItemSchema = z.strictObject({
     layerId: idSchema,
+    addSheets: idSchema.optional(),
     path: localImportPathSchema,
     machine: localImportMachineSchema.optional(),
 });
@@ -47,7 +49,12 @@ export const imageryRemoveLocalReplaceRequestSchema = z.strictObject({ cityId: c
 export const imageryRemoveLocalReplaceResponseSchema = z.strictObject({ itemId: localImportIdSchema });
 
 /** What `worker.hello` hands a worker that asked for local work: the item, already `reading` for it. */
-export const localImportClaimSchema = z.strictObject({ id: localImportIdSchema, layerId: idSchema, path: localImportPathSchema });
+export const localImportClaimSchema = z.strictObject({
+    id: localImportIdSchema,
+    layerId: idSchema,
+    path: localImportPathSchema,
+    originals: originalSeriesSchema.optional(),
+});
 
 /** `worker.localImportFailed`: the worker refused the item before it became an archive (the path guard, or the read). */
 export const workerLocalImportFailedRequestSchema = z.strictObject({

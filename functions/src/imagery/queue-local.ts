@@ -6,7 +6,9 @@ import {
     LOCAL_IMPORT_PENDING,
     historyEntryDocSchema,
     historyEntryId,
+    archiveDocSchema,
     layerDocSchema,
+    layerVersionDocSchema,
     localImportDocSchema,
     timestampFromDate,
     type CallableRequest,
@@ -114,15 +116,17 @@ interface Queued {
     readonly id: string;
     readonly item: Item;
     readonly layer: LayerDoc;
+    readonly originals: LocalImportDoc['originals'];
 }
 
 /** The item's document, `queued`, stamped by the caller and the server's clock. */
-function itemDoc(item: Item, uid: string, now: Date): LocalImportDoc {
+function itemDoc({ item, originals }: Queued, uid: string, now: Date): LocalImportDoc {
     const at = timestampFromDate(now);
     return {
         layerId: item.layerId,
         path: item.path,
         ...(item.machine === undefined ? {} : { machine: item.machine }),
+        ...(originals === undefined ? {} : { originals }),
         state: 'queued',
         createdBy: uid,
         createdAt: at,
@@ -151,20 +155,48 @@ async function writeAudit(transaction: DocumentTransaction, cityId: string, queu
     });
 }
 
+/** Resolve the archive inside this city and bind the add-only import to the computer that scanned it. */
+async function originalsOf(
+    transaction: DocumentTransaction,
+    cityId: string,
+    layer: LayerDoc,
+    item: Item,
+): Promise<LocalImportDoc['originals']> {
+    if (!item.addSheets) {
+        return undefined;
+    }
+    if (item.addSheets !== layer.currentVersion) {
+        throw new ApiError('apiError.layers.busy');
+    }
+    const { archiveId, seriesId } = await archiveSourceOf(transaction, cityId, item.layerId, item.addSheets);
+    const archive = await transaction.get(FIRESTORE_PATHS.archive(cityId, archiveId), archiveDocSchema);
+    if (archive === undefined) {
+        throw new ApiError('apiError.imagery.archiveMissing');
+    }
+    return { archiveId, seriesId, workerId: archive.workerId, versionId: item.addSheets };
+}
+
+/** The archive and series of the layer's version the sheets are added to; it must be an archive version of that layer. */
+async function archiveSourceOf(transaction: DocumentTransaction, cityId: string, layerId: string, versionId: string) {
+    const version = await transaction.get(FIRESTORE_PATHS.layerVersion(cityId, versionId), layerVersionDocSchema);
+    const source = version?.layerId === layerId ? version.source : undefined;
+    if (source?.kind !== 'archive') {
+        throw new ApiError('apiError.imagery.archiveMissing');
+    }
+    return source;
+}
+
 /** Every layer checked, then every item and its audit written, in one transaction (all queued or none). */
 async function writeItems(deps: QueueLocalDeps, request: Request, uid: string, now: Date): Promise<Queued[]> {
     return deps.documents.transaction(async (transaction) => {
         const queued: Queued[] = [];
         for (const item of request.items) {
             const layer = await requireFreeLayer(transaction, request.cityId, item.layerId);
-            queued.push({ id: jobIdFor('li', now, item.layerId), item, layer });
+            const originals = await originalsOf(transaction, request.cityId, layer, item);
+            queued.push({ id: jobIdFor('li', now, item.layerId), item, layer, originals });
         }
         for (const each of queued) {
-            await transaction.create(
-                FIRESTORE_PATHS.localImport(request.cityId, each.id),
-                localImportDocSchema,
-                itemDoc(each.item, uid, now),
-            );
+            await transaction.create(FIRESTORE_PATHS.localImport(request.cityId, each.id), localImportDocSchema, itemDoc(each, uid, now));
             await writeAudit(transaction, request.cityId, each, { uid, now });
         }
         return queued;

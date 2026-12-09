@@ -35,9 +35,22 @@ function forThisComputer(item: LocalImportDoc, host: string | undefined): boolea
 }
 
 /** A queued item of this computer, or one this very worker claimed and never finished (it restarted while reading). */
-function claimable(item: LocalImportDoc, call: WorkerCall, host: string | undefined): boolean {
+interface ClaimOptions {
+    readonly host: string | undefined;
+    readonly appendSheets: boolean;
+}
+
+/** An add-sheets item only for the worker that scanned the originals, and only when it can append. */
+function originalsHere(item: LocalImportDoc, call: WorkerCall, options: ClaimOptions): boolean {
+    return item.originals === undefined || (options.appendSheets && item.originals.workerId === call.workerId);
+}
+
+function claimable(item: LocalImportDoc, call: WorkerCall, options: ClaimOptions): boolean {
+    if (!originalsHere(item, call, options)) {
+        return false;
+    }
     const mine = item.state === 'reading' && item.workerId === call.workerId;
-    return (item.state === 'queued' || mine) && forThisComputer(item, host);
+    return (item.state === 'queued' || mine) && forThisComputer(item, options.host);
 }
 
 interface Candidate {
@@ -46,29 +59,28 @@ interface Candidate {
 }
 
 /** The candidates, oldest first (by the queue's time, then by id). */
-async function candidates(documents: Ports['documents'], call: WorkerCall, host: string | undefined): Promise<Candidate[]> {
+async function candidates(documents: Ports['documents'], call: WorkerCall, options: ClaimOptions): Promise<Candidate[]> {
     const found = await documents.query(FIRESTORE_PATHS.localImports(call.cityId), localImportDocSchema, {
         where: [['state', 'in', ['queued', 'reading']]],
         limit: CLAIM_SCAN,
     });
     return found.documents
-        .filter((each) => claimable(each.data, call, host))
+        .filter((each) => claimable(each.data, call, options))
         .map((each) => ({ id: each.id, item: each.data }))
         .sort((a, b) => a.item.createdAt.seconds - b.item.createdAt.seconds || a.id.localeCompare(b.id));
 }
 
 /** The item one claim tries, and the computer asking. */
-interface Wanted {
+interface Wanted extends ClaimOptions {
     readonly id: string;
-    readonly host: string | undefined;
 }
 
 /** The item marked `reading` for this worker in a transaction that reads it again (another worker may have taken it). */
 async function take(transaction: DocumentTransaction, call: WorkerCall, wanted: Wanted, now: Date) {
-    const { id, host } = wanted;
+    const { id } = wanted;
     const path = FIRESTORE_PATHS.localImport(call.cityId, id);
     const item = await transaction.get(path, localImportDocSchema);
-    if (item === undefined || !claimable(item, call, host)) {
+    if (item === undefined || !claimable(item, call, wanted)) {
         return undefined;
     }
     await transaction.set(path, localImportDocSchema, {
@@ -78,7 +90,8 @@ async function take(transaction: DocumentTransaction, call: WorkerCall, wanted: 
         updatedBy: call.uid,
         updatedAt: at(now),
     });
-    return { id, layerId: item.layerId, path: item.path } satisfies LocalImportClaim;
+    const originals = item.originals === undefined ? {} : { originals: item.originals };
+    return { id, layerId: item.layerId, path: item.path, ...originals } satisfies LocalImportClaim;
 }
 
 /**
@@ -89,15 +102,15 @@ async function take(transaction: DocumentTransaction, call: WorkerCall, wanted: 
 export async function claimLocalImport(
     deps: LocalImportDeps,
     call: WorkerCall,
-    host: string | undefined,
+    options: ClaimOptions,
 ): Promise<LocalImportClaim | undefined> {
     const now = deps.clock.now();
     const worker = await deps.documents.get(FIRESTORE_PATHS.worker(call.cityId, call.workerId), workerDocSchema);
     if (worker !== undefined && isWorkerPaused(worker, now)) {
         return undefined;
     }
-    for (const candidate of await candidates(deps.documents, call, host)) {
-        const claimed = await deps.documents.transaction((transaction) => take(transaction, call, { id: candidate.id, host }, now));
+    for (const candidate of await candidates(deps.documents, call, options)) {
+        const claimed = await deps.documents.transaction((transaction) => take(transaction, call, { id: candidate.id, ...options }, now));
         if (claimed !== undefined) {
             deps.log.info('local replacement claimed', { cityId: call.cityId, workerId: call.workerId, itemId: claimed.id });
             return claimed;

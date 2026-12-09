@@ -29,6 +29,7 @@ import type { ContentServices, Stored } from '../content/services.js';
 import type { NoticeInput } from '../state/state.js';
 import { callImagery, refusalOf, type ImageryCallName, type ImageryRequest, type ImageryResponse } from './api.js';
 import type { FilePort } from './files.js';
+import { LegacySheets } from './legacy-sheets.js';
 import { LiveFollow } from './live-follow.js';
 import { approveAnswers, jobViewOf, versionViewOf, type JobView, type VersionView } from './version-view.js';
 
@@ -152,6 +153,7 @@ function rejectNoticeOf(state: VersionPageState): AdminContentKey {
 export class VersionPage {
     readonly #services: ContentServices;
     readonly #files: FilePort;
+    readonly #legacySheets: LegacySheets;
     readonly #changed: (state: VersionPageState | null) => void;
     readonly #version: LiveDoc<LayerVersionDoc>;
     readonly #job: LiveDoc<JobDoc>;
@@ -168,12 +170,9 @@ export class VersionPage {
         this.#files = files;
         this.#changed = changed;
         const { store, clock } = services;
-        const denied = (): void => {
-            services.denied();
-        };
-        const update = (): void => {
-            this.#refresh();
-        };
+        const denied = services.denied.bind(services);
+        const update = this.#refresh.bind(this);
+        this.#legacySheets = new LegacySheets(files, services.cityId, update);
         this.#version = new LiveDoc({ store, clock, denied, schema: layerVersionReadSchema, changed: update });
         this.#job = new LiveDoc({ store, clock, denied, schema: jobDocSchema, changed: update });
         this.#usage = new LiveDoc({ store, clock, denied, schema: usageDocSchema, changed: update });
@@ -456,7 +455,7 @@ export class VersionPage {
         if (state === null) {
             return;
         }
-        const version = mapped(this.#version.state, versionViewOf);
+        const version = mapped(this.#version.state, (doc) => this.#legacySheets.view(doc, versionViewOf(doc)));
         this.#followCurrent(version.doc?.data);
         this.#live.follow(version.doc?.data);
         const current = this.#currentView();

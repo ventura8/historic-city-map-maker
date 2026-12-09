@@ -25104,6 +25104,28 @@
             "notes": "The owner, 2026-11-12 (track/langs25): docs/I18N.md."
         },
         {
+            "id": "S-A141-BAD-MISSING-SHEETS",
+            "behaviour": "A141",
+            "area": "admin",
+            "path": "bad",
+            "title": "Named sheets missing from the archive",
+            "asserts": "both pages explain the holes and Add sheets opens the import for this layer",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Test: e2e/admin/specs/imagery/tiles.spec.ts."
+        },
+        {
+            "id": "S-A141-HAPPY-COMPLETE-SHEETS",
+            "behaviour": "A141",
+            "area": "admin",
+            "path": "happy",
+            "title": "Complete sheet inventory",
+            "asserts": "the layout has no missing-sheet repair action",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Test: e2e/admin/specs/imagery/tiles.spec.ts."
+        },
+        {
             "id": "S-A-HAPPY-TILE-WIZARD-ORDER",
             "behaviour": "A141",
             "area": "admin",

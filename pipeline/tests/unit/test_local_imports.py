@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 
 import httpx
 import pytest
+from hcm_pipeline.archive import report, sidecar
 from hcm_pipeline.archive.intake import ArchiveStore
 from hcm_pipeline.archive.localpath import Folder
 from hcm_pipeline.archive.model import Probe
@@ -71,7 +72,7 @@ def test_happy_path_a_picture_is_copied_scanned_and_reported_with_its_item(tmp_p
 
     assert imports(tmp_path, downloads, server).run_once() is True
 
-    assert server.bodies(HELLO) == [{"version": "1.0.0", "claimLocal": True}]
+    assert server.bodies(HELLO) == [{"version": "1.0.0", "claimLocal": True, "appendSheets": True}]
     [sent] = server.bodies(ARCHIVE_REPORT)
     assert sent["localImportId"] == ITEM
     assert sent["name"] == "Bucuresti 1852.jpg"
@@ -194,3 +195,39 @@ def test_bad_path_an_answer_without_a_whole_item_is_no_claim() -> None:
     assert claim_of({"localImport": "x"}) is None
     assert claim_of({"localImport": {"id": ITEM, "layerId": 1, "path": "/a"}}) is None
     assert claim_of({"localImport": item("/a")}) == Claim(ITEM, "plan-1911", "/a")
+
+
+def test_add_sheets_keeps_originals_and_refuses_a_conflicting_path(tmp_path: Path, downloads: Path) -> None:
+    server = Server()
+    local = imports(tmp_path, downloads, server)
+    archive_id = local.store.create()
+    original = "Plan 1911/Seria 9/A.jpg"
+    for row in (9, 11):
+        for column in ("A", "B"):
+            path = f"Plan 1911/Seria {row}/{column}.jpg"
+            data = JPEG + path.encode()
+            local.store.receive(archive_id, path, [data], len(data))
+    scanned = local.store.scan(archive_id, report.Context(44.43, 2026, sidecar.Sidecar()))
+    source = {"archiveId": archive_id, "seriesId": scanned.series[0]["seriesId"]}
+    additions = downloads / "extra.zip"
+    with zipfile.ZipFile(additions, "w") as archive:
+        archive.writestr("Plan 1911/Seria 10/A.jpg", JPEG)
+    request = {**item(f"{HOST}/extra.zip"), "originals": source}
+    server.item = request
+    local.run_once()
+    [sent] = server.bodies(ARCHIVE_REPORT)
+    assert sent["fileCount"] == 5
+    series = sent["series"]
+    assert isinstance(series, list)
+    assert len(series) == 1
+    assert (local.store.files(str(sent["archiveId"])) / original).read_bytes() == JPEG + original.encode()
+    with zipfile.ZipFile(additions, "w") as archive:
+        archive.writestr(original, JPEG + b"changed")
+    server.item = request
+    local.run_once()
+    assert server.bodies(LOCAL_IMPORT_FAILED) == [{"itemId": ITEM, "reason": "sheet-conflict"}]
+    assert (local.store.files(archive_id) / original).read_bytes() == JPEG + original.encode()
+    (local.store.files(archive_id) / original).unlink()
+    server.item = request
+    local.run_once()
+    assert server.bodies(LOCAL_IMPORT_FAILED)[-1] == {"itemId": ITEM, "reason": "originals-missing"}

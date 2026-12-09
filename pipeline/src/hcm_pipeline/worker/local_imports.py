@@ -22,11 +22,13 @@ import httpx
 from hcm_pipeline.archive import report
 from hcm_pipeline.archive.intake import ArchiveStore, IntakeError
 from hcm_pipeline.archive.localpath import ZIP, Folder, LocalPathRefusedError, Picked, pick
-from hcm_pipeline.archive.safepath import UnsafePathError, relative_path
+from hcm_pipeline.archive.probe import sha256_file
+from hcm_pipeline.archive.safepath import UnsafePathError, inside, relative_path
 from hcm_pipeline.archive.sidecar import Sidecar
 from hcm_pipeline.archive.zipread import ZipRefusedError
-from hcm_pipeline.jobs import LeaseLostError
+from hcm_pipeline.jobs import LeaseLostError, StepFailedError
 from hcm_pipeline.log import get_logger
+from hcm_pipeline.steps.gather import sheets_of
 from hcm_pipeline.worker.api import ARCHIVE_REPORT, HELLO, LOCAL_IMPORT_FAILED, WorkerApiError
 from hcm_pipeline.worker.imports import DEFAULT_LATITUDE, chunks_of, report_body
 
@@ -57,6 +59,7 @@ class Claim:
     item_id: str
     layer_id: str
     path: str
+    originals: tuple[str, str] | None = None
 
 
 def _texts(item: Mapping[str, object]) -> list[str] | None:
@@ -69,7 +72,11 @@ def claim_of(answer: Mapping[str, object]) -> Claim | None:
     """The item in `worker.hello`'s answer, or None."""
     item = answer.get("localImport")
     texts = _texts(item) if isinstance(item, Mapping) else None
-    return None if texts is None else Claim(*texts)
+    if texts is None or not isinstance(item, Mapping):
+        return None
+    originals = item.get("originals")
+    source = (str(originals["archiveId"]), str(originals["seriesId"])) if isinstance(originals, Mapping) else None
+    return Claim(texts[0], texts[1], texts[2], source)
 
 
 def _wanted(entry: str) -> Callable[[str], bool]:
@@ -115,7 +122,7 @@ class LocalImports:
     def run_once(self) -> bool:
         """One item handled (True), or none was queued for this computer, or the ask was refused (False)."""
         try:
-            claim = claim_of(self.call(HELLO, {**self.introduction(), "claimLocal": True}))
+            claim = claim_of(self.call(HELLO, {**self.introduction(), "claimLocal": True, "appendSheets": True}))
         except CALL_ERRORS as error:
             LOG.warning("local replacements: worker.hello refused the ask: %s", error)
             return False
@@ -132,12 +139,35 @@ class LocalImports:
             picked = self._pick(claim)
             archive_id = self.store.create()
             self._fill(archive_id, picked)
+            if claim.originals is not None:
+                self._keep_originals(archive_id, claim.originals)
             self._report(claim, archive_id, picked)
         except ItemFailedError as error:
             LOG.warning("local replacement %s refused: %s", claim.item_id, error)
             if archive_id is not None:
                 self.store.discard(archive_id)
             self._fail(claim, error.reason)
+
+    def _keep_originals(self, archive_id: str, originals: tuple[str, str]) -> None:
+        """Build a fresh archive. Never overwrite an original with a different sheet at the same path."""
+        try:
+            rows = sheets_of(self.store, *originals)
+            for row in rows:
+                self._keep_file(archive_id, originals[0], row)
+        except StepFailedError as error:
+            raise ItemFailedError("originals-missing", str(error)) from error
+        except (IntakeError, UnsafePathError, OSError) as error:
+            raise ItemFailedError("unreadable", str(error)) from error
+
+    def _keep_file(self, archive_id: str, original_id: str, row: Mapping[str, object]) -> None:
+        path = str(row["path"])
+        target = inside(self.store.files(archive_id), path)
+        if target.exists():
+            if sha256_file(target) != row["sha256"]:
+                raise ItemFailedError("sheet-conflict", f"the added file differs from the original at {path}")
+            return
+        original = inside(self.store.files(original_id), path)
+        self.store.receive(archive_id, path, _file_chunks(original), original.stat().st_size)
 
     def _pick(self, claim: Claim) -> Picked:
         try:

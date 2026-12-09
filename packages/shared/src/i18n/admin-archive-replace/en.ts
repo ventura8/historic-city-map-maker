@@ -27,6 +27,8 @@ export const en: Readonly<Record<AdminArchiveReplaceKey, string>> = {
     'adminArchive.replace.why.outsideFolders': 'the file is not in the computer’s Downloads. Move it there, then queue its new path.',
     'adminArchive.replace.why.notAFile': 'the path names a folder or a special file. Name the picture or the zip itself.',
     'adminArchive.replace.why.missing': 'no file at that path on the computer. Check the name and computer, then queue again.',
+    'adminArchive.replace.why.sheetConflict': 'a new sheet has the path of another original. Zip only the missing sheets and queue again.',
+    'adminArchive.replace.why.originalsMissing': 'an original sheet moved. Put it back on the importing computer, then queue again.',
     'adminArchive.replace.why.unreadable': 'the computer could not read the file (no permission, or a damaged zip). Check it.',
     'adminArchive.replace.why.wrongType': 'not a JPEG, TIFF or PNG picture or a zip, whatever its name says. Save it as one.',
     'adminArchive.replace.why.zipEntry': 'the zip has nothing after “:” at that place. Check that part, then queue it again.',

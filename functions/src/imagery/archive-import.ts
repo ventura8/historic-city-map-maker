@@ -194,6 +194,7 @@ interface Planned {
 
 /** Who imports, by the server's clock. */
 interface Start {
+    readonly expectedVersion?: string | undefined;
     readonly uid: string;
     readonly now: Date;
 }
@@ -225,7 +226,12 @@ function planOf(request: Request, kept: readonly Kept[], start: Start) {
  * The layer a replacing series joins, or undefined for a new layer. It must exist and have no other version under way or waiting
  * (`apiError.notFound`, `apiError.layers.busy`); its label, year and rights (credit and licence) carry over to the new version.
  */
-async function replacedLayer(transaction: DocumentTransaction, work: NewWork, kept: Kept): Promise<LayerDoc | undefined> {
+async function replacedLayer(
+    transaction: DocumentTransaction,
+    work: NewWork,
+    kept: Kept,
+    expectedVersion?: string,
+): Promise<LayerDoc | undefined> {
     if (kept.replaces === undefined) {
         return undefined;
     }
@@ -233,15 +239,23 @@ async function replacedLayer(transaction: DocumentTransaction, work: NewWork, ke
     if (layer === undefined) {
         throw new ApiError('apiError.notFound');
     }
+    if (expectedVersion !== undefined && expectedVersion !== layer.currentVersion) {
+        throw new ApiError('apiError.layers.busy');
+    }
+    await refuseLivePending(transaction, work.cityId, layer);
+    return layer;
+}
+
+/** A layer with another version under way or waiting is busy; a pending id whose version no longer exists is not. */
+async function refuseLivePending(transaction: DocumentTransaction, cityId: string, layer: LayerDoc): Promise<void> {
     const pending = layer.pendingVersion;
     if (pending === undefined) {
-        return layer;
+        return;
     }
-    const version = await transaction.get(FIRESTORE_PATHS.layerVersion(work.cityId, pending), layerVersionReadSchema);
+    const version = await transaction.get(FIRESTORE_PATHS.layerVersion(cityId, pending), layerVersionReadSchema);
     if (version !== undefined) {
         throw new ApiError('apiError.layers.busy');
     }
-    return layer;
 }
 
 /**
@@ -319,7 +333,9 @@ async function writeAll(deps: ArchiveImportDeps, request: Request, kept: readonl
     return deps.documents.transaction(async (transaction) => {
         const archive = await requireFresh(transaction, request);
         const planned = planOf(request, kept, start)(await reserveLayerIds(deps.documents, request.cityId));
-        const replacements = await Promise.all(planned.map(({ kept: each, work }) => replacedLayer(transaction, work, each)));
+        const replacements = await Promise.all(
+            planned.map(({ kept: each, work }) => replacedLayer(transaction, work, each, start.expectedVersion)),
+        );
         for (const [index, { kept: each, work }] of planned.entries()) {
             const replaced = replacements[index];
             await createWork(transaction, work, versionFields(request, each, replaced));
@@ -354,9 +370,9 @@ async function archiveImport(
 export async function importArchive(
     deps: ArchiveImportDeps,
     request: Request,
-    by: { readonly uid: string; readonly owner: boolean },
+    by: { readonly uid: string; readonly owner: boolean; readonly expectedVersion?: string | undefined },
 ): Promise<CallableResponse<'imagery.archiveImport'>> {
-    const start = { uid: by.uid, now: deps.clock.now() };
+    const start = { uid: by.uid, now: deps.clock.now(), expectedVersion: by.expectedVersion };
     const importer = { owner: by.owner, cityId: request.cityId, now: start.now };
     const kept = keptInOrder(await requireFresh(deps.documents, request), request, importer);
     await refuseWhileGuardRed(deps.documents);

@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Final
 
 from hcm_pipeline.archive.intake import ArchiveStore, IntakeError
+from hcm_pipeline.archive.missing_sheets import missing_sheets
 from hcm_pipeline.archive.probe import sha256_file
 from hcm_pipeline.archive.safepath import UnsafePathError, inside
 from hcm_pipeline.contract import Errors
@@ -88,6 +89,8 @@ class GatherStep:
         params = ctx.job.params
         archive_id, series_id = text_param(params, "archiveId"), text_param(params, "seriesId")
         sheets = sheets_of(store_of(ctx), archive_id, series_id)
+        gaps = missing_sheets(str(sheet["path"]) for sheet in sheets)
+        ctx.update_version({"source.missingSheets": gaps})
         local = write_sheets(ctx.local(SHEETS), sheets)
         ctx.log.info(f"{len(sheets)} sheets of series {series_id} found and checked on this computer", self.name)
         return Done(ctx.publish(local, ctx.work_file(SHEETS), "application/json"))

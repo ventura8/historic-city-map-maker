@@ -19,6 +19,7 @@ import { contentText, noticeOf } from '../shell/text.js';
 import { approvalCard, guardStop } from './approval-card.js';
 import type { ImageryContext } from './context.js';
 import { imageView as imageControls } from './image-view.js';
+import { missingSheetsNotice } from './missing-sheets.js';
 import { sheetButtons } from './sheet-actions.js';
 import type { AdminNoticeInputPort } from '../notice-port.js';
 import type { JobViewPort, VersionPagePort, VersionViewPort } from './imagery-port.js';
@@ -484,8 +485,9 @@ function body(shown: Shown): TemplateResult {
     const { locale } = context;
     const reconnecting = page.version.reconnecting || page.job.reconnecting;
     return html`<div class="pane" data-version=${page.id} data-state=${stateOf(version, job)}>
-        ${heading(shown)} ${withValue(version, (known) => lazyResolutionDetails(context, known))}
-        ${reconnectingStatus(locale, reconnecting)} ${progress(locale, job)} ${failure(shown)}
+        ${heading(shown)} ${withValue(version, (known) => missingSheetsNotice(locale, { ...known, versionId: known.id }))}
+        ${withValue(version, (known) => lazyResolutionDetails(context, known))} ${reconnectingStatus(locale, reconnecting)}
+        ${progress(locale, job)} ${failure(shown)}
         <div class="actions">
             ${pictureButton(shown)} ${retryButton(shown)} ${locateButton(shown)} ${fixTilesButton(shown)}
             ${sheetButtons(shown.context.locale, shown.version, (offered) => action(shown, { offered, icon: 'tune', label: 'adminContent.georef.sheet.drawSheets' }, () => shown.context.intents?.drawSheets?.()))}

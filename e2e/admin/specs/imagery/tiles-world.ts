@@ -49,7 +49,7 @@ async function store(world: ContentWorld, file: VersionFile, bytes: Buffer, type
     await uploadObject(RASTER_PATHS.version(world.city, LAYER, SERIES, file), new Uint8Array(bytes), type);
 }
 
-function versionOf(world: ContentWorld, revision: number, quality: Quality): Record<string, unknown> {
+function versionOf(world: ContentWorld, revision: number, quality: Quality, missingSheets?: readonly string[]): Record<string, unknown> {
     const stitched = {
         ...{ previewPath: RASTER_PATHS.version(world.city, LAYER, SERIES, 'stitched.jpg'), previewScale: 0.5, width: 5900, height: 3950 },
         ...{ method: 'names', parts: 5, joined: 4, leftOut: [{ name: 'atlas/blank.jpg', reason: 'blank' }], leftOutCount: 1 },
@@ -57,7 +57,13 @@ function versionOf(world: ContentWorld, revision: number, quality: Quality): Rec
     };
     return {
         ...{ layerId: LAYER, jobId: SERIES, origin: 'archive', state: 'needs_gcps', year: 1911, label: { ro: 'Atlasul 1911' } },
-        source: { kind: 'archive', archiveId: 'ar-0123456789abcdef', seriesId: 's-4054e55659a3', sheetCount: 5 },
+        source: {
+            ...(missingSheets ? { missingSheets } : {}),
+            kind: 'archive',
+            archiveId: 'ar-0123456789abcdef',
+            seriesId: 's-4054e55659a3',
+            sheetCount: 5,
+        },
         help: { reason: 'layout-check', note: 'The tiles need a look.', at: AT, stitched },
         ...{ createdBy: world.uid, createdAt: AT, updatedBy: 'system:pipeline', updatedAt: AT },
     };
@@ -66,7 +72,14 @@ function versionOf(world: ContentWorld, revision: number, quality: Quality): Rec
 /** The layout's files: `layout.json` unless `withLayout` is false, and the three pictures. */
 async function storeFiles(world: ContentWorld, revision: number, quality: Quality, options: SeriesOptions): Promise<void> {
     if (options.withLayout ?? true) {
-        const file = layoutFile(revision, quality, outOf(options));
+        const layout = layoutFile(revision, quality, outOf(options));
+        const file =
+            options.names === undefined
+                ? layout
+                : {
+                      ...layout,
+                      sheets: sample.sheets.map((sheet, i) => ({ ...sheet, name: options.names?.[i] ?? sheet.name })),
+                  };
         await store(world, 'layout.json', Buffer.from(JSON.stringify(file)), 'application/json');
     }
     await store(world, 'thumbs.jpg', await grey(640, 128, 170), 'image/jpeg');
@@ -83,6 +96,8 @@ function outOf(options: SeriesOptions): 'no-seam' | 'no-frame' | null {
 
 export interface SeriesOptions {
     readonly quality?: Quality;
+    readonly missingSheets?: readonly string[];
+    readonly names?: readonly string[];
     /** False: the worker never wrote `layout.json` (the wizard says it cannot read the layout). */
     readonly withLayout?: boolean;
     /** True: the pipeline left the sheet of row 2, column 2 out for no seam (M20 §19.17). */
@@ -115,7 +130,7 @@ export async function seedWaitingSeries(world: ContentWorld, options: SeriesOpti
     await seedCity(world, AT);
     await seedWaitingJob(world);
     await storeFiles(world, 2, quality, options);
-    const version = versionOf(world, 2, quality);
+    const version = versionOf(world, 2, quality, options.missingSheets);
     const help = { ...(version['help'] as Record<string, unknown>), reason: 'frame-not-found' };
     await world.emulators.setDocument(
         `cities/${world.city}/layerVersions/${SERIES}`,

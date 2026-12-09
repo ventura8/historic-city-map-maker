@@ -42,12 +42,21 @@ function outcomeOf(parsed: ReturnType<typeof parseRows>): ReplaceOutcome | null 
     return 'empty' in parsed ? { kind: 'empty' } : null;
 }
 
+/** The parsed rows, each adding its sheets to the named version when one is (Add sheets). */
+function withSheets<T extends object>(items: readonly T[], addSheets: string | undefined): (T & { readonly addSheets?: string })[] {
+    return addSheets === undefined ? [...items] : items.map((item) => ({ ...item, addSheets }));
+}
+
 export class ReplaceFeed {
     readonly #services: ContentServices;
     readonly #cell: Store<ReplaceState>;
     readonly #items: LiveList<LocalImportDoc, ReplaceRow>;
     readonly #computers: LiveList<WorkerDoc, string | undefined>;
-    readonly intents: { queue(text: string, computer?: string): Promise<boolean>; remove(itemId: string): Promise<boolean>; retry(): void };
+    readonly intents: {
+        queue(text: string, computer?: string, addSheets?: string): Promise<boolean>;
+        remove(itemId: string): Promise<boolean>;
+        retry(): void;
+    };
 
     constructor(services: ContentServices) {
         this.#services = services;
@@ -76,7 +85,7 @@ export class ReplaceFeed {
             },
         });
         this.intents = {
-            queue: (text, computer) => this.#queue(text, computer),
+            queue: (text, computer, addSheets) => this.#queue(text, computer, addSheets),
             remove: (itemId) => this.#remove(itemId),
             retry: () => {
                 this.#items.retry();
@@ -102,7 +111,7 @@ export class ReplaceFeed {
         this.#items.stop();
     }
 
-    async #queue(text: string, computer?: string): Promise<boolean> {
+    async #queue(text: string, computer?: string, addSheets?: string): Promise<boolean> {
         const parsed = parseRows(text, computer);
         const said = outcomeOf(parsed);
         if (said !== null || !('items' in parsed) || this.#cell.state.queueing) {
@@ -113,7 +122,7 @@ export class ReplaceFeed {
         try {
             const answer = await this.#services.callables.call('imagery.queueLocalReplace', {
                 cityId: this.#services.cityId,
-                items: [...parsed.items],
+                items: withSheets(parsed.items, addSheets),
             });
             this.#cell.update({ queueing: false, outcome: { kind: 'queued', count: answer.items.length } });
             return true;

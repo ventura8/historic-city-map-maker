@@ -20,6 +20,8 @@ import { en as poisEn } from '../admin-pois/en.js';
 import { ro as poisRo, type AdminPoisKey } from '../admin-pois/ro.js';
 import { en as resolutionEn } from '../admin-resolution/en.js';
 import { ro as resolutionRo, type AdminResolutionKey } from '../admin-resolution/ro.js';
+import { en as missingSheetsEn } from '../admin-missing-sheets/en.js';
+import { ro as missingSheetsRo, type AdminMissingSheetsKey } from '../admin-missing-sheets/ro.js';
 import { en as putBackEn } from '../admin-put-back/en.js';
 import { ro as putBackRo, type AdminPutBackKey } from '../admin-put-back/ro.js';
 import { en as reviewEn } from '../admin-review/en.js';
@@ -43,6 +45,7 @@ export type AdminContentKey =
     | AdminImageryKey
     | AdminResolutionKey
     | AdminPutBackKey
+    | AdminMissingSheetsKey
     | AdminGeorefKey
     | AdminOrdersKey
     | AdminNotifyKey
@@ -71,6 +74,7 @@ export const ADMIN_CONTENT_CATALOGUES: Readonly<Record<'ro' | 'en', AdminContent
         ...imageryRo,
         ...resolutionRo,
         ...putBackRo,
+        ...missingSheetsRo,
         ...georefRo,
         ...ordersRo,
         ...notifyRo,
@@ -89,6 +93,7 @@ export const ADMIN_CONTENT_CATALOGUES: Readonly<Record<'ro' | 'en', AdminContent
         ...imageryEn,
         ...resolutionEn,
         ...putBackEn,
+        ...missingSheetsEn,
         ...georefEn,
         ...ordersEn,
         ...notifyEn,

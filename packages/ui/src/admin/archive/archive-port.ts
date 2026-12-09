@@ -148,6 +148,7 @@ export interface ArchiveFeedPort {
 
 /** M20 §23: one queued replacement of a layer from a file on a computer, as the card lists it. */
 export interface ReplaceRowPort {
+    readonly addsSheets?: boolean;
     readonly id: string;
     readonly layerId: string;
     readonly path: string;
@@ -179,7 +180,7 @@ export interface ReplaceFeedPort {
     readonly state: ReplaceViewPort;
     subscribe(listener: (state: ReplaceViewPort) => void): () => void;
     readonly intents: {
-        queue(text: string, computer?: string): Promise<boolean>;
+        queue(text: string, computer?: string, addSheets?: string): Promise<boolean>;
         /** 2026-12-07: a replacement that waits or failed removed (`imagery.removeLocalReplace`); true once it is gone. */
         remove(itemId: string): Promise<boolean>;
         retry(): void;

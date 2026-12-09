@@ -27,6 +27,7 @@ import { ownerSheetsOf, sheetsOf, stepFrom, thumbSpriteOf, type DraftSheet, type
 import { reflowColsOf } from './grid.js';
 import { tilesIntentsOf, type TilesHost } from './intents.js';
 import { loadLayout, releaseLayout, type LoadedLayout } from './load.js';
+import { legacyInventory } from './legacy-inventory.js';
 import { ownerSeamsOf, seamsAfter, seamSpriteOf, weakSeamsOf, type DraftSeam } from './seams.js';
 import { INITIAL_TILES, seamPortOf, sheetPortOf } from './view.js';
 
@@ -242,6 +243,7 @@ class TilesStore implements AreaStore<TilesViewState, TilesIntentsPort>, TilesHo
         if (revision === this.#revision || this.#cell.state.dirty) {
             return;
         }
+        this.#cell.update({ layerId: version.layerId });
         this.#revision = revision;
         void this.#load(version.layerId, stitched.previewPath, revision);
     }
@@ -271,6 +273,11 @@ class TilesStore implements AreaStore<TilesViewState, TilesIntentsPort>, TilesHo
         this.#show(loaded);
     }
 
+    #inventory(file: LoadedLayout['file']): readonly string[] {
+        const source = this.#version?.source;
+        return source?.kind === 'archive' ? (source.missingSheets ?? legacyInventory(file.sheets)) : [];
+    }
+
     #show(loaded: LoadedLayout): void {
         releaseLayout(this.#files, this.#loaded);
         this.#loaded = loaded;
@@ -280,6 +287,7 @@ class TilesStore implements AreaStore<TilesViewState, TilesIntentsPort>, TilesHo
         const answered = this.#sent !== null && file.revision > this.#sent;
         this.#cell.update({
             ...{ status: 'ready', rows: file.rows, cols: file.cols, revision: file.revision, quality: file.quality },
+            missingSheets: this.#inventory(file),
             reflowCols: reflowColsOf(this.#sheets, file),
             ...{ sheets: this.#sheets.map(sheetPortOf), seams: this.#seamPorts(), seam: 0, dirty: false },
             ...{ selected: { row: 0, col: 0 }, stitched: loaded.stitched },
