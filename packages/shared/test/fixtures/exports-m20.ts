@@ -69,6 +69,8 @@ export const M20_EXPORTS = [
     'localImportIdSchema',
     'localImportMachineSchema',
     'originalSeriesSchema',
+    'isFeaturedPoi',
+    'versionLayerRights',
     'localImportPathSchema',
     'workerLocalImportFailedRequestSchema',
     'workerLocalImportFailedResponseSchema',

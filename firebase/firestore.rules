@@ -580,6 +580,7 @@ service cloud.firestore {
                 && data.get('group', 'x').matches('[\\s\\S]{1,60}')
                 // An absent optional field costs one expression: a request's rules evaluate at most 1,000 (the largest place and photo).
                 && (!('facts' in data) || validFacts(data.facts))
+                && (!('featured' in data) || data.featured is bool)
                 && data.published is bool
                 && stamped(data);
         }
@@ -814,8 +815,8 @@ service cloud.firestore {
                         : (isCityUploader(city) && request.resource.data.get('reviewStatus', '') == 'pending'))
                     && isId(poi)
                     && request.resource.data.keys().hasOnly(['category', 'extraCategories', 'geometry', 'title', 'currentName', 'description', 'yearStart', 'yearEnd',
-                        'yearSeen', 'links', 'photoIds', 'published', 'credit', 'sourceLayer', 'group', 'facts', 'reviewStatus', 'createdAt', 'createdBy',
-                        'updatedBy', 'updatedAt'])
+                        'yearSeen', 'links', 'photoIds', 'published', 'credit', 'sourceLayer', 'group', 'facts', 'featured', 'reviewStatus', 'createdAt',
+                        'createdBy', 'updatedBy', 'updatedAt'])
                     && validPoi(request.resource.data)
                     && yearsInRange(request.resource.data)
                     && (isCityMember(city) || request.resource.data.published == false)
@@ -825,7 +826,7 @@ service cloud.firestore {
                         : (isCityUploader(city) && ownItem(resource.data) && resource.data.get('reviewStatus', '') == 'pending'
                             && !('published' in changedKeys())))
                     && changedKeys().hasOnly(['category', 'extraCategories', 'geometry', 'title', 'currentName', 'description', 'yearStart', 'yearEnd', 'yearSeen',
-                        'links', 'photoIds', 'published', 'credit', 'sourceLayer', 'group', 'facts', 'updatedBy', 'updatedAt'])
+                        'links', 'photoIds', 'published', 'credit', 'sourceLayer', 'group', 'facts', 'featured', 'updatedBy', 'updatedAt'])
                     && validPoi(request.resource.data)
                     && yearsInRange(request.resource.data);
                 allow delete: if isCityMember(city)

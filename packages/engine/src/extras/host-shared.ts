@@ -12,6 +12,7 @@ export {
     createViewerGuard,
     findOverlay,
     groupShown,
+    isFeaturedPoi,
     isHttpsUrl,
     isPhotoNearYear,
     localized,

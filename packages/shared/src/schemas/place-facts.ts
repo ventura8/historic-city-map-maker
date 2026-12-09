@@ -60,3 +60,8 @@ export const placeFactsSchema = z
     );
 
 export type PlaceFacts = z.infer<typeof placeFactsSchema>;
+
+/** Whether a place is featured: explicit `featured` flag when set, otherwise whether it has a facts sheet. */
+export function isFeaturedPoi(poi: { readonly featured?: boolean | undefined; readonly facts?: unknown }): boolean {
+    return poi.featured ?? poi.facts !== undefined;
+}

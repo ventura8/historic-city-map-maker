@@ -95,6 +95,8 @@ export const ro = {
     'adminContent.pois.field.published': 'Publicat pe harta publică',
     'adminContent.pois.review.note': 'Apare pe harta publică după ce un moderator îl aprobă.',
     'adminContent.pois.field.publishedHint': 'Un loc nou se publică la salvare.',
+    'adminContent.pois.field.featured': 'Loc evidențiat',
+    'adminContent.pois.field.featuredHint': 'Marchează acest loc ca evidențiat pe harta publică.',
     'adminContent.pois.field.geometryMissing': 'Desenează locul pe hartă sau adaugă puncte în listă.',
     'adminContent.pois.state.saved': 'Salvat',
     'adminContent.pois.state.unsaved': 'Modificări nesalvate',

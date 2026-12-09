@@ -5407,3 +5407,9 @@ three-parameter address by following the link through the router and opening the
 The owner found that `plan-cadastral-centru-1962-nord` was public with **Licence** set to **Not set**. Both the layer editor and manifest builder accepted a ready, published layer without rights. Approval now records a licence, and the public manifest requires it even for legacy records. The Layers list flags records that need repair. Scenarios S-A197-BAD-MISSING-LICENCE and S-A197-HAPPY-REPAIR-LICENCE cover the repair.
 
 **Check the licence where the public credit is built as well as where the owner approves it.**
+### 893. Featured places had no explicit flag and were inferred from having facts (2026-12-09)
+
+- Seen (2026-12-09): a place could not be marked or unmarked as featured independently of whether it had a facts sheet.
+- Cause: `poiSchema` and `poiDocSchema` had no `featured` boolean field, so the place editor had no switch and the manifest carried no explicit flag.
+- Fix: optional `featured` boolean on `poiSchema`, `poiDocSchema`, `CLIENT_WRITES.poi`, `firestore.rules`, `MANIFEST_FIELDS.poi`, `poiEntry`, admin `model.ts`/`geojson.ts`/`importer.ts`, and a **Featured place** switch in `hcm-poi-editor.ts` (`featuredField`, ro+en+fr); the viewer reads `isFeaturedPoi(poi)` (`poi.featured ?? poi.facts !== undefined`) in `map-specs.ts` and `hcm-poi-detail.ts`. Rows: S-V81-HAPPY-FEATURED, S-V81-BAD-FEATURED.
+- **Do not infer an editorial flag from the presence of another field; store it explicitly and fall back only when absent.**

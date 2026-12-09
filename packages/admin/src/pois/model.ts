@@ -39,6 +39,7 @@ export const POI_EDITABLE = [
     'group',
     /** M17 §13: structured facts. */
     'facts',
+    'featured',
 ] as const;
 
 /** M13 §2: what the rules want of an uploader's new place, added to its fields as it is created. */
@@ -79,6 +80,8 @@ export interface PoiValue {
     readonly group?: string;
     /** M17 §13: architect, years, style, floors, uses, LMI code, addresses, related places. */
     readonly facts?: PlaceFacts;
+    /** Explicit featured flag; absent falls back to `facts !== undefined` in the viewer. */
+    readonly featured?: boolean;
 }
 
 /** A change the editor sends; `undefined` clears an optional field. */
@@ -148,6 +151,7 @@ export function valueOf(doc: PoiDoc): PoiValue {
         ...optional('sourceLayer', doc.sourceLayer),
         ...optional('group', doc.group),
         ...optional('facts', doc.facts),
+        ...optional('featured', doc.featured),
     };
 }
 
@@ -191,6 +195,7 @@ export function docFieldsOf(value: PoiValue): Readonly<Record<string, unknown>> 
         published: value.published,
         ...optional('sourceLayer', value.sourceLayer),
         ...optional('facts', value.facts),
+        ...optional('featured', value.featured),
     };
 }
 

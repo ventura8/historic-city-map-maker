@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { manifestSchema } from '../../src/schemas/manifest.js';
-import { placeFactsSchema } from '../../src/schemas/place-facts.js';
+import { isFeaturedPoi, placeFactsSchema } from '../../src/schemas/place-facts.js';
+import { poiSchema } from '../../src/schemas/poi.js';
 import { validManifest, validPoi } from '../fixtures/manifest.js';
 
 /** Hotel Dunărea as the content agent's facts.json describes it (the owner's first case). */
@@ -46,5 +47,18 @@ describe('placeFactsSchema', () => {
         manifest.pois = [{ ...validPoi(), facts: { relatedPlaceIds: ['nowhere'] } }];
         const result = manifestSchema.safeParse(manifest);
         expect(result.error?.issues.map((issue) => issue.path.join('.'))).toEqual(['pois.0.facts.relatedPlaceIds.0']);
+    });
+
+    it('happyPath_featuredFlagOverridesFactsFallback @S-V81-HAPPY-FEATURED', () => {
+        expect(poiSchema.safeParse({ ...validPoi(), featured: true }).success).toBe(true);
+        expect(poiSchema.safeParse({ ...validPoi(), featured: false }).success).toBe(true);
+        expect(isFeaturedPoi({ featured: true })).toBe(true);
+        expect(isFeaturedPoi({ featured: false, facts: { yearBuilt: 1900 } })).toBe(false);
+        expect(isFeaturedPoi({ facts: { yearBuilt: 1900 } })).toBe(true);
+        expect(isFeaturedPoi({})).toBe(false);
+    });
+
+    it('badPath_refusesNonBooleanFeaturedFlag @S-V81-BAD-FEATURED', () => {
+        expect(poiSchema.safeParse({ ...validPoi(), featured: 'yes' }).success).toBe(false);
     });
 });

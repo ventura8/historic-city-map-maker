@@ -359,12 +359,14 @@ describe('GeoJSON: the old map a street was traced on (M27)', () => {
 describe("GeoJSON: a place's facts (docs/research/M17-stories.md §13)", () => {
     it('happyPath_validFactsAreImportedAndExported @S-A200-HAPPY-FACTS-IMPORT', () => {
         const facts = { architects: ['Ion Mincu'], yearBuilt: 1906, lmiCode: 'B-II-m-A-18925' };
-        const plan = planImport([feature({ category: 'biserici', title: { ro: 'Palatul Artelor' }, facts })], CONTEXT);
+        const plan = planImport([feature({ category: 'biserici', title: { ro: 'Palatul Artelor' }, facts, featured: true })], CONTEXT);
         expect(plan.created[0]?.value.facts).toEqual(facts);
+        expect(plan.created[0]?.value.featured).toBe(true);
 
-        const text = exportText('bucharest', [{ id: 'palat', value: { ...STAVROPOLEOS, facts } }], CATEGORIES);
+        const text = exportText('bucharest', [{ id: 'palat', value: { ...STAVROPOLEOS, facts, featured: true } }], CATEGORIES);
         const parsed = JSON.parse(text) as { features: { properties: Record<string, unknown> }[] };
         expect(parsed.features[0]?.properties['facts']).toEqual(facts);
+        expect(parsed.features[0]?.properties['featured']).toBe(true);
     });
 
     it('badPath_invalidFactsAreDroppedAndThePlaceKept @S-A200-BAD-FACTS-IMPORT', () => {

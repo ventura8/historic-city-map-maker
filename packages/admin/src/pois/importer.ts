@@ -60,6 +60,7 @@ function updateFieldsOf(value: PoiValue): Readonly<Record<string, unknown>> {
         sourceLayer: undefined,
         group: undefined,
         facts: undefined,
+        featured: undefined,
         ...docFieldsOf(value),
     };
 }

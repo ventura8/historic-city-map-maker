@@ -79,7 +79,7 @@ export interface PhotoFeatureCollection {
 export interface PoiFeature {
     readonly type: 'Feature';
     readonly geometry: Geometry;
-    readonly properties: { readonly id: string; readonly title: string };
+    readonly properties: { readonly id: string; readonly title: string; readonly featured?: boolean };
 }
 
 /**

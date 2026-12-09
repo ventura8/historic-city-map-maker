@@ -9,6 +9,7 @@
  */
 import {
     DEFAULT_LOCALE,
+    isFeaturedPoi,
     localized,
     categoryLabel,
     placeMedia,
@@ -195,7 +196,7 @@ export class HcmPoiDetail extends LitElement {
             return EMPTY;
         }
         const years = placeYearsText(poi, this.locale);
-        return html`<div class="details">
+        return html`<div class="details" ?data-featured=${isFeaturedPoi(poi)}>
             <hcm-favorite-star row kind="poi" item-id=${poi.id} .locale=${this.locale}></hcm-favorite-star>
             ${this.#category()} ${this.#thumbnail()} ${this.#currentName(poi)}
             ${years === null ? nothing : html`<p class="years">${years}</p>`}

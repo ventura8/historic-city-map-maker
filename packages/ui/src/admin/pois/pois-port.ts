@@ -49,6 +49,8 @@ export interface PoiValuePort {
     readonly sourceLayer?: string;
     /** M17 §13: the place's structured facts. */
     readonly facts?: PlaceFacts;
+    /** Explicit featured flag; absent falls back to `facts !== undefined` in the viewer. */
+    readonly featured?: boolean;
 }
 
 /** A change the editor sends; `undefined` clears an optional field. */

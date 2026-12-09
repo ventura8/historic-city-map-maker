@@ -126,6 +126,7 @@ describe('POI fields', () => {
                 },
             },
         ],
+        ['a featured flag @S-V81-HAPPY-FEATURED', { featured: true }],
     ])('happyPath_adminCreatesAPoiWith_%s', async (_label, changes) => {
         expect(await createPoi(changes)).toBe('allow');
     });
@@ -155,6 +156,7 @@ describe('POI fields', () => {
         ['a bad LMI code', { facts: { lmiCode: 'B-V-x' } }],
         ['a year built before 1500', { facts: { yearBuilt: 1400 } }],
         ['a sub-group over 60 characters', { group: 'x'.repeat(61) }],
+        ['a featured flag that is not a boolean @S-V81-BAD-FEATURED', { featured: 'yes' }],
     ])('badPath_adminCannotCreateAPoiWith_%s', async (_label, changes) => {
         expect(await createPoi(changes)).toBe('deny');
     });

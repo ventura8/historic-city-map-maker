@@ -95,6 +95,7 @@ export const MANIFEST_FIELDS: Readonly<Record<HistoryEntity, readonly string[]>>
         'sourceLayer',
         'group',
         'facts',
+        'featured',
     ],
     poiCategory: ['label', 'icon', 'color', 'defaultOpacity', 'order', 'defaultVisible', 'pinned', 'attribution'],
     // M17: a story without a body is not listed, so its body decides as well as shows.

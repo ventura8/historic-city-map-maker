@@ -94,6 +94,8 @@ export const fr: Readonly<Partial<Record<AdminPoisKey, string>>> = {
     'adminContent.pois.field.published': 'Affiché sur la carte publique',
     'adminContent.pois.review.note': 'Il apparaîtra sur la carte publique une fois qu’un modérateur l’aura approuvé.',
     'adminContent.pois.field.publishedHint': 'Un nouvel endroit est publié lors de sa sauvegarde.',
+    'adminContent.pois.field.featured': 'Lieu mis en avant',
+    'adminContent.pois.field.featuredHint': 'Met ce lieu en avant sur la carte publique.',
     'adminContent.pois.field.geometryMissing': 'Indiquez l’emplacement sur la carte ou ajoutez des points à la liste.',
     'adminContent.pois.state.saved': 'Enregistré',
     'adminContent.pois.state.unsaved': 'Modifications non enregistrées',

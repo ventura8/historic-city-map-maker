@@ -5,6 +5,7 @@
  */
 import {
     groupShown,
+    isFeaturedPoi,
     isPhotoNearYear,
     conePolygon,
     DEFAULT_FOV,
@@ -144,7 +145,11 @@ export function photoFeatures(
 }
 
 function poiFeature(poi: Poi, locale: ViewerLocale): PoiFeature {
-    return { type: 'Feature', geometry: poi.geometry, properties: { id: poi.id, title: localized(poi.title, locale) } };
+    return {
+        type: 'Feature',
+        geometry: poi.geometry,
+        properties: { id: poi.id, title: localized(poi.title, locale), featured: isFeaturedPoi(poi) },
+    };
 }
 
 function poiSpec(category: PoiCategory, pois: readonly Poi[], overlay: Overlay | undefined, locale: ViewerLocale): VectorOverlaySpec {

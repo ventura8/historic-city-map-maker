@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 225 | 2491 | 1091 | 1400 | 2425 | 66 | 660 |
+| 225 | 2493 | 1092 | 1401 | 2427 | 66 | 660 |
 
 ## Viewer
 
@@ -479,7 +479,9 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-V80-BAD-NO-MEDIA` | V80 | bad | A place without media shows no Media section | a place with no photos and no layer naming it -> no .media section; a new place resets the chosen chip | e2e-viewer | planned | - |
 | `S-V80-BAD-UNKNOWN-PLACE` | V80 | bad | An unknown place or a map without bounds breaks nothing | the builder drops a placeId the manifest does not list and keeps the photo; a manifest naming an unknown place is refused; a map without bounds or unknown leaves the camera alone | functions | exists | `functions/test/publish/assemble.test.ts` |
 | `S-V81-HAPPY-FACTS` | V81 | happy | A place's facts reach the manifest and its sheet | facts with architect, years, style, floors, height, LMI, uses, addresses and a related place -> the builder copies them (an unlisted related place left out); the sheet's About the place lists each and the related place's button opens it | functions | exists | `functions/test/publish/assemble.test.ts`<br>`packages/shared/test/schemas/place-facts.test.ts` |
+| `S-V81-HAPPY-FEATURED` | V81 | happy | A place's explicit featured flag overrides the facts fallback | the place editor's Featured place switch stores featured on the POI and the manifest carries it; the viewer uses featured when set and falls back to facts !== undefined when absent | rules | exists | `firebase/rules-tests/test/pois.test.ts`<br>`packages/shared/test/schemas/place-facts.test.ts` |
 | `S-V81-BAD-FACTS` | V81 | bad | Bad facts are refused and none show nothing | a bad LMI code, built after demolished, a repeated related place are refused; only unlisted related places leave the field out; a place without facts shows no section; markup stays text | functions | exists | `functions/test/publish/assemble.test.ts`<br>`packages/shared/test/schemas/place-facts.test.ts` |
+| `S-V81-BAD-FEATURED` | V81 | bad | A non-boolean featured flag is refused | a POI with a non-boolean featured value is refused by both the schema and Firestore rules | rules | exists | `firebase/rules-tests/test/pois.test.ts`<br>`packages/shared/test/schemas/place-facts.test.ts` |
 | `S-V82-HAPPY-LEVELS` | V82 | happy | A building's plans show by level with the photos taken there | two plan layers with levels 0 and 1 and interior photos on them -> Media's Plans chip shows a level picker lowest first; each level shows its plans (Show on the map) and its photos; the manifest carries the levels | functions | exists | `functions/test/publish/assemble.test.ts` |
 | `S-V82-BAD-LEVELS` | V82 | bad | A photo on a level with no plan is only an interior photo | an interior photo of level 3 without a plan -> no Plans chip; the photo stays under Interior | e2e-viewer | planned | - |
 | `S-V83-HAPPY-PLACE-MEDIA-LAYER` | V83 | happy | Places with media show under Place media, one switch per kind | a place with a map and photos -> the engine adds the Place media category (off at first) with entries per kind (a map's footprint, else the place) keeping the place's id; the panel's chevron shows Maps, Exterior, Interior switches | e2e-viewer | planned | - |

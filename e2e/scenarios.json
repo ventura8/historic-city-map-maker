@@ -27601,6 +27601,28 @@
             "notes": "Tests: functions/test/publish/assemble.test.ts, packages/shared/test/schemas/place-facts.test.ts, packages/ui/test/viewer/poi-facts.test.ts."
         },
         {
+            "id": "S-V81-HAPPY-FEATURED",
+            "behaviour": "V81",
+            "area": "viewer",
+            "path": "happy",
+            "title": "A place's explicit featured flag overrides the facts fallback",
+            "asserts": "the place editor's Featured place switch stores featured on the POI and the manifest carries it; the viewer uses featured when set and falls back to facts !== undefined when absent",
+            "tier": "rules",
+            "status": "exists",
+            "notes": "Tests: packages/shared/test/schemas/place-facts.test.ts, packages/ui/test/admin/pois/poi-facts-fields.test.ts, packages/engine/test/core/map-specs.test.ts, firebase/rules-tests/test/pois.test.ts."
+        },
+        {
+            "id": "S-V81-BAD-FEATURED",
+            "behaviour": "V81",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A non-boolean featured flag is refused",
+            "asserts": "a POI with a non-boolean featured value is refused by both the schema and Firestore rules",
+            "tier": "rules",
+            "status": "exists",
+            "notes": "Tests: packages/shared/test/schemas/place-facts.test.ts, firebase/rules-tests/test/pois.test.ts."
+        },
+        {
             "id": "S-A200-HAPPY-FACTS-IMPORT",
             "behaviour": "A200",
             "area": "admin",

@@ -271,6 +271,7 @@ function poiEntry(poi: PoiDoc, id: string, listed: Listed): unknown {
         sourceLayer: poi.sourceLayer !== undefined && listed.layers.has(poi.sourceLayer) ? poi.sourceLayer : undefined,
         group: poi.group,
         facts: factsEntry(poi.facts, listed),
+        featured: poi.featured,
     };
 }
 

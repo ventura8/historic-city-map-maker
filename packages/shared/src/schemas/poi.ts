@@ -155,6 +155,8 @@ export const poiSchema = z
         group: plainText(60).optional(),
         /** Structured facts (M17 §13): architect, years, style, floors, uses, LMI code, addresses, related places. */
         facts: placeFactsSchema.optional(),
+        /** Explicit featured flag; when absent, the viewer falls back to `facts !== undefined`. */
+        featured: z.boolean().optional(),
     })
     .refine(validYearSpan, coded('validation.yearRange', ['yearEnd']));
 

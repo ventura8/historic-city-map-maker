@@ -419,6 +419,8 @@ export const poiDocSchema = z
         group: plainText(60).optional(),
         /** Structured facts (M17 §13); the manifest drops related places it does not list. */
         facts: placeFactsSchema.optional(),
+        /** Explicit featured flag; absent falls back to `facts !== undefined` in the viewer. */
+        featured: z.boolean().optional(),
         published: z.boolean(),
         ...reviewFields,
         createdAt: timestampSchema.optional(),

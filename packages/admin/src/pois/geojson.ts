@@ -259,6 +259,7 @@ function valueOf(properties: Raw, geometry: Geometry, category: string): PoiValu
         ...sourceLayerOf(properties['sourceLayer']),
         ...groupOf(properties['group']),
         ...factsOf(properties['facts']),
+        ...(typeof properties['featured'] === 'boolean' ? { featured: properties['featured'] } : {}),
     };
 }
 
@@ -389,6 +390,7 @@ function exportFeature(place: ExportedPlace): Raw {
             ...optional('sourceLayer', value.sourceLayer),
             ...optional('group', value.group),
             ...optional('facts', value.facts),
+            ...optional('featured', value.featured),
         },
     };
 }

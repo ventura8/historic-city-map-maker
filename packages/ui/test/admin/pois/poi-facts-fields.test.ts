@@ -2,7 +2,7 @@ import type { PlaceFacts } from '@hcm/shared';
 import { render } from 'lit';
 import { describe, expect, it } from 'vitest';
 
-import { factsFields, withFact } from '../../../src/admin/pois/poi-facts-fields.js';
+import { factsFields, featuredField, withFact } from '../../../src/admin/pois/poi-facts-fields.js';
 import type { FieldContext } from '../../../src/admin/pois/poi-fields.js';
 
 const PLACES = [
@@ -103,5 +103,34 @@ describe('the Facts fields', () => {
         const empty = fields(undefined, patches);
         expect(empty.querySelector<HTMLInputElement>('#facts-architects')?.value).toBe('');
         expect(withFact(undefined, 'floors', undefined)).toBeUndefined();
+    });
+
+    it('happyPath_featuredSwitchReflectsFlagAndFallsBackToFacts @S-V81-HAPPY-FEATURED', () => {
+        const patches: unknown[] = [];
+        const host = document.createElement('div');
+        const renderSwitch = (value: { readonly featured?: boolean; readonly facts?: PlaceFacts }): void => {
+            render(
+                featuredField({
+                    locale: 'en',
+                    readOnly: false,
+                    role: 'editor',
+                    value,
+                    issues: [],
+                    edit: (patch: unknown) => patches.push(patch),
+                } as unknown as FieldContext),
+                host,
+            );
+        };
+        renderSwitch({ facts: { yearBuilt: 1850 } });
+        const toggle = host.querySelector<HTMLElement>('hcm-switch.featured');
+        if (toggle === null) {
+            throw new Error('the Featured switch is missing');
+        }
+        expect(toggle.hasAttribute('checked')).toBe(true);
+        toggle.dispatchEvent(new CustomEvent('hcm-change', { detail: { checked: false } }));
+        expect(patches).toEqual([{ featured: false }]);
+
+        renderSwitch({ featured: false, facts: { yearBuilt: 1850 } });
+        expect(toggle.hasAttribute('checked')).toBe(false);
     });
 });

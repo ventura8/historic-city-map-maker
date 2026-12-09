@@ -258,6 +258,24 @@ describe('map specs: photos, POIs, options', () => {
     });
 });
 
+describe('map specs: featured places', () => {
+    it('happyPath_poiFeaturesCarryFeaturedFlagWithFactsFallback @S-V81-HAPPY-FEATURED', () => {
+        const pois = [
+            poi({ id: 'explicit-on', featured: true }),
+            poi({ id: 'explicit-off', featured: false, facts: { yearBuilt: 1900 } }),
+            poi({ id: 'legacy-facts', facts: { yearBuilt: 1900 } }),
+            poi({ id: 'plain' }),
+        ];
+        const specs = poiSpecs(manifest({ categories: [category()], pois }), [], 'ro');
+        expect(specs[0]?.features.map((feature) => [feature.properties.id, feature.properties.featured])).toEqual([
+            ['explicit-on', true],
+            ['explicit-off', false],
+            ['legacy-facts', true],
+            ['plain', false],
+        ]);
+    });
+});
+
 describe('map specs: aerial photos', () => {
     it('happyPath_anAerialPhotoIsMarkedAerialAndAStreetPhotoIsNot', () => {
         const data = photoFeatures(

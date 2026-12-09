@@ -4,7 +4,7 @@
  * related places (`placeLinksField`). A field writes on `change` (when the admin leaves it), so a half-typed year is never
  * read; an empty field removes its fact, and no fact left removes `facts`.
  */
-import type { PlaceFacts } from '@hcm/shared';
+import { isFeaturedPoi, type PlaceFacts } from '@hcm/shared';
 import { html, nothing, type TemplateResult } from 'lit';
 
 import { placeLinksField } from '../editing/place-links.js';
@@ -181,4 +181,22 @@ export function factsFields(context: FieldContext, places: readonly PlacePickPor
         },
     })}
     ${invalid ? invalidNote(context) : nothing}`;
+}
+
+/** Explicit featured switch: checked follows `isFeaturedPoi` so legacy places with facts show on. */
+export function featuredField(context: FieldContext): TemplateResult {
+    const label = contentText(context.locale, 'adminContent.pois.field.featured');
+    return html`<div class="actions">
+            <hcm-switch
+                class="featured"
+                .label=${label}
+                ?disabled=${context.readOnly}
+                ?checked=${isFeaturedPoi(context.value)}
+                @hcm-change=${(event: CustomEvent<{ readonly checked: boolean }>) => {
+                    context.edit({ featured: event.detail.checked });
+                }}
+            ></hcm-switch>
+            <span aria-hidden="true">${label}</span>
+        </div>
+        <p class="note">${contentText(context.locale, 'adminContent.pois.field.featuredHint')}</p>`;
 }
