@@ -34,7 +34,7 @@ set -u
 
 # This file's version: the first 12 hex digits of the SHA-256 of both starter templates with this line emptied
 # (scripts/site/src/admin/starter.ts; a test fails when the files change and it does not). The worker gets it as HCM_STARTER.
-STARTER_VERSION=60c0ed1f6091
+STARTER_VERSION=fcabc94e94be
 
 HCM_PROJECT='__HCM_PROJECT__'
 HCM_CITY='__HCM_CITY__'
@@ -597,7 +597,7 @@ logind_idle() {
 	session=${XDG_SESSION_ID:-$(loginctl list-sessions --no-legend 2>/dev/null | awk -v u="$(id -un)" '$3 == u { print $1; exit }')}
 	[ -n "$session" ] || return 0
 	case "$(loginctl show-session "$session" -p IdleHint --value 2>/dev/null)" in
-	no) printf '0' ;;
+	# A session can keep reporting no overnight. Only an input clock establishes recent activity.
 	yes)
 		since=$(loginctl show-session "$session" -p IdleSinceHint --value 2>/dev/null)
 		[ -n "$since" ] && [ "$since" -gt 0 ] && printf '%s' $(($(date +%s) - since / 1000000))

@@ -17,6 +17,7 @@ interface GovernorWorld {
     readonly threads: readonly (number | null)[];
     /** What `docker info` lists. */
     readonly info?: string;
+    readonly sessionOnly?: boolean;
     /** Whether this computer has an NVIDIA card nvidia-smi answers for, or one whose driver is missing (`fails`: nvidia-smi prints its
      * failure on stdout and exits 9, as on the NUC). */
     readonly nvidia?: boolean | 'fails';
@@ -143,7 +144,8 @@ async function governorLoop(
         ].join('\n'),
         'nvidia-smi': nvidiaSmi(world),
         lspci: lspci(folder),
-        xprintidle: world.wsl === undefined ? 'echo 42000' : 'exit 1',
+        gdbus: 'exit 1',
+        xprintidle: world.wsl === undefined && !world.sessionOnly ? 'echo 42000' : 'exit 1',
         loginctl: 'case "$*" in list-sessions*) echo "3 1000 wvnc - -" ;; *IdleHint*) echo no ;; esac',
         sleep: `echo "sleep $1" >>"${log}"\n[ "$(grep -c '^sleep' "${log}")" -ge ${String(world.threads.length)} ] && kill -9 "$PPID"\nexit 0`,
     };
@@ -172,6 +174,11 @@ function updates(calls: readonly string[]): readonly string[] {
 }
 
 describe("the governor's loop in the starter (M26)", () => {
+    it('leaves idle time unknown when an open session has no input reading', async () => {
+        const { hints } = await governorLoop({ threads: [4], sessionOnly: true, commitEnv: { XDG_SESSION_ID: '3' } });
+        expect(hints).toMatchObject({ idleS: null });
+    });
+
     it('happyPath_theQuotaFollowsTheBudgetOnlyWhenItChangesAndTheHintsReachTheVolume @S-A141-HAPPY', async () => {
         const { calls, hints, output } = await governorLoop({ threads: [14, 14, 4], info: 'Runtimes: runc nvidia', nvidia: true });
 

@@ -3,7 +3,7 @@
 from dataclasses import replace
 
 import pytest
-from hcm_pipeline.governor.policy import CALM_S, HOT_HOLD_S, TICK_S, Choice, PolicyState, decide, effective, heat_said, is_hot, pressure
+from hcm_pipeline.governor.policy import CALM_S, HOT_HOLD_S, TICK_S, Choice, PolicyState, decide, effective, heat_said, pressure
 from hcm_pipeline.governor.signals import Cpu, Gpu, Power, Usage
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -57,30 +57,23 @@ def test_on_battery_it_is_quiet_and_pauses_low_unless_allowed() -> None:
 
 
 def test_heat_steps_down_one_level_and_back_five_degrees_below() -> None:
-    # A mobile processor at work reads 90 °C (the laptop, 2026-11-13): no step down there.
-    assert not is_hot(replace(LINUX_NVIDIA_CDI, cpu=Cpu(16, temp_c=90.0)), was_hot=False)
-    hot = replace(LINUX_NVIDIA_CDI, cpu=Cpu(16, temp_c=96.0))
-    state = decide(hot, AUTO, PolicyState(), 0.0)
-    assert effective(state) == ("quiet", "thermal")
-    assert effective(decide(hot, Choice("quiet"), PolicyState(), 0.0)) == ("paused", "thermal")
-    warm = replace(hot, cpu=Cpu(16, temp_c=92.0))
-    state = decide(warm, AUTO, state, 1.0)
-    assert state.hot
-    # Back at 90, not 85: other programs held the laptop at 88 to 93 °C for hours (2026-11-13), and the worker never resumed.
-    cool = replace(hot, cpu=Cpu(16, temp_c=90.0))
-    # Held for two minutes once hot: no pause and resume every minute at 90 to 95 °C (the laptop on battery, 2026-11-13).
-    assert decide(cool, AUTO, state, 2.0).hot
-    assert not decide(cool, AUTO, state, HOT_HOLD_S).hot
-
-
-def test_a_processor_made_to_run_near_its_own_limit_is_hot_only_near_it() -> None:
     """Scenarios: S-A141-BAD-THERMAL"""
-    # The NUC's Core Ultra 7 255H (TjMax 105 °C, hot at 103) at 96 to 101 °C keeps working.
-    nuc = Cpu(16, temp_c=101.0, sensor="x86_pkg_temp", hot_c=103.0)
-    assert not is_hot(replace(LINUX_NVIDIA_CDI, cpu=nuc), was_hot=False)
-    assert is_hot(replace(LINUX_NVIDIA_CDI, cpu=replace(nuc, temp_c=103.0)), was_hot=False)
-    assert is_hot(replace(LINUX_NVIDIA_CDI, cpu=replace(nuc, temp_c=99.0)), was_hot=True)
-    assert not is_hot(replace(LINUX_NVIDIA_CDI, cpu=replace(nuc, temp_c=98.0)), was_hot=True)
+    hot = replace(LINUX_NVIDIA_CDI, cpu=Cpu(16, temp_c=95.0))
+    warm = replace(hot, cpu=Cpu(16, temp_c=91.0))
+    cool = replace(hot, cpu=Cpu(16, temp_c=90.0))
+    first = decide(hot, AUTO, PolicyState(), 0.0)
+    assert effective(first) == ("full", "idle")
+    cooled = decide(cool, AUTO, first, TICK_S)
+    assert not decide(hot, AUTO, cooled, 2 * TICK_S).hot
+
+    state = decide(hot, Choice("quiet"), first, TICK_S)
+    assert effective(state) == ("paused", "thermal")
+    assert decide(hot, AUTO, state, TICK_S + HOT_HOLD_S).hot
+    assert decide(warm, AUTO, state, 2 * TICK_S).hot
+    assert not decide(cool, AUTO, state, 2 * TICK_S).hot
+    unknown = replace(hot, cpu=Cpu(16))
+    assert decide(unknown, AUTO, state, 2 * TICK_S).hot
+    assert not decide(unknown, AUTO, state, TICK_S + HOT_HOLD_S).hot
 
 
 def test_the_heat_said_names_the_sensor_its_reading_and_its_limit() -> None:
@@ -92,9 +85,26 @@ def test_the_heat_said_names_the_sensor_its_reading_and_its_limit() -> None:
     )
 
 
+def test_a_processor_made_to_run_near_its_own_limit_is_hot_only_near_it() -> None:
+    # The NUC's Core Ultra 7 255H (TjMax 105 °C, hot at 103) at 96 to 101 °C keeps working; two samples at 103 step it down.
+    nuc = Cpu(16, temp_c=101.0, sensor="x86_pkg_temp", hot_c=103.0)
+    working = replace(LINUX_NVIDIA_CDI, cpu=nuc)
+    hot = replace(LINUX_NVIDIA_CDI, cpu=replace(nuc, temp_c=103.0))
+    assert not decide(working, AUTO, decide(working, AUTO, PolicyState(), 0.0), TICK_S).hot
+    state = decide(hot, AUTO, decide(hot, AUTO, PolicyState(), 0.0), TICK_S)
+    assert state.hot
+    assert decide(replace(LINUX_NVIDIA_CDI, cpu=replace(nuc, temp_c=99.0)), AUTO, state, 2 * TICK_S).hot
+    assert not decide(replace(LINUX_NVIDIA_CDI, cpu=replace(nuc, temp_c=98.0)), AUTO, state, 2 * TICK_S).hot
+
+
 def test_a_hot_graphics_card_counts() -> None:
     card = replace(LINUX_NVIDIA_CDI.gpus[0], temp_c=84.0)
-    assert is_hot(replace(LINUX_NVIDIA_CDI, gpus=(card, Gpu("x", "y", 0))), was_hot=False)
+    hot = replace(LINUX_NVIDIA_CDI, gpus=(card, Gpu("x", "y", 0)))
+    state = decide(hot, AUTO, PolicyState(), 0.0)
+    assert effective(state) == ("quiet", "thermal")
+    assert decide(LINUX_NVIDIA_CDI, AUTO, state, TICK_S).hot
+    cool = replace(hot, gpus=(replace(card, temp_c=75.0),))
+    assert not decide(cool, AUTO, state, TICK_S).hot
 
 
 @settings(max_examples=60, deadline=None)
@@ -115,4 +125,7 @@ def test_the_hysteresis_never_flaps(ticks: list[tuple[float, float]]) -> None:
 
 @pytest.mark.parametrize("idle", [None, 30.0])
 def test_unknown_or_old_input_is_not_activity(idle: float | None) -> None:
-    assert pressure(replace(SMALL_NO_GPU, idle_s=idle)) is None
+    signals = replace(SMALL_NO_GPU, idle_s=idle)
+    assert pressure(signals) is None
+    state = decide(signals, AUTO, PolicyState(active="quiet", why="user-active"), 0.0)
+    assert effective(decide(signals, AUTO, state, CALM_S)) == ("full", "idle")

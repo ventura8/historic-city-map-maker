@@ -8,7 +8,8 @@
   `why: owner`, whatever the heat or the battery say (nothing makes it less paused).
 - Windows' memory under WSL (`commit.py`): under the owner's thresholds of free commit memory, at most quiet, then paused, `why:
   host-memory`, back up only with a margin; the owner's own pause stays theirs.
-- Thermal: at `CPU_HOT_C` on the processor or `GPU_HOT_C` on a graphics card it steps down one level (full to quiet, quiet to paused),
+- Thermal: two consecutive CPU samples at its hot limit (`cpu_hot_c`: its own, else `CPU_HOT_C`) or one GPU sample at `GPU_HOT_C`
+  step down one level (full to quiet, quiet to paused),
   and steps back up only `COOL_MARGIN_C` below both. Before that the budget's threads already shrink with the heat (`budget.py`,
   from `WARM_C`), so the worker's own load seldom takes the processor there.
 """
@@ -31,8 +32,7 @@ GPU_HOT_C: Final = 83.0
 # 5, not 10 (2026-11-13): with other programs holding the laptop's processor at 88 to 93 °C, a resume at 85 never came and the worker
 # paused for hours; at 90 it resumes on the one thread the heat's share leaves it (budget.py), not on a full profile.
 COOL_MARGIN_C: Final = 5.0
-# Once hot, at least this long (2026-11-13: the laptop on battery at 90 to 95 °C paused and resumed about once a minute, a pause,
-# a resume and two log lines each time): a step down holds two minutes, as the calm timer does for the way back to full.
+# Once hot, a sensor that stops answering keeps its hold this long from entry; a cool reading releases it at once.
 HOT_HOLD_S: Final = 120.0
 STEP_DOWN: Final[dict[Profile, Profile]] = {"full": "quiet", "quiet": "paused", "paused": "paused"}
 
@@ -62,6 +62,8 @@ class PolicyState:
     calm_since: float | None = None
     hot: bool = False
     hot_since: float | None = None
+    heat_sources: frozenset[str] = frozenset()
+    cpu_above_limit: bool = False
     # The cap Windows' memory set at the last tick (`commit.py`; None: none).
     short: Profile | None = None
 
@@ -73,14 +75,6 @@ def _hottest_gpu(signals: Signals) -> float:
 def cpu_hot_c(cpu: Cpu) -> float:
     """The heat this processor counts as hot at: its own (`probe_linux.cpu_hot`), else `CPU_HOT_C`."""
     return cpu.hot_c or CPU_HOT_C
-
-
-def is_hot(signals: Signals, was_hot: bool) -> bool:
-    """Hot at the limits; once hot, until `COOL_MARGIN_C` below both."""
-    cpu, gpu, limit = signals.cpu.temp_c or 0.0, _hottest_gpu(signals), cpu_hot_c(signals.cpu)
-    if was_hot:
-        return cpu > limit - COOL_MARGIN_C or gpu > GPU_HOT_C - COOL_MARGIN_C
-    return cpu >= limit or gpu >= GPU_HOT_C
 
 
 def heat_said(signals: Signals) -> str:
@@ -128,12 +122,35 @@ def _battery_low(signals: Signals, choice: Choice) -> bool:
     return low and not choice.battery_allowed
 
 
-def _held_hot(signals: Signals, before: PolicyState, now: float) -> tuple[bool, float | None]:
-    """Hot (`is_hot`), or still within `HOT_HOLD_S` of becoming hot; with when it became hot."""
-    since = before.hot_since if before.hot else None
-    if is_hot(signals, before.hot) or _holding(since, now):
-        return True, now if since is None else since
-    return False, None
+def _thermal_margins(signals: Signals) -> dict[str, float]:
+    """Degrees above each reporting sensor's hot limit. Group identical card names by their hottest member."""
+    margins: dict[str, float] = {}
+    for gpu in signals.gpus:
+        if gpu.temp_c is not None:
+            key = f"gpu:{gpu.vendor}:{gpu.name}"
+            margins[key] = max(margins.get(key, float("-inf")), gpu.temp_c - GPU_HOT_C)
+    if signals.cpu.temp_c is not None:
+        margins["cpu"] = signals.cpu.temp_c - cpu_hot_c(signals.cpu)
+    return margins
+
+
+def _held_hot(signals: Signals, before: PolicyState, now: float) -> frozenset[str]:
+    """Remember which sensors must cool, allowing an absent sensor the original hold interval."""
+    margins = _thermal_margins(signals)
+    if before.hot:
+        return _still_warm(margins, before, now)
+    hot = frozenset(key for key, margin in margins.items() if margin >= 0)
+    return hot if before.cpu_above_limit else hot.difference({"cpu"})
+
+
+def _still_warm(margins: dict[str, float], before: PolicyState, now: float) -> frozenset[str]:
+    warm = frozenset(key for key, margin in margins.items() if margin > -COOL_MARGIN_C)
+    missing = before.heat_sources.difference(margins) if _holding(before.hot_since, now) else frozenset()
+    return warm | missing
+
+
+def _cpu_above_limit(signals: Signals) -> bool:
+    return signals.cpu.temp_c is not None and signals.cpu.temp_c >= cpu_hot_c(signals.cpu)
 
 
 def _holding(since: float | None, now: float) -> bool:
@@ -142,8 +159,14 @@ def _holding(since: float | None, now: float) -> bool:
 
 def decide(signals: Signals, choice: Choice, before: PolicyState, now: float) -> PolicyState:
     """The profile for this tick. `before` is the last tick's answer (its `active` excludes the thermal step, kept in `hot`)."""
-    hot, hot_since = _held_hot(signals, before, now)
-    state = replace(_chosen(signals, choice, before, now), hot=hot, hot_since=hot_since)
+    sources = _held_hot(signals, before, now)
+    state = replace(
+        _chosen(signals, choice, before, now),
+        hot=bool(sources),
+        heat_sources=sources,
+        hot_since=(before.hot_since if before.hot else now) if sources else None,
+        cpu_above_limit=_cpu_above_limit(signals),
+    )
     if _battery_low(signals, choice) and choice.chosen != "paused":
         state = replace(state, active="paused", why="battery")
     return _memory(signals, choice, state, before.short)
