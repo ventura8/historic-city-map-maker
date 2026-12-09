@@ -11,7 +11,7 @@ import { awaitManifest, entry, openPublicViewer } from '../../support/flows.js';
 import { georeferencedTiff, writeUpload } from '../../support/imagery-files.js';
 import { E2E_CITY_BOUNDS } from '../../support/imagery-geometry.js';
 import type { ImageryWorld } from '../../support/imagery.js';
-import { adminMapReady } from '../../support/map.js';
+import { adminMapReady, mapPointOf } from '../../support/map.js';
 import { ADMIN_LOCK, adminPath, expect, test } from '../../support/test.js';
 import { addPair, expectPanesAligned, georeferencerReady, georefText, landmark, showPane } from './georef.js';
 import { expectOsmOverlay } from './osm-streets.js';
@@ -27,7 +27,7 @@ import {
     publishedFrame,
     PUBLISH_TIMEOUT_MS,
 } from './layer.js';
-import { detail, errorText, imageryText, publishedLayer, readyImagery, versionIdOf, versionState } from './world.js';
+import { detail, imageryText, publishedLayer, readyImagery, versionIdOf, versionState } from './world.js';
 
 // One admin test at a time: the import and the crop run in the server's upstream world and read setup/status.
 test.describe.configure({ lock: ADMIN_LOCK });
@@ -77,6 +77,15 @@ async function drawRing(
     await expect(cropTool(page)).toHaveAttribute('data-phase', 'drawn');
 }
 
+async function dragCropHandle(page: Page, from: LngLat, to: LngLat): Promise<void> {
+    const start = await mapPointOf(page, from);
+    const end = await mapPointOf(page, to);
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(end.x, end.y, { steps: 6 });
+    await page.mouse.up();
+}
+
 /** A bounds box of the stored layer or manifest, near the ring's box (a click lands within a few pixels of a corner). */
 function expectBoundsNear(actual: readonly number[], ring: readonly LngLat[]): void {
     const lngs = ring.map(([lng]) => lng);
@@ -118,27 +127,26 @@ async function layerBounds(imagery: ImageryWorld, id: string): Promise<number[]>
 
 test(
     'A crop off the layer is refused; one on it renders the layer again inside the polygon',
-    { tag: ['@S-A16-BAD-CROP-OUTSIDE-LAYER', '@S-A16-HAPPY-CROP'] },
-    async ({ page, lang, adminWorld, mockApiRequest, upstream, inputBudget, consoleErrors }) => {
+    { tag: ['@S-A16-BAD-CROP-OUTSIDE-LAYER', '@S-A16-HAPPY-CROP', '@S-A16-HAPPY-CROP-HANDLES', '@S-A16-BAD-CROP-OUTSIDE-CLICK'] },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream, inputBudget }) => {
         test.setTimeout(720_000);
         const fixtures = { emulators: adminWorld.emulators, api: mockApiRequest, upstream };
         const imagery = await readyImagery(fixtures, adminWorld.accounts.owner.uid, {}, { published: true });
         const { layer } = await publishedFrame(page, lang, imagery);
 
-        // The layer's editor, Crop, an area east of the layer, Save the crop: imagery.crop refuses it; no job.
+        // The layer editor refuses each point east of the image before it starts a job.
         await page.goto(adminPath(lang, `layers/${layer.id}`));
         await adminMapReady(page);
         await cropButton(page, lang).click();
         await expect(cropTool(page)).toHaveAttribute('data-phase', 'drawing');
-        await drawRing(page, lang, OFF_THE_LAYER, (point) => page.mouse.click(point.x, point.y));
-        await cropAction(page, lang, 'cropSave').click();
-        await expect(cropTool(page).getByRole('alert')).toContainText(errorText(lang, 'apiError.imagery.cropOutsideLayer'), {
-            timeout: FUNCTIONS_TIMEOUT_MS,
-        });
+        expect(await bringIntoView(page, lang, OFF_THE_LAYER)).toBe(true);
+        for (const point of await cornerPoints(page, OFF_THE_LAYER)) {
+            await page.mouse.click(point.x, point.y);
+        }
+        await expect(cropTool(page).getByRole('alert')).toContainText(imageryText(lang, 'adminContent.layers.cropOutside'));
+        await expect(cropAction(page, lang, 'cropSave')).toBeDisabled();
         expect(await jobTypes(imagery)).toEqual(['usgs-import']);
         await expectStateSound(page, adminVisit('layers.crop-refused', lang));
-        // The refusal is the callable's 400, which the browser logs.
-        expect(consoleErrors.takeMatching(/status of 400 .*imagery-crop/)).toHaveLength(1);
         await cropCancel(page, lang).click();
         await expect(cropTool(page)).toHaveCount(0);
 
@@ -150,6 +158,11 @@ test(
         await expect(cropTool(page)).toHaveAttribute('data-phase', 'drawing');
         await drawRing(page, lang, KEPT, (point) => cropping.clickAt(page, point));
         await expectStateSound(page, adminVisit('layers.crop-drawn', lang));
+        await cropAction(page, lang, 'cropEdit').click();
+        await dragCropHandle(page, [26.04, 44.34], [26.04, 44.355]);
+        await expect(cropTool(page).getByRole('status')).toContainText('5');
+        await dragCropHandle(page, [26.04, 44.355], [26.04, 44.36]);
+        await expectStateSound(page, adminVisit('layers.crop-editing', lang));
         await cropping.click(cropAction(page, lang, 'cropSave'));
         // The notice (its text is also in the page's live region, so the snackbar is what is asserted).
         await expect(
@@ -161,6 +174,11 @@ test(
         // A regeoref job renders the version again inside the polygon. What it kept holds part of the city, so (M9 §11) it waits for one
         // click, and saying why; then it publishes to the same layer.
         const cropped = await croppedVersion(imagery);
+        const version = await imagery.version(cropped);
+        const ring = version?.['crop'] as { lat: number; lng: number }[];
+        expect(ring).toHaveLength(5);
+        expect(ring[1]?.lng).toBeCloseTo(26.04, 2);
+        expect(ring[1]?.lat).toBeCloseTo(44.36, 2);
         expect(await jobTypes(imagery)).toEqual(['regeoref', 'usgs-import']);
         await page.goto(adminPath(lang, `imagery/version/${cropped}`));
         await expect(detail(page).locator('[data-waits="coverage"]')).toBeVisible({ timeout: PUBLISH_TIMEOUT_MS });

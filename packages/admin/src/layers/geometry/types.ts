@@ -22,6 +22,7 @@ export interface CropState {
     readonly phase: CropPhase;
     /** The drawn polygon's corners. */
     readonly vertices: number;
+    readonly editing?: boolean;
     /** Why `imagery.crop` refused the polygon, or null. */
     readonly refusal: NoticeInput | null;
 }
@@ -42,6 +43,7 @@ export interface CropTool {
     redraw(): void;
     /** The keyboard's way: a corner at the map's centre (the map pans with the arrow keys); three make the polygon. */
     addCorner(): void;
+    editCorners(): void;
     /** `imagery.crop` of the drawn polygon: true once its job is queued. */
     save(): Promise<boolean>;
     /** Detaches the drawing tools. */

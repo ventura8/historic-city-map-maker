@@ -180,6 +180,7 @@ export interface LayersIntentsPort extends AssistActionsPort {
     crop(): Promise<void>;
     redrawCrop(): void;
     addCropCorner(): void;
+    editCropCorners(): void;
     saveCrop(): Promise<boolean>;
     closeCrop(): void;
     openRejoin(): void;

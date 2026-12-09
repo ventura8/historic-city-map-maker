@@ -87,6 +87,6 @@ export const paneMapBesideStyles = css`
         inset-block-start: 16px;
         grid-column: 2;
         grid-row: span 5;
-        block-size: min(70vh, 720px);
+        block-size: var(--hcm-layer-map-height, min(70vh, 720px));
     }
 `;

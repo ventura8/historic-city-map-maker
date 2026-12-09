@@ -5,9 +5,9 @@
  * corners or draw it again, and Save sends
  * its outer ring to `imagery.crop`, which renders the layer's current version again inside it as a new version.
  */
-import { bboxExpand, PHOTO_LOCATION_SLACK_DEG, type CropRing, type LngLat } from '@hcm/shared';
+import type { BBox, CropRing, Geometry, LngLat } from '@hcm/shared';
 import type { MapPort } from '@hcm/ui/map';
-import type { DrawChange, DrawnFeature, MapDrawPort } from '@hcm/ui/map/draw';
+import { checkGeometry, roundPosition, type DrawChange, type DrawLimits, type DrawnFeature, type MapDrawPort } from '@hcm/ui/map/draw';
 
 import type { Unsubscribe } from '../../app/ports.js';
 import { callImagery, refusalOf } from '../../imagery/api.js';
@@ -42,21 +42,31 @@ export function cropRingOf(features: readonly DrawnFeature[]): CropRing | null {
     return corners.length < 3 ? null : corners.map(([lng, lat]) => ({ lat, lng }));
 }
 
-/** A ring's corners as the drawing tools load a polygon (closed: the first corner again at the end). */
-function polygonOf(ring: CropRing): readonly (readonly LngLat[])[] {
-    const corners = ring.map(({ lat, lng }): LngLat => [lng, lat]);
-    return [[...corners, ...corners.slice(0, 1)]];
+/** Show even the first two clicks while the ring is being traced. */
+function sketch(corners: CropRing, next: [number, number]): Geometry {
+    const prior = corners.map(({ lng, lat }) => roundPosition([lng, lat]));
+    const first = prior[0] ?? next;
+    const points = [...prior, next];
+    if (points.length === 1) {
+        return { type: 'Point', coordinates: first };
+    }
+    return points.length === 2 ? { type: 'LineString', coordinates: points } : { type: 'Polygon', coordinates: [[...points, first]] };
 }
+
+const WORLD: BBox = [
+    [-180, -90],
+    [180, 90],
+];
 
 class MapCropTool implements CropTool {
     readonly #deps: CropToolDeps;
     #state: CropState = { phase: 'loading', vertices: 0, refusal: null };
     #draw: MapDrawPort | null = null;
     #port: MapPort | null = null;
-    #ring: CropRing | null = null;
-    /** The corners added at the map's centre. */
+    /** The last accepted outline, shared by pointer and keyboard input. */
     #corners: CropRing = [];
     readonly #listeners: Unsubscribe[] = [];
+    #limits: DrawLimits = { limits: WORLD, maxVertices: CROP_MAX_VERTICES, maxRings: 1 };
     #closed = false;
 
     constructor(deps: CropToolDeps) {
@@ -64,7 +74,7 @@ class MapCropTool implements CropTool {
     }
 
     async start(): Promise<void> {
-        const drawing = await this.#deps.map.drawing().catch(() => null);
+        const drawing = await this.#deps.map.drawing(this.#deps.layerId).catch(() => null);
         if (this.#closed) {
             return;
         }
@@ -72,16 +82,20 @@ class MapCropTool implements CropTool {
             this.#set({ phase: 'no-map', vertices: 0, refusal: null });
             return;
         }
-        const { draw, port, bounds } = drawing;
-        draw.attach(port, {
-            limits: bboxExpand(bounds, PHOTO_LOCATION_SLACK_DEG),
-            color: CROP_COLOR,
-            maxVertices: CROP_MAX_VERTICES,
-            maxRings: 1,
-        });
+        const { draw, port, image } = drawing;
+        this.#limits = { ...this.#limits, limits: image ?? WORLD };
+        draw.attach(port, { ...this.#limits, color: CROP_COLOR });
         this.#draw = draw;
         this.#port = port;
         this.#listeners.push(
+            port.onMapClick((position) => {
+                if (draw.mode === 'static') {
+                    this.#append(position);
+                }
+            }),
+            draw.on('refused', (reason) => {
+                this.#refuse(reason.kind === 'outside');
+            }),
             draw.on('change', (change) => {
                 this.#changed(change);
             }),
@@ -94,36 +108,53 @@ class MapCropTool implements CropTool {
         if (draw === null) {
             return;
         }
-        this.#ring = null;
         this.#corners = [];
         draw.load([]);
-        draw.setMode('draw-polygon', CROP_DRAW_ID);
+        draw.setMode('static');
         this.#set({ phase: 'drawing', vertices: 0, refusal: null });
     }
 
     addCorner(): void {
-        const draw = this.#draw;
-        const port = this.#port;
-        if (draw === null || port === null) {
+        if (this.#port !== null) {
+            this.#append(this.#port.getView().center);
+        }
+    }
+
+    editCorners(): void {
+        if (this.#state.phase !== 'drawn') {
             return;
         }
-        const [lng, lat] = port.getView().center;
+        const editing = !this.#state.editing;
+        this.#draw?.setMode(editing ? 'select' : 'static', CROP_DRAW_ID);
+        this.#set({ ...this.#state, editing, refusal: null });
+    }
+
+    #append(position: LngLat): void {
+        if (this.#state.phase === 'saving') {
+            return;
+        }
+        const [lng, lat] = roundPosition(position);
         const corners = [...this.#corners, { lat, lng }];
-        this.#corners = corners;
-        if (corners.length < 3) {
-            this.#set({ phase: 'drawing', vertices: corners.length, refusal: null });
+        const geometry = sketch(this.#corners, [lng, lat]);
+        const refusal = checkGeometry(geometry, this.#limits);
+        if (refusal !== null) {
+            this.#refuse(refusal.kind === 'outside');
             return;
         }
-        draw.load([{ id: CROP_DRAW_ID, geometry: { type: 'Polygon', coordinates: polygonOf(corners) } }]);
-        draw.setMode('select');
-        this.#ring = corners;
-        this.#set({ phase: 'drawn', vertices: corners.length, refusal: null });
+        const id = geometry.type === 'Polygon' ? CROP_DRAW_ID : geometry.type;
+        this.#draw?.load([{ id, geometry }]);
+        this.#accept(corners);
+    }
+
+    #refuse(outside: boolean): void {
+        const key = outside ? 'adminContent.layers.cropOutside' : 'adminContent.layers.cropInvalid';
+        this.#set({ ...this.#state, refusal: { key } });
     }
 
     async save(): Promise<boolean> {
-        const ring = this.#ring;
+        const ring = this.#corners;
         const { services, layerId } = this.#deps;
-        if (ring === null || this.#state.phase !== 'drawn' || services.readOnly()) {
+        if (this.#state.phase !== 'drawn' || services.readOnly()) {
             return false;
         }
         this.#set({ ...this.#state, phase: 'saving' });
@@ -149,14 +180,15 @@ class MapCropTool implements CropTool {
     }
 
     #changed(change: DrawChange): void {
-        if (!change.final) {
+        if (!change.final || this.#state.phase === 'saving') {
             return;
         }
-        const ring = cropRingOf(change.features);
-        this.#ring = ring;
-        this.#set(
-            ring === null ? { phase: 'drawing', vertices: 0, refusal: null } : { phase: 'drawn', vertices: ring.length, refusal: null },
-        );
+        this.#accept(cropRingOf(change.features) ?? []);
+    }
+
+    #accept(corners: CropRing): void {
+        this.#corners = corners;
+        this.#set({ ...this.#state, phase: corners.length < 3 ? 'drawing' : 'drawn', vertices: corners.length, refusal: null });
     }
 
     #set(state: CropState): void {

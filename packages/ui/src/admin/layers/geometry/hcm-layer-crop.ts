@@ -1,6 +1,6 @@
 /**
  * `<hcm-layer-crop>`: the layer editor's Crop (`docs/research/M3-interfaces.md` §10.5; CR-M3-7), in the lazy
- * `layer-geometry` chunk. It says what to do on the map (a click per corner, the first corner again to finish), offers
+ * `layer-geometry` chunk. It says what to do on the map (a click per corner), offers
  * the keyboard's way (pan the map with the arrow keys, then add a corner at its centre), Draw again, Save the crop
  * (`imagery.crop`) once the polygon has three corners, and Cancel; a refusal says why. Text only.
  */
@@ -33,7 +33,7 @@ const HINTS: Readonly<Record<CropPhasePort, CropHintKey>> = {
 const nothing = (): void => undefined;
 
 /** Before the page hands its intents over. */
-const NO_ACTIONS: CropActionsPort = { redraw: nothing, addCorner: nothing, save: nothing, close: nothing };
+const NO_ACTIONS: CropActionsPort = { editCorners: nothing, redraw: nothing, addCorner: nothing, save: nothing, close: nothing };
 
 /** The phases with drawing tools on the map. */
 function drawable(phase: CropPhasePort): boolean {
@@ -85,9 +85,10 @@ class HcmLayerCrop extends LitElement {
             return EMPTY;
         }
         const { locale } = this;
+        const hint = view.editing && view.phase === 'drawn' ? 'adminContent.layers.cropEditing' : HINTS[view.phase];
         return html`<div class="crop" data-phase=${view.phase}>
             <h4>${contentText(locale, 'adminContent.imagery.layer.cropTitle')}</h4>
-            <p class="note" role="status">${contentText(locale, HINTS[view.phase], { count: String(view.vertices) })}</p>
+            <p class="note" role="status">${contentText(locale, hint, { count: String(view.vertices) })}</p>
             ${this.#refusal(view)} ${this.#buttons(view)}
         </div>`;
     }
@@ -100,10 +101,14 @@ class HcmLayerCrop extends LitElement {
 
     #buttons(view: CropStatePort): TemplateResult {
         const { locale, actions } = this;
+        const edit = view.editing ? 'adminContent.layers.cropTrace' : 'adminContent.layers.cropEdit';
         const off = !drawable(view.phase) || this.readOnly;
         return html`<div class="actions">
             <hcm-button variant="filled" icon="crop" ?disabled=${view.phase !== 'drawn' || this.readOnly} @click=${actions.save}
                 >${contentText(locale, 'adminContent.imagery.layer.cropSave')}</hcm-button
+            >
+            <hcm-button variant="outlined" ?disabled=${view.phase !== 'drawn' || this.readOnly} @click=${actions.editCorners}
+                >${contentText(locale, edit)}</hcm-button
             >
             <hcm-button variant="tonal" icon="add_location_alt" ?disabled=${off} @click=${actions.addCorner}
                 >${contentText(locale, 'adminContent.imagery.layer.cropCorner')}</hcm-button

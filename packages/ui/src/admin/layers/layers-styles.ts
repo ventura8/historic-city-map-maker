@@ -18,6 +18,16 @@ export const layersStyles = [
             block-size: clamp(240px, 40vh, 420px);
         }
 
+        .layer-map[data-cropping]:not([no-map]) {
+            --hcm-layer-map-height: max(240px, 76dvh);
+
+            block-size: var(--hcm-layer-map-height);
+        }
+
+        .pane:has(.layer-map[data-cropping]) {
+            max-inline-size: none;
+        }
+
         /* The pending version's chip is a link: its 48 px target reaches past the 32 px chip (CR-M3-7, M3's targets). */
         a.tag.touch-target {
             position: relative;

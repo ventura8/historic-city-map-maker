@@ -5371,3 +5371,6 @@ A white building or courtyard can have exactly the same colour. Follow near-whit
 alpha before export so the preview, COG and tiles share the boundary. An open plan can connect interior paper to its edge, so the owner
 can keep the sheet for that version.
 The Romanian margin selector overflowed the 360 px georeferencer in Playwright. Its label now sits above a select that can shrink to the panel width.
+### 893. A missed crop corner can cut part of a plan away (2026-12-09)
+
+An owner lost part of a plan after clicks near its edge failed to add corners. The crop editor now counts each accepted click, including the first two, and checks it against the published layer bounds when available. Edit corners selects the traced polygon so its vertex and midpoint handles can correct the outline before saving. See S-A16-HAPPY-CROP-HANDLES and S-A16-BAD-CROP-OUTSIDE-CLICK.

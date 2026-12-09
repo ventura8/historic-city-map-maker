@@ -29,7 +29,7 @@ const SQUARE = polygon([26, 44.4], [26.2, 44.4], [26.2, 44.5], [26, 44.5], [26, 
 function drawing(draw: MapDrawPort | null) {
     const port = new FakeMap();
     port.view = { center: [26.1, 44.45], zoom: 13, bearing: 0 };
-    return { port, map: { drawing: () => Promise.resolve(draw === null ? null : { draw, port, bounds: BOUNDS }) } };
+    return { port, map: { drawing: () => Promise.resolve(draw === null ? null : { draw, port, bounds: BOUNDS, image: BOUNDS }) } };
 }
 
 function tool(draw: MapDrawPort | null = new FakeMapDraw(), overrides: Parameters<typeof contentWorld>[0] = {}) {
@@ -74,7 +74,7 @@ describe('the crop tool', () => {
         await expect(crop.save()).resolves.toBe(true);
 
         expect(draw.callsOf('attach')[0]?.[1]).toMatchObject({ color: '#d81b60', maxVertices: 500, maxRings: 1 });
-        expect(draw.callsOf('setMode')).toEqual([['draw-polygon', 'crop']]);
+        expect(draw.callsOf('setMode')).toEqual([['static', undefined]]);
         expect(states.map((state) => [state.phase, state.vertices])).toEqual([
             ['drawing', 0],
             ['drawn', 4],
@@ -83,6 +83,27 @@ describe('the crop tool', () => {
         expect(callsOf(callables, 'imagery.crop')).toEqual([{ cityId: CITY, layerId: 'corona', ring: cropRingOf([SQUARE]) }]);
         expect(notices.map((notice) => notice.key)).toEqual(['adminContent.imagery.layer.cropStarted']);
         expect(done.count).toBe(1);
+    });
+});
+
+describe('tracing and editing the crop', () => {
+    it('keeps edge clicks, rejects an outside click and saves the edited ring', async () => {
+        const draw = new FakeMapDraw();
+        const { crop, port, states, callables } = tool(draw);
+        await crop.start();
+        port.clickMap(BOUNDS[0]);
+        port.clickMap([26.4, 44.3]);
+        expect(states.at(-1)).toMatchObject({ vertices: 1, refusal: { key: 'adminContent.layers.cropOutside' } });
+        port.clickMap([26.3, 44.3]);
+        port.clickMap(BOUNDS[1]);
+        expect(states.at(-1)).toMatchObject({ vertices: 3, refusal: null });
+        crop.editCorners();
+        expect(draw.callsOf('setMode').at(-1)).toEqual(['select', 'crop']);
+        const edited = polygon([26, 44.4], [26.1, 44.4], [26.2, 44.4], [26.3, 44.6], [26, 44.4]);
+        draw.emitChange([edited]);
+        port.clickMap([26, 44.5]);
+        await crop.save();
+        expect(callsOf(callables, 'imagery.crop')[0]).toMatchObject({ ring: cropRingOf([edited]) });
     });
 
     it('happyPath_theKeyboardAddsCornersAtTheMapsCentreAndDrawAgainStartsOver', async () => {
@@ -126,7 +147,7 @@ describe('the crop tool', () => {
                 },
             ],
         ]);
-        expect(draw.callsOf('setMode').at(-1)).toEqual(['draw-polygon', 'crop']);
+        expect(draw.callsOf('setMode').at(-1)).toEqual(['static', undefined]);
     });
 
     it('badPath_aRefusedCropSaysWhyAndNothingIsSentWithoutAPolygonOrForAReadOnlyAdmin', async () => {
@@ -262,6 +283,7 @@ describe('the layer editor and its crop', () => {
         layers.open(['corona']);
         await layers.intents.crop();
         const opened = layers.state.crop?.phase;
+        layers.intents.editCropCorners();
         layers.intents.redrawCrop();
         layers.intents.addCropCorner();
         const saved = await layers.intents.saveCrop();

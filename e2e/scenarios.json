@@ -8036,6 +8036,26 @@
             "notes": "Milestone M3 (docs/research/M3-interfaces.md §11; owner: e2e-fakes; the integrator, 2026-10-24). Test: e2e/admin/specs/imagery/georeferencer.spec.ts. The state check passes at every admin project since the CR-M3-35 fixes."
         },
         {
+            "id": "S-A16-HAPPY-CROP-HANDLES",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "happy",
+            "title": "Edit the outline on the enlarged crop map",
+            "asserts": "Dragging an edge midpoint adds a fifth corner. Dragging that corner keeps the edited outline available to save.",
+            "tier": "e2e-admin",
+            "status": "exists"
+        },
+        {
+            "id": "S-A16-BAD-CROP-OUTSIDE-CLICK",
+            "behaviour": "A16",
+            "area": "admin",
+            "path": "bad",
+            "title": "A click outside the image leaves the outline intact",
+            "asserts": "Clicks outside the published bounds show where to place a corner and keep Save disabled for an empty outline.",
+            "tier": "e2e-admin",
+            "status": "exists"
+        },
+        {
             "id": "S-A16-HAPPY-CROP",
             "behaviour": "A16",
             "area": "admin",
@@ -8052,7 +8072,7 @@
             "area": "admin",
             "path": "bad",
             "title": "A crop polygon outside the layer is refused before any job",
-            "asserts": "a polygon that does not intersect the layer's bounds -> refused in the page with apiError.imagery.cropOutsideLayer; no job (imagery.crop refuses it too)",
+            "asserts": "A sequence of clicks entirely outside the layer leaves Save disabled, explains the placement limit and creates no job.",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Milestone M3 (docs/research/M3-interfaces.md §11; owner: e2e-fakes; the integrator, 2026-10-24). Test: e2e/admin/specs/imagery/layer-geometry.spec.ts. The state check passes at every admin project since the CR-M3-35 fixes. Per push at admin-c360-ro and admin-l1440-ro, at the other three admin projects in tour-matrix (DECISIONS-for-review.md §49k)."

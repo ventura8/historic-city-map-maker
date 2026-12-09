@@ -154,3 +154,5 @@ After dragging a map to turn it, wait for two consecutive bearing readings to ag
 For the georeferencer’s OSM streets control, serve the Streets v8 TileJSON and vector tile through page routes. Check rendered features over a published raster, including a non-church point that the filter excludes.
 
 For the local replacement picker, seed city workers with a host and include a revoked worker. The queue checks the same collection when it receives the chosen host.
+
+For the layer crop, project pointer positions again after the map enlarges or scrolls. Exercise the midpoint and vertex gestures on the selected polygon and check that clicks outside the published bounds leave its corner count intact.

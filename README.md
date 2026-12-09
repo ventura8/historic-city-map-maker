@@ -10,6 +10,8 @@ Focus the year pill to browse years with Left and Right or cycle through a year�
 
 The project's landing page: <https://ventura8.github.io/historic-city-map-maker/> (`sites/landing/`, built by `npm run build:landing`).
 
+**Crop** in the layer editor enlarges the map for tracing. Click each corner, then choose **Edit corners** to drag a corner or pull the middle of an edge to insert one.
+
 Historical imagery imports require at least 20% coverage of the city bounds and a ground sample distance of 30 m or finer. Find lists excluded frames with their reason.
 
 **Example: [București dispărut](https://bucurestiul-disparut.web.app/)** ("Lost Bucharest"), the first map made with it: Bucharest's old photographs and historical imagery.

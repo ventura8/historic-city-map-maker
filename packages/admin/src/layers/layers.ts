@@ -158,7 +158,14 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
 
     #intents(): Omit<
         LayersIntents,
-        'crop' | 'redrawCrop' | 'addCropCorner' | 'saveCrop' | 'closeCrop' | keyof RejoinIntents | keyof EditorAssists['intents']
+        | 'crop'
+        | 'redrawCrop'
+        | 'addCropCorner'
+        | 'editCropCorners'
+        | 'saveCrop'
+        | 'closeCrop'
+        | keyof RejoinIntents
+        | keyof EditorAssists['intents']
     > {
         return {
             retry: this.#retry.bind(this),
@@ -188,7 +195,7 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
     }
 
     /** M3 (CR-M3-7): the open layer's Crop, through its slot. */
-    #cropIntents(): Pick<LayersIntents, 'crop' | 'redrawCrop' | 'addCropCorner' | 'saveCrop' | 'closeCrop'> {
+    #cropIntents(): Pick<LayersIntents, 'crop' | 'redrawCrop' | 'addCropCorner' | 'editCropCorners' | 'saveCrop' | 'closeCrop'> {
         const slot = this.#crop;
         return {
             crop: async () => {
@@ -196,6 +203,7 @@ class LayersStore implements AreaStore<LayersState, LayersIntents> {
                 await (id === null ? Promise.resolve() : slot.open(id));
             },
             redrawCrop: slot.redraw.bind(slot),
+            editCropCorners: slot.editCorners.bind(slot),
             addCropCorner: slot.addCorner.bind(slot),
             saveCrop: () => slot.save(),
             closeCrop: slot.close.bind(slot),

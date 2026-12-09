@@ -38,8 +38,9 @@ export function cropTool(page: Page): Locator {
 }
 
 /** One of the tool's buttons. */
-export function cropAction(page: Page, lang: 'ro' | 'en', action: 'cropSave' | 'cropRedraw' | 'cropCorner'): Locator {
-    return cropTool(page).getByRole('button', { name: imageryText(lang, `adminContent.imagery.layer.${action}`) });
+export function cropAction(page: Page, lang: 'ro' | 'en', action: 'cropSave' | 'cropRedraw' | 'cropCorner' | 'cropEdit'): Locator {
+    const key = action === 'cropEdit' ? 'adminContent.layers.cropEdit' : (`adminContent.imagery.layer.${action}` as const);
+    return cropTool(page).getByRole('button', { name: imageryText(lang, key) });
 }
 
 /** The tool's Cancel, which closes it. */

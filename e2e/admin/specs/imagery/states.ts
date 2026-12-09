@@ -340,6 +340,10 @@ export const IMAGERY_STATES = {
         title: 'Layer editor: a crop off the layer refused, why',
         visit: 'specs/imagery/layer-geometry.spec.ts',
     },
+    'layers.crop-editing': {
+        title: 'Layer editor with the enlarged crop map and editable outline',
+        visit: 'specs/imagery/layer-geometry.spec.ts',
+    },
     'layers.crop-drawn': {
         title: 'Layer editor: the area to keep drawn on the map, Save the crop',
         visit: 'specs/imagery/layer-geometry.spec.ts',

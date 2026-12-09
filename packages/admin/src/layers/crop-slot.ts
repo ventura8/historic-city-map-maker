@@ -64,6 +64,10 @@ export class CropSlot {
         this.#tool?.addCorner();
     }
 
+    editCorners(): void {
+        this.#tool?.editCorners();
+    }
+
     save(): Promise<boolean> {
         return this.#tool?.save() ?? Promise.resolve(false);
     }

@@ -302,10 +302,8 @@ export const fr: Readonly<Partial<Record<AdminImageryKey, string>>> = {
     'adminContent.imagery.layer.pending': 'Une nouvelle version est en préparation : ouvrez-la.',
     'adminContent.imagery.layer.cropTitle': 'Rogner la couche',
     'adminContent.imagery.layer.cropLoading': 'Chargement des outils de dessin…',
-    'adminContent.imagery.layer.cropDrawing':
-        'Cliquez sur chaque coin de la carte, puis sur le premier à nouveau, ou utilisez les flèches. Coins : {count}.',
-    'adminContent.imagery.layer.cropDrawn':
-        'La zone à conserver comporte {count} points. Faites glisser un point pour le déplacer ou redessinez la zone.',
+    'adminContent.imagery.layer.cropDrawing': 'Cliquez sur chaque coin dans l’image ou ajoutez le centre de la carte. Coins : {count}.',
+    'adminContent.imagery.layer.cropDrawn': 'La zone à conserver comporte {count} points. Continuez ou choisissez Modifier les coins.',
     'adminContent.imagery.layer.cropSaving': 'Envoi de la zone découpée…',
     'adminContent.imagery.layer.cropNoMap': 'La carte n’est pas disponible : il n’y a rien sur quoi dessiner.',
     'adminContent.imagery.layer.cropSave': 'Enregistrer la sélection',

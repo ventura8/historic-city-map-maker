@@ -79,6 +79,12 @@ export const fr: Readonly<Partial<Record<AdminLayersKey, string>>> = {
     'adminContent.layers.adjustValue': '{value} %',
     'adminContent.layers.adjusted': '{name} : {value} %',
     'adminContent.layers.reset': 'Réinitialiser les réglages.',
+    'adminContent.layers.cropTrace': 'Ajouter des coins sur la carte',
+    'adminContent.layers.cropEditing':
+        'Faites glisser un coin pour le déplacer ou le milieu d’un côté pour en ajouter un. Coins : {count}.',
+    'adminContent.layers.cropEdit': 'Modifier les coins',
+    'adminContent.layers.cropOutside': 'Ce point est hors de l’image. Choisissez un point sur l’image.',
+    'adminContent.layers.cropInvalid': 'Ce changement rendrait le contour invalide. Choisissez un autre point ou recommencez.',
     'adminContent.layers.geometry': 'Image et géométrie',
     'adminContent.layers.geometryNote':
         'Chaque modification crée une nouvelle version de l’image ; le calque conserve ses tuiles jusqu’à votre validation.',

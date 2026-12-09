@@ -72,6 +72,7 @@ function mapBox(context: EditorContext): TemplateResult {
     const { intents } = context;
     return html`<hcm-admin-map
         class="layer-map"
+        ?data-cropping=${context.crop !== null}
         .status=${context.map.status}
         .locale=${context.locale}
         .cssUrl=${context.map.css}
@@ -374,8 +375,10 @@ function editorBody(context: EditorContext, editor: LayerEditorPort, layer: Laye
             { keepMine: () => intents?.keepMine(), takeTheirs: () => intents?.takeTheirs(), who: context.who, readOnly: context.readOnly },
         )}
         ${draft.gone ? html`<p class="alert" role="alert"><span>${contentText(locale, 'adminContent.layers.gone')}</span></p>` : nothing}
-        ${mapBox(context)} ${textsGroup(context, editor, layer)} ${displayGroup(context, editor, layer)} ${adjustmentsGroup(context, layer)}
-        ${geometryGroup(context, editor.id, layer)} ${draft.gone ? nothing : deleteControls(context, layer, deletion)}
+        ${mapBox(context)} ${context.crop === null ? nothing : geometryGroup(context, editor.id, layer)}
+        ${textsGroup(context, editor, layer)} ${displayGroup(context, editor, layer)} ${adjustmentsGroup(context, layer)}
+        ${context.crop === null ? geometryGroup(context, editor.id, layer) : nothing}
+        ${draft.gone ? nothing : deleteControls(context, layer, deletion)}
     </div>`;
 }
 

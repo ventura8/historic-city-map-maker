@@ -692,7 +692,7 @@ const ADMIN_STATES = {
     // the imagery settings, ids 'imagery.<state>', 'georef.<state>', 'layers.<state>', 'settings.<state>'; e2e-fakes
     // appends here as each state's journey lands.
     // [section imagery] owner: e2e-fakes (with admin-imagery's screens)
-    ...IMAGERY_STATES,
+    ...IMAGERY_STATES, // Includes layers.crop-editing on the enlarged map.
     // [end imagery]
     // M4 and M5 (docs/research/M4-interfaces.md §7.3, docs/research/M5-interfaces.md §7.3): the sections of the M4 and M5
     // workstreams, each a spread from a file of its own, are in ./admin-sections.ts (this file was at its 600-line limit).

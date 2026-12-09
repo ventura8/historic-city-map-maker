@@ -140,6 +140,7 @@ export interface LayersIntents extends AssistIntents, RejoinIntents {
     redrawCrop(): void;
     /** The keyboard's way: a corner at the map's centre. */
     addCropCorner(): void;
+    editCropCorners(): void;
     /** `imagery.crop` of the drawn polygon: true once its job is queued (the tool closes). */
     saveCrop(): Promise<boolean>;
     closeCrop(): void;

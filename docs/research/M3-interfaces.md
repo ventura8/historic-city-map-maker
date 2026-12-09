@@ -1083,7 +1083,10 @@ until fn-imagery wires them (done: `Omit<Ports, 'jobs' | 'tilesets' | 'scenes' |
 The M2c layer editor (layers-settings, done) gains, through the lazy `layer-geometry` chunk: **Replace image** (the
 upload with `layerId`), **Re-georeference** (opens `#/georef/<currentVersion>`; disabled for a linked layer with
 `apiError.imagery.noScan`'s text), **Crop** (draws on the editor's map, Save calls `imagery.crop`), and the chip of a
-pending version linking to its page. CR-M3-7 lists the edits.
+pending version linking to its page. Crop enlarges the existing map and counts each corner as it is placed. The pointer
+and the keyboard add to the same outline. **Edit corners** exposes vertex and midpoint handles for moving and inserting
+corners. When a layer has published bounds, a click beyond them leaves the outline intact and displays a placement hint.
+CR-M3-7 lists the original layer editor changes.
 
 ### 10.6 Jobs
 

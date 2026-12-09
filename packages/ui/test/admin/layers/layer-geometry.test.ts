@@ -152,13 +152,15 @@ describe('<hcm-layers-page>: crop', () => {
         layers.set({ crop: crop({ phase: 'drawn', vertices: 4 }) });
         await updated(element);
         await updated(tool);
+        expect(deep(element, 'hcm-admin-map').hasAttribute('data-cropping')).toBe(true);
+        press(tool, 'Edit corners');
         press(tool, 'Save the crop');
         press(tool, 'Cancel');
 
         expect(drawing[0]).toContain('Corners: 2.');
         expect(drawing[1]).toBe(true);
         expect(deepText(tool)).toContain('The area to keep has 4 corners.');
-        expect(calls(layers)).toEqual(['addCropCorner', 'redrawCrop', 'saveCrop', 'closeCrop']);
+        expect(calls(layers)).toEqual(['addCropCorner', 'redrawCrop', 'editCropCorners', 'saveCrop', 'closeCrop']);
         expect(await axeViolations(element)).toEqual([]);
     });
 

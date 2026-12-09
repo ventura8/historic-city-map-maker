@@ -102,13 +102,20 @@ export class AreaMap {
      * The drawing tools on the drawn map, with the map and the city's bounds (their limits), else null: the layer
      * editor's Crop (M3, CR-M3-7) draws its polygon with them.
      */
-    async drawing(): Promise<{ readonly draw: MapDrawPort; readonly port: MapPort; readonly bounds: BBox } | null> {
+    async drawing(
+        layerId?: string,
+    ): Promise<{ readonly draw: MapDrawPort; readonly port: MapPort; readonly bounds: BBox; readonly image?: BBox } | null> {
         const handle = this.#handle;
         const frame = this.#frame;
         if (handle === null || frame === null) {
             return null;
         }
-        return { draw: await handle.draw(), port: handle.port, bounds: frame.bounds };
+        const image = this.#imageBounds(layerId);
+        return { draw: await handle.draw(), port: handle.port, bounds: frame.bounds, ...(image === undefined ? {} : { image }) };
+    }
+
+    #imageBounds(layerId: string | undefined): BBox | undefined {
+        return this.#content.layers?.find((layer) => layer.id === layerId)?.bounds;
     }
 
     /** The map itself once it is drawn (its clicks and its view), else null. */

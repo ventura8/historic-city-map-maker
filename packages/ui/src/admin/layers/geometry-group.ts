@@ -70,6 +70,7 @@ function cropTool(context: GeometryContext, crop: CropStatePort): TemplateResult
     const { intents } = context;
     const actions = {
         redraw: () => intents?.redrawCrop(),
+        editCorners: () => intents?.editCropCorners(),
         addCorner: () => intents?.addCropCorner(),
         save: () => void intents?.saveCrop(),
         close: () => intents?.closeCrop(),
@@ -82,9 +83,17 @@ function cropTool(context: GeometryContext, crop: CropStatePort): TemplateResult
     ></hcm-layer-crop>`;
 }
 
+async function openCrop(context: GeometryContext, event: Event): Promise<void> {
+    const root = (event.currentTarget as HTMLElement).getRootNode();
+    await context.intents?.crop();
+    if (root instanceof ShadowRoot) {
+        root.querySelector('.layer-map[data-cropping]')?.scrollIntoView({ block: 'center' });
+    }
+}
+
 function cropButton(context: GeometryContext): TemplateResult {
     return html`<div class="actions">
-        <hcm-button variant="outlined" icon="crop" ?disabled=${context.readOnly} @click=${() => void context.intents?.crop()}
+        <hcm-button variant="outlined" icon="crop" ?disabled=${context.readOnly} @click=${(event: Event) => void openCrop(context, event)}
             >${contentText(context.locale, 'adminContent.imagery.layer.crop')}</hcm-button
         >
     </div>`;
