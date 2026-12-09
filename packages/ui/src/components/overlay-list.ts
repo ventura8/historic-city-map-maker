@@ -199,6 +199,28 @@ export class HcmOverlayList extends LitElement {
                 animation: hcm-revealed 1.6s ease-out;
             }
 
+            /*
+             * Rows under the Layers panel's sticky section header (layer-panel-sections.ts): a row's part fades out and takes no
+             * pointer as soon as its top reaches within 12 px of the header's foot (\`--hcm-sticky-inset\`: the header's 48 px plus
+             * the 12 px a 24 px switch's 48 px ring reaches above it), instead of lying painted over under the header, where a finger
+             * met the header and a switch or slider showed a target cut to a strip (the tour, docs/LESSONS.md 913). A scroll-driven
+             * animation (\`view()\`): no script, nothing to keep in step; it stays focusable, and Tab scrolls it below the header
+             * (the scrollers' 60 px scroll padding), where it shows again. Where no header sticks the inset is 0 and nothing fades
+             * before it leaves the scroller.
+             */
+            li > * {
+                animation: hcm-under-header linear both;
+                animation-timeline: view(block var(--hcm-sticky-inset, 0) 0);
+                animation-range: exit 0% exit 1%;
+            }
+
+            @keyframes hcm-under-header {
+                to {
+                    opacity: 0;
+                    pointer-events: none;
+                }
+            }
+
             @keyframes hcm-revealed {
                 from {
                     background: var(--md-sys-color-primary-container);

@@ -107,7 +107,7 @@ export const sectionStyles = css`
      * row the focus or a year's reveal scrolls to lands under the header, never behind it (docs/LESSONS.md 618, 637).
      */
     .section-heading {
-        position: sticky;
+        position: var(--hcm-section-heading-position, sticky);
         inset-block-start: 0;
         z-index: 2;
         margin: 0;

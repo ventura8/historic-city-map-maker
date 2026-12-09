@@ -103,7 +103,18 @@ describe('layer panel sections', () => {
         expect(Number(style.zIndex)).toBeGreaterThan(0);
         expect(sectionStyles.cssText).toMatch(/\.section-heading \{[^}]*background: var\(--md-sys-color-surface-container-low\)/u);
         const sheet = shadowQuery(element, 'hcm-sheet');
-        expect(getComputedStyle(sheet).getPropertyValue('--hcm-sheet-scroll-inset').trim()).toBe('56px');
+        expect(getComputedStyle(sheet).getPropertyValue('--hcm-sheet-scroll-inset').trim()).toBe('60px');
+        expect(getComputedStyle(sheet).getPropertyValue('--hcm-sticky-inset').trim()).toBe('60px');
+    });
+
+    it('badPath_atThePeekHeightNoHeaderSticks_andNothingFadesUnderIt', async () => {
+        const element = await panel();
+        const sheet = shadowQuery(element, 'hcm-sheet');
+        sheet.setAttribute('detent', 'peek');
+        const heading = shadowQuery(element, '[data-section="places"] .section-heading');
+        expect(getComputedStyle(heading).position).toBe('static');
+        expect(getComputedStyle(sheet).getPropertyValue('--hcm-sticky-inset').trim()).toBe('0px');
+        expect(getComputedStyle(sheet).getPropertyValue('--hcm-sheet-scroll-inset').trim()).toBe('0px');
     });
 
     it('happyPath_switchesAreCompact', async () => {

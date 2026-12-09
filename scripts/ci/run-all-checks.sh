@@ -39,7 +39,10 @@ main() {
 		common="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)"
 		gitdir=(--volume "$common:$common")
 	fi
+	# Chromium keeps its shared memory in /dev/shm: Docker's default 64 MB crashed tour pages at 4K with several
+	# Playwright workers ("Target crashed", docs/LESSONS.md 913).
 	docker run --rm --init "${tty[@]}" "${memory[@]}" \
+		--shm-size 2g \
 		--user "$(id -u):$(id -g)" \
 		--env HOME=/tmp/hcm-home \
 		--env PIPELINE_STAGE="${PIPELINE_STAGE:-all}" \

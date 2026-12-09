@@ -25,15 +25,56 @@ export const panelStyles = css`
     }
 
     /*
-     * The sticky section header's 48 px (layer-panel-sections.ts) plus 8 px: the scroll padding of the docked pane's
-     * scroller and of the modal sheet's (\`--hcm-sheet-scroll-inset\`), so a focused or revealed row is never under it.
+     * The sticky section header's 48 px (layer-panel-sections.ts) plus 12 px: the scroll padding of the docked pane's
+     * scroller and of the modal sheet's (\`--hcm-sheet-scroll-inset\`), so a focused or revealed row is never under it nor
+     * in the band where rows fade (\`--hcm-sticky-inset\`, below).
      */
     .docked > .body {
-        scroll-padding-block-start: 56px;
+        scroll-padding-block-start: 60px;
     }
 
     hcm-sheet {
-        --hcm-sheet-scroll-inset: 56px;
+        --hcm-sheet-scroll-inset: 60px;
+    }
+
+    .docked > .body,
+    hcm-sheet {
+        --hcm-sticky-inset: 60px;
+    }
+
+    /*
+     * At its lowest height the sheet's list shows a strip shorter than a header and a row: no header sticks there (it
+     * would cover the strip's only row), nothing fades and no scroll padding pushes a focused row past the strip; a row is
+     * cut by the sheet's edge only (LESSONS 913).
+     */
+    hcm-sheet[detent='peek'] {
+        --hcm-sheet-scroll-inset: 0px;
+        --hcm-sticky-inset: 0px;
+        --hcm-section-heading-position: static;
+    }
+
+    /*
+     * Rows under the Layers panel's sticky section header (layer-panel-sections.ts): a row's part fades out and takes no
+     * pointer as soon as its top reaches within 12 px of the header's foot (\`--hcm-sticky-inset\`: the header's 48 px plus
+     * the 12 px a 24 px switch's 48 px ring reaches above it), instead of lying painted over under the header, where a finger
+     * met the header and a switch or slider showed a target cut to a strip (the tour, docs/LESSONS.md 913). A scroll-driven
+     * animation (\`view()\`): no script, nothing to keep in step; it stays focusable, and Tab scrolls it below the header
+     * (the scrollers' 60 px scroll padding), where it shows again. Where no header sticks the inset is 0 and nothing fades
+     * before it leaves the scroller.
+     */
+    .section-body > :not(hcm-overlay-list, .labels),
+    .labels > :not(ul),
+    .labels li > * {
+        animation: hcm-under-header linear both;
+        animation-timeline: view(block var(--hcm-sticky-inset, 0) 0);
+        animation-range: exit 0% exit 1%;
+    }
+
+    @keyframes hcm-under-header {
+        to {
+            opacity: 0;
+            pointer-events: none;
+        }
     }
 
     .content {
@@ -82,7 +123,9 @@ export const panelStyles = css`
      */
     .compare {
         align-self: flex-start;
-        margin-block-end: 8px;
+
+        /* Its 48 px ring reaches 4 px above the 40 px button: clear of the pinned section's header above it (LESSONS 913). */
+        margin-block: 4px 8px;
     }
 
     /* The size, weight and margins are baseStyles' h3 (title small); a list and a paragraph have no margin there. */

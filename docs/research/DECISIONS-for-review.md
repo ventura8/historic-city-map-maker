@@ -7548,3 +7548,7 @@ combined landing branch was 1.8 KB over the admin total (901.8 of 900 KB), 0.1 K
 a chunk without a budget still fails, and the sizes are still measured and reported on every build. A budget only bounds what a
 visitor or admin downloads; it costs no money. Standing rule from now on: a size budget that blocks work is raised and logged here,
 not asked about.
+
+## 279. The quality container gets 2 GiB of `/dev/shm` (2026-12-09) — APPLIED
+
+`scripts/ci/run-all-checks.sh` now passes `--shm-size 2g` to `docker run`. Chromium keeps its shared memory in `/dev/shm`. Docker's default of 64 MB is a known cause of "Target crashed" (Playwright's Docker guide), and the tour's 4K pages with several workers are its heaviest users. This keeps the tool working and relaxes no gate. A container gets its memory only when it uses it. Pre-approved edit class (keeps a tool working); docs/LESSONS.md 913.
