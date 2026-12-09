@@ -180,8 +180,7 @@ LINE_INK: Final = 0.9
 OUTSIDE_INK: Final = 0.1
 OUTSIDE_MIN_SHARE: Final = 0.02
 FRAME_LINE_SHARE: Final = 0.015
-# A margin row or column holds less ink than this share.
-MARGIN_INK: Final = 0.004
+# Keep narrow paper strips at a seam.
 MARGIN_MIN_SHARE: Final = 0.02
 
 
@@ -208,9 +207,9 @@ def marks(grey: UInt8Array) -> int:
 
 
 def _margin(profile: numpy.ndarray) -> int:
-    """How many leading entries of an ink profile are paper margin: under `MARGIN_INK`, and at least `MARGIN_MIN_SHARE` of it (a
+    """How many leading entries of an ink profile are paper margin: entirely blank, and at least `MARGIN_MIN_SHARE` of it (a
     street along the edge is narrower, and is content)."""
-    inked = numpy.flatnonzero(profile >= MARGIN_INK)
+    inked = numpy.flatnonzero(profile > 0)
     run = int(inked[0]) if len(inked) else 0
     return run if run >= MARGIN_MIN_SHARE * len(profile) else 0
 
@@ -275,13 +274,50 @@ def _at_edge(blocks: numpy.ndarray) -> numpy.ndarray:
     return numpy.isin(labels, border[border > 0]).astype(numpy.uint8)
 
 
+def _trim_sides(drawing: numpy.ndarray, start: int, stop: int, shape: tuple[int, int]) -> tuple[int, int]:
+    """Trim a long printed rule only at the first ink after paper. Keep a narrow drawing if trimming would consume it."""
+    if drawing.shape[1] < LINE_SHARE * shape[1]:
+        return start, stop
+    profile = drawing.mean(axis=1)
+    low = start + _line_trim(profile) if start else start
+    high = stop - _line_trim(profile[::-1]) if stop < shape[0] else stop
+    return (low, high) if low < high else (start, stop)
+
+
+def _runs_on(line: numpy.ndarray) -> bool:
+    """True when a frame side's line carries on past the corner: mostly ink over `FRAME_LINE_SHARE` of the page beyond it."""
+    return len(line) > 0 and float(line.mean()) >= LINE_INK
+
+
+def _open_far(ink: numpy.ndarray, box: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+    """The right and bottom sides of `_open_sides`."""
+    left, top, right, bottom = box
+    reach = max(2, round(FRAME_LINE_SHARE * max(ink.shape)))
+    columns, rows = _inked_span(ink.mean(axis=0)), _inked_span(ink.mean(axis=1))
+    right = columns[1] if _runs_on(ink[max(0, top - 1), right + 1 : right + 1 + reach]) else right
+    bottom = rows[1] if _runs_on(ink[bottom + 1 : bottom + 1 + reach, max(0, left - 1)]) else bottom
+    return left, top, right, bottom
+
+
+def _open_sides(ink: numpy.ndarray, box: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+    """An atlas sheet prints its border on its outer sides only: there the border's lines run on past the inner grid's lines, and
+    the drawing beyond those is the sheet's own (the next sheet's seam). Such a side ends where the ink ends, on any of the four."""
+    height, width = ink.shape
+    left, top, right, bottom = _open_far(ink, box)
+    turned = _open_far(ink[::-1, ::-1], (width - right, height - bottom, width - left, height - top))
+    return width - turned[2], height - turned[3], right, bottom
+
+
 def content_box(grey: UInt8Array) -> tuple[int, int, int, int]:
     """The page's content (left, top, right, bottom): inside its frame, its line trimmed off; else with its paper margins trimmed."""
     ink = grey < float(numpy.percentile(grey, PAPER_PERCENTILE)) - 2 * FAINT_LEVELS
     corners = find_frame(grey)
     inside = _inside_frame(ink, corners) if corners is not None and _paper_outside(ink, corners) else None
     if inside is not None and not _solid_inside(ink, inside):
-        return inside
+        return _open_sides(ink, inside)
     drawn = ink & ~_solid(ink)
     (left, right), (top, bottom) = _inked_span(drawn.mean(axis=0)), _inked_span(drawn.mean(axis=1))
+    drawing = drawn[top:bottom, left:right]
+    left, right = _trim_sides(drawing.T, left, right, (drawn.shape[1], drawn.shape[0]))
+    top, bottom = _trim_sides(drawing, top, bottom, (drawn.shape[0], drawn.shape[1]))
     return left, top, right, bottom
