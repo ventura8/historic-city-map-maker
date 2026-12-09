@@ -177,12 +177,14 @@ service cloud.firestore {
 
         // At most five links (`MAX_LINKS`), each checked.
         function validLinks(links) {
-            return links.size() <= 5
-                && (links.size() < 1 || link(links[0]))
-                && (links.size() < 2 || link(links[1]))
-                && (links.size() < 3 || link(links[2]))
-                && (links.size() < 4 || link(links[3]))
-                && (links.size() < 5 || link(links[4]));
+            // The size is read once: a request evaluates at most 1,000 expressions (the largest place must fit).
+            let n = links.size();
+            return n <= 5
+                && (n < 1 || link(links[0]))
+                && (n < 2 || link(links[1]))
+                && (n < 3 || link(links[2]))
+                && (n < 4 || link(links[3]))
+                && (n < 5 || link(links[4]));
         }
 
         // Every client write records who made it, with the server's clock (serverTimestamp()).
@@ -420,17 +422,20 @@ service cloud.firestore {
             return facts is map
                 && facts.keys().hasOnly(['architects', 'yearBuilt', 'yearDemolished', 'yearAbandoned', 'style', 'floors', 'heightM',
                     'uses', 'lmiCode', 'addresses', 'relatedPlaceIds'])
-                // Each field is read only when present: a request's rules evaluate at most 1,000 expressions.
+                // Each field is read only when present: a request's rules evaluate at most 1,000 expressions, so the fields
+                // that are often absent are skipped in groups (the largest place with facts, links and photos must fit).
                 && (!('architects' in facts) || (facts.architects is list && facts.architects.size() <= 10))
-                && (!('yearBuilt' in facts) || isYear(facts.yearBuilt))
-                && (!('yearDemolished' in facts) || isYear(facts.yearDemolished))
-                && (!('yearAbandoned' in facts) || isYear(facts.yearAbandoned))
-                && (!('floors' in facts) || (facts.floors is int && facts.floors >= 0 && facts.floors <= 200))
-                && (!('heightM' in facts) || (facts.heightM is number && facts.heightM >= 0 && facts.heightM <= 1000))
-                && (!('uses' in facts) || (facts.uses is list && facts.uses.size() <= 20))
-                && (!('addresses' in facts) || (facts.addresses is list && facts.addresses.size() <= 20))
-                && (!('lmiCode' in facts) || facts.lmiCode.matches('[A-Z]{1,2}-(I|II|III|IV)-[masf]-[AB]-[0-9]{5}([.][0-9]{1,3}){0,2}'))
-                && (!('relatedPlaceIds' in facts) || (facts.relatedPlaceIds is list && facts.relatedPlaceIds.size() <= 20));
+                && (!facts.keys().hasAny(['yearBuilt', 'yearDemolished', 'yearAbandoned'])
+                    || (isYear(facts.get('yearBuilt', 1800)) && isYear(facts.get('yearDemolished', 1800))
+                        && isYear(facts.get('yearAbandoned', 1800))))
+                && (!facts.keys().hasAny(['floors', 'heightM'])
+                    || (facts.get('floors', 0) is int && facts.get('floors', 0) >= 0 && facts.get('floors', 0) <= 200
+                        && facts.get('heightM', 0) is number && facts.get('heightM', 0) >= 0 && facts.get('heightM', 0) <= 1000))
+                && (!facts.keys().hasAny(['uses', 'addresses', 'relatedPlaceIds'])
+                    || (facts.get('uses', []) is list && facts.get('uses', []).size() <= 20
+                        && facts.get('addresses', []) is list && facts.get('addresses', []).size() <= 20
+                        && facts.get('relatedPlaceIds', []) is list && facts.get('relatedPlaceIds', []).size() <= 20))
+                && (!('lmiCode' in facts) || facts.lmiCode.matches('[A-Z]{1,2}-(I|II|III|IV)-[masf]-[AB]-[0-9]{5}([.][0-9]{1,3}){0,2}'));
         }
 
         // M17 §12 (zod `placeIdsSchema`): the places whose Media list a photo or a map, one to ten ids, each once.
@@ -551,10 +556,19 @@ service cloud.firestore {
                     && geometry.rings.size() <= 20
                     && geometry.rings[0].keys().hasOnly(['points'])
                     && vertices(geometry.rings[0].points, 4)
-                    && geometry.rings[0].points[0] == geometry.rings[0].points[geometry.rings[0].points.size() - 1]
-                    && geometry.rings[geometry.rings.size() - 1].points.size() >= 4
-                    && geometry.rings[geometry.rings.size() - 1].points[0]
-                        == geometry.rings[geometry.rings.size() - 1].points[geometry.rings[geometry.rings.size() - 1].points.size() - 1]));
+                    && closed(geometry.rings[0].points)
+                    && lastRingClosed(geometry.rings)));
+        }
+
+        // A ring ends where it starts. Each list is looked up once (`let`): a request evaluates at most 1,000 expressions.
+        function closed(points) {
+            let last = points.size() - 1;
+            return points[0] == points[last];
+        }
+
+        function lastRingClosed(rings) {
+            let points = rings[rings.size() - 1].points;
+            return points.size() >= 4 && closed(points);
         }
 
         function validPoi(data) {
@@ -580,7 +594,7 @@ service cloud.firestore {
                 && data.get('group', 'x').matches('[\\s\\S]{1,60}')
                 // An absent optional field costs one expression: a request's rules evaluate at most 1,000 (the largest place and photo).
                 && (!('facts' in data) || validFacts(data.facts))
-                && (!('featured' in data) || data.featured is bool)
+                && data.get('featured', false) is bool
                 && data.published is bool
                 && stamped(data);
         }
