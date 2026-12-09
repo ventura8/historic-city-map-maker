@@ -5420,3 +5420,10 @@ The owner found that `plan-cadastral-centru-1962-nord` was public with **Licence
 - Cause: the contributor credit (`MAX_CREDIT` in `packages/shared/src/schemas/review.ts`, the manifest's photo, POI and story `credit`, `firestore.rules` and the editor's `maxlength`) was 100 characters, while a layer's author and source (`layerRightsSchema`) take 200.
 - Fix: one limit, `MAX_CREDIT = 200`, used by the review, manifest, POI and story schemas and the photo editor; the three `credit` checks in `firestore.rules` say `{1,200}`. Rows: S-A30-HAPPY-CREDIT-LENGTH, S-A30-BAD-CREDIT-TOO-LONG.
 - **Give one kind of text one named limit, and check that text copied between two fields fits both.**
+
+### 895. A worktree with only the root node_modules failed `tsc -b` on code that was fine (2026-12-09)
+
+- Seen: a new worktree's `tsc -b` reported web-vitals errors in `packages/engine/src/telemetry/field-sdk.ts` and `packages/admin/src/firebase/field-sdk.ts` (`interactionId`, `ReportOpts`); origin's head was clean.
+- Cause: the worktree got the main checkout's root `node_modules` only. `package-lock.json` installs web-vitals 6.2.3 in `packages/{engine,admin}/node_modules` beside the root's 4.2.4 (a dependency's), so TypeScript resolved the old one. The copy loop's `packages/*/node_modules` glob ran inside the new tree, where nothing matched, and skipped them silently.
+- Fix: `hcm-wt/new-worktree.sh` hard-links every `node_modules` of the main checkout; `hcm-wt/any-test.sh` runs `check-node-modules.sh` and refuses a tree missing a folder the lockfile installs (`.agents/skills/quality-pipeline/SKILL.md`).
+- **A type error in code nobody changed is the environment first: compare the installed versions with the lockfile before editing.**
