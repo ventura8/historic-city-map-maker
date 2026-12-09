@@ -5314,3 +5314,41 @@ Append a numbered entry to *Lessons from this repository* in the task that finds
 - Cause: the new folder `admin-put-back/` had no `[end putBack]` marker and no row in the test's `CONTENT_FOLDERS`; the new job field `waitHost` was added to the schema only; the resolution check and its block landed eagerly in both the version page (`imagery`) and its approval card (`approval-map`). Moving `native-resolution.ts` into `editor-texts` was tried first and only pushed that chunk over its 2 KB.
 - Fix: the marker and the folder's row; `waitHost` in `firebase/rules-tests/test/support/documents.ts`. For the chunks, no budget and no row was added: the approval card now passes the owner's tick to `VersionPage.approve(acceptWorse, acceptLowResolution)` (so the admin's `version.ts` no longer imports `resolutionConcerns`), the card reads the box itself (`lowResolutionTick`), and `low-resolution.ts` loads lazily inside the Calibrate again chunk (`lazyLowResolution` of `recalibrate/lazy-recalibrate.ts`), which had room.
 - **A new catalogue folder gets its section markers and its row in `CONTENT_FOLDERS`; a new document field goes into the rules tests' complete fixture in the same commit; run `build` before pushing anything the admin imports.**
+
+### 902. Deleting a version could block the next archive replacement (2026-12-08)
+
+A layer still named its deleted version in `pendingVersion`. The admin showed work under way and archive import refused a sharper scan. Delete the matching pointer in the version deletion transaction and stamp the layer with the editor so History records the change. Archive replacement also checks that the referenced version exists, allowing layers left behind by earlier deletions to recover.
+
+### 903. Archive tiles lost a level of native detail on re-import (2026-12-08)
+
+At Bucharest, a 10289 px scan measured 0.429 ground metres per pixel. Flooring the fractional zoom chose z17 (0.85 m/px) even though z18 gives 0.43 m/px. Select the first archive level whose tile pixel is within 25% of the scan pixel or finer, within the archive zoom limits. A warped EPSG:3857 pixel already includes the latitude scale, so compare it directly with the projected tile pixel. Use the same resolution threshold when checking the published zoom. The deepest archive zoom is 22, not 21: a building plan at 0.03 m a pixel needs it.
+
+### 904. The NUC stayed paused after its processor cooled (2026-12-08)
+
+- The worker treated one high reading as overheating and kept the pause for two minutes after a cool reading. The Linux starter could also report fresh input every five seconds from an unattended session.
+- The governor checks two consecutive package readings before stepping down and releases the hold when the sensors cool. The starter uses elapsed input time for activity. The governor policy, Linux probe and starter tests cover these transitions.
+- **Test the sequence from spike to recovery and distinguish session presence from recent input.**
+
+### 905. The IPB 1:500 plan numbers its quarters clockwise (2026-12-08)
+
+The Bucharest sheets 13B1, 13B2, 13B3 and 13B4 occupy the northwest, northeast, southeast and southwest quarters respectively. Searching only row and column orders could misplace quarters even when their drawings continued across the seams. The grid now scores clockwise and counter-clockwise orders from every corner as well. A partial cell can fit both conventions, so equal scores keep the earlier row or column order.
+
+### 906. An inner grid line cut off streets on adjoining IGA 1911 sheets (2026-12-08)
+
+The 1:5000 atlas prints a frame only on the outer sides of adjoining sheets. On sheet A the crop stopped at (11217, 8727), so the stitcher compared interior lines instead of the adjoining edges. Averaging the ink across all four margins hid sparse drawing beyond the grid. Check for drawing outside a fitted frame and, when it is present, trim each side independently. Synthetic bilevel sheets exercise all four orientations.
+
+### 907. A job waiting for a computer could not be steered to a specific free computer (2026-12-08)
+
+- Seen: on the admin Jobs page, a job waiting for a computer had no control to send it to a specific free paired computer, and clients cannot write `waitHost` directly under Firestore rules.
+- Fix: extended `imagery.runOn` (`functions/src/imagery/run-on.ts`, `packages/shared/src/api/worker.ts`) with an optional `waitHost` (validated as a paired, non-revoked worker of the city), respected `waitHost` in `worker.claim` (`functions/src/worker/claim.ts`), exposed the city's paired computers in `WorkerFeed` (`packages/admin/src/worker/feed.ts`), and added the **Run on** picker with each computer's state (free/busy/paused) in `<hcm-run-place>` (`packages/ui/src/admin/worker/hcm-run-place.ts`, `ro` + `en` strings). Rows: S-A62-HAPPY-STEER-HOST, S-A62-BAD-STEER-HOST.
+- **Let the admin steer a waiting job to a paired computer through the existing `imagery.runOn` callable, never by relaxing Firestore job rules.**
+
+### 908. A step spent its running-time budget during governor pauses (2026-12-08)
+
+- A governor pause can begin and end between two step checkpoints. Measure closed intervals at the gate and subtract the step-entry baseline. A fake-clock test covers both the missed interval and a continuous pause past the wall ceiling.
+- **A step's time limit counts only the time it ran, never the time the governor held it.**
+
+### 909. A parked archive mosaic lost its sheet list (2026-12-08)
+
+- Local workers keep job scratch on the owner's computer. A server callable cannot rely on that scratch to recover sheet placements. Keep the native mosaic's parts record with the version and list the joined sheets before waiting for control points. Older versions can recover boxes from their saved layout.
+- **A parked version keeps everything the server needs to resume it; job scratch on the owner's computer is never the record.**

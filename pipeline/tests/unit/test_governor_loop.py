@@ -9,7 +9,7 @@ import pytest
 from hcm_pipeline.governor.actuate import Actuators, Gate, apply_gdal, idle_io, libc_syscall, lower_priority
 from hcm_pipeline.governor.budget import budget_for
 from hcm_pipeline.governor.governor import CHOICE_FILE, Governor, load_choice, owner_threads, steady
-from hcm_pipeline.governor.policy import Choice
+from hcm_pipeline.governor.policy import CPU_HOT_C, Choice
 from hcm_pipeline.governor.signals import Cpu, Power, Signals, Usage
 from hcm_pipeline.matcher.box import MatcherBudget
 
@@ -180,14 +180,16 @@ def test_the_loop_ticks_until_stopped_and_survives_a_fault(tmp_path: Path) -> No
 def test_the_gate_holds_until_resumed_or_stopped() -> None:
     times = iter([0.0, 7.0])
     gate = Gate(lambda: next(times))
-    assert gate.hold(lambda: False) == 7.0
+    gate.hold(lambda: False)
     gate.pause()
     gate.pause()
+    gate.resume()
+    assert gate.paused_seconds() == 7.0
     stops = iter([False, True])
-    assert Gate().hold(lambda: True) >= 0.0
+    Gate().hold(lambda: True)
     waited = Gate()
     waited.pause()
-    assert waited.hold(lambda: next(stops)) >= 0.0
+    waited.hold(lambda: next(stops))
     threading.Timer(0.05, waited.resume).start()
     waited.hold(lambda: False)
     assert not waited.paused
@@ -244,9 +246,16 @@ def test_the_log_says_a_change_of_state_only(tmp_path: Path, caplog: pytest.LogC
             governor.tick()
         probe.signals = replace(LINUX_NVIDIA_CDI, idle_s=0.0, cpu=Cpu(16, temp_c=96.0, sensor="x86_pkg_temp"))
         governor.tick()
+        governor.tick()
+    machine = governor.machine()
+    assert machine is not None
+    usage = machine["usage"]
+    assert isinstance(usage, dict)
+    assert usage["hotC"] == CPU_HOT_C
     said = [record.getMessage() for record in caplog.records if record.name == "hcm_pipeline.governor"]
     assert said == [
         "this computer: quiet (user-active), 4 threads, 7936 MB",
+        "this computer: quiet (user-active), 1 threads, 7936 MB",
         "this computer: paused (thermal), 0 threads, 0 MB",
         "this computer is hot: processor x86_pkg_temp 96.0 °C of 95.0 °C",
     ]

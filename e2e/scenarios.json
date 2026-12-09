@@ -1876,6 +1876,28 @@
             "notes": "The owner, 2026-12-01. Tests: e2e/specs/viewer/timeline.spec.ts; packages/ui/test/viewer/timeline-model.test.ts (badPath_unsortedManifestYearsStillAscendToToday)."
         },
         {
+            "id": "S-V04-HAPPY-PICTURES-ONLY-MARK",
+            "behaviour": "V04",
+            "area": "viewer",
+            "path": "happy",
+            "title": "A year with only map pictures carries a labelled hollow mark",
+            "asserts": "a map picture dated 1842 and no layer -> its stop has one mark labelled 'only pictures' (ro/en)",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "A year with only unplaced map pictures looked like a layer year. Tests: e2e/specs/viewer/timeline-pictures.spec.ts; packages/ui/test/viewer/timeline-model.test.ts, hcm-timeline-pictures.test.ts."
+        },
+        {
+            "id": "S-V04-BAD-PICTURES-MARK-ON-LAYER-YEAR",
+            "behaviour": "V04",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A year with a layer carries no picture-only mark",
+            "asserts": "a layer year (1980) and today -> no mark and no 'only pictures' in the slider's value text",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "A year with only unplaced map pictures looked like a layer year. Tests: e2e/specs/viewer/timeline-pictures.spec.ts; packages/ui/test/viewer/timeline-model.test.ts, hcm-timeline-pictures.test.ts."
+        },
+        {
             "id": "S-V04-HAPPY-PHOTOS-NEAR-YEAR",
             "behaviour": "V04",
             "area": "viewer",
@@ -20425,7 +20447,7 @@
             "area": "admin",
             "path": "happy",
             "title": "A sharper scan imported to replace an existing layer joins that layer as its pending version",
-            "asserts": "a series imported with replaces -> its version is on the existing layer with the layer's label, year and rights (cleared), the layer keeps its current version and shows the new one as pending; a layer without rights keeps the report's",
+            "asserts": "a series imported with replaces -> its version is on the existing layer with the layer's label, year and rights (cleared), the layer keeps its current version and shows the new one as pending; a layer without rights keeps the report's. A pointer to a missing version is replaced",
             "tier": "functions",
             "status": "exists",
             "notes": "M20 §8 item 9 (docs/research/M20-import-local.md). Tests: functions/test/imagery/archive-import.test.ts."
@@ -20436,7 +20458,7 @@
             "area": "admin",
             "path": "bad",
             "title": "A replacement for a missing or busy layer is refused",
-            "asserts": "replaces names no layer -> not-found; the layer has a pending version or a running job -> apiError.layers.busy; no job is created",
+            "asserts": "replaces names no layer -> not-found; the pending version exists or the layer has a running job -> apiError.layers.busy; no job is created",
             "tier": "functions",
             "status": "exists",
             "notes": "M20 §8 item 9. Tests: functions/test/imagery/archive-import.test.ts."
@@ -22812,7 +22834,7 @@
             "area": "admin",
             "path": "happy",
             "title": "Delete this version removes a version that never reached the map, after a question, and returns to the list",
-            "asserts": "a cancelled, rejected or failed version, or an archive series waiting for points (ended first), goes with its job, the job's log, its scratch files and its own private folder; another version's folder, a USGS delivery and an upload's original stay; a failed first import's scene is free again; an archive series leaves its archive's record of jobs, so the archive page offers it again and imagery.archiveImport takes it (the last one leaves the archive unimported); a failed version's page offers this one Delete; the page asks first (what goes, the originals on the computer stay) and then shows the Historical imagery list",
+            "asserts": "a cancelled, rejected or failed version, or an archive series waiting for points (ended first), goes with its job, the job's log, its scratch files and its own private folder; another version's folder, a USGS delivery and an upload's original stay; a failed first import's scene is free again; a matching pending version is cleared and the layer update appears in History; an archive series leaves its archive's record of jobs, so the archive page offers it again and imagery.archiveImport takes it (the last one leaves the archive unimported); a failed version's page offers this one Delete; the page asks first (what goes, the originals on the computer stay) and then shows the Historical imagery list",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "M3 (docs/research/M3-interfaces.md §7.1, §10.2; DECISIONS §153). Tests: e2e/admin/specs/imagery/import.spec.ts (a failed import deleted end to end, the question in the tour as imagery.version-delete), functions/test/imagery/delete-version.test.ts, functions/test/imagery/legacy-version.test.ts (a version stored with fields its schema refuses is read as an ending reads it and deleted too), packages/admin/test/imagery/version-delete.test.ts, packages/admin/test/archive/model.test.ts, packages/ui/test/admin/imagery/delete-version.test.ts, packages/ui/test/admin/imagery/imagery-cures.test.ts, packages/ui/test/admin/archive/archive.test.ts."
@@ -22921,8 +22943,8 @@
             "behaviour": "A141",
             "area": "admin",
             "path": "bad",
-            "title": "A processor made to run near its own limit keeps working; when hot, the log and the card name the sensor, its reading and the limit",
-            "asserts": "the probe reads the hottest processor zone and its type (TCPU, x86_pkg_temp) and the processor's own limit from coretemp / k10temp temp*_crit (the NUC's Core Ultra 7 255H: 105 C); such a processor counts as hot 2 C below its limit (103 C), never below 95 C, and cools 5 C below that; a non-processor hwmon (nvme) or an unreadable crit is ignored; the thermal step logs 'this computer is hot: processor <sensor> <reading> C of <limit> C'; /state's usage carries hotC and sensor; the admin's card says the reading and the limit while hot, ro and en, and nothing for a cool or older worker",
+            "title": "A processor spike clears and sustained heat steps down with the sensor and limit displayed",
+            "asserts": "two consecutive package readings at 95 C step down, a reading at 90 C releases the hold, and a fallback zone supplies the temperature when the package is unavailable; the thermal step logs 'this computer is hot: processor <sensor> <reading> C of <limit> C'; /state's usage carries hotC and sensor; the admin's card says the reading and the limit while hot, ro and en, and nothing for a cool or older worker",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "2026-12-08: the NUC's worker paused for 'thermal' again and again at 96 to 103 C under four threads (a fixed 95 C limit on a chip whose TjMax is 105 C), and read 48 C once paused. Tests: pipeline/tests/unit/test_governor_probe.py, test_governor_policy.py, test_governor_loop.py, test_governor_budget.py, packages/ui/test/admin/worker/machine.test.ts."
@@ -23658,7 +23680,7 @@
             "behaviour": "P01",
             "area": "pipeline",
             "path": "happy",
-            "title": "A step within its wall-time limit runs on",
+            "title": "A step within its running-time limit runs on",
             "asserts": "a step that ends before its limit -> done as before; each step has a generous limit (locate 45 min, place 4 h, others 3 h), RunSettings overrides it",
             "tier": "e2e-pipeline",
             "status": "exists",
@@ -23669,8 +23691,8 @@
             "behaviour": "P01",
             "area": "pipeline",
             "path": "bad",
-            "title": "A step past its wall-time limit fails with one clear line",
-            "asserts": "a step still running past its limit -> at its next checkpoint the job and the version fail apiError.imagery.stepTimeLimit {step, minutes}, so the computer's queue goes on; a fake clock, no sleep",
+            "title": "A step past its running-time limit fails with one clear line",
+            "asserts": "a step still running past its limit -> at its next checkpoint the job and the version fail apiError.imagery.stepDurationLimit {step, running, paused}, so the computer's queue goes on; a fake clock, no sleep",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "Live 2026-11-12 (harti.zip and the local worker, track/workerfix). Tests: pipeline/tests/unit/test_step_limits.py."
@@ -28257,7 +28279,7 @@
             "area": "admin",
             "path": "happy",
             "title": "The series is rendered again with each sheet's own transform",
-            "asserts": "imagery.applySheets starts a regeoref on the owner's computer whose params name sheetsFrom, the base version; a series with no sheets yet is rendered to make them",
+            "asserts": "imagery.applySheets starts a regeoref on the owner's computer whose params name sheetsFrom, the base version",
             "tier": "functions",
             "status": "exists",
             "notes": "Tests: functions/test/imagery/sheets.test.ts."
@@ -28571,6 +28593,28 @@
             "notes": "2026-12-07. Tests: functions/test/worker/local-import.test.ts."
         },
         {
+            "id": "S-A240-HAPPY-STITCH-LIST",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "happy",
+            "title": "List the sheets recovers a stitched archive layout",
+            "asserts": "The first and next sheets open with their original file names from the saved layout",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Tests: e2e/admin/specs/imagery/sheets.spec.ts."
+        },
+        {
+            "id": "S-A240-BAD-STITCH-LIST",
+            "behaviour": "A240",
+            "area": "admin",
+            "path": "bad",
+            "title": "A single-sheet archive has no sheet fitting action",
+            "asserts": "A version with one source sheet offers no Fit sheet by sheet link",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Tests: e2e/admin/specs/imagery/sheets.spec.ts."
+        },
+        {
             "id": "S-A240-HAPPY-PARKED-SHEETS",
             "behaviour": "A240",
             "area": "admin",
@@ -28679,6 +28723,28 @@
             "tier": "rules",
             "status": "exists",
             "notes": "Test: firebase/rules-tests/test/photos.test.ts."
+        },
+        {
+            "id": "S-A62-HAPPY-STEER-HOST",
+            "behaviour": "A62",
+            "area": "admin",
+            "path": "happy",
+            "title": "An admin steers a waiting job to a specific paired computer from the Run on picker",
+            "asserts": "on a waiting, unclaimed job, the Run on picker lists the city's paired computers with their current state (free, busy, paused); choosing one calls imagery.runOn with waitHost, sets waitHost and waitReason worker on the job, and only that computer claims it; choosing Any free computer clears waitHost",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/run-on.test.ts, packages/ui/test/admin/worker/worker.test.ts."
+        },
+        {
+            "id": "S-A62-BAD-STEER-HOST",
+            "behaviour": "A62",
+            "area": "admin",
+            "path": "bad",
+            "title": "Steering a job to an unknown, revoked or cloud target is refused",
+            "asserts": "imagery.runOn refuses waitHost for an unknown or revoked computer with apiError.notFound and refuses waitHost with runOn cloud or without jobId with apiError.invalidRequest; a running job cannot be steered",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/run-on.test.ts, packages/ui/test/admin/worker/worker.test.ts."
         }
     ]
 }

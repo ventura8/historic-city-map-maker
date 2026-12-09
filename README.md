@@ -22,7 +22,7 @@ Viewer search finds historical map entries and present-day streets and places wi
 
 Dated lists in the admin and viewer use the capture date, then the year, then the range end. They show the newest first and place undated entries last, alphabetically. The photo editor pins Mapbox Standard and Current satellite imagery above saved layers.
 
-The admin’s Jobs page shows why a local import worker is waiting and whether it resumes automatically. On Linux, the hardware governor reads each processor’s own thermal limit (`temp*_crit`, counting it hot 2 °C below that limit, never below 95 °C), and the **This computer** card shows the processor temperature and limit when heat slows the worker. See [local worker pauses](docs/research/M7-local-worker.md#automatic-holds-on-jobs).
+The admin’s Jobs page shows why a local import worker is waiting and whether it resumes automatically. On Linux, the hardware governor reads each processor’s own thermal limit (`temp*_crit`, counting it hot 2 °C below that limit, never below 95 °C), and the **This computer** card shows the processor temperature and limit when heat slows the worker. A brief temperature spike leaves the profile in place; two consecutive hot readings step it down. Timeouts show how long the step ran and how long the governor paused it. See [local worker pauses](docs/research/M7-local-worker.md#automatic-holds-on-jobs).
 
 ## Your city
 
@@ -44,7 +44,7 @@ A new city starts from the starter kit (from v1.0.0-beta.1, once it is published
 
 Schematic and sketched plans can be kept as map pictures. Choose their year in the viewer to open and zoom the scan.
 
-The layer editor and georeferencer use the viewer’s compass. Press it to return the preview or reference map to north. In the georeferencer, turn on **OSM streets** to match present-day roads, rivers and churches to the scan.
+The layer editor and georeferencer use the viewer’s compass. Press it to return the preview or reference map to north. In the georeferencer, turn on **OSM streets** to match present-day roads, rivers and churches to the scan. A stitched archive map supports **Fit sheet by sheet**. For an older mosaic, **List the sheets** recovers their positions from the saved layout when available.
 
 Street View opens from the map menu and photo details. Use the link’s context menu to choose split view where the browser offers it. Activating the link opens a new tab.
 
@@ -84,6 +84,7 @@ PIPELINE_STAGE=build bash scripts/ci/run-all-checks.sh    # engine and admin bun
 
 Local archive imports keep native scan detail for calibration and map tiles, arrange quadrant folders as a 2×2 super-grid with true-size seams, stitch dense mosaics past 100,000 px (using a coverage check instead of a fixed pixel cap), hold sheets with no frame or no grid name in the tile wizard (**Put back** or **Go on without**), and validate computer names and allow removing waiting local replacements; in the georeferencer **Save points** keeps the pairs without starting a run, and **Put back this version** undoes a bad republish. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
 Local archive imports render native sheet mosaics in tiled windows and stream the calibration detail tiles to disk. Per-sheet warps report the checkpoint error measured on the joined picture. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
+Deleting a pending replacement frees the layer for another archive import.
 
 - [Roadmap](ROADMAP.md) — current priorities and completed work
 - [Architecture](docs/ARCHITECTURE.md)
@@ -113,6 +114,7 @@ The engine and the admin bundle third-party npm packages (Lit, zod, the Firebase
 
 Each new layer version records the rendered GeoTIFF dimensions, projected metres per pixel,
 ground metres per pixel at its centre, and the measurement time in `nativeResolution`.
+Archive tiles use the first zoom whose pixel is at most 25% coarser than the native pixel, within the archive zoom limits.
 The admin version page flags a maximum zoom more than one level below what that raster supports.
 Older versions may have no measurement. To audit an offline city snapshot with Node 24, run
 `node scripts/dev/resolution-shortfalls.mjs < city-snapshot.json`. Supply a `layers` array

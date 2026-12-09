@@ -281,8 +281,8 @@ The rest of the rule for maps:
   - **`colour`**: an **RGB** path through `Warped` (3 bands + alpha), `merge` and `export` (JPEG YCbCr COG, lossy WebP at q82). Today's code forces grey. This is Workstream F's main change, tested so that a grey input stays byte-identical.
 - **Max zoom from the scan's ground resolution.**
   - `gsd = 25.4 mm / dpi × scaleDenominator`.
-  - `zRes = floor(log2(156543.03 × cos φ / gsd))`.
-  - The tiles' `maxzoom = min(zRes, zBudget, 21)`. Mapbox overzooms to the city's `maxZoom` (M12).
+  - `zRes = ceil(log2(156543.03 × cos φ / (1.25 × gsd)))`.
+  - The tiles' `maxzoom = min(zRes, zBudget, 22)` (22 since 2026-12-09: building plans at about 0.03 m a pixel hold detail to z22). Mapbox overzooms to the city's `maxZoom` (M12).
   - `zBudget` is the largest zoom whose estimated archive fits `ARCHIVE_SERIES_MAX_BYTES` (2 GB by default; the estimate comes from a sample of 50 tiles encoded at the scan). A scan of unknown dpi or scale is estimated from its pixels at zoom 17, about two scan pixels an output pixel (`report._unknown_gsd`; 2026-12-02: a 26,500 x 31,000 scan once counted a fixed 2 km square and said 2.5 MB, now about 90 MB); only a sheet of unknown size still counts 2 km square.
   - The report shows bytes against the bucket's 5 GB free allowance.
   - Example: 1:500 at 300 dpi gives 4.2 cm, so zRes is 21. The 1:500 series covers about 284 km², so z19 (0.21 m) is about 95k tiles and about 1 GB lossless line art, while z20 is about 4 GB. Default z19, with z20 as a choice that shows its cost.
@@ -1462,3 +1462,5 @@ A 7008 × 9933 Group 4 plan uses about 66 MiB when decoded to one byte per pixel
 The grid’s unplaced-series fallback passes the recorded transforms directly to the native TIFF writer. It reads each original through its own VRT, keeps grey plans in one band, and writes 256-pixel windows. Disk is budgeted for the native canvas. Calibration detail uses an averaged VRT at the target dimensions and writes JPEG tiles to the pack in row order, then fills in their offsets.
 
 A per-sheet render measures checkpoint RMSE in joined scan coordinates. Each retained control is predicted from the others using the version’s transform. An unmeasurable fold clears the figure. The archive approval policy and version page read the placement report.
+
+The original and replacement imports both take the sheet count from the incoming archive series. When a stitched scan is kept, its joined sheets are listed in native scan pixels and its parts record is saved with the version. **List the sheets** can recover an older version from the parts record, the job's stitched sidecar when available, or its saved layout. When only the local originals remain, a parked series queues its own worker to recover its layout and return to the same scan. A rendered series queues a full-resolution rendition and the Georeferencer follows its new version.

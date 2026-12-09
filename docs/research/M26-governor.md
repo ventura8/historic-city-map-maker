@@ -48,8 +48,8 @@ The worker drops any card whose name is empty, has a line break or is longer tha
 starter's text never reaches `/state`. The Windows file checks `$LASTEXITCODE` and the same shape. The roots are
 `HCM_DRM_ROOT` and `HCM_DEV_ROOT` (tests only). Scenario `S-A141-BAD-NO-DRIVER`.
 
-logind's `IdleHint` turns only after the desktop's own idle delay (GNOME: 5 minutes), so on a desktop without GNOME's
-monitor or `xprintidle` the worker stays quiet longer after the person leaves; it is never less polite.
+GNOME and X11 report elapsed time since input. When neither answers, logind can confirm an idle session. An open session with
+`IdleHint=no` supplies no input timestamp, so its idle time stays unknown. VM CPU load can still trigger `others-busy`.
 
 **Under WSL** (`/proc/version` names `microsoft`; the owner's PC, 2026-11-13) none of those sees the person: logind's `IdleHint`
 is always `no` without a desktop session, so every hint said input and Automatic held Quiet forever. The starter then reads the
@@ -85,11 +85,11 @@ One pure function, `decide(signals, choice, before, now) -> PolicyState`, and `e
   a claim block: the server answers a paused worker's claim with no job. Chosen paused, the profile is `paused` with `why: owner`,
   whatever the heat or the battery; `governor.json` keeps `until` (epoch seconds) and `resumeTo` (the profile it goes back to); a tick
   past `until` resumes by itself. A running step is not held at the gate: the run hands its job back at its next checkpoint.
-- Heat steps **down one level** (full to quiet, quiet to paused) at 95 °C on the processor, or 2 °C below the processor's own limit when that is higher (2026-12-08: the NUC's Core Ultra 7 255H, TjMax 105 °C, ran at 96 to 103 °C under four threads and paused again and again at 95, reading 48 °C once paused; it now counts as hot at 103 °C; the step logs `this computer is hot: processor <sensor> <reading> °C of <limit> °C`, and `/state`'s `usage` carries `hotC` and `sensor`, which the admin's card shows while hot) (90 until 2026-11-13: the
-  laptop's package reads 90 with only a local model running, so every mobile processor at work stepped down) or 83 °C on a card, and
-  back up only 5 °C below both (`why: thermal`; 10 until 2026-11-13: with a local model, pytest and Prettier holding the laptop at
-  88 to 93 °C, a resume at 85 never came and the worker paused for hours); once hot it stays hot at least two minutes, `HOT_HOLD_S`: on battery at 90 to 95 °C the laptop paused and resumed
-  about once a minute).
+- Heat steps **down one level** after two consecutive five-second CPU samples at or above 95 °C, or 2 °C below the processor's own
+  limit when that is higher (2026-12-08: the NUC's Core Ultra 7 255H, TjMax 105 °C, counts as hot at 103 °C; the step logs
+  `this computer is hot: processor <sensor> <reading> °C of <limit> °C`). A GPU at 83 °C steps down on its first sample. Readings at least 5 °C below both limits release the hold immediately. A sensor that stops reporting while hot
+  keeps its hold for up to 120 seconds from entry. The worker reports the CPU sensor and its hot limit in
+  `/state` as `usage.sensor` and `usage.hotC`.
 - **Before the limit** the budget already gives way (§4): from `WARM_C` (80 °C) the threads shrink in proportion to the degrees
   left to 95 (14 threads at 80, 9 at 85, 4 at 90, 1 at 93), so the worker's own load seldom takes the processor to the step-down,
   and a resume at 90 runs on the one or few threads the heat leaves, not on a full profile.
@@ -157,8 +157,9 @@ Actuators:
   `HCM_GOVERNED_WARP_MB` (`rasters.warp_memory_mb` takes the least of it and the machine's own share) and `cv2.setNumThreads`.
   The owner's `HCM_WORKER_THREADS` (the starter passes it as `GDAL_NUM_THREADS`) caps every profile's threads.
 - `Gate`: paused, `RunFlags.check()` and `RunFlags.gdal_progress()` wait (a GDAL call blocks inside its own progress
-  callback: memory kept, no processor time used); the time waited moves the step's time limit, and a cancel or a
-  SIGTERM still ends the wait at once.
+  callback: memory kept, no processor time used); the step clock deducts all gate-closed intervals since step entry, including pauses between checkpoints.
+  A separate elapsed-time ceiling (seven days or twice the running-time budget, whichever is longer) also applies during a hold.
+  Timeout messages report running and paused seconds. A cancel or SIGTERM still interrupts the wait.
 - Sharing scanned maps (M20 §22, 2026-11-14; `worker/sharing.py` `SharePacing`): the holder's sharing thread reads the profile in
   force (`profile_of(governor.budget)`): nothing while the owner's pause holds (`governor.owner_paused`; a copy under way waits at its
   next sheet); under the governor's own `paused` (battery, heat, host memory; 2026-12-07) it goes on at 512 KiB/s, one copy at a time, so
