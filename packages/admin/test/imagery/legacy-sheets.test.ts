@@ -6,6 +6,7 @@ import { RASTER_PATHS, type LayerVersionDoc } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import type { Stored } from '../../src/content/services.js';
+import type { FilePort } from '../../src/imagery/files.js';
 import { LegacySheets } from '../../src/imagery/legacy-sheets.js';
 import { settle } from '../app/fakes.js';
 import { CITY, golden, imageryWorld } from './world.js';
@@ -58,5 +59,20 @@ describe('the missing sheets of an archive version imported before they were rec
         expect(legacy.of(stored({ source: ARCHIVE.source }))).toBeUndefined();
         await settle();
         expect(arrived()).toBe(0);
+    });
+
+    it('badPath_anUnreadableOrMissingLayoutLeavesTheListEmpty', async () => {
+        let arrived = 0;
+        const count = (): void => {
+            arrived += 1;
+        };
+        const offline = { read: () => Promise.reject(new Error('offline')) } as unknown as FilePort;
+        const failing = new LegacySheets(offline, CITY, count);
+        const missing = new LegacySheets(imageryWorld().files, CITY, count);
+
+        expect(failing.of(stored(ARCHIVE))).toEqual([]);
+        expect(missing.of(stored(ARCHIVE))).toEqual([]);
+        await settle();
+        expect([failing.of(stored(ARCHIVE)), missing.of(stored(ARCHIVE)), arrived]).toEqual([[], [], 0]);
     });
 });
