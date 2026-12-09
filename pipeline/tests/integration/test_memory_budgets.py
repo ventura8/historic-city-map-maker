@@ -45,7 +45,14 @@ def probe_env() -> dict[str, str]:
     kept = {name: value for name, value in os.environ.items() if not name.startswith(SETTING_PREFIXES)}
     # NumPy asks the kernel for huge pages on large arrays (`madvise`); whether it gets them follows the machine's memory
     # fragmentation, so the same crop read 460 or 584 MB resident (2026-11-30). The budgets measure what the code allocates.
-    return {**kept, "PYTHONPATH": os.pathsep.join((str(PIPELINE / "src"), str(PIPELINE))), "NUMPY_MADVISE_HUGEPAGE": "0"}
+    # glibc gives a thread that finds the main heap locked an arena of its own: GDAL's two threads under a full run's load got more
+    # of them, and the crop's peak went from 461-469 MB alone to 527 (2026-12-09; one arena: 407-429 MB, loaded or not).
+    return {
+        **kept,
+        "PYTHONPATH": os.pathsep.join((str(PIPELINE / "src"), str(PIPELINE))),
+        "NUMPY_MADVISE_HUGEPAGE": "0",
+        "MALLOC_ARENA_MAX": "1",
+    }
 
 
 def probe(*arguments: str) -> dict[str, float]:
@@ -106,12 +113,14 @@ def test_bad_path_settings_an_earlier_test_left_behind_never_reach_a_probe(monke
     monkeypatch.setenv("GDAL_CACHEMAX", "8000")
     monkeypatch.setenv("HCM_GDAL_CACHE_MB", "8000")
     monkeypatch.setenv("GDAL_NUM_THREADS", "ALL_CPUS")
+    monkeypatch.setenv("MALLOC_ARENA_MAX", "64")
 
     env = probe_env()
 
     assert "GDAL_CACHEMAX" not in env
     assert "HCM_GDAL_CACHE_MB" not in env
     assert "GDAL_NUM_THREADS" not in env
+    assert env["MALLOC_ARENA_MAX"] == "1"
     assert env["PYTHONPATH"].endswith("pipeline")
 
 

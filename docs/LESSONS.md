@@ -5471,3 +5471,17 @@ stitched sidecar, then `layout.json`), and a record that failed to parse threw `
 rebuilds it could run. An unreadable record now counts as missing on both sides: the server logs it and queues the worker's sheet
 recovery, and the worker rebuilds a record that does not parse (`steps/place.py` `recovery_requested`). Tests:
 `functions/test/imagery/sheets-parked.test.ts`, `pipeline/tests/unit/test_placing_sheet_recovery.py`.
+
+### 914. A press passed on through the date menu's scrim failed only in a full run (2026-12-09)
+
+- Seen: `packages/ui/test/viewer/timeline-dock-outside.test.ts` passed alone, even repeated 40 times under CPU load, and failed in every full `ui` run: no `setYear` after a press on another year, and `elementFromPoint` found nothing at the map's centre.
+- Cause: the `ui` project shares one browser page, and an earlier file's `page.viewport()` left a viewport smaller than the 1000 by 800 viewer. `elementFromPoint` returns null outside the viewport, so `press-through.ts` had nothing to pass the press to. The test's coordinates were real; the viewport was not the one it assumed.
+- Fix: the file sets `page.viewport(EXPANDED.width, EXPANDED.height)` before each test.
+- **A test that hit-tests (`elementFromPoint`, a pointer at coordinates) sets the viewport it needs; never inherit it from the file before.**
+
+### 915. The crop's memory budget failed only in full test runs (2026-12-09)
+
+- Seen: `test_memory_budgets.py`'s city crop held 527 and 525 MB against its 520 MB budget in full `tests` runs, 461-469 MB alone, and 460-468 MB alone under eight busy cores.
+- Cause: glibc's malloc arenas. A thread that finds the heap locked gets an arena of its own; GDAL's two threads got a varying number, and each arena keeps its own free memory. With `MALLOC_ARENA_MAX=1` the same crop held 407-429 MB, loaded or not. The code had not grown.
+- Fix: the probe's environment sets `MALLOC_ARENA_MAX=1` (beside `NUMPY_MADVISE_HUGEPAGE=0`), so the budget measures what the code allocates; the budget stays 520 MB.
+- **A memory budget measures the code, not the allocator: pin the allocator's settings in the probe, and look at the arenas before raising a budget.**

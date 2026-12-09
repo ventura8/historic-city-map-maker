@@ -42,6 +42,20 @@ describe('creates', () => {
 
         expect(await verdict(world.db('admin').doc(FIRESTORE_PATHS.poi(CITY_ID, 'heaviest')).set(poi))).toBe('allow');
     });
+
+    it('happyPath_theLargestPoiWithTenExtraCategoriesAndFeaturedIsWithinTheLimit', async () => {
+        const ring = closedRing(Math.floor(MAX_GEOMETRY_VERTICES / MAX_POLYGON_RINGS));
+        const poi: Data = {
+            ...newPoi(world.uid('admin')),
+            geometry: { type: 'Polygon', rings: Array.from({ length: MAX_POLYGON_RINGS }, () => ({ points: ring })) },
+            links: links(5),
+            photoIds: Array.from({ length: MAX_POI_PHOTOS }, (_, index) => `p${String(index)}`),
+            extraCategories: Array.from({ length: 10 }, (_, index) => `c${String(index)}`),
+            featured: true,
+        };
+
+        expect(await verdict(world.db('admin').doc(FIRESTORE_PATHS.poi(CITY_ID, 'heaviest-extras')).set(poi))).toBe('allow');
+    });
 });
 
 /** The city's settings but its imagery ones, which are saved and checked on their own (M3, CR-M3-2). */

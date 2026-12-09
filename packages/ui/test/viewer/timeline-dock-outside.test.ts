@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
 
 import type { HcmTimeline } from '../../src/viewer/hcm-timeline.js';
 import { shadowQuery } from './doubles.js';
@@ -8,7 +9,9 @@ import { EXPANDED, mountViewer, part, type Mounted } from './viewer-harness.js';
 
 /**
  * V68 (the owner's report, 2026-12-08): with a year's menu open, one press on another year closes the menu and selects
- * that year; a press on the pill or on the map only closes it.
+ * that year; a press on the pill or on the map only closes it. The press is passed on by `elementFromPoint`, which finds
+ * nothing outside the browser's viewport: each test sets the viewport the viewer is mounted in, as an earlier file in a full
+ * run may leave a smaller one (docs/LESSONS.md 914: the stop and the map's centre lay below it, 2026-12-09).
  */
 
 /** The test manifest with a second layer of 1966, dated, so 1966 has two dates and a menu. */
@@ -53,6 +56,10 @@ function centre(element: Element): { x: number; y: number } {
 }
 
 describe('<hcm-map-viewer>: a press outside an open date menu (V68)', () => {
+    beforeEach(async () => {
+        await page.viewport(EXPANDED.width, EXPANDED.height);
+    });
+
     afterEach(() => {
         document.body.replaceChildren();
     });
