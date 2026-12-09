@@ -8,8 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 225 | 2496 | 1093 | 1403 | 2430 | 66 | 662 |
-| 225 | 2498 | 1094 | 1404 | 2432 | 66 | 662 |
+| 225 | 2500 | 1095 | 1405 | 2434 | 66 | 664 |
 
 ## Viewer
 
