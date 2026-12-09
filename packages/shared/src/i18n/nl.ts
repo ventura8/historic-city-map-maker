@@ -89,6 +89,7 @@ export const nl: Messages = {
     'timeline.showOnMap': 'Op de kaart tonen: {name}',
     'timeline.opacityAll': 'Heel {year}',
     'timeline.datesHint': 'meerdere datums ({count}), Enter toont ze',
+    'timeline.picturesOnly': 'alleen afbeeldingen, geen laag',
     'layers.title': 'Lagen',
     'layers.minimize': 'Lagen inklappen',
     'layers.toggle': '{name} tonen',

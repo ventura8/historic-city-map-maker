@@ -90,6 +90,7 @@ export const pl: Messages = {
     'timeline.showOnMap': 'Pokaż na mapie: {name}',
     'timeline.opacityAll': 'Cały {year}',
     'timeline.datesHint': 'kilka dat ({count}), naciśnij Enter, aby je wyświetlić',
+    'timeline.picturesOnly': 'tylko obrazy, bez warstwy',
     'layers.title': 'Warstwy',
     'layers.minimize': 'Zwiń warstwy',
     'layers.toggle': 'Pokaż: {name}',

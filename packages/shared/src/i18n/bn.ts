@@ -86,6 +86,7 @@ export const bn: Messages = {
     'timeline.showOnMap': 'মানচিত্রে দেখান: {name}',
     'timeline.opacityAll': '{year} এর সব',
     'timeline.datesHint': 'একাধিক তারিখ ({count}), তালিকা দেখতে Enter চাপুন',
+    'timeline.picturesOnly': 'শুধু ছবি, কোনো স্তর নেই',
     'layers.title': 'স্তরসমূহ',
     'layers.minimize': 'স্তরসমূহ সংকুচিত করুন',
     'layers.toggle': '{name} দেখান',

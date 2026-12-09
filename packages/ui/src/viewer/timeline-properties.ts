@@ -25,6 +25,7 @@ export class TimelineProperties extends LitElement {
         crowded: { state: true },
         collapsed: { type: Boolean, reflect: true },
         dateCounts: { attribute: false },
+        pictureOnly: { attribute: false },
         tip: { state: true },
         said: { state: true },
         opacity: { attribute: false },
@@ -47,6 +48,8 @@ export class TimelineProperties extends LitElement {
     declare collapsed: boolean;
     /** V13: the years with several dates, and how many (`timeline-dates.ts`): their stops carry a badge. */
     declare dateCounts: ReadonlyMap<number, number>;
+    /** The years that only have map pictures, no layer (`pictureOnlyYears`): their stop carries a hollow glyph. */
+    declare pictureOnly: ReadonlySet<number>;
     /** The year chip, or null. */
     declare tip: TimelineTip | null;
     /** What the polite live region says: the year a drag or a scrub ended on (the slider's own value text while it moves). */
@@ -66,6 +69,7 @@ export class TimelineProperties extends LitElement {
         this.crowded = new Set();
         this.collapsed = false;
         this.dateCounts = new Map();
+        this.pictureOnly = new Set();
         this.tip = null;
         this.said = '';
         this.opacity = null;
@@ -127,6 +131,11 @@ export class TimelineProperties extends LitElement {
         if (stop === null) {
             return translate(this.locale, 'timeline.present');
         }
-        return datesValueText(this.locale, translate(this.locale, 'timeline.year', { year: String(stop) }), countOf(this.dateCounts, stop));
+        const text = datesValueText(
+            this.locale,
+            translate(this.locale, 'timeline.year', { year: String(stop) }),
+            countOf(this.dateCounts, stop),
+        );
+        return this.pictureOnly.has(stop) ? `${text}, ${translate(this.locale, 'timeline.picturesOnly')}` : text;
     }
 }

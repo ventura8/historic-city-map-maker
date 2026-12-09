@@ -19,6 +19,7 @@ import { html, type ReactiveController, type ReactiveControllerHost, type Templa
 
 import type { HcmTimeline } from './hcm-timeline.js';
 import { isPopup, type DockView, type TimelineHandlers } from './dock-date-menu.js';
+import { pictureOnlyYears } from './timeline-model.js';
 import { countOf, dateCounts, datesOpenEvent, type DatesOpenDetail } from './timeline-dates.js';
 import { announceDate } from './pill-date.js';
 import { LongPress } from './long-press.js';
@@ -375,6 +376,7 @@ export function timelineDock(view: DockView, dock: TimelineDock, handlers: Timel
             .orientation=${view.orientation}
             .collapsed=${view.collapsed}
             .dateCounts=${dateCounts(view.layers, view.pictures)}
+            .pictureOnly=${pictureOnlyYears(view.layers, view.pictures ?? [])}
             .opacity=${view.opacity}
             ?phone=${dock.phone}
             ?dates-open=${dock.dates !== null}

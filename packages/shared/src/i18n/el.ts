@@ -88,6 +88,7 @@ export const el: Messages = {
     'timeline.showOnMap': 'Εμφάνιση στον χάρτη: {name}',
     'timeline.opacityAll': 'Όλο το {year}',
     'timeline.datesHint': 'πολλές ημερομηνίες ({count}), πατήστε Enter για τη λίστα',
+    'timeline.picturesOnly': 'μόνο εικόνες, χωρίς επίπεδο',
     'layers.title': 'Επίπεδα',
     'layers.minimize': 'Σύμπτυξη επιπέδων',
     'layers.toggle': 'Εμφάνιση {name}',

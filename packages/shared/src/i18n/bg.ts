@@ -88,6 +88,7 @@ export const bg: Messages = {
     'timeline.showOnMap': 'Покажи на картата: {name}',
     'timeline.opacityAll': 'Всичко от {year}',
     'timeline.datesHint': 'няколко дати ({count}), Enter ги изброява',
+    'timeline.picturesOnly': 'само изображения, без слой',
     'layers.title': 'Слоеве',
     'layers.minimize': 'Свий слоевете',
     'layers.toggle': 'Покажи {name}',

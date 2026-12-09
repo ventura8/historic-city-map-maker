@@ -3,7 +3,7 @@
  * layer, plus `null` for "today" (no historical layer) at the end; a year without a layer snaps to the nearest stop
  * (scenario S-V04-BAD-YEAR-WITHOUT-LAYER).
  */
-import { isPhotoNearYear, PHOTO_YEAR_WINDOW, type Layer, type Photo } from '@hcm/shared';
+import { isPhotoNearYear, PHOTO_YEAR_WINDOW, pictureYears, type Layer, type Photo, type UnplacedPhoto } from '@hcm/shared';
 
 export type TimelineStop = number | null;
 
@@ -15,6 +15,15 @@ export type TimelineStop = number | null;
 export function timelineStops(layers: readonly Pick<Layer, 'year'>[]): readonly TimelineStop[] {
     const years = [...new Set(layers.map((layer) => layer.year))].sort((a, b) => a - b);
     return [...years, null];
+}
+
+/**
+ * The stops of kind `pictures`: years that only have unplaced map pictures and no layer (the viewer marks them with a
+ * hollow dot and an "only pictures" label, so they do not look like layer years).
+ */
+export function pictureOnlyYears(layers: readonly Pick<Layer, 'year'>[], pictures: readonly UnplacedPhoto[]): ReadonlySet<number> {
+    const layered = new Set(layers.map((layer) => layer.year));
+    return new Set(pictures.flatMap(pictureYears).filter((year) => !layered.has(year)));
 }
 
 /** The index of the stop that shows `year`: itself, else the nearest year (the earlier one on a tie); "today" is last. */

@@ -75,6 +75,17 @@ export function dateBadge(year: TimelineStop, count: number): TemplateResult {
     return html`<span class="badge" aria-hidden="true">${String(count)}</span>`;
 }
 
+/**
+ * The hint of a stop whose year only has map pictures, no layer: a hollow dot with its label. The label sits on the mark
+ * itself (the stops' list is hidden from assistive technology, so the slider's value text says it too).
+ */
+export function picturesMark(locale: ViewerLocale, year: TimelineStop, pictureOnly: ReadonlySet<number>): TemplateResult {
+    if (year === null || !pictureOnly.has(year)) {
+        return EMPTY;
+    }
+    return html`<span class="pictures-mark" role="img" aria-label=${translate(locale, 'timeline.picturesOnly')}></span>`;
+}
+
 /** The slider's value text: the year, and on a year with several dates how many and that Enter lists them. */
 export function datesValueText(locale: ViewerLocale, yearText: string, count: number): string {
     return count === 0 ? yearText : `${yearText}, ${translate(locale, 'timeline.datesHint', { count: String(count) })}`;

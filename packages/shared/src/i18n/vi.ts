@@ -87,6 +87,7 @@ export const vi: Messages = {
     'timeline.showOnMap': 'Hiển thị trên bản đồ: {name}',
     'timeline.opacityAll': 'Toàn bộ năm {year}',
     'timeline.datesHint': 'nhiều ngày ({count}), nhấn Enter để liệt kê',
+    'timeline.picturesOnly': 'chỉ có hình ảnh, không có lớp',
     'layers.title': 'Các lớp',
     'layers.minimize': 'Thu gọn các lớp',
     'layers.toggle': 'Hiển thị {name}',

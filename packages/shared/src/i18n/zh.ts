@@ -89,6 +89,7 @@ export const zh: Messages = {
     'timeline.showOnMap': '在地图上显示：{name}',
     'timeline.opacityAll': '{year} 全部',
     'timeline.datesHint': '多个日期 ({count})，按 Enter 键查看',
+    'timeline.picturesOnly': '仅有图片，没有图层',
     'layers.title': '图层',
     'layers.minimize': '收起图层',
     'layers.toggle': '显示：{name}',

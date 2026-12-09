@@ -89,6 +89,7 @@ export const hu: Messages = {
     'timeline.showOnMap': 'Megjelenítés a térképen: {name}',
     'timeline.opacityAll': 'Egész {year}',
     'timeline.datesHint': 'több dátum ({count}), Enterrel listázhatók',
+    'timeline.picturesOnly': 'csak képek, réteg nélkül',
     'layers.title': 'Rétegek',
     'layers.minimize': 'Rétegek összecsukása',
     'layers.toggle': '{name} megjelenítése',

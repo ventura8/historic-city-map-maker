@@ -88,6 +88,7 @@ export const id: Messages = {
     'timeline.showOnMap': 'Tampilkan di peta: {name}',
     'timeline.opacityAll': 'Semua {year}',
     'timeline.datesHint': 'beberapa tanggal ({count}), Enter untuk menampilkan daftarnya',
+    'timeline.picturesOnly': 'hanya gambar, tanpa lapisan',
     'layers.title': 'Lapisan',
     'layers.minimize': 'Ciutkan lapisan',
     'layers.toggle': 'Tampilkan {name}',

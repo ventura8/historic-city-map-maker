@@ -88,6 +88,7 @@ export const uk: Messages = {
     'timeline.showOnMap': 'Показати на мапі: {name}',
     'timeline.opacityAll': 'Весь {year}',
     'timeline.datesHint': 'кілька дат ({count}), натисніть Enter, щоб їх переглянути',
+    'timeline.picturesOnly': 'лише зображення, без шару',
     'layers.title': 'Шари',
     'layers.minimize': 'Згорнути шари',
     'layers.toggle': 'Показати {name}',

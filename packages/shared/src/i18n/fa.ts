@@ -86,6 +86,7 @@ export const fa: Messages = {
     'timeline.showOnMap': 'نمایش روی نقشه: {name}',
     'timeline.opacityAll': 'همه {year}',
     'timeline.datesHint': 'چند تاریخ ({count})، کلید Enter آن‌ها را فهرست می‌کند',
+    'timeline.picturesOnly': 'فقط تصویر، بدون لایه',
     'layers.title': 'لایه‌ها',
     'layers.minimize': 'جمع کردن لایه‌ها',
     'layers.toggle': 'نمایش {name}',

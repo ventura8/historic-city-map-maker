@@ -92,6 +92,7 @@ export const ru: Messages = {
     'timeline.showOnMap': 'Показать на карте: {name}',
     'timeline.opacityAll': 'Весь {year}',
     'timeline.datesHint': 'несколько дат ({count}), Enter отображает их',
+    'timeline.picturesOnly': 'только изображения, без слоя',
     'layers.title': 'Слои',
     'layers.minimize': 'Свернуть слои',
     'layers.toggle': 'Показать: {name}',

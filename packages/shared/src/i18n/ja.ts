@@ -91,6 +91,7 @@ export const ja: Messages = {
     'timeline.showOnMap': '地図に表示: {name}',
     'timeline.opacityAll': '{year} すべて',
     'timeline.datesHint': '複数の日付 ({count}) があります。Enterキーを押すと表示されます',
+    'timeline.picturesOnly': '画像のみ（レイヤーなし）',
     'layers.title': 'レイヤー',
     'layers.minimize': 'レイヤーを折りたたむ',
     'layers.toggle': '{name}を表示',

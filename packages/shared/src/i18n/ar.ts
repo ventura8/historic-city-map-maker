@@ -86,6 +86,7 @@ export const ar: Messages = {
     'timeline.showOnMap': 'إظهار على الخريطة: {name}',
     'timeline.opacityAll': 'كل {year}',
     'timeline.datesHint': 'عدة تواريخ ({count})، اضغط على "Enter" لعرضها',
+    'timeline.picturesOnly': 'صور فقط، بلا طبقة',
     'layers.title': 'الطبقات',
     'layers.minimize': 'طيّ الطبقات',
     'layers.toggle': 'إظهار {name}',

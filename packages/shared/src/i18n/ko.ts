@@ -90,6 +90,7 @@ export const ko: Messages = {
     'timeline.showOnMap': '지도에 표시: {name}',
     'timeline.opacityAll': '{year} 전체',
     'timeline.datesHint': '여러 날짜({count}), Enter를 누르면 목록이 표시됩니다',
+    'timeline.picturesOnly': '이미지만 있음, 레이어 없음',
     'layers.title': '레이어',
     'layers.minimize': '레이어 접기',
     'layers.toggle': '{name} 표시',

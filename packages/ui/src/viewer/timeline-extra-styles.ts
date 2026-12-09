@@ -42,6 +42,30 @@ export const timelineExtraStyles = css`
     }
 
     /*
+     * A year with only map pictures and no layer: a hollow dot (an outline, no fill; a layer year's is solid) above its
+     * label lying, at the lane's end standing; a hint for the eye, a press through it lands on the year's point.
+     */
+    .pictures-mark {
+        position: absolute;
+        box-sizing: border-box;
+        inline-size: 8px;
+        block-size: 8px;
+        border: 2px solid var(--md-sys-color-outline, LinkText);
+        border-radius: 50%;
+        background: transparent;
+        inset-block-start: -6px;
+        inset-inline-start: 50%;
+        transform: translateX(var(--hcm-x));
+        pointer-events: none;
+    }
+
+    :host([orientation='vertical']) .pictures-mark {
+        inset-block-start: 50%;
+        inset-inline: auto -6px;
+        transform: translateY(-50%);
+    }
+
+    /*
      * The scroll hint's buttons: 48 px targets over each edge with years beyond (its fade), an arrow over the
      * furthest year hidden that way; lying, on the rail and the labels' row at either end; standing, at the top and
      * the bottom of the card.

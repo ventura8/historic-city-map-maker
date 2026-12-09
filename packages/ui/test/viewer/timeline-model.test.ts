@@ -1,7 +1,14 @@
-import { PHOTO_YEAR_WINDOW } from '@hcm/shared';
+import { PHOTO_YEAR_WINDOW, type UnplacedPhoto } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
-import { photosNearYear, stopIndex, timelineDensity, timelineStops, YEAR_GAP_PX } from '../../src/viewer/timeline-model.js';
+import {
+    pictureOnlyYears,
+    photosNearYear,
+    stopIndex,
+    timelineDensity,
+    timelineStops,
+    YEAR_GAP_PX,
+} from '../../src/viewer/timeline-model.js';
 
 describe('timelineStops', () => {
     it('happyPath_layerYearsAscendingWithoutDuplicatesThenToday', () => {
@@ -15,6 +22,23 @@ describe('timelineStops', () => {
 
     it('badPath_noLayersLeavesOnlyToday', () => {
         expect(timelineStops([])).toEqual([null]);
+    });
+});
+
+describe('pictureOnlyYears', () => {
+    const picture = (year?: number, yearEnd?: number): UnplacedPhoto => ({ id: 'p', kind: 'map', year, yearEnd }) as UnplacedPhoto;
+
+    it('happyPath_aYearWithPicturesAndNoLayerIsPicturesOnly', () => {
+        expect([...pictureOnlyYears([{ year: 1966 }], [picture(1950), picture(1966)])]).toEqual([1950]);
+    });
+
+    it('happyPath_aRangeCoversEveryYearWithoutALayer', () => {
+        expect([...pictureOnlyYears([{ year: 1951 }], [picture(1950, 1952)])]).toEqual([1950, 1952]);
+    });
+
+    it('badPath_undatedPicturesAndNoPicturesMarkNothing', () => {
+        expect(pictureOnlyYears([{ year: 1966 }], [picture()]).size).toBe(0);
+        expect(pictureOnlyYears([], []).size).toBe(0);
     });
 });
 

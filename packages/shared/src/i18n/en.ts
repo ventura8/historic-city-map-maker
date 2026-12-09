@@ -85,6 +85,7 @@ export const en: Messages = {
     'timeline.showOnMap': 'Show on the map: {name}',
     'timeline.opacityAll': 'All of {year}',
     'timeline.datesHint': 'several dates ({count}), Enter lists them',
+    'timeline.picturesOnly': 'only pictures, no layer',
     'layers.title': 'Layers',
     'layers.minimize': 'Collapse layers',
     'layers.toggle': 'Show {name}',

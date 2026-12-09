@@ -89,6 +89,7 @@ export const es: Messages = {
     'timeline.showOnMap': 'Mostrar en el mapa: {name}',
     'timeline.opacityAll': 'Todo {year}',
     'timeline.datesHint': 'varias fechas ({count}), Enter las muestra',
+    'timeline.picturesOnly': 'solo imágenes, sin capa',
     'layers.title': 'Capas',
     'layers.minimize': 'Contraer las capas',
     'layers.toggle': 'Mostrar {name}',

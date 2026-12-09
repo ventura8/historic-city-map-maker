@@ -88,6 +88,7 @@ export const tr: Messages = {
     'timeline.showOnMap': 'Haritada göster: {name}',
     'timeline.opacityAll': '{year} tümü',
     'timeline.datesHint': 'çeşitli tarihler ({count}), Enter bunları listeler',
+    'timeline.picturesOnly': 'yalnızca görseller, katman yok',
     'layers.title': 'Katmanlar',
     'layers.minimize': 'Katmanları daralt',
     'layers.toggle': 'Göster: {name}',

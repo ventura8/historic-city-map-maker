@@ -3,7 +3,7 @@ import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 
 import { cssProperties } from '../components/css-properties.js';
-import { countOf, dateBadge, datesOpenEvent } from './timeline-dates.js';
+import { countOf, dateBadge, datesOpenEvent, picturesMark } from './timeline-dates.js';
 import { edgeButtons } from './timeline-edges.js';
 import { stopIndex, YEAR_GAP_PX, timelineDensity, type TimelineStop } from './timeline-model.js';
 import { wheelAlong } from './timeline-pan.js';
@@ -280,7 +280,7 @@ export class HcmTimeline extends TimelineProperties {
         const position = { '--hcm-stop': `${String(this.percent(stopAt))}%` };
         return html`<li class=${classMap(classes)} ${cssProperties(position)}>
             <span class="label">${this.shortLabel(stop)}</span>
-            ${stopAt === selected ? '' : this.#badge(stop)}
+            ${stopAt === selected ? '' : this.#badge(stop)}${picturesMark(this.locale, stop, this.pictureOnly)}
         </li>`;
     }
 

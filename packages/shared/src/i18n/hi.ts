@@ -85,6 +85,7 @@ export const hi: Messages = {
     'timeline.showOnMap': 'मानचित्र पर दिखाएँ: {name}',
     'timeline.opacityAll': '{year} की सभी परतें',
     'timeline.datesHint': 'कई तिथियाँ ({count}), एंटर उन्हें दिखाता है',
+    'timeline.picturesOnly': 'केवल चित्र, कोई परत नहीं',
     'layers.title': 'परतें',
     'layers.minimize': 'परतें समेटें',
     'layers.toggle': '{name} दिखाएँ',

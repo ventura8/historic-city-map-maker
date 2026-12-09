@@ -96,6 +96,7 @@ export const fr: Messages = {
     'timeline.showOnMap': 'Afficher sur la carte : {name}',
     'timeline.opacityAll': 'Tout {year}',
     'timeline.datesHint': 'plusieurs dates ({count}), appuyez sur Entrée pour les afficher',
+    'timeline.picturesOnly': 'uniquement des images, sans calque',
     'layers.title': 'Calques',
     'layers.minimize': 'Réduire les calques',
     'layers.toggle': 'Afficher {name}',

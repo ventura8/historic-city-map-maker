@@ -92,6 +92,7 @@ export const de: Messages = {
     'timeline.showOnMap': 'Auf der Karte zeigen: {name}',
     'timeline.opacityAll': 'Ganz {year}',
     'timeline.datesHint': 'mehrere Daten ({count}), mit „Enter“ werden diese angezeigt',
+    'timeline.picturesOnly': 'nur Bilder, keine Ebene',
     'layers.title': 'Ebenen',
     'layers.minimize': 'Ebenen einklappen',
     'layers.toggle': 'Zeige {name}',

@@ -85,6 +85,7 @@ export const ur: Messages = {
     'timeline.showOnMap': 'نقشے پر دکھائیں: {name}',
     'timeline.opacityAll': '{year} کا مکمل دور',
     'timeline.datesHint': 'کئی تاریخیں ({count})، فہرست کے لیے Enter دبائیں',
+    'timeline.picturesOnly': 'صرف تصاویر، کوئی پرت نہیں',
     'layers.title': 'تہیں',
     'layers.minimize': 'تہیں سمیٹیں',
     'layers.toggle': '{name} دکھائیں',

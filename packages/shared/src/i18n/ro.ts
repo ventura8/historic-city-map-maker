@@ -90,6 +90,7 @@ export const ro = {
     'timeline.showOnMap': 'Arată pe hartă: {name}',
     'timeline.opacityAll': 'Toate straturile din {year}',
     'timeline.datesHint': 'mai multe date ({count}), Enter le arată',
+    'timeline.picturesOnly': 'doar imagini de hartă, fără strat',
     'layers.title': 'Straturi',
     'layers.minimize': 'Restrânge straturile',
     'layers.toggle': 'Afișează {name}',
