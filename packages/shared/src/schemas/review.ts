@@ -32,8 +32,11 @@ export type RequestableRole = (typeof REQUESTABLE_ROLES)[number];
 export const REVIEW_STATUSES = ['pending', 'approved', 'refused'] as const;
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 
-/** The longest credit name, a reason and a reviewer's note. */
-export const MAX_CREDIT = 100;
+/**
+ * The longest credit name (a photo's, a place's or a story's), a reason and a reviewer's note. The credit matches a layer's
+ * author and source (200, `layerRightsSchema`), so a layer's credit copied onto a photo fits; `firestore.rules` says the same.
+ */
+export const MAX_CREDIT = 200;
 export const MAX_REASON = 1000;
 export const MAX_REVIEW_NOTE = 500;
 

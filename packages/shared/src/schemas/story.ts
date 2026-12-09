@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { storyRejectedLinks } from '../text/story.js';
 import { coded, idSchema, localizedPartial, plainText, validYearSpan, yearSchema } from './primitives.js';
+import { MAX_CREDIT } from './review.js';
 
 /** Stories one manifest may list. */
 export const MAX_STORIES = 1000;
@@ -39,7 +40,7 @@ export const storySchema = z
         ...storyFields,
         body: localizedStorySchema,
         /** M13: the name its contributor asked to be credited under. */
-        credit: plainText(100).optional(),
+        credit: plainText(MAX_CREDIT).optional(),
     })
     .refine(validYearSpan, coded('validation.yearRange', ['yearEnd']));
 

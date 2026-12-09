@@ -139,6 +139,7 @@ describe('create', () => {
         ['a month within a range of one year', { year: 1936, yearEnd: 1936, month: 12, day: 31 }],
         ['29 February of a leap year', { year: 1936, yearEnd: deleted(), month: 2, day: 29 }],
         ['29 February of a century divisible by 400', { year: 2000, yearEnd: deleted(), month: 2, day: 29 }],
+        ["a credit of 200 characters, as long as a layer's author @S-A30-HAPPY-CREDIT-LENGTH", { credit: 'x'.repeat(200) }],
     ])('happyPath_adminCreatesAPhotoWith_%s', async (_label, changes) => {
         expect(await create(changes)).toBe('allow');
     });
@@ -161,6 +162,7 @@ describe('create', () => {
         ['a title in another language', { title: { ro: 'Piața Romană', fr: 'Place Romaine' } }],
         ['a title that is not a map', { title: 'Piața Romană' }],
         ['a title over 200 characters', { title: { ro: 'x'.repeat(201) } }],
+        ['a credit over 200 characters @S-A30-BAD-CREDIT-TOO-LONG', { credit: 'x'.repeat(201) }],
         ['a blank title', { title: { ro: ' \n\t ' } }],
         ['an empty English title', { title: { ro: 'Piața Romană', en: '' } }],
         ['an English description over 5000 characters', { description: { ro: 'Vedere.', en: 'x'.repeat(5001) } }],

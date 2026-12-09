@@ -50,6 +50,7 @@ import {
 import { daySchema, monthSchema, withPhotoDate } from './photo-date.js';
 import { MAX_STORIES, storySchema } from './story.js';
 import { wikipediaRefSchema } from './wikipedia.js';
+import { MAX_CREDIT } from './review.js';
 
 /** The `version` every v1 manifest carries; a different value is refused before validation. */
 export const MANIFEST_VERSION = 1;
@@ -296,7 +297,7 @@ const photoFields = {
     rightsReview: z.boolean().optional(),
     source: photoSourceSchema.optional(),
     /** M13: the name its contributor asked to be credited under. */
-    credit: plainText(100).optional(),
+    credit: plainText(MAX_CREDIT).optional(),
     links: z.array(linkSchema).max(MAX_LINKS),
     image: photoImageSchema,
     /** The improved and colorized versions; absent on a photo that has only its original. */

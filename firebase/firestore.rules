@@ -387,7 +387,7 @@ service cloud.firestore {
                 && data.get('sourceUrl', 'https://x').matches(httpsUrl())
                 && data.get('permissionNote', 'x').matches(upTo2000())
                 && data.get('legacyId', 'x').matches('[\\s\\S]{1,64}')
-                && data.get('credit', 'x').matches('[\\s\\S]{1,100}')
+                && data.get('credit', 'x').matches('[\\s\\S]{1,200}')
                 && data.get('layerId', 'x').matches('[A-Za-z0-9_-]{1,40}')
                 && validVersionCredits(data.get('versionCredits', {}))
                 && validLinks(data.get('links', []))
@@ -573,7 +573,7 @@ service cloud.firestore {
                 && validLinks(data.get('links', []))
                 && data.get('photoIds', []) is list
                 && data.get('photoIds', []).size() <= 20
-                && data.get('credit', 'x').matches('[\\s\\S]{1,100}')
+                && data.get('credit', 'x').matches('[\\s\\S]{1,200}')
                 // M27: the layer the place was traced on.
                 && isId(data.get('sourceLayer', 'x'))
                 // A sub-group of the category (bridges, lakes…; 2026-11-22).
@@ -608,7 +608,7 @@ service cloud.firestore {
                 && data.get('photoIds', []).size() <= 20
                 && data.get('poiIds', []) is list
                 && data.get('poiIds', []).size() <= 20
-                && data.get('credit', 'x').matches('[\\s\\S]{1,100}')
+                && data.get('credit', 'x').matches('[\\s\\S]{1,200}')
                 // M27: the layer the place was traced on.
                 && isId(data.get('sourceLayer', 'x'))
                 && data.published is bool

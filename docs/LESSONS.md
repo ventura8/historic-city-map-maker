@@ -5413,3 +5413,10 @@ The owner found that `plan-cadastral-centru-1962-nord` was public with **Licence
 - Cause: `poiSchema` and `poiDocSchema` had no `featured` boolean field, so the place editor had no switch and the manifest carried no explicit flag.
 - Fix: optional `featured` boolean on `poiSchema`, `poiDocSchema`, `CLIENT_WRITES.poi`, `firestore.rules`, `MANIFEST_FIELDS.poi`, `poiEntry`, admin `model.ts`/`geojson.ts`/`importer.ts`, and a **Featured place** switch in `hcm-poi-editor.ts` (`featuredField`, ro+en+fr); the viewer reads `isFeaturedPoi(poi)` (`poi.featured ?? poi.facts !== undefined`) in `map-specs.ts` and `hcm-poi-detail.ts`. Rows: S-V81-HAPPY-FEATURED, S-V81-BAD-FEATURED.
 - **Do not infer an editorial flag from the presence of another field; store it explicitly and fall back only when absent.**
+
+### 894. A photo's credit refused a layer credit of about 150 characters (2026-12-09)
+
+- Seen (owner, 2026-12-09): a layer's credit copied onto a photo's **The name to credit** field was refused as too long.
+- Cause: the contributor credit (`MAX_CREDIT` in `packages/shared/src/schemas/review.ts`, the manifest's photo, POI and story `credit`, `firestore.rules` and the editor's `maxlength`) was 100 characters, while a layer's author and source (`layerRightsSchema`) take 200.
+- Fix: one limit, `MAX_CREDIT = 200`, used by the review, manifest, POI and story schemas and the photo editor; the three `credit` checks in `firestore.rules` say `{1,200}`. Rows: S-A30-HAPPY-CREDIT-LENGTH, S-A30-BAD-CREDIT-TOO-LONG.
+- **Give one kind of text one named limit, and check that text copied between two fields fits both.**

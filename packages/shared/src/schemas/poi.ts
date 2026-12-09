@@ -22,6 +22,7 @@ import {
     validYearSpan,
     yearSchema,
 } from './primitives.js';
+import { MAX_CREDIT } from './review.js';
 
 export const MAX_POIS = 5000;
 export const MAX_POI_CATEGORIES = 50;
@@ -145,7 +146,7 @@ export const poiSchema = z
         /** Manifest photo ids shown in the POI's detail sheet. */
         photoIds: z.array(idSchema).max(MAX_POI_PHOTOS).optional(),
         /** M13: the name its contributor asked to be credited under. */
-        credit: plainText(100).optional(),
+        credit: plainText(MAX_CREDIT).optional(),
         /** M27: the id of the manifest layer the POI was traced on (a disappeared street seen on the map of 1911). */
         sourceLayer: idSchema.optional(),
         /**

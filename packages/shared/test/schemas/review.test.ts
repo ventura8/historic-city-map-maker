@@ -1,6 +1,7 @@
 /** M13's documents and manifest additions (`docs/research/M13-roles.md` §§2, 5, 6). */
 import {
     isReviewCleared,
+    MAX_CREDIT,
     notificationAudience,
     photoDocSchema,
     suggestionSubmitRequestSchema,
@@ -28,6 +29,17 @@ describe('photoDocSchema: a photo with no place', () => {
         ['field of view', { fov: 60 }],
     ])('badPath_aimingItIsMeaningless_%s', (_name, field) => {
         expect(validate(photoDocSchema, { ...PHOTO, ...field }).ok).toBe(false);
+    });
+
+    it('happyPath_aCreditAsLongAsALayersAuthorFits @S-A30-HAPPY-CREDIT-LENGTH', () => {
+        // a layer's author and source take 200 characters (layerRightsSchema): its credit copied onto a photo fits
+        expect(MAX_CREDIT).toBe(200);
+        expect(validate(photoDocSchema, { ...PHOTO, credit: 'x'.repeat(150) }).ok).toBe(true);
+        expect(validate(photoDocSchema, { ...PHOTO, credit: 'x'.repeat(MAX_CREDIT) }).ok).toBe(true);
+    });
+
+    it('badPath_aCreditOver200CharactersIsRefused @S-A30-BAD-CREDIT-TOO-LONG', () => {
+        expect(validate(photoDocSchema, { ...PHOTO, credit: 'x'.repeat(MAX_CREDIT + 1) }).ok).toBe(false);
     });
 
     it('happyPath_aimingAPlacedOneIsFine', () => {

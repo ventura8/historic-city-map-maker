@@ -4,7 +4,7 @@
  * publishing (Published, with why it cannot be switched on yet, and Rights to check). Each change is a patch of the
  * draft; nothing is written until Save.
  */
-import { PHOTO_KINDS, type FirestoreLicense, type UiLocale, type ValidationIssue } from '@hcm/shared';
+import { MAX_CREDIT, PHOTO_KINDS, type FirestoreLicense, type UiLocale, type ValidationIssue } from '@hcm/shared';
 import { html, nothing, type TemplateResult } from 'lit';
 
 import type { AssistActionsPort, AssistViewPort } from '../assist/assist-port.js';
@@ -231,7 +231,7 @@ export function datesSection(input: SectionInput): TemplateResult {
 
 type CreditField = 'author' | 'rightsHolder' | 'sourceLabel' | 'sourceUrl' | 'permissionNote' | 'credit';
 
-const CREDIT_MAX: Partial<Record<CreditField, number>> = { sourceUrl: 2048, permissionNote: 2000, credit: 100 };
+const CREDIT_MAX: Partial<Record<CreditField, number>> = { sourceUrl: 2048, permissionNote: 2000, credit: MAX_CREDIT };
 
 /** The source's name says what it does at the field, where a screen reader hears it. */
 function creditHint(locale: SectionInput['locale'], field: CreditField): { readonly hint?: string } {

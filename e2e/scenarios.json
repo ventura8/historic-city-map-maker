@@ -10276,6 +10276,28 @@
             "notes": "Milestone M2c (docs/research/M2c-interfaces.md §5.6; owner: photos and pois)."
         },
         {
+            "id": "S-A30-HAPPY-CREDIT-LENGTH",
+            "behaviour": "A30",
+            "area": "admin",
+            "path": "happy",
+            "title": "A photo's credit as long as a layer credit saves",
+            "asserts": "a credit of about 150 characters (a layer's author and source take 200) typed in the photo editor -> Save -> the photo document carries it whole; the schema, the rules and the field all allow 200 (MAX_CREDIT)",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Owner 2026-12-09 (a 150-character layer credit was refused). Tests: e2e/admin/specs/photos/credit-length.spec.ts, packages/shared/test/schemas/review.test.ts, firebase/rules-tests/test/photos.test.ts."
+        },
+        {
+            "id": "S-A30-BAD-CREDIT-TOO-LONG",
+            "behaviour": "A30",
+            "area": "admin",
+            "path": "bad",
+            "title": "A credit over 200 characters stops at the field instead of failing the save",
+            "asserts": "230 characters typed -> the field keeps 200 and that saves; a client write over 200 is denied by the rules and refused by photoDocSchema",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Owner 2026-12-09. Tests: e2e/admin/specs/photos/credit-length.spec.ts, packages/shared/test/schemas/review.test.ts, firebase/rules-tests/test/photos.test.ts."
+        },
+        {
             "id": "S-A30-HAPPY-PHOTO-DEFAULTS",
             "behaviour": "A30",
             "area": "admin",

@@ -559,7 +559,7 @@ M17 ([research/M17-stories.md](research/M17-stories.md) §4): a city's stories, 
 | `yearStart?`, `yearEnd?` | integer | 1500 to 2100, never inverted |
 | `photoIds?` | string[] | at most 20 ids of `photos[]` or `unplaced[]`; the first is the story's cover in the list |
 | `poiIds?` | string[] | at most 20 ids of `pois[]` |
-| `credit?` | string | the contributor's credit name, at most 100 characters |
+| `credit?` | string | the contributor's credit name, at most 200 characters (`MAX_CREDIT`, as long as a layer's author) |
 
 At most 1,000 stories. Nothing in a story is rendered as HTML: the engine parses the text into paragraphs and figures (`parseStory` of `@hcm/shared`) and renders them with its own templates.
 
