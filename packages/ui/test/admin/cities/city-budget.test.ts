@@ -125,8 +125,10 @@ describe('the city budget card', () => {
 
     it('happyPath_savingDisablesBothActions', () => {
         const { root } = draw(sectionOf({ draft: { rasterJobsPerDay: '5' }, saving: true }));
+        const buttons = deepAll(root, 'hcm-button');
 
-        expect(deepAll(root, 'hcm-button').every((button) => button.hasAttribute('disabled'))).toBe(true);
+        expect(buttons).toHaveLength(2);
+        expect(buttons.every((button) => button.hasAttribute('disabled'))).toBe(true);
     });
 
     it('badPath_nullIntentsIgnoresInputSaveDiscardAndRetry', async () => {
