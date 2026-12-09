@@ -27645,6 +27645,28 @@
             "notes": "Tests: functions/test/publish/assemble.test.ts, packages/shared/test/overlays/place-media.test.ts, packages/ui/test/viewer/hcm-map-viewer.test.ts."
         },
         {
+            "id": "S-V80-HAPPY-PLAN-REOPEN-OPAQUE",
+            "behaviour": "V80",
+            "area": "viewer",
+            "path": "happy",
+            "title": "A plan dragged to 0 and closed reopens at its default opacity",
+            "asserts": "the plan's slider at 0, the place closed and the plan shown again -> the slider is back at its first value and the plan is drawn",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "2026-12-09, review of 513c24975 (lesson 912). Tests: e2e/specs/viewer/place-plan.spec.ts; packages/engine/test/core/deep-link-places.test.ts, packages/shared/test/overlays/model.test.ts."
+        },
+        {
+            "id": "S-V80-BAD-PLAN-REOPEN-DIMMED",
+            "behaviour": "V80",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A plan dimmed to a value of its own keeps it when shown again",
+            "asserts": "the slider at 1 %, the place closed and the plan shown again -> the slider still says 1",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "2026-12-09, review of 513c24975 (lesson 912). Tests: e2e/specs/viewer/place-plan.spec.ts; packages/engine/test/core/deep-link-places.test.ts, packages/shared/test/overlays/model.test.ts."
+        },
+        {
             "id": "S-A198-HAPPY-PHOTO-PLACES",
             "behaviour": "A198",
             "area": "admin",

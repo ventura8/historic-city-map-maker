@@ -179,6 +179,15 @@ export function withVisibleOpaque(overlays: readonly Overlay[]): readonly Overla
     );
 }
 
+/**
+ * A place plan opened at opacity 0 takes its default (85 % when that is 0 too), as a layer switched on does
+ * (`withVisibleOpaque`): a plan dragged to 0 and closed must not reopen invisible. Unchanged list otherwise.
+ */
+export function withOpaquePlan(overlays: readonly Overlay[], planId: string): readonly Overlay[] {
+    const shown = findOverlay(withVisibleOpaque(withOverlayVisibility(overlays, planId, true)), planId);
+    return shown === undefined ? overlays : withOverlayOpacity(overlays, planId, shown.opacity);
+}
+
 /** Every overlay back at its manifest defaults (the admin's "reset", the viewer's new manifest). */
 export function resetOverlays(overlays: readonly Overlay[]): readonly Overlay[] {
     // Every sub-group is shown again too: the defaults hide none (`hiddenGroups` left out, as a fresh overlay has it).

@@ -10,6 +10,7 @@ import {
     resetOverlays,
     withHashOpacity,
     withOverlayOpacity,
+    withOpaquePlan,
     withOverlayVisibility,
     type Overlay,
 } from '../../src/overlays/model.js';
@@ -221,5 +222,21 @@ describe('URL hash opacities', () => {
 
         expect(hash).toBe('#op=kh4-1966-b:40,strazi:20');
         expect(withHashOpacity(sample(), decodeHash(hash, { minZoom: 0, maxZoom: 22, overlayIds: known }))).toEqual(changed);
+    });
+});
+
+describe('withOpaquePlan', () => {
+    it('happyPath_aPlanAtZeroTakesItsDefaultOr85Percent', () => {
+        const zero = withOverlayOpacity(sample(), 'kh9-1980', 0);
+        expect(findOverlay(withOpaquePlan(zero, 'kh9-1980'), 'kh9-1980')?.opacity).toBe(0.5);
+        const noDefault = zero.map((overlay) => (overlay.id === 'kh9-1980' ? { ...overlay, defaultOpacity: 0 } : overlay));
+        expect(findOverlay(withOpaquePlan(noDefault, 'kh9-1980'), 'kh9-1980')?.opacity).toBeCloseTo(0.85, 9);
+    });
+
+    it('badPath_aVisiblePlanOrAnUnknownIdLeavesTheListAsItIs', () => {
+        const dimmed = withOverlayOpacity(sample(), 'kh9-1980', 0.3);
+        expect(withOpaquePlan(dimmed, 'kh9-1980')).toBe(dimmed);
+        expect(withOpaquePlan(dimmed, 'missing')).toBe(dimmed);
+        expect(findOverlay(withOpaquePlan(dimmed, 'kh9-1980'), 'kh9-1980')?.visible).toBe(false);
     });
 });

@@ -5449,3 +5449,10 @@ A plan can share a year with a citywide layer. Filter the layers themselves befo
 - Cause: Ubuntu's default `mkdir` is now uutils coreutils (Rust), which checks for the folder and then creates it, so two racing `mkdir`s can both succeed (541 of 1000 bare races on the PC's ext4, 0 with GNU `mkdir`). `scripts/ci/e2e-split.sh` took a host with `mkdir -- "$lock"`, so two splits could both use the NUC's `hcm-ci` folder.
 - Fix: the split's lock is a file bash creates itself, `(set -C; echo $$ >"$lock")` (noclobber opens it with `O_EXCL`); `scripts/ci/tests/test_e2e_split.py` runs the remote script with a `mkdir` that always succeeds first on `PATH`, so the race shows on every machine.
 - **Never take a lock from an external program's exit code: use bash's noclobber, `flock`, or an `O_EXCL` open.**
+
+### 912. A place plan dragged to 0 reopened invisible (2026-12-09)
+
+- Seen: in review of the place plans (513c24975), the plan's slider at 0, the card closed and the plan shown again: the slider said 0 and the map drew nothing.
+- Cause: a plan is drawn from the place card (`overlaysWithPlan`), outside the layer switch that brings a layer at 0 back to its default (`withVisibleOpaque`), so its 0 stayed.
+- Fix: `openPlan` (`packages/engine/src/core/state.ts`) passes the plan through `withOpaquePlan` (`packages/shared/src/overlays/model.ts`): at 0 it takes its default, 85 % when that is 0 too; a plan dimmed to a value of its own keeps it. Rows S-V80-HAPPY-PLAN-REOPEN-OPAQUE, S-V80-BAD-PLAN-REOPEN-DIMMED.
+- **Every path that shows a layer, a plan included, goes through the "never shown invisible" rule.**

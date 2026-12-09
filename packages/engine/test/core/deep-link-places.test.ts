@@ -1,4 +1,4 @@
-import { decodeHash, timelineLayers } from '@hcm/shared';
+import { decodeHash, findOverlay, timelineLayers, withOverlayOpacity } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import { displayedOverlays, initialState, withFrontLayer, withManifest, withYear } from '../../src/core/state.js';
@@ -78,5 +78,17 @@ describe('place plan links', () => {
         expect(state.year).toBeNull();
         expect(visible(state)).not.toContain('plan');
         expect(withFrontLayer({ ...ready, selectedPoiId: 'other' }, 'plan').planId).toBeUndefined();
+    });
+
+    it('happyPath_aPlanDraggedToZeroReopensAtItsDefaultOpacity', () => {
+        const atZero = { ...ready, overlays: withOverlayOpacity(ready.overlays, 'plan', 0) };
+        const open = withFrontLayer(atZero, 'plan');
+        expect(open.planId).toBe('plan');
+        expect(findOverlay(open.overlays, 'plan')?.opacity).toBe(findOverlay(ready.overlays, 'plan')?.defaultOpacity);
+    });
+
+    it('badPath_aPlanAtAnOpacityOfItsOwnKeepsIt', () => {
+        const dimmed = { ...ready, overlays: withOverlayOpacity(ready.overlays, 'plan', 0.4) };
+        expect(findOverlay(withFrontLayer(dimmed, 'plan').overlays, 'plan')?.opacity).toBeCloseTo(0.4, 9);
     });
 });

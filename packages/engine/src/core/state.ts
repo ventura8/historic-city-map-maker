@@ -13,6 +13,7 @@ import {
     overlaysWithPlan,
     wikipediaArticleOf,
     withOverlayVisibility,
+    withOpaquePlan,
     type LngLat,
     type ViewerLocale,
     type Manifest,
@@ -250,7 +251,15 @@ export function withYear(state: ViewerState, year: number | null): ViewerState {
 export function openPlan(state: ViewerState, id: string, owners: readonly string[]): ViewerState {
     const owner = state.selectedPoiId ?? owners[0];
     return owner !== undefined && owners.includes(owner)
-        ? { ...state, selectedPoiId: owner, selectedPhotoId: null, lightbox: false, sheet: 'poi', planId: id }
+        ? {
+              ...state,
+              overlays: withOpaquePlan(state.overlays, id),
+              selectedPoiId: owner,
+              selectedPhotoId: null,
+              lightbox: false,
+              sheet: 'poi',
+              planId: id,
+          }
         : state;
 }
 
