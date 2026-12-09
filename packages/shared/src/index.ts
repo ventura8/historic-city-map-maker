@@ -54,12 +54,11 @@ export {
 export * from './schemas/review.js';
 export { REVIEW_ROLES, STAFF_ROLES, isContributorOnly, isReviewRole, isStaffRole, strongerRole } from './schemas/city-roles.js';
 export { PHOTO_LOCATION_SLACK_DEG } from './schemas/manifest-rules.js';
-export { GEOMETRY_TYPES, MAX_GEOMETRY_VERTICES, MAX_POLYGON_RINGS, geometryDocSchema, geometryFromDoc } from './schemas/geometry.js';
-export { geometryPositions, geometrySchema, geometryToDoc } from './schemas/geometry.js';
-export type { Geometry, GeometryDoc, GeometryType } from './schemas/geometry.js';
+export * from './schemas/geometry.js';
 export {
     DEFAULT_POI_ICON,
     ICON_NAME_PATTERN,
+    MAX_EXTRA_CATEGORIES,
     MAX_POIS,
     MAX_POI_CATEGORIES,
     MAX_POI_PHOTOS,

@@ -558,6 +558,8 @@ service cloud.firestore {
 
         function validPoi(data) {
             return isId(data.category)
+                && data.get('extraCategories', []) is list
+                && data.get('extraCategories', []).size() <= 10
                 && validGeometry(data.geometry)
                 && titled(data.title, '[\\s\\S]{1,200}')
                 && (!('currentName' in data) || titled(data.currentName, '[\\s\\S]{1,200}'))
@@ -810,7 +812,7 @@ service cloud.firestore {
                 allow create: if (isCityMember(city) ? !('reviewStatus' in request.resource.data)
                         : (isCityUploader(city) && request.resource.data.get('reviewStatus', '') == 'pending'))
                     && isId(poi)
-                    && request.resource.data.keys().hasOnly(['category', 'geometry', 'title', 'currentName', 'description', 'yearStart', 'yearEnd',
+                    && request.resource.data.keys().hasOnly(['category', 'extraCategories', 'geometry', 'title', 'currentName', 'description', 'yearStart', 'yearEnd',
                         'yearSeen', 'links', 'photoIds', 'published', 'credit', 'sourceLayer', 'group', 'facts', 'reviewStatus', 'createdAt', 'createdBy',
                         'updatedBy', 'updatedAt'])
                     && validPoi(request.resource.data)
@@ -821,7 +823,7 @@ service cloud.firestore {
                         ? publishedStaysTheServers()
                         : (isCityUploader(city) && ownItem(resource.data) && resource.data.get('reviewStatus', '') == 'pending'
                             && !('published' in changedKeys())))
-                    && changedKeys().hasOnly(['category', 'geometry', 'title', 'currentName', 'description', 'yearStart', 'yearEnd', 'yearSeen',
+                    && changedKeys().hasOnly(['category', 'extraCategories', 'geometry', 'title', 'currentName', 'description', 'yearStart', 'yearEnd', 'yearSeen',
                         'links', 'photoIds', 'published', 'credit', 'sourceLayer', 'group', 'facts', 'updatedBy', 'updatedAt'])
                     && validPoi(request.resource.data)
                     && yearsInRange(request.resource.data);

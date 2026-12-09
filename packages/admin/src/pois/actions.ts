@@ -8,6 +8,7 @@ import { FIRESTORE_PATHS } from '@hcm/shared';
 import type { ContentServices, WriteOutcome } from '../content/services.js';
 import { runBulk, type BulkAction } from './bulk.js';
 import type { PlaceEditor } from './editor.js';
+import { mergePlaceInto } from './merge.js';
 import type { CategoryItem, PoiItem } from './model.js';
 import { everyPlace, WRITE_FAILURES, type WriteFailure } from './places.js';
 import { addStarterCategories } from './starter.js';
@@ -71,6 +72,33 @@ export class PlaceActions {
             this.#services.local.set(LAST_CATEGORY_KEY, category);
         }
         this.#services.notify({ key: 'adminContent.pois.saved' });
+        return outcome;
+    }
+
+    /** Merges the open place's draft into `target`, moving photos and media and keeping both categories. */
+    async merge(editor: PlaceEditor, target: PoiItem, merged: () => void): Promise<WriteOutcome | null> {
+        const draft = editor.state.draft;
+        if (draft === null) {
+            return null;
+        }
+        this.#busy(true);
+        const outcome = await mergePlaceInto({
+            store: this.#services.store,
+            clock: this.#services.clock,
+            cityId: this.#services.cityId,
+            sourceId: editor.id,
+            sourceIsNew: draft.isNew,
+            sourceVersion: versionOf(draft.base),
+            sourceValue: draft.value,
+            target,
+        });
+        this.#busy(false);
+        if (outcome.ok) {
+            merged();
+            this.#services.notify({ key: 'adminContent.pois.duplicate.merged' });
+        } else {
+            this.refused(outcome.reason);
+        }
         return outcome;
     }
 

@@ -33,6 +33,8 @@ export interface PoiLinkPort {
 
 export interface PoiValuePort {
     readonly category: string;
+    /** Additional category ids kept when two places at the same spot are merged. */
+    readonly extraCategories?: readonly string[];
     readonly geometry: PoiGeometryPort | null;
     readonly title: PoiTextPort;
     readonly description?: PoiTextPort;
@@ -150,6 +152,14 @@ interface PoisFilterPort {
     readonly search: string;
 }
 
+/** A nearby place with the same or very similar name found on Save. */
+export interface DuplicatePlacePort {
+    readonly id: string;
+    readonly title: PoiTextPort;
+    readonly category: string;
+    readonly distanceM: number;
+}
+
 export interface PoisViewState {
     readonly filter: PoisFilterPort;
     readonly list: ListStatePort<PoiItemPort>;
@@ -173,6 +183,8 @@ export interface PoisViewState {
     readonly traceLayers: readonly TraceLayerPort[];
     /** M27: the traced-on map's opacity under the drawing, in percent. */
     readonly traceOpacity: number;
+    /** A nearby place with the same or very similar name found on Save, waiting for the admin's choice. */
+    readonly duplicate?: DuplicatePlacePort | null;
 }
 
 export type VertexEditPort =
@@ -206,6 +218,9 @@ export interface PoisIntentsPort extends AssistActionsPort {
     addAtCentre(): boolean;
     undoLastVertex(): boolean;
     save(): Promise<unknown>;
+    saveAnyway?(): Promise<unknown>;
+    mergeDuplicate?(): Promise<{ readonly ok: boolean } | null>;
+    dismissDuplicate?(): void;
     discard(): void;
     keepMine(): void;
     takeTheirs(): void;

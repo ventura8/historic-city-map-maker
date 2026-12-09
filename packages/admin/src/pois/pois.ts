@@ -24,6 +24,7 @@ import { ownerOnlyOf, type WriteOutcome } from '../content/services.js';
 import { Store } from '../state/store.js';
 import { LAST_CATEGORY_KEY, PlaceActions } from './actions.js';
 import type { BulkAction } from './bulk.js';
+import { DuplicateFlow } from './duplicate-flow.js';
 import type { PoiContext } from './draft.js';
 import { placeAssists, pointDrawn } from './assists.js';
 import { PlaceEditor, type PlaceEditorState } from './editor.js';
@@ -67,6 +68,7 @@ class PoisStore implements AreaStore<PoisState, PoisIntents> {
     readonly #map: PoisMap;
     readonly #importer: Importer;
     readonly #actions: PlaceActions;
+    readonly #duplicates: DuplicateFlow;
     readonly #assists: EditorAssists;
     readonly #trace: TraceLayers;
     /** New places not opened yet (Add place, then the page opens its address). */
@@ -121,6 +123,7 @@ class PoisStore implements AreaStore<PoisState, PoisIntents> {
         this.#actions = new PlaceActions(services, (patch) => {
             this.#cell.update(patch);
         });
+        this.#duplicates = new DuplicateFlow(this.#cell, this.#actions, () => this.#editor);
         this.#assists = placeAssists({
             ...{ services, value: () => this.#cell.state.editor?.draft?.value ?? null, edit: (patch) => this.#editor?.edit(patch) },
             changed: (assist) => {
@@ -222,7 +225,7 @@ class PoisStore implements AreaStore<PoisState, PoisIntents> {
         this.#photos.stopLinked();
         this.#editor = id !== null && isId(id) ? this.#editorFor(id) : null;
         this.#categoryArrived();
-        this.#cell.update({ editor: this.#editorState(id) });
+        this.#cell.update({ editor: this.#editorState(id), duplicate: null });
         this.#targetChanged();
     }
 
@@ -327,10 +330,6 @@ class PoisStore implements AreaStore<PoisState, PoisIntents> {
         }
     }
 
-    async #save(): Promise<WriteOutcome | null> {
-        return this.#editor === null ? null : this.#actions.save(this.#editor);
-    }
-
     async #remove(): Promise<WriteOutcome | null> {
         const editor = this.#editor;
         if (editor === null || this.#cell.state.busy) {
@@ -427,7 +426,7 @@ class PoisStore implements AreaStore<PoisState, PoisIntents> {
             editVertex: (edit) => this.#editor?.editVertex(edit) === true,
             addAtCentre: () => this.#addAtCentre(),
             undoLastVertex: () => this.#editor?.undoLastVertex() === true,
-            save: () => this.#save(),
+            ...this.#duplicates.intents(),
             discard: () => this.#editor?.discard(),
             keepMine: () => this.#editor?.keepMine(),
             takeTheirs: () => this.#editor?.takeTheirs(),

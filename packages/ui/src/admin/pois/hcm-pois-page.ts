@@ -17,6 +17,7 @@ import { AreaPage } from '../editing/area-page.js';
 import { splitsAt } from '../editing/hcm-list-detail.js';
 import { EMPTY } from '../shell/empty.js';
 import { confirmDialog, importDialog, isConfirmed, moveDialog, photoPicker, type ConfirmedDialog, type PageDialog } from './poi-dialogs.js';
+import { duplicateDialog } from './poi-duplicate-dialog.js';
 import { localized, poiHistoryHref, poiText } from './poi-text.js';
 import { poiStyles } from './poi-styles.js';
 import type {
@@ -301,7 +302,23 @@ export class HcmPoisPage extends AreaPage<PoisViewState, PoisIntentsPort> {
             choose: (category) => intents?.setImportCategory(category),
             commit: () => void intents?.commitImport(),
             close: () => intents?.closeImport(),
+        })}
+        ${duplicateDialog(locale, view.duplicate, view.categories.items, {
+            open: (id) => {
+                intents?.dismissDuplicate?.();
+                this.go([id]);
+            },
+            merge: () => void this.#mergeDuplicate(view.duplicate?.id ?? ''),
+            saveAnyway: () => void intents?.saveAnyway?.(),
+            close: () => intents?.dismissDuplicate?.(),
         })}`;
+    }
+
+    async #mergeDuplicate(targetId: string): Promise<void> {
+        const outcome = await this.intents?.mergeDuplicate?.();
+        if (mergedInto(outcome, targetId)) {
+            this.go([targetId]);
+        }
     }
 
     #picker(locale: UiLocale, view: PoisViewState, close: () => void): TemplateResult {
@@ -312,6 +329,11 @@ export class HcmPoisPage extends AreaPage<PoisViewState, PoisIntentsPort> {
         const handlers = { toggle, close, more: () => this.intents?.morePhotos(), retry: () => this.intents?.retry() };
         return photoPicker(locale, this.dialog?.kind === 'photos', { photos: view.photos, chosen }, handlers);
     }
+}
+
+/** A merge that went through, into a named place. */
+function mergedInto(outcome: { readonly ok: boolean } | null | undefined, targetId: string): boolean {
+    return outcome?.ok === true && targetId !== '';
 }
 
 /** The open place's linked photos. */

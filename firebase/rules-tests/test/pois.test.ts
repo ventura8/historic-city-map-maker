@@ -285,3 +285,17 @@ describe('POI categories @S-A155-HAPPY-DISPLAY @S-A155-BAD-BLANK-CREDIT', () => 
         );
     });
 });
+
+describe('POI extra categories (A242: a merge keeps both places categories)', () => {
+    it('happyPath_adminCreatesAndMergesExtraCategories', async () => {
+        expect(await createPoi({ extraCategories: ['markets'] })).toBe('allow');
+        expect(await editPoi({ extraCategories: ['markets', 'churches'] })).toBe('allow');
+    });
+
+    it.each([
+        ['not a list', { extraCategories: 'markets' }],
+        ['more than ten', { extraCategories: Array.from({ length: 11 }, (_, index) => `c${String(index)}`) }],
+    ])('badPath_extraCategories_%s', async (_label, changes) => {
+        expect(await editPoi(changes)).toBe('deny');
+    });
+});

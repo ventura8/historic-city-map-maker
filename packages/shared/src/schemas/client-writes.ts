@@ -98,6 +98,8 @@ const LAYER_EDITABLE = [
 const POI_EDITABLE = [
     'category',
     'geometry',
+    /** Additional categories kept when merging two places at the same spot. */
+    'extraCategories',
     'title',
     /** M27: the street's current name when renamed rather than demolished. */
     'currentName',

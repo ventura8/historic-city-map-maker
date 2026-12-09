@@ -29,6 +29,16 @@ export const MAX_POI_CATEGORIES = 50;
 /** Photos one POI may show in its detail sheet (ids of manifest photos). */
 export const MAX_POI_PHOTOS = 20;
 
+/** Extra categories a merged place may also belong to beyond its primary `category`. */
+export const MAX_EXTRA_CATEGORIES = 10;
+
+/** Optional secondary categories of a place: category ids, each once. */
+export const extraCategoriesSchema = z
+    .array(idSchema)
+    .min(1)
+    .max(MAX_EXTRA_CATEGORIES)
+    .refine((ids) => new Set(ids).size === ids.length, coded('validation.duplicateId'));
+
 /**
  * Place media (`docs/research/M17-stories.md` §12, the owner 2026-11-22): the places a photo or a small-area map layer
  * belongs to (`placeIds`), at most this many each; the place's sheet lists them under Media by kind.
@@ -116,6 +126,8 @@ export const poiSchema = z
         id: idSchema,
         /** The id of one of the manifest's `poiCategories`. */
         category: idSchema,
+        /** Additional category ids kept when two places at the same spot are merged. */
+        extraCategories: extraCategoriesSchema.optional(),
         geometry: geometrySchema,
         title: localizedPartial(200),
         /** M27: the street's current name when it was renamed rather than demolished (shown alongside its historical title). */

@@ -29,7 +29,15 @@ import {
 } from './manifest.js';
 import { ARCHIVE_PLACE_METHODS, layerRightsSchema } from './imagery-archive.js';
 import { placeFactsSchema } from './place-facts.js';
-import { iconNameSchema, levelOrderSchema, MAX_POI_PHOTOS, photosOverlaySchema, placeIdsSchema, planLevelSchema } from './poi.js';
+import {
+    extraCategoriesSchema,
+    iconNameSchema,
+    levelOrderSchema,
+    MAX_POI_PHOTOS,
+    photosOverlaySchema,
+    placeIdsSchema,
+    planLevelSchema,
+} from './poi.js';
 import { heldImageSchema, reviewFields } from './review.js';
 import { localizedStorySchema, storyFields } from './story.js';
 import {
@@ -392,6 +400,8 @@ export const poiCategoryDocSchema = z.strictObject({
 export const poiDocSchema = z
     .strictObject({
         category: idSchema,
+        /** Additional category ids kept when two places at the same spot are merged. */
+        extraCategories: extraCategoriesSchema.optional(),
         geometry: geometryDocSchema,
         title: localizedPartial(200),
         /** M27: the street's current name when it was renamed rather than demolished. */

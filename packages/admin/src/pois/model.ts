@@ -25,6 +25,7 @@ import type { Stored } from '../content/services.js';
 /** The fields a place's editor changes (`CLIENT_WRITES.poi.update` without the stamp). */
 export const POI_EDITABLE = [
     'category',
+    'extraCategories',
     'geometry',
     'title',
     'description',
@@ -60,6 +61,8 @@ export interface PoiText {
 /** A place as its editor holds it; `geometry` is null until the shape of a new place is drawn. */
 export interface PoiValue {
     readonly category: string;
+    /** Additional category ids kept when two places at the same spot are merged. */
+    readonly extraCategories?: readonly string[];
     readonly geometry: Geometry | null;
     readonly title: PoiText;
     readonly description?: PoiText;
@@ -132,6 +135,7 @@ export function optional<K extends string, V>(key: K, value: V | undefined): Par
 export function valueOf(doc: PoiDoc): PoiValue {
     return {
         category: doc.category,
+        ...optional('extraCategories', doc.extraCategories),
         geometry: geometryFromDoc(doc.geometry),
         title: textOf(doc.title),
         ...optional('description', doc.description === undefined ? undefined : textOf(doc.description)),
@@ -174,8 +178,10 @@ function optionalYears(value: PoiValue): Readonly<Partial<Record<'yearStart' | '
 
 /** The Firestore fields of a place (without the stamp): the geometry without nested arrays, empty texts left out. */
 export function docFieldsOf(value: PoiValue): Readonly<Record<string, unknown>> {
+    const extras = value.extraCategories !== undefined && value.extraCategories.length > 0 ? value.extraCategories : undefined;
     return {
         category: value.category,
+        ...optional('extraCategories', extras),
         ...(value.geometry === null ? {} : { geometry: geometryToDoc(value.geometry) }),
         title: cleanText(value.title),
         ...cleanDescription(value.description),

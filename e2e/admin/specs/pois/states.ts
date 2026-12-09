@@ -40,4 +40,8 @@ export const POIS_STATES = {
         title: 'Places: a line of two positions, the map, its tools and the list of positions in one Tab round',
         visit: DRAWING,
     },
+    'pois.duplicate': {
+        title: 'Places: a place named like another within 50 m, with Open the other place, Merge into it and Save anyway (a dialog)',
+        visit: 'specs/pois/duplicate.spec.ts',
+    },
 } as const;

@@ -9,6 +9,7 @@ import type { ContentServices, WriteOutcome } from '../content/services.js';
 import { LOADING_LIST } from '../content/list.js';
 import type { AdminMapFactory } from '../map/factory.js';
 import type { BulkAction } from './bulk.js';
+import type { DuplicatePlace } from './duplicates.js';
 import type { PlaceEditorState } from './editor.js';
 import type { ImportFile, ImportState } from './importer.js';
 import type { MapStatus } from './map-session.js';
@@ -44,6 +45,8 @@ export interface PoisState {
     readonly traceLayers: readonly TraceLayerItem[];
     /** M27: the traced-on map's opacity under the drawing, in percent. */
     readonly traceOpacity: number;
+    /** A nearby place with the same or very similar name found on Save, waiting for the admin's choice. */
+    readonly duplicate: DuplicatePlace | null;
 }
 
 /** A file for the browser to save (the export). */
@@ -69,6 +72,12 @@ export interface PoisIntents extends AssistIntents {
     addAtCentre(): boolean;
     undoLastVertex(): boolean;
     save(): Promise<WriteOutcome | null>;
+    /** Saves the open place even though a similar nearby place was found. */
+    saveAnyway(): Promise<WriteOutcome | null>;
+    /** Merges the open place into the detected duplicate place, keeping both categories and moving photos/media. */
+    mergeDuplicate(): Promise<WriteOutcome | null>;
+    /** Dismisses the duplicate-place warning without saving. */
+    dismissDuplicate(): void;
     discard(): void;
     keepMine(): void;
     takeTheirs(): void;
@@ -120,5 +129,5 @@ export const INITIAL_POIS_STATE: PoisState = {
         frame: null,
     },
     ...{ selection: [], editor: null, map: 'none', clicked: null, photos: null, importing: null, busy: false, assist: NO_ASSIST },
-    ...{ linkedPhotos: [], exporting: false, traceLayers: [], traceOpacity: 100 },
+    ...{ linkedPhotos: [], exporting: false, traceLayers: [], traceOpacity: 100, duplicate: null },
 };

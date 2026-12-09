@@ -68,7 +68,7 @@ describe('places: the old maps a street is traced on', () => {
 
     it('happyPath_clearingTheChoiceRemovesTheMapAndTheField', async () => {
         const world = withLayers();
-        seedPlace(world, 'lipscani', { sourceLayer: 'corona-1968' });
+        seedPlace(world, 'lipscani', { sourceLayer: 'corona-1968', title: { ro: 'Strada Lipscani' } });
         const store = opened(world, ['lipscani']);
         store.intents.attachMap(CONTAINER);
         await settle();
@@ -81,7 +81,7 @@ describe('places: the old maps a street is traced on', () => {
 
     it('badPath_aPlaceNamingAMapThatNoLongerExistsShowsNoneAndTakesAnother @S-A154-BAD-GONE-LAYER', async () => {
         const world = withLayers();
-        seedPlace(world, 'lipscani', { sourceLayer: 'sters-1900' });
+        seedPlace(world, 'lipscani', { sourceLayer: 'sters-1900', title: { ro: 'Strada Lipscani' } });
         const store = opened(world, ['lipscani']);
         store.intents.attachMap(CONTAINER);
         await settle();

@@ -196,6 +196,12 @@ export const ro = {
     'adminContent.pois.trace.hint': 'Alege o hartă veche: apare sub desenul tău, lângă străzile de azi.',
     'adminContent.pois.field.traceOpacity': 'Opacitatea hărții vechi',
     'adminContent.pois.trace.opacityHint': 'La 100 % harta veche se vede întreagă; coboar-o ca să vezi străzile de azi.',
+    'adminContent.pois.duplicate.title': 'Există deja un loc asemănător aici',
+    'adminContent.pois.duplicate.body': '„{title}” ({category}) e la {distance} m. Deschide-l sau unește-le, păstrând ambele categorii.',
+    'adminContent.pois.duplicate.open': 'Deschide celălalt loc',
+    'adminContent.pois.duplicate.merge': 'Unește în el',
+    'adminContent.pois.duplicate.saveAnyway': 'Salvează oricum',
+    'adminContent.pois.duplicate.merged': 'Locurile au fost unite. Ambele categorii și toate fotografiile au fost păstrate.',
     // [end pois]
 } as const;
 

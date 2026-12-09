@@ -108,6 +108,7 @@ const EXPORTS = {
         'geometryToDoc',
         'DEFAULT_POI_ICON',
         'ICON_NAME_PATTERN',
+        'MAX_EXTRA_CATEGORIES',
         'MAX_POIS',
         'MAX_POI_CATEGORIES',
         'MAX_POI_PHOTOS',

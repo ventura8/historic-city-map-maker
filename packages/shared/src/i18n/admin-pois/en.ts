@@ -194,5 +194,11 @@ export const en: Readonly<Record<AdminPoisKey, string>> = {
     'adminContent.pois.trace.hint': 'Choose an old map: it shows under your drawing, beside the streets of today.',
     'adminContent.pois.field.traceOpacity': 'Old map opacity',
     'adminContent.pois.trace.opacityHint': 'At 100 % the old map shows whole; lower it to see the streets of today.',
+    'adminContent.pois.duplicate.title': 'A similar place is already here',
+    'adminContent.pois.duplicate.body': '"{title}" ({category}) is {distance} m away. Open it or merge them to keep both categories.',
+    'adminContent.pois.duplicate.open': 'Open the other place',
+    'adminContent.pois.duplicate.merge': 'Merge into it',
+    'adminContent.pois.duplicate.saveAnyway': 'Save anyway',
+    'adminContent.pois.duplicate.merged': 'Places merged. Both categories and all photos were kept.',
     // [end pois]
 };
