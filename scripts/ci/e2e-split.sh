@@ -142,15 +142,17 @@ prepare_remote() {
 set -u
 command -v docker >/dev/null && command -v rsync >/dev/null || exit 3
 lock="$1.split-lock"
-find "$lock" -maxdepth 0 -mmin +120 -exec rmdir {} + 2>/dev/null
-mkdir -- "$lock" 2>/dev/null || exit 4
+find "$lock" -maxdepth 0 -mmin +120 -exec rm -rf {} + 2>/dev/null
+# bash's noclobber opens the lock with O_EXCL; never mkdir: uutils coreutils' mkdir (Ubuntu 25.10+) checks, then creates,
+# so two splits could both take the host (docs/LESSONS.md)
+(set -C; echo $$ >"$lock") 2>/dev/null || exit 4
 mkdir -p -- "$1" && cd -- "$1" && { [ -d .git ] || git init -q; }
 REMOTE
 }
 
 release_remote() {
 	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" <<'REMOTE' || true
-rmdir -- "$1.split-lock" 2>/dev/null
+rm -rf -- "$1.split-lock" 2>/dev/null
 exit 0
 REMOTE
 	return 0

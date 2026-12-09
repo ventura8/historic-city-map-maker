@@ -454,3 +454,29 @@ def test_happy_path_a_lost_part_is_told_from_a_failed_one(tmp_path: Path, rc: st
     result = subprocess.run(["bash", "-c", command, "bash", rc, str(tmp_path), copied], capture_output=True, text=True, check=True)
 
     assert result.stdout.strip() == ("dropped" if dropped else "kept")
+
+
+def remote_script(name: str) -> str:
+    """The bash a function of e2e-split.sh sends to the host (its REMOTE heredoc)."""
+    text = SCRIPT.read_text(encoding="utf-8")
+    body = text.split(f"{name}() {{", 1)[1]
+    return body.split("<<'REMOTE'\n", 1)[1].split("\nREMOTE\n", 1)[0]
+
+
+def test_two_splits_never_both_take_a_host_even_with_a_non_exclusive_mkdir(tmp_path: Path) -> None:
+    # uutils coreutils' mkdir checks, then creates: two splits could both take the host. A mkdir that always succeeds
+    # stands in for it; the lock must not rely on it.
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    for name, body in (("docker", "exit 0"), ("rsync", "exit 0"), ("mkdir", '/bin/mkdir -p "$@"')):
+        (bin_dir / name).write_text(f"#!/usr/bin/env bash\n{body}\n", encoding="utf-8")
+        (bin_dir / name).chmod(0o755)
+    env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+    target = str(tmp_path / "hcm-ci")
+    prepare = remote_script("prepare_remote")
+    runs = [subprocess.run(["bash", "-s", "--", target], input=prepare, env=env, capture_output=True, text=True, check=False)
+            for _ in range(2)]
+    assert [r.returncode for r in runs] == [0, 4]
+    subprocess.run(["bash", "-s", "--", target], input=remote_script("release_remote"), env=env, check=True)
+    again = subprocess.run(["bash", "-s", "--", target], input=prepare, env=env, capture_output=True, text=True, check=False)
+    assert again.returncode == 0

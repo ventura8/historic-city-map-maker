@@ -5442,3 +5442,10 @@ The owner found that `plan-cadastral-centru-1962-nord` was public with **Licence
 ### 910. Place plans appeared in the city timeline (2026-12-09)
 
 A plan can share a year with a citywide layer. Filter the layers themselves before grouping years, building menus or choosing defaults. Keep the plan selection with the open place so closing it restores the underlying map.
+
+### 911. `mkdir` is not a lock on Ubuntu 25.10+ (2026-12-09)
+
+- Seen: in Tutti, two requesters both got one device's lease on the owner's PC (WSL, Ubuntu): 2 of 30 runs of the race test. The NUC and the PC run the same kind of `mkdir`.
+- Cause: Ubuntu's default `mkdir` is now uutils coreutils (Rust), which checks for the folder and then creates it, so two racing `mkdir`s can both succeed (541 of 1000 bare races on the PC's ext4, 0 with GNU `mkdir`). `scripts/ci/e2e-split.sh` took a host with `mkdir -- "$lock"`, so two splits could both use the NUC's `hcm-ci` folder.
+- Fix: the split's lock is a file bash creates itself, `(set -C; echo $$ >"$lock")` (noclobber opens it with `O_EXCL`); `scripts/ci/tests/test_e2e_split.py` runs the remote script with a `mkdir` that always succeeds first on `PATH`, so the race shows on every machine.
+- **Never take a lock from an external program's exit code: use bash's noclobber, `flock`, or an `O_EXCL` open.**
