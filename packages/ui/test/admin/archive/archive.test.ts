@@ -319,6 +319,33 @@ describe('<hcm-archive-report>', () => {
     });
 });
 
+describe('<hcm-archive-report>, unclear rights', () => {
+    afterEach(cleanup);
+
+    it('happyPath_markingRightsUnclearCallsIntentAndShowsTheNote @S-A121-HAPPY-RIGHTS-UNCLEAR', async () => {
+        const host = new FakeHost();
+        const element = await report(host);
+        deep(button(element, '[data-mark-rights-unclear]'), 'button').click();
+        expect(host.feed.calls).toContain(`rightsUnclear ${SERIES[1]?.seriesId ?? ''}`);
+
+        host.feed.set({
+            edits: {
+                ...view().edits,
+                [SERIES[1]?.seriesId ?? '']: {
+                    include: true,
+                    title: 'Plan 1974',
+                    year: '1974',
+                    confirmedBy: null,
+                    unclearRights: true,
+                    replaces: null,
+                },
+            },
+        });
+        await updated(element);
+        expect(deep(element, '[data-rights-unclear]').textContent).toBe(t('adminArchive.rights.unclearConfirmed'));
+    });
+});
+
 describe('<hcm-archive-report>, the rest', () => {
     afterEach(cleanup);
 

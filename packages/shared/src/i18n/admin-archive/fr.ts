@@ -63,6 +63,8 @@ export const fr: Readonly<Partial<Record<AdminArchiveKey, string>>> = {
     'adminArchive.rights.question': 'Confirmez l’origine des scans et que vous avez le droit de les publier. Sinon, rien ne sera publié.',
     'adminArchive.rights.by': 'Autorisation de',
     'adminArchive.rights.confirmed': 'Droits confirmés : {by}',
+    'adminArchive.rights.markUnclear': 'Droits incertains — affichée avec crédit',
+    'adminArchive.rights.unclearConfirmed': 'Droits incertains — affichée avec crédit',
     'adminArchive.estimate': 'Zoom {zoom}, {size}, environ {minutes} min',
     'adminArchive.include': 'Importer cette série.',
     'adminArchive.fieldTitle': 'Titre',

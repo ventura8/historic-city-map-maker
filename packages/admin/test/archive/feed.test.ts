@@ -216,6 +216,30 @@ describe('the archive feed', () => {
     });
 });
 
+describe('the archive feed, unclear rights', () => {
+    it('happyPath_markingRightsUnclearSendsUnclearLicenceWithoutPermissionGranter @S-A121-HAPPY-RIGHTS-UNCLEAR', async () => {
+        const world = seeded();
+        world.callables.answer('imagery.archiveImport', () => ({
+            jobs: [{ seriesId: SID(1), jobId: 'job-1', layerId: 'plan-1', waiting: false }],
+            today: 1,
+            waiting: 0,
+        }));
+        const { feed } = feedOf(world);
+
+        feed.intents.open(ARCHIVE);
+        feed.intents.setInclude(SID(0), false);
+        feed.intents.markRightsUnclear(SID(1));
+        const imported = await feed.intents.import();
+
+        expect(imported).toBe(true);
+        expect(world.callables.calls.at(-1)?.request).toEqual({
+            cityId: CITY,
+            archiveId: ARCHIVE,
+            series: [{ seriesId: SID(1), include: true, rights: { ...UNCONFIRMED, licence: 'unclear', state: 'clear' } }],
+        });
+    });
+});
+
 describe('the archive feed, once imported', () => {
     it('happyPath_eachImportedSeriesShowsItsJobAndVersionWithItsErrorAndScaledThreshold @S-A121-HAPPY-PROGRESS', async () => {
         const world = seeded();

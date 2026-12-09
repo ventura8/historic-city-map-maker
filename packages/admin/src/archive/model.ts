@@ -40,6 +40,8 @@ export interface SeriesEdit {
     readonly title: string;
     readonly year: string;
     readonly confirmedBy: string | null;
+    /** True when the owner chose "Rights unclear — shown with credit" (`unclear`, `clear`, no permission granter). */
+    readonly unclearRights?: boolean;
     /** The city's existing layer this series replaces (a sharper scan of the same map), or null for a new layer. */
     readonly replaces: string | null;
 }
@@ -108,8 +110,11 @@ export function editsOf(archive: ArchiveDoc, kept: Readonly<Record<string, Serie
     );
 }
 
-/** The rights the owner confirmed: a permission from whom they typed, clear to publish. */
+/** The rights the owner confirmed: unclear (shown with credit) or a permission from whom they typed, clear to publish. */
 function rightsOf(series: ArchiveSeries, edit: SeriesEdit): Rights | undefined {
+    if (edit.unclearRights === true) {
+        return { ...series.rights, licence: 'unclear', state: 'clear' };
+    }
     if (edit.confirmedBy === null) {
         return undefined;
     }

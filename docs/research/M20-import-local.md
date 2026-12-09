@@ -1226,7 +1226,7 @@ Tests: `functions/test/worker/archive-share.test.ts`, `archive-host.test.ts`, `p
 
 ### Follow-up on unclear rights
 
-The layer editor lists **Rights unclear** / **Drepturi neclare**. Replacing an existing layer with a sharper archive scan carries its licence forward. The manifest publisher derives the note from the saved licence, even if the editor's attribution has no marker. It keeps an existing marker in place and shortens a full credit as needed to fit the note within 500 characters. The viewer translates the marker in the map credit, Layers panel, swipe compare and About → Licence and citation.
+The layer editor lists **Rights unclear** / **Drepturi neclare**. Replacing an existing layer with a sharper archive scan carries its licence forward. In the archive import report, a series waiting for rights confirmation (`needs-confirmation`) also offers **Rights unclear — shown with credit** / **Drepturi neclare — afișată cu credit** (`licence: 'unclear'`, `state: 'clear'`, no `confirmedBy` required; `do-not-publish` is still refused). The manifest publisher derives the note from the saved licence, even if the editor's attribution has no marker. It keeps an existing marker in place and shortens a full credit as needed to fit the note within 500 characters. The viewer translates the marker in the map credit, Layers panel, swipe compare and About → Licence and citation.
 
 Check each automatic target against the city bounds plus 25% of the width and height on each side. Log the job ID and discarded count before ranking. If a majority falls outside, multiply the remaining scores by the fraction retained.
 

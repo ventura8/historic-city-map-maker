@@ -62,6 +62,8 @@ export const ro = {
     'adminArchive.rights.question': 'Confirmă de unde vin scanările și că ai voie să le publici. Altfel nu se publică.',
     'adminArchive.rights.by': 'Permisiunea de la',
     'adminArchive.rights.confirmed': 'Drepturi confirmate: {by}',
+    'adminArchive.rights.markUnclear': 'Drepturi neclare — afișată cu credit',
+    'adminArchive.rights.unclearConfirmed': 'Drepturi neclare — afișată cu credit',
     'adminArchive.estimate': 'Zoom {zoom}, {size}, circa {minutes} min',
     'adminArchive.include': 'Importă seria',
     'adminArchive.fieldTitle': 'Titlu',

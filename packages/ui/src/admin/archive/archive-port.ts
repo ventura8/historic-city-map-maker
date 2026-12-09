@@ -50,6 +50,8 @@ export interface SeriesEditPort {
     readonly title: string;
     readonly year: string;
     readonly confirmedBy: string | null;
+    /** True when the owner chose "Rights unclear — shown with credit". */
+    readonly unclearRights?: boolean;
     /** The city's existing layer the series replaces, or null for a new layer. */
     readonly replaces: string | null;
 }
@@ -122,6 +124,8 @@ interface ArchiveIntentsPort {
     setYear(seriesId: string, year: string): void;
     /** The owner's word on a series' rights: who granted them (permission, clear); empty takes it back. */
     confirmRights(seriesId: string, by: string): void;
+    /** Mark a series' rights as unclear (shown with credit, clear to publish). */
+    markRightsUnclear(seriesId: string): void;
     /** The existing layer the series replaces (a sharper scan of the same map), or null for a new layer. */
     setReplaces(seriesId: string, layerId: string | null): void;
     /** One click: every included series' job (`imagery.archiveImport`); true once the server took it. */

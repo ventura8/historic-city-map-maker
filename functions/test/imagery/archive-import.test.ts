@@ -505,6 +505,36 @@ describe('imagery.archiveImport, the rights', () => {
         expect(version?.rights?.sourceLabel).toBeUndefined();
     });
 
+    it('happyPath_unclearRightsAllowedWithoutPermissionGranter @S-A121-HAPPY-RIGHTS-UNCLEAR', async () => {
+        const world = await readyWorld();
+        await seedArchive(world, archiveDoc(1, { series: [archiveSeries(0, { rights: UNCONFIRMED })] }));
+        const rights = { ...UNCONFIRMED, licence: 'unclear', state: 'clear' };
+
+        const response = await archiveImportFunction(() => world.deps).run(
+            adminCall({ cityId: CITY, archiveId: ARCHIVE, series: [{ seriesId: seriesIdOf(0), include: true, rights }] }),
+        );
+
+        const version = await readVersion(world, response.jobs[0]?.jobId ?? '');
+        expect(version?.rights).toMatchObject({ licence: 'unclear', state: 'clear' });
+        expect(version?.rights?.confirmedBy).toBeUndefined();
+        expect(version?.rights?.confirmedAt).toBeDefined();
+    });
+
+    it('badPath_unclearRightsRefusedForDoNotPublish @S-A121-BAD-RIGHTS-UNCLEAR-DNP', async () => {
+        const world = await readyWorld();
+        const blocked = { ...UNCONFIRMED, state: 'do-not-publish' as const };
+        await seedArchive(world, archiveDoc(1, { series: [archiveSeries(0, { rights: blocked })] }));
+        const rights = { ...blocked, licence: 'unclear', state: 'clear' };
+
+        const error = await failureOf(
+            archiveImportFunction(() => world.deps).run(
+                adminCall({ cityId: CITY, archiveId: ARCHIVE, series: [{ seriesId: seriesIdOf(0), include: true, rights }] }),
+            ),
+        );
+
+        expect(error).toMatchObject({ details: { code: 'apiError.imagery.rightsUnconfirmed' } });
+    });
+
     it('badPath_anUndatedSeriesIsRefusedUntilItsYearIsTyped_aPlanOf1770Imports @S-A121-BAD-YEAR-UNDATED @S-A121-HAPPY-PRE-1800', async () => {
         const world = await readyWorld();
         const undated = archiveSeries(0, { year: 2026, yearLabel: '?', rights: { ...CLEAR, year: '?' } });

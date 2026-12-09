@@ -62,6 +62,8 @@ export const en: Readonly<Record<AdminArchiveKey, string>> = {
     'adminArchive.rights.question': 'Confirm where the scans came from and that you may publish them. Else nothing is published.',
     'adminArchive.rights.by': 'Permission from',
     'adminArchive.rights.confirmed': 'Rights confirmed: {by}',
+    'adminArchive.rights.markUnclear': 'Rights unclear — shown with credit',
+    'adminArchive.rights.unclearConfirmed': 'Rights unclear — shown with credit',
     'adminArchive.estimate': 'Zoom {zoom}, {size}, about {minutes} min',
     'adminArchive.include': 'Import this series',
     'adminArchive.fieldTitle': 'Title',

@@ -101,6 +101,9 @@ export class FakeFeed implements ArchiveFeedPort {
         confirmRights: (id: string, by: string): void => {
             this.calls.push(`rights ${id} ${by}`);
         },
+        markRightsUnclear: (id: string): void => {
+            this.calls.push(`rightsUnclear ${id}`);
+        },
         setReplaces: (id: string, layerId: string | null): void => {
             this.calls.push(`replaces ${id} ${String(layerId)}`);
         },

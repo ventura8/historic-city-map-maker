@@ -5390,3 +5390,14 @@ The version page described the 1911–1914 plan's 0.7 % as a share of Bucharest.
 - Cause: `PoisStore.#save` wrote directly without checking nearby places by name and distance, and `PoiDoc` had no field to hold secondary categories when combining two entries.
 - Fix: added optional `extraCategories` to `poiSchema`, `poiDocSchema`, `CLIENT_WRITES.poi`, `firebase/firestore.rules`, `PoiValue`, and `PoiValuePort`; added `packages/admin/src/pois/duplicates.ts` (diacritic-insensitive + fuzzy name match within 50 m) and `packages/admin/src/pois/merge.ts` (moves `photoIds`, `links`, and `placeIds` on photos/layers, keeps both categories, removes existing source); wired the warning dialog (`packages/ui/src/admin/pois/poi-duplicate-dialog.ts`) in `hcm-pois-page.ts` with **Open the other place**, **Merge into it**, and **Save anyway**, plus `ro`, `en`, and `fr` strings. Rows: S-A242-HAPPY-DUPLICATE-MERGE, S-A242-BAD-DUPLICATE-SAVE-ANYWAY (e2e: e2e/admin/specs/pois/duplicate.spec.ts).
 - **Check nearby places by name before saving a place, and let the admin merge duplicates while keeping both categories and all media.**
+A cadastral layout normalizes its first occupied cell to zero. Identify absent folders and sheets using the archive names before that
+offset is lost. A folder containing only a landmark-named sheet still proves the row exists.
+
+The admin router normally accepts two parameters. Add sheets needs the layer and base version after the action, so verify its
+three-parameter address by following the link through the router and opening the path field.
+### 893. Archive import had no explicit "Rights unclear" option for unconfirmed series (2026-12-09)
+
+- Seen (2026-12-09): while the layer editor already offered `unclear` ("Rights unclear"), the archive import report only offered a named-permission confirmation and `imagery.archiveImport` refused any confirmation without `confirmedBy`, forcing items of unclear rights to be marked as another licence or left blocked.
+- Cause: `confirmedRights` in `functions/src/imagery/archive-import.ts` required `sent.confirmedBy !== undefined` for every confirmation, and `hcm-archive-report.ts` only exposed `confirmRights(seriesId, by)`.
+- Fix: `canConfirmRights` allows `licence: 'unclear'` with `state: 'clear'` without `confirmedBy` (still refusing `do-not-publish` and non-owners); the archive report and feed add `markRightsUnclear` ("Rights unclear — shown with credit" / "Drepturi neclare — afișată cu credit" in `admin-archive/{ro,en,fr}.ts`). Rows: S-A121-HAPPY-RIGHTS-UNCLEAR, S-A121-BAD-RIGHTS-UNCLEAR-DNP.
+- **When a licence value is valid on a published layer, the import flow that creates that layer must offer and accept it too.**

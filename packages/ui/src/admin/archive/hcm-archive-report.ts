@@ -328,17 +328,24 @@ export class HcmArchiveReport extends ArchiveElement {
     }
 
     #rights(series: ArchiveSeries, edit: SeriesEditPort): TemplateResult {
+        if (edit.unclearRights === true) {
+            return html`<p data-rights-unclear>${this.t('adminArchive.rights.unclearConfirmed')}</p>`;
+        }
         if (edit.confirmedBy !== null) {
             return html`<p data-rights-confirmed>${this.t('adminArchive.rights.confirmed', { by: edit.confirmedBy })}</p>`;
         }
-        if (series.rights.state !== 'needs-confirmation') {
-            return EMPTY;
-        }
+        return series.rights.state === 'needs-confirmation' ? this.#rightsForm(series) : EMPTY;
+    }
+
+    #rightsForm(series: ArchiveSeries): TemplateResult {
         const id = `${series.seriesId}-rights`;
         const confirm = (event: Event): void => {
             const root = (event.currentTarget as HTMLElement).getRootNode() as ParentNode;
             const input = root.querySelector<HTMLInputElement>(`#${id}`);
             this.feed?.intents.confirmRights(series.seriesId, input?.value ?? '');
+        };
+        const markUnclear = (): void => {
+            this.feed?.intents.markRightsUnclear(series.seriesId);
         };
         return html`<p class="note">${this.t('adminArchive.rights.question')}</p>
             <div class="field">
@@ -348,6 +355,9 @@ export class HcmArchiveReport extends ArchiveElement {
             <div class="actions">
                 <hcm-button variant="tonal" icon="check" data-confirm-rights ?disabled=${this.readOnly} @click=${confirm}
                     >${this.t('adminArchive.rights.confirm')}</hcm-button
+                >
+                <hcm-button variant="outlined" data-mark-rights-unclear ?disabled=${this.readOnly} @click=${markUnclear}
+                    >${this.t('adminArchive.rights.markUnclear')}</hcm-button
                 >
             </div>`;
     }

@@ -110,6 +110,7 @@ interface ArchiveIntents {
     setTitle(seriesId: string, title: string): void;
     setYear(seriesId: string, year: string): void;
     confirmRights(seriesId: string, by: string): void;
+    markRightsUnclear(seriesId: string): void;
     /** The existing layer the series replaces, or null for a new layer. */
     setReplaces(seriesId: string, layerId: string | null): void;
     import(): Promise<boolean>;
@@ -254,7 +255,10 @@ export class ArchiveFeed {
                 this.#edit(seriesId, { year });
             },
             confirmRights: (seriesId, by) => {
-                this.#edit(seriesId, { confirmedBy: by.trim() === '' ? null : by.trim() });
+                this.#edit(seriesId, { confirmedBy: by.trim() === '' ? null : by.trim(), unclearRights: false });
+            },
+            markRightsUnclear: (seriesId) => {
+                this.#edit(seriesId, { confirmedBy: null, unclearRights: true });
             },
             setReplaces: (seriesId, layerId) => {
                 this.#edit(seriesId, { replaces: layerId });

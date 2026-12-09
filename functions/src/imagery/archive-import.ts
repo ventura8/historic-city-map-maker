@@ -93,10 +93,18 @@ interface Importer {
     readonly now: Date;
 }
 
+/** True when the owner's rights choice is valid for this series: not do-not-publish, and either named permission or unclear+clear. */
+function canConfirmRights(series: ArchiveSeries, sent: Rights): boolean {
+    if (series.rights.state === 'do-not-publish') {
+        return false;
+    }
+    return sent.confirmedBy !== undefined || (sent.licence === 'unclear' && sent.state === 'clear');
+}
+
 /**
  * §8.6: the rights are the stored report's, never the browser's. Rights sent with a series are the owner's confirmation: only the
- * city's owner may send them, with who granted them; the server takes their licence, state and words over the report's and stamps
- * `confirmedAt` by its own clock.
+ * city's owner may send them, with who granted them (or `unclear` + `clear`, shown with credit); the server takes their licence,
+ * state and words over the report's and stamps `confirmedAt` by its own clock.
  */
 function confirmedRights(series: ArchiveSeries, choice: Choice, importer: Importer): Rights {
     const sent = choice.rights;
@@ -106,11 +114,12 @@ function confirmedRights(series: ArchiveSeries, choice: Choice, importer: Import
     if (!importer.owner) {
         throw new ApiError('apiError.city.notOwner', { cityId: importer.cityId });
     }
-    if (sent.confirmedBy === undefined || series.rights.state === 'do-not-publish') {
+    if (!canConfirmRights(series, sent)) {
         throw new ApiError('apiError.imagery.rightsUnconfirmed');
     }
     const confirmedAt = timestampFromDate(importer.now);
-    return { ...series.rights, licence: sent.licence, state: sent.state, confirmedBy: sent.confirmedBy, confirmedAt };
+    const by = sent.confirmedBy === undefined ? {} : { confirmedBy: sent.confirmedBy };
+    return { ...series.rights, licence: sent.licence, state: sent.state, ...by, confirmedAt };
 }
 
 /** The series as kept: the report's, with the owner's title and year (the rights' printed year follows a year they typed). */

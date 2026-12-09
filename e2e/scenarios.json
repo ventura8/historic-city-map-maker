@@ -21232,6 +21232,28 @@
             "notes": "2026-12-03. Tests: e2e/admin/specs/imagery/archive.spec.ts."
         },
         {
+            "id": "S-A121-HAPPY-RIGHTS-UNCLEAR",
+            "behaviour": "A121",
+            "area": "admin",
+            "path": "happy",
+            "title": "Archive import accepts Rights unclear — shown with credit without a permission granter",
+            "asserts": "In the archive report, choosing Rights unclear — shown with credit sends licence 'unclear' and state 'clear' without confirmedBy; imagery.archiveImport accepts it, stamps confirmedAt and keeps the credit line showing rights unclear",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/archive-import.test.ts, packages/admin/test/archive/feed.test.ts, packages/ui/test/admin/archive/archive.test.ts."
+        },
+        {
+            "id": "S-A121-BAD-RIGHTS-UNCLEAR-DNP",
+            "behaviour": "A121",
+            "area": "admin",
+            "path": "bad",
+            "title": "Archive import still refuses Rights unclear on a do-not-publish series",
+            "asserts": "imagery.archiveImport refuses licence 'unclear' with apiError.imagery.rightsUnconfirmed when the scanned series is marked do-not-publish",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Test: functions/test/imagery/archive-import.test.ts."
+        },
+        {
             "id": "S-P20-HAPPY-INTAKE",
             "behaviour": "P20",
             "area": "pipeline",
@@ -28831,6 +28853,28 @@
             "tier": "functions",
             "status": "exists",
             "notes": "Tests: functions/test/imagery/run-on.test.ts, packages/ui/test/admin/worker/worker.test.ts."
+        },
+        {
+            "id": "S-A242-HAPPY-DUPLICATE-MERGE",
+            "behaviour": "A242",
+            "area": "admin",
+            "path": "happy",
+            "title": "Saving a place with a similar name within 50 m warns and merges into the existing place",
+            "asserts": "saving a place whose name matches or closely resembles another place within 50 m opens the duplicate dialog with Open the other place and Merge into it; merging moves photos and media placeIds, keeps both categories via extraCategories, and removes the duplicate",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Tests: e2e/admin/specs/pois/duplicate.spec.ts; packages/admin/test/pois/duplicates.test.ts, packages/admin/test/pois/merge.test.ts."
+        },
+        {
+            "id": "S-A242-BAD-DUPLICATE-SAVE-ANYWAY",
+            "behaviour": "A242",
+            "area": "admin",
+            "path": "bad",
+            "title": "A name match that is not the same place is saved as it is with Save anyway",
+            "asserts": "Save anyway saves the place with its new name and leaves the other place without extraCategories; a merge whose target update or media read fails returns the failure and deletes nothing (unit)",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "The Places page e2e spec is still to write. Unit tests: packages/admin/test/pois/merge.test.ts."
         }
     ]
 }
