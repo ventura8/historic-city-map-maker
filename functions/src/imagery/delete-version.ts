@@ -7,6 +7,7 @@ import {
     archiveDocSchema,
     jobDocSchema,
     jobLogDocSchema,
+    layerDocSchema,
     layerVersionReadSchema,
     type ArchiveDoc,
     type CallableRequest,
@@ -130,7 +131,7 @@ async function endParked(deps: DeleteVersionDeps, caller: VerifiedCaller, reques
 }
 
 /** The re-read version may still go: `apiError.notFound` once gone, `versionState` once it left, `deleteRunning` while its job runs. */
-function refuseChanged(version: LayerVersionDoc | undefined, job: JobDoc | undefined): void {
+function refuseChanged(version: LayerVersionDoc | undefined, job: JobDoc | undefined): asserts version is LayerVersionDoc {
     if (version === undefined) {
         throw new ApiError('apiError.notFound');
     }
@@ -197,12 +198,17 @@ async function keptRecord(
 async function deleteDocuments(deps: DeleteVersionDeps, caller: VerifiedCaller, request: Request, known: LayerVersionDoc): Promise<void> {
     const versionPath = FIRESTORE_PATHS.layerVersion(request.cityId, request.versionId);
     const jobPath = FIRESTORE_PATHS.job(request.cityId, known.jobId);
-    const record = seriesRecordOf(request.cityId, known);
+    const by = { uid: caller.uid, now: deps.clock.now() };
     await deps.documents.transaction(async (transaction) => {
         const version = await transaction.get(versionPath, layerVersionReadSchema);
         const job = await transaction.get(jobPath, jobDocSchema);
-        const kept = await keptRecord(transaction, record, known, { uid: caller.uid, now: deps.clock.now() });
         refuseChanged(version, job);
+        const kept = await keptRecord(transaction, seriesRecordOf(request.cityId, version), version, by);
+        const layerPath = FIRESTORE_PATHS.layer(request.cityId, version.layerId);
+        const layer = await transaction.get(layerPath, layerDocSchema);
+        if (layer?.pendingVersion === request.versionId) {
+            await transaction.set(layerPath, layerDocSchema, { ...omit(layer, ['pendingVersion']), ...stampOf(by.uid, by.now) });
+        }
         await transaction.delete(jobPath);
         await transaction.delete(versionPath);
         if (kept !== null) {

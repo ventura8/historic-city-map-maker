@@ -3,9 +3,18 @@
  * never reached the map goes with its job, the job's log and the files only it uses; a published or approved one, one still under way,
  * one another version is built on and a caller who is not an editor are refused, and nothing is touched.
  */
-import { FIRESTORE_PATHS, jobLogDocSchema, layerVersionDocSchema, type ArchiveDoc, type JobDoc, type LayerVersionDoc } from '@hcm/shared';
+import {
+    FIRESTORE_PATHS,
+    historyEntryDocSchema,
+    jobLogDocSchema,
+    layerVersionDocSchema,
+    type ArchiveDoc,
+    type JobDoc,
+    type LayerVersionDoc,
+} from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
+import { recordHistory } from '../../src/history/record.js';
 import { archiveImportFunction } from '../../src/imagery/archive-import.js';
 import { deleteVersionFunction } from '../../src/imagery/delete-version.js';
 import { failureOf } from '../admin/world.js';
@@ -17,11 +26,13 @@ import {
     NOW,
     at,
     readJob,
+    readLayer,
     readScene,
     readVersion,
     readyWorld,
     renderedVersion,
     seedJob,
+    seedLayer,
     seedScene,
     seedVersion,
     type ImageryWorld,
@@ -127,6 +138,37 @@ describe('imagery.deleteVersion', () => {
         expect(sorted(target.deps.blobs.paths('private', ''))).toEqual(sorted(KEPT));
     });
 
+    it('releases the pending version and records the layer update in History @S-A125-HAPPY-DELETE-VERSION', async () => {
+        const target = await world(renderedVersion({ state: 'failed', error: FAILURE }));
+        await seedLayer(target, LAYER, { pendingVersion: JOB, currentVersion: 'rg-live', updatedBy: 'previous-editor' });
+        const before = await readLayer(target, LAYER);
+
+        await remove(target);
+
+        const after = await readLayer(target, LAYER);
+        expect(after).toMatchObject({ currentVersion: 'rg-live', updatedBy: 'u-admin', updatedAt: at(NOW) });
+        expect(after).not.toHaveProperty('pendingVersion');
+        const document = FIRESTORE_PATHS.layer(CITY, LAYER);
+        const event = { eventId: 'release', time: new Date(NOW), authType: 'system', authId: undefined };
+        await recordHistory(target.deps, { document, before, after, ...event });
+        const entries = await target.deps.documents.query(document + '/history', historyEntryDocSchema);
+        expect(entries.documents).toHaveLength(1);
+        const entry = entries.documents[0]?.data;
+        expect(entry).toMatchObject({ action: 'update', updatedBy: 'u-admin' });
+        expect(entry?.previous).toEqual(before);
+        expect(entry?.changedFields).toContain('pendingVersion');
+    });
+});
+
+describe('imagery.deleteVersion, layer and source cleanup', () => {
+    it('preserves a different pending version', async () => {
+        const target = await world(renderedVersion({ state: 'cancelled' }), null);
+        await seedLayer(target, LAYER, { pendingVersion: 'rg-newer' });
+        const before = await readLayer(target, LAYER);
+        await remove(target);
+        expect(await readLayer(target, LAYER)).toEqual(before);
+    });
+
     it('happyPath_aFailedFirstImportFreesItsScene @S-A125-HAPPY-DELETE-VERSION', async () => {
         const target = await world(renderedVersion({ state: 'failed', error: FAILURE }));
         await seedScene(target, SCENE, { status: 'imported', layerId: LAYER });
@@ -146,7 +188,9 @@ describe('imagery.deleteVersion', () => {
         expect(await readVersion(target, JOB)).toBeUndefined();
         expect(await readJob(target, JOB)).toBeUndefined();
     });
+});
 
+describe('imagery.deleteVersion, deletion guards', () => {
     it.each<[LayerVersionDoc['state']]>([['published'], ['approved'], ['publishing'], ['superseded'], ['joined']])(
         'badPath_a%sVersionIsRefused @S-A125-BAD-DELETE-PUBLISHED',
         async (state) => {
@@ -189,7 +233,9 @@ describe('imagery.deleteVersion', () => {
         await expect(failureOf(remove(target))).resolves.toMatchObject({ details: { code: 'apiError.imagery.versionState' } });
         await expectUntouched(target);
     });
+});
 
+describe('imagery.deleteVersion, concurrent updates', () => {
     it('badPath_aRetryClickedMeanwhileIsNeverDeleted @S-A125-BAD-DELETE-RUNNING', async () => {
         const target = await world(renderedVersion({ state: 'cancelled' }), failedJob({ status: 'cancelled', error: undefined }));
         const retried = meanwhile(target, () => seedJob(target, JOB, failedJob({ status: 'queued', error: undefined })));
@@ -226,7 +272,9 @@ describe('imagery.deleteVersion', () => {
         await expect(failureOf(remove(target, moved))).resolves.toMatchObject({ details: { code: 'apiError.imagery.versionState' } });
         await expectUntouched(target);
     });
+});
 
+describe('imagery.deleteVersion, storage and access', () => {
     it('happyPath_filesTheBucketCannotListAreLeftAndTheVersionStillGoes', async () => {
         const target = await world(renderedVersion({ state: 'cancelled' }));
         const blobs = { ...target.deps.blobs, list: () => Promise.reject(new Error('storage down')) };

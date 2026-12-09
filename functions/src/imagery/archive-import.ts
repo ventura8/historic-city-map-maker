@@ -4,6 +4,7 @@ import {
     FIRESTORE_PATHS,
     archiveDocSchema,
     layerDocSchema,
+    layerVersionReadSchema,
     timestampFromDate,
     yearSchema,
     type ArchiveDoc,
@@ -132,6 +133,10 @@ function keptInOrder(archive: ArchiveDoc, request: Request, importer: Importer):
     if (kept.length === 0) {
         throw new ApiError('apiError.invalidRequest');
     }
+    const replacements = kept.flatMap((each) => (each.replaces === undefined ? [] : [each.replaces]));
+    if (new Set(replacements).size !== replacements.length) {
+        throw new ApiError('apiError.layers.busy');
+    }
     return kept.sort((a, b) => a.series.order - b.series.order);
 }
 
@@ -219,7 +224,12 @@ async function replacedLayer(transaction: DocumentTransaction, work: NewWork, ke
     if (layer === undefined) {
         throw new ApiError('apiError.notFound');
     }
-    if (layer.pendingVersion !== undefined) {
+    const pending = layer.pendingVersion;
+    if (pending === undefined) {
+        return layer;
+    }
+    const version = await transaction.get(FIRESTORE_PATHS.layerVersion(work.cityId, pending), layerVersionReadSchema);
+    if (version !== undefined) {
         throw new ApiError('apiError.layers.busy');
     }
     return layer;
@@ -300,8 +310,9 @@ async function writeAll(deps: ArchiveImportDeps, request: Request, kept: readonl
     return deps.documents.transaction(async (transaction) => {
         const archive = await requireFresh(transaction, request);
         const planned = planOf(request, kept, start)(await reserveLayerIds(deps.documents, request.cityId));
-        for (const { kept: each, work } of planned) {
-            const replaced = await replacedLayer(transaction, work, each);
+        const replacements = await Promise.all(planned.map(({ kept: each, work }) => replacedLayer(transaction, work, each)));
+        for (const [index, { kept: each, work }] of planned.entries()) {
+            const replaced = replacements[index];
             await createWork(transaction, work, versionFields(request, each, replaced));
             await markPending(transaction, work, replaced);
         }

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import { archiveReportFunction } from '../../src/worker/archive-report.js';
 import { ARCHIVE, archiveSeries } from '../imagery/archive-world.js';
-import { readJob, readLayer, readVersion, seedGuard, seedJob, seedLayer } from '../imagery/world.js';
+import { readJob, readLayer, readVersion, renderedVersion, seedGuard, seedJob, seedLayer, seedVersion } from '../imagery/world.js';
 import { CITY, WORKER, callAs, minutes, seedWorker, workerWorld, type WorkerWorld } from './world.js';
 
 const ITEM = 'li-mwzz0000-plan-1911';
@@ -107,6 +107,7 @@ describe('worker.archiveReport imports a queued replacement', () => {
         const pending = await workerWorld();
         await reading(pending);
         await seedLayer(pending, LAYER, { pendingVersion: 'rg-other' });
+        await seedVersion(pending, 'rg-other', renderedVersion({ layerId: LAYER }));
         await report(pending);
         expect(await readItem(pending)).toMatchObject({ state: 'failed', reason: 'layer-busy' });
 

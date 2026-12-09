@@ -816,7 +816,7 @@ stay on the owner's computer. Refused: `approved`, `publishing`, `published`, `s
 `apiError.notFound`, one that left its deletable state meanwhile → `apiError.imagery.versionState`; a frame a live join holds →
 `apiError.imagery.joinPartHeld`; any other state → `apiError.imagery.versionState`. Layer versions are not audited documents (no
 `history` subcollection): the deletion is the structured log line `layer version deleted` with the caller's uid, as every version
-decision writes. The version is read as an ending reads it (`layerVersionReadSchema`), so a record an older release stored with
+decision writes. Deleting a version clears a matching `pendingVersion` in the same transaction. The layer’s History records the editor who released it. Archive replacement checks the referenced version and can take over a dangling pointer. The version is read as an ending reads it (`layerVersionReadSchema`), so a record an older release stored with
 fields today's schema refuses is deleted too. An archive series also leaves its archive's record of jobs (`archives/{a}.jobs`) in the same transaction, so the
 archive page offers it again and `imagery.archiveImport` takes it (that callable refuses only a series the record still names); the
 last series deleted leaves the archive unimported (`jobs`, `importedBy`, `importedAt` gone). The version page offers **Delete this

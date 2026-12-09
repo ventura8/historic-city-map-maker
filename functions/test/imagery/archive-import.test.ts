@@ -34,11 +34,13 @@ import {
     readLayer,
     readVersion,
     readyWorld,
+    renderedVersion,
     seedCity,
     seedGuard,
     seedJob,
     seedLayer,
     seedSetup,
+    seedVersion,
     type ImageryWorld,
 } from './world.js';
 
@@ -298,6 +300,27 @@ describe('imagery.archiveImport, what is refused', () => {
 describe('imagery.archiveImport, a sharper scan replacing a layer', () => {
     const replacing = { series: [{ seriesId: seriesIdOf(0), include: true, replaces: 'planul-1846' }] };
 
+    it('badPath_twoSeriesCannotBothReplaceTheSameLayer', async () => {
+        const world = await readyWorld();
+        await seedArchive(world, archiveDoc(2));
+        await seedLayer(world, 'planul-1846');
+        const series = [0, 1].map((n) => ({ seriesId: seriesIdOf(n), include: true, replaces: 'planul-1846' }));
+
+        await expect(failureOf(importAll(world, 2, { series }))).resolves.toMatchObject({ details: { code: 'apiError.layers.busy' } });
+        expect(await jobsOf(world)).toEqual([]);
+    });
+
+    it('happyPath_replaces a dangling pending version @S-A120-HAPPY-REPLACE-LAYER', async () => {
+        const world = await readyWorld();
+        await seedArchive(world, archiveDoc(1));
+        await seedLayer(world, 'planul-1846', { currentVersion: 'rg-live', pendingVersion: 'rg-gone' });
+
+        const { jobs } = await importAll(world, 1, replacing);
+
+        expect(jobs).toHaveLength(1);
+        expect(await readLayer(world, 'planul-1846')).toMatchObject({ currentVersion: 'rg-live', pendingVersion: jobs[0]?.jobId });
+    });
+
     it('happyPath_aLayerWithoutRightsKeepsTheReportsOwn', async () => {
         const world = await readyWorld();
         await seedArchive(world, archiveDoc(1));
@@ -414,6 +437,7 @@ describe('imagery.archiveImport, a sharper scan replacing a layer', () => {
         await expect(failureOf(importAll(world, 1, replacing))).resolves.toMatchObject({ code: 'not-found' });
 
         await seedLayer(world, 'planul-1846', { pendingVersion: 'rg-other' });
+        await seedVersion(world, 'rg-other', renderedVersion({ layerId: 'planul-1846', jobId: 'rg-other' }));
         await expect(failureOf(importAll(world, 1, replacing))).resolves.toMatchObject({ details: { code: 'apiError.layers.busy' } });
         await seedLayer(world, 'planul-1846');
         await seedJob(world, 'rg-running', { ...waitingJob(), layerId: 'planul-1846', status: 'running' });
