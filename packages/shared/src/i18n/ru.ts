@@ -189,7 +189,7 @@ export const ru: Messages = {
     'poi.media.aerial': 'Аэрофото',
     'poi.media.ground': 'Снаружи',
     'poi.media.interior': 'Интерьер',
-    'poi.openMap': 'Показать карту на карте: {title}',
+    'poi.openMap': 'Показать план на карте: {title}',
     'poi.facts': 'О месте',
     'poi.facts.architects': 'Архитектор',
     'poi.facts.built': 'Построено',

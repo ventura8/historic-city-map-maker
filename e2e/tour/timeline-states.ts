@@ -92,3 +92,21 @@ export const TIMELINE_JOURNEY = {
     },
     states: ['timeline-pill', 'timeline-open', 'timeline-peek', 'timeline-dates', 'timeline-dates-unchecked'],
 } as const;
+
+export const YEAR_LAYERS_JOURNEY = {
+    title: 'A historical year, the timeline and the Layers panel',
+    id: 'year-layers',
+    boot: ({ page, lang }: TimelineTour) => openViewer(page, { lang, hash: '15/44.42700/26.08530&layers=e2e-1966' }),
+    states: [
+        'year',
+        'near-year-photos',
+        'timeline-step',
+        'layers',
+        'layers-map-labels',
+        'layers-peek',
+        'layers-full',
+        'layers-opacity',
+        'layers-sections-collapsed',
+        'layers-minimized',
+    ],
+} as const;

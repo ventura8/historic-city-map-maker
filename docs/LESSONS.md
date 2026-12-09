@@ -5438,3 +5438,7 @@ The owner found that `plan-cadastral-centru-1962-nord` was public with **Licence
 - Cause: the worktree got the main checkout's root `node_modules` only. `package-lock.json` installs web-vitals 6.2.3 in `packages/{engine,admin}/node_modules` beside the root's 4.2.4 (a dependency's), so TypeScript resolved the old one. The copy loop's `packages/*/node_modules` glob ran inside the new tree, where nothing matched, and skipped them silently.
 - Fix: `hcm-wt/new-worktree.sh` hard-links every `node_modules` of the main checkout; `hcm-wt/any-test.sh` runs `check-node-modules.sh` and refuses a tree missing a folder the lockfile installs (`.agents/skills/quality-pipeline/SKILL.md`).
 - **A type error in code nobody changed is the environment first: compare the installed versions with the lockfile before editing.**
+
+### 910. Place plans appeared in the city timeline (2026-12-09)
+
+A plan can share a year with a citywide layer. Filter the layers themselves before grouping years, building menus or choosing defaults. Keep the plan selection with the open place so closing it restores the underlying map.

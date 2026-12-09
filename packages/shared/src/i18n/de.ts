@@ -190,7 +190,7 @@ export const de: Messages = {
     'poi.media.aerial': 'Luftbilder',
     'poi.media.ground': 'Außen',
     'poi.media.interior': 'Innen',
-    'poi.openMap': 'Karte auf der Karte zeigen: {title}',
+    'poi.openMap': 'Plan auf der Karte zeigen: {title}',
     'poi.facts': 'Über den Ort',
     'poi.facts.architects': 'Architekt',
     'poi.facts.built': 'Erbaut',

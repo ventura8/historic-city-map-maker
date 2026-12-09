@@ -72,6 +72,8 @@ export interface HashState {
     readonly photoVersion?: PhotoView;
     /** M17: the open story. */
     readonly story?: string;
+    readonly place?: string;
+    readonly plan?: string;
     readonly lang?: ViewerLocale;
 }
 
@@ -148,6 +150,8 @@ const ENCODERS: readonly Encoder[] = [
     (state) => (state.photo !== undefined && isId(state.photo) ? `photo=${state.photo}` : null),
     (state) => (state.photo === undefined || state.photoVersion === undefined ? null : `pv=${state.photoVersion}`),
     (state) => (state.story !== undefined && isId(state.story) ? `story=${state.story}` : null),
+    (state) => (state.plan !== undefined && isId(state.plan) ? `plan=${state.plan}` : null),
+    (state) => (state.place !== undefined && isId(state.place) ? `place=${state.place}` : null),
     (state) => (state.lang === undefined ? null : `lang=${state.lang}`),
 ];
 
@@ -277,6 +281,8 @@ const PARAM_DECODERS: ReadonlyMap<string, ParamDecoder> = new Map<string, ParamD
     ['photo', (value) => (isId(value) ? { photo: value } : {})],
     ['pv', (value) => ({ photoVersion: PHOTO_VIEWS.find((view) => view === value) ?? 'original' })],
     ['story', (value) => (isId(value) ? { story: value } : {})],
+    ['plan', (value) => (isId(value) ? { plan: value } : {})],
+    ['place', (value) => (isId(value) ? { place: value } : {})],
     ['lang', decodeLang],
 ]);
 

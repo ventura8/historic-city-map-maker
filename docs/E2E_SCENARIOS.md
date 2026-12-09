@@ -9,6 +9,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
 | 225 | 2496 | 1093 | 1403 | 2430 | 66 | 662 |
+| 225 | 2498 | 1094 | 1404 | 2432 | 66 | 662 |
 
 ## Viewer
 
@@ -476,7 +477,9 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-V78-BAD-NO-RESULTS` | V78 | bad | An unmatched viewer search shows a plain empty state and clears cleanly | typing a query that matches no manifest item -> shows the localized empty message when both searches are empty; clearing resets the box | e2e-viewer | exists | `e2e/specs/viewer/search.spec.ts` |
 | `S-V78-BAD-TODAY` | V78 | bad | Map matches remain available when current places cannot load | A plain message explains the failure and the visitor can still open a historical result. | e2e-viewer | exists | `e2e/specs/viewer/search.spec.ts` |
 | `S-V80-HAPPY-PLACE-MEDIA` | V80 | happy | A place's sheet lists its media by kind and shows a map on the map | a place with a linked map, a listed photo and an interior photo naming it -> Media chips Maps, Exterior, Interior; the map's button switches it on (pickLayer) and fits its bounds; Interior shows one thumbnail; the photo list gets an Interior filter | functions | exists | `functions/test/publish/assemble.test.ts` |
+| `S-V80-HAPPY-PLAN` | V80 | happy | Open a plan from its place | The plan has a live opacity slider, reopens from its link and disappears when the place closes. | e2e-viewer | exists | `e2e/specs/viewer/place-plan.spec.ts`<br>`e2e/tour/viewer.tour.ts` |
 | `S-V80-BAD-NO-MEDIA` | V80 | bad | A place without media shows no Media section | a place with no photos and no layer naming it -> no .media section; a new place resets the chosen chip | e2e-viewer | planned | - |
+| `S-V80-BAD-PLAN` | V80 | bad | Ignore a plan linked to another place | The place card stays closed and the plan is absent from the layer menu. | e2e-viewer | exists | `e2e/specs/viewer/place-plan.spec.ts` |
 | `S-V80-BAD-UNKNOWN-PLACE` | V80 | bad | An unknown place or a map without bounds breaks nothing | the builder drops a placeId the manifest does not list and keeps the photo; a manifest naming an unknown place is refused; a map without bounds or unknown leaves the camera alone | functions | exists | `functions/test/publish/assemble.test.ts` |
 | `S-V81-HAPPY-FACTS` | V81 | happy | A place's facts reach the manifest and its sheet | facts with architect, years, style, floors, height, LMI, uses, addresses and a related place -> the builder copies them (an unlisted related place left out); the sheet's About the place lists each and the related place's button opens it | functions | exists | `functions/test/publish/assemble.test.ts`<br>`packages/shared/test/schemas/place-facts.test.ts` |
 | `S-V81-HAPPY-FEATURED` | V81 | happy | A place's explicit featured flag overrides the facts fallback | the place editor's Featured place switch stores featured on the POI and the manifest carries it; the viewer uses featured when set and falls back to facts !== undefined when absent | rules | exists | `firebase/rules-tests/test/pois.test.ts`<br>`packages/shared/test/schemas/place-facts.test.ts` |
@@ -1226,7 +1229,9 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-A198-BAD-PLACE-IDS` | A198 | bad | Repeated, empty or eleven places are refused | placeIds with a repeat, none or eleven ids is denied | rules | exists | `firebase/rules-tests/test/photos.test.ts` |
 | `S-A198-BAD-REORDER` | A198 | bad | The first photo cannot move up nor the last down | the first Move up and the last Move down are disabled | e2e-admin | planned | - |
 | `S-A199-HAPPY-LAYER-PLACES` | A199 | happy | A map layer is linked to a place | a layer update with placeIds [parcul-carol] is allowed | rules | exists | `firebase/rules-tests/test/layers.test.ts` |
+| `S-A199-HAPPY-PLAN` | A199 | happy | Save a plan under its place | Selecting a place and saving the layer persists its placeIds. | e2e-admin | exists | `e2e/admin/specs/layers/place-plan.spec.ts` |
 | `S-A199-BAD-LAYER-PLACES` | A199 | bad | A layer's places that are not a list are refused | placeIds as a string is denied | rules | exists | `firebase/rules-tests/test/layers.test.ts` |
+| `S-A199-BAD-PLAN-DISCARD` | A199 | bad | Discard the removal of a plan's owner | Discard restores the place chip and keeps the saved owner on the layer. | e2e-admin | exists | `e2e/admin/specs/layers/place-plan.spec.ts` |
 | `S-A20-HAPPY` | A20 | happy | The session refreshes its token silently | an hour later (clock) the ID token refreshes silently; callables, Firestore and an editor open all that time keep working, and its Save writes | e2e-admin | exists | `e2e/admin/specs/shell/shell.spec.ts` |
 | `S-A20-BAD-ADMIN-REMOVED` | A20 | bad | An admin removed mid-session is denied on the next action | admin removed mid-session -> the next Firestore read and callable are denied (apiError.notAdmin) at once, without waiting for the token to expire | e2e-admin | exists | `e2e/admin/specs/flows/revoke.spec.ts` |
 | `S-A20-BAD-NO-APP-CHECK` | A20 | bad | A call without App Check is refused once enforcement is on | HCM_APP_CHECK=enforce and no App Check token -> the callable is refused and the app shows apiError.appCheck with Reload | functions | planned | - |

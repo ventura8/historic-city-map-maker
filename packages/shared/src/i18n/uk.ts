@@ -185,7 +185,7 @@ export const uk: Messages = {
     'poi.media.aerial': 'Аерофото',
     'poi.media.ground': 'Зовні',
     'poi.media.interior': 'Інтер’єр',
-    'poi.openMap': 'Показати мапу на мапі: {title}',
+    'poi.openMap': 'Показати план на мапі: {title}',
     'poi.facts': 'Про місце',
     'poi.facts.architects': 'Архітектор',
     'poi.facts.built': 'Збудовано',

@@ -127,3 +127,7 @@ Older versions may have no measurement. To audit an offline city snapshot with N
 `node scripts/dev/resolution-shortfalls.mjs < city-snapshot.json`. Supply a `layers` array
 with each layer's id, currentVersion and maxzoom, and a `versions` object keyed by version id.
 Each output row gives the layer, version, published zoom and supported zoom.
+
+### Place plans
+
+Place cards can show georeferenced plans over the current map. Choose **Belongs to place** in the layer editor to make a plan available from its place card and remove it from the city timeline.

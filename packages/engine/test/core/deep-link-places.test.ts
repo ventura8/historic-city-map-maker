@@ -1,9 +1,9 @@
-import { decodeHash } from '@hcm/shared';
+import { decodeHash, timelineLayers } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
-import { initialState, withManifest } from '../../src/core/state.js';
+import { displayedOverlays, initialState, withFrontLayer, withManifest, withYear } from '../../src/core/state.js';
 import { applyDecodedHash, encodeViewerHash, hashLimits } from '../../src/core/url-sync.js';
-import { manifest } from './fixtures.js';
+import { layer, manifest } from './fixtures.js';
 
 /** Place categories in `layers=` (2026-11-22: `layers=…,railways` read as a missing layer). */
 describe('place categories in links', () => {
@@ -46,5 +46,37 @@ describe('a layer on at opacity 0', () => {
         const applied = applyDecodedHash(loaded, decodeHash('#15/44.43/26.1&layers=kh4-1966', hashLimits(city)));
         const overlays = applied.state.overlays.map((overlay) => (overlay.id === 'kh4-1966' ? { ...overlay, opacity: 0 } : overlay));
         expect(encodeViewerHash({ ...applied.state, overlays }, 'ro')).not.toContain('kh4-1966:0');
+    });
+});
+
+describe('place plan links', () => {
+    const plan = layer({ id: 'plan', year: 1906, placeIds: ['casa-uranus'], defaultVisible: true, order: 2 });
+    const city = manifest({ layers: [layer(), plan] });
+    const ready = withManifest(initialState('ro', 'system', 'unknown'), city);
+    const visible = (state: typeof ready) =>
+        displayedOverlays(state)
+            .filter((overlay) => overlay.visible)
+            .map((overlay) => overlay.id);
+
+    it('keeps the selected year and restores the plan above it', () => {
+        expect(timelineLayers(city).map((entry) => entry.year)).toEqual([1966]);
+        expect(visible(ready)).not.toContain('plan');
+        const open = withFrontLayer(withYear(ready, 1966), 'plan');
+        const restored = applyDecodedHash(ready, decodeHash(encodeViewerHash(open, 'ro'), hashLimits(city))).state;
+        expect(restored).toMatchObject({ year: 1966, planId: 'plan', selectedPoiId: 'casa-uranus', sheet: 'poi' });
+        expect(visible(restored)).toEqual(expect.arrayContaining(['kh4-1966', 'plan']));
+        expect(applyDecodedHash(restored, { legacy: false }).state).toMatchObject({ sheet: 'none', planId: undefined });
+        const photo = city.photos[0];
+        if (photo === undefined) {
+            throw new Error('fixture needs a photo');
+        }
+        expect(applyDecodedHash(restored, { legacy: false, photo: photo.id }).state.sheet).toBe('photo');
+    });
+
+    it('ignores a plan selected through the ordinary layer list or linked to an unrelated place', () => {
+        const { state } = applyDecodedHash(ready, { legacy: false, layers: ['plan'], place: 'unknown', plan: 'plan' });
+        expect(state.year).toBeNull();
+        expect(visible(state)).not.toContain('plan');
+        expect(withFrontLayer({ ...ready, selectedPoiId: 'other' }, 'plan').planId).toBeUndefined();
     });
 });

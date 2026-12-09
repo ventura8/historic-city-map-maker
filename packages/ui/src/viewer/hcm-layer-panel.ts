@@ -20,7 +20,7 @@
  * re-created when the window comes back to extra-large is still minimized. The switches and sliders are the store's, so
  * minimizing loses none of them. The focus follows: to the rail's button, then back to the panel's close button.
  */
-import { DEFAULT_LOCALE, translate, type ViewerLocale, type Manifest, type Overlay } from '@hcm/shared';
+import { timelineLayers, DEFAULT_LOCALE, translate, type ViewerLocale, type Manifest, type Overlay } from '@hcm/shared';
 import { translateMapLabels, type MapLabelKind, type MapLabels, type MapLabelsKey } from '@hcm/shared/map-labels';
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 
@@ -164,7 +164,9 @@ export class HcmLayerPanel extends LitElement {
         this.#pendingYear = null;
         this.#setSection('layers', true);
         this.#setSection('aerial', true);
-        const ids = this.manifest.layers.filter((layer) => layer.year === year).map((layer) => layer.id);
+        const ids = timelineLayers(this.manifest)
+            .filter((layer) => layer.year === year)
+            .map((layer) => layer.id);
         void this.updateComplete.then(revealLayers.bind(null, this, this.renderRoot, ids));
     }
 
@@ -219,14 +221,14 @@ export class HcmLayerPanel extends LitElement {
         const rasters = listed.filter((overlay) => overlay.kind !== 'poi');
         const layers = rasters.filter((overlay) => !photographed.has(overlay.id));
         const aerial = rasters.filter((overlay) => photographed.has(overlay.id));
-        const showLayers = layers.length > 0 || manifest.layers.length === 0;
+        const showLayers = layers.length > 0 || timelineLayers(manifest).length === 0;
         return html`${places.length > 0 ? this.#section('places', 'layers.group.places', this.#list(places, manifest, [])) : nothing}
         ${showLayers ? this.#section('layers', 'layers.group.historical', html`${this.#emptyNote(manifest)}${this.#list(layers, manifest, [])}`) : nothing}
         ${aerial.length > 0 ? this.#section('aerial', 'layers.group.aerial', this.#list(aerial, manifest, [])) : nothing}`;
     }
 
     #emptyNote(manifest: Manifest): TemplateResult {
-        return manifest.layers.length > 0
+        return timelineLayers(manifest).length > 0
             ? EMPTY
             : html`<p class="empty"><hcm-icon name="timeline"></hcm-icon>${translate(this.locale, 'layers.empty')}</p>`;
     }

@@ -555,7 +555,7 @@ describe('assembleManifest: place media (docs/research/M17-stories.md §12)', ()
         );
 
         expect(validateManifest(manifest).ok).toBe(true);
-        expect(manifest.layers[0]?.placeIds).toBeUndefined();
+        expect(manifest.layers).toHaveLength(0);
         expect(manifest.photos[0]?.placeIds).toEqual(['enei']);
     });
 });

@@ -183,7 +183,7 @@ export const ar: Messages = {
     'poi.media.aerial': 'جوية',
     'poi.media.ground': 'خارجي',
     'poi.media.interior': 'داخلي',
-    'poi.openMap': 'اعرض الخريطة على الخريطة: {title}',
+    'poi.openMap': 'اعرض المخطط على الخريطة: {title}',
     'poi.facts': 'عن المكان',
     'poi.facts.architects': 'المهندس المعماري',
     'poi.facts.built': 'البناء',

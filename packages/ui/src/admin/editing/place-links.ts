@@ -3,7 +3,7 @@
  * select of the city's other places that adds one, at most `MAX_MEDIA_PLACES`. Titles are data, shown as text only.
  */
 import { MAX_MEDIA_PLACES, type AdminContentKey, type UiLocale } from '@hcm/shared';
-import { html, type TemplateResult } from 'lit';
+import { html, nothing, type TemplateResult } from 'lit';
 
 import { contentText } from '../shell/text.js';
 import type { PlacePickPort } from './place-pick-port.js';
@@ -92,7 +92,13 @@ export function placeLinksField(input: PlaceLinksInput): TemplateResult {
             )}
         </ul>
         <label for=${id}>${contentText(locale, 'adminContent.pois.places.add')}</label>
-        <select id=${id} aria-describedby=${hintId} ?disabled=${off} @change=${add}>
+        <select
+            id=${id}
+            aria-labelledby=${input.id === 'layer-places' ? labelId : nothing}
+            aria-describedby=${hintId}
+            ?disabled=${off}
+            @change=${add}
+        >
             <option value="">${contentText(locale, 'adminContent.pois.places.pick')}</option>
             ${places.filter((place) => !ids.includes(place.id)).map((place) => option(locale, place))}
         </select>

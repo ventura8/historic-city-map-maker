@@ -667,3 +667,7 @@ The viewer includes a floating search box (`<hcm-search>`, `packages/ui/src/view
 - The page's meta CSP and headers: [research/design-review-security-cost.md](research/design-review-security-cost.md) §1.8. Analytics hosts join the CSP only for the consent-gated SDKs.
 
 The display-only forward geocoding adapter (`mapboxGeocoder`, `packages/ui/src/map/geocoder.ts`) asks Mapbox's Search Box forward search, points of interest included, and is shared by the viewer's search and the georeferencer's Find a place.
+
+### Place plans
+
+A raster layer with one or more `placeIds` is available on each linked place card. Its year and visibility defaults do not add a timeline stop. Selecting the plan fits its bounds when supplied and preserves the underlying historical year. Closing the place hides its plan. The hash fields `place` and `plan` restore a linked pair, with the usual `op` entry for opacity.

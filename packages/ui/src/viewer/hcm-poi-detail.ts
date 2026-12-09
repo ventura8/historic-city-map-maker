@@ -32,6 +32,7 @@ import { cssProperties } from '../components/css-properties.js';
 import { EMPTY } from './empty.js';
 import { externalLink, renderMarkdown } from './markdown.js';
 import { creditLine } from './photo-rights.js';
+import { opacitySlider } from './timeline-opacity-card.js';
 import { placeFacts } from './poi-facts.js';
 import { planItems } from './place-plans.js';
 import { resolveAssetUrl } from './services.js';
@@ -59,6 +60,8 @@ export class HcmPoiDetail extends LitElement {
         poi: { attribute: false },
         category: { attribute: false },
         thumbnail: { attribute: false },
+        planId: { attribute: false },
+        planOpacity: { attribute: false },
         layers: { attribute: false },
         photos: { attribute: false },
         pois: { attribute: false },
@@ -156,6 +159,9 @@ export class HcmPoiDetail extends LitElement {
     declare category: PoiCategory | null;
     /** M31: a Wikipedia article's free thumbnail (relative to the manifest), shown above its text; null for none. */
     declare thumbnail: string | null;
+    /** The place plan shown on the map from this card, if any, and its opacity (0-1). */
+    declare planId?: string;
+    declare planOpacity: number;
     /** M27: the manifest's layers, where `sourceLayer` is looked up. */
     declare layers: readonly Layer[];
     /** The manifest's photos; the POI's `photoIds` are looked up here (unknown ids are skipped). */
@@ -174,6 +180,7 @@ export class HcmPoiDetail extends LitElement {
         this.poi = null;
         this.category = null;
         this.thumbnail = null;
+        this.planOpacity = 1;
         this.layers = [];
         this.photos = [];
         this.pois = [];
@@ -188,6 +195,16 @@ export class HcmPoiDetail extends LitElement {
             this.mediaKind = null;
             this.planLevel = null;
         }
+        if (changed.has('planId') && this.planId !== undefined) {
+            this.#selectPlanTab();
+        }
+    }
+
+    #selectPlanTab(): void {
+        const plan = this.layers.find((layer) => layer.id === this.planId);
+        const level = plan?.level;
+        this.mediaKind = level === undefined ? 'maps' : 'plans';
+        this.planLevel = level?.order ?? null;
     }
 
     override render(): TemplateResult {
@@ -333,13 +350,19 @@ export class HcmPoiDetail extends LitElement {
 
     #map(layer: Layer): TemplateResult {
         const title = localized(layer.label, this.locale);
+        const action = translate(this.locale, 'poi.openMap', { title });
         const show = (): void => {
             this.dispatchEvent(layerShowEvent(layer.id));
         };
         return html`<li>
-            <button type="button" aria-label=${translate(this.locale, 'poi.openMap', { title })} @click=${show}>
+            <button type="button" aria-label=${action} @click=${show}>
                 <hcm-icon name="map"></hcm-icon><span>${title} · ${String(layer.year)}</span>
             </button>
+            ${
+                this.planId === layer.id
+                    ? opacitySlider(this, { ids: [layer.id], percent: Math.round(this.planOpacity * 100), name: title }, this.locale)
+                    : nothing
+            }
         </li>`;
     }
 

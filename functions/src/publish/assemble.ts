@@ -168,8 +168,8 @@ function layerEntry(layer: LayerDoc, id: string, listed: Listed): unknown {
         defaultVisible: layer.defaultVisible,
         opacity: layer.opacity,
         adjustments: layer.adjustments,
-        // M17 §12: a place the manifest does not list leaves the map's Media, never the map.
-        placeIds: stillListed(layer.placeIds, listed.pois),
+        // Keep an unresolved owner for validation to skip the orphan plan and report its missing reference.
+        placeIds: stillListed(layer.placeIds, listed.pois) ?? layer.placeIds,
         level: layer.level,
         shotDirection: layer.shotDirection,
     };

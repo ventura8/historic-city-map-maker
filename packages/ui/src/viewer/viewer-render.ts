@@ -2,7 +2,7 @@
  * Viewer frame, floating controls and modal sheets. The map container survives each Lit render so Mapbox keeps its canvas.
  * The layout tour checks each named control for overlap and keeps attribution visible beside an open sheet.
  */
-import { listedMapPictures, localized, mapPictures, translate, type Manifest, type ViewerLocale } from '@hcm/shared';
+import { timelineLayers, listedMapPictures, localized, mapPictures, translate, type Manifest, type ViewerLocale } from '@hcm/shared';
 import { html, nothing, type TemplateResult } from 'lit';
 
 import { cssProperties, type CssPropertyValues } from '../components/css-properties.js';
@@ -237,7 +237,7 @@ function controls(view: ViewerView, ready: Ready, handlers: ViewerHandlers): Tem
 }
 
 function timeline(view: ViewerView, ready: Ready, handlers: ViewerHandlers): TemplateResult {
-    const { layers } = ready.manifest;
+    const layers = timelineLayers(ready.manifest);
     const { year, overlays, photosNear: near } = ready.state;
     const opacity = year === null ? null : yearOpacity(overlays, layers, year, view.locale);
     const dock = {
@@ -263,7 +263,7 @@ function layerPanel(view: ViewerView, ready: Ready, placement: Placement, handle
         .open=${placement.open}
         .minimizable=${placement.minimizable === true}
         .minimized=${ready.state.layersHidden}
-        .canCompare=${ready.state.webgl && ready.manifest.layers.length > 0}
+        .canCompare=${ready.state.webgl && timelineLayers(ready.manifest).length > 0}
         .comparing=${ready.state.compare !== null}
         .labels=${ready.state.webgl ? ready.state.mapLabels : null}
         .year=${ready.state.year}
@@ -282,6 +282,10 @@ function layerPanel(view: ViewerView, ready: Ready, placement: Placement, handle
     ></hcm-layer-panel>`;
 }
 
+function planOpacity({ overlays, planId }: ViewerState): number {
+    return overlays.find((overlay) => overlay.id === planId)?.opacity ?? 1;
+}
+
 function photoSheet(view: ViewerView, ready: Ready, placement: Placement, handlers: ViewerHandlers): TemplateResult {
     const { photo, poi, category, thumbnail } = selectionOf(ready.state, ready.manifest);
     return html`<hcm-photo-sheet
@@ -289,6 +293,9 @@ function photoSheet(view: ViewerView, ready: Ready, placement: Placement, handle
         .poi=${poi}
         .category=${category}
         .thumbnail=${thumbnail}
+        .planId=${ready.state.planId}
+        .planOpacity=${planOpacity(ready.state)}
+        @hcm-overlay-opacity=${handlers.onOverlayOpacity}
         .layers=${ready.manifest.layers}
         .photos=${ready.manifest.photos}
         .locale=${view.locale}
@@ -362,7 +369,7 @@ function overlays(view: ViewerView, ready: Ready, handlers: ViewerHandlers): Tem
     ${dateMenu(
         {
             ...view,
-            layers: manifest.layers,
+            layers: timelineLayers(manifest),
             orientation: view.layout.timeline,
             front: state.front,
             shown: shownLayers(state.overlays),

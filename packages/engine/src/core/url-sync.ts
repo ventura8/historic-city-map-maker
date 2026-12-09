@@ -8,6 +8,7 @@ import {
     encodeHash,
     hashOverlayOpacity,
     mapPictures,
+    timelineLayers,
     PHOTOS_OVERLAY_ID,
     withHashOpacity,
     withVisibleOpaque,
@@ -19,6 +20,7 @@ import {
     type Manifest,
 } from '@hcm/shared';
 
+import { planHash, restorePlan } from './place-plan.js';
 import { hashMapLabels, withHashLabels } from './map-labels.js';
 import { isCompareLayer, withStory, withVisibleLayers, type CompareView, type ViewerState } from './state.js';
 import { frontOfIds, hashLayerIds } from './stack.js';
@@ -96,7 +98,9 @@ function withHashStory(applied: AppliedHash, hash: DecodedHash): AppliedHash {
  * `layers=` kept the layers of the link before it, because only the first load started from the defaults).
  */
 function withDefaultLayers(state: ViewerState, manifest: Manifest): ViewerState {
-    const ids = manifest.layers.filter((layer) => layer.defaultVisible).map((layer) => layer.id);
+    const ids = timelineLayers(manifest)
+        .filter((layer) => layer.defaultVisible)
+        .map((layer) => layer.id);
     const shown = state.overlays.filter((overlay) => overlay.kind === 'raster' && overlay.visible).map((overlay) => overlay.id);
     const year = yearOfLayers(manifest.layers, ids);
     const same = state.front === null && state.year === year && shown.length === ids.length && shown.every((id) => ids.includes(id));
@@ -110,8 +114,9 @@ function withHashLayers(state: ViewerState, layers: readonly string[] | undefine
     if (layers === undefined) {
         return withDefaultLayers(state, state.manifest);
     }
-    const overlays = withVisibleLayers(state.overlays, new Set(layers));
-    return { ...state, overlays, ...frontOfIds(state.manifest.layers, layers) };
+    const plans = new Set(state.manifest.layers.filter((layer) => layer.placeIds?.length).map((layer) => layer.id));
+    const overlays = withVisibleLayers(state.overlays, new Set(layers.filter((id) => !plans.has(id))));
+    return { ...state, overlays, ...frontOfIds(timelineLayers(state.manifest), layers) };
 }
 
 function hasHashPhotoState(state: ViewerState): boolean {
@@ -190,11 +195,12 @@ export function applyDecodedHash(state: ViewerState, hash: DecodedHash): Applied
     const overlays = withVisibleOpaque(withHashOpacity(withLayers.overlays, hash));
     const withNear = hash.photosNear === undefined ? withLayers : { ...withLayers, photosNear: hash.photosNear };
     const withLang = hash.lang === undefined ? withNear : { ...withNear, locale: hash.lang };
-    return withUnknownLayer(
+    const applied = withUnknownLayer(
         withHashStory(withHashPhoto(overlays === withLang.overlays ? withLang : { ...withLang, overlays }, hash), hash),
         state,
         hash,
     );
+    return { ...applied, state: restorePlan(applied.state, hash) };
 }
 
 /** `applied` with the first `layers=` id the manifest does not have, if any. */
@@ -226,6 +232,7 @@ export function hashStateOf(state: ViewerState, defaultLocale: ViewerLocale): Ha
     return {
         view: hashViewOf(state),
         ...hashLayers(state),
+        ...planHash(state),
         ...streetHash(state),
         ...(overlayOpacity === undefined ? {} : { overlayOpacity }),
         ...(state.compare === null ? {} : { compare: { layer: state.compare.layerId, position: state.compare.position } }),

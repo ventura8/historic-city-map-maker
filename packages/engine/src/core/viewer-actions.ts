@@ -49,7 +49,7 @@ export interface ViewerActions {
      * Moves the camera to `view` (animated unless reduced motion) and records it: "show my location" (CR-17). The URL hash
      * keeps the view it had until the camera moves elsewhere: the view is the visitor's position.
      */
-    flyTo(view: MapView): void;
+    flyTo(view: MapView, shareView?: boolean): void;
     /**
      * The zoom buttons: one level in (`step` 1) or out (-1) from the camera's own zoom, animated unless reduced motion,
      * within the city's zoom range; at its end nothing moves. The hash follows from the camera's `moveend` (`setView`).

@@ -196,13 +196,13 @@ Parcul Carol), **aerial** photos, **exterior** (street) photos and **interior** 
 - **The order** (`placeMedia`, `packages/shared/src/overlays/place-media.ts`): the place's `photoIds` first, in order, then the
   photos naming it in `placeIds` by year; maps naming it by year. Unknown ids are skipped.
 - **The manifest**: the builder copies `placeIds` and drops ids of places it does not list (`stillListed`); the manifest rule
-  `mediaPlaces` refuses a `placeIds` entry that is not a place of `pois` (`validation.reference`). The viewer reads only the manifest.
+  `mediaPlaces` refuses a `placeIds` entry that is not a place of `pois` (`validation.reference`). A plan whose last owner is missing is omitted. The viewer reads only the manifest.
 - **The viewer**: the place's sheet (`<hcm-poi-detail>`) has a **Media** section with one chip per kind it has (Hărți / Aeriene /
   Exterior / Interior; `poi.media.*` in the 16 catalogues). A photo opens the photo sheet; a map fires `hcm-layer-show`, which
-  switches the layer on and to the front at its year (`pickLayer`) and fits its bounds (`viewForLayer`). The photo list gets an
+  shows the plan over the current year and fits its bounds. The card controls its opacity. Closing the card hides the plan. The photo list gets an
   Interior filter when a photo is interior.
 - **The admin**: the photo editor's kind (Street, Aerial, Interior) and **Places** (`placeLinksField`,
-  `packages/ui/src/admin/editing/place-links.ts`; the places read once, `readPlacePicks`); the layer editor's **Places** under
+  `packages/ui/src/admin/editing/place-links.ts`; the places read once, `readPlacePicks`); the layer editor's **Belongs to place** under
   Display; the place editor's photos move up and down. The legacy bundle importer copies `kind` and `placeIds`; the GeoJSON place
   importer already takes `photoIds`.
 - **Scenarios**: V80, A198, A199.
@@ -253,7 +253,7 @@ floor). An interior photo says where it was taken with `level`, the order of tha
   (`plans: [{order, label, layers, photos}]`, lowest first; the first label of an order names it), each level with the
   interior photos of that order. An interior photo is also listed under Interior.
 - **The viewer**: the Plans chip shows a level picker (`place-plans.ts`, one radio per level), then the chosen level's plans
-  (Show on the map: on, at its year, fitted) and its photos.
+  (fitted over the current map) and its photos.
 - **The admin**: the layer editor's level (order and Romanian name, `level-row.ts`; both empty: an ordinary map), the photo
   editor's Level for an interior photo. The rules keep the shapes (`validLevel`, a number for a photo).
 - **Next**: placing interior photos on the plan itself and the plan importer (trim, deskew, split floors) that waits for the

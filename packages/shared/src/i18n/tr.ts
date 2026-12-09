@@ -185,7 +185,7 @@ export const tr: Messages = {
     'poi.media.aerial': 'Hava',
     'poi.media.ground': 'Dış',
     'poi.media.interior': 'İç',
-    'poi.openMap': 'Haritayı haritada göster: {title}',
+    'poi.openMap': 'Planı haritada göster: {title}',
     'poi.facts': 'Yer hakkında',
     'poi.facts.architects': 'Mimar',
     'poi.facts.built': 'Yapım',

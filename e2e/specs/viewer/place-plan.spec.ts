@@ -1,0 +1,31 @@
+import { mapFacts } from '../../support/map.js';
+import { expect, test } from '../../support/test.js';
+import { callController, hashParam, openLayers, openViewer, serveManifest, viewer } from '../../support/viewer.js';
+import { PLACE, PLAN, planManifest } from '../../tour/place-plan-states.js';
+
+test('A place plan opens over the map, shares its opacity and closes with the place', { tag: '@S-V80-HAPPY-PLAN' }, async ({ page }) => {
+    await serveManifest(page, planManifest());
+    await openViewer(page, { lang: 'en' });
+    await callController(page, 'openPoi', PLACE);
+    const card = viewer(page).locator('hcm-poi-detail');
+    await card.getByRole('button', { name: 'Show the plan on the map: Exhibition' }).click();
+    await expect.poll(async () => (await mapFacts(page)).visibleLayers).toContain(`hcm-raster-${PLAN}`);
+    await card.getByRole('slider').press('Home');
+    await card.getByRole('slider').press('ArrowRight');
+    await expect.poll(() => hashParam(page, 'plan')).toBe(PLAN);
+    await expect.poll(() => hashParam(page, 'op')).toContain(PLAN);
+    await page.reload();
+    await expect(card.getByRole('slider')).toHaveAttribute('aria-valuenow', '1');
+    await callController(page, 'openPoi', null);
+    await expect(card).toHaveCount(0);
+    await expect.poll(async () => (await mapFacts(page)).visibleLayers).not.toContain(`hcm-raster-${PLAN}`);
+    await expect.poll(() => hashParam(page, 'plan')).toBeNull();
+});
+
+test('A plan linked to a different place stays hidden', { tag: '@S-V80-BAD-PLAN' }, async ({ page }) => {
+    await serveManifest(page, planManifest());
+    await openViewer(page, { lang: 'en', hash: `place=fixture-strada&plan=${PLAN}&layers=${PLAN}` });
+    await expect(viewer(page).locator('hcm-poi-detail')).toHaveCount(0);
+    await openLayers(page, 'en');
+    await expect(viewer(page).locator('hcm-layer-panel').getByText('Exhibition', { exact: true })).toHaveCount(0);
+});

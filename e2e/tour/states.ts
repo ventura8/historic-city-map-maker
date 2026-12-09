@@ -11,6 +11,7 @@ import { STORY_JOURNEY, storyStates } from './story-states.js';
 import { INPUT_JOURNEYS, INPUT_STATES } from './input-states.js';
 import { CJK_JOURNEY, LANGUAGE_STATES, RTL_JOURNEY } from './language-states.js';
 import { AERIAL_PHOTO_JOURNEY, AERIAL_PHOTO_STATES } from './aerial-photo-states.js';
+import { PLACE_PLAN_JOURNEY, PLACE_PLAN_STATES } from './place-plan-states.js';
 import { LOST_STREETS_JOURNEY, LOST_STREETS_STATES } from './lost-streets-states.js';
 import { SEARCH_JOURNEY, SEARCH_STATES } from './search-states.js';
 import { WIKIPEDIA_JOURNEY, WIKIPEDIA_STATES } from './wikipedia-states.js';
@@ -19,7 +20,7 @@ import { ERROR_STATES, expectErrorCard } from './error-states.js';
 import { MY_LOCATION_STATES } from './my-location-states.js';
 import { ZOOM_JOURNEY, ZOOM_STATES } from './zoom-states.js';
 import { COMPASS_JOURNEY, COMPASS_STATES, SHOT_DIRECTION_JOURNEY, SHOT_DIRECTION_STATES } from './compass-states.js';
-import { TIMELINE_JOURNEY, TIMELINE_STATES } from './timeline-states.js';
+import { TIMELINE_JOURNEY, TIMELINE_STATES, YEAR_LAYERS_JOURNEY } from './timeline-states.js';
 import { TIMELINE_CHIP_JOURNEY, TIMELINE_CHIP_STATES, TIMELINE_SCROLL_JOURNEY } from './timeline-chip-states.js';
 import { TIMELINE_OPACITY_JOURNEY, TIMELINE_OPACITY_STATES } from './timeline-opacity-states.js';
 import { PHOTO_VERSION_JOURNEY, PHOTO_VERSION_STATES } from './photo-version-states.js';
@@ -315,6 +316,7 @@ const VIEWER_STATES = {
     ...COMPARE_STATES,
     ...MAP_LABEL_STATES,
     ...ERROR_STATES,
+    ...PLACE_PLAN_STATES,
     ...LOST_STREETS_STATES,
     ...SEARCH_STATES,
     ...WIKIPEDIA_STATES,
@@ -402,24 +404,9 @@ const VIEWER_JOURNEYS: readonly Journey[] = [
             'language',
         ],
     },
-    {
-        title: 'A historical year, the timeline and the Layers panel',
-        id: 'year-layers',
-        boot: ({ page, lang }) => openViewer(page, { lang, hash: '15/44.42700/26.08530&layers=e2e-1966' }),
-        states: [
-            'year',
-            'near-year-photos',
-            'timeline-step',
-            'layers',
-            'layers-map-labels',
-            'layers-peek',
-            'layers-full',
-            'layers-opacity',
-            'layers-sections-collapsed',
-            'layers-minimized',
-        ],
-    },
+    YEAR_LAYERS_JOURNEY,
     MAP_LABEL_JOURNEY,
+    PLACE_PLAN_JOURNEY,
     LOST_STREETS_JOURNEY,
     SEARCH_JOURNEY,
     WIKIPEDIA_JOURNEY,

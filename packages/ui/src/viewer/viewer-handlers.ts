@@ -129,14 +129,14 @@ function photoHandlers(on: On, host: HandlerHost): PhotoHandlers {
     };
 }
 
-/** M17 §12: a place's map from its Media, switched on, brought to the front, its year on the timeline and fitted. */
+/** M17 §12: a plan selected from its place card, fitted over the current map. */
 function showLayer(store: ViewerStorePort, layerId: string): void {
     store.pickLayer(layerId);
     const state = store.getState();
     const layer = state.manifest?.layers.find((candidate) => candidate.id === layerId);
     const target = layer === undefined ? null : viewForLayer(layer, state.view, globalThis.innerWidth);
     if (target !== null) {
-        store.flyTo(target);
+        store.flyTo(target, true);
     }
 }
 

@@ -3,7 +3,7 @@
  * Show my location, `my-location.ts`) and Settings. Plain functions over `ViewerStorePort` and `ViewerServices`, so each is tested without
  * the element.
  */
-import { compareNewestFirst, localized, type Layer, type Manifest, type ViewerLocale } from '@hcm/shared';
+import { timelineLayers, compareNewestFirst, localized, type Layer, type Manifest, type ViewerLocale } from '@hcm/shared';
 
 import { layoutFor } from './layout.js';
 import { toggleMyLocation } from './my-location.js';
@@ -96,7 +96,7 @@ function newestLayer(layers: readonly Pick<Layer, 'id' | 'year'>[]): string | nu
 /** The side the Layers panel's Compare opens with (V06): today while the map shows a historical layer, else the newest layer. */
 export function defaultCompareLayer(state: Pick<ViewerState, 'overlays' | 'manifest'>): string | null {
     const shown = state.overlays.some((overlay) => overlay.kind === 'raster' && overlay.visible);
-    return shown ? null : newestLayer(state.manifest?.layers ?? []);
+    return shown ? null : newestLayer(timelineLayers(state.manifest));
 }
 
 /**

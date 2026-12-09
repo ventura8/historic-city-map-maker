@@ -41,6 +41,22 @@ describe('viewer store: a date picked on the timeline', () => {
         expect(location.written.at(-1)).toContain('layers=kh4-1966b,kh4-1966');
     });
 
+    it('toggles a place plan independently of the timeline and removes it when leaving its card', async () => {
+        const plan = layer({ id: 'plan', placeIds: ['casa-uranus'], year: 1906, order: 2 });
+        const { store, map } = await loaded({ manifest: manifest({ layers: [layer(), plan] }) });
+        store.setYear(1966);
+        store.toggleOverlay('plan', false);
+        store.toggleOverlay('plan');
+        expect(store.getState()).toMatchObject({ sheet: 'poi', selectedPoiId: 'casa-uranus', year: 1966 });
+        expect(map.callsOf('setOverlayVisibility')).toContainEqual(['plan', true]);
+        store.toggleOverlay('plan');
+        expect(store.getState().planId).toBeUndefined();
+        store.pickLayer('plan');
+        store.openSheet('layers');
+        expect(store.getState().year).toBe(1966);
+        expect(map.callsOf('setOverlayVisibility').at(-1)).toEqual(['plan', false]);
+    });
+
     it('badPath_anUnknownOrTheSameDateChangesNothing', async () => {
         const { store, telemetry } = await loaded({ manifest: twoDates() });
         store.pickLayer('kh4-1966b');

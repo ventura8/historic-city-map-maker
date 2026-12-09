@@ -54,7 +54,13 @@ function byYearThenTopFirst(a: Layer, b: Layer): number {
 }
 
 function rasterOverlay(layer: Layer): Overlay {
-    return atDefaults({ id: layer.id, kind: 'raster', label: layer.label, visible: layer.defaultVisible, opacity: layer.opacity });
+    return atDefaults({
+        id: layer.id,
+        kind: 'raster',
+        label: layer.label,
+        visible: layer.defaultVisible && !layer.placeIds?.length,
+        opacity: layer.opacity,
+    });
 }
 
 /** A POI category starts visible unless (M27) its `defaultVisible` is false, at its default opacity. */
@@ -118,6 +124,11 @@ export function withOverlayVisibility(overlays: readonly Overlay[], id: string, 
         // The category's own switch turns every sub-group on or off with it (the owner, 2026-11-22).
         return next === target.visible ? target : { ...target, visible: next, hiddenGroups: [] };
     });
+}
+
+/** The active place plan is drawn over the selected historical layers until its card closes. */
+export function overlaysWithPlan(overlays: readonly Overlay[], planId?: string): readonly Overlay[] {
+    return planId === undefined ? overlays : withOverlayVisibility(overlays, planId, true);
 }
 
 /**

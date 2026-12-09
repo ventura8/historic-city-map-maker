@@ -185,7 +185,7 @@ export const nl: Messages = {
     'poi.media.aerial': 'Luchtfoto',
     'poi.media.ground': 'Buitenkant',
     'poi.media.interior': 'Interieur',
-    'poi.openMap': 'Kaart op de kaart tonen: {title}',
+    'poi.openMap': 'Plattegrond op de kaart tonen: {title}',
     'poi.facts': 'Over de plaats',
     'poi.facts.architects': 'Architecten',
     'poi.facts.built': 'Gebouwd',

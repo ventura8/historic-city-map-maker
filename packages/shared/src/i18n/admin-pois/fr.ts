@@ -63,6 +63,7 @@ export const fr: Readonly<Partial<Record<AdminPoisKey, string>>> = {
     'adminContent.pois.field.choosePhotos': 'Sélectionnez des photos.',
     'adminContent.pois.field.noPhotos': 'Aucune photo associée à ce lieu.',
     'adminContent.pois.field.removePhoto': 'Supprimer la photo "{title}',
+    'adminContent.pois.places.layerLabel': 'Lieu de rattachement',
     'adminContent.pois.places.label': 'Lieux',
     'adminContent.pois.places.hint': 'La carte publique le montre dans les médias de ces lieux.',
     'adminContent.pois.places.add': 'Ajouter un lieu',

@@ -187,7 +187,7 @@ export const ko: Messages = {
     'poi.media.aerial': '항공',
     'poi.media.ground': '외부',
     'poi.media.interior': '내부',
-    'poi.openMap': '지도 위에 지도 표시: {title}',
+    'poi.openMap': '지도에 평면도 표시: {title}',
     'poi.facts': '장소 정보',
     'poi.facts.architects': '건축가',
     'poi.facts.built': '건립',

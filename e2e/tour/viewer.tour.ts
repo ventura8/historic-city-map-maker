@@ -367,3 +367,7 @@ test(
         await expectJourneySound({ page, context, lang }, journey('search-today'));
     },
 );
+
+test('A place plan and its opacity slider', { tag: '@S-V80-HAPPY-PLAN' }, async ({ page, context, lang }) => {
+    await expectJourneySound({ page, context, lang }, journey('place-plans'));
+});

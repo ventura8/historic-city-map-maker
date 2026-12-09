@@ -1,4 +1,4 @@
-import type { Manifest, UnplacedPhoto } from './manifest.js';
+import type { Layer, Manifest, UnplacedPhoto } from './manifest.js';
 
 export function mapPictures(manifest?: Manifest | null): UnplacedPhoto[] {
     return manifest?.unplaced?.filter((photo) => photo.kind === 'map') ?? [];
@@ -24,9 +24,13 @@ export function pictureYears(photo: UnplacedPhoto): number[] {
     return Array.from({ length: (photo.yearEnd ?? start) - start + 1 }, (_, i) => start + i);
 }
 
+export function timelineLayers(manifest?: Manifest | null): Layer[] {
+    return manifest?.layers.filter((layer) => !layer.placeIds?.length) ?? [];
+}
+
 export function timelineEntries(manifest?: Manifest | null): { year: number }[] {
     const years = new Set(listedMapPictures(manifest).flatMap(pictureYears));
-    return [...(manifest?.layers ?? []), ...Array.from(years, (year) => ({ year }))];
+    return [...timelineLayers(manifest), ...Array.from(years, (year) => ({ year }))];
 }
 
 /** The layer a map picture `photoId` opens instead of itself (the same scan on the map), or undefined. */

@@ -5,10 +5,12 @@
 import {
     clamp,
     timelineEntries,
+    timelineLayers,
     DEFAULT_COMPARE_POSITION,
     findOverlay,
     overlayLabel,
     overlaysFromManifest,
+    overlaysWithPlan,
     wikipediaArticleOf,
     withOverlayVisibility,
     type LngLat,
@@ -85,6 +87,8 @@ export interface ViewerState {
      * other while visible (`stack.ts`); null: the timeline's year on top, its last layer in manifest order highest.
      */
     readonly front: string | null;
+    /** A place's own plan (a layer with `placeIds`) shown from its place card, over the timeline's layers; never on the timeline. */
+    readonly planId?: string | undefined;
     /**
      * Every overlay in list order (`overlaysFromManifest`: historical layers, photos, POI categories), updated only with
      * `withOverlayOpacity`, `withOverlayVisibility` and `withHashOpacity`; `[]` before the manifest loads.
@@ -200,6 +204,7 @@ export function withManifest(state: ViewerState, manifest: Manifest): ViewerStat
         ...state,
         manifest,
         overlays,
+        planId: undefined,
         wikipedia: NO_WIKIPEDIA,
         view: cityView(manifest),
         year: yearOfLayers(manifest.layers, visible),
@@ -235,10 +240,18 @@ export function withLayerYear(state: ViewerState, overlay: Overlay): ViewerState
 
 /** The timeline stop nearest `year`, with exactly its layers visible, the last of them in manifest order on top. */
 export function withYear(state: ViewerState, year: number | null): ViewerState {
-    const layers = state.manifest?.layers ?? [];
+    const layers = timelineLayers(state.manifest);
     const stop = snapYear(year, timelineYears(timelineEntries(state.manifest)));
     const next = { ...state, year: stop, overlays: withVisibleLayers(state.overlays, layerIdsOfYear(layers, stop)), front: null };
     return sameStop(state, next) ? state : next;
+}
+
+/** Keep the underlying year, front and raster visibility when showing a place plan. */
+export function openPlan(state: ViewerState, id: string, owners: readonly string[]): ViewerState {
+    const owner = state.selectedPoiId ?? owners[0];
+    return owner !== undefined && owners.includes(owner)
+        ? { ...state, selectedPoiId: owner, selectedPhotoId: null, lightbox: false, sheet: 'poi', planId: id }
+        : state;
 }
 
 /**
@@ -249,6 +262,9 @@ export function withFrontLayer(state: ViewerState, layerId: string): ViewerState
     const layer = state.manifest?.layers.find((candidate) => candidate.id === layerId);
     if (layer === undefined) {
         return state;
+    }
+    if (layer.placeIds !== undefined) {
+        return openPlan(state, layerId, layer.placeIds);
     }
     const next = { ...withYear(state, layer.year), front: layer.id };
     return sameFront(state, next) ? state : next;
@@ -301,7 +317,7 @@ export function compareModeOf(state: Pick<ViewerState, 'windowClass'>): CompareM
 
 /** Whether `layerId` can be the compared side: today (null) or a historical layer of the manifest. */
 export function isCompareLayer(manifest: Manifest, layerId: string | null): boolean {
-    return layerId === null || manifest.layers.some((layer) => layer.id === layerId);
+    return layerId === null || timelineLayers(manifest).some((layer) => layer.id === layerId);
 }
 
 /** The overlays as the compared side shows them: the same photos and places, of the historical layers only `layerId`. */
@@ -313,10 +329,10 @@ export function comparedOverlays(overlays: readonly Overlay[], layerId: string |
  * What the viewer's map shows: the overlays, except while a compact window's toggle shows the compared side (position
  * 0), when its historical layers are the compared side's.
  */
-export function displayedOverlays(state: Pick<ViewerState, 'overlays' | 'compare' | 'windowClass'>): readonly Overlay[] {
+export function displayedOverlays(state: Pick<ViewerState, 'overlays' | 'compare' | 'windowClass' | 'planId'>): readonly Overlay[] {
     const compare = state.compare;
     if (compare === null || compare.position > 0 || compareModeOf(state) === 'swipe') {
-        return state.overlays;
+        return overlaysWithPlan(state.overlays, state.planId);
     }
     return comparedOverlays(state.overlays, compare.layerId);
 }

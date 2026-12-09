@@ -39,7 +39,7 @@ function sendAll(host: EventTarget, ids: readonly string[], event: Event, final:
     event.stopPropagation();
     const opacity = (event as CustomEvent<{ readonly value: number }>).detail.value / 100;
     for (const id of ids) {
-        host.dispatchEvent(new CustomEvent('hcm-overlay-opacity', { bubbles: true, detail: { id, opacity, final } }));
+        host.dispatchEvent(new CustomEvent('hcm-overlay-opacity', { bubbles: true, composed: true, detail: { id, opacity, final } }));
     }
 }
 
@@ -54,7 +54,7 @@ interface SliderOf {
     readonly name: string;
 }
 
-function slider(host: EventTarget, { ids, percent, name }: SliderOf, locale: ViewerLocale): TemplateResult {
+export function opacitySlider(host: EventTarget, { ids, percent, name }: SliderOf, locale: ViewerLocale): TemplateResult {
     return html`<hcm-slider
         min="0"
         max="100"
@@ -72,7 +72,7 @@ function slider(host: EventTarget, { ids, percent, name }: SliderOf, locale: Vie
 }
 
 function layerSlider(host: EventTarget, layer: YearLayer, locale: ViewerLocale): TemplateResult {
-    return slider(host, { ids: [layer.id], percent: Math.round(layer.opacity * 100), name: layer.name }, locale);
+    return opacitySlider(host, { ids: [layer.id], percent: Math.round(layer.opacity * 100), name: layer.name }, locale);
 }
 
 /**
@@ -93,6 +93,6 @@ export function opacitySliders(year: YearOpacity, locale: ViewerLocale, host: Ev
     const ids = year.layers.map((layer) => layer.id);
     const row = (label: string, input: TemplateResult): TemplateResult =>
         html`<div class="opacity-row"><span class="opacity-name" aria-hidden="true">${label}</span>${input}</div>`;
-    return html`${row(all, slider(host, { ids, percent: meanPercent(year.layers), name: all }, locale))}
+    return html`${row(all, opacitySlider(host, { ids, percent: meanPercent(year.layers), name: all }, locale))}
     ${year.layers.map((layer) => row(rowLabel(layer, year.year), layerSlider(host, layer, locale)))}`;
 }

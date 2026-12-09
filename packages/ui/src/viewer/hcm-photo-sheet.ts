@@ -91,6 +91,8 @@ export class HcmPhotoSheet extends LitElement {
         poi: { attribute: false },
         category: { attribute: false },
         thumbnail: { attribute: false },
+        planId: { attribute: false },
+        planOpacity: { attribute: false },
         layers: { attribute: false },
         photos: { attribute: false },
         pois: { attribute: false },
@@ -157,6 +159,9 @@ export class HcmPhotoSheet extends LitElement {
     declare category: PoiCategory | null;
     /** M31: a Wikipedia article's free thumbnail (relative to the manifest), or null. */
     declare thumbnail: string | null;
+    /** The place plan shown on the map from this card, if any, and its opacity (0-1). */
+    declare planId?: string;
+    declare planOpacity: number;
     /** M27: the manifest's layers (a place's `sourceLayer` is named from them). */
     declare layers: readonly Layer[];
     /** Every manifest photo (a POI's linked thumbnails are looked up here). */
@@ -187,6 +192,7 @@ export class HcmPhotoSheet extends LitElement {
         this.poi = null;
         this.category = null;
         this.thumbnail = null;
+        this.planOpacity = 1;
         this.layers = [];
         this.photos = [];
         this.pois = [];
@@ -235,6 +241,8 @@ export class HcmPhotoSheet extends LitElement {
                     .poi=${this.poi}
                     .category=${this.category}
                     .thumbnail=${this.thumbnail}
+                    .planId=${this.planId}
+                    .planOpacity=${this.planOpacity}
                     .layers=${this.layers}
                     .photos=${this.photos}
                     .pois=${this.pois}

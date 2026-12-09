@@ -81,6 +81,17 @@ describe('viewerEvents: overlays', () => {
         ]);
     });
 
+    it('announces the place plan being drawn and hidden while the timeline stays put', () => {
+        const { ready, tracker } = started();
+        const open = { ...ready, planId: 'kh9-1977' };
+        const visibility = (visible: boolean) => ({
+            type: 'hcm-layer-change',
+            detail: { layerId: 'kh9-1977', visible, opacity: 1, year: 1977 },
+        });
+        expect(viewerEvents(ready, open, tracker, '1.0.0')).toContainEqual(visibility(true));
+        expect(viewerEvents(open, ready, tracker, '1.0.0')).toContainEqual(visibility(false));
+    });
+
     it('happyPath_photosAndPoiOverlaysFireOverlayChangeOnly', () => {
         const { tracker, ready } = started();
         const faded = { ...ready, overlays: withOverlayOpacity(withOverlayOpacity(ready.overlays, 'photos', 0.5), 'cladiri', 0.2) };

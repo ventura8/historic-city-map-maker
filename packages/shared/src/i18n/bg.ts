@@ -184,7 +184,7 @@ export const bg: Messages = {
     'poi.media.aerial': 'Въздушни',
     'poi.media.ground': 'Екстериор',
     'poi.media.interior': 'Интериор',
-    'poi.openMap': 'Покажи картата върху картата: {title}',
+    'poi.openMap': 'Покажи плана на картата: {title}',
     'poi.facts': 'За мястото',
     'poi.facts.architects': 'Архитект',
     'poi.facts.built': 'Построено',

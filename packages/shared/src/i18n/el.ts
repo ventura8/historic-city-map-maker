@@ -184,7 +184,7 @@ export const el: Messages = {
     'poi.media.aerial': 'Εναέρια',
     'poi.media.ground': 'Εξωτερικό',
     'poi.media.interior': 'Εσωτερικό',
-    'poi.openMap': 'Εμφάνιση του χάρτη πάνω στον χάρτη: {title}',
+    'poi.openMap': 'Εμφάνιση σχεδίου στον χάρτη: {title}',
     'poi.facts': 'Σχετικά με την τοποθεσία',
     'poi.facts.architects': 'Αρχιτέκτονας',
     'poi.facts.built': 'Έτος κατασκευής',

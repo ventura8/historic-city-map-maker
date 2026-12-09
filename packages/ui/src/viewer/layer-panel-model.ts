@@ -28,7 +28,10 @@ import { dateText } from './timeline-dates.js';
 export function overlayItems(overlays: readonly Overlay[], manifest: Manifest, locale: ViewerLocale): readonly OverlayListItem[] {
     const categories = new Map((manifest.poiCategories ?? []).map((category) => [category.id, category]));
     const layers = new Map(manifest.layers.map((layer) => [layer.id, layer]));
-    return newestFirst(overlays, layers).map((overlay) => {
+    return newestFirst(
+        overlays.filter((overlay) => !layers.get(overlay.id)?.placeIds?.length),
+        layers,
+    ).map((overlay) => {
         const layer = overlay.kind === 'raster' ? layers.get(overlay.id) : undefined;
         const item = {
             id: overlay.id,

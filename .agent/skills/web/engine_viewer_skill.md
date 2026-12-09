@@ -87,3 +87,5 @@ When the year pill has focus, Left and Right move along the years and Home and E
 Today's streets (Străzile de azi) in Layers uses the loaded style's road lines and street names. Names appear from zoom 15. The switch defaults to off. A shared link with `streets=1` opens with the overlay on.
 
 Map pictures belong to the manifest's `unplaced` list. Use their inclusive dates for the year picker and its lightbox. Keep them out of the location-suggestion gallery and the map's photo source.
+
+Place plans use the manifest layer's existing `placeIds`. Use `timelineLayers` for historical choices and the complete manifest for map sources and place media. The plan's temporary visibility follows its place card.

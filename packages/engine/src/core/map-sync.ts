@@ -24,7 +24,7 @@ function fixOf(state: MyLocationState): MyLocationFix | null {
 
 /** Each layer's place in the stack of the overlays the map draws (`stack.ts`). */
 function stackOf(state: ViewerState, { layers }: Manifest): (layer: Pick<Layer, 'id' | 'year'>) => number {
-    return stackOrder({ layers, overlays: displayedOverlays(state), year: state.year, front: state.front });
+    return stackOrder({ layers, overlays: displayedOverlays(state), year: state.year, front: state.planId ?? state.front });
 }
 
 /** What the photos and POIs drawn depend on besides the language: the year, Photos near, (M31) the Wikipedia articles. */
@@ -50,7 +50,12 @@ function groupsChanged(previous: ViewerState, next: ViewerState): boolean {
 }
 
 function stackInputsChanged(previous: ViewerState, next: ViewerState): boolean {
-    return previous.front !== next.front || previous.year !== next.year || previous.overlays !== next.overlays;
+    return (
+        previous.planId !== next.planId ||
+        previous.front !== next.front ||
+        previous.year !== next.year ||
+        previous.overlays !== next.overlays
+    );
 }
 
 export class MapSync {

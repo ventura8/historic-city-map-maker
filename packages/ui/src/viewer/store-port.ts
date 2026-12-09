@@ -69,6 +69,7 @@ export interface ViewerState {
     /** The timeline stop; null is "today" (no historical layer). */
     readonly year: number | null;
     /** V15: the layer the visitor brought to the front (a layer switched on, a date picked); null: the year's last on top. */
+    readonly planId?: string | undefined;
     readonly front: string | null;
     /** Every overlay in list order (historical layers, photos, POI categories); `[]` before the manifest loads. */
     readonly overlays: readonly Overlay[];
@@ -144,7 +145,7 @@ export interface ViewerStorePort {
     setLayersHidden(hidden: boolean): void;
     setView(view: MapView): void;
     /** Moves the camera (and records the view): "show my location"; the URL hash keeps the view it had until the camera moves. */
-    flyTo(view: MapView): void;
+    flyTo(view: MapView, shareView?: boolean): void;
     /** The zoom buttons: one level in (1) or out (-1), within the city's zoom range (the hash follows the camera). */
     zoomBy(step: number): void;
     /** The compass (V64): back to north up and level, animated unless reduced motion; already there, nothing moves. */

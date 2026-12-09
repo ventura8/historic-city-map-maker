@@ -3,7 +3,7 @@
  * the year's layers covers the view's centre, the camera moves to the union of their bounds. A layer without bounds is
  * taken to cover the whole city, so a year with one leaves the camera alone.
  */
-import type { Manifest, MapView } from '@hcm/shared';
+import { timelineLayers, type Manifest, type MapView } from '@hcm/shared';
 
 type Box = readonly [readonly [number, number], readonly [number, number]];
 
@@ -36,7 +36,7 @@ function fitZoom(box: Box, width: number, maxZoom: number): number {
 
 /** The bounds of `year`'s layers; null when there is no such layer or one has no bounds (it covers the city). */
 function yearBoxes(manifest: Manifest | null, year: number | null): readonly Box[] | null {
-    const layers = manifest?.layers.filter((layer) => layer.year === year) ?? [];
+    const layers = timelineLayers(manifest).filter((layer) => layer.year === year);
     const boxes = layers.flatMap((layer) => (layer.bounds === undefined ? [] : [layer.bounds as Box]));
     return boxes.length === 0 || boxes.length < layers.length ? null : boxes;
 }

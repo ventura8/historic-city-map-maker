@@ -27502,6 +27502,28 @@
             "notes": "Milestone M31 (docs/research/M31-wikipedia.md). Tests: e2e/admin/specs/settings/wikipedia.spec.ts, packages/admin/test/settings/wikipedia.test.ts, packages/ui/test/admin/settings/wikipedia-section.test.ts."
         },
         {
+            "id": "S-V80-BAD-PLAN",
+            "behaviour": "V80",
+            "area": "viewer",
+            "path": "bad",
+            "title": "Ignore a plan linked to another place",
+            "asserts": "The place card stays closed and the plan is absent from the layer menu.",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/place-plan.spec.ts."
+        },
+        {
+            "id": "S-V80-HAPPY-PLAN",
+            "behaviour": "V80",
+            "area": "viewer",
+            "path": "happy",
+            "title": "Open a plan from its place",
+            "asserts": "The plan has a live opacity slider, reopens from its link and disappears when the place closes.",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/place-plan.spec.ts."
+        },
+        {
             "id": "S-V80-HAPPY-PLACE-MEDIA",
             "behaviour": "V80",
             "area": "viewer",
@@ -27577,6 +27599,28 @@
             "tier": "e2e-admin",
             "status": "planned",
             "notes": "Test: packages/ui/test/admin/pois/poi-editor.test.ts."
+        },
+        {
+            "id": "S-A199-BAD-PLAN-DISCARD",
+            "behaviour": "A199",
+            "area": "admin",
+            "path": "bad",
+            "title": "Discard the removal of a plan's owner",
+            "asserts": "Discard restores the place chip and keeps the saved owner on the layer.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Test: e2e/admin/specs/layers/place-plan.spec.ts."
+        },
+        {
+            "id": "S-A199-HAPPY-PLAN",
+            "behaviour": "A199",
+            "area": "admin",
+            "path": "happy",
+            "title": "Save a plan under its place",
+            "asserts": "Selecting a place and saving the layer persists its placeIds.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Test: e2e/admin/specs/layers/place-plan.spec.ts."
         },
         {
             "id": "S-A199-HAPPY-LAYER-PLACES",

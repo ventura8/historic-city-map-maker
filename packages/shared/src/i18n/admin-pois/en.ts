@@ -63,6 +63,7 @@ export const en: Readonly<Record<AdminPoisKey, string>> = {
     'adminContent.pois.field.choosePhotos': 'Choose photos',
     'adminContent.pois.field.noPhotos': 'No photo linked to the place.',
     'adminContent.pois.field.removePhoto': 'Remove the photo "{title}"',
+    'adminContent.pois.places.layerLabel': 'Belongs to place',
     'adminContent.pois.places.label': 'Places',
     'adminContent.pois.places.hint': 'The public map shows it under Media on these places.',
     'adminContent.pois.places.add': 'Add a place',

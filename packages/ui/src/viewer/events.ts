@@ -11,7 +11,7 @@
  *   opens fires it after `hcm-ready`;
  * - `hcm-map-labels-change` (V31) when the basemap's own labels change; a link's choice fires it after `hcm-ready`.
  */
-import type { Manifest, Overlay } from '@hcm/shared';
+import { overlaysWithPlan, type Manifest, type Overlay } from '@hcm/shared';
 import type { MapLabels } from '@hcm/shared/map-labels';
 
 import type { ViewerError, ViewerState } from './store-port.js';
@@ -92,7 +92,7 @@ function readyEvents(state: ViewerState, tracker: OverlayChangeTracker, engineVe
     if (state.manifest === null) {
         return [];
     }
-    tracker.reset(state.overlays);
+    tracker.reset(overlaysWithPlan(state.overlays, state.planId));
     return [readyEvent(state.manifest, engineVersion)];
 }
 
@@ -138,10 +138,11 @@ export function overlayEvents(changed: readonly Overlay[], manifest: Manifest | 
 }
 
 function changeEvents(previous: ViewerState, state: ViewerState, tracker: OverlayChangeTracker): PublicEvent[] {
-    if (state.status !== 'ready' || state.manifest === null || state.overlays === previous.overlays) {
+    const same = state.overlays === previous.overlays && state.planId === previous.planId;
+    if (state.status !== 'ready' || state.manifest === null || same) {
         return [];
     }
-    return overlayEvents(tracker.changes(state.overlays), state.manifest);
+    return overlayEvents(tracker.changes(overlaysWithPlan(state.overlays, state.planId)), state.manifest);
 }
 
 interface CompareDetail {

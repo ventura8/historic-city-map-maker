@@ -188,7 +188,7 @@ export const ja: Messages = {
     'poi.media.aerial': '航空写真',
     'poi.media.ground': '外観',
     'poi.media.interior': '内観',
-    'poi.openMap': '地図を地図上に表示: {title}',
+    'poi.openMap': '地図上に平面図を表示: {title}',
     'poi.facts': 'この場所について',
     'poi.facts.architects': '建築家',
     'poi.facts.built': '建設',

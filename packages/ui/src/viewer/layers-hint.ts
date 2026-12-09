@@ -4,7 +4,7 @@
  * Layers", with an Open Layers action. Once answered, dismissed or timed out it never shows again for this visitor
  * (localStorage, every access guarded: blocked storage shows it once per page). Where the pane is docked it is already open.
  */
-import { translate, type ViewerLocale } from '@hcm/shared';
+import { timelineLayers, translate, type ViewerLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { EMPTY } from './empty.js';
@@ -67,7 +67,7 @@ function shown(state: ViewerState | null, layersDocked: boolean): boolean {
 
 /** The map is ready with historical layers and nothing open over it. */
 function quietMap(state: ViewerState): boolean {
-    const layers = state.manifest === null ? 0 : state.manifest.layers.length;
+    const layers = timelineLayers(state.manifest).length;
     return state.status === 'ready' && state.webgl && state.sheet === 'none' && layers > 0;
 }
 

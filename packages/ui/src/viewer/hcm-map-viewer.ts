@@ -9,7 +9,7 @@
  * (`mapContainer`); mapbox-gl.css is linked inside the shadow root (`mapboxCssUrl`), the city theme is adopted on the
  * host (`applyTheme`). It listens on that container for what opens the map's menu (`watchMapMenu`).
  */
-import { isRtl, timelineEntries, resolveViewerLocale, type MessageKey } from '@hcm/shared';
+import { overlaysWithPlan, isRtl, timelineEntries, resolveViewerLocale, type MessageKey } from '@hcm/shared';
 import { LitElement, type TemplateResult } from 'lit';
 
 import { deepActiveElement, restoreFocus, tabbableElements } from '../components/focus.js';
@@ -477,7 +477,7 @@ export class HcmMapViewer extends LitElement {
         store.setOverlayOpacity(detail.id, detail.opacity, detail.final);
         if (detail.final) {
             const state = store.getState();
-            this.#dispatchAll(overlayEvents(this.#tracker.changes(state.overlays), state.manifest));
+            this.#dispatchAll(overlayEvents(this.#tracker.changes(overlaysWithPlan(state.overlays, state.planId)), state.manifest));
         }
     }
 

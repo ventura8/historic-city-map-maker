@@ -249,12 +249,36 @@ describe('<hcm-poi-detail> media (M17 §12)', () => {
         const chips = segmentLabels(element, '.kinds');
         expect(chips).toEqual(['Maps', 'Exterior', 'Interior']);
         const events = recordEvents(element, 'hcm-layer-show');
-        await page.getByRole('button', { name: `Show the map on the map: ${layer.label.en}` }).click();
+        await page.getByRole('button', { name: `Show the plan on the map: ${layer.label.en}` }).click();
         expect(events).toEqual([{ type: 'hcm-layer-show', detail: { layerId: layer.id } }]);
 
         await page.getByRole('radio', { name: 'Interior' }).click();
         await element.updateComplete;
         expect(shadowQueryAll(element, '.thumbs button')).toHaveLength(1);
+    });
+
+    it('opens the linked plan tab and floor with the saved opacity', async () => {
+        const place = poi('casa-uranus');
+        const [area, floor] = MANIFEST.layers;
+        if (area === undefined || floor === undefined) {
+            throw new Error('fixture needs two plans');
+        }
+        const element = await detail({
+            poi: place,
+            layers: [
+                { ...area, placeIds: [place.id] },
+                { ...floor, placeIds: [place.id], level: { order: 2, label: { ro: 'Etaj 2' } } },
+            ],
+            planId: floor.id,
+            planOpacity: 0.43,
+        });
+        expect(element.mediaKind).toBe('plans');
+        expect(element.planLevel).toBe(2);
+        expect(shadowQuery(element, '.maps hcm-slider')).toHaveProperty('value', 43);
+        element.planId = area.id;
+        await element.updateComplete;
+        expect(element.mediaKind).toBe('maps');
+        expect(element.planLevel).toBeNull();
     });
 
     it('badPath_aPlaceWithoutMediaShowsNoMediaAndANewPlaceStartsAtItsFirstKind @S-V80-BAD-NO-MEDIA', async () => {

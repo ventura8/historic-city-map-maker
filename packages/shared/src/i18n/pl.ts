@@ -187,7 +187,7 @@ export const pl: Messages = {
     'poi.media.aerial': 'Lotnicze',
     'poi.media.ground': 'Na zewnątrz',
     'poi.media.interior': 'Wnętrza',
-    'poi.openMap': 'Pokaż mapę na mapie: {title}',
+    'poi.openMap': 'Pokaż plan na mapie: {title}',
     'poi.facts': 'O miejscu',
     'poi.facts.architects': 'Architekt',
     'poi.facts.built': 'Zbudowano',

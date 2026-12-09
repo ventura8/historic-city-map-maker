@@ -32,6 +32,7 @@ import { inputLogger, measureToast, shareLogger } from './viewer-analytics.js';
 import { withWindowSize } from './window-size.js';
 import type { MountedMap } from './compare-port.js';
 import type { ViewerDeps } from './deps.js';
+import { placeLayer, togglePlan } from './place-plan.js';
 import { LocaleSwitch } from './locale-switch.js';
 import { withRequestedLabels } from './map-labels.js';
 import { Preferences } from './preferences.js';
@@ -132,6 +133,9 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
         if (next === previous || this.#destroyed) {
             return;
         }
+        if (next.planId !== undefined && next.sheet !== 'poi') {
+            next = { ...next, planId: undefined };
+        }
         this.#state = next;
         this.#boot.followState(previous, next);
         this.#compare.follow(next);
@@ -176,6 +180,11 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
     }
 
     toggleOverlay(overlayId: string, visible?: boolean): void {
+        const plan = placeLayer(this.#state, overlayId);
+        if (plan !== undefined) {
+            this.#setHashed(togglePlan(this.#state, plan, visible));
+            return;
+        }
         const overlays = withVisibleOpaque(withOverlayVisibility(this.#state.overlays, overlayId, visible));
         const overlay = findOverlay(overlays, overlayId);
         if (overlays === this.#state.overlays || overlay === undefined) {
@@ -274,12 +283,13 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
         const state = this.#state;
         if (poiId === null) {
             this.set({ ...state, selectedPoiId: null, sheet: sheetAfterClosing(state.sheet, 'poi') });
+            this.hash.schedule();
             return;
         }
         if (poiId === state.selectedPoiId || !hasPoi(state, poiId)) {
             return;
         }
-        this.set({ ...state, selectedPoiId: poiId, selectedPhotoId: null, lightbox: false, sheet: 'poi' });
+        this.set({ ...state, selectedPoiId: poiId, selectedPhotoId: null, lightbox: false, planId: undefined, sheet: 'poi' });
         this.deps.telemetry.logEvent({ name: 'poi_open', poiId });
         this.hash.schedule();
     }
@@ -343,9 +353,9 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
     }
 
     /** The camera goes to the visitor's position: the hash keeps the view it had until the camera moves again. */
-    flyTo(view: MapView): void {
+    flyTo(view: MapView, shareView = false): void {
         const state = this.#state;
-        this.set({ ...state, view, hashView: state.hashView ?? state.view });
+        this.set({ ...state, view, hashView: shareView ? undefined : (state.hashView ?? state.view) });
         this.#flying = true;
         this.#boot.flyMap(view);
     }

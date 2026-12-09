@@ -211,6 +211,7 @@ function placesRow(context: EditorContext, layer: LayerDoc): TemplateResult {
     }
     return placeLinksField({
         id: 'layer-places',
+        label: 'adminContent.pois.places.layerLabel',
         locale: context.locale,
         ids: layer.placeIds ?? [],
         places: context.places,

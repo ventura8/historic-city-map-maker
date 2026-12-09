@@ -65,6 +65,7 @@ export const ro = {
     'adminContent.pois.field.choosePhotos': 'Alege fotografii',
     'adminContent.pois.field.noPhotos': 'Nicio fotografie legată de loc.',
     'adminContent.pois.field.removePhoto': 'Scoate fotografia „{title}”',
+    'adminContent.pois.places.layerLabel': 'Aparține locului',
     'adminContent.pois.places.label': 'Locuri',
     'adminContent.pois.places.hint': 'Harta publică îl arată la Media acestor locuri.',
     'adminContent.pois.places.add': 'Adaugă un loc',

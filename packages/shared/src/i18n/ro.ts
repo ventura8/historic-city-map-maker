@@ -187,7 +187,7 @@ export const ro = {
     'poi.media.aerial': 'Aeriene',
     'poi.media.ground': 'Exterioare',
     'poi.media.interior': 'Interioare',
-    'poi.openMap': 'Arată harta pe hartă: {title}',
+    'poi.openMap': 'Arată planul pe hartă: {title}',
     'poi.facts': 'Despre loc',
     'poi.facts.architects': 'Arhitect',
     'poi.facts.built': 'Construit',
