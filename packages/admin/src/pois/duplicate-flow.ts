@@ -43,16 +43,29 @@ export class DuplicateFlow {
 
     async merge(): Promise<WriteOutcome | null> {
         const editor = this.#editor();
-        const duplicate = this.#cell.state.duplicate;
-        const target = duplicate === null ? null : (this.#cell.state.list.items.find((item) => item.id === duplicate.id) ?? null);
+        const target = this.#target();
         if (editor === null || target === null) {
-            this.dismiss();
+            // The other place was deleted while the dialog was open: say so instead of closing silently.
+            this.#goneTarget(target === null);
             return null;
         }
         return this.#actions.merge(editor, target, () => {
             const { list } = this.#cell.state;
             this.#cell.update({ duplicate: null, list: { ...list, items: list.items.filter((item) => item.id !== editor.id) } });
         });
+    }
+
+    /** The place the dialog offers to merge into, while it is still in the list. */
+    #target(): PoisState['list']['items'][number] | null {
+        const duplicate = this.#cell.state.duplicate;
+        return duplicate === null ? null : (this.#cell.state.list.items.find((item) => item.id === duplicate.id) ?? null);
+    }
+
+    #goneTarget(gone: boolean): void {
+        this.dismiss();
+        if (gone) {
+            this.#actions.refused('gone');
+        }
     }
 
     /** The editor's Save and the duplicate dialog's answers. */

@@ -74,3 +74,21 @@ test(
         expect(other).not.toHaveProperty('extraCategories');
     },
 );
+
+test(
+    'A merge into a place deleted meanwhile is refused, says so and leaves the open place unsaved',
+    { tag: ['@S-A242-BAD-DUPLICATE-MERGE-GONE'] },
+    async ({ page, lang, content }) => {
+        test.setTimeout(120_000);
+        const dialog = await saveAsDuplicate(page, content, lang);
+        // Another admin deletes the place it would merge into while the dialog is open.
+        await content.emulators.deleteDocument(content.path('pois/hala'));
+
+        await dialog.getByRole('button', { name: poisText(lang, 'adminContent.pois.duplicate.merge') }).click();
+        await expect(page.getByText(poisText(lang, 'adminContent.pois.gone'))).toBeVisible();
+        await expect(page.getByText(poisText(lang, 'adminContent.pois.duplicate.merged'))).toHaveCount(0);
+        const open = await content.document('pois/hala-2');
+        expect(open?.['title']).toEqual({ ro: 'Hala Matachi' });
+        expect(open).not.toHaveProperty('extraCategories');
+    },
+);

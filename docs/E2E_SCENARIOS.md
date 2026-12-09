@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 225 | 2493 | 1092 | 1401 | 2427 | 66 | 660 |
+| 225 | 2494 | 1092 | 1402 | 2428 | 66 | 660 |
 
 ## Viewer
 
@@ -1357,6 +1357,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-A241-BAD-PICTURE-LAYER-GONE` | A241 | bad | A link to a layer the manifest does not list is dropped | publish drops a link to an unlisted layer or on a non-map photo; the viewer lists such a picture on its own and opens it in the lightbox; the editor keeps the gone id visible so it can be cleared | functions | exists | `functions/test/publish/assemble.test.ts` |
 | `S-A241-BAD-RULES-LAYER-ID` | A241 | bad | The rules refuse a layer id that is not an id | a create with a layerId outside [A-Za-z0-9_-]{1,40} is denied | rules | exists | `firebase/rules-tests/test/photos.test.ts` |
 | `S-A242-HAPPY-DUPLICATE-MERGE` | A242 | happy | Saving a place with a similar name within 50 m warns and merges into the existing place | saving a place whose name matches or closely resembles another place within 50 m opens the duplicate dialog with Open the other place and Merge into it; merging moves photos and media placeIds, keeps both categories via extraCategories, and removes the duplicate | e2e-admin | exists | `e2e/admin/specs/pois/duplicate.spec.ts` |
+| `S-A242-BAD-DUPLICATE-MERGE-GONE` | A242 | bad | A merge into a place deleted meanwhile is refused | Merge into a place another admin deleted while the dialog was open shows that it was deleted meanwhile; the open place keeps its stored title and gains no extra category. | e2e-admin | exists | `e2e/admin/specs/pois/duplicate.spec.ts` |
 | `S-A242-BAD-DUPLICATE-SAVE-ANYWAY` | A242 | bad | A name match that is not the same place is saved as it is with Save anyway | Save anyway saves the place with its new name and leaves the other place without extraCategories; a merge whose target update or media read fails returns the failure and deletes nothing (unit) | e2e-admin | exists | `e2e/admin/specs/pois/duplicate.spec.ts` |
 | `S-A25-HAPPY` | A25 | happy | Before Blaze the owner signs in and sets up without any server | a start-up deploy (runtime.json says startUp: the Hosting-only deploy of a new map) calls nothing of the server, the probe included, and the browser logs no console error -> Sign in asks Google for read-only Cloud access with the consent note -> testIamPermissions on the mock proves ownership -> Setup in start-up mode with only the Setup destination; no Firestore, Storage or callable request until the server's installation | e2e-admin | exists | `e2e/admin/specs/journey.spec.ts` |
 | `S-A25-BAD-NO-START-UP-DEPLOY` | A25 | bad | A Hosting-only deploy that does not say start-up still starts the setup | runtime.json without startUp and no server -> the anonymous probe of admin-session gets no answer (the browser logs its error) -> the same start-up sign-in with the read-only consent note | e2e-admin | exists | `e2e/admin/specs/journey.spec.ts` |

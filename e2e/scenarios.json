@@ -28941,6 +28941,16 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "The Places page e2e spec is still to write. Unit tests: packages/admin/test/pois/merge.test.ts."
+        },
+        {
+            "id": "S-A242-BAD-DUPLICATE-MERGE-GONE",
+            "behaviour": "A242",
+            "area": "admin",
+            "path": "bad",
+            "title": "A merge into a place deleted meanwhile is refused",
+            "asserts": "Merge into a place another admin deleted while the dialog was open shows that it was deleted meanwhile; the open place keeps its stored title and gains no extra category.",
+            "tier": "e2e-admin",
+            "status": "exists"
         }
     ]
 }
