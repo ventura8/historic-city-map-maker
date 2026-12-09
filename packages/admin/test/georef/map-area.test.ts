@@ -66,6 +66,11 @@ describe('the map area', () => {
         const drawn = [georef.state.areaTool, georef.state.area, georef.state.dirty, georef.hasUnsavedChanges()];
         georef.intents.discard();
         expect(georef.state.marginChoice).toBeUndefined();
+        georef.intents.setMarginMode('hull');
+        georef.intents.setMarginMode(georef.state.version?.marginMode ?? 'off');
+        // Choosing the version's own margin again is no change: nothing is sent for it.
+        expect(georef.state.marginChoice).toBeUndefined();
+        georef.intents.discard();
         const discarded = [georef.state.area, georef.state.dirty];
         georef.intents.setArea({ left: 100, top: 40, right: 300, bottom: 250 });
         const saved = await georef.intents.save();

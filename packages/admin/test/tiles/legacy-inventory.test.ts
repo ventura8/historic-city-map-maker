@@ -16,3 +16,8 @@ it('counts landmark sheets as present and leaves an unknown column unresolved', 
     expect(gaps('atlas/r1c1.jpg', 'atlas/r3c2.jpg')).toEqual(['r2']);
     expect(gaps('atlas/r1c1.jpg', 'atlas/legend.jpg')).toEqual([]);
 });
+
+it('leaves a sheet lettered outside the series alphabet (no J or Q) unresolved', () => {
+    expect(gaps('Seria 11/A.jpg', 'Seria 11/J.jpg', 'Seria 11/C.jpg')).toEqual([]);
+    expect(gaps('Seria 11/A.jpg', 'Seria 11/Q1.jpg')).toEqual([]);
+});

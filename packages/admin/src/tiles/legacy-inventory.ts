@@ -15,7 +15,7 @@ function columnOf(file: string): number | null {
     if (mark === null) {
         return null;
     }
-    const index = LETTERS.indexOf((mark[1] ?? '').toUpperCase());
+    const index = LETTERS.indexOf(String(mark[1]).toUpperCase());
     if (index < 0) {
         return null;
     }
@@ -29,7 +29,7 @@ function seriesName(row: number): string {
 }
 
 function columnName(column: number): string {
-    return column < 0 ? (LETTERS[-column - 1] ?? '') : `${LETTERS[column] ?? ''}1`;
+    return column < 0 ? String(LETTERS[-column - 1]) : `${String(LETTERS[column])}1`;
 }
 
 /** The whole numbers strictly between the smallest and the largest value that are not among the values. */
@@ -67,7 +67,7 @@ function seriesPlace(name: string): { readonly row: number; readonly column: num
         return null;
     }
     const sign = found[2] === '' ? 1 : -1;
-    return { row: Number(found[1]) * sign, column: columnOf(found[3] ?? '') };
+    return { row: Number(found[1]) * sign, column: columnOf(String(found[3])) };
 }
 
 /** The sheets of each numbered series, by row (negative: primed). */

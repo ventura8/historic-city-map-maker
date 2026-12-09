@@ -133,10 +133,7 @@ function marginField({ locale, view, intents, locked }: AreaContext): TemplateRe
     const chosen = view.marginChoice ?? view.version?.marginMode ?? 'edge';
     const modes = ['edge', 'hull', 'off'] as const;
     const change = (event: Event): void => {
-        const mode = modes[(event.currentTarget as HTMLSelectElement).selectedIndex];
-        if (mode !== undefined) {
-            intents?.setMarginMode?.(mode);
-        }
+        intents?.setMarginMode?.((event.currentTarget as HTMLSelectElement).value as (typeof modes)[number]);
     };
     return html`<label class="paper-margin">
         ${contentText(locale, 'adminContent.georef.area.paper')}

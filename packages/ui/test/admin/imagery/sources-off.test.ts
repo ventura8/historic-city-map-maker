@@ -36,4 +36,19 @@ describe('<hcm-imagery-page>: the sources', () => {
         expect(deep(element, '[data-sources-off="archives"]').textContent).toContain('Setup → Sources');
         expect(deepAll(element, 'hcm-archive-panel')).toEqual([]);
     });
+
+    it('happyPath_addSheetsOpensTheLocalImportForThatLayer_andBadPath_withoutScannedMapsItIsOff', async () => {
+        const target = { layerId: 'plan-1911', versionId: 'ar-1' };
+        const { element } = await imageryPage(imageryState({ tab: 'upload', addSheets: target }), { params: ['upload'] });
+        const replace = deep(element, 'hcm-local-replace') as HTMLElement & { layerId: string; versionId: string };
+        expect([replace.layerId, replace.versionId]).toEqual(['plan-1911', 'ar-1']);
+        cleanup();
+        const off = await imageryPage(
+            imageryState({ tab: 'upload', addSheets: target, sources: { usgs: true, landsat: true, archives: false } }),
+            { params: ['upload'] },
+        );
+
+        expect(deepAll(off.element, 'hcm-local-replace')).toEqual([]);
+        expect(deep(off.element, '[data-sources-off="archives"]').textContent).toContain('Setup → Sources');
+    });
 });

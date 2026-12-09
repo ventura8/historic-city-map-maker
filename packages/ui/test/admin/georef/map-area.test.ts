@@ -127,6 +127,11 @@ describe('the georeferencer page with the Map area tool', () => {
         expect(text).toContain('A map area is saved here');
         expect(text).toContain('That area was not kept');
         expect(deepAll(noScan.element, '.area-panel')).toHaveLength(0);
+        cleanup();
+        const hull = await georefPage(georefState({ areaTool: true, marginChoice: 'hull' }));
+        const sheet = await georefPage(georefState({ areaTool: true, version: { ...VERSION, marginMode: 'off' } }));
+        expect((deep(hull.element, 'select[name="paper-margin"]') as HTMLSelectElement).value).toBe('hull');
+        expect((deep(sheet.element, 'select[name="paper-margin"]') as HTMLSelectElement).value).toBe('off');
         expect(button(noScan.element, 'Map area').hasAttribute('disabled')).toBe(true);
     });
 });
