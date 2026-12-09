@@ -175,11 +175,11 @@ export class HcmAdminPhotoEditor extends LitElement {
             ${imageSection(place, this.#choose)} ${versionsSection({ ...place, edit: input.edit }, this.#chooseVersion)}
             ${textsSection(input)} ${datesSection(input)} ${creditsSection(input)} ${sourceSection(input)} ${linksSection(input)}
             ${value.kind === 'map' ? layerLinkField({ ...place, layers: this.layers, edit: input.edit }) : placeSection(place)}
-            ${publishingSection(input, editor)} ${this.#fileInputs(locale, editor)}
+            ${publishingSection(input, editor)} ${this.#fileInputs(editor)}
         </div>`;
     }
 
-    #fileInputs(locale: UiLocale, editor: PhotoEditorPort): TemplateResult {
+    #fileInputs(editor: PhotoEditorPort): TemplateResult {
         return html`<input
                 class="file-input visually-hidden"
                 type="file"
