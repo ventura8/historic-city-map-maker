@@ -58,7 +58,8 @@ test(
             status: 'processing',
             published: false,
         });
-        await seedLayer(content, 'corona-1968', AT, { order: 2 });
+        // A published layer carries its licence (a layer without one cannot be saved, S-A197): Corona is public domain.
+        await seedLayer(content, 'corona-1968', AT, { order: 2, rights: { licence: 'PD' } });
         const rows = page.locator('hcm-layers-page a.row');
         await expect(rows).toHaveCount(2);
         await expect(rows.first()).toContainText('Corona 1968');
