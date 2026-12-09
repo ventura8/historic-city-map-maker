@@ -66,6 +66,7 @@ export interface LayerItemPort {
     readonly year: number;
     readonly date?: string | undefined;
     readonly status: LayerDoc['status'];
+    readonly licenceMissing?: boolean;
     readonly published: boolean;
     readonly order: number;
     readonly opacity: number;

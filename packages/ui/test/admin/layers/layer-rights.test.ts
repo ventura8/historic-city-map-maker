@@ -39,8 +39,8 @@ describe('<hcm-layers-page> rights', () => {
     });
 
     it.each([
-        ['en', 'Rights unclear'],
-        ['ro', 'Drepturi neclare'],
+        ['en', 'Rights unclear — shown with credit'],
+        ['ro', 'Drepturi neclare — afișat cu atribuire'],
     ] as const)('happyPath_anEditorCanSelectUnclearRightsIn%s', async (locale, label) => {
         const layers = area(layersState({ editor: editorOf(DRAWN) }));
         const { element } = await page('layers', layers, { params: ['corona'], locale });
@@ -86,5 +86,31 @@ describe('<hcm-layers-page> rights', () => {
         const { element } = await page('layers', area(layersState({ editor: editorOf(DRAWN) })), { params: ['corona'], revoked: true });
 
         expect((deep(element, '#layer-rights-licence') as HTMLSelectElement).disabled).toBe(true);
+    });
+});
+
+describe('<hcm-layers-page> a published layer without a licence', () => {
+    beforeAll(defineAll);
+    afterEach(cleanup);
+
+    it('happyPath_theRowIsTaggedAndThePromptFocusesTheLicence', async () => {
+        const bare = layerDoc({ kind: 'map', published: true });
+        const state = layersState({ editor: editorOf(bare) });
+        const tagged = { ...state, list: { ...state.list, items: state.list.items.map((item) => ({ ...item, licenceMissing: true })) } };
+        const { element } = await page('layers', area(tagged), { params: ['corona'] });
+
+        expect(deepAll(element, '.row-detail .tag').map((tag) => tag.textContent.trim())).toContain('Licence missing');
+        const prompt = deepAll(element, 'p.note hcm-button').find((button) => button.textContent.trim() === 'Licence');
+        prompt?.click();
+        expect(prompt).toBeDefined();
+        expect((deep(element, '#layer-rights-licence') as HTMLSelectElement).matches(':focus')).toBe(true);
+    });
+
+    it('badPath_aRevokedAdminCannotUseThePrompt', async () => {
+        const bare = layerDoc({ kind: 'map', published: true });
+        const { element } = await page('layers', area(layersState({ editor: editorOf(bare) })), { params: ['corona'], revoked: true });
+
+        const prompt = deepAll(element, 'p.note hcm-button').find((button) => button.textContent.trim() === 'Licence');
+        expect(prompt?.hasAttribute('disabled')).toBe(true);
     });
 });

@@ -11,6 +11,7 @@ import {
     recalibrationVerdict,
     resolutionConcerns,
     rightsAllowPublish,
+    versionLayerRights,
     type CallableRequest,
     type CallableResponse,
     type JobDoc,
@@ -139,6 +140,25 @@ async function requirePosition(
     }
 }
 
+/** The layer's licence, else the version's own. */
+function knownLicence(layer: LayerDoc | undefined, version: LayerVersionDoc): NonNullable<LayerDoc['rights']>['licence'] | undefined {
+    return layer?.rights?.licence ?? versionLayerRights(version)?.licence;
+}
+
+/** Resolve the licence inside the approval transaction, including presentation edits on the existing layer. */
+async function licensedVersion(
+    transaction: DocumentTransaction,
+    version: LayerVersionDoc,
+    request: ApproveRequest,
+): Promise<LayerVersionDoc> {
+    const layer = await transaction.get(FIRESTORE_PATHS.layer(request.cityId, version.layerId), layerDocSchema);
+    const licence = knownLicence(layer, version) ?? request.licence;
+    if (licence === undefined) {
+        throw new ApiError('apiError.imagery.licenceMissing');
+    }
+    return { ...version, approvedLicence: licence };
+}
+
 /** The version is approved now, its estimate recorded; any other state is `apiError.imagery.versionState`. */
 async function approveVersion(deps: ApprovalDeps, caller: VerifiedCaller, request: ApproveRequest): Promise<LayerVersionDoc> {
     const path = FIRESTORE_PATHS.layerVersion(request.cityId, request.versionId);
@@ -157,7 +177,9 @@ async function approveVersion(deps: ApprovalDeps, caller: VerifiedCaller, reques
         refuseGridNamesUnlessOwner(version, caller, request.cityId);
         await refuseUnchosenWorse(transaction, version, request);
         await requirePosition(transaction, version.output, caller, request);
-        const result = approved({ ...version, estimate: version.estimate ?? estimateOf(version.output, now) }, caller.uid, now);
+        const licensed = await licensedVersion(transaction, version, request);
+        const estimate = version.estimate ?? estimateOf(version.output, now);
+        const result = approved({ ...licensed, estimate }, caller.uid, now);
         await transaction.set(path, layerVersionDocSchema, result);
         return result;
     });

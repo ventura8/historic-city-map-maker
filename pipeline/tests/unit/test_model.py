@@ -65,7 +65,8 @@ def test_happy_path_the_running_job_the_pipeline_leaves_is_the_golden_one() -> N
 
 def test_happy_path_the_version_awaiting_approval_is_the_golden_one() -> None:
     created = {
-        key: AWAITING[key] for key in ("layerId", "jobId", "origin", "source", "label", "year", "date", "sensor", "createdBy", "createdAt")
+        key: AWAITING[key]
+        for key in ("layerId", "jobId", "origin", "approvedLicence", "source", "label", "year", "date", "sensor", "createdBy", "createdAt")
     }
     scan, reference, georef, output = (record(AWAITING[key]) for key in ("scan", "reference", "georef", "output"))
     gcps = tuple(gcp_of(gcp) for gcp in records(georef["gcps"]))

@@ -106,6 +106,7 @@ export async function writeImport(transaction: DocumentTransaction, work: NewWor
     const label = layerLabelFor(scene.sensor, scene.acquisitionDate);
     await createWork(transaction, work, {
         origin: 'usgs',
+        approvedLicence: 'PD',
         source: {
             kind: 'usgs',
             entityId: scene.entityId,

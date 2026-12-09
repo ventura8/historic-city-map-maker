@@ -11,7 +11,7 @@
  * plainly, and Approve asks first (`approveOutside`): a low checkpoint error only says the pairs agree, not that they are in the city.
  * M20 §30: an archive version whose pixels look coarser than its originals says why, and Approve waits for its box (`low-resolution.ts`).
  */
-import { outsideDistanceKm, pairsShort, recalibrationVerdict, type UiLocale } from '@hcm/shared';
+import { LAYER_RIGHTS_LICENCES, outsideDistanceKm, pairsShort, recalibrationVerdict, type UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { EMPTY } from '../shell/empty.js';
@@ -30,6 +30,33 @@ import { withValue } from './when.js';
 /** True when the version has no rights gate, or its rights already allow a publish. */
 function rightsReady(version: VersionViewPort): boolean {
     return !version.rights || version.rights.allowPublish;
+}
+
+function needsLicence(page: VersionPagePort, version: VersionViewPort): boolean {
+    return !page.layerLicence && !version.rights && !version.approvedLicence;
+}
+
+function licenceField(context: ImageryContext, page: VersionPagePort, version: VersionViewPort): TemplateResult {
+    if (!needsLicence(page, version)) {
+        return EMPTY;
+    }
+    const select = (event: Event): void => {
+        const value = (event.target as HTMLSelectElement).value;
+        context.intents?.setApprovalLicence(LAYER_RIGHTS_LICENCES.find((licence) => licence === value));
+    };
+    return html`<div class="field">
+        <label for="approval-licence">${contentText(context.locale, 'adminContent.layers.licence')}</label>
+        <select id="approval-licence" aria-describedby="approval-licence-help" ?disabled=${busy(context, page)} @change=${select}>
+            <option value="">${contentText(context.locale, 'adminContent.layers.licence.none')}</option>
+            ${LAYER_RIGHTS_LICENCES.map(
+                (licence) =>
+                    html`<option value=${licence} ?selected=${page.approvalLicence === licence}>
+                        ${contentText(context.locale, `adminContent.layers.licence.${licence}`)}
+                    </option>`,
+            )}
+        </select>
+        <span id="approval-licence-help">${contentText(context.locale, 'adminContent.layers.licenceRequired')}</span>
+    </div>`;
 }
 
 /** The page is busy with another action, or nothing may be written. */
@@ -219,6 +246,12 @@ function ownerNote(context: ImageryContext, version: VersionViewPort): TemplateR
         : html`<p class="note" data-state="outside-owner">${contentText(context.locale, 'adminContent.imagery.approval.outsideOwner')}</p>`;
 }
 
+/** Approve can be pressed: nothing runs, the rights are confirmed and a licence is chosen when the layer has none. */
+function approvable(context: ImageryContext, page: VersionPagePort, version: VersionViewPort): boolean {
+    const licenced = !needsLicence(page, version) || Boolean(page.approvalLicence);
+    return !busy(context, page) && rightsReady(version) && licenced;
+}
+
 /** Approve, or for a placement from sheet names the owner's own Approve; an editor is told when the owner decides. */
 function approveButton(context: ImageryContext, page: VersionPagePort, version: VersionViewPort): TemplateResult {
     const { locale } = context;
@@ -229,7 +262,7 @@ function approveButton(context: ImageryContext, page: VersionPagePort, version: 
     return html`<hcm-button
         variant="filled"
         icon="approval"
-        ?disabled=${busy(context, page) || !rightsReady(version)}
+        ?disabled=${!approvable(context, page, version)}
         @click=${(event: Event) => {
             approve(context, version, event);
         }}
@@ -279,7 +312,8 @@ function rightsBlock(context: ImageryContext, page: VersionPagePort, version: Ve
 }
 
 function decision(context: ImageryContext, page: VersionPagePort, version: VersionViewPort): TemplateResult {
-    return html`${rightsBlock(context, page, version)} ${lazyLowResolution(context, version, busy(context, page))}
+    return html`${licenceField(context, page, version)} ${rightsBlock(context, page, version)}
+        ${lazyLowResolution(context, version, busy(context, page))}
         <div class="actions">${approveButton(context, page, version)} ${deleteButton(context, page, version)}</div>`;
 }
 

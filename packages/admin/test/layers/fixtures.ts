@@ -22,6 +22,7 @@ export function layerDoc(overrides: Partial<LayerDoc> = {}): LayerDoc {
         opacity: 1,
         defaultVisible: false,
         status: 'ready',
+        rights: { licence: 'PD' },
         published: true,
         mapbox: { tilesetId: 'e2e-user.corona-1968' },
         updatedBy: 'system:pipeline',

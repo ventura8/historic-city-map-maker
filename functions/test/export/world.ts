@@ -275,6 +275,7 @@ function layerDoc(overrides: Partial<LayerDoc> = {}): LayerDoc {
         opacity: 1,
         defaultVisible: false,
         status: 'ready',
+        rights: { licence: 'PD' },
         published: true,
         updatedBy: 'system:pipeline',
         updatedAt: T0,

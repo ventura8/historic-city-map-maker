@@ -206,7 +206,7 @@ export async function writeJoin(transaction: DocumentTransaction, plan: JoinPlan
         ...placed,
     };
     const { label, year, date, sensor } = plan;
-    await createWork(transaction, work, { origin: 'join', source: sourceOf(plan), label, year, date, sensor });
+    await createWork(transaction, work, { origin: 'join', approvedLicence: 'PD', source: sourceOf(plan), label, year, date, sensor });
     if (read.layer !== undefined) {
         await transaction.set(FIRESTORE_PATHS.layer(cityId, plan.layerId), layerDocSchema, {
             ...read.layer,

@@ -8,6 +8,7 @@ import { versionPageIntents } from '../../src/imagery/version-intents.js';
 import type { VersionPage } from '../../src/imagery/version.js';
 
 const ACTIONS = [
+    'setApprovalLicence',
     'approve',
     'recalibrate',
     'toggleCurrent',
@@ -42,6 +43,7 @@ describe('the version page intents', () => {
         const called: string[] = [];
         const intents = versionPageIntents(fakeVersion(called));
 
+        intents.setApprovalLicence('unclear');
         await intents.approve(true);
         await intents.recalibrate();
         intents.toggleCurrent();
@@ -60,6 +62,7 @@ describe('the version page intents', () => {
         await intents.cancelJob();
 
         expect(called).toEqual([
+            'setApprovalLicence unclear',
             'approve true',
             'recalibrate',
             'toggleCurrent',

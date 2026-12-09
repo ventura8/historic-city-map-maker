@@ -111,6 +111,7 @@ export function versionView(overrides: Partial<VersionViewPort> = {}): VersionVi
     return {
         ...{ id: 'job-1966', layerId: 'kh-4a-1966', label: { ro: 'KH-4A Corona, 12 iulie 1966', en: 'KH-4A Corona, 12 July 1966' } },
         ...{ year: 1966, date: '1966-07-12', sensor: 'KH-4A', origin: 'usgs', state: 'awaiting_approval' },
+        approvedLicence: 'PD',
         georef: {
             method: 'auto',
             transform: 'poly2',

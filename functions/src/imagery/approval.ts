@@ -29,6 +29,7 @@ import {
     mapThresholdM,
     resolutionConcerns,
     rightsAllowPublish,
+    versionLayerRights,
     type ArchiveReport,
     precisionOf,
     timestampFromDate,
@@ -177,6 +178,9 @@ function thresholdOf(version: LayerVersionDoc, settings: ImagerySettings): numbe
 
 /** True when the version may be published without anyone's click. M16: a recalibration is first seen beside the current one, always. */
 function autoApproves(version: Rendered, settings: ImagerySettings): boolean {
+    if (versionLayerRights(version) === undefined) {
+        return false;
+    }
     if (version.origin === 'archive') {
         return archiveApproves(version, settings);
     }

@@ -6,6 +6,11 @@ import type { ContentServices } from '../content/services.js';
 import type { LiveVersion } from './live-version.js';
 import type { VersionView } from './version-view.js';
 
+/** Mirrors `followsLayer` of `live-version.ts` without loading that chunk. */
+function wantsReader(version: VersionView | undefined): boolean {
+    return version?.state === 'superseded' || version?.state === 'awaiting_approval';
+}
+
 export class LiveFollow {
     readonly #services: ContentServices;
     readonly #changed: () => void;
@@ -19,7 +24,7 @@ export class LiveFollow {
 
     /** Follows `version`'s layer once the reader is loaded; the first superseded version asks for it. */
     follow(version: VersionView | undefined): void {
-        if (version?.state === 'superseded' && !this.#asked) {
+        if (wantsReader(version) && !this.#asked) {
             this.#asked = true;
             void import('./live-version.js').then(({ LiveVersion: Reader }) => {
                 this.#reader = new Reader(this.#services, this.#changed);
@@ -27,6 +32,10 @@ export class LiveFollow {
             });
         }
         this.#reader?.follow(version);
+    }
+
+    licence() {
+        return this.#reader?.licence();
     }
 
     view(): VersionView | null {

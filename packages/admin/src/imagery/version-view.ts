@@ -45,6 +45,7 @@ import { isoOrNull, orNull } from './model.js';
 
 export interface VersionView {
     readonly id: string;
+    readonly approvedLicence?: LayerVersionDoc['approvedLicence'];
     readonly layerId: string;
     readonly label: LayerVersionDoc['label'];
     readonly year: number;
@@ -242,6 +243,7 @@ export function versionViewOf(doc: Stored<LayerVersionDoc>): VersionView {
         missingSheets: version.source?.kind === 'archive' ? (version.source.missingSheets ?? []) : [],
         ...helpFlagsOf(version),
         rights: rightsOf(version.rights),
+        approvedLicence: version.approvedLicence,
     };
 }
 
@@ -382,4 +384,9 @@ export function approvalFigures(version: VersionView, usage: UsageCounters | und
 /** The owner's answers to Approve's questions: a recalibration not shown better (M16) and a map that lands outside the city. */
 export function approveAnswers(acceptWorse: boolean, acceptOutside: boolean): { acceptWorse?: true; acceptOutside?: true } {
     return { ...(acceptWorse && { acceptWorse: true as const }), ...(acceptOutside && { acceptOutside: true as const }) };
+}
+
+/** M20 §30: the resolution tick and the licence chosen on the card, each only when given. */
+export function approveExtras<L>(acceptLowResolution: boolean, licence: L | undefined): { acceptLowResolution?: true; licence?: L } {
+    return { ...(acceptLowResolution && { acceptLowResolution: true as const }), ...(licence === undefined ? {} : { licence }) };
 }

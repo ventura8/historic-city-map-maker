@@ -169,6 +169,12 @@ describe('the layer editor', () => {
         expect(publishCheck(layerDoc())).toEqual([]);
     });
 
+    it('requires a licence at its field only while published', () => {
+        expect(publishCheck(layerDoc({ rights: undefined }))).toEqual([{ path: 'rights.licence', code: 'validation.value' }]);
+        expect(publishCheck(layerDoc({ rights: undefined, published: false }))).toEqual([]);
+        expect(publishCheck(layerDoc({ rights: { licence: 'unclear' } }))).toEqual([]);
+    });
+
     it('badPath_aConflictIsResolvedByTheAdmin', async () => {
         const { store, world } = open(undefined, ['corona']);
         store.intents.setOpacity(40);

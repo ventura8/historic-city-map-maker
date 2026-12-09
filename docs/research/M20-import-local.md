@@ -1224,6 +1224,10 @@ Tests: `functions/test/worker/archive-share.test.ts`, `archive-host.test.ts`, `p
 `S-A120-BAD-ARCHIVE-SHARE`, `S-A120-BAD-ARCHIVE-SHARE-DAY`, `S-P20-HAPPY-ARCHIVE-SHARE`, `S-P20-BAD-ARCHIVE-SHARE-PAUSED`,
 `S-P20-BAD-ARCHIVE-SHARE-STOPPED`, `S-A143-HAPPY-SHARING`, `S-A143-BAD-SHARING-DAY-LIMIT`, `S-A143-BAD-SHARING-STALE`.
 
+### Publication requires a layer licence
+
+**Approve and publish** uses the layer’s existing licence or the rendition’s recorded rights. When neither exists, choose a licence on the approval card. A version waiting for the owner’s permission still needs that confirmation. In **Layers**, open any row marked **Licence missing**, choose **Licence**, and save. Choose **Rights unclear — shown with credit** to publish an explicit uncertainty notice. A manifest rebuild omits unlicensed layers until corrected.
+
 ### Follow-up on unclear rights
 
 The layer editor lists **Rights unclear** / **Drepturi neclare**. Replacing an existing layer with a sharper archive scan carries its licence forward. In the archive import report, a series waiting for rights confirmation (`needs-confirmation`) also offers **Rights unclear — shown with credit** / **Drepturi neclare — afișată cu credit** (`licence: 'unclear'`, `state: 'clear'`, no `confirmedBy` required; `do-not-publish` is still refused). The manifest publisher derives the note from the saved licence, even if the editor's attribution has no marker. It keeps an existing marker in place and shortens a full credit as needed to fit the note within 500 characters. The viewer translates the marker in the map credit, Layers panel, swipe compare and About → Licence and citation.

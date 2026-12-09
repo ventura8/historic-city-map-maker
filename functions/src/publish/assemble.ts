@@ -317,7 +317,7 @@ function listsOf(content: CityContent): Lists {
             .toSorted(byId);
     return {
         layers: content.layers.documents
-            .filter(({ data }) => data.published && data.status === 'ready')
+            .filter(({ data }) => data.published && data.status === 'ready' && data.rights !== undefined)
             .toSorted(byOrder)
             .map(({ id, data }) => ({ id, entry: (listed: Listed) => layerEntry(data, id, listed) })),
         photos: items(true, photoEntry),

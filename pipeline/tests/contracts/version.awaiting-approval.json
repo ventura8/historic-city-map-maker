@@ -2,6 +2,7 @@
     "layerId": "kh-4a-corona-1966",
     "jobId": "job-1966-0712",
     "origin": "usgs",
+    "approvedLicence": "PD",
     "state": "awaiting_approval",
     "source": {
         "kind": "usgs",

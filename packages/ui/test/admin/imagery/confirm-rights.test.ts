@@ -55,6 +55,18 @@ describe('<hcm-imagery-page>: confirm rights before Approve', () => {
         expect((button(element, 'Approve and publish') as HTMLElement & { disabled: boolean }).disabled).toBe(true);
     });
 
+    it('shows the licence field before an upload can be approved', async () => {
+        const version = versionView({ origin: 'upload', approvedLicence: undefined, rights: null });
+        const { element, area } = await imageryPage(imageryState({ detail: VERSION, version: versionPage({}, version) }), {
+            params: ['version', VERSION.id],
+        });
+        expect((button(element, 'Approve and publish') as HTMLButtonElement).disabled).toBe(true);
+        const field = deep(element, '#approval-licence') as HTMLSelectElement;
+        field.value = 'unclear';
+        field.dispatchEvent(new Event('change'));
+        expect(area.calls).toContain('setApprovalLicence "unclear"');
+    });
+
     it('happyPath_clearedRightsEnableApprove', async () => {
         const cleared = {
             state: 'clear' as const,

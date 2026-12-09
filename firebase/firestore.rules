@@ -503,6 +503,7 @@ service cloud.firestore {
                 && titled(data.label, '[\\s\\S]{1,200}')
                 && localized(data.get('description', {'ro': 'x'}), upTo5000())
                 && data.get('attribution', 'x').matches('[\\s\\S]{1,500}')
+                && (!data.published || 'rights' in data)
                 && validLayerRights(data.get('rights', {'licence': 'PD'}))
                 && data.order is int
                 && data.kind in ['satellite', 'aerial', 'map']

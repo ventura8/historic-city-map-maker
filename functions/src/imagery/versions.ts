@@ -213,6 +213,7 @@ function processingVersion(work: NewWork, fields: VersionFields): LayerVersionDo
         landsat: undefined,
         nativeResolution: undefined,
         rights: fields.rights,
+        approvedLicence: fields.approvedLicence,
         // An archive series stitched again starts with its base's `help` (`restitch.ts`), which the pipeline's new picture updates.
         help: fields.help,
         suggestions: undefined,

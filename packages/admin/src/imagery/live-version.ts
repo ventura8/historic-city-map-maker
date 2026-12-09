@@ -9,6 +9,11 @@ import { LiveDoc } from '../content/doc.js';
 import type { ContentServices } from '../content/services.js';
 import { versionViewOf, type VersionView } from './version-view.js';
 
+/** A superseded version follows the layer's live version; one awaiting approval follows its layer's licence. */
+export function followsLayer(version: VersionView | undefined): version is VersionView {
+    return version?.state === 'superseded' || version?.state === 'awaiting_approval';
+}
+
 export class LiveVersion {
     readonly #cityId: string;
     readonly #layer: LiveDoc<LayerDoc>;
@@ -26,12 +31,16 @@ export class LiveVersion {
 
     /** Follows the layer of `version` while it is superseded, and the version that layer shows; any other version follows nothing. */
     follow(version: VersionView | undefined): void {
-        const layer = version?.state === 'superseded' ? FIRESTORE_PATHS.layer(this.#cityId, version.layerId) : '';
+        const layer = followsLayer(version) ? FIRESTORE_PATHS.layer(this.#cityId, version.layerId) : '';
         this.#watch(this.#layer, layer);
-        this.#watch(this.#version, this.#currentPath(layer));
+        this.#watch(this.#version, this.#currentPath(version?.state === 'superseded' ? layer : ''));
     }
 
-    /** The version the layer shows now, once read (null: none, or not read yet). */
+    /** The followed layer's licence, once read. */
+    licence() {
+        return this.#layer.path === '' ? undefined : this.#layer.state.doc?.data.rights?.licence;
+    }
+
     view(): VersionView | null {
         const doc = this.#version.path === '' ? null : this.#version.state.doc;
         return doc === null ? null : versionViewOf(doc);

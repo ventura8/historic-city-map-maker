@@ -40,7 +40,7 @@ import {
     type MapStatusPort,
     type RejoinStatePort,
 } from './layers-port.js';
-import { licenceSelect } from './rights-group.js';
+import { licencePrompt, licenceSelect } from './rights-group.js';
 
 export interface EditorContext {
     readonly locale: UiLocale;
@@ -240,7 +240,8 @@ function displayGroup(context: EditorContext, editor: LayerEditorPort, layer: La
                 intents?.edit({ published: checked });
             },
         )}
-        ${kindRow(context, layer)} ${shotRow(context, editor, layer)} ${placesRow(context, layer)}
+        ${layer.published && !layer.rights ? licencePrompt(locale, context.readOnly) : nothing} ${kindRow(context, layer)}
+        ${shotRow(context, editor, layer)} ${placesRow(context, layer)}
         ${levelRow({
             locale: context.locale,
             level: layer.level,

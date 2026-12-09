@@ -48,7 +48,7 @@ describe('presentation', () => {
         ['the oldest year', { year: 1500 }],
         ['an old city plan (Specht, 1790)', { year: 1790 }],
         ['a corrected licence and author', { rights: { licence: 'CC-BY-SA-4.0', author: 'Institutul Geografic' } }],
-        ['removed rights', { rights: deleted() }],
+        ['removed rights on a draft', { published: false, rights: deleted() }],
         [
             'unclear rights with the author and the scan source',
             { rights: { licence: 'unclear', author: 'IGA', source: { label: 'Biblioteca Națională' } } },
@@ -68,6 +68,7 @@ describe('presentation', () => {
 
     it.each([
         ['a year before 1500', { year: 1499 }],
+        ['a published layer without a licence', { published: true, rights: deleted() }],
         ['a fractional year', { year: 1966.5 }],
         ['a date that is not ISO', { date: '20.08.1966' }],
         ['a date in month 13', { date: '1966-13-01' }],

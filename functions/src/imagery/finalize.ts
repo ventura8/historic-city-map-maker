@@ -19,7 +19,7 @@ import {
     USGS_ATTRIBUTION,
     isLandsatDataset,
     creditLine,
-    layerRightsOf,
+    versionLayerRights,
     jobDocSchema,
     layerDocSchema,
     layerVersionDocSchema,
@@ -205,7 +205,7 @@ function newLayer(version: LayerVersionDoc, order: number, stamp: Stamp): Omit<L
         placeIds: undefined,
         level: undefined,
         shotDirection: undefined,
-        rights: version.rights === undefined ? undefined : layerRightsOf(version.rights),
+        rights: versionLayerRights(version),
         published: true,
         provenance: undefined,
         mapbox: undefined,
@@ -225,6 +225,11 @@ function sourceOf(finish: Finish, output: Output): Pick<LayerDoc, 'source' | 'ma
     return { source: { type: 'mapbox', tilesetId: finish.tilesetId }, mapbox: mapboxOf(finish, output) };
 }
 
+/** An owner approved the version (not the automatic approval): the layer shows again. */
+function approvedByHand(version: Held['version']): boolean {
+    return version.approval?.auto === false;
+}
+
 /** The layer as the new tiles leave it: a new one from the version, or the existing one with its presentation kept. */
 function layerAfter(held: Held, finish: Finish, order: number, stamp: Stamp): LayerDoc {
     const { version, layer } = held;
@@ -239,10 +244,11 @@ function layerAfter(held: Held, finish: Finish, order: number, stamp: Stamp): La
         ...stamp,
     };
     const base = layer === undefined ? newLayer(version, order, stamp) : withoutOwnMark(layer, finish.versionId);
-    if (version.approval?.auto === false) {
-        return { ...omit(base, ['retired']), ...tiles, published: true };
+    const rights = base.rights ?? versionLayerRights(version);
+    if (rights === undefined) {
+        return { ...base, ...tiles, published: false };
     }
-    return { ...base, ...tiles };
+    return approvedByHand(version) ? { ...omit(base, ['retired']), ...tiles, rights, published: true } : { ...base, ...tiles, rights };
 }
 
 /**

@@ -5402,3 +5402,8 @@ three-parameter address by following the link through the router and opening the
 - Cause: `confirmedRights` in `functions/src/imagery/archive-import.ts` required `sent.confirmedBy !== undefined` for every confirmation, and `hcm-archive-report.ts` only exposed `confirmRights(seriesId, by)`.
 - Fix: `canConfirmRights` allows `licence: 'unclear'` with `state: 'clear'` without `confirmedBy` (still refusing `do-not-publish` and non-owners); the archive report and feed add `markRightsUnclear` ("Rights unclear — shown with credit" / "Drepturi neclare — afișată cu credit" in `admin-archive/{ro,en,fr}.ts`). Rows: S-A121-HAPPY-RIGHTS-UNCLEAR, S-A121-BAD-RIGHTS-UNCLEAR-DNP.
 - **When a licence value is valid on a published layer, the import flow that creates that layer must offer and accept it too.**
+### 893. A published cadastral map had no licence in its credit
+
+The owner found that `plan-cadastral-centru-1962-nord` was public with **Licence** set to **Not set**. Both the layer editor and manifest builder accepted a ready, published layer without rights. Approval now records a licence, and the public manifest requires it even for legacy records. The Layers list flags records that need repair. Scenarios S-A197-BAD-MISSING-LICENCE and S-A197-HAPPY-REPAIR-LICENCE cover the repair.
+
+**Check the licence where the public credit is built as well as where the owner approves it.**

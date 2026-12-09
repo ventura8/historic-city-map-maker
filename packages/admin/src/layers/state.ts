@@ -179,5 +179,11 @@ export function missing(state: DocState<LayerDoc>, editor: LayerEditorState): bo
 
 /** A layer is published only once its tiles are ready: the manifest lists no other (`M2-interfaces.md` Addendum A, CR-M2-32 c). */
 export function publishCheck(layer: LayerDoc): { path: string; code: 'validation.value' }[] {
-    return layer.published && layer.status !== 'ready' ? [{ path: 'published', code: 'validation.value' }] : [];
+    if (!layer.published) {
+        return [];
+    }
+    if (layer.rights === undefined) {
+        return [{ path: 'rights.licence', code: 'validation.value' }];
+    }
+    return layer.status !== 'ready' ? [{ path: 'published', code: 'validation.value' }] : [];
 }

@@ -70,6 +70,6 @@ describe('layerFieldPatch rights', () => {
     });
 
     it('badPath_anAuthorWithoutRightsChangesNothing', () => {
-        expect(layerFieldPatch(layerDoc(), 'rights.author', 'IGA')).toEqual({});
+        expect(layerFieldPatch(layerDoc({ rights: undefined }), 'rights.author', 'IGA')).toEqual({});
     });
 });

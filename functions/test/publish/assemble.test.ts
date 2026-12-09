@@ -655,16 +655,14 @@ describe('assembleManifest: layer licence', () => {
             expect(validateManifest(manifest).ok).toBe(true);
             expect(assembly.skipped).toEqual([]);
             expect(manifest.layers[0]?.licence).toBe(licence);
+            expect(manifest.layers[0]?.attribution).toContain(licence === 'unclear' ? 'rights unclear' : licence);
         },
     );
 
-    it('happyPath_aLayerWithoutRightsHasNoLicence', () => {
-        const manifest = manifestOf(
-            assembleManifest(content({ layers: result([['flight-1940', layerDoc()]]) }), TEST_CONFIG.errorEndpoint),
-        );
-        const published: object = JSON.parse(JSON.stringify(manifest.layers[0])) as object;
+    it('badPath_aPublishedLayerWithoutRightsIsWithheld', () => {
+        const layers = result([['flight-1940', layerDoc({ rights: undefined })]]);
+        const manifest = manifestOf(assembleManifest(content({ layers }), TEST_CONFIG.errorEndpoint));
 
-        expect(manifest.layers[0]?.licence).toBeUndefined();
-        expect(Object.keys(published)).not.toContain('licence');
+        expect(manifest.layers).toEqual([]);
     });
 });

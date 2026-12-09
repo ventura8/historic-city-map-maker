@@ -15,6 +15,7 @@ import {
     archiveSourceSchema,
     helpItemSchema,
     RESOLUTION_CONCERNS,
+    LAYER_RIGHTS_LICENCES,
     rightsSchema,
 } from './imagery-archive.js';
 import { sha256Schema, stamp, timestampSchema, uidSchema } from './firestore-common.js';
@@ -371,6 +372,7 @@ export const layerVersionFieldsSchema = z.strictObject({
     landsat: landsatReportSchema.optional(),
     /** M20 (§7): the series' rights; nothing publishes the version until they allow it (`rightsAllowPublish`). */
     rights: rightsSchema.optional(),
+    approvedLicence: z.enum(LAYER_RIGHTS_LICENCES).optional(),
     /** The owner's standing rule (2026-11-09): why it waits for a person, for the shared "Help calibrate" queue. */
     help: helpItemSchema.optional(),
     createdBy: uidSchema,

@@ -13,6 +13,7 @@ import { cropRingSchema, enabledGcps, GEOREF_TRANSFORMS, gcpSchema, MAX_GCPS, MI
 import { RECALIBRATE_MAX_POINTS, RECALIBRATE_STARTED, roughPointSchema } from '../schemas/imagery-recalibration.js';
 import { JOIN_MAX_FRAMES, JOIN_MAX_PARTS } from '../schemas/imagery-settings.js';
 import { LAYER_VERSION_STATES, marginModeSchema, PUBLISH_CHOICES } from '../schemas/imagery.js';
+import { LAYER_RIGHTS_LICENCES } from '../schemas/manifest.js';
 import { cityIdSchema } from '../schemas/paths.js';
 import { coded, idSchema, isoDateSchema, plainText } from '../schemas/primitives.js';
 import { UNUSABLE_REASONS } from '../schemas/usgs-scene.js';
@@ -145,6 +146,7 @@ export const imageryApproveRequestSchema = z.strictObject({
     acceptWorse: z.literal(true).optional(),
     acceptLowResolution: z.literal(true).optional(),
     acceptOutside: z.literal(true).optional(),
+    licence: z.enum(LAYER_RIGHTS_LICENCES).optional(),
 });
 export const imageryApproveResponseSchema = z.strictObject({ state: z.enum(LAYER_VERSION_STATES), jobId: idSchema });
 export const imageryRejectResponseSchema = z.strictObject({ state: z.literal('rejected') });

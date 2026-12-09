@@ -14,6 +14,7 @@ import { current } from '../editing/states.js';
 export interface ReorderRow {
     readonly id: string;
     readonly title: string;
+    readonly chip?: string | undefined;
     readonly detail: string;
     readonly href: string;
     readonly selected: boolean;
@@ -102,7 +103,7 @@ export class RowDrag {
 function link(item: ReorderRow): TemplateResult {
     return html`<a class="row" href=${item.href} aria-current=${current(item.selected)} ?data-lead=${item.lead !== undefined}>
         ${item.lead ?? nothing}<span class="row-title">${item.title}</span>
-        <span class="row-detail">${item.detail}</span>
+        <span class="row-detail">${item.detail} ${item.chip === undefined ? nothing : html`<span class="tag">${item.chip}</span>`}</span>
     </a>`;
 }
 

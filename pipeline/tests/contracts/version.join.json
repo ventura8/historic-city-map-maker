@@ -2,6 +2,7 @@
     "layerId": "kh-9-hexagon-1972",
     "jobId": "job-1972-0808-join",
     "origin": "join",
+    "approvedLicence": "PD",
     "state": "awaiting_approval",
     "source": {
         "kind": "join",

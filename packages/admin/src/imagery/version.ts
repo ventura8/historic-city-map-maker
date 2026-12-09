@@ -12,11 +12,11 @@ import {
     jobLogDocSchema,
     layerVersionDocSchema,
     layerVersionReadSchema,
-    tilesetName,
     usageDocSchema,
     usageMonth,
     type AdminContentKey,
     type JobDoc,
+    type LayerDoc,
     type JobLogDoc,
     type LayerVersionDoc,
     type PublishChoice,
@@ -31,7 +31,8 @@ import { callImagery, refusalOf, type ImageryCallName, type ImageryRequest, type
 import type { FilePort } from './files.js';
 import { LegacySheets } from './legacy-sheets.js';
 import { LiveFollow } from './live-follow.js';
-import { approveAnswers, jobViewOf, versionViewOf, type JobView, type VersionView } from './version-view.js';
+import { currentIdOf, mapped, studioFileOf, type StudioFile } from './version-helpers.js';
+import { approveAnswers, approveExtras, jobViewOf, versionViewOf, type JobView, type VersionView } from './version-view.js';
 
 export type VersionAction =
     | 'approve'
@@ -75,6 +76,8 @@ export interface VersionPageState {
     readonly current: VersionView | null;
     readonly showing: 'new' | 'current';
     /** Put back this version: beside a superseded version, the one its layer shows now (null: none, or not read yet). */
+    readonly approvalLicence?: NonNullable<LayerDoc['rights']>['licence'] | undefined;
+    readonly layerLicence?: NonNullable<LayerDoc['rights']>['licence'] | undefined;
     readonly live: VersionView | null;
 }
 
@@ -98,26 +101,6 @@ function usageViewOf(usage: UsageDoc): UsageView {
 function logLineOf(doc: Stored<JobLogDoc>): JobLogLine {
     const line = doc.data;
     return { seq: line.seq, level: line.level, step: line.step ?? null, message: line.message, at: isoOf(line.updatedAt) };
-}
-
-function mapped<From, To>(state: DocState<From>, map: (doc: Stored<From>) => To): DocState<To> {
-    return { ...state, doc: state.doc === null ? null : { ...state.doc, data: map(state.doc) } };
-}
-
-interface StudioFile {
-    readonly path: string;
-    readonly name: string;
-}
-
-/** The Studio file of `version`, saved as `<tileset name>.tif` so the tileset Studio makes is named after it. */
-function studioFileOf(cityId: string, version: VersionView): StudioFile | null {
-    const path = version.output?.studioPath ?? null;
-    return path === null ? null : { path, name: `${tilesetName(cityId, version.layerId)}.tif` };
-}
-
-/** M16: the version a recalibration was based on (none for any other version). */
-function currentIdOf(version: VersionView | undefined): string | null {
-    return version === undefined || version.recalibration === null ? null : version.basedOn;
 }
 
 function usageOf(state: DocState<UsageDoc>): UsageView | null {
@@ -224,14 +207,22 @@ export class VersionPage {
         }
     }
 
+    /** The licence the approval card chose, sent with Approve. */
+    setApprovalLicence(approvalLicence: VersionPageState['approvalLicence']): void {
+        if (this.#state !== null) {
+            this.#set({ ...this.#state, approvalLicence });
+        }
+    }
+
     /**
      * M16: `acceptWorse` is the owner's choice of a recalibration not shown better (the page asks first). `acceptOutside`: the owner
-     * publishes a map that lands outside the city anyway (only the owner may). M20 §30: `acceptLowResolution` is the owner's tick on the
-     * approval card's resolution box (the card lets Approve through only then).
+     * publishes a map outside the city anyway (only the owner may). M20 §30: `acceptLowResolution`, the tick on the resolution box.
      */
     approve(acceptWorse = false, acceptOutside = false, acceptLowResolution = false): Promise<boolean> {
-        const low = acceptLowResolution ? { acceptLowResolution: true as const } : {};
-        const choice = { ...approveAnswers(acceptWorse, acceptOutside), ...low };
+        const choice = {
+            ...approveAnswers(acceptWorse, acceptOutside),
+            ...approveExtras(acceptLowResolution, this.#state?.approvalLicence),
+        };
         return this.#act('approve', 'imagery.approve', (id) => ({ cityId: this.#services.cityId, versionId: id, ...choice }), {
             key: 'adminContent.imagery.notice.approved',
         });
@@ -468,6 +459,7 @@ export class VersionPage {
             current,
             showing: current === null ? 'new' : state.showing,
             live: this.#live.view(),
+            layerLicence: this.#live.licence(),
         });
     }
 

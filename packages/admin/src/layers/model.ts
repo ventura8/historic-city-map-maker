@@ -14,6 +14,7 @@ export interface LayerItem {
     readonly year: number;
     readonly date?: string | undefined;
     readonly status: LayerDoc['status'];
+    readonly licenceMissing?: boolean;
     readonly published: boolean;
     readonly order: number;
     /** 0 to 1: the viewer's default (the editor's slider shows it in percent). */
@@ -49,6 +50,7 @@ export function layerItemOf(doc: Stored<LayerDoc>): LayerItem {
             defaultVisible: layer.defaultVisible,
             sourceType: layer.source.type,
             kind: layer.kind,
+            licenceMissing: layer.rights === undefined,
             credit: layer.attribution ?? '',
             linked: layer.mapbox === undefined && layer.currentVersion === undefined,
         },

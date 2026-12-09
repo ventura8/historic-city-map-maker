@@ -160,6 +160,7 @@ export class HcmLayersPage extends AreaPage<LayersViewState, LayersIntentsPort> 
         const rows = topFirst.map((layer) => ({
             id: layer.id,
             title: labelOf(layer.label, locale),
+            chip: layer.licenceMissing ? contentText(locale, 'adminContent.layers.licenceMissing') : undefined,
             detail: this.#detailOf(locale, layer),
             href: this.href([layer.id]),
             selected: layer.id === view.editor?.id,

@@ -143,6 +143,7 @@ export const en: ApiMessages = {
     'apiError.imagery.lowResolution': 'The image is blurrier than the map’s originals: import the originals or tick the confirmation.',
     'apiError.imagery.joinRecalibrate': 'A joined layer cannot be calibrated again yet: it has no scan of its own. The current one stays.',
     'apiError.imagery.localOnly': 'This series’ files are only on your computer, so it cannot run in Google Cloud.',
+    'apiError.imagery.licenceMissing': 'Choose a licence in the approval form before publishing this layer.',
     'apiError.imagery.rightsUnconfirmed': 'Confirm this map’s rights before it is published.',
     'apiError.imagery.archiveMissing': 'The scanned maps are on the computer that imported them: turn it on, then Try again.',
     'apiError.imagery.redrawResolution': 'The redraw came out smaller than the current image. Import the original sheets in Imagery.',

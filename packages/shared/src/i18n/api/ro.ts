@@ -147,6 +147,7 @@ export const ro = {
     'apiError.imagery.lowResolution': 'Imaginea e mai neclară decât originalele hărții: importă originalele sau bifează confirmarea.',
     'apiError.imagery.joinRecalibrate': 'Un strat unit nu poate fi încă recalibrat: nu are o scanare proprie. Rămâne cel actual.',
     'apiError.imagery.localOnly': 'Fișierele acestei serii sunt doar pe calculatorul tău, deci nu poate rula în Google Cloud.',
+    'apiError.imagery.licenceMissing': 'Alege o licență în formularul de aprobare înainte de a publica stratul.',
     'apiError.imagery.rightsUnconfirmed': 'Confirmă drepturile acestei hărți înainte să fie publicată.',
     'apiError.imagery.archiveMissing': 'Hărțile scanate sunt pe calculatorul care le-a importat: pornește-l, apoi Încearcă din nou.',
     'apiError.imagery.redrawResolution': 'Redesenarea a ieșit mai mică decât imaginea actuală. Importă foile originale din Imagini.',

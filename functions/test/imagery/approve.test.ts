@@ -89,6 +89,16 @@ function overBudget(choice?: 'studio' | 'defer' | 'pay', verdict: 'over' | 'tile
 }
 
 describe('imagery.approve', () => {
+    it('requires an explicit licence for an upload and accepts unclear rights', async () => {
+        const world = await versionWorld(renderedVersion({ origin: 'upload', approvedLicence: undefined }));
+        const approve = approveFunction(() => world.deps);
+
+        expect(await failureOf(approve.run(adminCall(REQUEST)))).toMatchObject({ details: { code: 'apiError.imagery.licenceMissing' } });
+        expect(world.deps.tasks.queued).toEqual([]);
+        await approve.run(adminCall({ ...REQUEST, licence: 'unclear' }));
+        expect(await readVersion(world, JOB)).toMatchObject({ state: 'approved', approvedLicence: 'unclear' });
+    });
+
     it('happyPath_oneClickApprovesAndQueuesThePublish', async () => {
         const world = await versionWorld();
 

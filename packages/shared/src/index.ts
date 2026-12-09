@@ -255,6 +255,7 @@ export {
     type VersionTiles,
     usgsImportParamsSchema,
 } from './schemas/imagery.js';
+export { versionLayerRights } from './schemas/version-licence.js';
 export type {
     JobStep,
     LayerVersionDoc,

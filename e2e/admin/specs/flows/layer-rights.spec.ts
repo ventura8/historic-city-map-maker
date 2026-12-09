@@ -19,14 +19,14 @@ function saveButton(page: Page, lang: 'ro' | 'en'): Locator {
     return page.getByRole('button', { name: flowText(lang, 'adminContent.common.save'), exact: true });
 }
 
-async function seedDrawnMap(content: ContentWorld): Promise<void> {
+async function seedDrawnMap(content: ContentWorld, licensed = true): Promise<void> {
     await seedPublicCity(content, AT);
     await content.setDocument(PATH, {
         year: 1911,
         label: { ro: 'Planul Bucureștiului 1911', en: 'Bucharest plan 1911' },
         kind: 'map',
-        attribution: CREDIT,
-        rights: { licence: 'permission', author: 'Ion Ionescu', source: { label: 'Biblioteca Națională' } },
+        attribution: licensed ? CREDIT : 'Biblioteca Națională',
+        ...(licensed ? { rights: { licence: 'permission', author: 'Ion Ionescu', source: { label: 'Biblioteca Națională' } } } : {}),
         source: { type: 'xyz', tiles: [E2E_XYZ_LAYER.tiles], tileSize: 256 },
         minzoom: 0,
         maxzoom: 22,
@@ -77,4 +77,26 @@ test('An author over 200 characters is refused at its field', { tag: '@S-A197-BA
     await expect(author).toHaveAttribute('aria-invalid', 'true');
     await expect(saveButton(page, lang)).toBeDisabled();
     expect(await content.document(PATH)).toMatchObject({ rights: { licence: 'permission', author: 'Ion Ionescu' } });
+});
+
+test('A legacy published layer shows its missing licence', { tag: '@S-A197-BAD-MISSING-LICENCE' }, async ({ page, lang, content }) => {
+    await seedDrawnMap(content, false);
+    await page.goto(content.address(lang, PATH, { map: false }));
+    await expect(page.getByText(flowText(lang, 'adminContent.layers.licenceMissing'), { exact: true })).toBeVisible();
+    const licence = page.getByLabel(flowText(lang, 'adminContent.layers.licence'), { exact: true });
+    await page.getByRole('button', { name: flowText(lang, 'adminContent.layers.licence'), exact: true }).click();
+    await expect(licence).toBeFocused();
+    await expect(licence).toHaveAttribute('aria-invalid', 'true');
+    await expect(saveButton(page, lang)).toBeDisabled();
+});
+
+test('Choosing unclear rights repairs the public credit', { tag: '@S-A197-HAPPY-REPAIR-LICENCE' }, async ({ page, lang, content }) => {
+    await seedDrawnMap(content, false);
+    await page.goto(content.address(lang, PATH, { map: false }));
+    await page.getByLabel(flowText(lang, 'adminContent.layers.licence'), { exact: true }).selectOption('unclear');
+    await saveButton(page, lang).click();
+    await expect(page.getByText(flowText(lang, 'adminContent.layers.licenceMissing'), { exact: true })).toHaveCount(0);
+    await awaitManifest(content, 'publishes the repaired licence', (built) => {
+        return entry(built, 'layers', E2E_XYZ_LAYER.id)?.['licence'] === 'unclear';
+    });
 });

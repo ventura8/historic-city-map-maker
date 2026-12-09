@@ -58,6 +58,7 @@ export function layerDoc(overrides: Partial<LayerDoc> = {}): LayerDoc {
         opacity: 0.8,
         defaultVisible: true,
         status: 'ready',
+        rights: { licence: 'PD' },
         published: true,
         ...stamp,
         ...overrides,

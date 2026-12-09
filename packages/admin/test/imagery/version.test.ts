@@ -66,6 +66,7 @@ describe('the version page', () => {
         answer(callables, 'imagery.relayout', () => ({ jobId: 'ar-new', versionId: 'ar-new' }));
         version.show(ID);
 
+        version.setApprovalLicence('unclear');
         const done = [
             await version.approve(),
             await version.reject(),
@@ -77,6 +78,7 @@ describe('the version page', () => {
         ];
 
         expect(done).toEqual([true, true, true, true, true, true, true]);
+        expect(callsOf(callables, 'imagery.approve')).toEqual([{ cityId: 'bucharest', versionId: ID, licence: 'unclear' }]);
         expect(callsOf(callables, 'imagery.choose')).toEqual([{ cityId: 'bucharest', versionId: ID, choice: 'studio' }]);
         expect(callsOf(callables, 'imagery.retry')).toEqual([{ cityId: 'bucharest', jobId: ID }]);
         expect(callsOf(callables, 'imagery.locateAgain')).toEqual([{ cityId: 'bucharest', versionId: ID }]);

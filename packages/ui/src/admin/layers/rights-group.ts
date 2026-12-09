@@ -16,6 +16,33 @@ interface RightsContext {
     readonly readOnly: boolean;
 }
 
+/** The publication switch and the rights field share a pane, including on narrow screens. */
+export function licencePrompt(locale: UiLocale, readOnly: boolean): TemplateResult {
+    const focusLicence = (event: Event): void => {
+        const root = (event.currentTarget as HTMLElement).getRootNode() as ShadowRoot;
+        root.querySelector<HTMLSelectElement>('#layer-rights-licence')?.focus();
+    };
+    return html`<p class="note">
+        ${contentText(locale, 'adminContent.layers.licenceRequired')}
+        <hcm-button variant="text" ?disabled=${readOnly} @click=${focusLicence}
+            >${contentText(locale, 'adminContent.layers.licence')}</hcm-button
+        >
+    </p>`;
+}
+
+/** What "Rights unclear" means for the public map. */
+function unclearNote(locale: RightsContext['locale']): TemplateResult {
+    return html`<p class="note">${contentText(locale, 'adminContent.layers.unclearNote')}</p>`;
+}
+
+/** The help under the picker: what is required while unset, and what "Rights unclear" means. */
+function licenceNotes(locale: RightsContext['locale'], current: string): TemplateResult {
+    return html`<span class="note" id="layer-rights-licence-help"
+            >${contentText(locale, current === '' ? 'adminContent.layers.licenceRequired' : 'adminContent.layers.licenceHelp')}</span
+        >
+        ${current === 'unclear' ? unclearNote(locale) : nothing}`;
+}
+
 /** The licence picker: "Not set", the five licences a published layer may carry and "Rights unclear". */
 export function licenceSelect(context: RightsContext, layer: LayerDoc): TemplateResult {
     const { locale, intents } = context;
@@ -25,7 +52,13 @@ export function licenceSelect(context: RightsContext, layer: LayerDoc): Template
     };
     return html`<div class="field">
         <label for="layer-rights-licence">${contentText(locale, 'adminContent.layers.licence')}</label>
-        <select id="layer-rights-licence" aria-describedby="layer-rights-licence-help" ?disabled=${context.readOnly} @change=${change}>
+        <select
+            id="layer-rights-licence"
+            aria-describedby="layer-rights-licence-help"
+            aria-invalid=${layer.published && current === ''}
+            ?disabled=${context.readOnly}
+            @change=${change}
+        >
             <option value="" ?selected=${current === ''}>${contentText(locale, 'adminContent.layers.licence.none')}</option>
             ${LAYER_RIGHTS_LICENCES.map(
                 (licence) =>
@@ -34,7 +67,6 @@ export function licenceSelect(context: RightsContext, layer: LayerDoc): Template
                     </option>`,
             )}
         </select>
-        <span class="note" id="layer-rights-licence-help">${contentText(locale, 'adminContent.layers.licenceHelp')}</span>
-        ${current === 'unclear' ? html`<p class="note">${contentText(locale, 'adminContent.layers.unclearNote')}</p>` : nothing}
+        ${licenceNotes(locale, current)}
     </div>`;
 }

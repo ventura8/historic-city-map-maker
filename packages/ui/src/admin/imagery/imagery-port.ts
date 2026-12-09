@@ -6,6 +6,7 @@
 import type {
     ArchiveReport,
     ApiErrorCode,
+    LayerDoc,
     BBox,
     Calibration,
     CheckpointKind,
@@ -168,6 +169,7 @@ export interface ArchiveJoinCandidatePort {
 }
 
 export interface VersionViewPort {
+    readonly approvedLicence?: NonNullable<LayerDoc['rights']>['licence'] | undefined;
     readonly nativeResolution?:
         | {
               readonly metresPerPixel: number;
@@ -335,6 +337,8 @@ export interface VersionPagePort {
     readonly current: VersionViewPort | null;
     readonly showing: 'new' | 'current';
     /** Put back this version: beside a superseded version, the one its layer shows now (absent or null: none, or not read yet). */
+    readonly approvalLicence?: NonNullable<LayerDoc['rights']>['licence'] | undefined;
+    readonly layerLicence?: NonNullable<LayerDoc['rights']>['licence'] | undefined;
     readonly live?: VersionViewPort | null | undefined;
 }
 
@@ -413,6 +417,7 @@ export interface ImageryIntentsPort {
     importScene(id: string, again?: boolean): Promise<string | null>;
     retryBrowse(id: string): void;
     /** M16: `acceptWorse`: the owner chose a recalibration not shown better. */
+    setApprovalLicence(licence: NonNullable<LayerDoc['rights']>['licence'] | undefined): void;
     /** `acceptOutside`: published outside the city anyway; M20 §30: `acceptLowResolution`, the tick on the card's resolution box. */
     approve(acceptWorse?: boolean, acceptOutside?: boolean, acceptLowResolution?: boolean): Promise<boolean>;
     reject(): Promise<boolean>;

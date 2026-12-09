@@ -214,6 +214,7 @@ export const API_ERRORS: Readonly<Record<ApiErrorCode, ApiErrorSpec>> = {
     // M20 (docs/research/M20-import-local.md §1): a local archive's series never moves to the cloud, never publishes before its
     // rights are confirmed, runs only where its originals are, and is imported once.
     'apiError.imagery.localOnly': spec('failed-precondition'),
+    'apiError.imagery.licenceMissing': spec('failed-precondition'),
     'apiError.imagery.rightsUnconfirmed': spec('failed-precondition'),
     'apiError.imagery.archiveMissing': spec('failed-precondition'),
     'apiError.imagery.redrawResolution': spec('failed-precondition'),
