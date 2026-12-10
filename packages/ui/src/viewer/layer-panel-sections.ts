@@ -140,6 +140,10 @@ export const sectionStyles = css`
         gap: 4px;
     }
 
+    hcm-overlay-list {
+        text-align: start;
+    }
+
     .section-body[hidden] {
         display: none;
     }

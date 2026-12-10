@@ -28,6 +28,15 @@ async function height(locator: Locator): Promise<number> {
     return (await locator.boundingBox())?.height ?? 0;
 }
 
+/** Measure the first rendered text fragment, including when a title wraps. */
+async function textLeft(locator: Locator): Promise<number> {
+    return locator.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getClientRects().item(0)?.left ?? Number.NaN;
+    });
+}
+
 for (const size of WIDTHS) {
     test(
         `At ${String(size.width)} px each layer shows its date below its name in a row no taller than a Places row`,
@@ -46,6 +55,7 @@ for (const size of WIDTHS) {
                 return name !== undefined && date !== undefined && date.top >= name.bottom - 1;
             });
             expect(below, 'the date sits below the name').toBe(true);
+            expect(await textLeft(dated.locator('.detail'))).toBeCloseTo(await textLeft(dated.locator('.label')), 1);
             const places = await height(undated(page));
             expect(await height(dated)).toBeCloseTo(places, 1);
             expect(await height(row(page, 'e2e-1966'))).toBeCloseTo(places, 1);
@@ -66,9 +76,13 @@ test(
         await openViewer(page, { lang, hash: '15/44.42700/26.08530' });
         await openLayers(page, lang);
         const long = row(page, String(first['id']));
+        await page.evaluate(() => {
+            document.body.style.textAlign = 'center';
+        });
         const label = long.locator('.label');
         // Wrapped, never cut: an ellipsis hid the layer's name under WCAG 1.4.12's text spacing (docs/LESSONS.md).
         expect(await label.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+        expect(await textLeft(long.locator('.detail'))).toBeCloseTo(await textLeft(label), 1);
         expect(await height(long)).toBeGreaterThan(await height(undated(page)));
         await expect(undated(page).locator('.detail')).toHaveCount(0);
         await expect(row(page, 'photos')).toHaveCount(0);
