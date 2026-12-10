@@ -122,3 +122,5 @@ For paper margins, exercise both edge-connected and enclosed white pixels in the
 The version choices and the control-point buffer are documented in the Paper margins section of `docs/research/M3-interfaces.md`.
 For Linux governor activity regressions, exercise the starter's host hints. Only an input monitor can supply `idleS`.
 Use original Seria folder and column names to describe archive inventory gaps. A missing sheet and a supplied sheet awaiting placement require different actions.
+
+For dated Sentinel-2 layers, score the city crop from same-day SCL tiles. The reference search can mix dates and cannot supply a historical layer. The import contract is in `docs/research/M30-sentinel.md`.

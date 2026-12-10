@@ -1520,6 +1520,13 @@
             "name": "A map picture is linked to the live layer that shows the same scan: the manifest carries the link, the timeline opens the layer and no longer lists the picture",
             "milestone": "M17",
             "source": "the owner, 2026-12-08: picture map-1a6ade6223f9f5d882e178c7edfdfca9 and layer planul-municipiului-bucuresti-si-al"
+        },
+        {
+            "id": "P35",
+            "area": "pipeline",
+            "name": "Dated Sentinel-2 city imagery",
+            "milestone": "M30",
+            "source": "docs/research/M30-sentinel.md"
         }
     ],
     "scenarios": [
@@ -29246,6 +29253,28 @@
             "asserts": "Merge into a place another admin deleted while the dialog was open shows that it was deleted meanwhile; the open place keeps its stored title and gains no extra category.",
             "tier": "e2e-admin",
             "status": "exists"
+        },
+        {
+            "id": "S-P35-HAPPY",
+            "behaviour": "P35",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "Same-day Sentinel-2 tiles cover the city",
+            "asserts": "The clearest summer day produces a credited true-colour COG.",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M30. Tests: pipeline/tests/integration/test_sentinel_layer.py."
+        },
+        {
+            "id": "S-P35-BAD",
+            "behaviour": "P35",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "Sentinel-2 cannot supply a clear complete date",
+            "asserts": "A coverage gap or exactly five percent cloud prevents output.",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M30. Tests: pipeline/tests/integration/test_sentinel_layer.py."
         }
     ]
 }

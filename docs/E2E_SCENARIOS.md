@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 225 | 2521 | 1106 | 1415 | 2455 | 66 | 667 |
+| 226 | 2523 | 1107 | 1416 | 2457 | 66 | 668 |
 
 ## Viewer
 
@@ -2550,3 +2550,5 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-P33-BAD-NO-BORDER` | P33 | bad | A picture with no band keeps everything, even a dark field | a dark field inside the picture, no band at the edge -> nothing trimmed; a box wholly on the border kept as it was | e2e-pipeline | exists | `pipeline/tests/unit/test_film_edge.py` |
 | `S-P34-HAPPY-UPLOAD-ALPHA` | P34 | happy | An uploaded GeoTIFF's transparent pixels stay transparent | an RGBA upload -> the 8-bit scan keeps three bands and its alpha as the per-dataset mask, so the warp leaves those pixels out, never solid black | e2e-pipeline | exists | `pipeline/tests/unit/test_steps_render_edges.py` |
 | `S-P34-BAD-UPLOAD-NO-ALPHA` | P34 | bad | A fourth band that is no alpha masks nothing | a four-band upload whose last band is not an alpha -> no mask, every pixel kept | e2e-pipeline | exists | `pipeline/tests/unit/test_steps_render_edges.py` |
+| `S-P35-HAPPY` | P35 | happy | Same-day Sentinel-2 tiles cover the city | The clearest summer day produces a credited true-colour COG. | e2e-pipeline | exists | `pipeline/tests/integration/test_sentinel_layer.py` |
+| `S-P35-BAD` | P35 | bad | Sentinel-2 cannot supply a clear complete date | A coverage gap or exactly five percent cloud prevents output. | e2e-pipeline | exists | `pipeline/tests/integration/test_sentinel_layer.py` |
