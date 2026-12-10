@@ -254,6 +254,8 @@ Today's streets (Străzile de azi) in Layers uses the loaded style's road lines 
 
 Status (2026-11-07): the owner's request; scenario rows V31, `e2e/specs/viewer/map-labels.spec.ts`, the tour's states `layers-map-labels` and `layers-no-map-labels`. Additive within v1.
 
+Each section of the Layers panel starts collapsed. Visitors can open and close sections independently, and the viewer remembers their choices when browser storage is available.
+
 In the Layers panel each historical layer's row shows its date below its name (the manifest's `date` in the visitor's language, `12 aprilie 1966`, else its `year`) in smaller supporting text; the row keeps its 48 px height while the name fits its line; a longer name wraps and the row grows, never cut by an ellipsis (WCAG 1.4.12; the owner, 2026-11-14; S-V03-HAPPY-LAYER-DATE, S-V03-BAD-LAYER-NO-DATE). Photos and the Places rows have no date.
 
 A year picked on the timeline scrolls the Layers panel so the first layer it turned on sits at the top of the list, just under the pinned strip (never behind it; the list starts exactly at the strip's bottom and the focus never scrolls a row under it), and tints their rows for 1.6 s (V73, the iPhone QA 2026-11-15): at once when the panel shows, else when it is opened or restored later. The scroll is smooth, instant under `prefers-reduced-motion`, and never moves the focus; the page's first year is not a pick and reveals nothing.

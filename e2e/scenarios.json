@@ -4960,8 +4960,8 @@
             "behaviour": "V03",
             "area": "viewer",
             "path": "happy",
-            "title": "Layers shows pinned, Places and historical layers as collapsible sections, Layers collapsed at first",
-            "asserts": "Layers open -> sections in the order pinned, Places, Layers (kind map), Aerial and satellite photos (other kinds; the e2e city has only these); headers carry aria-expanded true, true, false; a layer switch is hidden until its header is clicked; after a reload the expanded section is remembered",
+            "title": "Every section in the Layers panel starts collapsed",
+            "asserts": "Sections appear in order with aria-expanded false. Opening the aerial section reveals its layer switch and persists across reload.",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Owner 2026-11-22. Tests: e2e/specs/viewer/layer-sections.spec.ts, packages/ui/test/viewer/layer-panel-sections.test.ts."
@@ -4971,8 +4971,8 @@
             "behaviour": "V03",
             "area": "viewer",
             "path": "bad",
-            "title": "With browser storage blocked the sections still open at their defaults and toggle",
-            "asserts": "localStorage throws -> no console error, pinned and Places expanded, Layers collapsed; a header click still collapses its section (only the memory is lost)",
+            "title": "With browser storage blocked the sections start collapsed and still toggle",
+            "asserts": "With localStorage blocked, the Places section starts collapsed and its header opens and closes it.",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Owner 2026-11-22. Tests: e2e/specs/viewer/layer-sections.spec.ts, packages/ui/test/viewer/layer-panel-sections.test.ts."

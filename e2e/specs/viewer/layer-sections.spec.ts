@@ -3,10 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../../support/test.js';
 import { openLayers, openViewer, t, viewer, visibilitySwitch } from '../../support/viewer.js';
 
-/**
- * The Layers panel's three collapsible sections (owner, 2026-11-22): pinned at the top, then Places, then the historical
- * maps, then the aerial and satellite photos (the e2e city has only those); pinned and Places start expanded, the rest collapsed, and the choice is remembered per viewer.
- */
+// The e2e city has aerial imagery and no historical maps.
 
 const LAYER_LABEL = 'Corona 1966 (e2e)';
 
@@ -15,7 +12,7 @@ function header(page: Page, name: string) {
 }
 
 test(
-    'Pinned, Places and the aerial and satellite photos in that order; the photos start collapsed and their header expands them',
+    'All sections start collapsed and the panel remembers the section a visitor expands',
     { tag: ['@S-V03-HAPPY-LAYER-SECTIONS', '@layer-sections-default'] },
     async ({ page, lang }) => {
         await openViewer(page, { lang, hash: '15/44.42700/26.08530' });
@@ -27,8 +24,8 @@ test(
             'places',
             'aerial',
         ]);
-        await expect(header(page, t(lang, 'layers.group.pinned'))).toHaveAttribute('aria-expanded', 'true');
-        await expect(header(page, t(lang, 'layers.group.places'))).toHaveAttribute('aria-expanded', 'true');
+        await expect(header(page, t(lang, 'layers.group.pinned'))).toHaveAttribute('aria-expanded', 'false');
+        await expect(header(page, t(lang, 'layers.group.places'))).toHaveAttribute('aria-expanded', 'false');
         const layers = header(page, t(lang, 'layers.group.aerial'));
         await expect(layers).toHaveAttribute('aria-expanded', 'false');
         await expect(visibilitySwitch(page, lang, LAYER_LABEL)).toBeHidden();
@@ -57,9 +54,11 @@ test(
         await openViewer(page, { lang, hash: '15/44.42700/26.08530' });
         await openLayers(page, lang);
         const places = header(page, t(lang, 'layers.group.places'));
-        await expect(places).toHaveAttribute('aria-expanded', 'true');
+        await expect(places).toHaveAttribute('aria-expanded', 'false');
         await expect(header(page, t(lang, 'layers.group.aerial'))).toHaveAttribute('aria-expanded', 'false');
 
+        await places.click();
+        await expect(places).toHaveAttribute('aria-expanded', 'true');
         await places.click();
         await expect(places).toHaveAttribute('aria-expanded', 'false');
     },

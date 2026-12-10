@@ -1,7 +1,7 @@
 /**
- * The Layers panel's three collapsible sections (the owner, 2026-11-22): the pinned strip at the top, then Places (the
+ * The Layers panel's collapsible sections (the owner, 2026-11-22): the pinned strip at the top, then Places (the
  * POI categories), then the historical maps, then (owner, 2026-11-22) the aerial and satellite photos (a layer whose manifest
- * `kind` is not `map`). Pinned and Places start expanded, Layers and aerial collapsed. Each section has a
+ * `kind` is not `map`). Every section starts collapsed. Each section has a
  * header button with `aria-expanded` and a chevron; a collapsed body stays in the DOM but `hidden`, so it leaves the
  * accessibility tree and the Tab order. The state is remembered per viewer in localStorage, every access guarded: a
  * private window or blocked storage only loses the memory, never the panel.
@@ -12,7 +12,7 @@ export type PanelSection = 'pinned' | 'places' | 'layers' | 'aerial';
 
 export type SectionState = Readonly<Record<PanelSection, boolean>>;
 
-export const DEFAULT_SECTIONS: SectionState = { pinned: true, places: true, layers: false, aerial: false };
+export const DEFAULT_SECTIONS: SectionState = { pinned: false, places: false, layers: false, aerial: false };
 
 export const SECTIONS_STORAGE_KEY = 'hcm.layerPanel.sections';
 

@@ -66,13 +66,14 @@ describe('<hcm-map-viewer>: a press outside an open date menu (V68)', () => {
 
     it('happyPath_onePressOnAnotherYearClosesTheMenuAndSelectsThatYear', async () => {
         const mounted = await opened();
-        const other = shadowQuery(timelineOf(mounted), '.stop:not(.selected)');
+        const timeline = timelineOf(mounted);
+        const index = timeline.stops.indexOf(1977);
+        const other = shadowQuery(timeline, `.stop:nth-child(${String(index + 1)})`);
 
-        await pressScrim(mounted, centre(other));
+        await pressScrim(mounted, { x: centre(other).x, y: centre(shadowQuery(timeline, '.thumb')).y });
 
         expect(mounted.element.shadowRoot?.querySelector('hcm-date-menu')?.anchor ?? null).toBeNull();
-        expect(mounted.store.callsOf('setYear')).not.toEqual([]);
-        expect(mounted.store.callsOf('setYear').at(-1)).not.toEqual([1966]);
+        expect(mounted.store.callsOf('setYear')).toEqual([[1977]]);
     });
 
     it('badPath_aPressOnTheMapOnlyClosesTheMenu', async () => {

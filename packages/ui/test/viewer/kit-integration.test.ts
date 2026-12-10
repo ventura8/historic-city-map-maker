@@ -9,6 +9,7 @@ import { defineUiKit } from '../../src/components/define.js';
 import { defineViewerElements } from '../../src/viewer/define.js';
 import type { WindowClass } from '../../src/theme/tokens.js';
 import type { HcmMapViewer } from '../../src/viewer/hcm-map-viewer.js';
+import { SECTIONS_STORAGE_KEY } from '../../src/viewer/layer-panel-sections.js';
 import { deepFocus, ringContrast } from '../helpers.js';
 import { FakeStore, idleState, readyState } from './fake-store.js';
 import { testManifest } from './fixtures.js';
@@ -63,10 +64,12 @@ describe('<hcm-map-viewer> with the real kit', () => {
     });
 
     afterEach(() => {
+        localStorage.removeItem(SECTIONS_STORAGE_KEY);
         document.body.replaceChildren();
     });
 
     it('happyPath_theFabMenuOpensTheLayersSheetWithLiveSliders', async () => {
+        localStorage.removeItem(SECTIONS_STORAGE_KEY);
         const store = new FakeStore(readyState());
         await viewer(store);
 
@@ -74,6 +77,7 @@ describe('<hcm-map-viewer> with the real kit', () => {
         await page.getByRole('menuitem', { name: 'Straturi' }).click();
         await expect.element(page.getByRole('heading', { name: 'Straturi' })).toBeVisible();
 
+        await page.getByRole('button', { name: 'Straturi fixate sus' }).click();
         // The photos' slider lives in the Photos switch's popover (2026-11-16): its options button opens it.
         await page.getByRole('button', { name: 'Opțiunile fotografiilor' }).click();
         const slider = page.getByRole('slider', { name: 'Opacitate: Fotografii' });

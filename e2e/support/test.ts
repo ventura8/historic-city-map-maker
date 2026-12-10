@@ -138,8 +138,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
         { auto: true },
     ],
     /*
-     * The Layers panel opens with its historical layers collapsed (owner, 2026-11-22). Specs written before that drive the
-     * layer switches directly, so every page starts with the three sections expanded; a spec tagged
+     * The Layers panel opens with all sections collapsed. Specs that exercise individual controls drive the
+     * layer switches directly, so every page starts with all sections expanded; a spec tagged
      * `@layer-sections-default` (layer-sections.spec.ts) sees the real defaults.
      */
     layerSections: [

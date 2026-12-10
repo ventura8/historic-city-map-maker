@@ -12,6 +12,7 @@ import {
     pinnedIds,
     splitPinned,
 } from '../../src/viewer/hcm-layer-panel.js';
+import { SECTIONS_STORAGE_KEY } from '../../src/viewer/layer-panel-sections.js';
 import { defineKitDoubles, fireKitEvent, mountElement, recordEvents, shadowQuery, shadowText } from './doubles.js';
 import { testManifest } from './fixtures.js';
 
@@ -23,6 +24,10 @@ interface OverlayListProps {
     readonly valueText: string;
     readonly changedText: string;
 }
+
+afterEach(() => {
+    localStorage.removeItem(SECTIONS_STORAGE_KEY);
+});
 
 async function panel(properties: Partial<HcmLayerPanel> = {}): Promise<HcmLayerPanel> {
     const manifest = testManifest();
@@ -327,6 +332,7 @@ describe('<hcm-layer-panel> pinned Compare and map labels', () => {
         const element = await panel({ mode: 'docked', canCompare: true });
         const events = recordEvents(element, 'hcm-compare-toggle');
 
+        await page.getByRole('button', { name: 'Straturi fixate sus', exact: true }).click();
         await page.getByRole('button', { name: 'Compară' }).click();
         element.comparing = true;
         await element.updateComplete;

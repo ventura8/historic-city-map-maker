@@ -54,15 +54,14 @@ afterEach(() => {
 });
 
 describe('layer panel sections', () => {
-    it('happyPath_pinnedThenPlacesThenLayers_layersCollapsedByDefault', async () => {
+    it('happyPath_allSectionsStartCollapsedInDisplayOrder', async () => {
         const element = await panel();
         const order = shadowQueryAll(element, '[data-section]').map((section) => section.dataset['section']);
         expect(order).toEqual(['pinned', 'places', 'layers', 'aerial']);
-        expect(toggle(element, 'pinned').getAttribute('aria-expanded')).toBe('true');
-        expect(toggle(element, 'places').getAttribute('aria-expanded')).toBe('true');
-        expect(toggle(element, 'layers').getAttribute('aria-expanded')).toBe('false');
-        expect(body(element, 'layers').hidden).toBe(true);
-        expect(toggle(element, 'aerial').getAttribute('aria-expanded')).toBe('false');
+        for (const id of ['pinned', 'places', 'layers', 'aerial']) {
+            expect(toggle(element, id).getAttribute('aria-expanded')).toBe('false');
+            expect(body(element, id).hidden).toBe(true);
+        }
         expect(toggle(element, 'aerial').textContent).toContain('Aerial and satellite photos');
         expect(toggle(element, 'layers').getAttribute('aria-controls')).toBe('section-layers');
         expect(toggle(element, 'layers').textContent).toContain('Historical layers');
@@ -77,8 +76,11 @@ describe('layer panel sections', () => {
         expect(shadowQuery(element, '[data-section="layers"] hcm-icon').getAttribute('name')).toBe('expand_less');
         toggle(element, 'places').click();
         await element.updateComplete;
+        expect(body(element, 'places').hidden).toBe(false);
+        toggle(element, 'places').click();
+        await element.updateComplete;
         expect(body(element, 'places').hidden).toBe(true);
-        expect(loadSections()).toEqual({ pinned: true, places: false, layers: true, aerial: false });
+        expect(loadSections()).toEqual({ pinned: false, places: false, layers: true, aerial: false });
         document.body.replaceChildren();
         const again = await panel();
         expect(toggle(again, 'layers').getAttribute('aria-expanded')).toBe('true');
@@ -129,8 +131,8 @@ describe('layer panel sections', () => {
         expect(loadSections()).toEqual(DEFAULT_SECTIONS);
         localStorage.setItem(SECTIONS_STORAGE_KEY, '42');
         expect(loadSections()).toEqual(DEFAULT_SECTIONS);
-        localStorage.setItem(SECTIONS_STORAGE_KEY, '{"layers":"yes","places":false}');
-        expect(loadSections()).toEqual({ pinned: true, places: false, layers: false, aerial: false });
+        localStorage.setItem(SECTIONS_STORAGE_KEY, '{"layers":"yes","places":true}');
+        expect(loadSections()).toEqual({ pinned: false, places: true, layers: false, aerial: false });
         vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
             throw new Error('blocked');
         });

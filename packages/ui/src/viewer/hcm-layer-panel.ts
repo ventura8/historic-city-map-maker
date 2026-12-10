@@ -95,7 +95,7 @@ export class HcmLayerPanel extends LitElement {
     declare todayStreets: boolean | null;
     declare photosNear: number | null;
     #pendingYear: number | null = null;
-    /** Which sections are expanded: pinned and Places by default, Layers collapsed (remembered per viewer). */
+    /** The visitor’s remembered sections, all collapsed on a first visit. */
     #sections: SectionState = loadSections();
 
     constructor() {
