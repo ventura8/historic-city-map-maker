@@ -99,6 +99,7 @@ export const fr: Messages = {
     'timeline.picturesOnly': 'uniquement des images, sans calque',
     'layers.title': 'Calques',
     'layers.minimize': 'Réduire les calques',
+    'layers.reset': 'Réinitialiser tous les calques et filtres',
     'layers.toggle': 'Afficher {name}',
     'layers.opacity': 'Opacité : {name}',
     'layers.opacityValue': '{percent} %',

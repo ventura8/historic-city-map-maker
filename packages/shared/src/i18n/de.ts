@@ -95,6 +95,7 @@ export const de: Messages = {
     'timeline.picturesOnly': 'nur Bilder, keine Ebene',
     'layers.title': 'Ebenen',
     'layers.minimize': 'Ebenen einklappen',
+    'layers.reset': 'Alle Ebenen und Filter zurücksetzen',
     'layers.toggle': 'Zeige {name}',
     'layers.opacity': 'Deckkraft: {name}',
     'layers.opacityValue': '{percent} %',

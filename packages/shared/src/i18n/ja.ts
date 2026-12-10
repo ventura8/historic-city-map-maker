@@ -94,6 +94,7 @@ export const ja: Messages = {
     'timeline.picturesOnly': '画像のみ（レイヤーなし）',
     'layers.title': 'レイヤー',
     'layers.minimize': 'レイヤーを折りたたむ',
+    'layers.reset': 'すべてのレイヤーとフィルターをリセット',
     'layers.toggle': '{name}を表示',
     'layers.opacity': '不透明度：{name}',
     'layers.opacityValue': '{percent}%',

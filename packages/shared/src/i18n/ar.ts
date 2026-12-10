@@ -89,6 +89,7 @@ export const ar: Messages = {
     'timeline.picturesOnly': 'صور فقط، بلا طبقة',
     'layers.title': 'الطبقات',
     'layers.minimize': 'طيّ الطبقات',
+    'layers.reset': 'إعادة ضبط كل الطبقات والمرشحات',
     'layers.toggle': 'إظهار {name}',
     'layers.opacity': 'العتامة: {name}',
     'layers.opacityValue': '{percent}٪',

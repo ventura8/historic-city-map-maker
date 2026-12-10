@@ -95,6 +95,7 @@ export const ru: Messages = {
     'timeline.picturesOnly': 'только изображения, без слоя',
     'layers.title': 'Слои',
     'layers.minimize': 'Свернуть слои',
+    'layers.reset': 'Сбросить все слои и фильтры',
     'layers.toggle': 'Показать: {name}',
     'layers.opacity': 'Непрозрачность: {name}',
     'layers.opacityValue': '{percent} %',

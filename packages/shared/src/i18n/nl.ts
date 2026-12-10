@@ -92,6 +92,7 @@ export const nl: Messages = {
     'timeline.picturesOnly': 'alleen afbeeldingen, geen laag',
     'layers.title': 'Lagen',
     'layers.minimize': 'Lagen inklappen',
+    'layers.reset': 'Alle lagen en filters resetten',
     'layers.toggle': '{name} tonen',
     'layers.opacity': 'Dekking: {name}',
     'layers.opacityValue': '{percent}%',

@@ -91,6 +91,7 @@ export const pt: Messages = {
     'timeline.picturesOnly': 'apenas imagens, sem camada',
     'layers.title': 'Camadas',
     'layers.minimize': 'Recolher as camadas',
+    'layers.reset': 'Redefinir todas as camadas e filtros',
     'layers.toggle': 'Mostrar {name}',
     'layers.opacity': 'Opacidade: {name}',
     'layers.opacityValue': '{percent}%',

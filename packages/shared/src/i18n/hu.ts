@@ -92,6 +92,7 @@ export const hu: Messages = {
     'timeline.picturesOnly': 'csak képek, réteg nélkül',
     'layers.title': 'Rétegek',
     'layers.minimize': 'Rétegek összecsukása',
+    'layers.reset': 'Az összes réteg és szűrő visszaállítása',
     'layers.toggle': '{name} megjelenítése',
     'layers.opacity': 'Átlátszatlanság: {name}',
     'layers.opacityValue': '{percent}%',

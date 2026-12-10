@@ -24,6 +24,10 @@ export const panelStyles = css`
         font-size: var(--md-sys-typescale-label-large-size);
     }
 
+    .docked > [slot='actions'] {
+        margin: 8px 24px;
+    }
+
     /*
      * The sticky section header's 48 px (layer-panel-sections.ts) plus 12 px: the scroll padding of the docked pane's
      * scroller and of the modal sheet's (\`--hcm-sheet-scroll-inset\`), so a focused or revealed row is never under it nor

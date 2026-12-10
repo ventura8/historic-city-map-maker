@@ -91,6 +91,7 @@ export const tr: Messages = {
     'timeline.picturesOnly': 'yalnızca görseller, katman yok',
     'layers.title': 'Katmanlar',
     'layers.minimize': 'Katmanları daralt',
+    'layers.reset': 'Tüm katmanları ve filtreleri sıfırla',
     'layers.toggle': 'Göster: {name}',
     'layers.opacity': 'Opaklık: {name}',
     'layers.opacityValue': '%{percent}',

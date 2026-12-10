@@ -91,6 +91,7 @@ export const bg: Messages = {
     'timeline.picturesOnly': 'само изображения, без слой',
     'layers.title': 'Слоеве',
     'layers.minimize': 'Свий слоевете',
+    'layers.reset': 'Нулиране на всички слоеве и филтри',
     'layers.toggle': 'Покажи {name}',
     'layers.opacity': 'Непрозрачност: {name}',
     'layers.opacityValue': '{percent}%',

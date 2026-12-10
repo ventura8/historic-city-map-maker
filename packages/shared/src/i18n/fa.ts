@@ -89,6 +89,7 @@ export const fa: Messages = {
     'timeline.picturesOnly': 'فقط تصویر، بدون لایه',
     'layers.title': 'لایه‌ها',
     'layers.minimize': 'جمع کردن لایه‌ها',
+    'layers.reset': 'بازنشانی همهٔ لایه‌ها و فیلترها',
     'layers.toggle': 'نمایش {name}',
     'layers.opacity': 'شفافیت: {name}',
     'layers.opacityValue': '{percent}٪',

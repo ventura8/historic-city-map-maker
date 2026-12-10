@@ -91,6 +91,7 @@ export const id: Messages = {
     'timeline.picturesOnly': 'hanya gambar, tanpa lapisan',
     'layers.title': 'Lapisan',
     'layers.minimize': 'Ciutkan lapisan',
+    'layers.reset': 'Atur ulang semua lapisan dan filter',
     'layers.toggle': 'Tampilkan {name}',
     'layers.opacity': 'Opasitas: {name}',
     'layers.opacityValue': '{percent}%',

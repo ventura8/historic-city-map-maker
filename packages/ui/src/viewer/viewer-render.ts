@@ -277,6 +277,7 @@ function layerPanel(view: ViewerView, ready: Ready, placement: Placement, handle
         @hcm-overlay-opacity=${handlers.onOverlayOpacity}
         @hcm-compare-toggle=${handlers.onCompareToggle}
         @hcm-map-label=${handlers.onMapLabel}
+        @hcm-layers-reset=${handlers.onLayersReset}
         @hcm-photos-near=${handlers.onPhotosNear}
         @hcm-layers-minimize=${handlers.onLayersMinimize}
     ></hcm-layer-panel>`;

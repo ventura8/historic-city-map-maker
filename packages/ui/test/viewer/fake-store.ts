@@ -308,6 +308,10 @@ export class FakeStore implements ViewerStorePort {
         this.set({ todayStreets: visible });
     }
 
+    resetLayers(): void {
+        this.#record('resetLayers');
+    }
+
     setPhotosNear(window: number | null): void {
         this.#record('setPhotosNear', window);
         this.set({ photosNear: window });

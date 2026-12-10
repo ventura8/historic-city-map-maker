@@ -93,6 +93,7 @@ export const ro = {
     'timeline.picturesOnly': 'doar imagini de hartă, fără strat',
     'layers.title': 'Straturi',
     'layers.minimize': 'Restrânge straturile',
+    'layers.reset': 'Resetează straturile și filtrele',
     'layers.toggle': 'Afișează {name}',
     'layers.opacity': 'Opacitate: {name}',
     'layers.opacityValue': '{percent} %',

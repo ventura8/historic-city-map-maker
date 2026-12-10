@@ -133,6 +133,11 @@ export class HcmLayerPanel extends LitElement {
         return renderSheetFrame(
             { mode: this.mode, open: this.open, label, closeLabel, handleLabel, onClose, minimize, standard: true },
             this.#content(),
+            this.manifest === null
+                ? undefined
+                : html`<hcm-button slot="actions" variant="tonal" @click=${this.#reset}
+                      >${translate(this.locale, 'layers.reset')}</hcm-button
+                  >`,
         );
     }
 
@@ -149,6 +154,10 @@ export class HcmLayerPanel extends LitElement {
         }
         syncPinnedOffset(this, this.renderRoot);
         this.#revealPending();
+    }
+
+    #reset(): void {
+        this.dispatchEvent(new CustomEvent('hcm-layers-reset', { bubbles: true }));
     }
 
     #showing(): boolean {

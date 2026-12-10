@@ -7,7 +7,7 @@ import { E2E_PLAIN_STYLE_ID } from '../../fixtures/world.js';
 import { mapIdle } from '../../support/map.js';
 import { sitePath } from '../../support/site.js';
 import { expect, test } from '../../support/test.js';
-import { openLayers, openViewer, serveManifest, t, viewer, waitForEngineEvent } from '../../support/viewer.js';
+import { hashParam, openLayers, openViewer, serveManifest, t, viewer, waitForEngineEvent } from '../../support/viewer.js';
 
 /**
  * Compare, Street names and POIs stay pinned at the top of Layers while the overlay list scrolls (owner, 2026-11-10).
@@ -95,6 +95,9 @@ test(
         const panel = viewer(page).locator('hcm-layer-panel');
         const compare = panel.getByRole('button', { name: t(lang, 'compare.open'), exact: true });
         await expect(compare).toBeVisible();
+        const reset = panel.getByRole('button', { name: t(lang, 'layers.reset'), exact: true });
+        await expect(reset).toBeInViewport();
+        const resetBox = await reset.boundingBox();
         const before = await compare.boundingBox();
 
         await panel.locator('hcm-sheet').evaluate((sheet) => {
@@ -107,6 +110,7 @@ test(
             .poll(async () => (await compare.boundingBox())?.y ?? -1, 'Compare scrolls away with the list')
             .toBeLessThan((before?.y ?? 0) - 40);
 
+        expect(await reset.boundingBox()).toEqual(resetBox);
         const last = panel.getByRole('switch').last();
         await last.focus();
         // The focus scrolls the sheet's list to the switch: measured while it still moved, its centre was off the page
@@ -131,3 +135,31 @@ test(
         await expect.poll(hit, { message: 'the focused switch is the element under its own centre' }).toBe('switch');
     },
 );
+
+test(
+    'Reset restores the layer switches and clears the photo window from the link',
+    { tag: '@S-V03-HAPPY-RESET' },
+    async ({ page, lang }) => {
+        await openViewer(page, { lang, hash: '15/44.42700/26.08530&layers=e2e-1966&near=10' });
+        await openLayers(page, lang);
+        const toggle = page.getByRole('switch', { name: t(lang, 'layers.toggle', { name: 'Corona 1966 (e2e)' }), exact: true });
+        await expect(toggle).toBeChecked();
+        const reset = page.getByRole('button', { name: t(lang, 'layers.reset'), exact: true });
+        await expect(reset).toBeInViewport();
+        await reset.click();
+        await expect(toggle).not.toBeChecked();
+        await expect.poll(() => hashParam(page, 'layers')).toBeNull();
+        await expect.poll(() => hashParam(page, 'near')).toBeNull();
+    },
+);
+
+test('Reset still clears photo filters in a city without historical layers', { tag: '@S-V03-BAD-RESET-EMPTY' }, async ({ page, lang }) => {
+    const manifest = siteManifestData();
+    manifest['layers'] = [];
+    await serveManifest(page, manifest);
+    await openViewer(page, { lang, hash: '15/44.42700/26.08530&near=25' });
+    await openLayers(page, lang);
+    await page.getByRole('button', { name: t(lang, 'layers.reset'), exact: true }).click();
+    await expect.poll(() => hashParam(page, 'near')).toBeNull();
+    await expect(page.getByRole('button', { name: t(lang, 'photosScope.options'), exact: true })).toBeVisible();
+});

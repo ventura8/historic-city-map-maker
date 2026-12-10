@@ -93,6 +93,7 @@ export const it: Messages = {
     'timeline.picturesOnly': 'solo immagini, nessun livello',
     'layers.title': 'Livelli',
     'layers.minimize': 'Comprimi i livelli',
+    'layers.reset': 'Ripristina tutti i livelli e i filtri',
     'layers.toggle': 'Mostra {name}',
     'layers.opacity': 'Opacità: {name}',
     'layers.opacityValue': '{percent}%',

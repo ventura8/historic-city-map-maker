@@ -93,6 +93,7 @@ export const ko: Messages = {
     'timeline.picturesOnly': '이미지만 있음, 레이어 없음',
     'layers.title': '레이어',
     'layers.minimize': '레이어 접기',
+    'layers.reset': '모든 레이어 및 필터 초기화',
     'layers.toggle': '{name} 표시',
     'layers.opacity': '불투명도: {name}',
     'layers.opacityValue': '{percent}%',

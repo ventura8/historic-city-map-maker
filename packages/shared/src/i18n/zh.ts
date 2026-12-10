@@ -92,6 +92,7 @@ export const zh: Messages = {
     'timeline.picturesOnly': '仅有图片，没有图层',
     'layers.title': '图层',
     'layers.minimize': '收起图层',
+    'layers.reset': '重置所有图层和筛选条件',
     'layers.toggle': '显示：{name}',
     'layers.opacity': '不透明度：{name}',
     'layers.opacityValue': '{percent}%',

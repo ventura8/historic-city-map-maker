@@ -210,6 +210,8 @@ interface HistoricCityMapController {
 
 ## URL hash v1
 
+The Layers panel keeps **Reset all layers and filters** below the scrolling list. It restores the city’s layer visibility, opacity, timeline, photo scope and basemap labels, and updates the link while keeping the current camera view.
+
 ```text
 #<zoom>/<lat>/<lng>[/<bearing>][&layers=<id>,<id>][&opacity=<0..1>][&op=<id>:<0..100>,...][&cmp=<id>][&sw=<0..100>][&labels=streets,pois][&near=5|10|25][&photo=<id>][&pv=original|improved|colorized][&story=<id>][&lang=<code>]
 ```

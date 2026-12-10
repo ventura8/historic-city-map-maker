@@ -28,7 +28,7 @@ import type { AccentChoice, WindowClass } from '@hcm/ui';
 import { CONE_MIN_ZOOM, type MyLocationFix } from '@hcm/ui/map';
 
 import type { ConsentState } from '../telemetry/telemetry-port.js';
-import { mapLabelsOf, NO_MAP_LABELS, type MapLabelsState } from './map-labels.js';
+import { withHashLabels, mapLabelsOf, NO_MAP_LABELS, type MapLabelsState } from './map-labels.js';
 import { layerIdsOfYear, snapYear, timelineYears, yearOfLayers } from './timeline.js';
 
 export type ViewerStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -199,17 +199,11 @@ export function locateTarget(state: ViewerState, photoId: string): { readonly ce
 
 /** A freshly loaded manifest: overlays at their defaults, the city view, the stop of the default-visible layers. */
 export function withManifest(state: ViewerState, manifest: Manifest): ViewerState {
-    const overlays = overlaysFromManifest(manifest);
-    const visible = overlays.filter((overlay) => overlay.kind === 'raster' && overlay.visible).map((overlay) => overlay.id);
     return {
-        ...state,
+        ...withLayerDefaults(state, manifest),
         manifest,
-        overlays,
-        planId: undefined,
         wikipedia: NO_WIKIPEDIA,
         view: cityView(manifest),
-        year: yearOfLayers(manifest.layers, visible),
-        front: null,
         selectedPhotoId: null,
         selectedPoiId: null,
         selectedStoryId: null,
@@ -217,6 +211,21 @@ export function withManifest(state: ViewerState, manifest: Manifest): ViewerStat
         sheet: 'none',
         compare: null,
         mapLabels: mapLabelsOf(manifest),
+    };
+}
+
+export function withLayerDefaults(state: ViewerState, manifest: Manifest): ViewerState {
+    const overlays = overlaysFromManifest(manifest);
+    const visible = overlays.filter((overlay) => overlay.kind === 'raster' && overlay.visible).map((overlay) => overlay.id);
+    return {
+        ...state,
+        overlays,
+        planId: undefined,
+        todayStreets: false,
+        year: yearOfLayers(manifest.layers, visible),
+        front: null,
+        photosNear: null,
+        mapLabels: withHashLabels(state.mapLabels, undefined),
     };
 }
 

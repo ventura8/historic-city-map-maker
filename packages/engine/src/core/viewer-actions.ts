@@ -83,6 +83,7 @@ export interface ViewerActions {
     /** The basemap's own labels, on every map, live: a kind this basemap does not have, or no map yet, is ignored (V31). */
     setMapLabels(labels: Partial<MapLabels>): void;
     setTodayStreets(visible: boolean): void;
+    resetLayers(): void;
     /** Design B: only the photos within `window` years of the year (one of `PHOTOS_NEAR_WINDOWS`), or every photo (null). */
     setPhotosNear(window: number | null): void;
     /** Turns the single-key shortcuts on or off (V36), and remembers it for the city. */

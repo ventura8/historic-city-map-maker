@@ -92,6 +92,7 @@ export const es: Messages = {
     'timeline.picturesOnly': 'solo imágenes, sin capa',
     'layers.title': 'Capas',
     'layers.minimize': 'Contraer las capas',
+    'layers.reset': 'Restablecer todas las capas y filtros',
     'layers.toggle': 'Mostrar {name}',
     'layers.opacity': 'Opacidad: {name}',
     'layers.opacityValue': '{percent} %',

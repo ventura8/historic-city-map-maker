@@ -34,6 +34,34 @@ describe('viewer store: the photos near the year', () => {
         expect(points()).toHaveLength(3);
     });
 
+    it('happyPath_resetRestoresCityLayersAndFiltersTogetherAndKeepsThePanelOpen', async () => {
+        const { store, location } = await loaded();
+        const defaults = store.getState();
+        store.openSheet('layers');
+        for (const overlay of defaults.overlays) {
+            store.toggleOverlay(overlay.id, !overlay.visible);
+            store.setOverlayOpacity(overlay.id, 0.37);
+        }
+        store.setMapLabels({ streets: !defaults.mapLabels.shown.streets });
+        store.setPhotosNear(10);
+
+        store.setTodayStreets(true);
+        store.resetLayers();
+        vi.advanceTimersByTime(HASH_WRITE_DELAY_MS);
+
+        expect(store.getState()).toMatchObject({
+            overlays: defaults.overlays,
+            todayStreets: defaults.todayStreets,
+            view: defaults.view,
+            year: defaults.year,
+            front: null,
+            photosNear: null,
+            mapLabels: defaults.mapLabels,
+            sheet: 'layers',
+        });
+        expect(location.hash).not.toMatch(/(?:near|labels|layers|op)=/);
+    });
+
     it('badPath_aWindowNotOfferedOrTheSameOneChangesNothing', async () => {
         const { store } = await loaded();
         const before = store.getState();

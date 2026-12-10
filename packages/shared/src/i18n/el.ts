@@ -91,6 +91,7 @@ export const el: Messages = {
     'timeline.picturesOnly': 'μόνο εικόνες, χωρίς επίπεδο',
     'layers.title': 'Επίπεδα',
     'layers.minimize': 'Σύμπτυξη επιπέδων',
+    'layers.reset': 'Επαναφορά όλων των επιπέδων και φίλτρων',
     'layers.toggle': 'Εμφάνιση {name}',
     'layers.opacity': 'Αδιαφάνεια: {name}',
     'layers.opacityValue': '{percent}%',

@@ -4,37 +4,20 @@
  * `url-sync.ts` and the overlay model of @hcm/shared; the boot sequence (manifest, hash, preferences, map) is in
  * `boot.ts`. Every action ignores what it cannot apply (an unknown id, a call before the manifest) instead of throwing.
  */
-import {
-    clamp,
-    PHOTOS_NEAR_WINDOWS,
-    encodeHash,
-    findOverlay,
-    withOverlayVisibility,
-    withVisibleOpaque,
-    type DecodedHash,
-    type LngLat,
-    type ViewerLocale,
-    type MapView,
-    type MessageKey,
-    linkedPictureLayer,
-    mapPictures,
-    type PhotoView,
-} from '@hcm/shared';
-import type { MapLabels } from '@hcm/shared/map-labels';
+import { clamp, encodeHash, linkedPictureLayer, mapPictures } from '@hcm/shared';
+import type { DecodedHash, LngLat, MapView, MessageKey, PhotoView, ViewerLocale } from '@hcm/shared';
 import { Listeners, type CameraOffset, type Unsubscribe } from '@hcm/ui/map';
 
 import type { Measurement } from '../telemetry/telemetry-port.js';
 import { Boot, type BootHost } from './boot.js';
 import { CompareDriver, type CompareDriverHost } from './compare-driver.js';
-import { setOverlayGroup, setOverlayOpacityOf } from './overlay-groups.js';
 import { faceBearing, resetNorth, watchCamera, zoomBy, type CompassActions } from './compass.js';
 import { inputLogger, measureToast, shareLogger } from './viewer-analytics.js';
 import { withWindowSize } from './window-size.js';
 import type { MountedMap } from './compare-port.js';
 import type { ViewerDeps } from './deps.js';
-import { placeLayer, togglePlan } from './place-plan.js';
+import { LayerActions } from './layer-actions.js';
 import { LocaleSwitch } from './locale-switch.js';
-import { withRequestedLabels } from './map-labels.js';
 import { Preferences } from './preferences.js';
 import { accentChooser, themeChooser } from './theme-choice.js';
 import {
@@ -43,10 +26,7 @@ import {
     isCompareLayer,
     locateTarget,
     sheetAfterClosing,
-    withFrontLayer,
-    withLayerYear,
     withStory,
-    withYear,
     type MyLocationState,
     type SheetName,
     type ViewerState,
@@ -60,8 +40,8 @@ const LOCATING = -1;
 
 export type { ViewerActions, ViewerStore } from './viewer-actions.js';
 export type { ViewerDeps, ViewerLocation } from './deps.js';
-export { PHOTO_YEAR_WINDOW } from './timeline.js';
 export type { SheetName, ThemeMode, ViewerError, ViewerState, ViewerStatus } from './state.js';
+export { PHOTO_YEAR_WINDOW } from './timeline.js';
 
 /** Closing a lightbox that has no sheet behind it: a map picture's, which closes the picture. */
 function closesMapPicture(state: ViewerState, open: boolean): boolean {
@@ -72,7 +52,7 @@ function lightboxed(state: ViewerState, open: boolean): ViewerState {
     return open === state.lightbox ? state : { ...state, lightbox: open };
 }
 
-class Store implements ViewerStore, BootHost, CompareDriverHost {
+class Store extends LayerActions implements ViewerStore, BootHost, CompareDriverHost {
     readonly deps: ViewerDeps;
     readonly preferences: Preferences;
     readonly hash: HashWriter;
@@ -93,6 +73,7 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
     #ring = 0;
 
     constructor(deps: ViewerDeps) {
+        super();
         this.deps = deps;
         this.preferences = new Preferences(deps.storage, deps.log);
         this.#listeners = new Listeners((error) => {
@@ -161,51 +142,6 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
     setLocale(locale: ViewerLocale): void {
         this.#locale.choose(locale);
     }
-
-    readonly setYear = (year: number | null): boolean => this.#moveTimeline(withYear(this.#state, year));
-    readonly pickLayer = (layerId: string): boolean => this.#moveTimeline(withFrontLayer(this.#state, layerId));
-
-    /** The timeline's stop or front changed: the state, `year_change` when the year did, then the hash; false: no change. */
-    #moveTimeline(next: ViewerState): boolean {
-        if (next === this.#state) {
-            return false;
-        }
-        const changed = next.year !== this.#state.year;
-        this.set(next);
-        if (changed) {
-            this.deps.telemetry.logEvent({ name: 'year_change', year: next.year });
-        }
-        this.hash.schedule();
-        return true;
-    }
-
-    toggleOverlay(overlayId: string, visible?: boolean): void {
-        const plan = placeLayer(this.#state, overlayId);
-        if (plan !== undefined) {
-            this.#setHashed(togglePlan(this.#state, plan, visible));
-            return;
-        }
-        const overlays = withVisibleOpaque(withOverlayVisibility(this.#state.overlays, overlayId, visible));
-        const overlay = findOverlay(overlays, overlayId);
-        if (overlays === this.#state.overlays || overlay === undefined) {
-            return;
-        }
-        const year = this.#state.year;
-        this.set(withLayerYear({ ...this.#state, overlays }, overlay));
-        this.deps.telemetry.logEvent({ name: 'layer_toggle', layerId: overlayId, visible: overlay.visible });
-        if (this.#state.year !== year) {
-            this.deps.telemetry.logEvent({ name: 'year_change', year: this.#state.year });
-        }
-        this.hash.schedule();
-    }
-
-    readonly toggleOverlayGroup: ViewerStore['toggleOverlayGroup'] = (id, group, visible) => {
-        setOverlayGroup(this, id, group, visible);
-    };
-
-    readonly setOverlayOpacity: ViewerStore['setOverlayOpacity'] = (id, opacity, final = false) => {
-        setOverlayOpacityOf(this, id, opacity, final);
-    };
 
     openPhoto(photoId: string | null): void {
         const linked = linkedPictureLayer(this.#state.manifest, photoId);
@@ -421,15 +357,7 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
         const compare = this.#state.compare;
         const settled = clamp(position, 0, 1);
         const moved = compare !== null && settled !== compare.position;
-        this.#setHashed(moved ? { ...this.#state, compare: { ...compare, position: settled } } : this.#state);
-    }
-
-    /** `next`, and its hash written once the view settles; nothing when it is the current state. */
-    #setHashed(next: ViewerState): void {
-        if (next !== this.#state) {
-            this.set(next);
-            this.hash.schedule();
-        }
+        this.setHashed(moved ? { ...this.#state, compare: { ...compare, position: settled } } : this.#state);
     }
 
     /** Swipe compare's second map is ready (or failed): the `compare_timing` field measurement ends. */
@@ -438,21 +366,7 @@ class Store implements ViewerStore, BootHost, CompareDriverHost {
     }
 
     closeCompare(): void {
-        this.#setHashed(this.#state.compare === null ? this.#state : { ...this.#state, compare: null });
-    }
-
-    setMapLabels(labels: Partial<MapLabels>): void {
-        const mapLabels = withRequestedLabels(this.#state.mapLabels, labels);
-        this.#setHashed(mapLabels === this.#state.mapLabels ? this.#state : { ...this.#state, mapLabels });
-    }
-
-    setTodayStreets(visible: boolean): void {
-        this.#setHashed({ ...this.#state, todayStreets: visible });
-    }
-
-    setPhotosNear(window: number | null): void {
-        const offered = window === null || PHOTOS_NEAR_WINDOWS.some((each) => each === window);
-        this.#setHashed(offered && window !== this.#state.photosNear ? { ...this.#state, photosNear: window } : this.#state);
+        this.setHashed(this.#state.compare === null ? this.#state : { ...this.#state, compare: null });
     }
 
     setShortcuts(enabled: boolean): void {

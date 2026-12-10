@@ -173,6 +173,7 @@ export interface ViewerStorePort {
     setTodayStreets(visible: boolean): void;
     /** Only the photos within `window` years of the year (5, 10 or 25), or every photo (null); kept in the hash. */
     setPhotosNear(window: number | null): void;
+    resetLayers(): void;
     /** Turns the single-key shortcuts on or off, and remembers it for the city. */
     setShortcuts(enabled: boolean): void;
     /** The visitor's position for the maps' blue dot (`my-location.ts` keeps it up to date). */

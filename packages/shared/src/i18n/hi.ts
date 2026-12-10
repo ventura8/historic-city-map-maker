@@ -88,6 +88,7 @@ export const hi: Messages = {
     'timeline.picturesOnly': 'केवल चित्र, कोई परत नहीं',
     'layers.title': 'परतें',
     'layers.minimize': 'परतें समेटें',
+    'layers.reset': 'सभी परतें और फ़िल्टर रीसेट करें',
     'layers.toggle': '{name} दिखाएँ',
     'layers.opacity': 'अपारदर्शिता: {name}',
     'layers.opacityValue': '{percent}%',

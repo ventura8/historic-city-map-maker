@@ -90,6 +90,7 @@ export const vi: Messages = {
     'timeline.picturesOnly': 'chỉ có hình ảnh, không có lớp',
     'layers.title': 'Các lớp',
     'layers.minimize': 'Thu gọn các lớp',
+    'layers.reset': 'Đặt lại tất cả các lớp và bộ lọc',
     'layers.toggle': 'Hiển thị {name}',
     'layers.opacity': 'Độ mờ đục: {name}',
     'layers.opacityValue': '{percent}%',

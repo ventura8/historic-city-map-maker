@@ -89,6 +89,7 @@ export const bn: Messages = {
     'timeline.picturesOnly': 'শুধু ছবি, কোনো স্তর নেই',
     'layers.title': 'স্তরসমূহ',
     'layers.minimize': 'স্তরসমূহ সংকুচিত করুন',
+    'layers.reset': 'সব স্তর ও ফিল্টার রিসেট করুন',
     'layers.toggle': '{name} দেখান',
     'layers.opacity': 'অস্বচ্ছতা: {name}',
     'layers.opacityValue': '{percent}%',

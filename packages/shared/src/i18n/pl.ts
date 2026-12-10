@@ -93,6 +93,7 @@ export const pl: Messages = {
     'timeline.picturesOnly': 'tylko obrazy, bez warstwy',
     'layers.title': 'Warstwy',
     'layers.minimize': 'Zwiń warstwy',
+    'layers.reset': 'Zresetuj wszystkie warstwy i filtry',
     'layers.toggle': 'Pokaż: {name}',
     'layers.opacity': 'Krycie: {name}',
     'layers.opacityValue': '{percent}%',

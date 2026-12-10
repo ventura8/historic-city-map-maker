@@ -5000,6 +5000,26 @@
             "notes": "Owner 2026-12-02 (long lists). Tests: e2e/specs/viewer/layers-sticky-header.spec.ts, packages/ui/test/viewer/layer-panel-sections.test.ts."
         },
         {
+            "id": "S-V03-BAD-RESET-EMPTY",
+            "behaviour": "V03",
+            "area": "viewer",
+            "path": "bad",
+            "title": "Reset with no historical layers",
+            "asserts": "The photo controls remain available and the link drops the photo window",
+            "tier": "e2e-viewer",
+            "status": "exists"
+        },
+        {
+            "id": "S-V03-HAPPY-RESET",
+            "behaviour": "V03",
+            "area": "viewer",
+            "path": "happy",
+            "title": "Reset layers and filters",
+            "asserts": "The historical layer returns to its default and the link drops the layer and photo-window overrides",
+            "tier": "e2e-viewer",
+            "status": "exists"
+        },
+        {
             "id": "S-V03-HAPPY-LAYERS-PINNED",
             "behaviour": "V03",
             "area": "viewer",

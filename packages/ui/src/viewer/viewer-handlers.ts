@@ -81,6 +81,7 @@ function inputHandlers(
 type PhotoHandlers = Pick<
     ViewerHandlers,
     | 'photoReturn'
+    | 'onNearYear'
     | 'onDateShow'
     | 'onSheetClose'
     | 'onPhotoSelect'
@@ -99,6 +100,11 @@ function photoHandlers(on: On, host: HandlerHost): PhotoHandlers {
         });
     return {
         photoReturn,
+        onNearYear: () => {
+            host.act(null, (store) => {
+                store.openSheet('photos');
+            });
+        },
         onSheetClose: on((store) => {
             if (!photoReturn.back(store)) {
                 closeSheet(store);
@@ -285,14 +291,12 @@ export function createHandlers(host: HandlerHost): ViewerHandlers {
         onToastDismiss: on((store) => {
             store.dismissToast();
         }),
+        onLayersReset: on((store) => {
+            store.resetLayers();
+        }),
         ...inputHandlers(on),
         ...storyHandlers(on),
         onSkip: host.focusTimeline.bind(host),
-        onNearYear: () => {
-            host.act(null, (store) => {
-                store.openSheet('photos');
-            });
-        },
         onDatePick: on((store, event) => {
             // The menu stays open, as the opacity panel does: only a press outside, Esc or the pill closes it.
             store.pickLayer(event.detail.layerId);

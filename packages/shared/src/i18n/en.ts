@@ -88,6 +88,7 @@ export const en: Messages = {
     'timeline.picturesOnly': 'only pictures, no layer',
     'layers.title': 'Layers',
     'layers.minimize': 'Collapse layers',
+    'layers.reset': 'Reset all layers and filters',
     'layers.toggle': 'Show {name}',
     'layers.opacity': 'Opacity: {name}',
     'layers.opacityValue': '{percent}%',

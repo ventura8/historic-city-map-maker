@@ -91,6 +91,7 @@ export const uk: Messages = {
     'timeline.picturesOnly': 'лише зображення, без шару',
     'layers.title': 'Шари',
     'layers.minimize': 'Згорнути шари',
+    'layers.reset': 'Скинути всі шари й фільтри',
     'layers.toggle': 'Показати {name}',
     'layers.opacity': 'Непрозорість: {name}',
     'layers.opacityValue': '{percent} %',

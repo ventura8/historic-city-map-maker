@@ -88,6 +88,7 @@ export const ur: Messages = {
     'timeline.picturesOnly': 'صرف تصاویر، کوئی پرت نہیں',
     'layers.title': 'تہیں',
     'layers.minimize': 'تہیں سمیٹیں',
+    'layers.reset': 'تمام تہیں اور فلٹرز ری سیٹ کریں',
     'layers.toggle': '{name} دکھائیں',
     'layers.opacity': 'شفافیت: {name}',
     'layers.opacityValue': '{percent}%',
