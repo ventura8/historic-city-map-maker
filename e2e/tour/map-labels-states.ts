@@ -38,7 +38,7 @@ export const MAP_LABEL_STATES = {
         },
     },
     'layers-photos-scope': {
-        title: "The Photos switch's popover under Map labels (design B), Only near the selected year chosen from the keyboard",
+        title: "The Photos switch's popover under Map labels (design B), Selected year chosen from the keyboard",
         enter: async ({ page, lang }) => {
             const options = page.getByRole('button', { name: translate(lang, 'photosScope.options'), exact: true });
             await options.click();

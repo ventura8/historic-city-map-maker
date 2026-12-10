@@ -4,7 +4,7 @@ import { hashParam, menuButton, menuItemNamed, openViewer, t, viewer } from '../
 /**
  * The Photos switch of the Layers panel (the owner, 2026-11-15, design B), on an iPhone: WebKit with the iPhone 15 profile
  * (project `fn-webkit-iphone15`, e2e/projects.ts). A tap on the switch shows or hides every photo marker; the chevron opens
- * the popover with "All photos" / "Only near the selected year" and ±5 / ±10 / ±25 years, kept in the address.
+ * the popover with "All" / "Selected year" and ±5 / ±10 / ±25 years, kept in the address.
  */
 
 test.use({
@@ -66,7 +66,7 @@ test(
 );
 
 test(
-    'On an iPhone a link without near= shows every photo, and All photos takes near= out again',
+    'On an iPhone a link without near= shows every photo, and All takes near= out again',
     { tag: '@S-V04-BAD-IPHONE-PHOTOS-ALL' },
     async ({ page, lang }) => {
         await openViewer(page, { lang, hash: '16/44.44763/26.13822&near=7' });

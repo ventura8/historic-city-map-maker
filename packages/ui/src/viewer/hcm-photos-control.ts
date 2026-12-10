@@ -3,7 +3,7 @@
  * style (the owner, 2026-11-15, design B). The switch shows or hides every photo marker (`hcm-overlay-visibility` with
  * `{id: 'photos', visible}`, the same event as the list's row, so the hash keeps it). A chevron beside it (a 48 px target),
  * a long press or a right-click on the row, or ArrowDown / Alt+ArrowDown on the switch opens a small popover: a radio
- * group "All photos" / "Only near the selected year" and one of ±5, ±10 (the default) or ±25 years. Each choice fires
+ * group "All" / "Selected year" and one of ±5, ±10 (the default) or ±25 years. Each choice fires
  * `hcm-photos-near` with `{near}` (null: every photo). Esc closes the popover and gives the focus back to the chevron. While
  * near-year is on, a calendar badge sits on the row.
  */
