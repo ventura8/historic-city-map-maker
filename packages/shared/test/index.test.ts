@@ -215,6 +215,7 @@ const EXPORTS = {
         'overlaysWithPlan',
         'resetOverlays',
         'withHashOpacity',
+        'withOpaquePlan',
         'withOverlayOpacity',
         'withOverlayVisibility',
         'withVisibleOpaque',
