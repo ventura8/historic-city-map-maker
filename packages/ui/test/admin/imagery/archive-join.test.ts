@@ -23,6 +23,11 @@ const NORTH = versionView({
     partOf: null,
 });
 
+const EMBEDDED_NORTH: VersionViewPort = {
+    ...NORTH,
+    georef: NORTH.georef === null ? null : { ...NORTH.georef, method: 'embedded' },
+};
+
 interface Asked {
     readonly candidates: string[];
     readonly joins: (readonly string[])[];
@@ -48,7 +53,6 @@ async function mount(version: VersionViewPort, found: readonly ArchiveJoinCandid
     element.locale = 'en';
     element.intents = intents(asked, found, joined);
     element.version = version;
-    element.hrefOf = (params) => `#/imagery/${params.join('/')}`;
     document.body.append(element);
     await updated(element);
     await updated(element);
@@ -86,6 +90,7 @@ describe('<hcm-archive-join>', () => {
     });
 
     it('happyPath_aMapAFailedJoinStampedIsOfferedAgain @S-A65-HAPPY-ARCHIVE-OFFER', () => {
+        expect(archiveJoinOffered(null)).toBe(false);
         expect(archiveJoinOffered({ ...NORTH, partOf: 'jn-old' }, false)).toBe(true);
         expect(archiveJoinOffered({ ...NORTH, partOf: 'jn-old' }, true)).toBe(false);
     });
@@ -93,6 +98,7 @@ describe('<hcm-archive-join>', () => {
     it.each([
         ['a USGS frame', versionView({ archiveMap: false })],
         ['a map with no points', { ...NORTH, georef: null }],
+        ['a map with only an embedded georeference', EMBEDDED_NORTH],
         ['a map a join holds', { ...NORTH, partOf: 'jn-other' }],
         ['a map waiting for points', { ...NORTH, state: 'needs_gcps' as const }],
     ])('badPath_%sIsOfferedNothing @S-A65-BAD-ARCHIVE-OFFER', async (_name, version) => {
@@ -105,6 +111,55 @@ describe('<hcm-archive-join>', () => {
 
     it('badPath_withNoOtherMapOfItsYearNothingShows', async () => {
         const { element } = await mount(NORTH, []);
+
+        expect(deepAll(element, '[data-archive-join]')).toEqual([]);
+    });
+
+    it('badPath_becomingHeldClearsTheOffer', async () => {
+        const { element } = await mount(NORTH, [SOUTH]);
+
+        element.held = true;
+        await updated(element);
+
+        expect(deepAll(element, '[data-archive-join]')).toEqual([]);
+    });
+
+    it('badPath_withoutIntentsNeitherLoadsNorJoins', async () => {
+        const { element } = await mount(NORTH, [SOUTH]);
+
+        element.intents = null;
+        await updated(element);
+        click(deep(element, '[data-join-with="rg-south"]'));
+        await updated(element);
+
+        expect(deepAll(element, '[data-state="archive-join-started"]')).toEqual([]);
+
+        element.version = { ...NORTH, id: 'ar-east' };
+        await updated(element);
+
+        expect(deepAll(element, '[data-archive-join]')).toEqual([]);
+    });
+
+    it('badPath_aLateCandidatesReplyForAnEarlierVersionIsIgnored', async () => {
+        let resolveFirst: ((found: readonly ArchiveJoinCandidatePort[]) => void) | null = null;
+        const own: Pick<ImageryIntentsPort, 'archiveJoinCandidates' | 'joinArchive'> = {
+            archiveJoinCandidates: () =>
+                new Promise<readonly ArchiveJoinCandidatePort[]>((resolve) => {
+                    resolveFirst = resolve;
+                }),
+            joinArchive: () => Promise.resolve(null),
+        };
+        const element = document.createElement(HCM_ARCHIVE_JOIN_TAG);
+        element.locale = 'en';
+        element.intents = own as ImageryIntentsPort;
+        element.version = NORTH;
+        document.body.append(element);
+        await updated(element);
+
+        element.version = null;
+        await updated(element);
+        resolveFirst?.([SOUTH]);
+        await updated(element);
 
         expect(deepAll(element, '[data-archive-join]')).toEqual([]);
     });
