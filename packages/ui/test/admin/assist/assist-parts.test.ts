@@ -1,7 +1,8 @@
 /**
  * The assists' slots (`packages/ui/src/admin/assist/assist-parts.ts`; `docs/research/M4-interfaces.md` §4.1, CR-M4-4):
  * Suggest a title, the suggestions as buttons with OpenStreetMap's attribution and licence link, what the queue is doing
- * and why there are none; the draft button of a pair with the model's note or why there is no draft. Text only.
+ * and why there are none; the draft button of a pair with the model's note or why there is no draft. The note stays
+ * after a draft completes the pair, and read-only editors disable the draft button. Text only.
  */
 import { axeViolations } from '@hcm/test-support/axe';
 import { html, type TemplateResult } from 'lit';
@@ -165,6 +166,33 @@ describe('the draft slot', () => {
         );
         expect(deep(busy, '[role="status"]').textContent).toBe('Writing the draft…');
         expect(deep(deep(busy, '.actions'), 'hcm-button').hasAttribute('disabled')).toBe(true);
+    });
+
+    it('happyPath_anUntruncatedRomanianDraftKeepsItsNote', async () => {
+        const view: AssistViewPort = {
+            ...IDLE,
+            drafts: { 'dateText.ro': { status: 'done', model: null, truncated: false, error: null } },
+        };
+        const drafted = await render(
+            draftAssist({
+                locale: 'en',
+                view,
+                actions: actions(),
+                field: 'dateText',
+                text: { ro: '1930', en: '1930' },
+                readOnly: false,
+            }),
+        );
+        expect(deepText(deep(drafted, '[data-draft-note]'))).toBe('Automatic draft: check it before you save.');
+        expect(deepAll(drafted, '.actions')).toHaveLength(0);
+        expect(deep(drafted, '[role="status"]').textContent).toBe('');
+    });
+
+    it('badPath_aReadOnlyEditorDisablesTheDraftButton', async () => {
+        const locked = await render(
+            draftAssist({ locale: 'en', view: IDLE, actions: actions(), field: 'title', text: { ro: 'Ateneul' }, readOnly: true }),
+        );
+        expect(deep(deep(locked, '.actions'), 'hcm-button').hasAttribute('disabled')).toBe(true);
     });
 
     it('badPath_anEmptyPairOffersNothing', async () => {
