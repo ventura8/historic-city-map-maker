@@ -3,9 +3,11 @@
  * USGS waiting for its approval with its date, a likely free trial with the upgrade link and "It is a paid account".
  */
 import { axeViolations } from '@hcm/test-support/axe';
+import { render } from 'lit';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type { HomeIntentsPort, HomeViewState } from '../../../src/admin/home/home-port.js';
+import { remindersSection } from '../../../src/admin/home/reminders.js';
 import { FakeArea } from '../editing/fake-area.js';
 import { homeState, page } from '../ops/fixtures.js';
 import { cleanup, deep, deepAll, deepText, defineAll } from '../shell/fake-app.js';
@@ -55,5 +57,22 @@ describe('<hcm-home-page> reminders', () => {
         );
         const { element } = await page('home', pending);
         expect(deepText(element)).toContain('(since …)');
+    });
+
+    it('badPath_trialDismissWithoutIntentsIsANoOp', () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        try {
+            const view = homeState({
+                reminders: [{ kind: 'trial', endsAt: '2026-10-30T10:00:00.000Z', upgradeUrl: UPGRADE }],
+                dismissing: false,
+            });
+            render(remindersSection('en', view, null), host);
+            const button = host.querySelector<HTMLElement>('li[data-reminder="trial"] hcm-button');
+            expect(button).not.toBeNull();
+            expect(() => button?.click()).not.toThrow();
+        } finally {
+            host.remove();
+        }
     });
 });
