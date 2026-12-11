@@ -92,6 +92,12 @@ describe('<hcm-imagery-page>: what calibration measured', () => {
         expect(deep(element, '[data-calibration="votes"]').textContent).toContain('Covers 94 % of the city');
     });
 
+    it('happyPath_beforeRenderOutputExistsItUsesWhatLocateWorkedOut', async () => {
+        const { element } = await page(versionView({ calibration: PROVED, output: null }));
+
+        expect(deep(element, '[data-calibration="votes"]').textContent).toContain('Covers 62 % of the city');
+    });
+
     describe('a frame lined up with earlier ones (M15)', () => {
         const alignment: CalibrationAlignment = {
             partners: [
