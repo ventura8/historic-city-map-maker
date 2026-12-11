@@ -82,4 +82,40 @@ describe('<hcm-home-page> visitors', () => {
         expect(deepText(element)).toContain('Allow reading them once on the Statistics page.');
         expect(deep(element, '[data-visitors="none"] a.action').getAttribute('href')).toBe('#/crashes/statistics');
     });
+
+    it('happyPath_slicesTopListsToThreeAndHandlesNegativeTrendAndIdempotentDefine', async () => {
+        defineHcmHomeVisitors();
+        const capped: VisitorsPort = {
+            days: 90,
+            numbers: {
+                visitors: 60,
+                sessions: 90,
+                devices: [{ name: 'mobile', count: 60 }],
+                countries: [
+                    { name: 'Romania', count: 30 },
+                    { name: 'Germany', count: 15 },
+                    { name: 'France', count: 10 },
+                    { name: 'Italy', count: 5 },
+                ],
+                summary: {
+                    daily: [],
+                    previous: { visitors: 120, sessions: 150 },
+                    newVsReturning: [{ name: 'new', count: 60 }],
+                    languages: [],
+                    years: [],
+                    layers: [],
+                    photos: [],
+                },
+            },
+        };
+        const home = new FakeArea<HomeViewState, HomeIntentsPort>(homeState({ visitors: capped }), INTENTS);
+        const { element } = await page('home', home);
+
+        const text = deepText(element);
+        expect(text).toContain('-50% against the 90 days before.');
+        expect(text).toContain('Last day: 0 visitors.');
+        expect(text).toContain('New: 60, returning: 0.');
+        expect(text).toContain('Romania (30), Germany (15), France (10)');
+        expect(text).not.toContain('Italy');
+    });
 });
