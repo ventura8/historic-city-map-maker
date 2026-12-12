@@ -339,4 +339,24 @@ describe('<hcm-georef-page>: full screen (M22)', () => {
         expect(exit).toHaveBeenCalled();
         expect(deep(element, '.page').hasAttribute('data-full')).toBe(false);
     });
+
+    it('badPath_preventedEscapeAndActiveFullscreenChangeKeepFullScreen', async () => {
+        vi.restoreAllMocks();
+        const { element, area } = await georefPage(georefState());
+        vi.spyOn(element, 'requestFullscreen').mockResolvedValue(undefined);
+        vi.spyOn(document, 'fullscreenElement', 'get').mockReturnValue(element);
+
+        document.dispatchEvent(new Event('fullscreenchange'));
+        click(button(element, 'Full screen'));
+        await updated(element);
+        await Promise.resolve();
+        document.dispatchEvent(new Event('fullscreenchange'));
+        const handled = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+        handled.preventDefault();
+        element.dispatchEvent(handled);
+        await updated(element);
+
+        expect(deep(element, '.page').hasAttribute('data-full')).toBe(true);
+        expect(calls(area)).toEqual([]);
+    });
 });
