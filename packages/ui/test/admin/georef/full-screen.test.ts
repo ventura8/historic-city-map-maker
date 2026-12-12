@@ -87,4 +87,9 @@ describe('the browser full screen (the owner, 2026-11-16)', () => {
 
         await expect(leaveScreen(doc)).resolves.toBeUndefined();
     });
+
+    it('happyPath_defaultDocumentReportsNoFullScreenAndLeavesCleanly', async () => {
+        expect(screenElement()).toBeNull();
+        await expect(leaveScreen()).resolves.toBeUndefined();
+    });
 });
