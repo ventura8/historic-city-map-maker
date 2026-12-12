@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { defineEditingElements } from '../../../src/admin/editing/define.js';
 import { fieldName, fieldNames } from '../../../src/admin/editing/field-names.js';
-import type { HcmOverflowMenu, OverflowAction } from '../../../src/admin/editing/hcm-overflow-menu.js';
+import { defineHcmOverflowMenu, type HcmOverflowMenu, type OverflowAction } from '../../../src/admin/editing/hcm-overflow-menu.js';
 import { deepActiveElement } from '../../../src/components/focus.js';
 import { applyTheme } from '../../../src/theme/apply.js';
 import { BASELINE_THEME } from '../../../src/theme/baseline.js';
@@ -52,6 +52,7 @@ function item(element: HcmOverflowMenu, id: string): HTMLElement & { disabled: b
 describe('<hcm-overflow-menu>', () => {
     beforeAll(() => {
         defineEditingElements();
+        defineHcmOverflowMenu();
     });
     afterEach(() => {
         document.body.replaceChildren();
@@ -99,6 +100,26 @@ describe('<hcm-overflow-menu>', () => {
         const element = await menu(ACTIONS.map((action) => ({ ...action, disabled: true })));
 
         expect((opener(element) as HTMLElement & { disabled: boolean }).disabled).toBe(true);
+    });
+
+    it('badPath_withNoActionsTheButtonIsDisabled', async () => {
+        const element = await menu([]);
+
+        expect((opener(element) as HTMLElement & { disabled: boolean }).disabled).toBe(true);
+    });
+
+    it('happyPath_closingTheDialogDoesNotLeakHcmCloseToTheHost', async () => {
+        const element = await menu();
+        const leaked: Event[] = [];
+        element.parentElement?.addEventListener('hcm-close', (event) => leaked.push(event));
+
+        opener(element).click();
+        await settle(element);
+        await userEvent.keyboard('{Escape}');
+        await settle(element);
+
+        expect(element.open).toBe(false);
+        expect(leaked).toEqual([]);
     });
 });
 
