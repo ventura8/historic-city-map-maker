@@ -262,6 +262,32 @@ describe('<hcm-scan-viewer> pinch edges and an empty pane', () => {
 
         expect(element.centre).toEqual({ x: 1000, y: 600 });
     });
+
+    it('happyPath_staleImageLoadEqualsZoomAndThirdFingerLiftStaySound', async () => {
+        const element = await viewer();
+        const { canvas, point } = touchCanvas(element);
+        const beforeScale = element.view.scale;
+
+        element.src = '';
+        await updated(element);
+        element.src = blankImage();
+        await updated(element);
+        element.src = '';
+        await updated(element);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+
+        canvas.dispatchEvent(new KeyboardEvent('keydown', { key: '=', bubbles: true, cancelable: true }));
+        expect(element.view.scale).toBeGreaterThan(beforeScale);
+
+        canvas.dispatchEvent(new PointerEvent('pointerdown', point(1, 100, 100)));
+        canvas.dispatchEvent(new PointerEvent('pointerdown', point(2, 200, 100)));
+        canvas.dispatchEvent(new PointerEvent('pointerdown', point(3, 300, 100)));
+        canvas.dispatchEvent(new PointerEvent('pointerup', point(3, 300, 100)));
+        canvas.dispatchEvent(new PointerEvent('pointerup', point(2, 200, 100)));
+        canvas.dispatchEvent(new PointerEvent('pointerup', point(1, 100, 100)));
+
+        expect(element.events).toEqual([]);
+    });
 });
 
 describe('the scan drawing', () => {
