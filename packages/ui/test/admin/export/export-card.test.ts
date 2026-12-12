@@ -49,9 +49,14 @@ interface Drawn {
     readonly saved: { readonly url: string; readonly fileName: string }[];
 }
 
-function draw(view: ExportSectionPort, options: { readonly locale?: Locale; readonly readOnly?: boolean } = {}): Drawn {
+function draw(
+    view: ExportSectionPort,
+    options: { readonly locale?: Locale; readonly readOnly?: boolean; readonly downloadNull?: boolean } = {},
+): Drawn {
     const calls: string[] = [];
     const saved: { url: string; fileName: string }[] = [];
+    const readyTarget =
+        options.downloadNull === true ? null : { url: 'https://storage.googleapis.com/b/x.zip?sig', fileName: 'oras-2026-11-02.zip' };
     const intents: ExportIntentsPort = {
         setExportScans: (on) => calls.push(`setExportScans ${String(on)}`),
         startExport: () => {
@@ -60,11 +65,7 @@ function draw(view: ExportSectionPort, options: { readonly locale?: Locale; read
         },
         downloadExport: () => {
             calls.push('downloadExport');
-            return Promise.resolve(
-                view.latest?.state === 'ready'
-                    ? { url: 'https://storage.googleapis.com/b/x.zip?sig', fileName: 'oras-2026-11-02.zip' }
-                    : null,
-            );
+            return Promise.resolve(view.latest?.state === 'ready' ? readyTarget : null);
         },
         retryExport: () => calls.push('retryExport'),
     };
@@ -229,6 +230,19 @@ describe('the export card', () => {
         await click(deep(root, 'hcm-button'));
 
         expect(calls).toEqual(['retryExport']);
+    });
+
+    it('badPath_startingOrDownloadingDisablesItsButton_andARefusedDownloadDoesNotSave', async () => {
+        const busy = draw(sectionOf({ latest: { ...READY, sha256: '' }, starting: true, downloading: true }));
+        expect(deepAll(busy.root, 'hcm-button').map((button) => button.hasAttribute('disabled'))).toEqual([true, true]);
+        expect(deep(busy.root, '[data-field="sha256"] code').textContent).toBe('');
+
+        const refused = draw(sectionOf({ latest: READY }), { downloadNull: true });
+        await click(deep(refused.root, 'hcm-button'));
+        await Promise.resolve();
+
+        expect(refused.calls).toEqual(['downloadExport']);
+        expect(refused.saved).toEqual([]);
     });
 });
 
