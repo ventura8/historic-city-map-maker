@@ -303,10 +303,12 @@ describe('the georeferencer context menu: the keyboard, closing and read-only', 
         const root = menuRoot(again);
         root.dispatchEvent(new FocusEvent('focusout', { relatedTarget: items(again)[0] ?? null }));
         const inside = menuShown(page);
+        root.dispatchEvent(new FocusEvent('focusout', { relatedTarget: null }));
+        const detached = menuShown(page);
         root.dispatchEvent(new FocusEvent('focusout', { relatedTarget: canvas }));
         await updated(page.element);
 
-        expect([stillOpen, afterOutside, inside, menuShown(page)]).toEqual([true, false, true, false]);
+        expect([stillOpen, afterOutside, inside, detached, menuShown(page)]).toEqual([true, false, true, true, false]);
         expect(calls(page)).toEqual([]);
     });
 
@@ -376,7 +378,10 @@ describe('<hcm-georef-menu>', () => {
 
         chooseItem('none', { pane: 'map', at: { x: 0, y: 0 }, end: null, hit: null }, intents);
         chooseItem('add', { pane: 'map', at: { x: 0, y: 0 }, end: null, hit: null }, intents);
+        chooseItem('add', { pane: 'scan', at: { x: 0, y: 0 }, end: { pixel: { x: 1, y: 2 } }, hit: null }, null);
         chooseItem('move', { pane: 'map', at: { x: 0, y: 0 }, end: null, hit: null }, null);
+        chooseItem('delete', { pane: 'map', at: { x: 0, y: 0 }, end: null, hit: null }, null);
+        chooseItem('undo', { pane: 'map', at: { x: 0, y: 0 }, end: null, hit: null }, null);
         const bare = document.createElement('div');
 
         expect(heard).toEqual([]);
