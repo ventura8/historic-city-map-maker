@@ -146,8 +146,7 @@ function rejoinPanel(context: GeometryContext, rejoin: RejoinStatePort): Templat
                 intents?.editRejoin((event as CustomEvent<{ value: string }>).detail.value);
             }}
         ></hcm-text-field>
-        ${rejoinFrameHint(locale, enough)}
-        ${rejoinAlert(locale, rejoin.refusal)}
+        ${rejoinFrameHint(locale, enough)} ${rejoinAlert(locale, rejoin.refusal)}
         <div class="actions">
             <hcm-button variant="filled" ?disabled=${disabled || !enough} @click=${() => void intents?.submitRejoin()}
                 >${contentText(locale, submitKey)}</hcm-button

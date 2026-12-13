@@ -31,8 +31,8 @@ export interface RejoinTarget {
 /** The open joined layer's id and frames, or null. */
 export function rejoinTargetOf(
     editor: { readonly id: string; readonly draft: { readonly base: { readonly data: LayerDoc } | null } } | null,
+): RejoinTarget | null {
     if (!editor?.draft.base) {
-    if (editor === null || editor.draft.base === null) {
         return null;
     }
     const layer = editor.draft.base.data;
