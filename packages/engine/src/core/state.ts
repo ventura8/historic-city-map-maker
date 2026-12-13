@@ -118,6 +118,7 @@ export interface ViewerState {
     readonly compare: CompareView | null;
     /** The basemap's own labels, as the visitor chose them (`map-labels.ts`); the compared side draws the same. */
     readonly mapLabels: MapLabelsState;
+    readonly featuredSites: boolean;
     readonly todayStreets: boolean;
     /** Design B (the owner, 2026-11-15): only the photos within this many years of the year are drawn; null: every photo. */
     readonly photosNear: number | null;
@@ -169,6 +170,7 @@ export function initialState(locale: ViewerLocale, theme: ThemeMode, consent: Co
         toast: null,
         compare: null,
         mapLabels: NO_MAP_LABELS,
+        featuredSites: true,
         todayStreets: false,
         photosNear: null,
         shortcuts: true,
@@ -221,6 +223,7 @@ export function withLayerDefaults(state: ViewerState, manifest: Manifest): Viewe
         ...state,
         overlays,
         planId: undefined,
+        featuredSites: true,
         todayStreets: false,
         year: yearOfLayers(manifest.layers, visible),
         front: null,

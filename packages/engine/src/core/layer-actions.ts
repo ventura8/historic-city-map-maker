@@ -68,6 +68,10 @@ export abstract class LayerActions {
         this.setHashed(mapLabels === state.mapLabels ? state : { ...state, mapLabels });
     }
 
+    setFeaturedSites(visible: boolean): void {
+        this.setHashed({ ...this.getState(), featuredSites: visible });
+    }
+
     setTodayStreets(visible: boolean): void {
         this.setHashed({ ...this.getState(), todayStreets: visible });
     }

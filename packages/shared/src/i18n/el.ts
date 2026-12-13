@@ -110,6 +110,7 @@ export const el: Messages = {
     'layers.group.historical': 'Ιστορικά επίπεδα',
     'layers.group.places': 'Τοποθεσίες',
     'layers.group.aerial': 'Αεροφωτογραφίες και δορυφορικές εικόνες',
+    'layers.featuredSites': 'Αξιοσημείωτα μέρη',
     'layers.sub.points': 'Σημεία',
     'layers.sub.lines': 'Γραμμές',
     'layers.sub.areas': 'Περιοχές',

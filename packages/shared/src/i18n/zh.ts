@@ -111,6 +111,7 @@ export const zh: Messages = {
     'layers.group.historical': '历史图层',
     'layers.group.places': '地点',
     'layers.group.aerial': '航拍与卫星照片',
+    'layers.featuredSites': '精选地点',
     'layers.sub.points': '点',
     'layers.sub.lines': '线',
     'layers.sub.areas': '区域',

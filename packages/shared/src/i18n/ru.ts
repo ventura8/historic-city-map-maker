@@ -114,6 +114,7 @@ export const ru: Messages = {
     'layers.group.historical': 'Исторические слои',
     'layers.group.places': 'Места',
     'layers.group.aerial': 'Аэро- и спутниковые снимки',
+    'layers.featuredSites': 'Примечательные места',
     'layers.sub.points': 'Точки',
     'layers.sub.lines': 'Линии',
     'layers.sub.areas': 'Области',

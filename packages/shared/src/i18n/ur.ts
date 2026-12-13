@@ -107,6 +107,7 @@ export const ur: Messages = {
     'layers.group.historical': 'تاریخی تہیں',
     'layers.group.places': 'مقامات',
     'layers.group.aerial': 'فضائی اور سیٹلائٹ تصاویر',
+    'layers.featuredSites': 'نمایاں مقامات',
     'layers.sub.points': 'نقاط',
     'layers.sub.lines': 'لکیریں',
     'layers.sub.areas': 'علاقے',

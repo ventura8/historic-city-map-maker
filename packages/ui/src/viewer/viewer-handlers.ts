@@ -50,9 +50,19 @@ function inputHandlers(
     on: On,
 ): Pick<
     ViewerHandlers,
-    'onTodayStreets' | 'onMapLabel' | 'onPhotosNear' | 'onLayersMinimize' | 'onShortcuts' | 'onHelpOpen' | 'onLicenceOpen'
+    | 'onFeaturedSites'
+    | 'onTodayStreets'
+    | 'onMapLabel'
+    | 'onPhotosNear'
+    | 'onLayersMinimize'
+    | 'onShortcuts'
+    | 'onHelpOpen'
+    | 'onLicenceOpen'
 > {
     return {
+        onFeaturedSites: on((store, event) => {
+            store.setFeaturedSites(event.detail.checked);
+        }),
         onTodayStreets: on((store, event) => {
             store.setTodayStreets(event.detail.checked);
         }),

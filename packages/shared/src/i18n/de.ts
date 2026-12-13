@@ -115,6 +115,7 @@ export const de: Messages = {
     'layers.group.historical': 'Historische Ebenen',
     'layers.group.places': 'Orte',
     'layers.group.aerial': 'Luft- und Satellitenbilder',
+    'layers.featuredSites': 'Besondere Orte',
     'layers.sub.points': 'Punkte',
     'layers.sub.lines': 'Linien',
     'layers.sub.areas': 'Flächen',

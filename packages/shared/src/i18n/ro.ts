@@ -112,6 +112,7 @@ export const ro = {
     'layers.group.historical': 'Straturi istorice',
     'layers.group.places': 'Locuri',
     'layers.group.aerial': 'Fotografii aeriene și satelit',
+    'layers.featuredSites': 'Locuri reprezentative',
     'layers.sub.points': 'Puncte',
     'layers.sub.lines': 'Linii',
     'layers.sub.areas': 'Zone',

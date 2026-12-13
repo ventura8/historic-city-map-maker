@@ -113,6 +113,7 @@ export const it: Messages = {
     'layers.group.historical': 'Livelli storici',
     'layers.group.places': 'Luoghi',
     'layers.group.aerial': 'Foto aeree e satellitari',
+    'layers.featuredSites': 'Luoghi in evidenza',
     'layers.sub.points': 'Punti',
     'layers.sub.lines': 'Linee',
     'layers.sub.areas': 'Aree',

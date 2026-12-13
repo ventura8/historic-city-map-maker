@@ -1,3 +1,4 @@
+import { isFeaturedPoi } from './place-facts.js';
 import type { Layer, Manifest, UnplacedPhoto } from './manifest.js';
 
 export function mapPictures(manifest?: Manifest | null): UnplacedPhoto[] {
@@ -12,7 +13,11 @@ export function pictureLayerId(manifest: Manifest | null | undefined, photo: Pic
 
 /** The map pictures the timeline lists on their own: those not shown on the map as a layer. */
 export function listedMapPictures(manifest?: Manifest | null): UnplacedPhoto[] {
-    return mapPictures(manifest).filter((photo) => pictureLayerId(manifest, photo) === undefined);
+    const featured = (manifest?.pois ?? []).filter(isFeaturedPoi);
+    const places = new Set(featured.map((poi) => poi.id));
+    return mapPictures(manifest).filter(
+        (photo) => !photo.placeIds?.some((id) => places.has(id)) && pictureLayerId(manifest, photo) === undefined,
+    );
 }
 
 /** A range includes both printed years and each intervening year. */

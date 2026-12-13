@@ -37,6 +37,14 @@ export const MAP_LABEL_STATES = {
             await expect(toggle).toHaveAttribute('aria-checked', 'true');
         },
     },
+    'layers-featured-hidden': {
+        title: 'Featured sites switched off in Layers',
+        enter: async ({ page, lang }) => {
+            const toggle = page.getByRole('switch', { name: translate(lang, 'layers.featuredSites'), exact: true });
+            await toggle.press('Space');
+            await expect(toggle).toHaveAttribute('aria-checked', 'false');
+        },
+    },
     'layers-photos-scope': {
         title: "The Photos switch's popover under Map labels (design B), Selected year chosen from the keyboard",
         enter: async ({ page, lang }) => {
@@ -65,10 +73,12 @@ export const MAP_LABEL_JOURNEY = {
     id: 'custom-basemap',
     boot: async ({ page, lang }: { readonly page: Page; readonly lang: Locale }): Promise<void> => {
         const manifest = siteManifestData();
+        const [place] = manifest['pois'] as [Record<string, unknown>];
+        place['featured'] = true;
         const city = manifest['city'] as Record<string, unknown>;
         city['basemap'] = { style: `mapbox://styles/hcm-e2e/${E2E_PLAIN_STYLE_ID}` };
         await serveManifest(page, manifest);
         await openViewer(page, { lang, hash: '15/44.42700/26.08530' });
     },
-    states: ['layers-no-map-labels', 'layers-today-streets', 'layers-photos-scope'] as const,
+    states: ['layers-no-map-labels', 'layers-today-streets', 'layers-featured-hidden', 'layers-photos-scope'] as const,
 };

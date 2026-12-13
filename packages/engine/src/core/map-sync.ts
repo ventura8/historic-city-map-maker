@@ -30,6 +30,7 @@ function stackOf(state: ViewerState, { layers }: Manifest): (layer: Pick<Layer, 
 /** What the photos and POIs drawn depend on besides the language: the year, Photos near, (M31) the Wikipedia articles. */
 function featuresChanged(previous: ViewerState, next: ViewerState): boolean {
     return (
+        next.featuredSites !== previous.featuredSites ||
         next.year !== previous.year ||
         next.photosNear !== previous.photosNear ||
         next.wikipedia !== previous.wikipedia ||
@@ -193,7 +194,7 @@ export class MapSync {
     #features(manifest: Manifest, state: ViewerState): void {
         this.#map.setPhotosData(this.#photoData(manifest, state));
         const places = withArticles(manifest, state.wikipedia.articles, state.locale);
-        for (const spec of poiSpecs(places, state.overlays, state.locale)) {
+        for (const spec of poiSpecs(places, state.overlays, state.locale, state.featuredSites)) {
             this.#map.addVectorOverlay(spec, 'top');
         }
     }

@@ -108,6 +108,7 @@ export const fa: Messages = {
     'layers.group.historical': 'لایه‌های تاریخی',
     'layers.group.places': 'مکان‌ها',
     'layers.group.aerial': 'عکس‌های هوایی و ماهواره‌ای',
+    'layers.featuredSites': 'مکان‌های برجسته',
     'layers.sub.points': 'نقاط',
     'layers.sub.lines': 'خطوط',
     'layers.sub.areas': 'پهنه‌ها',

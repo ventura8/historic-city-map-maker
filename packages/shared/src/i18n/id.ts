@@ -110,6 +110,7 @@ export const id: Messages = {
     'layers.group.historical': 'Lapisan sejarah',
     'layers.group.places': 'Lokasi',
     'layers.group.aerial': 'Foto udara dan satelit',
+    'layers.featuredSites': 'Tempat unggulan',
     'layers.sub.points': 'Titik-titik',
     'layers.sub.lines': 'Garis-garis',
     'layers.sub.areas': 'Area-area',

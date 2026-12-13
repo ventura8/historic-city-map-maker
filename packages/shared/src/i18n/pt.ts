@@ -110,6 +110,7 @@ export const pt: Messages = {
     'layers.group.historical': 'Camadas históricas',
     'layers.group.places': 'Lugares',
     'layers.group.aerial': 'Fotos aéreas e de satélite',
+    'layers.featuredSites': 'Locais em destaque',
     'layers.sub.points': 'Pontos',
     'layers.sub.lines': 'Linhas',
     'layers.sub.areas': 'Áreas',

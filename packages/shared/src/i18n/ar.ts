@@ -108,6 +108,7 @@ export const ar: Messages = {
     'layers.group.historical': 'الطبقات التاريخية',
     'layers.group.places': 'الأماكن',
     'layers.group.aerial': 'صور جوية وصور الأقمار الصناعية',
+    'layers.featuredSites': 'أماكن مميزة',
     'layers.sub.points': 'نقاط',
     'layers.sub.lines': 'خطوط',
     'layers.sub.areas': 'مناطق',

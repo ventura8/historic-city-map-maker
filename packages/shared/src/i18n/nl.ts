@@ -111,6 +111,7 @@ export const nl: Messages = {
     'layers.group.historical': 'Historische lagen',
     'layers.group.places': 'Plaatsen',
     'layers.group.aerial': 'Lucht- en satellietfoto’s',
+    'layers.featuredSites': 'Uitgelichte locaties',
     'layers.sub.points': 'Punten',
     'layers.sub.lines': 'Lijnen',
     'layers.sub.areas': 'Gebieden',

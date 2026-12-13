@@ -184,7 +184,8 @@ function withHashMapLabels(state: ViewerState, labels: DecodedHash['labels']): V
 
 function withStreetChoice(state: ViewerState, hash: DecodedHash): ViewerState {
     const todayStreets = hash.todayStreets === true;
-    return todayStreets === state.todayStreets ? state : { ...state, todayStreets };
+    const featuredSites = hash.featuredSites !== false;
+    return todayStreets === state.todayStreets && featuredSites === state.featuredSites ? state : { ...state, todayStreets, featuredSites };
 }
 
 /** `hash` applied to `state`: the view, the visible layers (and their year), the opacities, compare, the labels, the photo, the language. */
@@ -222,8 +223,11 @@ function hashLayers(state: ViewerState): Pick<HashState, 'layers'> {
     return ids === null ? {} : { layers: ids };
 }
 
-function streetHash(state: ViewerState): Pick<HashState, 'todayStreets'> {
-    return state.todayStreets ? { todayStreets: true } : {};
+function mapOverlayHash(state: ViewerState): Pick<HashState, 'todayStreets' | 'featuredSites'> {
+    return {
+        ...(state.todayStreets ? { todayStreets: true } : {}),
+        ...(state.featuredSites ? {} : { featuredSites: false }),
+    };
 }
 
 /** What the hash carries for `state`; `defaultLocale` (the page's language) is left out. */
@@ -233,7 +237,7 @@ export function hashStateOf(state: ViewerState, defaultLocale: ViewerLocale): Ha
         view: hashViewOf(state),
         ...hashLayers(state),
         ...planHash(state),
-        ...streetHash(state),
+        ...mapOverlayHash(state),
         ...(overlayOpacity === undefined ? {} : { overlayOpacity }),
         ...(state.compare === null ? {} : { compare: { layer: state.compare.layerId, position: state.compare.position } }),
         ...hashMapLabels(state.mapLabels),

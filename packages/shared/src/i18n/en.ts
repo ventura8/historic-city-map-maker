@@ -107,6 +107,7 @@ export const en: Messages = {
     'layers.group.historical': 'Historical layers',
     'layers.group.places': 'Places',
     'layers.group.aerial': 'Aerial and satellite photos',
+    'layers.featuredSites': 'Featured sites',
     'layers.sub.points': 'Points',
     'layers.sub.lines': 'Lines',
     'layers.sub.areas': 'Areas',

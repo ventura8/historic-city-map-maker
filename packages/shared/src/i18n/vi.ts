@@ -109,6 +109,7 @@ export const vi: Messages = {
     'layers.group.historical': 'Lớp lịch sử',
     'layers.group.places': 'Địa điểm',
     'layers.group.aerial': 'Ảnh hàng không và vệ tinh',
+    'layers.featuredSites': 'Địa điểm nổi bật',
     'layers.sub.points': 'Điểm',
     'layers.sub.lines': 'Đường',
     'layers.sub.areas': 'Vùng',

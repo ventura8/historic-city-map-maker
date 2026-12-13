@@ -108,6 +108,7 @@ export interface ViewerState {
         readonly defaults: MapLabels;
         readonly available: readonly MapLabelKind[] | null;
     };
+    readonly featuredSites: boolean;
     readonly todayStreets: boolean;
     /** Design B (the owner, 2026-11-15): only the photos within this many years of the year are drawn; null: every photo. */
     readonly photosNear: number | null;
@@ -170,6 +171,7 @@ export interface ViewerStorePort {
     closeCompare(): void;
     /** The basemap's own labels, live on every map; a kind the basemap does not have is ignored. */
     setMapLabels(labels: Partial<MapLabels>): void;
+    setFeaturedSites(visible: boolean): void;
     setTodayStreets(visible: boolean): void;
     /** Only the photos within `window` years of the year (5, 10 or 25), or every photo (null); kept in the hash. */
     setPhotosNear(window: number | null): void;

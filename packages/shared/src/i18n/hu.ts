@@ -111,6 +111,7 @@ export const hu: Messages = {
     'layers.group.historical': 'Történelmi rétegek',
     'layers.group.places': 'Helyek',
     'layers.group.aerial': 'Légi és műholdas felvételek',
+    'layers.featuredSites': 'Kiemelt helyszínek',
     'layers.sub.points': 'Pontok',
     'layers.sub.lines': 'Vonalak',
     'layers.sub.areas': 'Területek',

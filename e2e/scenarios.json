@@ -4303,6 +4303,28 @@
             "notes": "Milestone M1. PLAN Addendum 3. Fixture: the POI set scripts/seed/e2e-pois.json in the e2e fixture manifest (docs/research/M1-interfaces.md §10)."
         },
         {
+            "id": "S-V24-HAPPY-FEATURED",
+            "behaviour": "V24",
+            "area": "viewer",
+            "path": "happy",
+            "title": "Hide featured sites",
+            "asserts": "The shared link hides featured sites across reloads while ordinary places remain visible.",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/featured-sites.spec.ts."
+        },
+        {
+            "id": "S-V24-BAD-NO-FEATURED",
+            "behaviour": "V24",
+            "area": "viewer",
+            "path": "bad",
+            "title": "City without featured sites",
+            "asserts": "Layers omits the switch when no place is featured.",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/featured-sites.spec.ts."
+        },
+        {
             "id": "S-V24-BAD-NO-POIS",
             "behaviour": "V24",
             "area": "viewer",

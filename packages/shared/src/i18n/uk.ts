@@ -110,6 +110,7 @@ export const uk: Messages = {
     'layers.group.historical': 'Історичні шари',
     'layers.group.places': 'Місця',
     'layers.group.aerial': 'Аеро- та супутникові знімки',
+    'layers.featuredSites': 'Визначні місця',
     'layers.sub.points': 'Точки',
     'layers.sub.lines': 'Лінії',
     'layers.sub.areas': 'Ділянки',

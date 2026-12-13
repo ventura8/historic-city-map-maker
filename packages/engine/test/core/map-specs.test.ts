@@ -266,7 +266,10 @@ describe('map specs: featured places', () => {
             poi({ id: 'legacy-facts', facts: { yearBuilt: 1900 } }),
             poi({ id: 'plain' }),
         ];
-        const specs = poiSpecs(manifest({ categories: [category()], pois }), [], 'ro');
+        const city = manifest({ categories: [category()], pois });
+        const hidden = poiSpecs(city, [], 'ro', false);
+        expect(hidden[0]?.features.map((feature) => feature.properties.id)).toEqual(['explicit-off', 'plain']);
+        const specs = poiSpecs(city, [], 'ro');
         expect(specs[0]?.features.map((feature) => [feature.properties.id, feature.properties.featured])).toEqual([
             ['explicit-on', true],
             ['explicit-off', false],

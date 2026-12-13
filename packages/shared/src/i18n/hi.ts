@@ -107,6 +107,7 @@ export const hi: Messages = {
     'layers.group.historical': 'ऐतिहासिक परतें',
     'layers.group.places': 'स्थान',
     'layers.group.aerial': 'हवाई और उपग्रह तस्वीरें',
+    'layers.featuredSites': 'प्रमुख स्थल',
     'layers.sub.points': 'बिंदु',
     'layers.sub.lines': 'रेखाएँ',
     'layers.sub.areas': 'क्षेत्र',

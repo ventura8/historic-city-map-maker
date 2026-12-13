@@ -119,6 +119,7 @@ export const fr: Messages = {
     'layers.group.historical': 'Calques historiques',
     'layers.group.places': 'Lieux',
     'layers.group.aerial': 'Photos aériennes et satellite',
+    'layers.featuredSites': 'Lieux remarquables',
     'layers.sub.points': 'Points isolés',
     'layers.sub.lines': 'Lignes',
     'layers.sub.areas': 'Zones',

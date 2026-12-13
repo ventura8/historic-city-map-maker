@@ -108,6 +108,7 @@ export const bn: Messages = {
     'layers.group.historical': 'ঐতিহাসিক স্তরসমূহ',
     'layers.group.places': 'স্থানসমূহ',
     'layers.group.aerial': 'বায়ু ও উপগ্রহ ছবি',
+    'layers.featuredSites': 'উল্লেখযোগ্য স্থান',
     'layers.sub.points': 'বিন্দু',
     'layers.sub.lines': 'রেখা',
     'layers.sub.areas': 'এলাকা',

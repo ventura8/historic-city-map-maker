@@ -20,14 +20,14 @@
  * re-created when the window comes back to extra-large is still minimized. The switches and sliders are the store's, so
  * minimizing loses none of them. The focus follows: to the rail's button, then back to the panel's close button.
  */
-import { timelineLayers, DEFAULT_LOCALE, translate, type ViewerLocale, type Manifest, type Overlay } from '@hcm/shared';
+import { isFeaturedPoi, timelineLayers, DEFAULT_LOCALE, translate, type ViewerLocale, type Manifest, type Overlay } from '@hcm/shared';
 import { translateMapLabels, type MapLabelKind, type MapLabels, type MapLabelsKey } from '@hcm/shared/map-labels';
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 
 import { tabbableElements } from '../components/focus.js';
 import { stateLayer } from '../components/styles.js';
 import { panelStyles } from './layer-panel-styles.js';
-import { todayStreetsControl } from './today-streets.js';
+import { featuredSitesControl, todayStreetsControl } from './today-streets.js';
 import { EMPTY } from './empty.js';
 import type { OverlayListGroup } from '../components/overlay-list.js';
 import { labelsNote, listedOverlays, overlayItems, attributionLines } from './layer-panel-model.js';
@@ -68,6 +68,7 @@ export class HcmLayerPanel extends LitElement {
         comparing: { type: Boolean },
         labels: { attribute: false },
         year: { attribute: false },
+        featuredSites: { attribute: false },
         todayStreets: { attribute: false },
         photosNear: { attribute: false },
     };
@@ -92,6 +93,7 @@ export class HcmLayerPanel extends LitElement {
     /** The timeline's year: a new one scrolls to its layers and marks them, now or (`#pendingYear`) when the panel shows. */
     declare year: number | null;
     /** Design B: the photos' scope (null: every photo), for the Photos switch's popover. */
+    declare featuredSites: boolean | null;
     declare todayStreets: boolean | null;
     declare photosNear: number | null;
     #pendingYear: number | null = null;
@@ -111,6 +113,7 @@ export class HcmLayerPanel extends LitElement {
         this.comparing = false;
         this.labels = null;
         this.year = null;
+        this.featuredSites = null;
         this.todayStreets = null;
         this.photosNear = null;
     }
@@ -219,6 +222,7 @@ export class HcmLayerPanel extends LitElement {
 
     #pinnedBody(manifest: Manifest, locale: ViewerLocale): TemplateResult {
         return html`${this.#compareButton(locale)}
+        ${manifest.pois?.some(isFeaturedPoi) ? featuredSitesControl(this, this.featuredSites, locale) : nothing}
         ${todayStreetsControl(this, this.todayStreets, locale)}${this.#mapLabels(manifest, locale)}${this.#photos(manifest, locale)}`;
     }
 

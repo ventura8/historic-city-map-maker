@@ -110,6 +110,7 @@ export const tr: Messages = {
     'layers.group.historical': 'Tarihî katmanlar',
     'layers.group.places': 'Yerler',
     'layers.group.aerial': 'Hava ve uydu fotoğrafları',
+    'layers.featuredSites': 'Öne çıkan yerler',
     'layers.sub.points': 'Noktalar',
     'layers.sub.lines': 'Çizgiler',
     'layers.sub.areas': 'Alanlar',

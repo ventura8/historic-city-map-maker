@@ -33,6 +33,10 @@ test(
                 image: photo['image'],
             },
         ];
+        const [place] = manifest['pois'] as [Json];
+        place['featured'] = true;
+        const pictures = manifest['unplaced'] as [Json];
+        pictures.push({ ...pictures[0], id: 'site-plan', title: { ro: 'Site plan' }, year: 1841, placeIds: [place['id']] });
         await serveManifest(page, manifest);
         await openViewer(page, { lang });
         const pill = page.getByRole('slider', { name: t(lang, 'timeline.label'), exact: true });
@@ -40,6 +44,8 @@ test(
         const menu = page.locator('hcm-date-menu');
         await pill.press('Enter');
         await expect(menu.getByRole('heading', { name: t(lang, 'photos.filter.map') })).toBeVisible();
+        await expect(menu.getByRole('menuitem', { name: 'Site plan' })).toHaveCount(0);
+        await expect(page.locator('hcm-timeline .stop').filter({ hasText: '1841' })).toHaveCount(0);
         await menu.getByRole('menuitem', { name: 'Blaremberg' }).click();
         const viewer = page.locator('hcm-lightbox');
         await expect(viewer.getByRole('dialog')).toContainText('Archive');

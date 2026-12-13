@@ -113,6 +113,7 @@ export const ja: Messages = {
     'layers.group.historical': '歴史レイヤー',
     'layers.group.places': '場所',
     'layers.group.aerial': '航空写真と衛星写真',
+    'layers.featuredSites': '注目のスポット',
     'layers.sub.points': 'ポイント',
     'layers.sub.lines': 'ライン',
     'layers.sub.areas': 'エリア',

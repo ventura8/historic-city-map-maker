@@ -81,6 +81,7 @@ export interface ViewerHandlers extends LightboxHandlers, MapMenuHandlers, Place
     /** The Layers panel's Compare button (M4, V06). */
     readonly onCompareToggle: (event: Event) => void;
     /** The Layers panel's Map labels switches (V31). */
+    readonly onFeaturedSites: (event: CustomEvent<{ readonly checked: boolean }>) => void;
     readonly onTodayStreets: (event: CustomEvent<{ readonly checked: boolean }>) => void;
     readonly onMapLabel: (event: CustomEvent<MapLabelDetail>) => void;
     readonly onLayersReset: (event: Event) => void;

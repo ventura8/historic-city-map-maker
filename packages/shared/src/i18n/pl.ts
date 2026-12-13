@@ -112,6 +112,7 @@ export const pl: Messages = {
     'layers.group.historical': 'Warstwy historyczne',
     'layers.group.places': 'Miejsca',
     'layers.group.aerial': 'Zdjęcia lotnicze i satelitarne',
+    'layers.featuredSites': 'Wyróżnione miejsca',
     'layers.sub.points': 'Punkty',
     'layers.sub.lines': 'Linie',
     'layers.sub.areas': 'Obszary',

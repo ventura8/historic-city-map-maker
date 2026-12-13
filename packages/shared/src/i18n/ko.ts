@@ -112,6 +112,7 @@ export const ko: Messages = {
     'layers.group.historical': '역사 레이어',
     'layers.group.places': '장소',
     'layers.group.aerial': '항공 및 위성 사진',
+    'layers.featuredSites': '주요 명소',
     'layers.sub.points': '지점',
     'layers.sub.lines': '선',
     'layers.sub.areas': '구역',

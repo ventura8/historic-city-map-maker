@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { linkedPictureLayer, listedMapPictures, mapPictures, pictureYears, timelineEntries } from '../../src/schemas/map-pictures.js';
 import { manifestSchema, photoSchema, unplacedPhotoSchema } from '../../src/schemas/manifest.js';
-import { validManifest } from '../fixtures/manifest.js';
+import { validManifest, validPoi } from '../fixtures/manifest.js';
 
 const picture = {
     kind: 'map',
@@ -27,6 +27,18 @@ describe('map pictures', () => {
         expect(pictureYears(ordinary)).toEqual([]);
         expect(pictureYears({ ...map, yearEnd: undefined })).toEqual([1842]);
     });
+
+    it.each([{ featured: true }, { facts: { yearBuilt: 1800 } }])(
+        'keeps pictures of featured places out of timeline years and menus (%j)',
+        (flags) => {
+            const site = { ...validPoi(), ...flags };
+            const linked = { ...picture, placeIds: ['casa-uranus'] };
+            const manifest = manifestSchema.parse({ ...validManifest(), layers: [], pois: [site], unplaced: [linked] });
+            expect(timelineEntries(manifest)).toEqual([]);
+            expect(listedMapPictures(manifest)).toEqual([]);
+            expect(mapPictures(manifest)).toHaveLength(1);
+        },
+    );
 
     it.each(['credit', 'year', 'license'])('requires %s', (field) => {
         expect(unplacedPhotoSchema.safeParse({ ...picture, [field]: undefined }).success).toBe(false);

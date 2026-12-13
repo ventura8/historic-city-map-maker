@@ -110,6 +110,7 @@ export const bg: Messages = {
     'layers.group.historical': 'Исторически слоеве',
     'layers.group.places': 'Места',
     'layers.group.aerial': 'Въздушни и сателитни снимки',
+    'layers.featuredSites': 'Забележителни места',
     'layers.sub.points': 'Точки',
     'layers.sub.lines': 'Линии',
     'layers.sub.areas': 'Области',
