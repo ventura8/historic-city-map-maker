@@ -13,6 +13,7 @@ import {
     NOW,
     at,
     goldenGeoref,
+    goldenOutput,
     readLayer,
     readUsage,
     readyWorld,
@@ -82,6 +83,15 @@ async function finish(version: LayerVersionDoc) {
 }
 
 describe('layer visibility after publication', () => {
+    it.each([
+        [2000, 20],
+        [20000, 16],
+    ])('publishes the rendered zoom for a 1:%i scan @S-A17-HAPPY-REPUBLISH', async (_scale, maxzoom) => {
+        const { world } = await finish(uploaded({ output: { ...goldenOutput(), maxzoom } }));
+
+        expect(await readLayer(world, LAYER)).toMatchObject({ currentVersion: JOB, maxzoom });
+    });
+
     it.each([true, false])('manual publish shows the layer (was public: %s) @S-A17-HAPPY-REPUBLISH', async (published) => {
         const world = await readyWorld();
         await seedJob(world, JOB, job());

@@ -8,7 +8,6 @@ extent, on the ground) feeds the compute-unit estimate; the share of the city's 
 frame that holds part of the city from one that holds all of it. The version's `output` records all of it.
 """
 
-import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,7 +19,7 @@ from hcm_pipeline.archive.encoding import resolution_zoom
 from hcm_pipeline.calibrate.reach import COVER_SIDE_CELLS, Reach, outline
 from hcm_pipeline.contract import STUDIO_MAX_BYTES
 from hcm_pipeline.documents import OutputInfo, city_bounds
-from hcm_pipeline.geo import ZOOM0_RESOLUTION_M, Bounds, Grid, MercatorBox, ground_scale
+from hcm_pipeline.geo import Bounds, Grid, MercatorBox, ground_scale
 from hcm_pipeline.jobs import Done, JobContext, StepResult
 from hcm_pipeline.join.canvas import DatasetSource
 from hcm_pipeline.model import Job
@@ -62,7 +61,7 @@ class Warped:
 
     @property
     def zoom(self) -> int:
-        return round(math.log2(ZOOM0_RESOLUTION_M / self.grid.resolution))
+        return resolution_zoom(self.grid.resolution, 0.0)
 
 
 def write_cog(warped: Warped, target: Path, options: tuple[str, ...] = COG_OPTIONS) -> Path:
@@ -197,8 +196,7 @@ class ExportStep:
         preview_info = ctx.publish(preview, ctx.version_file("preview.png"), "image/png")
         publish_align(ctx, ctx.stage(ctx.work_file("warped.tif"), "warped.tif"))
         # Both pixel sizes are in EPSG:3857 metres, so the ground-scale factors cancel.
-        native = resolution_zoom(warped.grid.resolution, 0.0) if ctx.version.origin in {"archive", "join"} else warped.zoom
-        minzoom, maxzoom = zooms(ctx.version, native)
+        minzoom, maxzoom = zooms(ctx.version, warped.zoom)
         output = OutputInfo(
             cog_path=_path_of(mapbox.cog),
             cog_bytes=_size_of(mapbox.cog),

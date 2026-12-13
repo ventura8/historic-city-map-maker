@@ -1561,3 +1561,5 @@ choice. In edge or hull mode, warped byte and unsigned 16-bit rasters qualify as
 Starting at all four edges, the fill can cross transparent or near-white pixels through shared sides. Enclosed white areas keep their
 original alpha. Hull mode additionally cuts beyond the enabled points' convex hull in Web Mercator with a buffer of 2% of the shorter
 warp dimension (at least one pixel). A degenerate hull falls back to the white-border cut. The manual crop still applies in all modes.
+
+Single scans use the native EPSG:3857 pixel size from the GDAL warp probe to choose the tile grid. Export reads the finished grid and records its deepest zoom in the version output. Functions carries that zoom into the published layer.

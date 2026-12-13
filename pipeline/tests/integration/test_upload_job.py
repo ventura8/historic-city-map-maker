@@ -1,8 +1,11 @@
 """An uploaded GeoTIFF end to end: `inspect` decides between its own georeference and a scan that needs points."""
 
+import math
 from pathlib import Path
 
+import pytest
 from hcm_pipeline.contract import Errors
+from hcm_pipeline.geo import to_mercator
 from hcm_pipeline.model import Timestamp
 from hcm_pipeline.rasters import GeoTiff, write_geotiff
 from hcm_pipeline.runner import RunOutcome
@@ -65,6 +68,18 @@ def test_happy_path_a_georeferenced_upload_is_warped_with_its_own_georeference(w
     assert dig(version, "output", "maxzoom") == 14
     assert world.http.paths() == []
     assert world.m2m.calls == []
+
+
+@pytest.mark.parametrize(("scale", "expected"), [(2000, 20), (20000, 16)])
+def test_upload_publishes_the_zoom_of_the_warped_scan(world: PipelineWorld, tmp_path: Path, scale: int, expected: int) -> None:
+    """Scenarios: S-P20-HAPPY-REDRAW-ZOOM, S-P20-BAD-ARCHIVE-ZOOM-COARSE"""
+    projected = (0.0254 * scale / 300) / math.cos(math.radians(44.43))
+    x, y = to_mercator(26.10, 44.43)
+    image = GeoTiff([world.scene.world.pixels[:128, :128]], (x, projected, 0.0, y, 0.0, -projected))
+    seed_upload(world, write_geotiff(tmp_path / "sheet.tif", image).read_bytes())
+
+    assert run_upload(world) is RunOutcome.DONE
+    assert dig(world.version(UPLOAD_ID), "output", "maxzoom") == expected
 
 
 def test_bad_path_a_plain_tiff_waits_for_points(world: PipelineWorld, tmp_path: Path) -> None:

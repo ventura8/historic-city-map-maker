@@ -23937,7 +23937,7 @@
             "area": "pipeline",
             "path": "happy",
             "title": "A redraw at full resolution draws as deep as its originals hold",
-            "asserts": "the originals' measured metres a pixel give the zoom of about two scan pixels an output pixel, at most 20, within the series' byte budget and never shallower than the published zoom; a 0.12 m scan at Bucharest gives 19; a single original past 18 only in a redraw",
+            "asserts": "the originals' measured metres a pixel give the zoom of about two scan pixels an output pixel, at most 20, within the series' byte budget and never shallower than the published zoom; a 0.12 m scan at Bucharest gives 19; a single scan at 300 dpi at Bucharest reaches zoom 20 at 1:2000 and zoom 16 at 1:20000",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "2026-11-24, the 1:2000 cadastral plan's names were blur at 17. Tests: pipeline/tests/unit/test_redraw_fullres.py."
@@ -29030,7 +29030,7 @@
             "area": "pipeline",
             "path": "bad",
             "title": "A coarse scan is never given zoom it cannot fill",
-            "asserts": "a ground pixel of 1000 m gives z10, 0.96 m z17 and not z18",
+            "asserts": "a ground pixel of 1000 m gives z10, 0.96 m z17, and a 300 dpi 1:20000 scan at Bucharest stops at z16",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "2026-12-09 (2120fb66e). Tests: pipeline/tests/unit/test_archive_classify.py."

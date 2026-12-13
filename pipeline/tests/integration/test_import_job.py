@@ -86,7 +86,7 @@ def test_happy_path_a_queued_import_becomes_a_version_awaiting_approval(
     assert georef["checkpointRmseM"] < 15
     assert georef["checkpointCount"] >= 3
     assert georef["checkpointKind"] == "held-out"
-    assert (output["minzoom"], output["maxzoom"]) == (10, 16)
+    assert (output["minzoom"], output["maxzoom"]) == (10, 15)
     assert output["areaKm2"] > 15
     assert reference["s2Item"] == S2_ITEM
     # One clear date is all the catalogue holds: taken, and recorded as unchecked.

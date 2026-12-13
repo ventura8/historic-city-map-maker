@@ -4,7 +4,7 @@
 enabled GCPs; an affine or poly2 fit sampled on a 17 x 17 lattice over the scan (`-order 2` rendered GDAL's own place-to-pixel
 polynomial, 8.5 to 13 m RMS off the fit on real frames: docs/research/M15-calibration-accuracy.md §1); a map the pairs cannot rebuild,
 its stored `georef.lattice`. GCPs in EPSG:3857 metres; the resolution of the layer's `maxzoom` (156543.03392804097 / 2^z m, the
-camera's from `SENSOR_SPECS`, else the scan's own resolution rounded to a zoom), pixels aligned on the tile grid,
+scan's own measured resolution converted to a zoom), pixels aligned on the tile grid,
 bilinear, an alpha band, and `-cutline` with `-crop_to_cutline` when the version has a crop ring. A frame fitted over terrain
 (`georef.terrain`, M15) renders through its RPC over the heights it carries (`-rpc -to RPC_DEM`, `attached`): each place straight to the
 scan at its height. The same `attached` is what a join (`join/warping.py`) and the next frame's ties (`steps/aligning.py`) read a frame
@@ -29,7 +29,7 @@ from hcm_pipeline import paths
 from hcm_pipeline.archive import encoding
 from hcm_pipeline.contract import SENSOR_SPECS, Errors
 from hcm_pipeline.documents import GeorefInfo, TerrainInfo, Version
-from hcm_pipeline.geo import ZOOM0_RESOLUTION_M, to_lnglat, to_mercator, zoom_resolution
+from hcm_pipeline.geo import to_lnglat, to_mercator, zoom_resolution
 from hcm_pipeline.georef.lattice import LatticeNode, sampled
 from hcm_pipeline.georef.transforms import enabled_gcps, fit_transform
 from hcm_pipeline.jobs import JobContext, StepFailedError, StepResult
@@ -46,7 +46,6 @@ from hcm_pipeline.steps.common import city_window, gdal_step
 from hcm_pipeline.surface import write_heights
 
 DEFAULT_MINZOOM: Final = 10
-MAX_UPLOAD_ZOOM: Final = 18
 FLAT_GROUND: Final = 0.0
 # GDAL's RPC transformer over the surface model: its heights as they are (no geoid shift), read bilinearly.
 RPC_OPTIONS: Final = ("RPC_DEM_APPLY_VDATUM_SHIFT=FALSE", "RPC_DEMINTERPOLATION=bilinear")
@@ -122,20 +121,22 @@ def warp_method(georef: GeorefInfo) -> dict[str, object]:
     return {} if georef.method == "embedded" else {"tps": True}
 
 
-def native_zoom(source: Path, method: dict[str, object], probe: Path, original: bool = False) -> int:
-    """The zoom whose resolution is closest to the source's own once warped (a VRT: nothing is resampled), at most 18; an archive
-    original a redraw warps goes as deep as it holds (`encoding.scan_zoom`, at most 20; 2026-11-24)."""
+def native_zoom(source: Path, method: dict[str, object], probe: Path) -> int:
+    """Measure the native pixel in projected metres before requesting a tile-aligned warp."""
     dataset = gdal.Warp(str(probe), str(source), format="VRT", dstSRS="EPSG:3857", **method)
     resolution = abs(dataset.GetGeoTransform()[1])
     dataset.Close()
-    capped = max(DEFAULT_MINZOOM, min(MAX_UPLOAD_ZOOM, round(math.log2(ZOOM0_RESOLUTION_M / resolution))))
-    return max(capped, encoding.scan_zoom(resolution)) if original else capped
+    return encoding.resolution_zoom(resolution, 0.0)
 
 
 def zooms(version: Version, native: int) -> tuple[int, int]:
-    """The layer's (minzoom, maxzoom): the camera's, else from the scan's resolution."""
+    """The layer's (minzoom, maxzoom): the usual minimum and the deepest level supported by this raster."""
     spec = SENSOR_SPECS.get(version.sensor or "")
-    return (spec.minzoom, spec.maxzoom) if spec is not None else (DEFAULT_MINZOOM, native)
+    if spec is not None and version.scan is None:
+        # Sensor composites and satellite band products have their own publication policy.
+        return spec.minzoom, spec.maxzoom
+    minimum = spec.minzoom if spec is not None else DEFAULT_MINZOOM
+    return min(minimum, native), native
 
 
 def cutline(version: Version, target: Path) -> dict[str, object]:
@@ -330,8 +331,7 @@ class WarpStep:
             return publish_scan_warp(ctx, composite, base)
         require_original(ctx, scan != staged or version.source.get("kind") in {"upload", "usgs"})
         source, method = self._source(ctx, scan, georef)
-        original = ctx.job.params.get("fullResolution") is True
-        native = gdal_step(ctx, lambda: native_zoom(source, method, ctx.local("probe.vrt"), original), "measure the scan")
+        native = gdal_step(ctx, lambda: native_zoom(source, method, ctx.local("probe.vrt")), "measure the scan")
         _, maxzoom = zooms(version, native)
         warped = ctx.local("warped.tif")
         resolution = redraw_resolution(base, maxzoom)
