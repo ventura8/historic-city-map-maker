@@ -85,19 +85,13 @@ def trim(dataset: gdal.Dataset, version: Version, directory: Path) -> None:
             cut_rows(dataset, row, paper[row + 1 : row + count + 1, 1:-1], hull)
 
 
-def margin_mode(version: Version) -> str:
-    """The version's margin mode; an upload or an archive scan trims its edge by default, the rest nothing."""
-    default = "edge" if version.source.get("kind") in {"upload", "archive"} else "off"
-    return version.margin_mode or default
-
-
 def has_alpha(dataset: gdal.Dataset) -> bool:
     band = dataset.GetRasterBand(dataset.RasterCount)
     return band.GetColorInterpretation() == gdal.GCI_AlphaBand and band.DataType in {gdal.GDT_Byte, gdal.GDT_UInt16}
 
 
 def trim_paper(path: Path, version: Version) -> None:
-    if margin_mode(version) == "off":
+    if version.margin_mode not in {"edge", "hull"}:
         return
     with gdal.Open(str(path), gdal.GA_Update) as dataset:
         if has_alpha(dataset):

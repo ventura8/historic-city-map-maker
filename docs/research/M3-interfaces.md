@@ -1551,13 +1551,13 @@ An old map scan can fit within its error limit and still have its white paper fr
 
 ### Paper margins on warped plans
 
-In the georeferencer, open **Map area → Paper margin** before saving. Uploaded scans and archive plans default to **Hide the white border**.
-Choose **Keep the whole sheet** for a plan whose unprinted interior opens onto the edge. For a sheet with a title or illustrations beyond
+In the georeferencer, open **Map area → Paper margin** before saving. Uploaded scans and archive plans default to **Keep the whole sheet**.
+The warp preserves pale paper up to the scan boundary. Choose **Hide the white border** to remove edge-connected white paper. For a sheet with a title or illustrations beyond
 the surveyed area, choose **Hide the border and trim around the points**. Place enabled control points around the mapped area first.
 Saving a published plan creates a rendition. Existing tiles change when the new rendition is published.
 
 The optional version and `imagery.saveGcps` field `marginMode` accepts `edge`, `off` or `hull`. A redraw inherits the base version's
-choice. Warped byte and unsigned 16-bit rasters qualify as near-white when every colour channel reaches 245/255 of its range.
+choice. In edge or hull mode, warped byte and unsigned 16-bit rasters qualify as near-white when every colour channel reaches 245/255 of its range.
 Starting at all four edges, the fill can cross transparent or near-white pixels through shared sides. Enclosed white areas keep their
 original alpha. Hull mode additionally cuts beyond the enabled points' convex hull in Web Mercator with a buffer of 2% of the shorter
 warp dimension (at least one pixel). A degenerate hull falls back to the white-border cut. The manual crop still applies in all modes.

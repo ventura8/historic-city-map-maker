@@ -21611,6 +21611,28 @@
             "notes": "M20 (docs/research/M20-import-local.md). Tests: pipeline/tests/unit/test_archive_steps.py."
         },
         {
+            "id": "S-P20-HAPPY-PAPER-FOOTPRINT",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "Light paper stays opaque",
+            "asserts": "an upload or archive COG retains edge-connected light paper",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Test: pipeline/tests/unit/test_paper_margin.py."
+        },
+        {
+            "id": "S-P20-BAD-PAPER-FOOTPRINT",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "Empty warp pixels stay transparent",
+            "asserts": "preserving pale paper leaves the adjacent uncovered pixel transparent",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Test: pipeline/tests/unit/test_paper_margin.py."
+        },
+        {
             "id": "S-P20-HAPPY-ENCODING",
             "behaviour": "P20",
             "area": "pipeline",

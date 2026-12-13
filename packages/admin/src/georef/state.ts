@@ -111,12 +111,6 @@ function openingOf(version: LayerVersionDoc, box: GeorefVersion['opening']): Geo
     return box ?? version.calibration?.expected?.[0] ?? null;
 }
 
-/** The paper margin a version is drawn with: its own, else hidden for uploaded and archive scans and kept for USGS frames. */
-function marginModeOf(version: LayerVersionDoc): NonNullable<GeorefVersion['marginMode']> {
-    const kind = version.source?.kind;
-    return version.marginMode ?? (kind === 'archive' || kind === 'upload' ? 'edge' : 'off');
-}
-
 /** M20 §24: the scan pane opens on the sheet being fitted (`sheet-doc.ts`), else where the city likely lies. */
 export function georefVersionOf(id: string, version: LayerVersionDoc, box: GeorefVersion['opening'] = null): GeorefVersion {
     const series = seriesOf(version);
@@ -124,7 +118,7 @@ export function georefVersionOf(id: string, version: LayerVersionDoc, box: Geore
         ...{ id, layerId: version.layerId, label: version.label, state: version.state },
         ...pictureOf(version, series.series),
         ...{ reference: referenceOf(version.reference), crop: version.crop ?? null },
-        marginMode: marginModeOf(version),
+        marginMode: version.marginMode ?? 'off',
         opening: openingOf(version, box),
         ...series,
     };

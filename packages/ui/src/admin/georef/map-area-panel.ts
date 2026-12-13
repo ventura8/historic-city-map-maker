@@ -130,7 +130,7 @@ function openOn(view: GeorefViewState): NonNullable<GeorefViewState['version']>[
 }
 
 function marginField({ locale, view, intents, locked }: AreaContext): TemplateResult {
-    const chosen = view.marginChoice ?? view.version?.marginMode ?? 'edge';
+    const chosen = view.marginChoice ?? view.version?.marginMode ?? 'off';
     const modes = ['edge', 'hull', 'off'] as const;
     const change = (event: Event): void => {
         intents?.setMarginMode?.((event.currentTarget as HTMLSelectElement).value as (typeof modes)[number]);
