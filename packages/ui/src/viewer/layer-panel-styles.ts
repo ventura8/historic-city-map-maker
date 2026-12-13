@@ -3,6 +3,9 @@ import { css } from 'lit';
 export const panelStyles = css`
     :host {
         display: contents;
+
+        /* Reserve the whole hit area, including the compact track's 4 px inline and 12 px block insets. */
+        --hcm-switch-target: 48px;
     }
 
     .rail {
@@ -146,6 +149,11 @@ export const panelStyles = css`
 
         /* 48 px rows: each switch's 48 px touch target stays its own, none reaches over its neighbour (docs/LESSONS.md 618). */
         min-block-size: 48px;
+    }
+
+    .labels li > span {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
     }
 
     .labels p {

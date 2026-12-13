@@ -3445,6 +3445,28 @@
             "notes": "M1 follow-up, delivered with M2 (the viewer fixes of the M1 reviews, docs/research/M0-handoff.md §10o)."
         },
         {
+            "id": "S-V15-HAPPY-LAYER-TARGETS",
+            "behaviour": "V15",
+            "area": "viewer",
+            "path": "happy",
+            "title": "Layer switches retain their full touch targets",
+            "asserts": "Each visible layer switch reserves at least 48 px in both dimensions.",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Test: e2e/tour/viewer.tour.ts."
+        },
+        {
+            "id": "S-V15-BAD-LAYER-CLIPPING",
+            "behaviour": "V15",
+            "area": "viewer",
+            "path": "bad",
+            "title": "Scrolling a narrow or wide Layers panel reveals each complete switch",
+            "asserts": "After scrolling each switch into view, its whole host and track fit inside every clipping ancestor.",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Test: e2e/tour/viewer.tour.ts."
+        },
+        {
             "id": "S-V15-HAPPY",
             "behaviour": "V15",
             "area": "viewer",

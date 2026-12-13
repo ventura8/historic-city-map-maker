@@ -136,6 +136,11 @@ export const subgroupStyles = css`
         min-block-size: 48px;
     }
 
+    .subgroup > span {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+
     hcm-switch[data-mixed] {
         opacity: 0.6;
     }

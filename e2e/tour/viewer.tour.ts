@@ -1,4 +1,5 @@
 import { expect, test } from '../support/test.js';
+import { openLayers, openViewer, viewer } from '../support/viewer.js';
 import { expectSiteJourneySound, SITE_STATES, type SiteStateId } from './site-states.js';
 import { expectJourneySound, expectKitJourneySound, journey } from './states.js';
 
@@ -14,6 +15,32 @@ import { expectJourneySound, expectKitJourneySound, journey } from './states.js'
  * its elements, with an outlined screenshot attached (e2e/support/report.ts). Every test carries the rows of the
  * checks every state passes (S-V15-HAPPY, S-V15-BAD-TEXT-SPACING, S-V15-BAD-REFLOW-320, S-V14-HAPPY-EVERY-STATE).
  */
+
+test(
+    'Every Layers switch fits its scrollport with its entire touch target',
+    { tag: ['@S-V15-HAPPY-LAYER-TARGETS', '@S-V15-BAD-LAYER-CLIPPING'] },
+    async ({ page, lang }) => {
+        await openViewer(page, { lang });
+        await openLayers(page, lang);
+        const panel = viewer(page).locator('hcm-layer-panel');
+        for (const toggle of await panel.locator('.subgroups-toggle').all()) {
+            await toggle.click();
+        }
+        const switches = panel.locator('hcm-switch:visible');
+        await expect(switches.first()).toBeVisible();
+        for (const control of await switches.all()) {
+            await control.evaluate((element) => {
+                element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+            });
+            await expect(control).toBeInViewport({ ratio: 1 });
+            const track = control.getByRole('switch');
+            await expect(track).toBeInViewport({ ratio: 1 });
+            const bounds = await control.boundingBox();
+            expect(bounds?.width).toBeGreaterThanOrEqual(48);
+            expect(bounds?.height).toBeGreaterThanOrEqual(48);
+        }
+    },
+);
 
 test(
     'Home, the keyboard, the menu and its toasts',

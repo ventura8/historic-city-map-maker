@@ -28,6 +28,11 @@ export class HcmSwitch extends LitElement {
         css`
             :host {
                 display: inline-flex;
+                flex-shrink: 0;
+                align-items: center;
+                justify-content: center;
+                min-inline-size: var(--hcm-switch-target, auto);
+                min-block-size: var(--hcm-switch-target, auto);
                 vertical-align: middle;
             }
 

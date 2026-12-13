@@ -20,7 +20,7 @@ Imagery approval checks where the rendered map lands. An out-of-city map waits f
 
 > Status: **v1.0.0-beta.1**, the first beta of the engine rewrite ([docs/releases/v1.0.0-beta.1.md](docs/releases/v1.0.0-beta.1.md)). The viewer, the admin with its Setup Assistant and no-terminal install, the backend, the USGS imagery pipeline and the georeferencer, joins of one date's frames, the import of local archives, the start page, stories, roles and review, many cities in one project, the static export and the local worker are in it; the milestones' records are `docs/research/M3-status.md` to `docs/research/M6-status.md` and the later milestone documents. A beta can still change in a breaking way before v1.0.0.
 
-Viewer search finds historical map entries and present-day streets and places within the city.
+Viewer search finds historical map entries and present-day streets and places within the city. In the Layers panel, long labels wrap beside switches with a 48 px touch target.
 
 Dated lists in the admin and viewer use the capture date, then the year, then the range end. They show the newest first and place undated entries last, alphabetically. The photo editor pins Mapbox Standard and Current satellite imagery above saved layers.
 

@@ -55,6 +55,8 @@ export class HcmPhotosControl extends LitElement {
 
             .name {
                 flex: 1;
+                min-inline-size: 0;
+                overflow-wrap: anywhere;
             }
 
             .badge {

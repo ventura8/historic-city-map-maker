@@ -124,7 +124,7 @@ export class HcmOverlayList extends LitElement {
 
             li {
                 display: grid;
-                grid-template-columns: auto 1fr auto;
+                grid-template-columns: auto minmax(0, 1fr) auto;
                 gap: 0 8px;
                 align-items: center;
 
