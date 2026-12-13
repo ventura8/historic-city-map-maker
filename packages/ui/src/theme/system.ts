@@ -166,6 +166,9 @@ function elevationTokens(): TokenMap {
 
 /** Every non-colour system token, as `--md-sys-*` / `--md-ref-*` custom properties. */
 export const SYSTEM_TOKENS: TokenMap = {
+    '--hcm-space-small': '8px',
+    '--hcm-space-medium': '12px',
+    '--hcm-space-large': '16px',
     '--md-ref-typeface-brand': TEXT_FONT_STACK,
     '--md-ref-typeface-plain': TEXT_FONT_STACK,
     ...shapeTokens(),

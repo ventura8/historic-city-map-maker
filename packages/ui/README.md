@@ -134,3 +134,5 @@ over a fake app (`test/admin/shell/fake-app.ts`) and a recording Setup port (`te
 `draftUsgs` also updates the state, as the controller does), in both languages; `test/admin/shell/shell-layout.test.ts`
 pins the shell's layout (nothing under the bars, the focused control and the snackbar uncovered) and its landmarks with
 `axeRuleViolations` (named rules, best practices among them, on the whole document).
+
+The viewer’s Photos options use the kit’s 8 px gap between labels and controls, 12 px between groups and 16 px horizontal insets. Keep touch targets at least 48 px across and tall.

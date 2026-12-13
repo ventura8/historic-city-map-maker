@@ -31,6 +31,9 @@ test(
     async ({ page, lang }) => {
         await openViewer(page, { lang, hash: '16/44.44763/26.13822' });
         const control = await openLayers(page, lang);
+        const sheet = viewer(page).locator('hcm-layer-panel hcm-sheet');
+        await sheet.locator('button[part="handle"]').press('ArrowUp');
+        await expect(sheet).toHaveAttribute('detent', 'full');
         const photos = control.getByRole('switch', { name: t(lang, 'layers.photos'), exact: true });
         await expect(photos).toHaveAttribute('aria-checked', 'true');
 
@@ -41,10 +44,15 @@ test(
 
         const chevron = control.getByRole('button', { name: t(lang, 'photosScope.options'), exact: true });
         const box = await chevron.boundingBox();
-        expect(box?.height ?? 0, 'the chevron is a 44 px touch target').toBeGreaterThanOrEqual(44);
+        expect(box?.height ?? 0).toBeGreaterThanOrEqual(48);
+        expect(box?.width ?? 0).toBeGreaterThanOrEqual(48);
         await expect(chevron).toHaveAttribute('aria-haspopup', 'true');
         await chevron.tap();
         await expect(chevron).toHaveAttribute('aria-expanded', 'true');
+        await control.evaluate((element) => {
+            element.scrollIntoView({ block: 'center', behavior: 'instant' });
+        });
+        await expect(control).toHaveScreenshot('photos-options.png');
         await control.getByRole('radio', { name: t(lang, 'photosScope.near'), exact: true }).tap();
         await expect.poll(() => hashParam(page, 'near')).toBe('10');
         await expect(control.getByRole('img', { name: t(lang, 'photosScope.nearOn', { years: '10' }), exact: true })).toBeVisible();
@@ -74,7 +82,9 @@ test(
         await expect(control.getByRole('img')).toHaveCount(0);
 
         await control.getByRole('button', { name: t(lang, 'photosScope.options'), exact: true }).tap();
-        await expect(control.getByRole('radio', { name: t(lang, 'photosScope.all'), exact: true })).toBeChecked();
+        const all = control.getByRole('radio', { name: t(lang, 'photosScope.all'), exact: true });
+        await expect(all).toBeChecked();
+        expect((await all.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(48);
         await control.getByRole('radio', { name: t(lang, 'photosScope.years', { years: '5' }), exact: true }).tap();
         await expect.poll(() => hashParam(page, 'near')).toBe('5');
         await control.getByRole('radio', { name: t(lang, 'photosScope.all'), exact: true }).tap();

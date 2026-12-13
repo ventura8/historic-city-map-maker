@@ -107,3 +107,5 @@ export function defineHcmExample(registry: CustomElementRegistry = customElement
 - Tests: Vitest browser mode with `page.getByRole`, keyboard interaction, RO and EN strings, window-class variants, reduced motion (`quality/testing_strategy_skill.md`).
 
 For pointer tests on a moving sheet handle, wait for the Lit update and the panel’s Web Animations promises before aiming each click (lesson 830).
+
+The viewer’s Photos options use the kit’s 8 px gap between labels and controls, 12 px between groups and 16 px horizontal insets. Keep touch targets at least 48 px across and tall.

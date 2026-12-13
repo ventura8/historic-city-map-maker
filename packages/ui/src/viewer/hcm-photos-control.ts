@@ -40,11 +40,12 @@ export class HcmPhotosControl extends LitElement {
         css`
             :host {
                 display: block;
+                padding-block: var(--hcm-space-small);
             }
 
             .row {
                 display: flex;
-                gap: 8px;
+                gap: var(--hcm-space-small);
                 align-items: center;
 
                 /* The row is at least 48 px: the switch's and the chevron's targets stay their own (docs/LESSONS.md 618). */
@@ -67,6 +68,7 @@ export class HcmPhotosControl extends LitElement {
             .chevron {
                 display: inline-grid;
                 place-items: center;
+                flex: none;
                 inline-size: 48px;
                 block-size: 48px;
                 padding: 0;
@@ -83,10 +85,13 @@ export class HcmPhotosControl extends LitElement {
             }
 
             .popover {
+                --hcm-control-size: 48px;
+
                 display: flex;
                 flex-direction: column;
-                gap: 4px;
-                padding: 8px 12px;
+                gap: var(--hcm-space-small);
+                margin-block-start: var(--hcm-space-small);
+                padding: var(--hcm-space-medium) var(--hcm-space-large);
                 border-radius: var(--md-sys-shape-corner-medium);
                 background: var(--md-sys-color-surface-container-high);
                 color: var(--md-sys-color-on-surface);
@@ -94,6 +99,7 @@ export class HcmPhotosControl extends LitElement {
             }
 
             .popover p {
+                margin-block-start: calc(var(--hcm-space-medium) - var(--hcm-space-small));
                 color: var(--md-sys-color-on-surface-variant);
                 font-size: var(--md-sys-typescale-label-medium-size);
             }
