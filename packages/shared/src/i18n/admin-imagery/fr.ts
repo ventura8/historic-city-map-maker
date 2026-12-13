@@ -76,6 +76,7 @@ export const fr: Readonly<Partial<Record<AdminImageryKey, string>>> = {
         'Cette couche regroupe plusieurs images : pour modifier sa géométrie, supprimez-la et regroupez-les à nouveau.',
     'adminContent.imagery.layer.retired':
         'Remplacé par la couche combinée de sa date : retiré de la carte publique, conservé jusqu’à ce que vous le supprimiez.',
+    'adminContent.imagery.join.replaceIntro': 'Gardez les feuilles voulues cochées, décochez celles à retirer et cochez celles à ajouter.',
     'adminContent.imagery.join.replaces': "A join of this date retires its frames' own layers when approved: they are kept, not deleted.",
     'adminContent.imagery.join.omitted': 'Omission sans conséquence : {frames}',
     'adminContent.imagery.choice.studio': 'Gratuit : téléchargez le fichier dans Mapbox Studio.',

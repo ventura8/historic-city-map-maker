@@ -127,3 +127,5 @@ The user's live manual test (`docs/research/manual-test-2026-10-25.md`, findings
 - **2026-11-12** (`DECISIONS-for-review.md` §187, lesson 634): Update the map orders its builds: the server, then the pipeline and the site once that server is installed (`HeldInstallTargets` in `packages/admin/src/setup/install.ts`; a stopped server releases neither: S-A56-HAPPY-UPDATE-AFTER-SERVER, S-A56-BAD-UPDATE-SERVER-STOPPED); the builds' `fetch` step retries each download four times, 5, 15 and 30 s apart (`HCM_FETCH_WAITS`), on a network error, 408, 429 or 5xx.
 
 The layers editor can copy the live preview map bearing into an aerial or satellite layer’s shot direction; the draft is saved by the normal Save action. The control is disabled until the preview is ready.
+
+For an archive join, exercise a membership refresh on the same version ID. Check both the visible sheets and the ordered IDs sent to the replacement job.

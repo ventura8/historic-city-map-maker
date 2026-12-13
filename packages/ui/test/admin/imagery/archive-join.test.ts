@@ -187,7 +187,7 @@ describe('<hcm-archive-join>: replacing the sheets', () => {
         const run = () => deep(element, '[data-replace-run]') as HTMLElement & { disabled: boolean };
 
         expect(deepText(element)).toContain('Replace the sheets of this join');
-        for (const id of ['rg-south', 'rg-east', 'rg-east']) {
+        for (const id of ['ar-north', 'rg-west', 'rg-south', 'rg-east', 'rg-east']) {
             const box = deep(element, `[data-replace-with="${id}"]`) as HTMLInputElement;
             box.checked = !box.checked;
             box.dispatchEvent(new Event('change'));
@@ -204,6 +204,20 @@ describe('<hcm-archive-join>: replacing the sheets', () => {
         expect(asked.joins).toEqual([['rg-south', 'rg-east']]);
         expect(asked.targets).toEqual(['n']);
         expect(deep(element, '[data-state="archive-join-started"]')).not.toBeNull();
+    });
+
+    it('happyPath_aMembershipRefreshReplacesTheShownAndSubmittedSheets @S-A65-HAPPY-JOIN-TARGET', async () => {
+        const part = (id: string) => ({ versionId: id, layerId: id, entityId: id });
+        const joined = versionView({ id: 'jn-n', origin: 'join', state: 'published', parts: ['one', 'two'].map(part) });
+        const { element, asked } = await mount(joined, []);
+        element.version = { ...joined, parts: ['two', 'three'].map(part) };
+        await updated(element);
+
+        expect(deepAll(element, '[data-replace-with="one"]')).toHaveLength(0);
+        expect((deep(element, '[data-replace-with="three"]') as HTMLInputElement).checked).toBe(true);
+        click(deep(element, '[data-replace-run]'));
+        await updated(element);
+        expect(asked.joins).toEqual([['two', 'three']]);
     });
 
     it('badPath_aRefusedReplacementKeepsTheChoice @S-A65-BAD-JOIN-TARGET', async () => {

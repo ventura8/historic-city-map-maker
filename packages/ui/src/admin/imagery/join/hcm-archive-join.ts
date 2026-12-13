@@ -18,11 +18,6 @@ export const HCM_ARCHIVE_JOIN_TAG = 'hcm-archive-join';
 /** The states a part may be joined in (the server's `isUsablePart` for an archive map). */
 const JOINABLE: ReadonlySet<LayerVersionState> = new Set<LayerVersionState>(['published', 'approved', 'awaiting_approval']);
 
-function joinVersionIds(version: VersionViewPort, candidate: ArchiveJoinCandidatePort | null): string[] {
-    const own = version.origin === 'join' ? version.parts.map((part) => part.versionId) : [version.id];
-    return candidate === null ? own : [...own, candidate.id];
-}
-
 /**
  * The version is an archive map the join can take: usable, with its own points, held by no live join. `held` is the page's
  * own reading (the join named in `partOf` is still on its way); without it any `partOf` holds. A join that failed leaves its
@@ -72,6 +67,15 @@ function holds(version: VersionViewPort, held: boolean | null): boolean {
 function pointed(version: VersionViewPort): boolean {
     const method = version.georef?.method;
     return method !== undefined && method !== 'embedded';
+}
+
+function sheetIds(version: VersionViewPort | null): string[] {
+    return version?.parts.map((part) => part.versionId) ?? [];
+}
+
+function joinIds(version: VersionViewPort, candidate: ArchiveJoinCandidatePort | null): string[] {
+    const own = version.origin === 'join' ? sheetIds(version) : [version.id];
+    return candidate === null ? own : [...own, candidate.id];
 }
 
 export class HcmArchiveJoin extends LitElement {
@@ -126,14 +130,15 @@ export class HcmArchiveJoin extends LitElement {
     /** The candidates of the open version, asked once per version. */
     #ask(): void {
         const version = this.version;
-        const key = archiveJoinOffered(version, this.held) ? version.id : null;
+        const sheets = sheetIds(version);
+        const key = archiveJoinOffered(version, this.held) ? JSON.stringify([version.id, version.layerId, version.year, sheets]) : null;
         if (key === this.#askedFor) {
             return;
         }
         this.#askedFor = key;
         this.candidates = [];
         this.started = null;
-        this.chosen = new Set();
+        this.chosen = new Set(sheets);
         if (key !== null && version !== null) {
             this.#load(key, version);
         }
@@ -142,7 +147,8 @@ export class HcmArchiveJoin extends LitElement {
     #load(key: string, version: VersionViewPort): void {
         void this.intents?.archiveJoinCandidates({ id: version.id, layerId: version.layerId, year: version.year }).then((found) => {
             if (this.#askedFor === key) {
-                this.candidates = found.toSorted(compareNewestFirst);
+                const members = new Set(version.parts.map((part) => part.layerId));
+                this.candidates = found.filter((candidate) => !members.has(candidate.layerId)).toSorted(compareNewestFirst);
             }
         });
     }
@@ -153,8 +159,8 @@ export class HcmArchiveJoin extends LitElement {
             return;
         }
         this.busy = true;
-        const target = candidate === null && version.state === 'published' ? version.layerId : undefined;
-        this.started = await this.intents.joinArchive(joinVersionIds(version, candidate), target);
+        const target = extendable(version) ? version.layerId : undefined;
+        this.started = await this.intents.joinArchive(joinIds(version, candidate), target);
         this.busy = false;
     }
 
@@ -187,20 +193,8 @@ export class HcmArchiveJoin extends LitElement {
         return html`<div class="replace" data-archive-join="replace">
             <h3>${this.#t('adminContent.imagery.join.replaceTitle')}</h3>
             <p class="note">${this.#t('adminContent.imagery.join.replaceIntro')}</p>
-            ${this.candidates.map(
-                (candidate) =>
-                    html`<label class="choice"
-                        ><input
-                            type="checkbox"
-                            data-replace-with=${candidate.id}
-                            .checked=${this.chosen.has(candidate.id)}
-                            @change=${(event: Event) => {
-                                this.#toggle(candidate.id, (event.target as HTMLInputElement).checked);
-                            }}
-                        />
-                        ${labelText(candidate.label, this.locale)}</label
-                    >`,
-            )}
+            ${this.version?.parts.map((part) => this.#choice(part.versionId, part.layerId))}
+            ${this.candidates.map((candidate) => this.#choice(candidate.id, labelText(candidate.label, this.locale)))}
             <div class="actions">
                 <hcm-button
                     variant="filled"
@@ -214,6 +208,20 @@ export class HcmArchiveJoin extends LitElement {
         </div>`;
     }
 
+    #choice(id: string, label: string): TemplateResult {
+        return html`<label class="choice"
+            ><input
+                type="checkbox"
+                data-replace-with=${id}
+                .checked=${this.chosen.has(id)}
+                @change=${(event: Event) => {
+                    this.#toggle(id, (event.target as HTMLInputElement).checked);
+                }}
+            />
+            ${label}</label
+        >`;
+    }
+
     #t(key: Parameters<typeof contentText>[1], params?: Readonly<Record<string, string>>): string {
         return contentText(this.locale, key, params);
     }
@@ -221,7 +229,7 @@ export class HcmArchiveJoin extends LitElement {
     override render(): TemplateResult {
         const version = this.version;
         if (this.candidates.length === 0 || !archiveJoinOffered(version, this.held)) {
-            return rejoinable(version) ? this.#again() : html``;
+            return rejoinable(version) ? html`${this.#again()}${this.#replacingIf()}` : html``;
         }
         return this.#card(version);
     }

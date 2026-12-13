@@ -745,3 +745,5 @@ A single map placed by points is offered **Redraw at full resolution** on its ve
 transform, points and crop, so the warp runs again from the original (S-A16-HAPPY-REDRAW).
 
 Layers → **Join again** reads the current join version’s ordered source parts. Archive sheets use the `versionIds` request with the mosaic’s `targetLayerId`. USGS frames use `entityIds`. Cover a sheet replaced on its original layer and a target layer that now contains the mosaic itself.
+
+The archive replacement picker starts with the published version’s sheets selected. Checking or clearing sheets sends the resulting version IDs to `imagery.join` on the same layer. The job and version record that selection in order.

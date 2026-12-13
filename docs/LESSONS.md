@@ -5499,3 +5499,4 @@ The published layer’s `provenance.usgsParts` also contains identifiers for joi
 ### 917. Edge-connected paper disappeared from published scans
 
 Uploads and archive plans inherited a white-border flood fill whenever the version omitted its margin choice. Pale paper touching the scan edge became transparent in the warp and its exported tiles. Preserve the warp footprint by default and apply border trimming only on request. The COG regression checks adjacent opaque paper and transparent exterior pixels.
+The archive replacement picker cached by version ID and listed only candidates. A membership change on the same version left stale selections. Seed the picker from the ordered source parts and refresh it when membership changes, including when there are no other candidates.

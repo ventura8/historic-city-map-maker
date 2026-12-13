@@ -93,7 +93,7 @@ export const en: Readonly<Record<AdminImageryKey, string>> = {
     'adminContent.imagery.join.addTitle': 'Add sheets to this join',
     'adminContent.imagery.join.addIntro': 'Maps of {year} not in this join. Picking one rebuilds it on the same layer.',
     'adminContent.imagery.join.replaceTitle': 'Replace the sheets of this join',
-    'adminContent.imagery.join.replaceIntro': 'Tick the new sheets: they become this layer’s next version, the old ones leave.',
+    'adminContent.imagery.join.replaceIntro': 'Keep the sheets you want, untick any to remove, and tick any to add.',
     'adminContent.imagery.join.replaceRun': 'Join the {count} sheets onto this layer',
     'adminContent.imagery.join.again': 'Join again',
     'adminContent.imagery.join.againNote': 'Rebuilds the join with the same sheets on the same layer, for example after a fix.',

@@ -15742,7 +15742,7 @@
             "area": "admin",
             "path": "happy",
             "title": "New sheets join onto a published join's layer, replacing its sheets",
-            "asserts": "the ticked sheets, Join onto this layer -> imagery.join with targetLayerId: a new version of that layer with only those sheets; a join of it still waiting for approval is rejected first",
+            "asserts": "the current sheets start ticked, additions and removals update the selection, Join onto this layer -> imagery.join with targetLayerId: a new version of that layer with only those sheets; a join of it still waiting for approval is rejected first",
             "tier": "functions",
             "status": "exists",
             "notes": "Owner 2026-11-23 (the 1911 plan's four sheets). Tests: functions/test/imagery/join-archive.test.ts, packages/ui/test/admin/imagery/archive-join.test.ts."
@@ -15753,7 +15753,7 @@
             "area": "admin",
             "path": "bad",
             "title": "A missing or running target layer refuses the join",
-            "asserts": "a target that does not exist -> not found; one with a version still running -> the layer is busy, nothing cancelled; a refused join keeps the choice",
+            "asserts": "a target that does not exist -> not found; one with a version still running -> the layer is busy, nothing cancelled; a refused join keeps the choice until the source parts change",
             "tier": "functions",
             "status": "exists",
             "notes": "Owner 2026-11-23. Tests: functions/test/imagery/join-archive.test.ts, packages/ui/test/admin/imagery/archive-join.test.ts."

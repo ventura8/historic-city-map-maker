@@ -310,15 +310,25 @@ describe('imagery.join: onto a target layer', () => {
         );
         await seedLayer(ready, 'plan-1911', { currentVersion: 'jn-old', pendingVersion: 'jn-wait' });
 
+        const east = 'ar-east';
+        await seedVersion(ready, east, archiveMap('e', 'E'));
         const answer = await joinFunction(() => ready.deps).run(
-            adminCall({ cityId: CITY, versionIds: [NORTH, SOUTH], targetLayerId: 'plan-1911' }),
+            adminCall({ cityId: CITY, versionIds: [SOUTH, east], targetLayerId: 'plan-1911' }),
         );
 
         expect(answer.layerId).toBe('plan-1911');
         expect((await readVersion(ready, 'jn-wait'))?.state).toBe('rejected');
         expect((await readJob(ready, 'jn-wait'))?.status).toBe('cancelled');
         expect((await readLayer(ready, 'plan-1911'))?.pendingVersion).toBe(answer.versionId);
-        expect((await readJob(ready, answer.jobId))?.layerId).toBe('plan-1911');
+        const parts = [
+            { versionId: SOUTH, layerId: 's' },
+            { versionId: east, layerId: 'e' },
+        ];
+        expect(await readJob(ready, answer.jobId)).toMatchObject({ layerId: 'plan-1911', params: { parts } });
+        expect((await readVersion(ready, answer.versionId))?.source).toEqual({
+            kind: 'join',
+            parts: parts.map((part) => ({ ...part, entityId: part.versionId })),
+        });
     });
 
     it('badPath_aMissingTargetOrOneWithARunningVersionRefusesTheJoin @S-A65-BAD-JOIN-TARGET', async () => {

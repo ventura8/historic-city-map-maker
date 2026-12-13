@@ -95,7 +95,7 @@ export const ro = {
     'adminContent.imagery.join.addTitle': 'Adaugă foi la această unire',
     'adminContent.imagery.join.addIntro': 'Hărți din {year} ce nu sunt în unire. Una aleasă reface unirea pe același strat.',
     'adminContent.imagery.join.replaceTitle': 'Înlocuiește foile acestei uniri',
-    'adminContent.imagery.join.replaceIntro': 'Bifează foile noi: devin versiunea următoare a stratului, foile vechi ies din unire.',
+    'adminContent.imagery.join.replaceIntro': 'Păstrează bifate foile dorite, debifează foile de eliminat și bifează foile de adăugat.',
     'adminContent.imagery.join.replaceRun': 'Unește cele {count} foi pe acest strat',
     'adminContent.imagery.join.again': 'Unește din nou',
     'adminContent.imagery.join.againNote': 'Reface unirea cu aceleași foi, pe același strat, de exemplu după o reparație.',
