@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ContentServices } from '../../src/content/services.js';
 import { CallableFailure } from '../../src/firebase/ports.js';
 import { LayerRejoin, parseFrameIds, rejoinTargetOf, type RejoinState } from '../../src/layers/rejoin.js';
+import { CITY, VERSIONS, answer, callsOf, imageryWorld, versionDoc } from '../imagery/world.js';
 
 function services(overrides: { readonly readOnly?: boolean; readonly call?: ReturnType<typeof vi.fn> } = {}) {
     const notify = vi.fn();
@@ -39,7 +40,7 @@ describe('LayerRejoin', () => {
         });
 
         expect(parseFrameIds(' F039, F040 \n F039 \n F041 ')).toEqual(['F039', 'F040', 'F041']);
-        rejoin.open('corona', ['F039', 'F040']);
+        await rejoin.open('corona', ['F039', 'F040']);
         rejoin.edit('F039\nF040\nF041');
         const versionId = await rejoin.submit();
 
@@ -53,6 +54,35 @@ describe('LayerRejoin', () => {
         expect(states.at(-1)).toBeNull();
     });
 
+    it('happyPath_archiveRejoinReadsTheCurrentJoinAndSendsItsRecordedVersions', async () => {
+        const world = imageryWorld();
+        const parts = Array.from({ length: 48 }, (_, index) => {
+            const versionId = `sheet-${String(index)}`;
+            return { versionId, entityId: versionId, layerId: versionId };
+        });
+        world.store.docs.set(VERSIONS('published-join'), versionDoc({ origin: 'join', source: { kind: 'join', parts } }));
+        answer(world.callables, 'imagery.join', () => ({ jobId: 'new-join', versionId: 'new-join', layerId: 'plan' }));
+        const rejoin = new LayerRejoin(world.services, vi.fn());
+
+        await rejoin.open('plan', ['stale'], 'published-join');
+        rejoin.edit('other ids');
+        expect(await rejoin.submit()).toBe('new-join');
+        expect(callsOf(world.callables, 'imagery.join')).toEqual([
+            { cityId: CITY, versionIds: parts.map((part) => part.versionId), targetLayerId: 'plan' },
+        ]);
+    });
+
+    it('badPath_missingJoinRecordCannotSubmitStaleProvenance', async () => {
+        const world = imageryWorld();
+        const changed = vi.fn();
+        const rejoin = new LayerRejoin(world.services, changed);
+
+        await rejoin.open('plan', ['stale-1', 'stale-2'], 'gone');
+        expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ refusal: { code: 'apiError.notFound' } }));
+        expect(await rejoin.submit()).toBeNull();
+        expect(callsOf(world.callables, 'imagery.join')).toEqual([]);
+    });
+
     it('badPath_refusesWhenTooFewFramesReadOnlyOrServerRefuses', async () => {
         const call = vi.fn().mockRejectedValue(new CallableFailure('failed-precondition', { code: 'apiError.imagery.joinLayerBusy' }));
         const { services: svc } = services({ call });
@@ -61,7 +91,7 @@ describe('LayerRejoin', () => {
             states.push(state);
         });
 
-        rejoin.open('corona', ['F039']);
+        await rejoin.open('corona', ['F039']);
         expect(await rejoin.submit()).toBeNull();
         expect(call).not.toHaveBeenCalled();
 
@@ -76,7 +106,7 @@ describe('LayerRejoin', () => {
         const readOnlyRejoin = new LayerRejoin(ro, (state) => {
             states.push(state);
         });
-        readOnlyRejoin.open('corona', ['F039', 'F040']);
+        await readOnlyRejoin.open('corona', ['F039', 'F040']);
         expect(await readOnlyRejoin.submit()).toBeNull();
     });
 
@@ -136,7 +166,7 @@ describe('LayerRejoin: the dialog', () => {
 
         rejoin.edit('F039');
         expect(states).toEqual([]);
-        rejoin.open('corona', ['F039', 'F040']);
+        await rejoin.open('corona', ['F039', 'F040']);
         expect(await rejoin.submit()).toBeNull();
 
         expect(states.at(-1)).toMatchObject({ refusal: { code: 'apiError.imagery.joinPartMissing', params: { frame: 'F040' } } });
@@ -152,7 +182,7 @@ describe('LayerRejoin: the dialog', () => {
             states.push(state);
         });
 
-        rejoin.open('corona', ['F039', 'F040']);
+        await rejoin.open('corona', ['F039', 'F040']);
         const sent = rejoin.submit();
         rejoin.edit('F041');
         expect(await rejoin.submit()).toBeNull();
@@ -160,7 +190,7 @@ describe('LayerRejoin: the dialog', () => {
         answer.resolve({ jobId: 'jn-3', versionId: 'jn-3', layerId: 'corona' });
         expect(await sent).toBeNull();
 
-        rejoin.open('corona', ['F039', 'F040']);
+        await rejoin.open('corona', ['F039', 'F040']);
         const refused = rejoin.submit();
         rejoin.close();
         refuse.reject(new CallableFailure('unavailable', { code: 'apiError.unavailable' }));

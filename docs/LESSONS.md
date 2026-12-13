@@ -5493,3 +5493,5 @@ The Layers sheet needs 4 px above its Reset button. Its 48 px touch target exten
 ### A whole-city cadastral join lost its finest sheet detail (2026-12-13)
 
 The 1990 1:2000 cadastral join stopped at zoom 17. Taking the median sheet resolution and reducing zoom for the area's estimated tile bytes discarded detail before export. Measure the finest used sheet, reserve scratch for that grid, and composite in bounded blocks. Export derives the tile zoom from the mosaic's projected pixel size using the single-scan rule.
+
+The published layer’s `provenance.usgsParts` also contains identifiers for joined archive sheets. Routing those identifiers through the USGS request caused a 48-sheet cadastral plan to exceed the eight-frame limit. Read the current join’s source parts to choose the request variant (S-A65-HAPPY-LAYER-ARCHIVE-REJOIN).

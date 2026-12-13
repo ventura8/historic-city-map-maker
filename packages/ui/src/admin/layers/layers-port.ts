@@ -120,6 +120,7 @@ export interface LinkStatePort {
 }
 
 export interface RejoinStatePort {
+    readonly archive?: boolean;
     readonly layerId: string;
     readonly framesText: string;
     readonly sending: boolean;

@@ -157,6 +157,7 @@ describe('<hcm-archive-join>', () => {
         await updated(element);
 
         expect(asked.joins).toEqual([['ar-north', 'rg-west']]);
+        expect(asked.targets).toEqual(['n']);
         expect(deep(element, '[data-state="archive-join-started"] a').getAttribute('href')).toBe('#/imagery/version/jn-n');
     });
 

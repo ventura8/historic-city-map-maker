@@ -18,6 +18,11 @@ export const HCM_ARCHIVE_JOIN_TAG = 'hcm-archive-join';
 /** The states a part may be joined in (the server's `isUsablePart` for an archive map). */
 const JOINABLE: ReadonlySet<LayerVersionState> = new Set<LayerVersionState>(['published', 'approved', 'awaiting_approval']);
 
+function joinVersionIds(version: VersionViewPort, candidate: ArchiveJoinCandidatePort | null): string[] {
+    const own = version.origin === 'join' ? version.parts.map((part) => part.versionId) : [version.id];
+    return candidate === null ? own : [...own, candidate.id];
+}
+
 /**
  * The version is an archive map the join can take: usable, with its own points, held by no live join. `held` is the page's
  * own reading (the join named in `partOf` is still on its way); without it any `partOf` holds. A join that failed leaves its
@@ -148,8 +153,8 @@ export class HcmArchiveJoin extends LitElement {
             return;
         }
         this.busy = true;
-        const own = version.origin === 'join' ? version.parts.map((part) => part.versionId) : [version.id];
-        this.started = await this.intents.joinArchive(candidate === null ? own : [...own, candidate.id]);
+        const target = candidate === null && version.state === 'published' ? version.layerId : undefined;
+        this.started = await this.intents.joinArchive(joinVersionIds(version, candidate), target);
         this.busy = false;
     }
 

@@ -259,6 +259,42 @@ describe('a join of archive maps: its title and credit', () => {
 });
 
 describe('imagery.join: onto a target layer', () => {
+    async function recordedJoin() {
+        const ready = await world({ state: 'failed' });
+        await seedVersion(ready, 'old-join', archiveMap('n', 'Both', { origin: 'join', source: OLD_JOIN }));
+        await seedLayer(ready, 'n', { currentVersion: 'old-join' });
+        return ready;
+    }
+
+    function rejoin(ready: ImageryWorld) {
+        return joinFunction(() => ready.deps).run(adminCall({ cityId: CITY, versionIds: [NORTH, SOUTH], targetLayerId: 'n' }));
+    }
+
+    it('happyPath_archiveRejoinUsesTheCurrentSheetAndKeepsTheMosaicLayer @S-A65-HAPPY-LAYER-ARCHIVE-REJOIN', async () => {
+        const ready = await recordedJoin();
+        await seedVersion(ready, 'south-new', archiveMap('s', 'South'));
+        await seedLayer(ready, 's', { currentVersion: 'south-new' });
+
+        const answer = await rejoin(ready);
+
+        expect(await readLayer(ready, 'n')).toMatchObject({ currentVersion: 'old-join', pendingVersion: answer.versionId });
+        expect((await readJob(ready, answer.jobId))?.params).toMatchObject({
+            parts: [
+                { layerId: 'n', versionId: NORTH },
+                { layerId: 's', versionId: 'south-new' },
+            ],
+        });
+        expect((await readVersion(ready, SOUTH))?.partOf).toBeUndefined();
+    });
+
+    it('badPath_archiveRejoinWithNoUsableSheetKeepsThePublishedMosaic @S-A65-BAD-LAYER-ARCHIVE-REJOIN', async () => {
+        const ready = await recordedJoin();
+
+        expect((await failureOf(rejoin(ready))).details).toMatchObject({ code: 'apiError.imagery.joinPartGone' });
+        expect((await readLayer(ready, 'n'))?.pendingVersion).toBeUndefined();
+        expect((await readVersion(ready, NORTH))?.partOf).toBeUndefined();
+    });
+
     it('happyPath_newSheetsJoinOntoATargetLayerAndAWaitingJoinGivesWay @S-A65-HAPPY-JOIN-TARGET', async () => {
         const ready = await world();
         await seedLayer(ready, 'plan-1911', { currentVersion: 'jn-old' });

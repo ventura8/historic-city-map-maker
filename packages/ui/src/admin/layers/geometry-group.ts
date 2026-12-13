@@ -126,6 +126,10 @@ function rejoinAlert(locale: UiLocale, refusal: RejoinStatePort['refusal']): Tem
         : html`<p class="alert" role="alert"><span>${noticeText(locale, refusal.code, refusal.params)}</span></p>`;
 }
 
+function rejoinFrameHint(locale: UiLocale, enough: boolean): TemplateResult | typeof nothing {
+    return enough ? nothing : html`<p class="note">${contentText(locale, 'adminContent.imagery.layer.rejoinNeedTwo')}</p>`;
+}
+
 function rejoinPanel(context: GeometryContext, rejoin: RejoinStatePort): TemplateResult {
     const { locale, intents } = context;
     const disabled = context.readOnly || rejoin.sending;
@@ -137,12 +141,12 @@ function rejoinPanel(context: GeometryContext, rejoin: RejoinStatePort): Templat
             id="layer-rejoin-frames"
             .label=${contentText(locale, 'adminContent.imagery.layer.rejoinFrames')}
             .value=${rejoin.framesText}
-            ?disabled=${disabled}
+            ?disabled=${disabled || rejoin.archive === true}
             @hcm-input=${(event: Event) => {
                 intents?.editRejoin((event as CustomEvent<{ value: string }>).detail.value);
             }}
         ></hcm-text-field>
-        ${enough ? nothing : html`<p class="note">${contentText(locale, 'adminContent.imagery.layer.rejoinNeedTwo')}</p>`}
+        ${rejoinFrameHint(locale, enough)}
         ${rejoinAlert(locale, rejoin.refusal)}
         <div class="actions">
             <hcm-button variant="filled" ?disabled=${disabled || !enough} @click=${() => void intents?.submitRejoin()}

@@ -80,17 +80,52 @@ function requirePart(version: LayerVersionDoc): void {
     }
 }
 
+async function currentVersionId(deps: ArchiveJoinDeps, cityId: string, layerId: string | undefined): Promise<string | undefined> {
+    if (layerId === undefined) {
+        return undefined;
+    }
+    const layer = await deps.documents.get(FIRESTORE_PATHS.layer(cityId, layerId), layerDocSchema);
+    return layer?.currentVersion;
+}
+
+/** A published join remembers the sheet layer even when its recorded version has since been replaced. */
+async function recordedLayers(deps: ArchiveJoinDeps, request: ArchiveJoinRequest): Promise<Map<string, string>> {
+    const { cityId, targetLayerId } = request;
+    const id = await currentVersionId(deps, cityId, targetLayerId);
+    const join = id === undefined ? undefined : await deps.documents.get(FIRESTORE_PATHS.layerVersion(cityId, id), layerVersionDocSchema);
+    const parts = join?.source?.kind === 'join' ? join.source.parts : [];
+    return new Map(parts.filter((part) => part.entityId === part.versionId).map((part) => [part.versionId, part.layerId]));
+}
+
+function currentSheet(version: LayerVersionDoc | undefined, layerId: string): version is LayerVersionDoc {
+    return version?.layerId === layerId && usableMap(version) && pointed(version);
+}
+
+/** Prefer a sheet's current usable scan. The target itself can now show the mosaic, so keep its recorded sheet in that case. */
+async function sheetVersion(deps: ArchiveJoinDeps, cityId: string, id: string, layerId: string | undefined): Promise<Part> {
+    const current = await currentVersionId(deps, cityId, layerId);
+    if (current !== undefined && current !== id && layerId !== undefined) {
+        const version = await deps.documents.get(FIRESTORE_PATHS.layerVersion(cityId, current), layerVersionDocSchema);
+        if (currentSheet(version, layerId)) {
+            return { id: current, version };
+        }
+    }
+    return { id, version: await requireVersion(deps.documents, cityId, id) };
+}
+
 async function readParts(deps: ArchiveJoinDeps, request: ArchiveJoinRequest): Promise<Part[]> {
     const ids = [...new Set(request.versionIds)];
     if (ids.length < 2) {
         throw new ApiError('apiError.invalidRequest', undefined, [{ path: 'versionIds', code: 'validation.value' }]);
     }
     const parts: Part[] = [];
+    const layers = await recordedLayers(deps, request);
     for (const id of ids) {
-        const version = await requireVersion(deps.documents, request.cityId, id);
+        const part = await sheetVersion(deps, request.cityId, id, layers.get(id));
+        const { version } = part;
         requirePart(version);
         await refuseHeldPart(deps.documents, request.cityId, version);
-        parts.push({ id, version });
+        parts.push(part);
     }
     if (new Set(parts.map(({ version }) => version.layerId)).size < parts.length) {
         throw new ApiError('apiError.imagery.joinSameLayer');

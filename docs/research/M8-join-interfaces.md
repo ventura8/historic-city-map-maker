@@ -743,3 +743,5 @@ sheets, then **Join the N sheets onto this layer**. Scenarios: S-A65-HAPPY-JOIN-
 
 A single map placed by points is offered **Redraw at full resolution** on its version page: `imagery.saveGcps` with its own
 transform, points and crop, so the warp runs again from the original (S-A16-HAPPY-REDRAW).
+
+Layers → **Join again** reads the current join version’s ordered source parts. Archive sheets use the `versionIds` request with the mosaic’s `targetLayerId`. USGS frames use `entityIds`. Cover a sheet replaced on its original layer and a target layer that now contains the mosaic itself.

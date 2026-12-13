@@ -15660,6 +15660,28 @@
             "notes": "Live 2026-11-22, the 2017 orthophoto plan. Tests: functions/test/imagery/join-archive.test.ts, packages/ui/test/admin/imagery/archive-join.test.ts."
         },
         {
+            "id": "S-A65-HAPPY-LAYER-ARCHIVE-REJOIN",
+            "behaviour": "A65",
+            "area": "admin",
+            "path": "happy",
+            "title": "Join again keeps an archive mosaic on its layer",
+            "asserts": "The recorded sheets are queued in order with the current usable version of a replaced sheet. The published mosaic stays visible.",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/join-archive.test.ts, packages/admin/test/layers/rejoin.test.ts."
+        },
+        {
+            "id": "S-A65-BAD-LAYER-ARCHIVE-REJOIN",
+            "behaviour": "A65",
+            "area": "admin",
+            "path": "bad",
+            "title": "Join again refuses an unavailable archive sheet",
+            "asserts": "A recorded sheet with no usable version raises joinPartGone. The layer has no new pending version and the other sheet stays free.",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Tests: functions/test/imagery/join-archive.test.ts, packages/admin/test/layers/rejoin.test.ts."
+        },
+        {
             "id": "S-A65-HAPPY-LAYER-JOIN-AGAIN",
             "behaviour": "A65",
             "area": "admin",

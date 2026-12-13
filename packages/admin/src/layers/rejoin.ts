@@ -1,10 +1,10 @@
 /**
- * The layer editor's Join again flow: opens an editable list of the joined layer's frames (pre-filled from
- * `provenance.usgsParts`) and calls `imagery.join` with `targetLayerId` to queue a new version of the same layer,
- * keeping the published version until the new one is approved.
+ * Join again reads the current join's source parts. USGS frame ids can be edited. Archive joins keep their recorded sheets.
+ * Both requests target the open layer so its published mosaic remains visible until approval.
  */
-import type { ApiErrorCode, LayerDoc } from '@hcm/shared';
+import { FIRESTORE_PATHS, layerVersionReadSchema, type ApiErrorCode, type LayerDoc, type LayerVersionDoc } from '@hcm/shared';
 
+import { readOnce, type ReadAnswer, type ReadFailure } from '../content/read-once.js';
 import type { ContentServices } from '../content/services.js';
 import { CallableFailure } from '../firebase/ports.js';
 import { codeOf } from './deletion.js';
@@ -16,6 +16,7 @@ interface RejoinRefusal {
 
 export interface RejoinState {
     readonly layerId: string;
+    readonly archive?: boolean;
     readonly framesText: string;
     readonly sending: boolean;
     readonly refusal: RejoinRefusal | null;
@@ -24,17 +25,19 @@ export interface RejoinState {
 export interface RejoinTarget {
     readonly id: string;
     readonly parts: readonly string[];
+    readonly currentVersion?: string | undefined;
 }
 
 /** The open joined layer's id and frames, or null. */
 export function rejoinTargetOf(
     editor: { readonly id: string; readonly draft: { readonly base: { readonly data: LayerDoc } | null } } | null,
-): RejoinTarget | null {
-    if (editor === null) {
+    if (!editor?.draft.base) {
+    if (editor === null || editor.draft.base === null) {
         return null;
     }
-    const parts = editor.draft.base?.data.provenance?.usgsParts;
-    return parts === undefined ? null : { id: editor.id, parts };
+    const layer = editor.draft.base.data;
+    const parts = layer.provenance?.usgsParts;
+    return parts === undefined ? null : { id: editor.id, parts, currentVersion: layer.currentVersion };
 }
 
 export interface RejoinIntents {
@@ -64,6 +67,23 @@ function refusalOf(error: unknown): RejoinRefusal {
     return { code };
 }
 
+function readError(failure: ReadFailure | null): ApiErrorCode {
+    if (failure === 'denied') {
+        return 'apiError.notAdmin';
+    }
+    return failure === null ? 'apiError.notFound' : 'apiError.unavailable';
+}
+
+function loadedVersionState(state: RejoinState, version: LayerVersionDoc): RejoinState {
+    const { source } = version;
+    if (source?.kind !== 'join') {
+        return { ...state, sending: false };
+    }
+    const archive = source.parts.every((part) => part.entityId === part.versionId);
+    const framesText = source.parts.map((part) => part.entityId).join('\n');
+    return { ...state, archive, framesText, sending: false };
+}
+
 export class LayerRejoin {
     readonly #services: ContentServices;
     readonly #changed: (state: RejoinState | null) => void;
@@ -79,7 +99,7 @@ export class LayerRejoin {
             openRejoin: () => {
                 const current = target();
                 if (current !== null) {
-                    this.open(current.id, current.parts);
+                    void this.open(current.id, current.parts, current.currentVersion);
                 }
             },
             editRejoin: this.edit.bind(this),
@@ -88,15 +108,45 @@ export class LayerRejoin {
         };
     }
 
-    open(layerId: string, parts: readonly string[]): void {
+    async open(layerId: string, parts: readonly string[], versionId?: string): Promise<void> {
         if (this.#services.readOnly()) {
             return;
         }
-        this.#set({ layerId, framesText: parts.join('\n'), sending: false, refusal: null });
+        const state = { layerId, framesText: parts.join('\n'), sending: versionId !== undefined, refusal: null };
+        this.#set(state);
+        if (versionId !== undefined) {
+            await this.#loadVersion(state, versionId);
+        }
+    }
+
+    async #loadVersion(state: RejoinState, versionId: string): Promise<void> {
+        try {
+            const read = await readOnce(this.#services, FIRESTORE_PATHS.layerVersions(this.#services.cityId), layerVersionReadSchema, {
+                where: [['__name__', '==', versionId]],
+                limit: 1,
+            });
+            if (this.#state === state) {
+                this.#loaded(state, read);
+            }
+        } catch (error) {
+            if (this.#state === state) {
+                this.#failed({ ...state, framesText: '', archive: true }, error);
+            }
+        }
+    }
+
+    #loaded(state: RejoinState, read: ReadAnswer<LayerVersionDoc>): void {
+        const version = read.page?.docs[0]?.data;
+        if (version === undefined) {
+            const code = readError(read.failure);
+            this.#set({ ...state, framesText: '', archive: true, sending: false, refusal: { code } });
+            return;
+        }
+        this.#set(loadedVersionState(state, version));
     }
 
     edit(framesText: string): void {
-        if (this.#state === null || this.#state.sending) {
+        if (this.#state === null || this.#state.sending || this.#state.archive === true) {
             return;
         }
         this.#set({ ...this.#state, framesText, refusal: null });
@@ -125,7 +175,7 @@ export class LayerRejoin {
         try {
             const { versionId } = await this.#services.callables.call('imagery.join', {
                 cityId: this.#services.cityId,
-                entityIds,
+                ...(current.archive === true ? { versionIds: entityIds } : { entityIds }),
                 targetLayerId: current.layerId,
             });
             return this.#succeeded(current.layerId, versionId);

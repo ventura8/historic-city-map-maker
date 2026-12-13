@@ -321,7 +321,9 @@ export class FakeContentStore {
         const inCollection = ([path]: [string, Data]): boolean =>
             query.group === true ? parentOf(path).split('/').at(-1) === collection : parentOf(path) === collection;
         return ordered(
-            [...this.docs.entries()].filter(inCollection).filter(([, data]) => matches(data, query)),
+            [...this.docs.entries()]
+                .filter(inCollection)
+                .filter(([path, data]) => matches({ ...data, __name__: path.split('/').at(-1) }, query)),
             query,
         );
     }

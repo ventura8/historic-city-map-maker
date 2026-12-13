@@ -26,6 +26,8 @@ The local stack (`e2e/stack/`) reuses the mock APIs, the admin and site servers 
 
 Street View scenarios exercise the native link context menu and the new-tab fallback without contacting Google. Viewer search specs intercept Mapbox Geocoding v6 at the network boundary and check that historical results remain selectable after a failed lookup.
 
+The Layers archive rejoin rows cover a replaced sheet and an unavailable sheet. Use a series larger than eight in the admin request test to distinguish the archive and USGS schema limits.
+
 ## Adding or changing a scenario
 
 1. Find the behaviour id (`V..`, `A..`, `P..`) in `behaviours`; a new behaviour gets the next id and a name.
