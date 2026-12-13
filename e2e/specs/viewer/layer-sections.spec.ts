@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '../../support/test.js';
 import { openLayers, openViewer, t, viewer, visibilitySwitch } from '../../support/viewer.js';
+import { hasBottomSheets, toDetent } from '../../tour/sheets.js';
 
 // The e2e city has aerial imagery and no historical maps.
 
@@ -14,7 +15,7 @@ function header(page: Page, name: string) {
 test(
     'All sections start collapsed and the panel remembers the section a visitor expands',
     { tag: ['@S-V03-HAPPY-LAYER-SECTIONS', '@layer-sections-default'] },
-    async ({ page, lang }) => {
+    async ({ page, lang }, testInfo) => {
         await openViewer(page, { lang, hash: '15/44.42700/26.08530' });
         await openLayers(page, lang);
         const sections = viewer(page).locator('hcm-layer-panel [data-section]');
@@ -30,9 +31,20 @@ test(
         await expect(layers).toHaveAttribute('aria-expanded', 'false');
         await expect(visibilitySwitch(page, lang, LAYER_LABEL)).toBeHidden();
 
-        await layers.click();
+        const card = sections.locator('#section-aerial');
+        await layers.press('Enter');
+        await expect(card).toBeVisible();
         await expect(layers).toHaveAttribute('aria-expanded', 'true');
         await expect(visibilitySwitch(page, lang, LAYER_LABEL)).toBeVisible();
+
+        if (['fn-c360-ro', 'fn-l1440-ro'].includes(testInfo.project.name)) {
+            if (hasBottomSheets(page)) {
+                await toDetent(page, lang, 'full');
+            }
+            const section = viewer(page).locator('hcm-layer-panel [data-section="aerial"]');
+            await section.scrollIntoViewIfNeeded();
+            await expect(section).toHaveScreenshot('aerial-section.png');
+        }
 
         await page.reload();
         await openLayers(page, lang);
@@ -59,7 +71,10 @@ test(
 
         await places.click();
         await expect(places).toHaveAttribute('aria-expanded', 'true');
-        await places.click();
+        const card = viewer(page).locator('hcm-layer-panel #section-places');
+        await expect(card).toBeVisible();
+        await places.press('Space');
+        await expect(card).toBeHidden();
         await expect(places).toHaveAttribute('aria-expanded', 'false');
     },
 );

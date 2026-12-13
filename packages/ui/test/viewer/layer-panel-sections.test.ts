@@ -60,6 +60,7 @@ describe('layer panel sections', () => {
         expect(order).toEqual(['pinned', 'places', 'layers', 'aerial']);
         for (const id of ['pinned', 'places', 'layers', 'aerial']) {
             expect(toggle(element, id).getAttribute('aria-expanded')).toBe('false');
+            expect(body(element, id).matches('hcm-card[variant="outlined"]')).toBe(true);
             expect(body(element, id).hidden).toBe(true);
         }
         expect(toggle(element, 'aerial').textContent).toContain('Aerial and satellite photos');

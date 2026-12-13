@@ -27,6 +27,11 @@ export const panelStyles = css`
         font-size: var(--md-sys-typescale-label-large-size);
     }
 
+    /* Keep Reset's 48 px touch target inside the footer while controls scroll past its edge. */
+    hcm-sheet > [slot='actions'] {
+        margin-block-start: 4px;
+    }
+
     .docked > [slot='actions'] {
         margin: 8px 24px;
     }
@@ -55,6 +60,8 @@ export const panelStyles = css`
      * cut by the sheet's edge only (LESSONS 913).
      */
     hcm-sheet[detent='peek'] {
+        /* Fit the handle, title, a control row and the fixed Reset footer. */
+        --hcm-sheet-height: min(14.5rem, 50%);
         --hcm-sheet-scroll-inset: 0px;
         --hcm-sticky-inset: 0px;
         --hcm-section-heading-position: static;

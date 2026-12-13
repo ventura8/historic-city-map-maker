@@ -176,9 +176,10 @@ const VIEWER_STATES = {
         escape: sheetEscape((lang) => t(lang, 'photos.nearYear', { year: '1966' })),
     },
     layers: {
-        title: 'The Layers panel (a bottom sheet at half height, a side sheet or a pane), no scrim: the map beside it stays usable',
+        title: 'The Layers panel shows expanded sections in outlined cards beside the usable map',
         enter: async ({ page, lang }) => {
             await openLayers(page, lang);
+            await expect(viewer(page).locator('hcm-layer-panel #section-pinned')).toBeVisible();
             await mapIdle(page);
         },
     },

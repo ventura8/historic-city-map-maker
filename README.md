@@ -28,7 +28,7 @@ The admin’s Jobs page shows why a local import worker is waiting and whether i
 
 ## Your city
 
-The viewer’s Layers panel can show today’s streets over historical imagery, with street names from zoom 15.
+The viewer’s Layers panel groups its controls in collapsible outlined cards. It can show today’s streets over historical imagery, with street names from zoom 15.
 
 Automatic point suggestions use the city bounds and a margin. [Archive placement](docs/research/M20-import-local.md) describes how the matcher handles distant points.
 

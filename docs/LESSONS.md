@@ -5486,3 +5486,7 @@ recovery, and the worker rebuilds a record that does not parse (`steps/place.py`
 - Cause: glibc's malloc arenas. A thread that finds the heap locked gets an arena of its own; GDAL's two threads got a varying number, and each arena keeps its own free memory. With `MALLOC_ARENA_MAX=1` the same crop held 407-429 MB, loaded or not. The code had not grown.
 - Fix: the probe's environment sets `MALLOC_ARENA_MAX=1` (beside `NUMPY_MADVISE_HUGEPAGE=0`), so the budget measures what the code allocates; the budget stays 520 MB.
 - **A memory budget measures the code, not the allocator: pin the allocator's settings in the probe, and look at the arenas before raising a budget.**
+
+### 916. The Layers footer intercepted controls at the bottom of the sheet (2026-12-13)
+
+The Layers sheet needs 4 px above its Reset button. Its 48 px touch target extends above the 40 px button and can intercept a partially visible slider at the bottom of the scroller. The peek height must also fit the handle, title, a control row and the footer. The phone tour checks both heights.

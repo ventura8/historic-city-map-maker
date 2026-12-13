@@ -5012,7 +5012,7 @@
             "area": "viewer",
             "path": "happy",
             "title": "Every section in the Layers panel starts collapsed",
-            "asserts": "Sections appear in order with aria-expanded false. Opening the aerial section reveals its layer switch and persists across reload.",
+            "asserts": "Sections appear in order with aria-expanded false. Opening the aerial card with Enter reveals its layer switch and persists across reload.",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Owner 2026-11-22. Tests: e2e/specs/viewer/layer-sections.spec.ts, packages/ui/test/viewer/layer-panel-sections.test.ts."
@@ -5023,7 +5023,7 @@
             "area": "viewer",
             "path": "bad",
             "title": "With browser storage blocked the sections start collapsed and still toggle",
-            "asserts": "With localStorage blocked, the Places section starts collapsed and its header opens and closes it.",
+            "asserts": "With localStorage blocked, the Places section starts collapsed and its header opens the card and Space hides it.",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Owner 2026-11-22. Tests: e2e/specs/viewer/layer-sections.spec.ts, packages/ui/test/viewer/layer-panel-sections.test.ts."

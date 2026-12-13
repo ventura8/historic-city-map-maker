@@ -89,7 +89,9 @@ export function renderSection(view: SectionView, body: TemplateResult): Template
                 <hcm-icon name=${view.expanded ? 'expand_less' : 'expand_more'}></hcm-icon>
             </button>
         </h3>
-        <div class="section-body" id=${bodyId} ?hidden=${!view.expanded}>${body}</div>
+        <hcm-card variant="outlined" id=${bodyId} ?hidden=${!view.expanded}>
+            <div class="section-body">${body}</div>
+        </hcm-card>
     </section>`;
 }
 
@@ -134,6 +136,10 @@ export const sectionStyles = css`
         cursor: pointer;
     }
 
+    hcm-card::part(card) {
+        gap: 0;
+    }
+
     .section-body {
         display: flex;
         flex-direction: column;
@@ -144,7 +150,7 @@ export const sectionStyles = css`
         text-align: start;
     }
 
-    .section-body[hidden] {
+    hcm-card[hidden] {
         display: none;
     }
 `;
