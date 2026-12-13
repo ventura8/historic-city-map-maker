@@ -13,6 +13,7 @@ import {
     jobDocSchema,
     layerDocSchema,
     layerVersionDocSchema,
+    rasterMaxZoom,
     type CallableResponse,
     type JoinPart,
     type LayerDoc,
@@ -98,8 +99,11 @@ async function readParts(deps: ArchiveJoinDeps, request: ArchiveJoinRequest): Pr
 }
 
 /** The parts' own largest zoom, within what a join renders. */
-export function maxzoomOf(parts: readonly { readonly version: Pick<LayerVersionDoc, 'output'> }[]): number {
-    const zooms = parts.flatMap(({ version }) => (version.output === undefined ? [] : [version.output.maxzoom]));
+export function maxzoomOf(parts: readonly { readonly version: Pick<LayerVersionDoc, 'output' | 'nativeResolution'> }[]): number {
+    const zooms = parts.flatMap(({ version }) => {
+        const native = rasterMaxZoom(version.nativeResolution?.crsMetresPerPixel ?? Number.NaN);
+        return [native, version.output?.maxzoom].filter((zoom): zoom is number => typeof zoom === 'number');
+    });
     const zoom = zooms.length === 0 ? DEFAULT_MAXZOOM : Math.max(...zooms);
     return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
 }

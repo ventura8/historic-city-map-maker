@@ -4,15 +4,16 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from hcm_pipeline.archive import encoding
 from hcm_pipeline.documents import ScanInfo
-from hcm_pipeline.geo import MercatorBox
+from hcm_pipeline.geo import MercatorBox, zoom_resolution
 from hcm_pipeline.jobs import JobContext
-from hcm_pipeline.join.deepest import deepest_zoom, metres_per_px
+from hcm_pipeline.join.deepest import finest_resolution, metres_per_px
 from hcm_pipeline.join.plan import Part
 from hcm_pipeline.join.warping import Warper
+from hcm_pipeline.steps.export import ExportStep
 
-from tests.fakes.world import PipelineWorld
+from tests.fakes.world import PipelineWorld, dig
+from tests.integration.tiling import grey_warped
 from tests.unit.test_placing_original import GEOREF, regeoref
 
 NODES = ((10.0, 20.0, 1000.0, 2000.0),)
@@ -71,14 +72,16 @@ def test_happy_path_an_archive_join_is_drawn_as_deep_as_its_parts_originals(
     """Scenarios: S-P05-HAPPY-JOIN-ZOOM"""
     ctx, scan = regeoref(world, tmp_path)
     warper, part, said = _warper(ctx, scan, monkeypatch)
-    box = MercatorBox(2_900_000.0, 5_530_000.0, 2_900_500.0, 5_530_500.0)
+    a, b = GEOREF.gcps
+    fine = replace(b, lng=a.lng + 0.0001, lat=a.lat)
+    sheet = replace(part, georef=replace(GEOREF, gcps=(a, fine)))
 
-    zoom = deepest_zoom(ctx, warper, [(part, NODES)], box, 10)
+    pixel = finest_resolution(ctx, warper, [(part, NODES), (sheet, NODES), (part, NODES)], 17)
 
-    found = metres_per_px(warper.full(part, NODES).georef.gcps)
+    found = metres_per_px(warper.full(sheet, NODES).georef.gcps)
     assert found is not None
-    assert zoom == max(10, encoding.scan_zoom(found))
-    assert any("joined to zoom" in line for line in said)
+    assert pixel == found < zoom_resolution(20)
+    assert any("projected metres per pixel" in line for line in said)
 
 
 def test_bad_path_a_join_with_no_original_or_too_few_pairs_keeps_its_zoom(
@@ -87,7 +90,20 @@ def test_bad_path_a_join_with_no_original_or_too_few_pairs_keeps_its_zoom(
     """Scenarios: S-P05-BAD-JOIN-ZOOM"""
     ctx, scan = regeoref(world, tmp_path, keep=False)
     warper, part, _said = _warper(ctx, scan, monkeypatch)
-    assert deepest_zoom(ctx, warper, [(part, NODES)], MercatorBox(0.0, 0.0, 1.0, 1.0), 17) == 17
+    part = replace(part, georef=replace(GEOREF, gcps=GEOREF.gcps[:1]))
+    assert finest_resolution(ctx, warper, [(part, NODES)], 17) == zoom_resolution(17)
     assert metres_per_px(GEOREF.gcps[:1]) is None
     same = replace(GEOREF.gcps[1], x=GEOREF.gcps[0].x, y=GEOREF.gcps[0].y)
     assert metres_per_px((GEOREF.gcps[0], same)) is None
+
+
+def test_happy_path_export_sets_join_maxzoom_from_the_mosaic_pixel(world: PipelineWorld, tmp_path: Path) -> None:
+    """Scenarios: S-P05-HAPPY-JOIN-ZOOM"""
+    ctx, _ = regeoref(world, tmp_path)
+    ctx = replace(ctx, version=replace(ctx.version, origin="join", sensor=None))
+    mosaic = grey_warped(tmp_path / "joined.tif", resolution=0.22)
+    world.gcs.put(ctx.work_file("warped.tif"), mosaic.read_bytes())
+
+    ExportStep().run(ctx)
+
+    assert dig(world.version(), "output", "maxzoom") == 20

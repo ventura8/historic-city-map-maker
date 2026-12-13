@@ -5490,3 +5490,6 @@ recovery, and the worker rebuilds a record that does not parse (`steps/place.py`
 ### 916. The Layers footer intercepted controls at the bottom of the sheet (2026-12-13)
 
 The Layers sheet needs 4 px above its Reset button. Its 48 px touch target extends above the 40 px button and can intercept a partially visible slider at the bottom of the scroller. The peek height must also fit the handle, title, a control row and the footer. The phone tour checks both heights.
+### A whole-city cadastral join lost its finest sheet detail (2026-12-13)
+
+The 1990 1:2000 cadastral join stopped at zoom 17. Taking the median sheet resolution and reducing zoom for the area's estimated tile bytes discarded detail before export. Measure the finest used sheet, reserve scratch for that grid, and composite in bounded blocks. Export derives the tile zoom from the mosaic's projected pixel size using the single-scan rule.

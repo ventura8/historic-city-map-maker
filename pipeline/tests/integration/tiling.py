@@ -18,9 +18,8 @@ TILES_JOB: Final = "tiles-1234abcd"
 ZOOM: Final = 14
 
 
-def grey_warped(path: Path, alpha_value: int = 255) -> Path:
-    """A small warped layer on a z14 grid: a grey band and its alpha, over the middle of the world's city."""
-    resolution = ZOOM0_RESOLUTION_M / 2**ZOOM
+def grey_warped(path: Path, alpha_value: int = 255, resolution: float = ZOOM0_RESOLUTION_M / 2**ZOOM) -> Path:
+    """A small warped layer on a projected grid: a grey band and its alpha, over the middle of the world's city."""
     left, top = to_mercator(26.1, 44.43)
     left, top = left - left % resolution, top - top % resolution
     dataset = driver_of("GTiff").Create(str(path), 600, 600, 2, gdal.GDT_Byte)

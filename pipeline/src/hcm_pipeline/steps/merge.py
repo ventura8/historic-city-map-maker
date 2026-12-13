@@ -22,7 +22,7 @@ from hcm_pipeline.images import UInt8Array, as_uint8
 from hcm_pipeline.jobs import JobContext, StepResult
 from hcm_pipeline.join.canvas import OWNER_ZOOM, TONE_ZOOM, DatasetSource, level_grid, spilled
 from hcm_pipeline.join.compose import Layer, Levels, closes, half_widths, weight_of
-from hcm_pipeline.join.deepest import deepest_zoom
+from hcm_pipeline.join.deepest import finest_resolution
 from hcm_pipeline.join.plan import OWNER_FILE, PLAN_FILE, JoinPlan, Part, PlannedSeam, read_parts, used_parts
 from hcm_pipeline.join.room import needed_to_merge, require_room, scan_sizes, window_px
 from hcm_pipeline.join.seams import pair_boundary
@@ -116,7 +116,9 @@ class MergeStep:
         sizes, window = scan_sizes(ctx, parts), window_px(ctx, plan.box)
         require_room(ctx, needed_to_merge(sizes, window))
         warper = Warper(ctx, plan.box)
-        grid = level_grid(plan.box, self._zoom(ctx, warper, parts, plan))
+        grid = self._grid(ctx, warper, parts, plan)
+        window = grid.width * grid.height
+        require_room(ctx, needed_to_merge(sizes, window))
 
         def warp(index: int) -> Path:
             return warper.rendered(parts[index], plan.parts[index].nodes, grid)
@@ -147,13 +149,15 @@ class MergeStep:
 
         return piece
 
-    def _zoom(self, ctx: JobContext, warper: Warper, parts: Sequence[Part], plan: JoinPlan) -> int:
+    def _grid(self, ctx: JobContext, warper: Warper, parts: Sequence[Part], plan: JoinPlan) -> Grid:
         """A camera's join at its zoom; an archive join as deep as its parts' originals hold (`join/deepest.py`)."""
         params = JoinParams.of(ctx.job.params)
         if params.sensor is not None:
-            return params.maxzoom
+            return level_grid(plan.box, params.maxzoom)
         planned = [(part, entry.nodes) for part, entry in zip(parts, plan.parts, strict=True)]
-        return deepest_zoom(ctx, warper, planned, plan.box, params.maxzoom)
+        box = plan.box
+        pixel = finest_resolution(ctx, warper, planned, params.maxzoom)
+        return Grid(box.left, box.top, pixel, round(box.width / pixel), round(box.height / pixel))
 
     def _tick(self, ctx: JobContext, done: float) -> None:
         ctx.flags.progress_within(done)

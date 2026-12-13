@@ -212,6 +212,13 @@ describe('imagery.join: archive maps', () => {
 });
 
 describe('maxzoomOf', () => {
+    it('happyPath_aFineSheetDeterminesTheJoinZoomEvenWhenItsTilesStoppedAt17', () => {
+        const version = archiveMap('sheet', '1990');
+        const nativeResolution = { crsMetresPerPixel: 0.16, metresPerPixel: 0.11, width: 800, height: 900, measuredAt: version.createdAt };
+        const output = { ...goldenOutput(), maxzoom: 17 };
+        expect(maxzoomOf([{ version: { output } }, { version: { output, nativeResolution } }])).toBe(20);
+    });
+
     it('happyPath_noOutputUsesTheDefaultAndExtremesClamp', () => {
         expect(maxzoomOf([{ version: {} }, { version: {} }])).toBe(17);
         expect(maxzoomOf([{ version: { output: { ...goldenOutput(), maxzoom: 4 } } }])).toBe(10);
