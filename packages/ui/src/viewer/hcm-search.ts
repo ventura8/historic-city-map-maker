@@ -317,7 +317,7 @@ export class HcmSearch extends LitElement {
         }
         const title = translate(this.locale, 'search.today');
         return html`<div role="group" aria-label=${title}>
-            <div>${title}</div>
+            <div aria-hidden="true">${title}</div>
             ${this.#places.map((place, index) => this.#renderResult(place, offset + index))}
         </div>`;
     }

@@ -176,6 +176,7 @@ describe('<hcm-search>: places of today and stray keys', () => {
             await el.updateComplete;
             const group = shadowQuery(el, '[role="group"]');
             expect(group.getAttribute('aria-label')).toBe('Places today');
+            expect(group.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
             const options = [...el.renderRoot.querySelectorAll('[role="option"]')];
             expect(options).toHaveLength(manifestCount + 1);
             expect(options.at(-1)?.id, 'the place is numbered after the manifest results').toBe(
