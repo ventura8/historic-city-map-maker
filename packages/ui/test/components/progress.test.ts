@@ -50,14 +50,18 @@ describe('<hcm-loading-indicator>', () => {
         );
 
         await expect.element(page.getByRole('progressbar', { name: 'Se încarcă harta' })).toBeVisible();
-        expect(getComputedStyle(shadowPart(indicator, '.shape')).animationName).toBe('morph');
+        expect(getComputedStyle(shadowPart(indicator, '.shape')).animationName).toBe('turn');
+        const outlines = shadowPart(indicator, 'animate').getAttribute('values')?.split(';') ?? [];
+        expect(new Set(outlines).size).toBe(7);
+        expect(outlines.at(-1)).toBe(outlines[0]);
+        expect(new Set(outlines.map((path) => path.replace(/[.\d ]/g, ''))).size).toBe(1);
         expect(await axeViolations(indicator)).toEqual([]);
     });
 
     it('happyPath_containedSitsOnADisc', async () => {
         const indicator = await fixture<HcmLoadingIndicator>(html`<hcm-loading-indicator contained label="Wait"></hcm-loading-indicator>`);
 
-        expect(shadowPart(indicator, '.shape').offsetWidth).toBe(32);
+        expect(getComputedStyle(shadowPart(indicator, '.shape')).width).toBe('32px');
     });
 });
 

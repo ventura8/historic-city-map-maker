@@ -1635,7 +1635,7 @@
             "area": "viewer",
             "path": "bad",
             "title": "Slow Storage shows a skeleton, then a timeout message",
-            "asserts": "slow Storage -> skeleton with a visible loading indicator named viewer.loading, then a localized timeout message",
+            "asserts": "slow Storage -> skeleton with a visible loading indicator named viewer.loading that rotates or pulses as a circle under reduced motion, then a localized timeout message",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Milestone M1."

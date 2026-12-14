@@ -57,14 +57,11 @@ describe('the scan pane within its memory budget', () => {
         // Every bitmap the page decodes and every one it closes: what is live is the difference.
         const live = new Set<ImageBitmap>();
         const sizes: number[] = [];
-        /** Each bitmap with its decoded bytes, read while it is open (a closed bitmap's size is 0). */
-        const made: [ImageBitmap, number][] = [];
         const native = globalThis.createImageBitmap.bind(globalThis);
         vi.spyOn(globalThis, 'createImageBitmap').mockImplementation(async (...args: Parameters<typeof native>) => {
             const bitmap = await native(...args);
             live.add(bitmap);
             sizes.push(bitmap.width * bitmap.height);
-            made.push([bitmap, bitmap.width * bitmap.height * 4]);
             return bitmap;
         });
         const closed = vi.spyOn(ImageBitmap.prototype, 'close');
@@ -73,7 +70,6 @@ describe('the scan pane within its memory budget', () => {
             const gone = new Set<unknown>(closed.mock.contexts);
             return [...live].filter((bitmap) => !gone.has(bitmap));
         };
-        const liveBytes = (): number => made.reduce((sum, [bitmap, bytes]) => sum + (open().includes(bitmap) ? bytes : 0), 0);
 
         // A laptop's half window: 960 × 600 CSS px; the preview is a quarter of the scan (4,096 px long).
         const element = await mount<HcmScanViewer>(
@@ -105,10 +101,14 @@ describe('the scan pane within its memory budget', () => {
         ] as const) {
             for (let x = 480; x < WIDTH; x += 900) {
                 element.follow = { centre: { x, y }, scale };
-                await updated(element);
+                await element.updateComplete;
                 await settle();
-                most = Math.max(most, liveBytes());
-                expect(open().length).toBeLessThanOrEqual(SCAN_TILES_KEPT);
+                const decoded = open();
+                most = Math.max(
+                    most,
+                    decoded.reduce((sum, bitmap) => sum + bitmap.width * bitmap.height * 4, 0),
+                );
+                expect(decoded.length).toBeLessThanOrEqual(SCAN_TILES_KEPT);
             }
         }
 

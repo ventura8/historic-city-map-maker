@@ -1,6 +1,6 @@
 import { axeViolations } from '@hcm/test-support/axe';
 import { html } from 'lit';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import type { CrashesIntentsPort, CrashesViewState } from '../../../src/admin/crashes/crashes-port.js';
@@ -27,9 +27,22 @@ describe('<hcm-crashes-list-page>', () => {
         const crashes = new FakeArea<CrashesViewState, CrashesIntentsPort>(crashesState({}));
         const { element } = await page('crashes', crashes, { params: ['statistics'] });
 
-        await vi.waitFor(() => {
-            expect(deepAll(element, '[data-statistics-numbers]')).toHaveLength(1);
-        });
+        const sections = element.shadowRoot;
+        if (sections === null) {
+            throw new Error('The crashes page has no shadow root');
+        }
+        if (!sections.querySelector('[data-statistics-numbers]')) {
+            await new Promise<void>((resolve) => {
+                const observer = new MutationObserver(() => {
+                    if (sections.querySelector('[data-statistics-numbers]')) {
+                        observer.disconnect();
+                        resolve();
+                    }
+                });
+                observer.observe(sections, { childList: true, subtree: true });
+            });
+        }
+        expect(deepAll(element, '[data-statistics-numbers]')).toHaveLength(1);
         expect(deepAll(element, '[data-statistics-crashes]')).toHaveLength(1);
         crashes.set({ status: 'loading' });
         await updated(element);

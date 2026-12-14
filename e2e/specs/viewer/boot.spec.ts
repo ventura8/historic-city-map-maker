@@ -148,6 +148,14 @@ test('A slow manifest shows the loading skeleton, then a localized timeout', { t
     await expect(skeleton).toBeVisible();
     // UX review: the skeleton's progress bar had no width and never showed; the loading indicator must be seen.
     await expect(skeleton.getByRole('progressbar', { name: t(lang, 'viewer.loading') })).toBeVisible();
+    const indicator = skeleton.getByRole('progressbar');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(indicator).toHaveCSS('animation-name', 'turn');
+    await expect(indicator.locator('path')).toBeVisible();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(indicator).toHaveCSS('animation-name', 'pulse');
+    await expect(indicator.locator('path')).toBeHidden();
+    await expect(indicator.locator('circle')).toBeVisible();
     await expect.poll(() => held.length).toBe(1);
     await page.clock.runFor(15_000);
 

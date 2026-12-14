@@ -1,14 +1,15 @@
 import { LitElement, css, html, type TemplateResult } from 'lit';
 
 import { defineOnce } from './internal.js';
+import { LOADING_SHAPES } from './loading-shapes.js';
 import { baseStyles } from './styles.js';
 
 export const HCM_LOADING_INDICATOR_TAG = 'hcm-loading-indicator';
 
 /**
  * The M3 Expressive loading indicator: a 38 px shape that morphs and turns inside a 48 px box, for waits shorter than
- * a few seconds (the viewer's boot). Web has no official shape morph yet, so the morph is drawn with animated corner
- * radii; under reduced motion it only pulses. `contained` puts it on a primary-container disc (over the map).
+ * a few seconds (the viewer's boot). Seven rounded SVG outlines morph as the indicator turns; under reduced motion it only pulses.
+ * `contained` puts it on a primary-container disc (over the map).
  * `role="progressbar"` without a value, named by `label`.
  */
 export class HcmLoadingIndicator extends LitElement {
@@ -35,40 +36,23 @@ export class HcmLoadingIndicator extends LitElement {
             .shape {
                 width: 38px;
                 height: 38px;
-                background: var(--md-sys-color-primary);
-                animation: morph 2.4s var(--md-sys-motion-spring-default-spatial-easing) infinite;
+                fill: var(--md-sys-color-primary);
+                animation: turn 4.2s linear infinite;
             }
 
             :host([contained]) .shape {
                 width: 32px;
                 height: 32px;
-                background: var(--md-sys-color-on-primary-container);
+                fill: var(--md-sys-color-on-primary-container);
             }
 
-            @keyframes morph {
-                0% {
-                    border-radius: 50%;
-                    transform: rotate(0deg) scale(0.9);
-                }
+            circle {
+                display: none;
+            }
 
-                25% {
-                    border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
-                    transform: rotate(90deg) scale(1);
-                }
-
-                50% {
-                    border-radius: 22%;
-                    transform: rotate(180deg) scale(0.85);
-                }
-
-                75% {
-                    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-                    transform: rotate(270deg) scale(1);
-                }
-
-                100% {
-                    border-radius: 50%;
-                    transform: rotate(360deg) scale(0.9);
+            @keyframes turn {
+                to {
+                    transform: rotate(1turn);
                 }
             }
 
@@ -80,14 +64,22 @@ export class HcmLoadingIndicator extends LitElement {
 
             @media (prefers-reduced-motion: reduce) {
                 .shape {
-                    border-radius: 50%;
                     animation: pulse 2s linear infinite;
+                }
+
+                path {
+                    display: none;
+                }
+
+                circle {
+                    display: inline;
                 }
             }
 
             @media (forced-colors: active) {
-                .shape {
-                    background: Highlight;
+                :host .shape,
+                :host([contained]) .shape {
+                    fill: Highlight;
                 }
             }
         `,
@@ -103,7 +95,12 @@ export class HcmLoadingIndicator extends LitElement {
     }
 
     override render(): TemplateResult {
-        return html`<div class="shape" part="indicator" role="progressbar" aria-label=${this.label}></div>`;
+        return html`<svg class="shape" part="indicator" viewBox="0 0 40 40" role="progressbar" aria-label=${this.label}>
+            <path d=${LOADING_SHAPES[0]}>
+                <animate attributeName="d" values=${LOADING_SHAPES.join(';')} dur="4.2s" repeatCount="indefinite"></animate>
+            </path>
+            <circle cx="20" cy="20" r="20"></circle>
+        </svg>`;
     }
 }
 
