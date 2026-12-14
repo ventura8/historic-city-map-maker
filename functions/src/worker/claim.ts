@@ -23,7 +23,8 @@ import { IMAGERY_WRITER } from '../imagery/records.js';
 import type { Ports } from '../ports/index.js';
 import { archiveHere, archiveOf, copyFor } from './archive-host.js';
 import { reviewHolderWaits } from './archive-wait.js';
-import { diskWordOf, freeSpaceOf, goneArchivesOf, jobStatesOf, releaseOrphan, withDisk, type DiskWord } from './cleanup.js';
+import { diskWordOf, freeSpaceOf, goneArchivesOf, jobStatesOf, releaseOrphan, type DiskWord } from './cleanup.js';
+import { seen } from './claim-seen.js';
 import { activePause, afterCommand, isWorkerPaused, pauseAnswer } from './pause-state.js';
 import { filmHere } from './film-host.js';
 import { at, leaseOwnerOf, requireGreen, requireWorker, type WorkerCall } from './holder.js';
@@ -32,7 +33,7 @@ import { imageState, paired } from './pairing.js';
 import { removalOrder, reportRemoval } from './removal.js';
 import { recordShort, roomFor, shortOf } from './room.js';
 import { markQuietWait, ownerQuiet } from './quiet-wait.js';
-import { profileAnswer, withoutSettled } from './wanted-profile.js';
+import { profileAnswer } from './wanted-profile.js';
 import { weightFits } from './weight.js';
 
 export type ClaimDeps = Pick<Ports, 'documents' | 'clock' | 'log' | 'jobs'>;
@@ -69,6 +70,7 @@ type Archives = readonly string[] | undefined;
  */
 type Claim = WorkerCall &
     DiskWord & {
+        readonly version: string | undefined;
         readonly runs: Runs;
         readonly films: Films;
         readonly archives: Archives;
@@ -156,20 +158,6 @@ function claimed(job: JobDoc, call: WorkerCall, now: Date): JobDoc {
         updatedBy: IMAGERY_WRITER,
         updatedAt: at(now),
     };
-}
-
-/** The worker's document as last seen now: busy with `jobId`, or idle; its share and its disk as the claim said them. */
-function seen(
-    worker: WorkerDoc,
-    call: WorkerCall & DiskWord & { readonly share?: WorkerShare; readonly profileSeen?: string },
-    now: Date,
-    jobId?: string,
-): WorkerDoc {
-    const state = jobId === undefined ? { state: 'idle' as const } : { state: 'busy' as const, jobId };
-    const share = call.share === undefined ? {} : { share: call.share };
-    const previous = withoutSettled(omit(worker, ['jobId', 'autoHold', 'share', 'roomShort']), call.profileSeen);
-    const base = { ...previous, ...share, ...state, lastSeenAt: at(now), updatedBy: call.uid, updatedAt: at(now) };
-    return withDisk(base, call, now);
 }
 
 /** The first of the city's claimable jobs this worker takes, or null. */
@@ -279,6 +267,7 @@ async function workerClaim(
     await requireGreen(deps.documents);
     const claim: Claim = {
         ...call,
+        version: request.version,
         runs: request.types,
         films: request.films,
         archives: request.archives,
@@ -341,7 +330,7 @@ async function answerFor(
 function recordClaim(deps: ClaimDeps, claim: Claim, now: Date, outdated: boolean): Promise<{ worker: WorkerDoc; held: HoldBack | null }> {
     return deps.documents.transaction(async (transaction) => {
         const current = afterCommand(await requireWorker(transaction, claim), claim.pause, now);
-        const worker = seen(current, claim, now);
+        const worker = seen({ ...current, version: claim.version ?? current.version }, claim, now);
         const held = outdated ? null : await holdBack(deps.documents, claim, worker, now);
         const films = held === null && !outdated ? filmsOf(claim.films) : {};
         const next = { ...worker, outdated, ...films, ...automaticHold(held === 'yielded', claim.share) };

@@ -23409,7 +23409,7 @@
             "area": "admin",
             "path": "happy",
             "title": "After Update the map, the computer's card compares the worker with the new installed release",
-            "asserts": "the panel open while the worker restarts on a new release: the worker's document says the new version -> setup.status is asked again and the card's installed digest is the new one; Versions says the worker matches the installed release",
+            "asserts": "the panel open while the worker restarts on a new release: the worker's document says the new version -> setup.status is asked again and the card's installed digest is the new one; Versions says the worker matches the installed release; the next heartbeat restores the running version on Jobs",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "The beta.2 deploy, 2026-12-02: after Update the map Setup's Your computer card still compared the worker with the old release while Jobs showed beta.2; the installed digest was read once when the panel opened. Tests: e2e/admin/specs/imagery/worker-run.spec.ts, packages/admin/test/worker/feed.test.ts, packages/ui/test/admin/worker/worker.test.ts."
@@ -23420,7 +23420,7 @@
             "area": "admin",
             "path": "bad",
             "title": "A worker seen again on the same release does not ask for the installed release again",
-            "asserts": "a heartbeat or claim that only moves lastSeenAt -> no second setup.status call; the card keeps its installed digest",
+            "asserts": "a heartbeat or claim that only moves lastSeenAt -> no second setup.status call; the card keeps its installed digest when the reported version stays the same",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "The beta.2 deploy, 2026-12-02: after Update the map Setup's Your computer card still compared the worker with the old release while Jobs showed beta.2; the installed digest was read once when the panel opened. Tests: e2e/admin/specs/imagery/worker-run.spec.ts, packages/admin/test/worker/feed.test.ts, packages/ui/test/admin/worker/worker.test.ts."
@@ -23970,7 +23970,7 @@
             "area": "admin",
             "path": "happy",
             "title": "A worker busy with a long step stays connected",
-            "asserts": "a run's heartbeat (lease.until through worker.step) -> the worker's lastSeenAt is the server's now, so the admin never says No computer connected and new jobs keep going to the computer; a write without the lease leaves lastSeenAt as it was",
+            "asserts": "a run's heartbeat (lease.until through worker.step) -> the worker record takes the reported version and server time, so the admin never says No computer connected and new jobs keep going to the computer; a heartbeat without a version keeps the last reported version; a write without the lease leaves lastSeenAt as it was",
             "tier": "functions",
             "status": "exists",
             "notes": "Live 2026-11-12 (harti.zip and the local worker, track/workerfix). Tests: functions/test/worker/step.test.ts."

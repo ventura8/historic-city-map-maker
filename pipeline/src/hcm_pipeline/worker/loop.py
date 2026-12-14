@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from types import FrameType
 from typing import Final, Protocol
 
+from hcm_pipeline import __version__
 from hcm_pipeline.contract import Errors
 from hcm_pipeline.joblog import scrub
 from hcm_pipeline.jobs import LeaseLostError, RunStoppedError
@@ -295,6 +296,7 @@ class WorkerLoop:
         share = self.share()
         said: dict[str, object] = {} if share is None else {"share": share}
         claim: dict[str, object] = {**self._ids, "types": list(RUN_JOB_TYPES), "archives": self.archives()[:CLAIM_ARCHIVES_MAX], **said}
+        claim["version"] = __version__
         claim["films"] = self.films()[:CLAIM_ARCHIVES_MAX]
         claim.update({"shares": True} if self.shares else {})
         claim.update(self.claim_extra())

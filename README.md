@@ -26,6 +26,8 @@ Viewer search finds historical map entries and present-day streets and places wi
 
 Dated lists in the admin and viewer use the capture date, then the year, then the range end. They show the newest first and place undated entries last, alphabetically. The photo editor pins Mapbox Standard and Current satellite imagery above saved layers.
 
+Jobs shows the pipeline version reported by each computer on its latest idle poll or job heartbeat. Older workers keep their last reported version.
+
 The admin’s Jobs page shows why a local import worker is waiting and whether it resumes automatically. On Linux, the hardware governor reads each processor’s own thermal limit (`temp*_crit`, counting it hot 2 °C below that limit, never below 95 °C), and the **This computer** card shows the processor temperature and limit when heat slows the worker. A brief temperature spike leaves the profile in place; two consecutive hot readings step it down. Timeouts show how long the step ran and how long the governor paused it. See [local worker pauses](docs/research/M7-local-worker.md#automatic-holds-on-jobs).
 
 ## Your city

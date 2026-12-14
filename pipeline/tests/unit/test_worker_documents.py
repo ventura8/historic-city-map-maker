@@ -5,6 +5,7 @@ from collections.abc import Mapping
 
 import httpx
 import pytest
+from hcm_pipeline import __version__
 from hcm_pipeline.model import Timestamp
 from hcm_pipeline.store import DELETE, StoreContentionError
 from hcm_pipeline.worker.api import WorkerApi
@@ -66,6 +67,7 @@ def test_heartbeat_reports_thermal_hold_and_recovery() -> None:
         share = {"profile": profile, "why": why, "threads": 2, "cores": 8, "memoryMb": 4096}
         documents.share = share.copy
         documents.update(JOB, {"lease.until": Timestamp(10, 0)})
+        assert server.requests[-1]["version"] == __version__
         assert server.requests[-1]["share"] == share
 
 

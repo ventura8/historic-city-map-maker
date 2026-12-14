@@ -5504,3 +5504,7 @@ The archive replacement picker cached by version ID and listed only candidates. 
 ### 917. A fixed camera zoom could hide scan detail (2026-12-13)
 
 Single scans use the native EPSG:3857 pixel size from the GDAL warp probe to choose the tile grid. Export reads the finished grid and records its deepest zoom in the version output. Functions carries that zoom into the published layer.
+
+### 918. Jobs kept showing the worker version from sign-in
+
+Idle polls and job lease renewals refreshed the worker record that Jobs watches, but only sign-in recorded the running version. Both heartbeat paths now send the image release and store it alongside the last-seen time.

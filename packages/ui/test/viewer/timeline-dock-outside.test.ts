@@ -36,7 +36,7 @@ async function opened(): Promise<Mounted> {
     shadowQuery(timelineOf(mounted), '.track').dispatchEvent(new PointerEvent('pointerdown', { ...at, cancelable: true }));
     window.dispatchEvent(new PointerEvent('pointerup', at));
     await vi.waitFor(() => {
-        expect(part(mounted, 'hcm-date-menu').shadowRoot?.querySelector('.scrim')).not.toBeNull();
+        expect(shadowQuery(part(mounted, 'hcm-date-menu'), '.scrim')).toBeInstanceOf(HTMLElement);
     });
     return mounted;
 }
@@ -57,7 +57,7 @@ function centre(element: Element): { x: number; y: number } {
 
 describe('<hcm-map-viewer>: a press outside an open date menu (V68)', () => {
     beforeEach(async () => {
-        await page.viewport(EXPANDED.width, EXPANDED.height);
+        await page.viewport(1280, 900);
     });
 
     afterEach(() => {
@@ -70,7 +70,7 @@ describe('<hcm-map-viewer>: a press outside an open date menu (V68)', () => {
         const index = timeline.stops.indexOf(1977);
         const other = shadowQuery(timeline, `.stop:nth-child(${String(index + 1)})`);
 
-        await pressScrim(mounted, { x: centre(other).x, y: centre(shadowQuery(timeline, '.thumb')).y });
+        await pressScrim(mounted, centre(other));
 
         expect(mounted.element.shadowRoot?.querySelector('hcm-date-menu')?.anchor ?? null).toBeNull();
         expect(mounted.store.callsOf('setYear')).toEqual([[1977]]);

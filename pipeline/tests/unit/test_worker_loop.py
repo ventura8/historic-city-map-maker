@@ -8,6 +8,7 @@ from collections.abc import Callable
 
 import httpx
 import pytest
+from hcm_pipeline import __version__
 from hcm_pipeline.contract import Errors
 from hcm_pipeline.jobs import LeaseLostError
 from hcm_pipeline.model import RUN_JOB_TYPES
@@ -135,6 +136,7 @@ def test_happy_path_a_claim_names_only_the_job_types_this_image_runs() -> None:
     assert loop.run_once() is Pass.IDLE
     (name, data), *_rest = server.calls
     assert name == "worker-claim"
+    assert data["version"] == __version__
     assert data["types"] == list(RUN_JOB_TYPES)
 
 

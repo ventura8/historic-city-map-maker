@@ -175,8 +175,11 @@ async function installRelease(emulators: Emulators, workerPath: string, installe
 }
 
 async function installAnother(emulators: Emulators, city: string, pipeline: Readonly<Record<string, unknown>>, card: Locator) {
-    const ids = Object.keys(await emulators.collection(`cities/${city}/workers`)).filter((id) => id !== 'choice');
-    const workerPath = `cities/${city}/workers/${ids[0] ?? ''}`;
+    const workers = await emulators.collection(`cities/${city}/workers`);
+    const workerId = Object.keys(workers).find((id) => id !== 'choice') ?? '';
+    const workerPath = `cities/${city}/workers/${workerId}`;
+    const runningVersion = workers[workerId]?.['version'];
+    expect(typeof runningVersion).toBe('string');
     const shown = card.locator('[data-versions-worker]');
     await installRelease(emulators, workerPath, { ...pipeline, release: '1.0.1', image: `sha256:${'e'.repeat(64)}` }, '1.0.1');
     await expect(shown).toHaveAttribute('data-versions-worker', 'old', { timeout: FUNCTIONS_TIMEOUT_MS });
@@ -187,6 +190,11 @@ async function installAnother(emulators: Emulators, city: string, pipeline: Read
     await emulators.updateFields(workerPath, { lastSeenAt: new Date() }, ['lastSeenAt']);
     await expect(shown).toHaveAttribute('data-versions-worker', 'current');
     await emulators.updateFields('setup/status', { install: { pipeline } }, ['install']);
+    // The real worker's next heartbeat repairs the stale release while Jobs is still open.
+    const panel = card.page().locator('hcm-worker-panel');
+    await expect(panel.locator('[data-worker-version], [data-outdated]')).toContainText(String(runningVersion), {
+        timeout: FUNCTIONS_TIMEOUT_MS * 2,
+    });
 }
 
 test(

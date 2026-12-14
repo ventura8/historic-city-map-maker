@@ -213,7 +213,7 @@ async function workerStep(deps: StepDeps, caller: VerifiedCaller, request: Reque
 }
 
 async function update(deps: StepDeps, call: WorkerCall, jobId: string, op: Extract<Op, { op: 'update' }>): Promise<Response> {
-    const context = { call, jobId, now: deps.clock.now(), red: await guardIsRed(deps.documents), share: op.share };
+    const context = { call, jobId, now: deps.clock.now(), red: await guardIsRed(deps.documents), share: op.share, version: op.version };
     const answer = await updateDocument(deps.documents, context, op);
     if (answer.ok && op.share?.profile === 'paused') {
         deps.log.info('worker heartbeat reports a pause', { workerId: call.workerId, cityId: call.cityId, jobId, reason: op.share.why });

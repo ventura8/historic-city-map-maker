@@ -88,7 +88,7 @@ describe('worker.claim', () => {
     it('happyPath_aWorkerClaimsTheOldestDueLocalJob @S-A62-HAPPY-CLAIM', async () => {
         const world = await queuedWorld();
 
-        await expect(claim(world)).resolves.toEqual({ job: { jobId: 'j-old' } });
+        await expect(callAs(world, claimFunction, { workerId: WORKER, version: '2.0.0' })).resolves.toEqual({ job: { jobId: 'j-old' } });
 
         const job = await readJob(world, 'j-old');
         expect(job).toMatchObject({
@@ -101,7 +101,7 @@ describe('worker.claim', () => {
         });
         expect(job).not.toHaveProperty('machine');
         expect(job).not.toHaveProperty('waitReason');
-        await expect(readWorker(world)).resolves.toMatchObject({ state: 'busy', jobId: 'j-old', lastSeenAt: at(NOW) });
+        await expect(readWorker(world)).resolves.toMatchObject({ state: 'busy', jobId: 'j-old', version: '2.0.0', lastSeenAt: at(NOW) });
     });
 
     it('happyPath_anotherWorkerGetsTheNextOneAndThenThereIsNone @S-A62-HAPPY-CLAIM', async () => {

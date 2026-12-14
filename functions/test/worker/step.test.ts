@@ -229,9 +229,12 @@ describe('worker.step update', () => {
     it('happyPath_aHeartbeatSaysTheWorkerIsAliveWhileAStepRuns_live20261112 @S-A62-HAPPY-BUSY-SEEN', async () => {
         const world = await held();
 
-        await expect(update(world, JOB_PATH, { 'lease.until': minutes(1), progress: 0.4 })).resolves.toEqual({ ok: true });
+        const beat = { op: 'update', path: JOB_PATH, fields: { 'lease.until': minutes(1) } };
+        await expect(step(world, { ...beat, version: '2.0.0' })).resolves.toEqual({ ok: true });
+        expect((await readWorker(world))?.version).toBe('2.0.0');
+        await expect(step(world, beat)).resolves.toEqual({ ok: true });
 
-        expect(await readWorker(world)).toMatchObject({ state: 'busy', jobId: JOB, lastSeenAt: at(NOW) });
+        expect(await readWorker(world)).toMatchObject({ state: 'busy', jobId: JOB, version: '2.0.0', lastSeenAt: at(NOW) });
     });
 
     it('a running import reports a heat pause and the following heartbeat clears it', async () => {

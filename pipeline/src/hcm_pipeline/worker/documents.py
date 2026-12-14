@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Final
 
+from hcm_pipeline import __version__
 from hcm_pipeline.model import Record, Timestamp, convert_tree
 from hcm_pipeline.store import DELETE, TRANSACTION_ATTEMPTS, Change, StoreContentionError
 from hcm_pipeline.worker.api import STEP, WorkerApi
@@ -85,6 +86,7 @@ class ApiDocumentStore:
     def _write(self, path: str, fields: Mapping[str, object], update_time: str | None) -> bool:
         request: dict[str, object] = {"op": "update", "path": path, "fields": to_api(fields)}
         if "lease.until" in fields:
+            request["version"] = __version__
             request.update(self._heartbeat_share())
         if update_time is not None:
             request["ifUpdateTime"] = update_time

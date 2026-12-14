@@ -60,6 +60,7 @@ export interface UpdateContext {
     readonly jobId: string;
     readonly now: Date;
     readonly red: boolean;
+    readonly version?: string | undefined;
     readonly share?: WorkerShare | undefined;
 }
 
@@ -266,7 +267,7 @@ function changesFor(request: UpdateRequest): FieldChange[] {
 
 function heartbeatWorker(worker: WorkerDoc, context: UpdateContext): WorkerDoc {
     const { now, share } = context;
-    const seen = { ...worker, lastSeenAt: at(now) };
+    const seen = { ...worker, version: context.version ?? worker.version, lastSeenAt: at(now) };
     return share === undefined ? seen : { ...omit(seen, ['autoHold']), share, ...automaticHold(share.profile === 'paused', share) };
 }
 

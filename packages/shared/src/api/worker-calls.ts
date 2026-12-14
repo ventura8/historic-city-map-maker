@@ -108,6 +108,7 @@ export const workerPauseCommandSchema = z.discriminatedUnion('action', [
 export type WorkerPauseCommand = z.infer<typeof workerPauseCommandSchema>;
 
 export const workerClaimRequestSchema = z.strictObject({
+    version: versionSchema.optional(),
     cityId: cityIdSchema,
     workerId: workerIdSchema,
     pause: workerPauseCommandSchema.optional(),
@@ -220,6 +221,7 @@ export const workerStepOpSchema = z.discriminatedUnion('op', [
         path: documentPathSchema,
         fields: fieldsSchema,
         ifUpdateTime: updateTimeSchema.optional(),
+        version: versionSchema.optional(),
         share: workerShareSchema.optional(),
     }),
     z.strictObject({ op: z.literal('create'), path: documentPathSchema, data: fieldsSchema }),

@@ -51,7 +51,7 @@ export interface WorkerSeen {
     readonly seenAt: string;
     readonly jobId: string | null;
     readonly lastJob: { readonly id: string; readonly outcome: 'done' | 'failed'; readonly at: string } | null;
-    /** The pipeline version it runs, as it said in `worker.hello` (the owner's request of 2026-11-13: say which). */
+    /** The pipeline version it runs, from its latest heartbeat or sign-in (the owner's request of 2026-11-13: say which). */
     readonly version: string;
     /** Its image is no longer the installed pipeline's: it takes no job until the command is run again. */
     readonly outdated: boolean;
