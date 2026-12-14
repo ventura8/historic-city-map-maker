@@ -352,6 +352,8 @@ test(
         await detail(page).getByRole('button', { name: reject, exact: true }).click();
         await page.locator('hcm-dialog[open]').getByRole('button', { name: reject, exact: true }).click();
         await expect(versionState(page, lang, 'adminContent.imagery.version.rejected')).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+        await expect(approveOf(page, lang)).toHaveCount(0);
+        await expect(detail(page).getByRole('button', { name: imageryText(lang, 'adminContent.imagery.deleteVersion') })).toBeVisible();
         const [part] = await partsOf(imagery, join);
         expect((await imagery.version(part?.versionId ?? ''))?.['state']).toBe('awaiting_approval');
         const scene = await adminWorld.emulators.document(`cities/${imagery.city}/usgsScenes/${F039}`);

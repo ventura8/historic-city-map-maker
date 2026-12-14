@@ -75,8 +75,7 @@ const QUESTIONS = {
         confirm: 'adminContent.imagery.confirm.payConfirm',
     },
     cancel: { headline: 'adminContent.jobs.cancelConfirm', body: 'adminContent.jobs.cancelBody', confirm: 'adminContent.jobs.cancel' },
-    // M18 item 5: a frame waiting for its points is deleted with the same words as at every other stage, by `imagery.reject`
-    // as well (its job is cancelled and the version reads Deleted, never Cancelled).
+    // Reject also ends a frame waiting for control points.
     drop: {
         headline: 'adminContent.imagery.confirm.reject',
         body: 'adminContent.imagery.confirm.dismissBody',

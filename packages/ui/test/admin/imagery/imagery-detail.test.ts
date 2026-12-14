@@ -207,7 +207,7 @@ describe('<hcm-imagery-page>: a version', () => {
     it('happyPath_rejectAndCancelAskFirst', async () => {
         const { element, area } = await imageryPage(imageryState({ detail: VERSION, version: versionPage() }));
 
-        click(button(element, 'Delete'));
+        click(button(element, 'Reject'));
         await confirm(element);
         click(button(element, 'Cancel'));
         await updated(element);
@@ -566,8 +566,8 @@ describe('<hcm-imagery-page>: an upload and its version', () => {
         expect(app.named('navigate')).toEqual(['navigate {"id":"imagery","params":["version","up1"]}']);
         expect(versionItem().id).toBe('job-1966');
     });
-    // M18 item 5 (docs/research/M18-improvements.md): one Delete and one question for an image at every stage.
-    it('happyPath_aFrameWaitingForPointsIsDeletedWithTheSameWordsAsEveryStage @S-A33-HAPPY-ONE-DELETE', async () => {
+    // M18 item 5 (docs/research/M18-improvements.md): confirm before rejecting a waiting frame.
+    it('happyPath_aFrameWaitingForPointsCanBeRejected @S-A33-HAPPY-ONE-DELETE', async () => {
         const waiting = jobView({ status: 'awaiting_gcps', waitReason: 'gcps', finished: false });
         const { element, area } = await imageryPage(
             imageryState({
@@ -576,22 +576,22 @@ describe('<hcm-imagery-page>: an upload and its version', () => {
             }),
         );
 
-        click(button(element, 'Delete'));
+        click(button(element, 'Reject'));
         await updated(element);
         const dialog = deep(element, 'hcm-confirm-dialog') as HTMLElement & { headline: string; confirmLabel: string };
-        expect([dialog.headline, dialog.confirmLabel]).toEqual(['Delete this image?', 'Delete']);
+        expect([dialog.headline, dialog.confirmLabel]).toEqual(['Reject this version?', 'Reject']);
         await confirm(element);
 
-        // Review of M18 item 5: deleted by imagery.reject as at every stage, so the version then reads Deleted, not Cancelled.
+        // Reject ends the job and retains the version.
         expect(calls(area)).toEqual(['reject']);
         expect(deepAll(element, 'hcm-button').some((found) => found.textContent.includes('Cancel job'))).toBe(false);
     });
 
-    it('happyPath_waitingForApprovalAndStoppedAtTheGuardTheSameDeleteAndQuestion @S-A33-HAPPY-ONE-DELETE', async () => {
+    it('happyPath_waitingForApprovalAndStoppedAtTheGuardBothOfferReject @S-A33-HAPPY-ONE-DELETE', async () => {
         const guard = { verdict: 'over' as const, available: 0.5, overageUsd: 2, choice: null, deferUntil: null };
         const { element, area } = await imageryPage(imageryState({ detail: VERSION, version: versionPage() }));
         const asked = async (): Promise<readonly string[]> => {
-            click(button(element, 'Delete'));
+            click(button(element, 'Reject'));
             await updated(element);
             const dialog = deep(element, 'hcm-confirm-dialog') as HTMLElement & { headline: string; confirmLabel: string };
             const words = [dialog.headline, dialog.confirmLabel];
@@ -605,8 +605,8 @@ describe('<hcm-imagery-page>: an upload and its version', () => {
         const atTheGuard = await asked();
 
         expect([waiting, atTheGuard]).toEqual([
-            ['Delete this image?', 'Delete'],
-            ['Delete this image?', 'Delete'],
+            ['Reject this version?', 'Reject'],
+            ['Reject this version?', 'Reject'],
         ]);
         expect(calls(area)).toEqual(['reject', 'reject']);
     });

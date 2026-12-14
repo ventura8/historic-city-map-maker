@@ -20,8 +20,8 @@ test.use({ persona: 'owner', mapOwner: 'owner' });
 
 const SCENE = 'DS1035-1057DA023';
 
-/** The version's Delete (M18 item 5: one word at every stage). */
-function deleteButton(page: Page, lang: 'ro' | 'en') {
+/** Reject the recalibrated version. */
+function rejectButton(page: Page, lang: 'ro' | 'en') {
     return detail(page).getByRole('button', { name: imageryText(lang, 'adminContent.imagery.reject'), exact: true });
 }
 
@@ -63,8 +63,8 @@ test(
         await expect.poll(async () => (await imagery.version(current))?.['state']).toBe('cancelled');
         await expectStateSound(page, adminVisit('imagery.version-recalibrated', lang));
 
-        // The merge of M16 with M18 item 5: the waiting version it replaced is gone, so Delete asks as for any image.
-        await deleteButton(page, lang).click();
+        // The replaced version was waiting, so Reject uses the ordinary confirmation.
+        await rejectButton(page, lang).click();
         const question = page.locator('hcm-dialog[open]');
         await expect(question).toContainText(imageryText(lang, 'adminContent.imagery.confirm.reject'));
         await expect(question).not.toContainText(imageryText(lang, 'adminContent.imagery.confirm.rejectRecalibrationBody'));
@@ -107,7 +107,7 @@ test(
 );
 
 test(
-    'Delete on a recalibration of a published layer asks about the new fit, and the published version stays',
+    'Reject on a recalibration of a published layer asks about the new fit, and the published version stays',
     { tag: '@S-A89-HAPPY-DELETE-NEW-FIT' },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
         test.setTimeout(420_000);
@@ -126,7 +126,7 @@ test(
             timeout: FUNCTIONS_TIMEOUT_MS,
         });
 
-        await deleteButton(page, lang).click();
+        await rejectButton(page, lang).click();
         const question = page.locator('hcm-dialog[open]');
         await expect(question).toContainText(imageryText(lang, 'adminContent.imagery.confirm.rejectRecalibration'));
         await expect(question).toContainText(imageryText(lang, 'adminContent.imagery.confirm.rejectRecalibrationBody'));

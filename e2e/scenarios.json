@@ -15994,8 +15994,8 @@
             "behaviour": "A65",
             "area": "admin",
             "path": "bad",
-            "title": "Rejecting a join gives its frames back",
-            "asserts": "Reject -> only the join ends: its frames wait for approval, their scenes stay imported, and Join frames is on again",
+            "title": "A rejected join cannot publish",
+            "asserts": "Reject -> the join remains rejected, Approve disappears, Delete this version is available, and its frames can join again.",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "M8 (docs/research/M8-join-interfaces.md §8). Test: e2e/admin/specs/imagery/join.spec.ts, functions/test/imagery/join*.test.ts."
@@ -19668,8 +19668,8 @@
             "behaviour": "A33",
             "area": "admin",
             "path": "happy",
-            "title": "An image is deleted with one word and one question at every stage",
-            "asserts": "waiting for points, waiting for approval, approved but stopped at the guard -> the button says Delete and the dialog Delete this image? with Delete, each by imagery.reject, so the version then reads Deleted (never Cancelled); failed -> one Delete this version (imagery.deleteVersion, S-A125), never a second Delete; published (Layers) -> Delete this image? (its name)",
+            "title": "Reject keeps a waiting version in history",
+            "asserts": "Waiting for points, approval or the guard -> Reject asks first and keeps the rejected version. Delete this version permanently removes a finished version.",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "M18 (docs/research/M18-improvements.md item 5, the owner 2026-11-08); review of 2026-11-08: the waiting frame was cancelled (Cancelled) and the guard offered no Delete. Tests: e2e/admin/specs/imagery/import.spec.ts (failed), packages/ui/test/admin/imagery/imagery-detail.test.ts (waiting for points, approval, guard), packages/ui/test/admin/layers/layers-page.test.ts (published)."
@@ -20405,8 +20405,8 @@
             "behaviour": "A89",
             "area": "admin",
             "path": "happy",
-            "title": "Delete on a recalibration of a published layer asks about the new fit, and the published version stays",
-            "asserts": "a recalibration whose current version is published -> Delete (the one word of M18 item 5) -> Delete this new fit? Only the new fit goes; the published version stays on the map. -> imagery.reject of the new version only -> the notice The new fit was deleted; the published version stays.",
+            "title": "Rejecting a new fit keeps the published version",
+            "asserts": "Reject confirms which fit will remain on the map and retains the new fit in history.",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "The merge of track/recal (M16) with track/improve (M18 item 5), 2026-11-08. Tests: e2e/admin/specs/imagery/recalibrate.spec.ts, packages/ui/test/admin/imagery/recalibrate.test.ts, packages/admin/test/imagery/recalibrate.test.ts."
@@ -20416,8 +20416,8 @@
             "behaviour": "A89",
             "area": "admin",
             "path": "bad",
-            "title": "A recalibration of a version that was waiting is deleted as any image, since its base was replaced",
-            "asserts": "a recalibration whose base was waiting for approval (cancelled once the new one rendered) -> Delete -> Delete this image? with Delete, imagery.reject, the notice The image was deleted.; never a promise that a published version stays",
+            "title": "A waiting base has no published version",
+            "asserts": "Rejecting a recalibration of a waiting base shows the ordinary rejection question.",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "The merge of track/recal (M16) with track/improve (M18 item 5), 2026-11-08. Tests: e2e/admin/specs/imagery/recalibrate.spec.ts (the refine of a waiting version), packages/ui/test/admin/imagery/recalibrate.test.ts, packages/admin/test/imagery/recalibrate.test.ts."

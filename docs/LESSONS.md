@@ -5518,3 +5518,7 @@ The date editor scenarios seeded a published layer without rights. The editor's 
 Version `jn-mxm420t1` was refused with 114 GB free because the merge priced two full city grids. Keep the finest sheet resolution, open one sheet as a warped VRT for each pass, and read its windows while its source is still staged. Budget the compressed mosaic and pending pieces using the compressed source sizes. The multi-part fixture compares every output band with the reference compositor and checks peak scratch against the compressed output.
 
 The stitched preview test timed out while uploading its reference image to the loopback GCS fake. Route storage and Overpass requests directly to their WSGI fakes when checking preview dimensions. The local matcher test generated separate timestamped archives for the mock download and its pin. Hash and serve the same bytes.
+
+### 918. The approval card called rejection deletion
+
+The approval card said Delete even though its callable retained the version. Check the decision label, confirmation, and resulting status together. A rejected join stays in history, refuses approval, and releases its frames for another join.

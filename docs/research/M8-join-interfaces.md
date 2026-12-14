@@ -4,6 +4,8 @@ The source: the owner, 2026-11-06. A KH-9 panoramic frame often holds only part 
 
 **Status (2026-11-06):** every workstream built on synthetic frames and the emulators; no real frame has been joined, and rehearsal D3 (§10) still has to calibrate every seam threshold. §1 to §10 are the design; where the code differs, §11 to §17 hold.
 
+Reject keeps the layer version in history and prevents publication. Rejecting a join makes its frames available for another join. **Delete this version** permanently removes the finished version.
+
 ## 1. Decisions and evidence
 
 | Topic | Decision | Why (checked in code or a probe) |

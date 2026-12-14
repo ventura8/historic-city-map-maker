@@ -158,3 +158,5 @@ For the local replacement picker, seed city workers with a host and include a re
 For the layer crop, project pointer positions again after the map enlarges or scrolls. Exercise the midpoint and vertex gestures on the selected polygon and check that clicks outside the published bounds leave its corner count intact.
 
 Layers → **Join again** reads the current join version’s ordered source parts. Archive sheets use the `versionIds` request with the mosaic’s `targetLayerId`. USGS frames use `entityIds`. Cover a sheet replaced on its original layer and a target layer that now contains the mosaic itself.
+
+When testing an imagery decision, check its visible label and the stored version. Reject retains history and releases the frames of a join. Delete this version removes the record.

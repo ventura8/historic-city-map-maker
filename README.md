@@ -30,6 +30,8 @@ Jobs shows the pipeline version reported by each computer on its latest idle pol
 
 The admin’s Jobs page shows why a local import worker is waiting and whether it resumes automatically. On Linux, the hardware governor reads each processor’s own thermal limit (`temp*_crit`, counting it hot 2 °C below that limit, never below 95 °C), and the **This computer** card shows the processor temperature and limit when heat slows the worker. A brief temperature spike leaves the profile in place; two consecutive hot readings step it down. Timeouts show how long the step ran and how long the governor paused it. See [local worker pauses](docs/research/M7-local-worker.md#automatic-holds-on-jobs).
 
+Reject keeps the layer version in history and prevents publication. Rejecting a join makes its frames available for another join. **Delete this version** permanently removes the finished version.
+
 ## Your city
 
 The viewer’s Layers panel groups its controls in collapsible outlined cards. It can show today’s streets over historical imagery, with street names from zoom 15.

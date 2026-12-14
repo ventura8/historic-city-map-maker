@@ -144,11 +144,11 @@ function pairsText(locale: UiLocale, version: VersionViewPort): TemplateResult {
 }
 
 /**
- * Delete this image? (`imagery.reject`): waiting for approval, and (M18 item 5) approved but stopped at the guard. A recalibration of a
+ * Reject this version? (`imagery.reject`): waiting for approval, and (M18 item 5) approved but stopped at the guard. A recalibration of a
  * published version (M16) asks about the new fit: the published one stays. One of a waiting version asks as any image does, since that
  * version was cancelled once the new one was rendered.
  */
-function deleteButton(context: ImageryContext, page: VersionPagePort, version: VersionViewPort): TemplateResult {
+function rejectButton(context: ImageryContext, page: VersionPagePort, version: VersionViewPort): TemplateResult {
     const question = version.recalibration !== null && page.current?.state === 'published' ? 'rejectRecalibration' : 'reject';
     return html`<hcm-button
         variant="outlined"
@@ -314,7 +314,7 @@ function rightsBlock(context: ImageryContext, page: VersionPagePort, version: Ve
 function decision(context: ImageryContext, page: VersionPagePort, version: VersionViewPort): TemplateResult {
     return html`${licenceField(context, page, version)} ${rightsBlock(context, page, version)}
         ${lazyLowResolution(context, version, busy(context, page))}
-        <div class="actions">${approveButton(context, page, version)} ${deleteButton(context, page, version)}</div>`;
+        <div class="actions">${approveButton(context, page, version)} ${rejectButton(context, page, version)}</div>`;
 }
 
 /** The guard's verdict when it stopped the publish (null: within, or not checked yet). */
@@ -353,7 +353,7 @@ export function approvalCard(context: ImageryContext, page: VersionPagePort, ver
             guard === null
                 ? decision(context, page, version)
                 : html`${lazyMapboxChoices(context, (chunk) => chunk.guarded(context, page, guard, version))}
-                      <div class="actions">${deleteButton(context, page, version)}</div>`
+                      <div class="actions">${rejectButton(context, page, version)}</div>`
         }
     </section>`;
 }

@@ -396,7 +396,7 @@ function cancel(shown: Shown): TemplateResult {
     if (job === null) {
         return html``;
     }
-    // M18 item 5: a frame waiting for its points is deleted as at every other stage (`drop`: Delete this image?).
+    // A frame waiting for points can be rejected.
     const waiting = job.status === 'awaiting_gcps';
     const label = waiting ? 'adminContent.imagery.reject' : 'adminContent.jobs.cancel';
     const off = cancelOff(shown, job);

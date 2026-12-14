@@ -210,7 +210,7 @@ describe('<hcm-imagery-page>: why only a small picture', () => {
         expect(await noteOf('published', false)).toContain('No full detail will be made');
         expect(await noteOf('superseded', false)).toContain('No full detail will be made');
         expect(await noteOf('approved', true)).toContain('No full detail will be made');
-        expect(await noteOf('rejected', false)).toContain('went when it was deleted');
+        expect(await noteOf('rejected', false)).toContain('small preview is available');
     });
 
     it('badPath_tilesGoneForGoodSayWhyWithNoTryAgain @S-A74-BAD-REFUSED', async () => {

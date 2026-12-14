@@ -295,6 +295,9 @@ describe('a frame a live join holds', () => {
             state: 'rejected',
         });
 
+        const approval = await failureOf(approveFunction(() => world.deps).run(adminCall({ cityId: CITY, versionId: JOIN })));
+        expect(approval.details).toMatchObject({ code: 'apiError.imagery.versionState' });
+        expect(await readVersion(world, JOIN)).toMatchObject({ state: 'rejected' });
         expect(await readVersion(world, 'v-f039')).toMatchObject({ state: 'awaiting_approval', partOf: JOIN });
         expect((await readJob(world, 'v-f040'))?.status).toBe('awaiting_approval');
         const scene = world.deps.documents.peek(FIRESTORE_PATHS.usgsScene(CITY, F039)) as { status: string; layerId: string };
