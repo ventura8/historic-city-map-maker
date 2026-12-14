@@ -12,112 +12,48 @@
  * the landscape rail) hides while it shows, for that page only. A notice with an action (an editor's Undo) shows it in
  * the snackbar.
  */
-import { DEFAULT_LOCALE, directionOf, translate, type AdminShellKey, type UiLocale, type ThemeTokens } from '@hcm/shared';
+import { DEFAULT_LOCALE, directionOf, translate, type UiLocale, type ThemeTokens } from '@hcm/shared';
 import { LitElement, html, type TemplateResult } from 'lit';
 
 import type { ConsentDecision } from '../../components/consent-banner.js';
-import { WindowClassController, type WindowSize } from '../../layout/window-class.js';
+import { WindowClassController } from '../../layout/window-class.js';
 import { applyTheme, type ThemeMode } from '../../theme/apply.js';
-import { BASELINE_THEME } from '../../theme/baseline.js';
-import { accentTokens, type AccentChoice } from '../../theme/device-accent.js';
-import type { WindowClass } from '../../theme/tokens.js';
-import type { AdminAppPort, AdminAuthStatePort, AdminRouteIdPort, AdminStatePort } from '../admin-port.js';
-import { welcomeName, welcomeOf } from '../auth/hcm-sign-in.js';
+import type { AccentChoice } from '../../theme/device-accent.js';
+import type { AdminAppPort, AdminRouteIdPort, AdminStatePort } from '../admin-port.js';
+import { welcomeName } from '../auth/hcm-sign-in.js';
 import type { PageChrome } from '../editing/hcm-list-detail.js';
 import { EMPTY } from './empty.js';
 import type { HcmAccountMenu } from './hcm-account-menu.js';
 import { cityTitle } from './hcm-city-menu.js';
-import { contentText, noticeOf, noticeText, pageLanguage, shellLanguage, shellText } from './text.js';
-import type { AdminNavVariant } from './hcm-admin-nav.js';
+import { contentText, noticeOf, noticeText, pageLanguage, shellText } from './text.js';
 import { paintRoot, unpaintRoot } from './root-surface.js';
 import { releaseBanner, revokedBanner } from './shell-banners.js';
 import { shellStyles } from './shell-styles.js';
+import {
+    loadingText,
+    pageName,
+    SCREENS,
+    shellLayout,
+    shownTokens,
+    themeTokensOf,
+    type Screen,
+    type ShellLayout,
+} from './shell-presentation.js';
+
+export { shellLayout, shownTokens, themeTokensOf, type ShellLayout } from './shell-presentation.js';
 
 export const HCM_ADMIN_SHELL_TAG = 'hcm-admin-shell';
-
-/** How the shell lays out a window: its navigation, and whether it has a top app bar. */
-export interface ShellLayout {
-    readonly nav: AdminNavVariant;
-    readonly topBar: boolean;
-}
-
-const NAV_BY_WIDTH: Readonly<Record<WindowClass, AdminNavVariant>> = {
-    compact: 'bar',
-    medium: 'rail',
-    expanded: 'rail',
-    large: 'expanded',
-    'extra-large': 'expanded',
-};
-
-/** §1.2: a landscape phone (compact height) gets the rail and no top bar; otherwise the width decides. */
-export function shellLayout(size: Pick<WindowSize, 'widthClass' | 'heightClass'>): ShellLayout {
-    return size.heightClass === 'compact' ? { nav: 'rail', topBar: false } : { nav: NAV_BY_WIDTH[size.widthClass], topBar: true };
-}
-
-type Screen = 'loading' | 'signIn' | 'claim' | 'join' | 'blocked' | 'visitor' | 'shell';
-
-const SCREENS: Readonly<Record<AdminAuthStatePort, Screen>> = {
-    starting: 'loading',
-    probing: 'loading',
-    signingIn: 'loading',
-    claiming: 'loading',
-    signedOut: 'signIn',
-    claimPending: 'claim',
-    joinPending: 'join',
-    configMissing: 'blocked',
-    notOwner: 'blocked',
-    notAdmin: 'blocked',
-    backendDown: 'blocked',
-    contributeClosed: 'blocked',
-    bootstrap: 'shell',
-    admin: 'shell',
-    visitor: 'visitor',
-};
-
-/** What the loading indicator says the admin waits for (anything else: "Loading"). */
-const LOADING_TEXTS: Readonly<Partial<Record<AdminAuthStatePort, AdminShellKey>>> = {
-    signingIn: 'adminShell.auth.signingIn',
-    claiming: 'adminShell.auth.claiming',
-};
-
-/** M13 §3: what a contributor waits for on the Contribute page: never the owner's check with Google. */
-const CONTRIBUTOR_LOADING_TEXTS: Readonly<Partial<Record<AdminAuthStatePort, AdminShellKey>>> = {
-    signingIn: 'adminShell.auth.signingIn',
-};
-
-function loadingText(state: AdminStatePort): string {
-    const texts = welcomeOf(state) === null ? LOADING_TEXTS : CONTRIBUTOR_LOADING_TEXTS;
-    return shellText(state.locale, texts[state.auth] ?? 'adminShell.loading');
-}
-
-/** The theme shown: Settings' live preview, else the city's, else the kit's baseline. */
-export function themeTokensOf(state: AdminStatePort): ThemeTokens {
-    return state.theme.preview ?? state.theme.city ?? BASELINE_THEME;
-}
-
-/**
- * The tokens the shell wears: `themeTokensOf` in the device's accent unless the admin chose the map's colours
- * (`theme/device-accent.ts`, the viewer's rule); Settings' live preview always shows the seed's own colours.
- */
-export function shownTokens(state: AdminStatePort, doc: Document): ThemeTokens {
-    const tokens = themeTokensOf(state);
-    return state.theme.preview === null ? accentTokens(tokens, state.theme.accent ?? 'device', doc) : tokens;
-}
-
-/** The open page's name: its navigation label (the top bar's title, or the hidden heading without a top bar). */
-function pageName(state: AdminStatePort): TemplateResult {
-    const key: AdminShellKey = `adminShell.nav.${state.route.id}`;
-    return html`<span lang=${shellLanguage(state.locale, key)}>${shellText(state.locale, key)}</span>`;
-}
 
 export class HcmAdminShell extends LitElement {
     static override readonly properties = {
         app: { attribute: false },
         state: { state: true },
+        railExpanded: { state: true },
     };
 
     static override readonly styles = shellStyles;
 
+    declare railExpanded: boolean;
     declare app: AdminAppPort | null;
     declare state: AdminStatePort | null;
     readonly #size = new WindowClassController(this, {
@@ -138,6 +74,7 @@ export class HcmAdminShell extends LitElement {
 
     constructor() {
         super();
+        this.railExpanded = false;
         this.app = null;
         this.state = null;
         this.addEventListener('hcm-chrome', (event) => {
@@ -305,16 +242,27 @@ export class HcmAdminShell extends LitElement {
         if (this.#hidesNav(state, layout)) {
             return EMPTY;
         }
+        const toggleable = layout.nav === 'rail' && layout.topBar;
         return html`<hcm-admin-nav
             .destinations=${state.destinations}
             .current=${state.route.id}
-            .variant=${layout.nav}
+            .variant=${this.#navVariant(layout, toggleable)}
+            .toggleable=${toggleable}
+            @hcm-toggle-rail=${this.#toggleRail}
             .locale=${state.locale}
             .unread=${state.unread ?? null}
             data-layout-check="nav"
         >
             ${layout.topBar ? EMPTY : html`<hcm-account-menu slot="foot" .app=${this.app} .state=${state} cities></hcm-account-menu>`}
         </hcm-admin-nav>`;
+    }
+
+    #navVariant(layout: ShellLayout, toggleable: boolean): ShellLayout['nav'] {
+        return toggleable && this.railExpanded ? 'expanded' : layout.nav;
+    }
+
+    #toggleRail(): void {
+        this.railExpanded = !this.railExpanded;
     }
 
     #frame(state: AdminStatePort): TemplateResult {

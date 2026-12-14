@@ -10055,7 +10055,7 @@
             "area": "admin",
             "path": "happy",
             "title": "The navigation follows the window class",
-            "asserts": "compact: navigation bar with Setup, Photos, Places, Layers and More; medium and expanded: collapsed rail; large: expanded rail; the active route is marked and survives a reload",
+            "asserts": "compact: navigation bar with Setup, Photos, Places, Layers and More; medium and expanded: the rail expands and collapses on request; large: expanded rail; the active route is marked and survives a reload",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Milestone M2b (docs/research/M2b-interfaces.md §5)."
@@ -10077,7 +10077,7 @@
             "area": "admin",
             "path": "bad",
             "title": "A landscape phone gets a rail instead of the bar",
-            "asserts": "915 x 412 (compact height) -> the collapsed rail instead of the bar; no floating control overlaps and none leaves the screen",
+            "asserts": "915 x 412 (compact height) -> collapsed rail without an expansion control; no floating control overlaps and none leaves the screen",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Milestone M2b (docs/research/M2b-interfaces.md §5)."

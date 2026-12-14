@@ -83,6 +83,8 @@ describe('<hcm-admin-nav>', () => {
 
         const labels = deepAll(nav, 'nav > .item .label');
         expect(labels.map((label) => label.textContent.trim())).toEqual(['Configurare', 'Fotografii', 'Locuri', 'Straturi', 'Mai mult']);
+        expect(deep(nav, 'nav').getBoundingClientRect().height).toBe(64);
+        expect(labels.every((label) => Number.parseFloat(getComputedStyle(label).fontSize) >= 11)).toBe(true);
         expect(labels.flatMap((label) => brokenWords(label))).toEqual([]);
     });
 

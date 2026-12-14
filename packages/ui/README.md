@@ -12,7 +12,7 @@ The viewer's own elements live in `src/viewer/` (engine-ui workstream) and are n
 carries no admin element or text. `defineAdminElements()` registers them; `defineSetupElements()` the Setup pages.
 
 - **Shell** (`src/admin/shell/`): `hcm-admin-shell` (layout per window class through `shellLayout`: a navigation bar on
-  compact windows, a rail from medium, the expanded rail from large, a rail with the account button at its foot and no
+  compact windows (64 px plus the safe area), a rail with an expand/collapse button on medium and expanded windows, the expanded rail from large, a rail with the account button at its foot and no
   top bar on a landscape phone; an app shell as tall as the window where only the page scrolls, so nothing scrolls under
   the bars; the start-up banner, the page and the snackbar docked below it in `<main>`, as is every panel; the city's
   theme), `hcm-admin-nav` (bar, rail and expanded rail from one list; a rail taller than the window scrolls, a long

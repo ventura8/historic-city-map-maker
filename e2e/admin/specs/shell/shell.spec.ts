@@ -57,6 +57,11 @@ test(
         await page.setViewportSize({ width: 768, height: 1024 });
         await expect.poll(() => railWidth(page)).toBeGreaterThan(0);
         const collapsed = await railWidth(page);
+        const navigation = translateAdminShell(lang, 'adminShell.nav.label');
+        await nav(page).getByRole('button', { name: navigation, exact: true, expanded: false }).click();
+        await expect.poll(() => railWidth(page)).toBe(240);
+        await nav(page).getByRole('button', { name: navigation, exact: true, expanded: true }).click();
+        await expect.poll(() => railWidth(page)).toBe(collapsed);
         await page.setViewportSize({ width: 1024, height: 768 });
         await expect.poll(() => railWidth(page)).toBe(collapsed);
         await page.setViewportSize({ width: 1440, height: 900 });
@@ -82,6 +87,9 @@ test(
 
         await expect.poll(() => railWidth(page)).toBeGreaterThan(0);
         await expect(nav(page).getByRole('link', { name: translateAdminShell(lang, 'adminShell.nav.photos'), exact: true })).toBeVisible();
+        await expect(nav(page).getByRole('button', { name: translateAdminShell(lang, 'adminShell.nav.label'), exact: true })).toHaveCount(
+            0,
+        );
         await expectStateSound(page, adminVisit('photos.empty', lang));
     },
 );

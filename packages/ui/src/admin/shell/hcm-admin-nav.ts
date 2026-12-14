@@ -37,6 +37,7 @@ export class HcmAdminNav extends LitElement {
         unread: { attribute: false },
         locale: { type: String },
         moreOpen: { state: true },
+        toggleable: { type: Boolean },
     };
 
     static override readonly styles = [
@@ -56,7 +57,7 @@ export class HcmAdminNav extends LitElement {
 
             :host([variant='bar']) nav {
                 justify-content: space-around;
-                min-block-size: 80px;
+                min-block-size: calc(64px + env(safe-area-inset-bottom));
                 padding-block-end: env(safe-area-inset-bottom);
             }
 
@@ -67,6 +68,8 @@ export class HcmAdminNav extends LitElement {
                 padding-block: 12px;
                 padding-inline-start: env(safe-area-inset-left);
                 overflow-y: auto;
+                transition: inline-size var(--md-sys-motion-spring-default-spatial-duration)
+                    var(--md-sys-motion-spring-default-spatial-easing);
             }
 
             :host([variant='rail']) nav {
@@ -129,21 +132,27 @@ export class HcmAdminNav extends LitElement {
                 overflow-wrap: anywhere;
             }
 
-            /*
-             * At 320 px a fifth of the bar is 64 px, a few pixels short of "Configurare" at 12 px (the M2e review): below
-             * about 70 px the label follows its item's width, 10.9 px at 64 px, so its words stay whole.
-             */
             :host([variant='bar']) .label {
-                font-size: min(var(--md-sys-typescale-label-medium-size, 0.75rem), 17cqi);
+                font-size: clamp(
+                    var(--md-sys-typescale-label-small-size, 0.6875rem),
+                    17cqi,
+                    var(--md-sys-typescale-label-medium-size, 0.75rem)
+                );
             }
 
             .indicator {
                 flex: none;
                 display: grid;
                 place-items: center;
-                inline-size: 56px;
+                inline-size: 32px;
+                transition: inline-size var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
                 block-size: 32px;
                 border-radius: var(--md-sys-shape-corner-full, 16px);
+            }
+
+            .item[aria-current='page'] .indicator,
+            .item[data-active] .indicator {
+                inline-size: 56px;
             }
 
             :host([variant='expanded']) .indicator {
@@ -155,6 +164,7 @@ export class HcmAdminNav extends LitElement {
             }
 
             .item[aria-current='page'] .indicator,
+            .item[data-active] .indicator,
             :host([variant='expanded']) .item[aria-current='page'] {
                 background: var(--md-sys-color-secondary-container, Highlight);
                 color: var(--md-sys-color-on-secondary-container, HighlightText);
@@ -213,6 +223,7 @@ export class HcmAdminNav extends LitElement {
     declare variant: AdminNavVariant;
     declare locale: UiLocale;
     declare moreOpen: boolean;
+    declare toggleable: boolean;
     /** M4: the signed-in admin's unread notifications, shown on the Notifications item (null: unknown or none). */
     declare unread: number | null;
 
@@ -222,6 +233,7 @@ export class HcmAdminNav extends LitElement {
         this.current = 'setup';
         this.variant = 'rail';
         this.locale = DEFAULT_LOCALE;
+        this.toggleable = false;
         this.moreOpen = false;
         this.unread = null;
     }
@@ -230,13 +242,28 @@ export class HcmAdminNav extends LitElement {
         const label = shellText(this.locale, 'adminShell.nav.label');
         if (this.variant !== 'bar') {
             return html`<nav aria-label=${label}>
-                ${this.destinations.map((destination) => this.#item(destination))}
+                ${this.toggleable ? this.#toggle() : EMPTY} ${this.destinations.map((destination) => this.#item(destination))}
                 <div class="foot"><slot name="foot"></slot></div>
             </nav>`;
         }
         const own = this.destinations.filter((destination) => destination.compact);
         const more = this.destinations.filter((destination) => !destination.compact);
         return html`<nav aria-label=${label}>${own.map((destination) => this.#item(destination))} ${this.#more(more)}</nav>`;
+    }
+
+    #toggle(): TemplateResult {
+        const expanded = this.variant === 'expanded';
+        const label = shellText(this.locale, 'adminShell.nav.label');
+        return html`<button
+            class="item"
+            type="button"
+            aria-expanded=${String(expanded)}
+            aria-label=${label}
+            title=${label}
+            @click=${() => this.dispatchEvent(new Event('hcm-toggle-rail'))}
+        >
+            <hcm-icon name=${expanded ? 'chevron_left' : 'menu'}></hcm-icon>
+        </button>`;
     }
 
     #item(destination: AdminDestinationPort): TemplateResult {
@@ -276,7 +303,14 @@ export class HcmAdminNav extends LitElement {
         const close = (): void => {
             this.moreOpen = false;
         };
-        return html`<button class="item" type="button" aria-haspopup="dialog" aria-expanded=${String(this.moreOpen)} @click=${open}>
+        return html`<button
+                class="item"
+                type="button"
+                ?data-active=${current}
+                aria-haspopup="dialog"
+                aria-expanded=${String(this.moreOpen)}
+                @click=${open}
+            >
                 <span class="indicator"><hcm-icon name="menu" ?filled=${current}></hcm-icon></span>
                 <span class="label">${label}</span>
                 ${more.some((destination) => destination.id === 'inbox') ? this.#badge() : EMPTY}
