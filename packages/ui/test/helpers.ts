@@ -90,7 +90,7 @@ export function release(target: Element, key: string): void {
 }
 
 /** `#rrggbb` of a computed opaque colour (`rgb(r, g, b)`), for `contrastRatio`. */
-function hexOf(colour: string): string {
+export function hexOf(colour: string): string {
     const channels = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(colour);
     if (channels === null) {
         throw new Error(`not an rgb() colour: ${colour}`);

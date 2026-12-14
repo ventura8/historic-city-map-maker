@@ -9,6 +9,8 @@ import { adminBase } from '../../../src/admin/shell/admin-styles.js';
 import { deepActiveElement } from '../../../src/components/focus.js';
 import { applyTheme, clearTheme } from '../../../src/theme/apply.js';
 import { BASELINE_THEME } from '../../../src/theme/baseline.js';
+import { contrastRatio } from '../../../src/theme/dynamic-color.js';
+import { hexOf, shadowPart } from '../../helpers.js';
 
 class RingProbe extends LitElement {
     static override readonly styles = [
@@ -25,7 +27,8 @@ class RingProbe extends LitElement {
 
     override render(): TemplateResult {
         return html`<a id="plain" href="#plain">Plain</a>
-            <div class="alert"><a id="inside" href="#inside">Inside the alert</a></div>`;
+            <div class="alert"><a id="inside" href="#inside">Inside the alert</a></div>
+            <label>Year <input placeholder="YYYY" /></label>`;
     }
 }
 
@@ -40,9 +43,9 @@ afterEach(() => {
     clearTheme(document.documentElement);
 });
 
-/** The probe, themed with the kit's baseline in the light scheme. */
-async function probe(): Promise<RingProbe> {
-    applyTheme(document.documentElement, BASELINE_THEME, 'light', false);
+/** The probe, themed with the kit's baseline in the requested scheme. */
+async function probe(mode: 'light' | 'dark' = 'light'): Promise<RingProbe> {
+    applyTheme(document.documentElement, BASELINE_THEME, mode, false);
     const element = document.body.appendChild(document.createElement(TAG) as RingProbe);
     hosts.push(element);
     await element.updateComplete;
@@ -71,6 +74,13 @@ describe('adminBase', () => {
         if (customElements.get(TAG) === undefined) {
             customElements.define(TAG, RingProbe);
         }
+    });
+
+    it.each(['light', 'dark'] as const)('field hints have readable contrast in %s mode', async (mode) => {
+        const element = await probe(mode);
+        const hint = getComputedStyle(shadowPart(element, 'input'), '::placeholder');
+        expect(hint.opacity).toBe('1');
+        expect(contrastRatio(hexOf(hint.color), hexOf(getComputedStyle(element).backgroundColor))).toBeGreaterThanOrEqual(4.5);
     });
 
     it('happyPath_theRingIsSecondaryOnTheSurface', async () => {

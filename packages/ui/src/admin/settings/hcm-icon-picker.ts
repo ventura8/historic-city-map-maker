@@ -145,8 +145,8 @@ export class HcmIconPicker extends LitElement {
 
 /** How many radios one row of the grid holds (the rows are told apart by their top edge). */
 function columnsOf(radios: readonly HTMLElement[]): number {
-    const rows = new Set(radios.map((radio) => radio.offsetTop)).size;
-    return Math.max(1, Math.round(radios.length / Math.max(1, rows)));
+    const firstRow = radios[0]?.offsetTop;
+    return radios.filter((radio) => radio.offsetTop === firstRow).length;
 }
 
 export function defineHcmIconPicker(registry: CustomElementRegistry = customElements): void {

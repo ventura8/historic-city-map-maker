@@ -33,6 +33,11 @@ export const adminBase = css`
         }
     }
 
+    input::placeholder {
+        color: var(--md-sys-color-on-surface-variant, CanvasText);
+        opacity: 1;
+    }
+
     h1,
     h2,
     p {

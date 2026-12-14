@@ -208,7 +208,12 @@ test(
         expect((await content.document(`poiCategories/porturi`))?.['icon']).toBe('sailing');
 
         // Another icon chosen: the note goes.
-        await page.getByRole('radio', { name: text(lang, 'adminContent.settings.icon.water'), exact: true }).click();
+        const water = page.getByRole('radio', { name: text(lang, 'adminContent.settings.icon.water'), exact: true });
+        const first = page.getByRole('radio', { name: text(lang, 'adminContent.settings.icon.account_balance'), exact: true });
+        await expect(first).toHaveAttribute('tabindex', '0');
+        await first.press('End');
+        await expect(water).toBeChecked();
+        await expect(water).toBeFocused();
         await expect(unbundled).toHaveCount(0);
 
         // A yellow the white icon does not read on: a warning, Save off, the nearest readable tone proposed; using it saves

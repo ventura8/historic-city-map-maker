@@ -58,6 +58,11 @@ export class HcmPlaceSearch extends LitElement {
                 font: inherit;
             }
 
+            input::placeholder {
+                color: var(--md-sys-color-on-surface-variant, CanvasText);
+                opacity: 1;
+            }
+
             /* Rows 8 px apart: a 40 px button's 48 px touch target would overlap the next row's at 4 px (two places found). */
             ul {
                 display: flex;

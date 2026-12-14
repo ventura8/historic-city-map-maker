@@ -289,3 +289,5 @@ Auth panel component tests exercise sign-in and invitation actions, unavailable 
 The crop memory probe applies the simulated worker's GDAL cache budget before writing its input segments. The process peak includes fixture creation as well as the crop and preview.
 
 Crashes and Statistics component tests exercise lazy live-section loading and stylesheet adoption, `loadingMore` guards, missing shell state or store intents, non-disabled crash-reporting errors, unknown event names and catalogue-prefixed error codes.
+
+The category icon picker keyboard test uses a partially filled final row. Down and Up follow the visible columns while the picker keeps one Tab stop.

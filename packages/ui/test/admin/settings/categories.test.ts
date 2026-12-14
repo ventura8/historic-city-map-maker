@@ -328,7 +328,7 @@ describe('<hcm-icon-picker>', () => {
         await userEvent.keyboard('{ArrowUp}');
         await userEvent.keyboard('a');
 
-        expect(changes).toEqual(['domain_disabled', 'domain', 'water', 'account_balance', expect.any(String), 'account_balance']);
+        expect(changes).toEqual(['domain_disabled', 'domain', 'water', 'account_balance', 'domain_disabled', 'account_balance']);
         expect(await axeViolations(picker)).toEqual([]);
     });
 

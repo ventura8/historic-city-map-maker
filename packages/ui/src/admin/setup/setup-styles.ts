@@ -77,6 +77,11 @@ export const fieldStyles = css`
         color: var(--md-sys-color-on-surface-variant);
     }
 
+    input::placeholder {
+        color: var(--md-sys-color-on-surface-variant, CanvasText);
+        opacity: 1;
+    }
+
     .field input {
         box-sizing: border-box;
         min-block-size: 48px;
