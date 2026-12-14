@@ -15,6 +15,7 @@ describe('<hcm-chip>', () => {
         const chip = await fixture<HcmChip>(html`<hcm-chip label="1945" icon="history"></hcm-chip>`);
         const changes = recordEvents(chip, 'hcm-change');
 
+        expect(getComputedStyle(shadowPart(chip, 'button')).paddingInline).toBe('8px 16px');
         expect(shadowPart(chip, 'hcm-icon').getAttribute('name')).toBe('history');
         await userEvent.click(page.getByRole('button', { name: '1945' }));
         await chip.updateComplete;
@@ -28,7 +29,12 @@ describe('<hcm-chip>', () => {
     it('happyPath_aChipWithoutIconHasNoneUntilSelected', async () => {
         const chip = await fixture<HcmChip>(html`<hcm-chip label="Today"></hcm-chip>`);
 
+        const style = getComputedStyle(shadowPart(chip, 'button'));
         expect(chip.shadowRoot?.querySelector('hcm-icon')).toBeNull();
+        expect(style.paddingInline).toBe('16px');
+        chip.selected = true;
+        await chip.updateComplete;
+        expect(style.paddingInline).toBe('8px 16px');
     });
 
     it('badPath_aDisabledChipStaysUnselected', async () => {

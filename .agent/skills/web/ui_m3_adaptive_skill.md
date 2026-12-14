@@ -4,6 +4,8 @@ The component kit `@hcm/ui` (`packages/ui`), shared by the engine and the admin:
 
 Use the native button’s `aria-pressed` for toggle-specific colours. Wrap the attribute selector in `:where()` so disabled and forced-colour rules retain precedence.
 
+Disabled filled and tonal buttons use a 12% on-surface fill. Disabled outlined buttons use that colour for the border. Disabled text and outlined buttons have transparent backgrounds. Filter chips use 16 px inline padding, reduced to 8 px at the leading edge when an icon or checkmark is visible.
+
 ## Lit without decorators
 
 Decorators are banned by ESLint (their helpers show up as uncovered branches, and Vite 8's transform support is unclear). The pattern, as in `hcm-chip`:

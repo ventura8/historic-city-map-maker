@@ -74,6 +74,31 @@ describe('<hcm-button>', () => {
         );
     });
 
+    it.each(['filled', 'tonal', 'outlined', 'text'] as const)('badPath_disabled_%s_usesItsContainerStyle', async (variant) => {
+        const button = await fixture<HcmButton>(html`<hcm-button variant=${variant} disabled>Go</hcm-button>`);
+        button.style.backgroundColor = 'color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent)';
+        const container = getComputedStyle(button).backgroundColor;
+        const transparent = 'rgba(0, 0, 0, 0)';
+        const style = getComputedStyle(shadowPart(button, 'button'));
+        for (const pressed of [undefined, false, true]) {
+            button.pressed = pressed;
+            await button.updateComplete;
+            expect(style.backgroundColor).toBe(variant === 'filled' || variant === 'tonal' ? container : transparent);
+        }
+    });
+
+    it('badPath_aDisabledOutlinedButtonKeepsItsBorderAcrossPressedStates', async () => {
+        const button = await fixture<HcmButton>(html`<hcm-button variant="outlined" disabled>Go</hcm-button>`);
+        button.style.backgroundColor = 'color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent)';
+        const container = getComputedStyle(button).backgroundColor;
+        const style = getComputedStyle(shadowPart(button, 'button'));
+        for (const pressed of [undefined, false, true]) {
+            button.pressed = pressed;
+            await button.updateComplete;
+            expect(style.borderInlineStartColor).toBe(container);
+        }
+    });
+
     it('badPath_aButtonThatIsNoToggleStatesNoPressedState', async () => {
         const button = await fixture<HcmButton>(html`<hcm-button>Go</hcm-button>`);
 

@@ -85,22 +85,32 @@ export class HcmButton extends LitElement {
 
             /* A toggle shows its state (live use, 2026-12-02: a tonal Add pairs looked on while it was off, and clicks added nothing):
                off, outlined whatever its variant; on, the tonal fill. */
-            :host(:not([variant='text'])) button[aria-pressed='false'] {
+            :host(:not([variant='text'])) button:where(:enabled)[aria-pressed='false'] {
                 border: 1px solid var(--md-sys-color-outline-variant);
                 background: none;
                 color: var(--md-sys-color-on-surface-variant);
             }
 
-            :host(:not([variant='text'])) button[aria-pressed='true'] {
+            :host(:not([variant='text'])) button:where(:enabled)[aria-pressed='true'] {
                 border: 1px solid transparent;
                 background: var(--md-sys-color-secondary-container);
                 color: var(--md-sys-color-on-secondary-container);
             }
 
-            :host([disabled]) button,
-            :host([disabled]:not([variant='text'])) button[aria-pressed] {
-                background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+            :host([disabled]) button {
+                --hcm-disabled-container: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+
+                background: var(--hcm-disabled-container);
                 color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+            }
+
+            :host([disabled][variant='outlined']) button {
+                border-color: var(--hcm-disabled-container);
+                background: transparent;
+            }
+
+            :host([disabled][variant='text']) button {
+                background: transparent;
             }
 
             @media (forced-colors: active) {

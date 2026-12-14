@@ -38,7 +38,7 @@ export class HcmChip extends LitElement {
                 align-items: center;
                 box-sizing: border-box;
                 height: var(--hcm-chip-size, 32px);
-                padding-inline: 8px 16px;
+                padding-inline: 16px;
                 margin: 0;
                 border: 1px solid var(--md-sys-color-outline-variant);
                 border-radius: var(--md-sys-shape-corner-small);
@@ -47,6 +47,10 @@ export class HcmChip extends LitElement {
                 overflow: visible;
 
                 --hcm-icon-size: 18px;
+            }
+
+            button:has(> hcm-icon) {
+                padding-inline-start: 8px;
             }
 
             :host([selected]) button {
