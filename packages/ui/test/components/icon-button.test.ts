@@ -53,6 +53,23 @@ describe('<hcm-icon-button>', () => {
         expect(button.selected).toBe(false);
     });
 
+    it.each(['filled', 'tonal', 'outlined'])('happyPath_%sToggleChangesContainerAndIconColours', async (variant) => {
+        const button = await fixture<HcmIconButton>(
+            html`<hcm-icon-button toggle variant=${variant} icon="layers" label="Layers"></hcm-icon-button>`,
+        );
+        const control = shadowPart(button, 'button');
+        const colours = (): string[] => [getComputedStyle(control).backgroundColor, getComputedStyle(control).color];
+        const [background, icon] = colours();
+
+        await userEvent.click(page.getByRole('button', { name: 'Layers' }));
+        expect(colours()[0]).not.toBe(background);
+        expect(colours()[1]).not.toBe(icon);
+        expect(getComputedStyle(control).borderTopStyle).toBe('none');
+
+        await userEvent.click(page.getByRole('button', { name: 'Layers' }));
+        expect(colours()).toEqual([background, icon]);
+    });
+
     it('badPath_aDisabledToggleNeverChanges', async () => {
         const button = await fixture<HcmIconButton>(html`<hcm-icon-button toggle disabled icon="layers" label="Layers"></hcm-icon-button>`);
         const changes = recordEvents(button, 'hcm-change');

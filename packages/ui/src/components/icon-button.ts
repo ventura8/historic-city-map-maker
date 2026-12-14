@@ -82,6 +82,29 @@ export class HcmIconButton extends LitElement {
                 border: 1px solid var(--md-sys-color-outline-variant);
             }
 
+            :host([variant='filled']) button:where([aria-pressed='false']),
+            :host([variant='tonal']) button:where([aria-pressed='false']) {
+                background: var(--md-sys-color-surface-container-highest);
+            }
+
+            :host([variant='filled']) button:where([aria-pressed='false']) {
+                color: var(--md-sys-color-primary);
+            }
+
+            :host([variant='tonal']) button:where([aria-pressed='false']) {
+                color: var(--md-sys-color-on-surface-variant);
+            }
+
+            :host([variant='outlined']) button:where([aria-pressed='false']) {
+                border-color: var(--md-sys-color-outline);
+            }
+
+            :host([variant='outlined']) button:where([aria-pressed='true']) {
+                border: none;
+                background: var(--md-sys-color-inverse-surface);
+                color: var(--md-sys-color-inverse-on-surface);
+            }
+
             :host([disabled]) button,
             :host([soft-disabled]) button {
                 background: none;

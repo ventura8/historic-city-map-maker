@@ -47,7 +47,7 @@ passed in already localized (the kit has no catalogue of its own).
 | --- | --- |
 | `hcm-icon` | Material Symbols Rounded ligature from the bundled subset; `filled` uses the FILL axis; a name outside the subset draws nothing. |
 | `hcm-button` | M3 Expressive small button (40 px in a 48 px target): `filled`, `tonal`, `outlined`, `text`; the slot is the name. |
-| `hcm-icon-button` | `label` is the name; `toggle` makes it `aria-pressed` and fires `hcm-change` `{selected}`; `variant` `standard`, `filled`, `tonal`, `outlined`. |
+| `hcm-icon-button` | `label` is the name; `toggle` makes it `aria-pressed` and fires `hcm-change` `{selected}`; `variant` `standard`, `filled`, `tonal`, `outlined`. Filled and tonal toggles use the highest surface container when off. Outlined toggles switch from an outline to an inverse surface when on. |
 | `hcm-fab` | `small` 40, `medium` 56 (M3 FAB), `large` 96 px; `extended` shows the label. |
 | `hcm-fab-menu` | FAB with `aria-haspopup="menu"`; arrows, Home, End, Esc; `hcm-select` `{value}`, `hcm-toggle` `{open}`. Custom properties: `--hcm-fab-menu-max-block-size` (beyond it the items wrap into a second column), `--hcm-fab-menu-align` (`flex-end` by default; `flex-start` for a menu docked on the leading edge, so the wider wrapped menu never moves the FAB). `--hcm-fab-menu-gap` (8 px by default) between the items and the FAB: an app whose FAB sits beside a taller control sets more, so the open menu clears it (the viewer at medium and up, beside the timeline). Only the FAB and the items take the pointer: the rest of the open menu's box lets taps through to what is beneath it. |
 | `hcm-switch` | `role="switch"`; `hcm-change` `{checked}`; the selected handle shows a check mark. |

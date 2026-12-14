@@ -2,6 +2,8 @@
 
 The component kit `@hcm/ui` (`packages/ui`), shared by the engine and the admin: Lit 3 custom elements, Material 3 with M3 Expressive, adaptive to every window size. Since M1 it holds the kit's 19 elements (`packages/ui/src/components/`, all registered by `defineUiKit()`), the theme (`packages/ui/src/theme/`: dynamic colour, `applyTheme`, the system tokens, `BASELINE_THEME`), the window-class layout (`packages/ui/src/layout/window-class.ts`), the self-hosted fonts (`packages/ui/src/fonts/`, `packages/ui/fonts/`) and, under the ownership override, the viewer's elements (`packages/ui/src/viewer/`) and, since M2b, the admin's (`packages/ui/src/admin/`: shell, auth panels, Setup cards). The package guide is `packages/ui/README.md` (elements, theme, fonts, layout, *Decisions*); the component contract is `docs/research/M1-interfaces.md` §5 with change request CR-12.
 
+Use the native button’s `aria-pressed` for toggle-specific colours. Wrap the attribute selector in `:where()` so disabled and forced-colour rules retain precedence.
+
 ## Lit without decorators
 
 Decorators are banned by ESLint (their helpers show up as uncovered branches, and Vite 8's transform support is unclear). The pattern, as in `hcm-chip`:
