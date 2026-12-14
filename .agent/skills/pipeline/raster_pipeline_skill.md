@@ -130,3 +130,5 @@ Archive joins preserve the finest used sheet's projected pixel size. The worker 
 Single scans use the native EPSG:3857 pixel size from the GDAL warp probe to choose the tile grid. Export reads the finished grid and records its deepest zoom in the version output. Functions carries that zoom into the published layer.
 
 An incremental archive join takes the published mosaic and the new sheet as its two raster inputs. Keep the complete sheet list in the version source for a full rejoin.
+
+Keep each join source staged through its warped VRT reads. Budget the compressed mosaic, one source and the pending compressed pieces at the finest grid resolution.
