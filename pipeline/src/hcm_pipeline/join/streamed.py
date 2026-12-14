@@ -10,6 +10,7 @@ taken in the order their tops come down the window, so only a band of blocks wai
 
 import dataclasses
 from collections.abc import Callable, Sequence
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -35,7 +36,7 @@ from hcm_pipeline.join.film_rim import keep_of
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.rasters import GTIFF_OPTIONS
 
-Warp = Callable[[int], Path]
+Warp = Callable[[int], AbstractContextManager[Path]]
 
 
 @dataclass(frozen=True)
@@ -50,7 +51,7 @@ class Small:
 
 def measured(file: Path, tone_grid: Grid, owner_grid: Grid, cell_m: float) -> Small:
     """A warped part's small levels, read the way the whole-file merge read them, and its film rim (`join/film_rim.py`); the part
-    is deleted. The rim is no cover: a cell only the rim covered is no data."""
+    is released by the caller. The rim is no cover: a cell only the rim covered is no data."""
     source = DatasetSource(file)
     try:
         owner = source.averaged(owner_grid)
@@ -58,7 +59,6 @@ def measured(file: Path, tone_grid: Grid, owner_grid: Grid, cell_m: float) -> Sm
         return Small(source.averaged(tone_grid), (owner.alpha > 0) & (keep > 0), source.colour, keep)
     finally:
         source.close()
-        file.unlink(missing_ok=True)
 
 
 class Piece(DatasetSource):
@@ -122,7 +122,7 @@ def _released(needs: Sequence[frozenset[int]], every: Sequence[PixelBox], waitin
 
 
 def piece_peak(needs: Sequence[frozenset[int]], every: Sequence[PixelBox], order: Sequence[int]) -> int:
-    """The most pixels of pieces held at once (a byte a pixel), cut in `order`: what the second pass needs beyond a part and the
+    """The most pixels of pieces held at once (before compression), cut in `order`: what the second pass needs beyond a part and the
     mosaic (`join/room.needed_to_merge`)."""
     waiting = [set(need) for need in needs]
     held, peak = 0, 0
@@ -153,12 +153,16 @@ class Streamed:
 
     def run(self, order: Sequence[int], warp: Warp, tick: Callable[[float], None]) -> Path:
         dataset = created(self.target, self.grid, self.colour)
-        for block, need in enumerate(self.needs):
-            if not need:
-                self._finish(dataset, block, tick)
-        for part in order:
-            self._cut(dataset, part, warp(part), tick)
-        dataset.Close()
+        try:
+            # Empty blocks already read as transparent in the sparse output.
+            self.done = self.needs.count(frozenset())
+            if self.done:
+                tick(self.done / len(self.every))
+            for part in order:
+                with warp(part) as file:
+                    self._cut(dataset, part, file, tick)
+        finally:
+            dataset.Close()
         return self.target
 
     def _cut(self, dataset: gdal.Dataset, part: int, file: Path, tick: Callable[[float], None]) -> None:
@@ -170,13 +174,11 @@ class Streamed:
                 self._finish(dataset, block, tick)
 
     def _pieces(self, part: int, file: Path, cut: Sequence[int]) -> None:
-        try:
-            for block in cut:
-                box = self.every[block]
-                window = [box.x0, box.y0, *box.size]
-                gdal.Translate(str(self.piece_file(block, part)), str(file), srcWin=window, creationOptions=list(GTIFF_OPTIONS)).Close()
-        finally:
-            file.unlink(missing_ok=True)
+        for block in cut:
+            box = self.every[block]
+            window = [box.x0, box.y0, *box.size]
+            options = [*GTIFF_OPTIONS, "SPARSE_OK=YES"]
+            gdal.Translate(str(self.piece_file(block, part)), str(file), srcWin=window, creationOptions=options).Close()
 
     def _finish(self, dataset: gdal.Dataset, block: int, tick: Callable[[float], None]) -> None:
         box = self.every[block]

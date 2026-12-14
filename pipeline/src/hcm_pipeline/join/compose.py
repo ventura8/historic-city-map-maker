@@ -29,7 +29,7 @@ from hcm_pipeline.rasters import WEB_MERCATOR, driver_of, srs_wkt
 
 BLOCK_PX: Final = 4096
 COLOUR_BLOCK_PX: Final = 2048
-MOSAIC_OPTIONS: Final = ("COMPRESS=DEFLATE", "PREDICTOR=2", "TILED=YES", "BIGTIFF=YES")
+MOSAIC_OPTIONS: Final = ("COMPRESS=DEFLATE", "PREDICTOR=2", "TILED=YES", "BIGTIFF=YES", "SPARSE_OK=YES")
 # The half-width of the blend across a seam: a wide one where the seam closed, else a hard cut, which beats double streets.
 BLEND_HALF_WIDTH_M: Final = 48.0
 CUT_HALF_WIDTH_M: Final = 12.0

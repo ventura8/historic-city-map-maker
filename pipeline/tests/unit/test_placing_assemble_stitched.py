@@ -3,6 +3,7 @@
 from dataclasses import replace
 from pathlib import Path
 
+import httpx
 import numpy
 import pytest
 from hcm_pipeline.jobs import JobContext, Waiting
@@ -85,7 +86,16 @@ def test_happy_path_overlapping_atlas_pages_are_joined_by_their_overlaps(
     assert record["joins"]["links"] == 3
 
 
+def unexpected_request(request: httpx.Request) -> httpx.Response:
+    raise AssertionError(f"Unexpected preview request to {request.url.host}")
+
+
 def test_happy_path_a_preview_is_never_larger_than_the_georeferencers(world: PipelineWorld, tmp_path: Path) -> None:
+    mounts = {
+        world.gcs.base_url: httpx.WSGITransport(app=world.gcs.app),
+        world.http.root_url: httpx.WSGITransport(app=world.http.app),
+    }
+    world.clients[0] = world.stack.enter_context(httpx.Client(mounts=mounts, transport=httpx.MockTransport(unexpected_request)))
     ctx = series_context(world, tmp_path, ["a.tif"], {"class": "single", "encoding": "grey"})
     record = stitched.publish_stitched(ctx, stitched.Stitched(numpy.full((10, 5000), 200, numpy.uint8), "single", 1, (), 2.0))
 

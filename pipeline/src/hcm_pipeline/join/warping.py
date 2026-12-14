@@ -16,7 +16,8 @@ the job's log names which one each part used. Align and its previews stay on the
 """
 
 import uuid
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -35,7 +36,7 @@ from hcm_pipeline.join.room import out_of_room
 from hcm_pipeline.placing.fullres import CACHE_BYTES
 from hcm_pipeline.placing.original import version_original
 from hcm_pipeline.raster import gdal
-from hcm_pipeline.rasters import GTIFF_OPTIONS, WEB_MERCATOR, driver_of, srs_wkt, warp_memory_mb
+from hcm_pipeline.rasters import WEB_MERCATOR, driver_of, srs_wkt, warp_memory_mb
 from hcm_pipeline.steps.common import gdal_step
 from hcm_pipeline.steps.warp import attached, cutline, rendered_points, scaled, scan_size
 
@@ -253,25 +254,22 @@ class Warper:
         gdal_step(self.ctx, lambda: gdal.Warp(str(target), str(source), **options).Close(), "prepare a frame's fine level")
         return gdal_step(self.ctx, lambda: DatasetSource(target), "open a frame's fine level")
 
-    def rendered(self, part: Part, nodes: Sequence[Node], grid: Grid) -> Path:
-        """The part on `grid` as a local file, warped from its original when it can be read (`full`); its scan is released."""
+    @contextmanager
+    def rendered(self, part: Part, nodes: Sequence[Node], grid: Grid) -> Iterator[tuple[Path, int]]:
+        """Keep the original alive while GDAL reads windows of its warped VRT."""
         sharpest = self.full(part, nodes)
-        source, method = self.attached(part, grid, sharpest.nodes, sharpest)
-        target = self.ctx.local(f"{part.version.id}-warped.tif")
-        options = {
-            **self._options(part, grid, method),
-            "multithread": True,
-            "creationOptions": list(GTIFF_OPTIONS),
-            "callback": self.ctx.flags.gdal_progress,
-        }
         previous = gdal.GetCacheMax()
-        gdal.SetCacheMax(CACHE_BYTES)
+        target = self.ctx.local(f"{part.version.id}-warped.vrt")
         try:
+            gdal.SetCacheMax(CACHE_BYTES)
+            source, method = self.attached(part, grid, sharpest.nodes, sharpest)
+            options = {**self._options(part, grid, method), "format": "VRT"}
             gdal_step(self.ctx, lambda: gdal.Warp(str(target), str(source), **options).Close(), "warp a frame")
+            yield target, sharpest.picture.stat().st_size
         finally:
+            target.unlink(missing_ok=True)
             gdal.SetCacheMax(previous)
-        self.done_with(part, sharpest)
-        return target
+            self.done_with(part, sharpest)
 
     def done_with(self, part: Part, sharpest: Sharpest) -> None:
         """The staged copy released and the original's tiled copy deleted: the scratch folder may be memory."""

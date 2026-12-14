@@ -3,13 +3,14 @@
 Each part goes from its own `scan.tif` through its plan, one resample only, at the camera's zoom, one at a time, and is warped
 twice: once for its small levels, which even out the tones (the owners give the weights), and once to be cut into the blocks it
 is read for, each block composited with one block in memory as soon as its last part is cut (`join/streamed.py`). No part is
-kept beyond its own pass: the scratch folder holds one scan, one warped part, the mosaic and a band of pieces. The result is grey and
+kept beyond its own pass: the scratch folder holds one scan, its VRT, the compressed mosaic and pending pieces. The result is grey and
 last-band alpha like a `warp`'s, so `export` and `register` run unchanged; its alpha counts the union once, so the compute-unit
 estimate is right. The report (`version.join`) names the worst frame's own checkpoint figures: **joining does not improve them**.
 """
 
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Final
 
@@ -24,7 +25,7 @@ from hcm_pipeline.join.canvas import OWNER_ZOOM, TONE_ZOOM, DatasetSource, level
 from hcm_pipeline.join.compose import Layer, Levels, closes, half_widths, weight_of
 from hcm_pipeline.join.deepest import finest_resolution
 from hcm_pipeline.join.plan import OWNER_FILE, PLAN_FILE, JoinPlan, Part, PlannedSeam, read_parts, used_parts
-from hcm_pipeline.join.room import needed_to_merge, require_room, scan_sizes, window_px
+from hcm_pipeline.join.room import needed_to_merge, require_room, scan_sizes
 from hcm_pipeline.join.seams import pair_boundary
 from hcm_pipeline.join.streamed import Small, Streamed, Unread, measured, piece_peak, sweep
 from hcm_pipeline.join.tone import Tone, ToneSeam, owned_most, plan_tones
@@ -113,17 +114,22 @@ class MergeStep:
     def run(self, ctx: JobContext) -> StepResult:
         plan, owner = _read_plan(ctx)
         parts = used_parts(read_parts(ctx), plan)
-        sizes, window = scan_sizes(ctx, parts), window_px(ctx, plan.box)
-        require_room(ctx, needed_to_merge(sizes, window))
+        sizes = scan_sizes(ctx, parts)
+        require_room(ctx, max(sizes))
         warper = Warper(ctx, plan.box)
         grid = self._grid(ctx, warper, parts, plan)
         window = grid.width * grid.height
-        require_room(ctx, needed_to_merge(sizes, window))
 
-        def warp(index: int) -> Path:
-            return warper.rendered(parts[index], plan.parts[index].nodes, grid)
+        @contextmanager
+        def warp(index: int) -> Iterator[Path]:
+            with warper.rendered(parts[index], plan.parts[index].nodes, grid) as (file, source_bytes):
+                sizes[index] = source_bytes
+                yield file
 
-        small = [self._measured(ctx, plan, warp(index)) for index in range(len(parts))]
+        small = []
+        for index in range(len(parts)):
+            with warp(index) as file:
+                small.append(self._measured(ctx, plan, file))
         ground = ground_scale(plan.box.bounds().middle_lat)
         tones = gdal_step(ctx, lambda: self._tones(owner, plan, small, ground), "even out the tones")
         layers = gdal_step(ctx, lambda: _layers(ctx, owner, plan, small, tones), "weigh the frames")
@@ -138,7 +144,7 @@ class MergeStep:
         return publish_warped(ctx, target)
 
     def _measured(self, ctx: JobContext, plan: JoinPlan, file: Path) -> Small:
-        """The first pass: a part's small levels kept, the part itself deleted (`join/streamed.py`)."""
+        """The first pass: a part's small levels kept, the VRT released by the caller (`join/streamed.py`)."""
         tone_grid, owner_grid = level_grid(plan.box, TONE_ZOOM), level_grid(plan.box, OWNER_ZOOM)
         cell_m = zoom_resolution(OWNER_ZOOM) * ground_scale(plan.box.bounds().middle_lat)
         return gdal_step(ctx, lambda: measured(file, tone_grid, owner_grid, cell_m), "measure a warped frame")

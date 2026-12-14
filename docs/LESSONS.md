@@ -5512,3 +5512,9 @@ Idle polls and job lease renewals refreshed the worker record that Jobs watches,
 ### 918. The layer date editor fixture lacked a licence (2026-12-13)
 
 The date editor scenarios seeded a published layer without rights. The editor's publication check disables Save in that state, so even a valid date could not be saved. The fixture now supplies a public-domain licence so a disabled Save in the invalid-date scenario tests the date itself.
+
+### A 0.351 m join reserved 199 GB of scratch (2026-12-13)
+
+Version `jn-mxm420t1` was refused with 114 GB free because the merge priced two full city grids. Keep the finest sheet resolution, open one sheet as a warped VRT for each pass, and read its windows while its source is still staged. Budget the compressed mosaic and pending pieces using the compressed source sizes. The multi-part fixture compares every output band with the reference compositor and checks peak scratch against the compressed output.
+
+The stitched preview test timed out while uploading its reference image to the loopback GCS fake. Route storage and Overpass requests directly to their WSGI fakes when checking preview dimensions. The local matcher test generated separate timestamped archives for the mock download and its pin. Hash and serve the same bytes.

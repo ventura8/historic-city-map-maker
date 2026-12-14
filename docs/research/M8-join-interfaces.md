@@ -180,13 +180,8 @@ Warping stays memory-bounded (`warpMemoryLimit`, `flags.gdal_progress`).
 
 ### Step `merge` (output `work/{city}/{job}/warped.tif`)
 
-1. **Warp used parts.** One at a time, `scan.tif` through its plan at `SENSOR_SPECS` maxzoom, `targetAlignedPixels`, clipped, `GTIFF_OPTIONS`; `unstage` each scan.
-   - **Bounded scratch** (2026-11-30, a 1990 join asked for 421 GB of 84 GB free: every warped part was kept until the composite):
-     each part is warped twice and deleted at once (`join/streamed.py`). The first pass keeps its tone level and its cover; the
-     second cuts it into the blocks of the mosaic it is read for, and a block is composited (`compose_block`, every part in its own
-     order, so seams and feathers are the same pixels) as soon as its last part is cut. Parts are cut in the order their tops come
-     down the window. `join/room.needed_to_merge` is one scan, one warped part, the mosaic and the pieces' peak (`piece_peak`),
-     checked before each pass.
+1. **Warp used parts.** Each pass opens one sheet through a warped GDAL VRT on the final grid. The first reads its tone and cover levels. The second reads the windows needed for each block, writes compressed pieces, and composites a block as soon as its last contributor arrives. The sweep releases the pieces after writing the compressed output block. Empty TIFF tiles are sparse. The scan or tiled original stays available until the VRT reader closes.
+   - Before compositing, estimate the mosaic from the compressed sizes of the actual sources and the peak pending pieces from their share of the grid. The estimate includes one staged source. Actual size depends on the resampled imagery and overlap.
    - **From the original** (2026-11-23, Planul IGA 1911 joined from its 6000 px copies): an archive single map's `scan.tif` is
      only its working copy (`LARGEST_WORKING_PX`), so `Warper.full` copies the part's original (`placing/original.py`
      `version_original`, from the part version's `source`, on the computer that holds the archive) as a tiled TIFF and scales the

@@ -100,7 +100,7 @@ class FakeHttpServer:
         self._routes: dict[tuple[str, str], Handler] = {}
         self._queue: dict[str, deque[Reply]] = {}
         self.requests: list[Request] = []
-        self._httpd: WSGIServer = make_server("127.0.0.1", 0, self._app, server_class=_ThreadingServer, handler_class=_QuietHandler)
+        self._httpd: WSGIServer = make_server("127.0.0.1", 0, self.app, server_class=_ThreadingServer, handler_class=_QuietHandler)
         self._thread = threading.Thread(target=self._serve, name="fake-http", daemon=True)
 
     def _serve(self) -> None:
@@ -148,7 +148,7 @@ class FakeHttpServer:
             handler = self._routes.get((request.method, request.path))
         return handler(request) if handler is not None else Reply(HTTPStatus.NOT_FOUND, b"not found", "text/plain")
 
-    def _app(self, environ: WSGIEnvironment, start_response: StartResponse) -> Iterable[bytes]:
+    def app(self, environ: WSGIEnvironment, start_response: StartResponse) -> Iterable[bytes]:
         body = environ["wsgi.input"].read(int(environ.get("CONTENT_LENGTH") or 0))
         query = {key: values[0] for key, values in parse_qs(str(environ.get("QUERY_STRING", ""))).items()}
         request = Request(str(environ["REQUEST_METHOD"]), str(environ["PATH_INFO"]), query, _headers(environ), body)

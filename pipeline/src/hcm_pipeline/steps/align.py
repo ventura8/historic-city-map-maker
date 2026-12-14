@@ -19,7 +19,7 @@ from hcm_pipeline.join.canvas import COARSE_ZOOM, FINE_ZOOM, OWNER_ZOOM, Dataset
 from hcm_pipeline.join.correction import BaseTransform, Node, SeamField, largest_move_m, nodes_for, share_of
 from hcm_pipeline.join.measure import TOO_FAR_M, Measured, SeamModel, Shift, coarse_pass, held_out, measure_seam, rmse_m
 from hcm_pipeline.join.plan import OWNER_FILE, PLAN_FILE, JoinPlan, Part, PlannedPart, PlannedSeam, read_parts
-from hcm_pipeline.join.room import needed_to_align, require_room, scan_sizes, window_px
+from hcm_pipeline.join.room import needed_to_align, require_room, scan_sizes
 from hcm_pipeline.join.seams import Ownership, Sample, Seam, assign, find_seams
 from hcm_pipeline.join.warping import Warper, node_reverse, part_size, part_transform
 from hcm_pipeline.model import JoinParams
@@ -222,7 +222,7 @@ class AlignStep:
     def run(self, ctx: JobContext) -> StepResult:
         parts = read_parts(ctx)
         box = aligned_box(city_window(ctx))
-        require_room(ctx, needed_to_align(scan_sizes(ctx, parts), window_px(ctx, box)))
+        require_room(ctx, needed_to_align(scan_sizes(ctx, parts)))
         warper = Warper(ctx, box)
         previews = [warper.preview(part) for part in parts]
         ownership = _owned(previews)

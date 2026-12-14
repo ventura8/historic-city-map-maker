@@ -9,15 +9,13 @@ from hcm_pipeline.join.room import needed_to_align, needed_to_merge, out_of_room
 
 
 def test_happy_path_align_needs_the_two_largest_scans_at_once() -> None:
-    assert needed_to_align([300, 100, 200], 0) == 500
+    assert needed_to_align([300, 100, 200]) == 500
 
 
-def test_happy_path_align_also_needs_what_merge_will_need() -> None:
-    assert needed_to_align([300, 100, 200], 500) == 300 + 500 * 2
-
-
-def test_happy_path_merge_needs_one_scan_one_part_warped_and_the_mosaic() -> None:
-    assert needed_to_merge([300, 100], 50) == 300 + 50 * 2
+def test_happy_path_city_grid_keeps_the_finest_pixel_with_a_compressed_scratch_budget() -> None:
+    sheet_bytes = 100_000_000
+    pixels = 99_500_000_000
+    assert needed_to_merge([sheet_bytes] * 100, pixels, pixels // 5) == 12_100_000_000
 
 
 def test_bad_path_a_full_disk_is_no_room_with_how_much_is_needed_and_free(tmp_path: Path) -> None:

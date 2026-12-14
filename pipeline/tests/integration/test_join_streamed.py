@@ -2,7 +2,8 @@
 (docs/research/M8-join-interfaces.md §3; LESSONS 2026-11-30: a 1990 join asked for 421 GB of 84 GB free)."""
 
 import shutil
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Final
 
@@ -17,7 +18,7 @@ from hcm_pipeline.join.room import needed_to_merge
 from hcm_pipeline.join.streamed import Small, Streamed, Unread, measured, piece_peak, sweep
 from hcm_pipeline.join.tone import Linear, Tone
 from hcm_pipeline.raster import gdal
-from hcm_pipeline.rasters import GTIFF_OPTIONS, driver_of
+from hcm_pipeline.rasters import GTIFF_OPTIONS, WEB_MERCATOR, driver_of, srs_wkt
 
 from tests.integration.test_scratch_budgets import Watch
 
@@ -41,6 +42,9 @@ def _part(path: Path, index: int) -> Path:
     alpha[: HEIGHT - 48 * (index % 2), index * STEP : index * STEP + PART_W] = 255
     planes = [numpy.where(alpha > 0, rng.integers(20, 236, (HEIGHT, WIDTH)), 0).astype(numpy.uint8) for _ in range(3 if colour else 1)]
     dataset = driver_of("GTiff").Create(str(path), WIDTH, HEIGHT, len(planes) + 1, gdal.GDT_Byte, list(GTIFF_OPTIONS))
+    dataset.SetGeoTransform(GRID.geotransform())
+    dataset.SetProjection(srs_wkt(WEB_MERCATOR))
+    dataset.GetRasterBand(len(planes) + 1).SetColorInterpretation(gdal.GCI_AlphaBand)
     for band, plane in enumerate([*planes, alpha], start=1):
         dataset.GetRasterBand(band).WriteArray(plane)
     dataset.Close()
@@ -90,17 +94,20 @@ def test_happy_path_the_bounded_composite_is_pixel_identical_and_holds_one_part_
     for folder in (store, old, new):
         folder.mkdir()
     stored = [_part(store / f"part-{index}.tif", index) for index in range(PARTS)]
-    small = [
-        measured(Path(shutil.copy(file, new / f"{index}-warped.tif")), TONE_GRID, OWNER_GRID, 13.6) for index, file in enumerate(stored)
-    ]
-    assert list(new.iterdir()) == []
+    small = [measured(file, TONE_GRID, OWNER_GRID, CELL_M) for file in stored]
 
     def whole() -> None:
         files = [Path(shutil.copy(file, old / file.name)) for file in stored]
         compose(old / "warped.tif", GRID, _layers([DatasetSource(file) for file in files], small), LEVELS, lambda _done: None)
 
-    def warp(index: int) -> Path:
-        return Path(shutil.copy(stored[index], new / f"{index}-warped.tif"))
+    @contextmanager
+    def warp(index: int) -> Iterator[Path]:
+        vrt = new / f"{index}.vrt"
+        gdal.Warp(str(vrt), str(stored[index]), format="VRT", dstAlpha=True, resampleAlg="bilinear").Close()
+        try:
+            yield vrt
+        finally:
+            vrt.unlink()
 
     streamed = Streamed(new / "warped.tif", GRID, _layers([Unread()] * PARTS, small), LEVELS, True, lambda b, p: new / f"piece-{b}-{p}.tif")
     order = sweep([kept.covers for kept in small])
@@ -117,8 +124,10 @@ def test_happy_path_the_bounded_composite_is_pixel_identical_and_holds_one_part_
     # Measured 2026-11-30, ten parts: the whole-file composite peaked at 2.86 MB (every part, 1.48 MB, and the 1.37 MB mosaic),
     # the bounded one at 1.41 to 1.47 MB (the mosaic, one part and the pieces of a band of blocks).
     assert after.peak < before.peak * 0.6
-    window = WIDTH * HEIGHT * 4
-    assert after.peak <= needed_to_merge([0], window, piece_peak(streamed.needs, streamed.every, order) * 4)
+    output_bytes = (new / "warped.tif").stat().st_size
+    assert after.peak <= 2 * output_bytes
+    sizes = [file.stat().st_size for file in stored]
+    assert after.peak <= needed_to_merge(sizes, WIDTH * HEIGHT, piece_peak(streamed.needs, streamed.every, order))
 
 
 def test_happy_path_parts_are_cut_top_down_and_one_covering_nothing_comes_last() -> None:
@@ -144,5 +153,5 @@ def test_bad_path_a_part_a_block_never_reads_has_no_data_there() -> None:
 
 
 def test_bad_path_the_merge_still_fails_early_when_one_part_and_the_mosaic_do_not_fit() -> None:
-    assert needed_to_merge([300, 100], 50) == 300 + 50 * 2
-    assert needed_to_merge([300, 100], 50, 70) == 300 + 50 * 2 + 70
+    assert needed_to_merge([300, 100], 50) == 300 + 400
+    assert needed_to_merge([300, 100], 50, 70) == 300 + 400 + 560

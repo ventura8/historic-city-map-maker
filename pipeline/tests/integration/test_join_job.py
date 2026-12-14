@@ -457,7 +457,6 @@ def test_bad_path_room_for_one_scan_but_not_two_fails_before_anything_is_fetched
 ) -> None:
     """Scenarios: S-P05-BAD-NO-ROOM"""
     seed_frames(world, tmp_path, ground, [WEST, EAST], CITY_HALF)
-    monkeypatch.setattr("hcm_pipeline.steps.align.window_px", lambda _ctx, _box: 0)
     monkeypatch.setattr("hcm_pipeline.steps.align.scan_sizes", lambda _ctx, _parts: [100, 100])
     # A seam holds both scans: one scan and a little more is not enough, whatever the mosaic needs.
     monkeypatch.setattr("hcm_pipeline.join.room.shutil.disk_usage", lambda _path: type("Usage", (), {"free": 199})())

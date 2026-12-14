@@ -92,7 +92,8 @@ def serving(files: dict[str, bytes], asked: list[str]) -> httpx.Client:
 def test_happy_path_each_file_is_fetched_hashed_and_placed_once(tmp_path: Path) -> None:
     """Scenarios: S-P07-HAPPY-GPU"""
     asked: list[str] = []
-    files = AiFiles(tmp_path / "files", serving(good_files(), asked), pins_file(tmp_path, good_files()))
+    payloads = good_files()
+    files = AiFiles(tmp_path / "files", serving(payloads, asked), pins_file(tmp_path, payloads))
 
     assert not files.ready()
     files.ensure()
@@ -107,7 +108,7 @@ def test_happy_path_each_file_is_fetched_hashed_and_placed_once(tmp_path: Path) 
     assert (root / "code" / "matcher" / "pins.json").exists()
 
     files.ensure()
-    assert sorted(asked) == sorted(good_files())
+    assert sorted(asked) == sorted(payloads)
 
 
 def test_bad_path_superpoint_and_upstreams_init_never_leave_the_tarball(tmp_path: Path) -> None:
@@ -143,8 +144,9 @@ def test_bad_path_a_tarball_lacking_a_member_is_refused(tmp_path: Path) -> None:
 def test_bad_path_a_tampered_file_is_deleted_refetched_once_and_then_refused(tmp_path: Path) -> None:
     """Scenarios: S-P07-BAD-TAMPERED-FILE"""
     asked: list[str] = []
-    wrong = {**good_files(), "w.pth": b"tampered"}
-    files = AiFiles(tmp_path / "files", serving(wrong, asked), pins_file(tmp_path, good_files()))
+    payloads = good_files()
+    wrong = {**payloads, "w.pth": b"tampered"}
+    files = AiFiles(tmp_path / "files", serving(wrong, asked), pins_file(tmp_path, payloads))
 
     with pytest.raises(AiFilesError) as refused:
         files.ensure()
@@ -159,7 +161,8 @@ def test_bad_path_a_tampered_file_is_deleted_refetched_once_and_then_refused(tmp
 def test_bad_path_a_file_tampered_on_disk_is_fetched_again(tmp_path: Path) -> None:
     """Scenarios: S-P07-BAD-TAMPERED-FILE"""
     asked: list[str] = []
-    files = AiFiles(tmp_path / "files", serving(good_files(), asked), pins_file(tmp_path, good_files()))
+    payloads = good_files()
+    files = AiFiles(tmp_path / "files", serving(payloads, asked), pins_file(tmp_path, payloads))
     files.ensure()
     (tmp_path / "files" / "dl" / "w.pth").write_bytes(b"changed")
     (tmp_path / "files" / "ready.json").unlink()
@@ -201,7 +204,8 @@ def test_happy_path_the_download_is_a_tick_away_from_a_cancel(tmp_path: Path) ->
     def tick() -> None:
         raise StoppedError
 
-    files = AiFiles(tmp_path / "files", serving(good_files(), []), pins_file(tmp_path, good_files()))
+    payloads = good_files()
+    files = AiFiles(tmp_path / "files", serving(payloads, []), pins_file(tmp_path, payloads))
     files.tick = tick
     with pytest.raises(StoppedError):
         files.ensure()
@@ -349,7 +353,8 @@ def test_happy_path_a_computer_without_a_card_gets_the_processors_files_in_their
     """
     assert variant_of({"HCM_AI_VARIANT": "cpu"}) == (PINS_CPU, "lib-cpu")
     asked: list[str] = []
-    files = AiFiles(tmp_path / "files", serving(good_files(), asked), pins_file(tmp_path, good_files()), "lib-cpu")
+    payloads = good_files()
+    files = AiFiles(tmp_path / "files", serving(payloads, asked), pins_file(tmp_path, payloads), "lib-cpu")
     files.ensure()
 
     root = tmp_path / "files"

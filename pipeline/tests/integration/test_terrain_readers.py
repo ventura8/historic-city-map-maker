@@ -186,11 +186,12 @@ def test_happy_path_a_join_part_over_terrain_shows_what_its_layer_shows(world: P
     grid = output_grid(box)
     layer = published(found.scan, found.georef, box, grid, tmp_path)
 
-    part = Warper(ctx, box).rendered(found.part, (), grid)
-
-    dataset = gdal.Open(str(part))
-    joined = picture_of(dataset)
-    dataset.Close()
+    with Warper(ctx, box).rendered(found.part, (), grid) as (part, _size):
+        assert part.suffix == ".vrt"
+        dataset = gdal.Open(str(part))
+        joined = picture_of(dataset)
+        dataset.Close()
+    assert not part.exists()
     both = layer.valid & joined.valid
     assert int(both.sum()) > 0.8 * int(layer.valid.sum()) > 10_000
     assert float(gap_m(layer, joined, both).max()) < 1.0
@@ -206,11 +207,12 @@ def test_happy_path_a_join_part_over_terrain_with_nodes_still_shows_its_layer_pa
     field = west_edge_field(found, 1.0)
     nodes = nodes_for(part_transform(found.part, box), part_size(found.part, box), [field])
 
-    part = Warper(ctx, box).rendered(found.part, nodes, grid)
-
-    dataset = gdal.Open(str(part))
-    moved = picture_of(dataset)
-    dataset.Close()
+    with Warper(ctx, box).rendered(found.part, nodes, grid) as (part, _size):
+        assert part.suffix == ".vrt"
+        dataset = gdal.Open(str(part))
+        moved = picture_of(dataset)
+        dataset.Close()
+    assert not part.exists()
     x = grid.left + (numpy.arange(layer.u.shape[1]) + 0.5) * grid.resolution
     far = numpy.broadcast_to((x - float(field.seam.line[0, 0])) * GROUND > FAR_M, layer.u.shape)
     both = layer.valid & moved.valid
