@@ -31,6 +31,7 @@ from hcm_pipeline.images import as_uint8
 from hcm_pipeline.jobs import JobContext, StepFailedError
 from hcm_pipeline.join.canvas import COARSE_ZOOM, COLOUR_BANDS, FINE_ZOOM, RGB, DatasetSource, Raster, level_grid, luma, spilled
 from hcm_pipeline.join.correction import BaseTransform, Mapping, Node
+from hcm_pipeline.join.mosaic import mosaic_raster
 from hcm_pipeline.join.plan import Part
 from hcm_pipeline.join.room import out_of_room
 from hcm_pipeline.placing.fullres import CACHE_BYTES
@@ -173,7 +174,13 @@ class Warper:
 
     def _scan(self, part: Part) -> Path:
         try:
-            return self.ctx.stage(part.scan.path, f"{part.version.id}-scan.tif")
+            suffix = Path(part.scan.path).suffix
+            name = f"{part.version.id}-scan{suffix}"
+            cached = self.ctx.local(name).with_suffix(".mbtiles")
+            if suffix == ".pmtiles" and cached.exists():
+                return cached
+            path = self.ctx.stage(part.scan.path, name)
+            return mosaic_raster(path) if suffix == ".pmtiles" else path
         except OSError as error:
             raise out_of_room(self.ctx.workdir, part.entity_id, part.scan.width * part.scan.height, error) from error
 
@@ -183,6 +190,9 @@ class Warper:
     def full(self, part: Part, nodes: Sequence[Node]) -> Sharpest:
         """What the merge warps (module docstring): the part's original with its points and nodes scaled to it, else its stored copy;
         the choice logged per part."""
+        if part.georef.method == "embedded":
+            self.ctx.log.info(f"reusing the published mosaic {part.version.id}", self.ctx.step)
+            return Sharpest(self._scan(part), part.georef, ())
         original = self._original(part) if part.georef.method == "gcps" and part.georef.terrain is None else None
         if original is None:
             longest = max(part.scan.width, part.scan.height)
@@ -213,6 +223,8 @@ class Warper:
         def local(name: str) -> Path:
             return self.ctx.local(f"{part.version.id}-{name}")
 
+        if georef.method == "embedded":
+            return scan, {}
         reference = ground_grid(part, self.box)
         if not nodes:
             found = gdal_step(self.ctx, lambda: attached(scan, georef, local), "attach the map")

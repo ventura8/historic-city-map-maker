@@ -3,10 +3,13 @@
 import base64
 import gzip
 import json
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
 from hcm_pipeline.geo import Bounds
+from hcm_pipeline.join.mosaic import mosaic_raster
 from hcm_pipeline.tiles.pack import ROOT_BUDGET, ArchiveInfo, Entry, PackError, directories, pack, serialized, tile_id, tiles_of
 
 from tests.unit.pmtiles_reader import Archive
@@ -133,3 +136,16 @@ def test_happy_path_an_archive_is_what_the_viewers_reader_reads(tmp_path: Path) 
 
     assert base64.b64encode(target.read_bytes()).decode() == golden["base64"]
     assert golden["tiles"] == [{"z": z, "x": x, "y": y, "text": data.decode()} for (z, x, y), data in GOLDEN_TILES.items()]
+
+
+def test_existing_mosaic_retains_only_the_highest_zoom_for_incremental_join(tmp_path: Path) -> None:
+    tiles = {(11, 1166, 736): b"overview", (12, 2332, 1472): b"west", (12, 2333, 1472): b"east"}
+    source = tmp_path / "existing.pmtiles"
+    pack(write_tree(tmp_path / "tree", tiles), source, INFO)
+
+    raster = mosaic_raster(source)
+
+    with closing(sqlite3.connect(raster)) as db:
+        rows = db.execute("SELECT zoom_level, tile_column, tile_row, tile_data FROM tiles ORDER BY tile_column").fetchall()
+    assert rows == [(12, 2332, 2623, b"west"), (12, 2333, 2623, b"east")]
+    assert mosaic_raster(source) == raster

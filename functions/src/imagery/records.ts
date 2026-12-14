@@ -28,7 +28,7 @@ import {
 } from '@hcm/shared';
 
 import { ApiError } from '../api/api-error.js';
-import type { DocumentStore } from '../ports/documents.js';
+import type { DocumentReader, DocumentStore } from '../ports/documents.js';
 import type { Ports } from '../ports/index.js';
 
 /** Who a server-side imagery write is stamped with. */
@@ -121,7 +121,7 @@ export async function requireJob(documents: DocumentStore, cityId: string, jobId
  * still read, without the fields it refuses (`legacy-reads.ts` in `@hcm/shared`).
  */
 export async function requireVersion(
-    documents: DocumentStore,
+    documents: DocumentReader,
     cityId: string,
     versionId: string,
     schema: Schema<LayerVersionDoc> = layerVersionDocSchema,

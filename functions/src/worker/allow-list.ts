@@ -289,6 +289,14 @@ function inVersionFolder(scope: ObjectScope, path: string): boolean {
     return name !== '' && !name.includes('/');
 }
 
+function mosaicInputs(scope: ObjectScope): string[] {
+    const base = joinPartsOf(scope.job)[0];
+    if (base?.layerId !== scope.layerId || scope.job.params['maxzoom'] === undefined) {
+        return [];
+    }
+    return (['cog.tif', 'tiles.pmtiles'] as const).map((file) => RASTER_PATHS.version(scope.cityId, scope.layerId, base.versionId, file));
+}
+
 /** The inputs a run reads beyond its own folder: the base version's scan (`regeoref`), each frame's (`layer-join`), the upload. */
 function inputsOf(scope: ObjectScope): string[] {
     const base = baseVersionOf(scope.job);
@@ -299,6 +307,7 @@ function inputsOf(scope: ObjectScope): string[] {
             ? [RASTER_PATHS.version(scope.cityId, scope.layerId, base, 'cog.tif')]
             : []),
         ...joinPartsOf(scope.job).map((part) => RASTER_PATHS.version(scope.cityId, part.layerId, part.versionId, 'scan.tif')),
+        ...mosaicInputs(scope),
         ...(upload === undefined ? [] : [upload]),
         ...partsRecordsOf(scope),
     ];

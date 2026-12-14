@@ -93,7 +93,7 @@ export const ro = {
     'adminContent.imagery.join.archiveTitle': 'Unește cu altă hartă',
     'adminContent.imagery.join.archiveIntro': 'Hărți din {year} ce pot fi părți ale acesteia. Fiecare își ține punctele.',
     'adminContent.imagery.join.addTitle': 'Adaugă foi la această unire',
-    'adminContent.imagery.join.addIntro': 'Hărți din {year} ce nu sunt în unire. Una aleasă reface unirea pe același strat.',
+    'adminContent.imagery.join.addIntro': 'Alege o foaie din {year} pentru a o alinia și a o adăuga la harta publicată.',
     'adminContent.imagery.join.replaceTitle': 'Înlocuiește foile acestei uniri',
     'adminContent.imagery.join.replaceIntro': 'Păstrează bifate foile dorite, debifează foile de eliminat și bifează foile de adăugat.',
     'adminContent.imagery.join.replaceRun': 'Unește cele {count} foi pe acest strat',

@@ -121,7 +121,7 @@ describe('<hcm-archive-join>', () => {
         expect(deepAll(element, '[data-archive-join]')).toEqual([]);
     });
 
-    it('happyPath_aPublishedJoinAddsASheetWithAllItsParts @S-A65-HAPPY-ARCHIVE-ADD-SHEETS', async () => {
+    it('happyPath_aPublishedJoinAddsASheetToItsMosaic @S-A65-HAPPY-ARCHIVE-ADD-SHEETS', async () => {
         const parts = [
             { versionId: 'ar-north', layerId: 'n', entityId: 'ar-north' },
             { versionId: 'rg-west', layerId: 'w', entityId: 'rg-west' },
@@ -134,7 +134,8 @@ describe('<hcm-archive-join>', () => {
         click(deep(element, '[data-join-with="rg-south"]'));
         await updated(element);
 
-        expect(asked.joins).toEqual([['ar-north', 'rg-west', 'rg-south']]);
+        expect(asked.joins).toEqual([['jn-n', 'rg-south']]);
+        expect(asked.targets).toEqual([undefined]);
     });
 
     it('badPath_aJoinOfCameraFramesOrNotPublishedIsOfferedNoSheets @S-A65-BAD-ARCHIVE-ADD-SHEETS', () => {

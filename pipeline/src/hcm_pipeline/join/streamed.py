@@ -49,12 +49,14 @@ class Small:
     keep: numpy.typing.NDArray[numpy.float32] | None = None
 
 
-def measured(file: Path, tone_grid: Grid, owner_grid: Grid, cell_m: float) -> Small:
+def measured(file: Path, tone_grid: Grid, owner_grid: Grid, cell_m: float, *, mosaic: bool = False) -> Small:
     """A warped part's small levels, read the way the whole-file merge read them, and its film rim (`join/film_rim.py`); the part
     is released by the caller. The rim is no cover: a cell only the rim covered is no data."""
     source = DatasetSource(file)
     try:
         owner = source.averaged(owner_grid)
+        if mosaic:
+            return Small(source.averaged(tone_grid), owner.alpha > 0, source.colour, None)
         keep = keep_of(owner.grey, owner.alpha, cell_m)
         return Small(source.averaged(tone_grid), (owner.alpha > 0) & (keep > 0), source.colour, keep)
     finally:

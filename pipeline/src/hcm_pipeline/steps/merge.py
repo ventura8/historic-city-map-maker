@@ -127,11 +127,12 @@ class MergeStep:
                 yield file
 
         small = []
-        for index in range(len(parts)):
+        for index, part in enumerate(parts):
             with warp(index) as file:
-                small.append(self._measured(ctx, plan, file))
+                small.append(self._measured(ctx, plan, file, part.georef.method == "embedded"))
         ground = ground_scale(plan.box.bounds().middle_lat)
-        tones = gdal_step(ctx, lambda: self._tones(owner, plan, small, ground), "even out the tones")
+        anchor = 0 if parts[0].georef.method == "embedded" else owned_most(owner, len(small))
+        tones = gdal_step(ctx, lambda: self._tones(owner, plan, small, ground, anchor), "even out the tones")
         layers = gdal_step(ctx, lambda: _layers(ctx, owner, plan, small, tones), "weigh the frames")
         levels = Levels(zoom_resolution(OWNER_ZOOM) / grid.resolution, zoom_resolution(TONE_ZOOM) / grid.resolution)
         streamed = Streamed(ctx.local("warped.tif"), grid, layers, levels, any(kept.colour for kept in small), self._piece_file(ctx))
@@ -143,11 +144,11 @@ class MergeStep:
         self._log(ctx, plan, report)
         return publish_warped(ctx, target)
 
-    def _measured(self, ctx: JobContext, plan: JoinPlan, file: Path) -> Small:
+    def _measured(self, ctx: JobContext, plan: JoinPlan, file: Path, mosaic: bool) -> Small:
         """The first pass: a part's small levels kept, the VRT released by the caller (`join/streamed.py`)."""
         tone_grid, owner_grid = level_grid(plan.box, TONE_ZOOM), level_grid(plan.box, OWNER_ZOOM)
         cell_m = zoom_resolution(OWNER_ZOOM) * ground_scale(plan.box.bounds().middle_lat)
-        return gdal_step(ctx, lambda: measured(file, tone_grid, owner_grid, cell_m), "measure a warped frame")
+        return gdal_step(ctx, lambda: measured(file, tone_grid, owner_grid, cell_m, mosaic=mosaic), "measure a warped frame")
 
     def _piece_file(self, ctx: JobContext) -> Callable[[int, int], Path]:
         def piece(block: int, part: int) -> Path:
@@ -169,10 +170,10 @@ class MergeStep:
         ctx.flags.progress_within(done)
         ctx.checkpoint()
 
-    def _tones(self, owner: UInt8Array, plan: JoinPlan, small: Sequence[Small], ground: float) -> list[Tone]:
+    def _tones(self, owner: UInt8Array, plan: JoinPlan, small: Sequence[Small], ground: float, anchor: int) -> list[Tone]:
         grid = level_grid(plan.box, TONE_ZOOM)
         seams = _tone_seams(owner, plan.seams, zoom_resolution(OWNER_ZOOM) * ground)
-        return plan_tones([kept.tone for kept in small], seams, owned_most(owner, len(small)), grid.resolution * ground)
+        return plan_tones([kept.tone for kept in small], seams, anchor, grid.resolution * ground)
 
     def _report(self, ctx: JobContext, plan: JoinPlan, parts: Sequence[Part], grid: Grid, target: Path) -> JoinReport:
         record = ctx.read(f"cities/{ctx.city}") or {}

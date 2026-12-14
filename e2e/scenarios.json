@@ -15643,7 +15643,7 @@
             "area": "admin",
             "path": "happy",
             "title": "A published join of archive maps takes a sheet more on its own layer",
-            "asserts": "Add sheets to this join on a published archive join -> imagery.join with all its parts plus the one picked; the part the old join was published into (superseded, partOf set) is taken and the join stays on that layer",
+            "asserts": "Add sheets to this join on a published archive join -> imagery.join with the published mosaic and one new sheet; the job uses only these inputs and the new version lists all original sheets on the same layer",
             "tier": "functions",
             "status": "exists",
             "notes": "Live 2026-11-22, the 1990 cadastral plan's 48th sheet. Tests: functions/test/imagery/join-archive.test.ts, packages/ui/test/admin/imagery/archive-join.test.ts."
@@ -15654,7 +15654,7 @@
             "area": "admin",
             "path": "bad",
             "title": "A superseded map no join took, or a join not published or of camera frames, adds no sheets",
-            "asserts": "a superseded map without partOf -> apiError.imagery.joinPartGone; a USGS frame join or one awaiting approval -> no Add sheets card",
+            "asserts": "a sheet already represented in the mosaic -> joinSameLayer; a superseded map without partOf -> apiError.imagery.joinPartGone; a USGS frame join or one awaiting approval -> no Add sheets card",
             "tier": "functions",
             "status": "exists",
             "notes": "Live 2026-11-22. Tests: functions/test/imagery/join-archive.test.ts, packages/ui/test/admin/imagery/archive-join.test.ts."
@@ -16406,6 +16406,28 @@
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "Finding of 2026-11-14 (docs/research/M8-join-interfaces.md §11). Test: pipeline/tests/integration/test_join_archive.py."
+        },
+        {
+            "id": "S-P05-HAPPY-ARCHIVE-EXTEND",
+            "behaviour": "P05",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A new sheet extends a stored mosaic",
+            "asserts": "The earlier sheets are absent. Align reads the published raster and new sheet, and merge produces a version awaiting approval.",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Test: pipeline/tests/integration/test_join_archive.py."
+        },
+        {
+            "id": "S-P05-BAD-ARCHIVE-EXTEND",
+            "behaviour": "P05",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A missing mosaic stops an incremental join",
+            "asserts": "The job names the missing base version and fails before writing a new raster.",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Test: pipeline/tests/integration/test_join_archive.py."
         },
         {
             "id": "S-P05-HAPPY-ARCHIVE-APART",

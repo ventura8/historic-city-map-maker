@@ -5,7 +5,7 @@
  * part keeps its own points; the join checks where they meet, and says so in plain words when they do not. Nothing shows for a map
  * that is no archive map, has no points of its own, is part of a join already, or has no other map of its year to join.
  */
-import { compareNewestFirst, type LayerVersionState, type UiLocale } from '@hcm/shared';
+import { JOIN_MAX_PARTS, compareNewestFirst, type LayerVersionState, type UiLocale } from '@hcm/shared';
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 
 import { editingStyles } from '../../editing/editing-styles.js';
@@ -34,7 +34,7 @@ function freeMap(version: VersionViewPort | null, held: boolean | null): boolean
 
 /**
  * A published join of archive maps (each part's entity is its own version id), offered **Add sheets to this join** (live 2026-11-22:
- * a 1990 sheet was missing from the 47 joined): a new join of its parts plus the one picked, on the same layer.
+ * a 1990 sheet was missing from the 47 joined): the next version combines the published mosaic and the chosen sheet.
  */
 function extendable(version: VersionViewPort | null): boolean {
     return rejoinable(version) && version?.state === 'published';
@@ -74,8 +74,7 @@ function sheetIds(version: VersionViewPort | null): string[] {
 }
 
 function joinIds(version: VersionViewPort, candidate: ArchiveJoinCandidatePort | null): string[] {
-    const own = version.origin === 'join' ? sheetIds(version) : [version.id];
-    return candidate === null ? own : [...own, candidate.id];
+    return candidate === null ? sheetIds(version) : [version.id, candidate.id];
 }
 
 export class HcmArchiveJoin extends LitElement {
@@ -159,7 +158,7 @@ export class HcmArchiveJoin extends LitElement {
             return;
         }
         this.busy = true;
-        const target = extendable(version) ? version.layerId : undefined;
+        const target = candidate === null && extendable(version) ? version.layerId : undefined;
         this.started = await this.intents.joinArchive(joinIds(version, candidate), target);
         this.busy = false;
     }
@@ -228,7 +227,7 @@ export class HcmArchiveJoin extends LitElement {
 
     override render(): TemplateResult {
         const version = this.version;
-        if (this.candidates.length === 0 || !archiveJoinOffered(version, this.held)) {
+        if (!archiveJoinOffered(version, this.held) || this.candidates.length === 0 || version.parts.length >= JOIN_MAX_PARTS) {
             return rejoinable(version) ? html`${this.#again()}${this.#replacingIf()}` : html``;
         }
         return this.#card(version);

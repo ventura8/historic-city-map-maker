@@ -14,6 +14,8 @@ The project's landing page: <https://ventura8.github.io/historic-city-map-maker/
 
 In the layer editor, **Join again** rebuilds a published archive mosaic from its recorded sheets. It uses a sheet’s current usable version when that sheet has been replaced.
 
+On a published archive join, **Add sheets to this join** aligns one more sheet with the existing mosaic.
+
 Historical imagery imports require at least 20% coverage of the city bounds and a ground sample distance of 30 m or finer. Find lists excluded frames with their reason. Version coverage measures the rendered footprint within the map rectangle saved in city settings at export time. A historical plan can cover the entire centre while filling a small share of that rectangle.
 
 **Example: [București dispărut](https://bucurestiul-disparut.web.app/)** ("Lost Bucharest"), the first map made with it: Bucharest's old photographs and historical imagery.

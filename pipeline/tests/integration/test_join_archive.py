@@ -5,6 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from hcm_pipeline.rasters import GeoTiff, write_geotiff
 from hcm_pipeline.runner import RunOutcome
 
 from tests.contracts_loader import record, records
@@ -70,3 +71,44 @@ def test_happy_path_archive_maps_that_never_meet_are_joined_each_on_its_own_fit(
 
     assert any(line.startswith("apart from the others, kept on its own fit: ") for line in world.log_lines(JOB))
     assert world.version(JOB)["state"] == "awaiting_approval"
+
+
+def test_extend_from_published_raster_without_the_original_sheets(world: PipelineWorld, ground: World, tmp_path: Path) -> None:
+    """Scenarios: S-P05-HAPPY-ARCHIVE-EXTEND"""
+    seed_parts(world, tmp_path, ground, [EAST], CITY_HALF)
+    seed_join(world, [WEST, EAST], archive=True)
+    west = WEST.scan(ground)
+    a, b, c, d = west.matrix
+    transform = (west.origin[0], a, b, west.origin[1], c, d)
+    raster = write_geotiff(tmp_path / "mosaic.tif", GeoTiff([west.pixels], transform))
+    path = f"rasters/{CITY}/{WEST.layer_id}/{WEST.version_id}/cog.tif"
+    world.gcs.put(path, raster.read_bytes())
+    world.store.seed(
+        world.version_path(WEST.version_id),
+        {
+            "layerId": WEST.layer_id,
+            "state": "published",
+            "origin": "join",
+            "source": {"kind": "join", "parts": [{"versionId": "gone-a"}, {"versionId": "gone-b"}]},
+            "output": {"cogPath": path},
+        },
+    )
+
+    plan = plan_of(world)
+    assert [part["versionId"] for part in records(plan["parts"])] == [WEST.version_id, EAST.version_id]
+    assert run_join(world) is RunOutcome.DONE
+    assert world.version(JOB)["state"] == "awaiting_approval"
+
+
+def test_missing_published_mosaic_names_the_base_and_stops(world: PipelineWorld, ground: World, tmp_path: Path) -> None:
+    """Scenarios: S-P05-BAD-ARCHIVE-EXTEND"""
+    seed_parts(world, tmp_path, ground, [EAST], CITY_HALF)
+    seed_join(world, [WEST, EAST], archive=True)
+    world.store.seed(
+        world.version_path(WEST.version_id),
+        {"layerId": WEST.layer_id, "origin": "join", "state": "published", "source": {"kind": "join"}, "output": {}},
+    )
+
+    assert run_join(world) is RunOutcome.FAILED
+    assert dig(world.job(JOB), "error", "params") == {"frame": WEST.version_id}
+    assert world.gcs.names(f"{WORK}/") == []

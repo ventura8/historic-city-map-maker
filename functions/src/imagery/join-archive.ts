@@ -25,12 +25,15 @@ import type { VerifiedCaller } from '../api/access.js';
 import { ApiError } from '../api/api-error.js';
 import type { DocumentTransaction } from '../ports/documents.js';
 import type { Ports } from '../ports/index.js';
+import { readParts, type ArchiveJoinRequest, type Part } from './archive-join-inputs.js';
 import { endWork } from './end.js';
 import { asJoinLayerBusy } from './join-busy.js';
-import { isRejoinable, isUsablePart, refuseHeldPart } from './join-parts.js';
+import { isRejoinable } from './join-parts.js';
 import { refuseBusyLayer, refuseRasterJobs, type Placement } from './limits.js';
-import { requireCity, requireVersion, stampOf } from './records.js';
+import { requireCity, stampOf } from './records.js';
 import { createWork, jobIdFor, reserveLayerIds, type NewWork } from './versions.js';
+
+export type { ArchiveJoinRequest } from './archive-join-inputs.js';
 
 /** The zoom an archive join renders to when no part says its own (the archive import's default). */
 const DEFAULT_MAXZOOM = 17;
@@ -39,99 +42,6 @@ const MAX_ZOOM = 22;
 
 /** What the archive maps' join reads and writes. */
 export type ArchiveJoinDeps = Pick<Ports, 'documents' | 'clock' | 'log'>;
-
-/** An archive join's request. */
-export interface ArchiveJoinRequest {
-    readonly cityId: string;
-    readonly versionIds: readonly string[];
-    /** The layer the parts join onto as its next version, replacing its parts (2026-11-23). */
-    readonly targetLayerId?: string | undefined;
-}
-
-/** One part as read: its version id and document. */
-interface Part {
-    readonly id: string;
-    readonly version: LayerVersionDoc;
-}
-
-/** The name the owner knows a map by, for the refusals. */
-function nameOf(version: LayerVersionDoc): string {
-    return version.label.ro;
-}
-
-/** An archive map still usable (published, approved, awaiting approval). */
-function usableMap(version: LayerVersionDoc): boolean {
-    return version.source?.kind === 'archive' && isUsablePart(version);
-}
-
-/** A scan with points of its own (not a file's embedded georeference): what the join warps each part with. */
-function pointed(version: LayerVersionDoc): boolean {
-    const method = version.georef?.method;
-    return version.scan !== undefined && method !== undefined && method !== 'embedded';
-}
-
-/** A part the join can take: an archive map, usable, with a scan and its own points; else the plain refusal. */
-function requirePart(version: LayerVersionDoc): void {
-    if (!usableMap(version)) {
-        throw new ApiError('apiError.imagery.joinPartGone', { frame: nameOf(version) });
-    }
-    if (!pointed(version)) {
-        throw new ApiError('apiError.imagery.joinNeedsPoints', { map: nameOf(version) });
-    }
-}
-
-async function currentVersionId(deps: ArchiveJoinDeps, cityId: string, layerId: string | undefined): Promise<string | undefined> {
-    if (layerId === undefined) {
-        return undefined;
-    }
-    const layer = await deps.documents.get(FIRESTORE_PATHS.layer(cityId, layerId), layerDocSchema);
-    return layer?.currentVersion;
-}
-
-/** A published join remembers the sheet layer even when its recorded version has since been replaced. */
-async function recordedLayers(deps: ArchiveJoinDeps, request: ArchiveJoinRequest): Promise<Map<string, string>> {
-    const { cityId, targetLayerId } = request;
-    const id = await currentVersionId(deps, cityId, targetLayerId);
-    const join = id === undefined ? undefined : await deps.documents.get(FIRESTORE_PATHS.layerVersion(cityId, id), layerVersionDocSchema);
-    const parts = join?.source?.kind === 'join' ? join.source.parts : [];
-    return new Map(parts.filter((part) => part.entityId === part.versionId).map((part) => [part.versionId, part.layerId]));
-}
-
-function currentSheet(version: LayerVersionDoc | undefined, layerId: string): version is LayerVersionDoc {
-    return version?.layerId === layerId && usableMap(version) && pointed(version);
-}
-
-/** Prefer a sheet's current usable scan. The target itself can now show the mosaic, so keep its recorded sheet in that case. */
-async function sheetVersion(deps: ArchiveJoinDeps, cityId: string, id: string, layerId: string | undefined): Promise<Part> {
-    const current = await currentVersionId(deps, cityId, layerId);
-    if (current !== undefined && current !== id && layerId !== undefined) {
-        const version = await deps.documents.get(FIRESTORE_PATHS.layerVersion(cityId, current), layerVersionDocSchema);
-        if (currentSheet(version, layerId)) {
-            return { id: current, version };
-        }
-    }
-    return { id, version: await requireVersion(deps.documents, cityId, id) };
-}
-
-async function readParts(deps: ArchiveJoinDeps, request: ArchiveJoinRequest): Promise<Part[]> {
-    const ids = [...new Set(request.versionIds)];
-    if (ids.length < 2) {
-        throw new ApiError('apiError.invalidRequest', undefined, [{ path: 'versionIds', code: 'validation.value' }]);
-    }
-    const parts: Part[] = [];
-    const layers = await recordedLayers(deps, request);
-    for (const id of ids) {
-        const part = await sheetVersion(deps, request.cityId, id, layers.get(id));
-        const { version } = part;
-        requirePart(version);
-        await refuseHeldPart(deps.documents, request.cityId, version);
-        parts.push(part);
-    }
-    if (new Set(parts.map(({ version }) => version.layerId)).size < parts.length) {
-        throw new ApiError('apiError.imagery.joinSameLayer');
-    }
-    return parts;
-}
 
 /** The parts' own largest zoom, within what a join renders. */
 export function maxzoomOf(parts: readonly { readonly version: Pick<LayerVersionDoc, 'output' | 'nativeResolution'> }[]): number {
@@ -241,7 +151,9 @@ function publishedPart(parts: readonly Part[]): Part | undefined {
 }
 
 function sourceOf(parts: readonly Part[]): NonNullable<LayerVersionDoc['source']> {
-    const joined: JoinPart[] = parts.map(({ id, version }) => ({ versionId: id, layerId: version.layerId, entityId: id }));
+    const joined: JoinPart[] = parts.flatMap(({ id, version }) =>
+        version.source?.kind === 'join' ? version.source.parts : [{ versionId: id, layerId: version.layerId, entityId: id }],
+    );
     return { kind: 'join', parts: joined };
 }
 
@@ -284,22 +196,38 @@ function workOf(plan: Plan): NewWork {
     return { cityId, jobId, type: 'layer-join', params, layerId: plan.layerId, createdBy: by, now, waitReason: 'parts', ...plan.placement };
 }
 
+function mosaicBase(parts: readonly Part[]): Part | undefined {
+    const first = parts[0];
+    return first?.version.source?.kind === 'join' ? first : undefined;
+}
+
+function requireCurrentMosaic(base: Part | undefined, layer: LayerDoc | undefined): void {
+    if (base !== undefined && layer?.currentVersion !== base.id) {
+        throw new ApiError('apiError.imagery.joinPartGone', { frame: base.version.label.ro });
+    }
+}
+
+function joinedVersion(plan: Plan, base: Part | undefined) {
+    return {
+        origin: 'join' as const,
+        source: sourceOf(plan.parts),
+        label: base?.version.label ?? labelOf(plan.parts),
+        year: plan.parts[0]?.version.year ?? plan.now.getUTCFullYear(),
+        rights: rightsOf(plan.parts),
+    };
+}
+
 /** The join's job and version, its parts stamped `partOf` and its layer's pending version, in one transaction. */
 async function writeIn(transaction: DocumentTransaction, plan: Plan): Promise<void> {
     const { cityId, jobId, parts } = plan;
     const layer = await readFreeLayer(transaction, plan);
+    const base = mosaicBase(parts);
+    requireCurrentMosaic(base, layer);
     const stamp = stampOf(plan.by, plan.now);
     for (const { id, version } of parts) {
         await transaction.set(FIRESTORE_PATHS.layerVersion(cityId, id), layerVersionDocSchema, { ...version, partOf: jobId, ...stamp });
     }
-    const year = parts[0]?.version.year ?? plan.now.getUTCFullYear();
-    await createWork(transaction, workOf(plan), {
-        origin: 'join',
-        source: sourceOf(parts),
-        label: labelOf(parts),
-        year,
-        rights: rightsOf(parts),
-    });
+    await createWork(transaction, workOf(plan), joinedVersion(plan, base));
     if (layer !== undefined) {
         await transaction.set(FIRESTORE_PATHS.layer(cityId, plan.layerId), layerDocSchema, { ...layer, pendingVersion: jobId, ...stamp });
     }
@@ -337,7 +265,8 @@ function publishedJoin(join: LayerVersionDoc | undefined): join is LayerVersionD
 
 /** The layer the join becomes a version of: a published part's, else the earlier join's, else none (a new layer). */
 async function existingLayer(deps: ArchiveJoinDeps, cityId: string, parts: readonly Part[]): Promise<string | undefined> {
-    return publishedPart(parts)?.version.layerId ?? (await earlierLayer(deps, cityId, parts));
+    const target = mosaicBase(parts) ?? publishedPart(parts);
+    return target?.version.layerId ?? (await earlierLayer(deps, cityId, parts));
 }
 
 /** The states of a join that waits for a person: one a new join onto its layer replaces. */
@@ -372,7 +301,7 @@ export async function joinArchive(
     request: ArchiveJoinRequest,
 ): Promise<CallableResponse<'imagery.join'>> {
     await requireCity(deps.documents, request.cityId);
-    const parts = await readParts(deps, request);
+    const parts = await readParts(deps.documents, request);
     const now = deps.clock.now();
     const placement = await refuseRasterJobs(deps.documents, now, request.cityId, 1);
     const existing =
@@ -392,7 +321,10 @@ export async function joinArchive(
         now,
         placement,
     };
-    await deps.documents.transaction((transaction) => writeIn(transaction, plan));
+    await deps.documents.transaction(async (transaction) => {
+        const current = await readParts(transaction, request);
+        await writeIn(transaction, { ...plan, parts: current });
+    });
     deps.log.info('archive maps joined', { uid: caller.uid, cityId: request.cityId, jobId, layerId, parts: parts.length });
     return { jobId, versionId: jobId, layerId };
 }

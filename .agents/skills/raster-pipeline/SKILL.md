@@ -197,3 +197,5 @@ For large scanned series, retain edge profiles during atlas planning. Exercise n
 Use original Seria folder and column names to describe archive inventory gaps. A missing sheet and a supplied sheet awaiting placement require different actions.
 
 For a single scan, derive the deepest tile zoom from the warped pixel size. Check the published version with both fine and coarse scans.
+
+An incremental archive join takes the published mosaic and the new sheet as its two raster inputs. Keep the complete sheet list in the version source for a full rejoin.

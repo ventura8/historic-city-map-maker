@@ -24,11 +24,20 @@ FRAME_PARAM: Final = "frame"
 
 
 @dataclass(frozen=True)
+class MosaicInput:
+    """The published raster and its recorded native dimensions, when available."""
+
+    path: str
+    width: int
+    height: int
+
+
+@dataclass(frozen=True)
 class Part:
     """A frame of the join: its scan, its georeference and the figures its own checkpoints gave."""
 
     version: Version
-    scan: ScanInfo
+    scan: ScanInfo | MosaicInput
     georef: GeorefInfo
     entity_id: str
     checkpoint_rmse_m: float | None
@@ -60,11 +69,32 @@ def _unplaced(georef: GeorefInfo, record: Mapping[str, object]) -> bool:
     return origins == {"corner"}
 
 
+def _mosaic(version: Version, record: Mapping[str, object]) -> Part:
+    output = optional_record(record.get("output"))
+    tiles = optional_record(output.get("tiles"))
+    path = output.get("cogPath") or tiles.get("path")
+    if not isinstance(path, str):
+        raise _missing(version.id, "has no stored mosaic")
+    size = optional_record(record.get("nativeResolution"))
+    scan = MosaicInput(path, int(_number(size, "width") or 0), int(_number(size, "height") or 0))
+    report = optional_record(record.get("join"))
+    return Part(
+        version,
+        scan,
+        GeorefInfo("embedded", "affine"),
+        version.id,
+        _number(report, "checkpointRmseM"),
+        int(_number(report, "checkpointCount") or 0),
+    )
+
+
 def part_of(version_id: str, record: Mapping[str, object] | None) -> Part:
     """A part from its document."""
     if record is None:
         raise _missing(version_id, "has no document")
     version = Version.of(version_id, record)
+    if version.source.get("kind") == "join":
+        return _mosaic(version, record)
     entity_id = str(version.source.get("entityId") or version_id)
     scan, georef = _scan_with_points(version, entity_id)
     if _unplaced(georef, record):

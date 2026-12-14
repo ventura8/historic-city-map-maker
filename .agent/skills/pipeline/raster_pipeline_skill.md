@@ -128,3 +128,5 @@ For dated Sentinel-2 layers, score the city crop from same-day SCL tiles. The re
 Archive joins preserve the finest used sheet's projected pixel size. The worker composites the city in blocks and sets the tile zoom from the rendered mosaic.
 
 Single scans use the native EPSG:3857 pixel size from the GDAL warp probe to choose the tile grid. Export reads the finished grid and records its deepest zoom in the version output. Functions carries that zoom into the published layer.
+
+An incremental archive join takes the published mosaic and the new sheet as its two raster inputs. Keep the complete sheet list in the version source for a full rejoin.

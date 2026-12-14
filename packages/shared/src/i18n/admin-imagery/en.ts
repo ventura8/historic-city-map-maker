@@ -91,7 +91,7 @@ export const en: Readonly<Record<AdminImageryKey, string>> = {
     'adminContent.imagery.join.archiveTitle': 'Join with another map',
     'adminContent.imagery.join.archiveIntro': 'Maps of {year} that may be parts of this one. Each keeps its points; the join checks seams.',
     'adminContent.imagery.join.addTitle': 'Add sheets to this join',
-    'adminContent.imagery.join.addIntro': 'Maps of {year} not in this join. Picking one rebuilds it on the same layer.',
+    'adminContent.imagery.join.addIntro': 'Maps of {year} not in this join. Choose a sheet to align and merge it with the published map.',
     'adminContent.imagery.join.replaceTitle': 'Replace the sheets of this join',
     'adminContent.imagery.join.replaceIntro': 'Keep the sheets you want, untick any to remove, and tick any to add.',
     'adminContent.imagery.join.replaceRun': 'Join the {count} sheets onto this layer',

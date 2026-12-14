@@ -111,7 +111,9 @@ describe('imagery.join: archive maps', () => {
         expect((await readVersion(ready, SOUTH))?.partOf).toBe(answer.jobId);
         expect((await readLayer(ready, 'n'))?.pendingVersion).toBe(answer.jobId);
     });
+});
 
+describe('imagery.join: archive sheet validation', () => {
     it('badPath_aMapWithNoPointsOfItsOwnIsRefusedInPlainWordsAndNothingIsWritten @S-A65-BAD-ARCHIVE-NO-POINTS', async () => {
         const ready = await world();
         await seedVersion(ready, SOUTH, omit(archiveMap('s', 'S'), ['georef']));
@@ -134,7 +136,9 @@ describe('imagery.join: archive maps', () => {
 
         expect((await failureOf(join(ready, [NORTH, SOUTH]))).details).toMatchObject({ code: 'apiError.imagery.joinPartGone' });
     });
+});
 
+describe('imagery.join: extending and rebuilding an archive join', () => {
     it('happyPath_aJoinRebuiltWithASheetMoreStaysOnItsLayer @S-A65-HAPPY-ARCHIVE-ADD-SHEETS', async () => {
         const ready = await world({ state: 'joined', partOf: 'old-join' });
         await seedVersion(ready, NORTH, archiveMap('n', 'N', { state: 'superseded', partOf: 'old-join' }));
@@ -145,6 +149,31 @@ describe('imagery.join: archive maps', () => {
 
         expect(answer.layerId).toBe('n');
         expect((await readVersion(ready, 'ar-west'))?.partOf).toBe(answer.jobId);
+    });
+
+    it('extends the current mosaic without reading its original sheets @S-A65-HAPPY-ARCHIVE-ADD-SHEETS', async () => {
+        const ready = await readyWorld();
+        await seedVersion(ready, 'old-join', archiveMap('n', 'N + S', { origin: 'join', source: OLD_JOIN }));
+        await seedLayer(ready, 'n', { currentVersion: 'old-join' });
+        await seedVersion(ready, 'ar-west', archiveMap('w', 'W'));
+
+        const answer = await join(ready, ['old-join', 'ar-west']);
+
+        expect(answer.layerId).toBe('n');
+        expect((await readJob(ready, answer.jobId))?.params['parts']).toEqual([
+            { versionId: 'old-join', layerId: 'n' },
+            { versionId: 'ar-west', layerId: 'w' },
+        ]);
+        expect((await readVersion(ready, answer.jobId))?.source).toEqual({
+            kind: 'join',
+            parts: [...OLD_JOIN.parts, { versionId: 'ar-west', layerId: 'w', entityId: 'ar-west' }],
+        });
+    });
+
+    it('refuses another version of an existing sheet @S-A65-BAD-ARCHIVE-ADD-SHEETS', async () => {
+        const ready = await world();
+        await seedVersion(ready, 'old-join', archiveMap('n', 'N + S', { origin: 'join', source: OLD_JOIN }));
+        expect((await failureOf(join(ready, ['old-join', SOUTH]))).details).toMatchObject({ code: 'apiError.imagery.joinSameLayer' });
     });
 
     it('happyPath_aJoinRunAgainWithTheSamePartsStaysOnItsOwnLayer @S-A65-HAPPY-ARCHIVE-JOIN-AGAIN', async () => {
@@ -158,7 +187,9 @@ describe('imagery.join: archive maps', () => {
         expect(answer.layerId).toBe('both');
         expect((await readLayer(ready, 'both'))?.pendingVersion).toBe(answer.jobId);
     });
+});
 
+describe('imagery.join: archive join layer selection', () => {
     it('badPath_aJoinStampedByAJoinNotPublishedGetsANewLayer @S-A65-BAD-ARCHIVE-JOIN-AGAIN', async () => {
         const ready = await readyWorld();
         await seedVersion(ready, NORTH, archiveMap('n', 'N', { state: 'joined', partOf: 'old-join' }));
