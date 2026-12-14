@@ -10,7 +10,6 @@ needed 17.2; 2026-12-02); one job runs at a time, so what a crashed run left the
 """
 
 import os
-import shutil
 import time
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -37,6 +36,7 @@ from hcm_pipeline.worker.local_matcher import LocalMatcher, Patience, Ports
 from hcm_pipeline.worker.local_store import LocalObjectStore
 from hcm_pipeline.worker.m2m_proxy import ProxyM2MSession
 from hcm_pipeline.worker.routed import RoutedObjectStore
+from hcm_pipeline.worker.scratch import SCRATCH_DIR, clear_scratch
 from hcm_pipeline.worker.signed_store import SignedObjectStore
 from hcm_pipeline.worker.state import WorkerState
 
@@ -45,21 +45,6 @@ EXECUTION: Final = "worker"
 # Mounted by the starter file (`-v hcm-ai-files:/ai/files -v hcm-ai-box:/ai/box`): empty folders of the image otherwise.
 AI_ROOT: Final = Path("/ai")
 StepsFactory = Callable[[], Mapping[str, JobStep]]
-
-
-# The runs' scratch inside the work folder (a dot: no city's id starts so, and the sweep walks only a city's folder).
-SCRATCH_DIR: Final = ".scratch"
-
-
-def clear_scratch(root: Path) -> Path:
-    """`root` made and emptied of what an earlier run left (a crash or a power cut: `TemporaryDirectory` never cleaned up)."""
-    root.mkdir(parents=True, exist_ok=True)
-    for left in root.iterdir():
-        if left.is_dir() and not left.is_symlink():
-            shutil.rmtree(left, ignore_errors=True)
-        else:
-            left.unlink(missing_ok=True)
-    return root
 
 
 class NoSecrets:

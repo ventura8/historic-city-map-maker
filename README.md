@@ -101,6 +101,8 @@ The [Sentinel-2 historical layer pipeline](docs/research/M30-sentinel.md) produc
 A published archive join opens with its current sheets selected. Keep, add or remove sheets to prepare the next version of the same layer.
 
 Local archive imports keep native scan detail for calibration and map tiles, arrange quadrant folders as a 2×2 super-grid with true-size seams, stitch dense mosaics past 100,000 px (using a coverage check instead of a fixed pixel cap), hold sheets with no frame or no grid name in the tile wizard (**Put back** or **Go on without**), and validate computer names and allow removing waiting local replacements; in the georeferencer **Save points** keeps the pairs without starting a run, and **Put back this version** undoes a bad republish. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
+Each local worker claim reports the smaller free-space reading from the work folder and its `.scratch` folder. Before the first job creates scratch, the work folder supplies the reading.
+
 Local archive imports render native sheet mosaics in tiled windows and stream the calibration detail tiles to disk. Per-sheet warps report the checkpoint error measured on the joined picture. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).
 A single scan’s tile zoom follows its measured pixel size after georeferencing.
 Deleting a pending replacement frees the layer for another archive import.

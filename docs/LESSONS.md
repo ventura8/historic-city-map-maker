@@ -5526,3 +5526,7 @@ The approval card said Delete even though its callable retained the version. Che
 ### 918. Pairing was lost when the work drive refused the session file
 
 A Windows drive mounted in WSL could refuse the worker's atomic session write. The pairing code was already spent when the worker restarted. Save the renewed session in the private worker folder when the work drive refuses it, and read that copy first on restart (S-P04-HAPPY-SESSION-FALLBACK).
+
+### 919. A worker can have a separate scratch filesystem
+
+Measuring only the work folder let a worker claim a job when its scratch mount lacked room. Measure both paths at claim time so the server can leave the job queued for another computer.

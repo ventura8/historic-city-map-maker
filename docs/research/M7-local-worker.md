@@ -1174,6 +1174,8 @@ could write its earlier copy of the owner's pause back afterward.
 
 ## Addendum of 2026-12-02: room before a claim (join jn-mx0y3mkc)
 
+Each local worker claim reports the smaller free-space reading from the work folder and its `.scratch` folder. Before the first job creates scratch, the work folder supplies the reading.
+
 The laptop's worker claimed a join and failed at `merge`: 17.2 GB needed, 16.2 GB free in `/tmp`, the container's tmpfs held in RAM,
 while the root disk was 97 % full.
 

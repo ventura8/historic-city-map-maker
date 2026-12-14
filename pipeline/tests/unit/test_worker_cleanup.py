@@ -2,7 +2,9 @@
 worker keeps*): the sweep with the server's job states, the leftovers of a power cut, and the claim's disk duties."""
 
 import os
+import shutil
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from hcm_pipeline.worker.housekeeping import (
@@ -251,3 +253,21 @@ def test_bad_path_a_fresh_scan_an_unsafe_id_or_no_folder_is_left_alone(tmp_path:
 
     assert fresh.exists()
     assert outside.exists()
+
+
+@pytest.mark.parametrize(("root_free", "scratch_free"), [(40 * GB, 8 * GB), (9 * GB, 50 * GB), (30 * GB, 30 * GB), (40 * GB, None)])
+def test_claim_reports_job_space(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, root_free: int, scratch_free: int | None) -> None:
+    """Scenarios: S-A62-HAPPY-ROOM-CLAIM, S-A62-BAD-ROOM-SHORT"""
+
+    def usage(path: Path) -> SimpleNamespace:
+        if path == tmp_path:
+            return SimpleNamespace(free=root_free)
+        assert path == tmp_path / ".scratch"
+        if scratch_free is None:
+            raise FileNotFoundError(path)
+        return SimpleNamespace(free=scratch_free)
+
+    monkeypatch.setattr(shutil, "disk_usage", usage)
+    disk = Housekeeping(tmp_path, CITY).claim_extra()["disk"]
+    assert isinstance(disk, dict)
+    assert disk["freeBytes"] == (root_free if scratch_free is None else min(root_free, scratch_free))

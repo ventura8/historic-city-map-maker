@@ -25,6 +25,7 @@ from hcm_pipeline import paths
 from hcm_pipeline.archive.intake import RECORD, ArchiveStore, IntakeError
 from hcm_pipeline.log import get_logger
 from hcm_pipeline.worker.local_store import LocalObjectStore
+from hcm_pipeline.worker.scratch import free_work_bytes
 from hcm_pipeline.worker.sweep import HOUR_SECONDS, SweepRules, bytes_under, held_jobs
 
 LOG = get_logger("worker.housekeeping")
@@ -85,7 +86,7 @@ class Housekeeping:
     def __init__(self, root: Path, city_id: str, clock: Callable[[], float] = time.time) -> None:
         self._root, self._city, self._clock = root, city_id, clock
         self.floor_bytes = DISK_FLOOR_BYTES
-        self.free_bytes: Callable[[], int] = lambda: shutil.disk_usage(root).free
+        self.free_bytes: Callable[[], int] = lambda: free_work_bytes(root)
         self._states: dict[str, str] = {}
         self._states_at = float("-inf")
         self._held_at = float("-inf")

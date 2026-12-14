@@ -7,7 +7,7 @@ from hcm_pipeline.jobs import JobContext, NoRoomError
 from hcm_pipeline.join.room import no_room
 from hcm_pipeline.placing import scratch
 from hcm_pipeline.runner import JobRunner, RunOutcome, RunSettings
-from hcm_pipeline.worker.runtime import SCRATCH_DIR, clear_scratch
+from hcm_pipeline.worker.scratch import SCRATCH_DIR, clear_scratch
 
 from tests.fakes.world import PipelineWorld, dig
 from tests.unit.test_runner import JOB, Scripted, runner, scripted, seed, statuses

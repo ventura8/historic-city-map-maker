@@ -82,6 +82,8 @@ For dated Sentinel-2 layers, score the city crop from same-day SCL tiles. The re
 
 ## Crashes, power cuts and the worker's disk (M7 addendum of 2026-11-14)
 
+Each local worker claim reports the smaller free-space reading from the work folder and its `.scratch` folder. Before the first job creates scratch, the work folder supplies the reading.
+
 - Write every file the worker keeps through `hcm_pipeline.durable` (`write_atomic`, `write_json_atomic`, `copy_atomic`,
   `replace_durably`): bytes and folder `fsync`ed; a plain `write_text` or a bare rename can leave an empty file after a power cut.
 - A resume on a worker trusts a local output only through `intact.py` (recorded size, first bytes); record `bytes` with every `Done`.
