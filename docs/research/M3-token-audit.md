@@ -1,0 +1,997 @@
+# Material 3 token and control audit
+
+Locations are relative to `packages/ui/src/` in the pre-change revision `23dfb91b5`. The inventory covers production UI source. Token definitions and values already guarded by a theme variable are excluded. Spacing includes component insets whose values are coupled to layout geometry. Preserve that geometry when extracting a token.
+
+## Viewer priorities
+
+Ordered by reach across viewer surfaces, frequency of use and accessibility impact. Locations refer to the audited revision. The current timeline already uses spring, shape and type tokens with standalone fallbacks.
+
+1. `viewer/shared-styles.ts:16` — Use the kit focus ring across viewer elements, including its forced-colour rule and TV override.
+2. `viewer/opacity-sheet.ts:69` — Use the kit icon button for Close while retaining the modal Tab loop and the 48 px control size.
+3. `viewer/timeline-styles.ts:162` — Use the fast spatial spring for the active rail.
+4. `viewer/timeline-styles.ts:232` — Use the same spring for the draggable year pill.
+5. `viewer/timeline-styles.ts:49` — Use level 2 elevation for the timeline card.
+6. `viewer/shared-styles.ts:68` — Use the shared spacing scale in docked sheet headers.
+7. `viewer/shared-styles.ts:100` — Use shared spacing between detail sections and their contents.
+8. `viewer/shared-styles.ts:130` — Use shared spacing inside supporting notes.
+9. `viewer/layer-panel-styles.ts:97` — Use shared spacing for layer groups, label rows and the empty state.
+10. `viewer/timeline-extra-styles.ts:95` — Use label-medium size and line height for the timeline paging control.
+11. `viewer/timeline-styles.ts:276` — Use label-small size for the date-count badge.
+12. `viewer/timeline-styles.ts:273` — Use a full corner for the date-count badge.
+13. `viewer/timeline-styles.ts:154` — Use full corners for the timeline rail.
+14. `viewer/viewer-styles.ts:337` — Use the current small-corner shape token for the loading placeholder.
+15. `viewer/viewer-styles.ts:345` — Use standard easing for the loading shimmer while keeping its reduced-motion override.
+
+## Control matches
+
+Locations identify the opening tag. Each entry names the replacement to evaluate against the existing focus, form and event contracts. Native file, colour, date and hidden inputs, disclosure elements and primitives implementing the kit itself are omitted.
+
+- `admin/admins/hcm-admins-page.ts:342` — input (url) → `md-outlined-text-field`.
+- `admin/admins/invite-dialog.ts:63` — input (email) → `md-outlined-text-field`.
+- `admin/admins/roles.ts:69` — select → `md-outlined-select`.
+- `admin/archive/hcm-archive-report.ts:263` — input → `md-outlined-text-field`.
+- `admin/archive/hcm-archive-report.ts:280` — input → `md-outlined-text-field`.
+- `admin/archive/hcm-archive-report.ts:301` — input → `md-outlined-text-field`.
+- `admin/archive/hcm-archive-report.ts:353` — input → `md-outlined-text-field`.
+- `admin/archive/hcm-layer-choice.ts:150` — button → `hcm-button`.
+- `admin/archive/hcm-local-replace.ts:194` — select → `md-outlined-select`.
+- `admin/archive/hcm-local-replace.ts:214` — input → `md-outlined-text-field`.
+- `admin/archive/hcm-local-replace.ts:225` — textarea → `md-outlined-text-field (textarea)`.
+- `admin/cities/city-budget.ts:78` — input (number) → `md-outlined-text-field`.
+- `admin/cities/hcm-new-city-page.ts:199` — input → `md-outlined-text-field`.
+- `admin/cities/hcm-new-city-page.ts:209` — input → `md-outlined-text-field`.
+- `admin/cities/hcm-new-city-page.ts:232` — input → `md-outlined-text-field`.
+- `admin/cities/hcm-new-city-page.ts:312` — input (number) → `md-outlined-text-field`.
+- `admin/contribute/hcm-contribute-page.ts:77` — textarea → `md-outlined-text-field (textarea)`.
+- `admin/contribute/hcm-contribute-page.ts:78` — input → `md-outlined-text-field`.
+- `admin/contribute/hcm-contribute-page.ts:229` — select → `md-outlined-select`.
+- `admin/contribute/proposal-fields.ts:38` — input (number) → `md-outlined-text-field`.
+- `admin/contribute/proposal-fields.ts:54` — input (number) → `md-outlined-text-field`.
+- `admin/contribute/proposal-fields.ts:72` — input (number) → `md-outlined-text-field`.
+- `admin/contribute/proposal-fields.ts:91` — input → `md-outlined-text-field`.
+- `admin/crashes/hcm-crashes-list-page.ts:229` — button → `md-list-item`.
+- `admin/editing/place-links.ts:95` — select → `md-outlined-select`.
+- `admin/georef/georef-menu.ts:181` — button → `md-menu-item`.
+- `admin/georef/georef-panes.ts:241` — select → `md-outlined-select`.
+- `admin/georef/georef-panes.ts:273` — input (checkbox) → `md-checkbox`.
+- `admin/georef/georef-parts.ts:131` — input (radio) → `md-radio`.
+- `admin/georef/map-area-panel.ts:84` — input → `md-outlined-text-field`.
+- `admin/georef/map-area-panel.ts:140` — select → `md-outlined-select`.
+- `admin/georef/place-search.ts:161` — input (search) → `md-outlined-text-field`.
+- `admin/georef/residual-table.ts:52` — button → `hcm-button`.
+- `admin/georef/residual-table.ts:70` — button → `hcm-button`.
+- `admin/georef/residual-table.ts:84` — input (checkbox) → `md-checkbox`.
+- `admin/georef/suggestions-panel.ts:84` — button → `hcm-button`.
+- `admin/history/hcm-history-page.ts:135` — select → `md-outlined-select`.
+- `admin/history/hcm-history-page.ts:147` — select → `md-outlined-select`.
+- `admin/history/hcm-history-page.ts:231` — button → `md-list-item`.
+- `admin/imagery/approval-card.ts:49` — select → `md-outlined-select`.
+- `admin/imagery/approval-card.ts:292` — input → `md-outlined-text-field`.
+- `admin/imagery/join/hcm-archive-join.ts:213` — input → `md-outlined-text-field`.
+- `admin/imagery/low-resolution.ts:48` — input → `md-outlined-text-field`.
+- `admin/imagery/scene-list.ts:84` — input → `md-outlined-text-field`.
+- `admin/imagery/upload-panel.ts:87` — input → `md-outlined-text-field`.
+- `admin/layers/form-parts.ts:61` — textarea → `md-outlined-text-field (textarea)`.
+- `admin/layers/form-parts.ts:83` — input → `md-outlined-text-field`.
+- `admin/layers/hcm-shot-direction.ts:112` — input → `md-outlined-text-field`.
+- `admin/layers/level-row.ts:39` — input → `md-outlined-text-field`.
+- `admin/layers/level-row.ts:54` — input → `md-outlined-text-field`.
+- `admin/layers/link-dialog.ts:43` — select → `md-outlined-select`.
+- `admin/layers/link-dialog.ts:54` — select → `md-outlined-select`.
+- `admin/layers/rights-group.ts:55` — select → `md-outlined-select`.
+- `admin/map/hcm-vertex-list.ts:124` — input → `md-outlined-text-field`.
+- `admin/map/hcm-vertex-list.ts:144` — button → `hcm-button`.
+- `admin/photos/editor-fields.ts:52` — input → `md-outlined-text-field`.
+- `admin/photos/editor-fields.ts:72` — textarea → `md-outlined-text-field (textarea)`.
+- `admin/photos/editor-fields.ts:96` — input (number) → `md-outlined-text-field`.
+- `admin/photos/editor-fields.ts:129` — select → `md-outlined-select`.
+- `admin/photos/hcm-admin-photo-list.ts:175` — input (search) → `md-outlined-text-field`.
+- `admin/photos/hcm-admin-photo-list.ts:187` — input (number) → `md-outlined-text-field`.
+- `admin/photos/hcm-admin-photo-list.ts:280` — input (checkbox) → `md-checkbox`.
+- `admin/photos/hcm-photos-page.ts:138` — select → `md-outlined-select`.
+- `admin/photos/photo-dialogs.ts:97` — input → `md-outlined-text-field`.
+- `admin/photos/photo-dialogs.ts:117` — select → `md-outlined-select`.
+- `admin/pois/hcm-poi-list.ts:233` — input (search) → `md-outlined-text-field`.
+- `admin/pois/hcm-poi-list.ts:290` — input (checkbox) → `md-checkbox`.
+- `admin/pois/poi-dialogs.ts:105` — select → `md-outlined-select`.
+- `admin/pois/poi-dialogs.ts:133` — input (checkbox) → `md-checkbox`.
+- `admin/pois/poi-dialogs.ts:264` — select → `md-outlined-select`.
+- `admin/pois/poi-facts-fields.ts:51` — textarea → `md-outlined-text-field (textarea)`.
+- `admin/pois/poi-facts-fields.ts:59` — input → `md-outlined-text-field`.
+- `admin/pois/poi-fields.ts:78` — input → `md-outlined-text-field`.
+- `admin/pois/poi-fields.ts:139` — select → `md-outlined-select`.
+- `admin/pois/poi-fields.ts:204` — textarea → `md-outlined-text-field (textarea)`.
+- `admin/pois/poi-fields.ts:249` — input (number) → `md-outlined-text-field`.
+- `admin/pois/trace-field.ts:42` — input (range) → `hcm-slider`.
+- `admin/pois/trace-field.ts:79` — select → `md-outlined-select`.
+- `admin/review/hcm-review-page.ts:160` — input → `md-outlined-text-field`.
+- `admin/settings/categories-section.ts:172` — select → `md-outlined-select`.
+- `admin/settings/hcm-icon-picker.ts:110` — button → `md-radio`.
+- `admin/settings/imagery-section.ts:244` — input → `md-outlined-text-field`.
+- `admin/settings/theme-section.ts:37` — input (text) → `md-outlined-text-field`.
+- `admin/settings/theme-section.ts:56` — button → `hcm-button`.
+- `admin/settings/theme-section.ts:93` — input (radio) → `md-radio`.
+- `admin/setup/hcm-setup-billing.ts:139` — input → `md-outlined-text-field`.
+- `admin/setup/hcm-setup-mapbox.ts:77` — input (password) → `md-outlined-text-field`.
+- `admin/setup/hcm-setup-step.ts:305` — button → `hcm-button`.
+- `admin/setup/hcm-setup-step.ts:321` — button → `hcm-button`.
+- `admin/setup/hcm-setup-usgs.ts:69` — input → `md-outlined-text-field`.
+- `admin/setup/hcm-setup-usgs.ts:102` — input (text) → `md-outlined-text-field`.
+- `admin/setup/hcm-setup-usgs.ts:161` — input (password) → `md-outlined-text-field`.
+- `admin/setup/sources-finder.ts:85` — button → `hcm-button`.
+- `admin/shell/hcm-admin-nav.ts:279` — button → `md-list-item`.
+- `admin/stories/hcm-stories-page.ts:182` — button → `md-list-item`.
+- `admin/stories/hcm-stories-page.ts:302` — select → `md-outlined-select`.
+- `admin/tiles/grid-size.ts:41` — input (number) → `md-outlined-text-field`.
+- `admin/worker/hcm-run-place.ts:139` — select → `md-outlined-select`.
+- `admin/worker/hcm-worker-household.ts:300` — input → `md-outlined-text-field`.
+- `admin/worker/household-parts.ts:186` — input → `md-outlined-text-field`.
+- `admin/worker/household-parts.ts:188` — button (submit) → `hcm-button`.
+- `admin/worker/household-sharing.ts:32` — progress → `hcm-progress`.
+- `census/hcm-imagery-census.ts:232` — button → `hcm-button`.
+- `start/hcm-start-language.ts:33` — select → `md-outlined-select`.
+- `start/hcm-start-page.ts:191` — input → `md-outlined-text-field`.
+- `start/hcm-start-page.ts:223` — input → `md-outlined-text-field`.
+- `start/hcm-start-page.ts:245` — input (radio) → `md-radio`.
+- `start/hcm-start-page.ts:282` — select → `md-outlined-select`.
+- `start/hcm-start-page.ts:349` — button (submit) → `hcm-button`.
+- `start/start-intro.ts:50` — button → `hcm-button`.
+- `start/start-run.ts:54` — button → `hcm-button`.
+- `start/start-run.ts:103` — button → `hcm-button`.
+- `viewer/compare/hcm-compare.ts:142` — select → `md-outlined-select`.
+- `viewer/date-menu-row.ts:43` — button → `hcm-button`.
+- `viewer/date-menu-row.ts:56` — button → `hcm-button`.
+- `viewer/dock-date-menu.ts:75` — button → `md-menu-item`.
+- `viewer/hcm-compass.ts:164` — button → `hcm-icon-button`.
+- `viewer/hcm-favorites.ts:128` — button → `md-list-item`.
+- `viewer/hcm-layer-panel.ts:195` — button → `hcm-button`.
+- `viewer/hcm-licence-panel.ts:121` — textarea → `md-outlined-text-field (textarea)`.
+- `viewer/hcm-photo-list.ts:184` — button → `hcm-button`.
+- `viewer/hcm-photo-sheet.ts:372` — button → `hcm-button`.
+- `viewer/hcm-photos-control.ts:146` — button → `hcm-icon-button`.
+- `viewer/hcm-poi-detail.ts:365` — button → `hcm-icon-button`.
+- `viewer/hcm-poi-detail.ts:379` — button → `hcm-button`.
+- `viewer/hcm-search.ts:349` — input (search) → `md-outlined-text-field`.
+- `viewer/hcm-search.ts:366` — button → `hcm-icon-button`.
+- `viewer/hcm-shot-compass.ts:36` — button → `hcm-icon-button`.
+- `viewer/hcm-stories.ts:56` — button → `hcm-button`.
+- `viewer/hcm-stories.ts:220` — button → `md-list-item`.
+- `viewer/hcm-stories.ts:242` — button → `hcm-button`.
+- `viewer/hcm-stories.ts:275` — button → `hcm-button`.
+- `viewer/hcm-stories.ts:292` — button → `hcm-button`.
+- `viewer/layer-panel-sections.ts:81` — button → `hcm-button`.
+- `viewer/map-menu.ts:252` — button → `md-menu-item`.
+- `viewer/opacity-sheet.ts:69` — button → `hcm-icon-button`.
+- `viewer/poi-facts.ts:75` — button → `hcm-button`.
+- `viewer/timeline-edges.ts:180` — button → `hcm-button`.
+- `viewer/timeline-opacity.ts:325` — button → `hcm-button`.
+- `viewer/viewer-render.ts:134` — button → `hcm-button`.
+
+## Composite controls
+
+| Location | Kit or Material counterpart | Interaction to preserve |
+| --- | --- | --- |
+| `viewer/opacity-sheet.ts:63` | `hcm-sheet` | Modal focus loop, transparent scrim, inert map and return to timeline. |
+| `viewer/hcm-lightbox.ts:141` | `hcm-dialog` | Full-screen photo navigation and focus return. |
+| `viewer/map-menu.ts:172`, `viewer/hcm-date-menu.ts:150`, `admin/georef/georef-menu.ts:178` | `md-menu` | Anchor placement, arrow keys and restoration of focus. |
+| `admin/archive/hcm-layer-choice.ts:153` | `md-outlined-select` | Custom layer names and selection state. |
+| `viewer/hcm-search.ts:351` | Material text field and list | Editable combobox, active descendant and results navigation. |
+| `viewer/hcm-timeline.ts:256`, `viewer/compare/hcm-compare.ts:183`, `admin/layers/hcm-direction-dial.ts:176` | Related primitive `hcm-slider` | Date snapping, a map divider and angular input respectively. These require specialized drag geometry. |
+
+## Layout spacing
+
+- `admin/admins/invite-dialog.ts:21` — `gap: 16px;`
+- `admin/archive/archive-element.ts:42` — `gap: 8px;`
+- `admin/archive/archive-element.ts:46` — `padding-inline: 24px;`
+- `admin/archive/archive-element.ts:66` — `gap: 12px;`
+- `admin/archive/archive-element.ts:73` — `gap: 12px;`
+- `admin/archive/archive-element.ts:74` — `padding: 16px;`
+- `admin/archive/archive-element.ts:87` — `gap: 12px;`
+- `admin/archive/hcm-layer-choice.ts:56` — `gap: 4px;`
+- `admin/archive/hcm-layer-choice.ts:65` — `gap: 12px;`
+- `admin/archive/hcm-layer-choice.ts:70` — `padding-inline: 16px;`
+- `admin/archive/hcm-layer-choice.ts:106` — `padding-inline: 16px;`
+- `admin/assist/assist-parts.ts:205` — `gap: 4px;`
+- `admin/assist/assist-parts.ts:209` — `gap: 8px;`
+- `admin/auth/hcm-consent-note.ts:37` — `gap: 12px;`
+- `admin/auth/hcm-consent-note.ts:38` — `padding: 12px 16px;`
+- `admin/auth/hcm-consent-note.ts:49` — `gap: 4px;`
+- `admin/auth/hcm-sign-in.ts:61` — `margin-block-end: 8px;`
+- `admin/auth/hcm-sign-in.ts:66` — `gap: 8px;`
+- `admin/auth/hcm-sign-in.ts:68` — `padding-inline-start: 24px;`
+- `admin/cities/hcm-new-city-page.ts:50` — `gap: 16px;`
+- `admin/cities/hcm-new-city-page.ts:75` — `gap: 8px;`
+- `admin/contribute/hcm-contribute-page.ts:39` — `gap: 16px;`
+- `admin/crashes/hcm-crashes-list-page.ts:70` — `padding-inline-start: 1.5em;`
+- `admin/crashes/statistics-live-styles.ts:20` — `gap: 12px;`
+- `admin/crashes/statistics-live-styles.ts:21` — `padding: 16px;`
+- `admin/crashes/statistics-live-styles.ts:36` — `gap: 16px;`
+- `admin/crashes/statistics-live-styles.ts:50` — `gap: 16px;`
+- `admin/crashes/statistics-live-styles.ts:51` — `padding-block: 4px;`
+- `admin/crashes/statistics-live-styles.ts:57` — `gap: 8px;`
+- `admin/crashes/statistics-live-styles.ts:68` — `gap: 16px;`
+- `admin/crashes/statistics-live-styles.ts:77` — `gap: 4px;`
+- `admin/crashes/statistics-live-styles.ts:78` — `padding: 16px;`
+- `admin/crashes/statistics-live-styles.ts:111` — `padding: 12px 16px 12px 0;`
+- `admin/crashes/statistics-live-styles.ts:145` — `gap: 12px;`
+- `admin/crashes/statistics-live-styles.ts:154` — `gap: 4px 12px;`
+- `admin/crashes/statistics-live-styles.ts:197` — `padding-block-start: 8px;`
+- `admin/crashes/statistics-live-styles.ts:204` — `gap: 8px;`
+- `admin/crashes/statistics-live-styles.ts:210` — `gap: 4px 16px;`
+- `admin/crashes/statistics-live-styles.ts:238` — `padding-inline: 6px;`
+- `admin/crashes/statistics-live-styles.ts:249` — `gap: 12px;`
+- `admin/crashes/statistics-live-styles.ts:256` — `gap: 8px;`
+- `admin/crashes/statistics-live-styles.ts:264` — `gap: 8px 16px;`
+- `admin/crashes/statistics-live-styles.ts:277` — `padding: 12px;`
+- `admin/crashes/statistics-live-styles.ts:290` — `gap: 16px;`
+- `admin/crashes/statistics-styles.ts:15` — `gap: 24px;`
+- `admin/crashes/statistics-styles.ts:38` — `gap: 4px;`
+- `admin/crashes/statistics-styles.ts:46` — `gap: 16px;`
+- `admin/crashes/statistics-styles.ts:55` — `gap: 12px;`
+- `admin/crashes/statistics-styles.ts:57` — `padding: 16px;`
+- `admin/crashes/statistics-styles.ts:65` — `padding-block: 12px;`
+- `admin/crashes/statistics-styles.ts:80` — `gap: 16px;`
+- `admin/editing/bulk-bar.ts:81` — `gap: 8px;`
+- `admin/editing/bulk-bar.ts:82` — `padding: 8px;`
+- `admin/editing/bulk-bar.ts:101` — `gap: 8px;`
+- `admin/editing/editing-styles.ts:25` — `gap: 16px;`
+- `admin/editing/editing-styles.ts:29` — `padding: 16px;`
+- `admin/editing/editing-styles.ts:75` — `gap: 8px;`
+- `admin/editing/editing-styles.ts:76` — `padding: 12px 16px;`
+- `admin/editing/editing-styles.ts:91` — `gap: 8px;`
+- `admin/editing/editing-styles.ts:114` — `gap: 8px;`
+- `admin/editing/editing-styles.ts:122` — `gap: 16px 8px;`
+- `admin/editing/editing-styles.ts:128` — `gap: 4px;`
+- `admin/editing/editing-styles.ts:131` — `padding: 4px 12px;`
+- `admin/editing/editing-styles.ts:160` — `gap: 4px;`
+- `admin/editing/editing-styles.ts:162` — `padding: 8px;`
+- `admin/editing/editing-styles.ts:170` — `gap: 2px;`
+- `admin/editing/editing-styles.ts:173` — `padding: 8px 16px;`
+- `admin/editing/editing-styles.ts:206` — `gap: 12px;`
+- `admin/editing/editing-styles.ts:207` — `padding: 16px 16px 0;`
+- `admin/editing/editing-styles.ts:213` — `gap: 8px 16px;`
+- `admin/editing/editing-styles.ts:228` — `gap: 4px;`
+- `admin/editing/editing-styles.ts:234` — `margin-block-start: 4px;`
+- `admin/editing/editing-styles.ts:247` — `padding-inline: 16px;`
+- `admin/editing/editing-styles.ts:275` — `gap: 4px;`
+- `admin/editing/editing-styles.ts:283` — `padding: 12px;`
+- `admin/editing/hcm-empty-state.ts:29` — `gap: 16px;`
+- `admin/editing/hcm-empty-state.ts:31` — `padding: 32px 16px;`
+- `admin/editing/hcm-list-detail.ts:94` — `padding: 8px 8px 4px;`
+- `admin/editing/hcm-overflow-menu.ts:47` — `gap: 8px;`
+- `admin/editing/hcm-overflow-menu.ts:52` — `padding: 4px 0;`
+- `admin/editing/wide-layout.ts:73` — `column-gap: 24px;`
+- `admin/georef/georef-menu.ts:97` — `padding: 8px 0;`
+- `admin/georef/georef-menu.ts:111` — `padding-inline: 12px;`
+- `admin/georef/georef-styles.ts:44` — `gap: 16px;`
+- `admin/georef/georef-styles.ts:46` — `padding: 16px;`
+- `admin/georef/georef-styles.ts:56` — `gap: 8px 12px;`
+- `admin/georef/georef-styles.ts:130` — `gap: 4px 8px;`
+- `admin/georef/georef-styles.ts:188` — `padding-block: 12px;`
+- `admin/georef/georef-styles.ts:196` — `gap: 4px 16px;`
+- `admin/georef/georef-styles.ts:206` — `gap: 8px;`
+- `admin/georef/georef-styles.ts:300` — `padding-inline: 8px;`
+- `admin/georef/georef-styles.ts:322` — `padding: 4px 8px;`
+- `admin/georef/georef-styles.ts:341` — `padding-inline: 4px;`
+- `admin/georef/georef-styles.ts:357` — `padding: 0 8px;`
+- `admin/georef/georef-styles.ts:376` — `gap: 8px 16px;`
+- `admin/georef/georef-styles.ts:383` — `gap: 16px;`
+- `admin/georef/georef-styles.ts:391` — `gap: 8px;`
+- `admin/georef/georef-styles.ts:404` — `padding-inline: 8px;`
+- `admin/georef/map-area-panel.ts:27` — `gap: 8px 16px;`
+- `admin/georef/map-area-panel.ts:38` — `gap: 8px;`
+- `admin/georef/place-search.ts:41` — `gap: 8px;`
+- `admin/georef/place-search.ts:53` — `padding-inline: 12px;`
+- `admin/georef/place-search.ts:65` — `gap: 8px;`
+- `admin/georef/place-search.ts:66` — `margin: 8px 0 0;`
+- `admin/georef/place-search.ts:72` — `margin: 8px 0 0;`
+- `admin/georef/scan-viewer-styles.ts:36` — `gap: 8px;`
+- `admin/georef/suggestions-panel.ts:173` — `gap: 8px;`
+- `admin/georef/suggestions-panel.ts:183` — `gap: 4px;`
+- `admin/georef/suggestions-panel.ts:194` — `gap: 4px 16px;`
+- `admin/georef/suggestions-panel.ts:195` — `padding: 4px 8px;`
+- `admin/georef/suggestions-panel.ts:210` — `padding: 0 8px;`
+- `admin/georef/suggestions-panel.ts:228` — `gap: 8px;`
+- `admin/georef/suggestions-panel.ts:251` — `gap: 8px;`
+- `admin/history/history-detail.ts:17` — `gap: 8px 16px;`
+- `admin/history/history-detail.ts:28` — `gap: 4px 8px;`
+- `admin/history/history-detail.ts:57` — `gap: 12px;`
+- `admin/history/history-detail.ts:64` — `gap: 4px;`
+- `admin/history/history-detail.ts:65` — `padding: 12px 16px;`
+- `admin/home/hcm-home-costs.ts:135` — `gap: 12px;`
+- `admin/home/hcm-home-costs.ts:145` — `gap: 8px;`
+- `admin/home/hcm-home-costs.ts:154` — `gap: 4px;`
+- `admin/home/hcm-home-costs.ts:155` — `padding: 16px;`
+- `admin/home/hcm-home-costs.ts:163` — `gap: 8px;`
+- `admin/home/hcm-home-costs.ts:172` — `gap: 4px 24px;`
+- `admin/home/hcm-home-costs.ts:184` — `gap: 4px;`
+- `admin/home/hcm-home-costs.ts:194` — `padding: 16px;`
+- `admin/home/hcm-home-page.ts:88` — `gap: 8px;`
+- `admin/home/hcm-home-page.ts:103` — `gap: 4px;`
+- `admin/home/hcm-home-page.ts:106` — `padding: 16px;`
+- `admin/home/hcm-home-page.ts:129` — `gap: 12px;`
+- `admin/home/hcm-home-page.ts:142` — `gap: 4px;`
+- `admin/home/hcm-home-visitors.ts:117` — `gap: 12px;`
+- `admin/home/hcm-home-visitors.ts:128` — `gap: 8px 24px;`
+- `admin/home/reminders.ts:101` — `gap: 8px;`
+- `admin/home/reminders.ts:110` — `gap: 4px 12px;`
+- `admin/home/reminders.ts:112` — `padding: 16px;`
+- `admin/home/reminders.ts:125` — `gap: 8px;`
+- `admin/home/reminders.ts:131` — `gap: 4px;`
+- `admin/imagery/imagery-styles.ts:35` — `margin-block: 0 8px;`
+- `admin/imagery/imagery-styles.ts:46` — `gap: 8px;`
+- `admin/imagery/imagery-styles.ts:47` — `padding: 16px;`
+- `admin/imagery/imagery-styles.ts:71` — `gap: 12px;`
+- `admin/imagery/imagery-styles.ts:91` — `padding-inline: 16px;`
+- `admin/imagery/imagery-styles.ts:124` — `gap: 16px 8px;`
+- `admin/imagery/imagery-styles.ts:138` — `gap: 8px;`
+- `admin/imagery/imagery-styles.ts:139` — `padding-block: 4px 8px;`
+- `admin/imagery/imagery-styles.ts:140` — `padding-inline: 92px 16px;`
+- `admin/imagery/imagery-styles.ts:146` — `gap: 8px;`
+- `admin/imagery/imagery-styles.ts:155` — `padding-inline-start: 20px;`
+- `admin/imagery/imagery-styles.ts:162` — `gap: 12px;`
+- `admin/imagery/imagery-styles.ts:163` — `padding: 16px;`
+- `admin/imagery/imagery-styles.ts:176` — `gap: 12px;`
+- `admin/imagery/imagery-styles.ts:177` — `padding: 16px;`
+- `admin/imagery/imagery-styles.ts:185` — `gap: 4px;`
+- `admin/imagery/imagery-styles.ts:193` — `gap: 8px;`
+- `admin/imagery/imagery-styles.ts:205` — `gap: 8px 16px;`
+- `admin/imagery/imagery-styles.ts:215` — `gap: 8px;`
+- `admin/imagery/imagery-styles.ts:222` — `gap: 8px;`
+- `admin/imagery/imagery-styles.ts:232` — `gap: 8px;`
+- `admin/imagery/imagery-styles.ts:246` — `padding-inline: 8px;`
+- `admin/imagery/orders/order-styles.ts:11` — `gap: 12px;`
+- `admin/imagery/orders/order-styles.ts:12` — `padding: 16px;`
+- `admin/imagery/orders/order-styles.ts:26` — `gap: 4px;`
+- `admin/imagery/orders/order-styles.ts:27` — `padding-inline-start: 24px;`
+- `admin/imagery/orders/order-styles.ts:39` — `padding-inline: 24px;`
+- `admin/inbox/hcm-inbox-page.ts:36` — `gap: 12px;`
+- `admin/inbox/hcm-inbox-page.ts:44` — `gap: 8px;`
+- `admin/inbox/hcm-inbox-page.ts:54` — `column-gap: 12px;`
+- `admin/inbox/hcm-inbox-page.ts:60` — `margin-block-start: 2px;`
+- `admin/inbox/hcm-inbox-page.ts:78` — `gap: 8px;`
+- `admin/inbox/hcm-inbox-page.ts:88` — `gap: 16px;`
+- `admin/jobs/hcm-jobs-page.ts:74` — `margin: 16px 16px 8px;`
+- `admin/jobs/hcm-jobs-page.ts:83` — `padding-inline: 16px;`
+- `admin/jobs/hcm-jobs-page.ts:91` — `margin-block-start: 16px;`
+- `admin/jobs/hcm-jobs-page.ts:102` — `padding: 0 16px 16px;`
+- `admin/layers/geometry/hcm-layer-crop.ts:61` — `gap: 8px;`
+- `admin/layers/geometry/hcm-layer-crop.ts:62` — `padding: 12px;`
+- `admin/layers/layers-styles.ts:44` — `gap: 12px;`
+- `admin/layers/layers-styles.ts:50` — `gap: 12px 16px;`
+- `admin/layers/layers-styles.ts:62` — `padding-block: 12px;`
+- `admin/layers/layers-styles.ts:70` — `gap: 16px;`
+- `admin/layers/layers-styles.ts:80` — `gap: 0 12px;`
+- `admin/layers/layers-styles.ts:104` — `gap: 8px 16px;`
+- `admin/layers/layers-styles.ts:110` — `gap: 8px;`
+- `admin/layers/layers-styles.ts:119` — `padding-inline-start: 20px;`
+- `admin/layers/layers-styles.ts:132` — `gap: 8px;`
+- `admin/layers/layers-styles.ts:141` — `column-gap: 16px;`
+- `admin/layers/layers-styles.ts:180` — `gap: 8px;`
+- `admin/layers/layers-styles.ts:197` — `margin-block: 4px;`
+- `admin/map/hcm-admin-map.ts:79` — `gap: 8px;`
+- `admin/map/hcm-admin-map.ts:80` — `padding: 16px;`
+- `admin/map/hcm-admin-map.ts:121` — `padding-block: 3px;`
+- `admin/map/hcm-admin-map.ts:141` — `gap: 8px;`
+- `admin/map/hcm-admin-map.ts:157` — `margin: -12px;`
+- `admin/map/hcm-draw-toolbar.ts:46` — `gap: 8px;`
+- `admin/map/hcm-vertex-list.ts:43` — `gap: 8px;`
+- `admin/map/hcm-vertex-list.ts:52` — `gap: 8px;`
+- `admin/map/hcm-vertex-list.ts:53` — `padding: 8px;`
+- `admin/map/hcm-vertex-list.ts:70` — `gap: 8px;`
+- `admin/map/hcm-vertex-list.ts:76` — `padding-inline: 12px;`
+- `admin/photos/photo-styles.ts:19` — `gap: 8px;`
+- `admin/photos/photo-styles.ts:28` — `row-gap: 16px;`
+- `admin/photos/photo-styles.ts:34` — `gap: 8px;`
+- `admin/photos/photo-styles.ts:40` — `gap: 8px;`
+- `admin/photos/photo-styles.ts:46` — `gap: 8px;`
+- `admin/photos/photo-styles.ts:47` — `padding: 12px 16px;`
+- `admin/photos/photo-styles.ts:62` — `gap: 8px;`
+- `admin/photos/photo-styles.ts:77` — `gap: 8px;`
+- `admin/photos/photo-styles.ts:78` — `padding: 12px 16px;`
+- `admin/photos/photo-styles.ts:88` — `gap: 4px 8px;`
+- `admin/photos/photo-styles.ts:89` — `padding-block: 4px;`
+- `admin/photos/photo-styles.ts:151` — `gap: 12px;`
+- `admin/photos/photo-styles.ts:154` — `padding: 8px;`
+- `admin/photos/photo-styles.ts:187` — `gap: 2px;`
+- `admin/photos/photo-styles.ts:196` — `gap: 8px;`
+- `admin/photos/photo-styles.ts:202` — `gap: 8px;`
+- `admin/photos/photo-styles.ts:211` — `gap: 4px;`
+- `admin/photos/photo-styles.ts:218` — `gap: 8px;`
+- `admin/photos/photo-styles.ts:231` — `padding-block-start: 8px;`
+- `admin/photos/photo-styles.ts:251` — `padding: 4px 8px;`
+- `admin/photos/photo-styles.ts:262` — `margin: 16px 16px 0;`
+- `admin/photos/photo-styles.ts:268` — `gap: 24px;`
+- `admin/photos/photo-styles.ts:274` — `gap: 12px;`
+- `admin/photos/photo-styles.ts:283` — `margin-block-end: 4px;`
+- `admin/photos/photo-styles.ts:291` — `gap: 12px;`
+- `admin/photos/photo-styles.ts:296` — `padding-block: 12px;`
+- `admin/photos/photo-styles.ts:310` — `gap: 16px;`
+- `admin/photos/photo-styles.ts:318` — `gap: 8px;`
+- `admin/photos/photo-styles.ts:340` — `gap: 8px;`
+- `admin/photos/photo-styles.ts:341` — `padding: 12px 16px;`
+- `admin/photos/photo-styles.ts:353` — `gap: 8px;`
+- `admin/photos/photo-styles.ts:371` — `gap: 12px;`
+- `admin/photos/photo-styles.ts:395` — `margin: 8px;`
+- `admin/pois/poi-styles.ts:19` — `gap: 8px;`
+- `admin/pois/poi-styles.ts:29` — `gap: 8px;`
+- `admin/pois/poi-styles.ts:36` — `gap: 8px;`
+- `admin/pois/poi-styles.ts:37` — `padding: 8px 12px;`
+- `admin/pois/poi-styles.ts:50` — `gap: 8px;`
+- `admin/pois/poi-styles.ts:51` — `padding-inline-start: 8px;`
+- `admin/pois/poi-styles.ts:120` — `padding: 0 8px;`
+- `admin/pois/poi-styles.ts:132` — `margin-inline-end: 8px;`
+- `admin/pois/poi-styles.ts:143` — `padding-block-start: 8px;`
+- `admin/pois/poi-styles.ts:149` — `row-gap: 16px;`
+- `admin/pois/poi-styles.ts:179` — `gap: 24px;`
+- `admin/pois/poi-styles.ts:185` — `gap: 12px;`
+- `admin/pois/poi-styles.ts:193` — `margin-block-end: 8px;`
+- `admin/pois/poi-styles.ts:202` — `gap: 12px;`
+- `admin/pois/poi-styles.ts:207` — `padding-block: 12px;`
+- `admin/pois/poi-styles.ts:212` — `padding: 12px 16px;`
+- `admin/pois/poi-styles.ts:218` — `margin-block-start: 8px;`
+- `admin/pois/poi-styles.ts:225` — `gap: 8px;`
+- `admin/pois/poi-styles.ts:231` — `gap: 4px;`
+- `admin/pois/poi-styles.ts:240` — `gap: 8px;`
+- `admin/pois/poi-styles.ts:251` — `gap: 8px;`
+- `admin/pois/poi-styles.ts:265` — `gap: 4px;`
+- `admin/pois/poi-styles.ts:274` — `gap: 12px;`
+- `admin/pois/poi-styles.ts:288` — `gap: 8px;`
+- `admin/review/hcm-review-page.ts:36` — `gap: 12px;`
+- `admin/review/hcm-review-page.ts:37` — `margin-block-end: 24px;`
+- `admin/review/hcm-review-page.ts:43` — `gap: 8px;`
+- `admin/review/hcm-review-page.ts:44` — `padding: 12px;`
+- `admin/review/hcm-review-page.ts:70` — `gap: 12px;`
+- `admin/settings/hcm-icon-picker.ts:45` — `gap: 8px;`
+- `admin/settings/hcm-icon-picker.ts:46` — `padding: 4px;`
+- `admin/settings/hcm-icon-picker.ts:71` — `margin: 8px 0 0;`
+- `admin/settings/settings-styles.ts:29` — `gap: 16px;`
+- `admin/settings/settings-styles.ts:35` — `gap: 2px;`
+- `admin/settings/settings-styles.ts:42` — `gap: 8px;`
+- `admin/settings/settings-styles.ts:63` — `padding: 4px;`
+- `admin/settings/settings-styles.ts:69` — `gap: 4px;`
+- `admin/settings/settings-styles.ts:75` — `gap: 12px;`
+- `admin/settings/settings-styles.ts:130` — `gap: 12px;`
+- `admin/settings/settings-styles.ts:137` — `margin: 12px 0 0;`
+- `admin/settings/settings-styles.ts:144` — `padding: 12px 16px;`
+- `admin/settings/settings-styles.ts:150` — `margin-block-start: 8px;`
+- `admin/settings/settings-styles.ts:156` — `gap: 12px;`
+- `admin/settings/settings-styles.ts:165` — `gap: 8px;`
+- `admin/settings/settings-styles.ts:167` — `padding-inline: 16px 4px;`
+- `admin/setup/hcm-crash-groups.ts:44` — `gap: 12px;`
+- `admin/setup/hcm-crashes-page.ts:24` — `padding: 16px;`
+- `admin/setup/hcm-setup-page.ts:301` — `gap: 16px;`
+- `admin/setup/hcm-setup-page.ts:306` — `padding: 16px;`
+- `admin/setup/hcm-setup-page.ts:312` — `gap: 12px 16px;`
+- `admin/setup/hcm-setup-page.ts:338` — `gap: 8px;`
+- `admin/setup/hcm-setup-page.ts:347` — `gap: 24px;`
+- `admin/setup/hcm-setup-page.ts:352` — `gap: 4px;`
+- `admin/setup/hcm-setup-provision.ts:56` — `gap: 4px;`
+- `admin/setup/hcm-setup-provision.ts:65` — `gap: 2px 12px;`
+- `admin/setup/hcm-setup-step.ts:96` — `padding: 0 16px 16px;`
+- `admin/setup/hcm-setup-step.ts:107` — `gap: 4px;`
+- `admin/setup/hcm-setup-step.ts:117` — `margin-block-end: 8px;`
+- `admin/setup/hcm-setup-step.ts:135` — `gap: 8px 12px;`
+- `admin/setup/hcm-setup-step.ts:141` — `padding: 8px 16px;`
+- `admin/setup/hcm-setup-step.ts:172` — `gap: 4px;`
+- `admin/setup/hcm-setup-step.ts:174` — `padding: 4px 12px 4px 8px;`
+- `admin/setup/install-status.ts:120` — `gap: 8px;`
+- `admin/setup/install-status.ts:125` — `gap: 8px;`
+- `admin/setup/install-status.ts:146` — `gap: 4px;`
+- `admin/setup/install-status.ts:155` — `gap: 8px;`
+- `admin/setup/install-status.ts:175` — `padding: 8px 12px;`
+- `admin/setup/install-status.ts:200` — `padding-block: 14px;`
+- `admin/setup/install-status.ts:207` — `gap: 4px 8px;`
+- `admin/setup/self-test.ts:123` — `gap: 8px;`
+- `admin/setup/self-test.ts:124` — `padding: 16px;`
+- `admin/setup/self-test.ts:139` — `gap: 4px;`
+- `admin/setup/self-test.ts:148` — `gap: 2px 12px;`
+- `admin/setup/setup-styles.ts:21` — `gap: 12px;`
+- `admin/setup/setup-styles.ts:32` — `padding: 8px 12px;`
+- `admin/setup/setup-styles.ts:40` — `gap: 8px;`
+- `admin/setup/setup-styles.ts:48` — `gap: 8px;`
+- `admin/setup/setup-styles.ts:69` — `gap: 4px;`
+- `admin/setup/setup-styles.ts:83` — `padding-inline: 12px;`
+- `admin/setup/setup-styles.ts:107` — `padding: 8px 16px 16px;`
+- `admin/setup/setup-styles.ts:113` — `padding-inline: 4px;`
+- `admin/setup/setup-styles.ts:118` — `gap: 12px;`
+- `admin/setup/setup-styles.ts:136` — `gap: 4px;`
+- `admin/setup/setup-styles.ts:148` — `gap: 8px;`
+- `admin/setup/setup-styles.ts:168` — `gap: 8px;`
+- `admin/setup/setup-styles.ts:172` — `padding-inline: 24px;`
+- `admin/setup/sources-parts.ts:138` — `gap: 8px;`
+- `admin/setup/sources-parts.ts:147` — `gap: 8px;`
+- `admin/setup/sources-parts.ts:148` — `padding: 12px 16px;`
+- `admin/setup/sources-parts.ts:156` — `gap: 8px 16px;`
+- `admin/setup/sources-parts.ts:173` — `gap: 4px;`
+- `admin/setup/sources-parts.ts:175` — `padding: 4px 12px;`
+- `admin/setup/sources-parts.ts:199` — `gap: 8px;`
+- `admin/setup/sources-parts.ts:200` — `padding-block-end: 8px;`
+- `admin/setup/sources-parts.ts:206` — `padding-inline-start: 20px;`
+- `admin/setup/sources-parts.ts:217` — `gap: 4px;`
+- `admin/setup/sources-parts.ts:218` — `padding: 16px;`
+- `admin/setup/sources-parts.ts:235` — `gap: 8px;`
+- `admin/setup/sources-parts.ts:240` — `padding: 4px 12px;`
+- `admin/setup/sources-parts.ts:251` — `padding: 12px 16px;`
+- `admin/shell/admin-styles.ts:58` — `padding-block: max(24px, env(safe-area-inset-top));`
+- `admin/shell/admin-styles.ts:59` — `padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));`
+- `admin/shell/admin-styles.ts:72` — `gap: 16px;`
+- `admin/shell/admin-styles.ts:75` — `padding: 24px;`
+- `admin/shell/admin-styles.ts:95` — `gap: 8px;`
+- `admin/shell/admin-styles.ts:96` — `padding: 12px 16px;`
+- `admin/shell/admin-styles.ts:105` — `gap: 8px;`
+- `admin/shell/admin-styles.ts:113` — `padding-inline: 12px;`
+- `admin/shell/hcm-account-menu.ts:67` — `gap: 20px;`
+- `admin/shell/hcm-account-menu.ts:73` — `gap: 8px;`
+- `admin/shell/hcm-account-menu.ts:91` — `gap: 16px;`
+- `admin/shell/hcm-admin-nav.ts:66` — `gap: 4px;`
+- `admin/shell/hcm-admin-nav.ts:67` — `padding-block: 12px;`
+- `admin/shell/hcm-admin-nav.ts:79` — `padding-inline: 12px;`
+- `admin/shell/hcm-admin-nav.ts:88` — `gap: 4px;`
+- `admin/shell/hcm-admin-nav.ts:93` — `padding: 4px;`
+- `admin/shell/hcm-admin-nav.ts:108` — `gap: 12px;`
+- `admin/shell/hcm-admin-nav.ts:109` — `padding-inline: 16px;`
+- `admin/shell/hcm-admin-nav.ts:122` — `gap: 12px;`
+- `admin/shell/hcm-admin-nav.ts:123` — `padding-inline: 16px;`
+- `admin/shell/hcm-admin-nav.ts:178` — `padding-inline: 4px;`
+- `admin/shell/hcm-admin-nav.ts:196` — `gap: 4px;`
+- `admin/shell/hcm-admin-nav.ts:197` — `padding-block-end: 16px;`
+- `admin/shell/hcm-city-menu.ts:64` — `gap: 8px;`
+- `admin/shell/hcm-city-menu.ts:76` — `gap: 8px;`
+- `admin/shell/hcm-city-menu.ts:78` — `padding: 4px 0;`
+- `admin/shell/hcm-page-outlet.ts:53` — `padding: 24px;`
+- `admin/shell/hcm-page-outlet.ts:61` — `gap: 16px;`
+- `admin/shell/hcm-page-outlet.ts:62` — `padding: 24px;`
+- `admin/shell/shell-styles.ts:63` — `gap: 8px;`
+- `admin/shell/shell-styles.ts:66` — `padding-inline: 16px max(4px, env(safe-area-inset-right));`
+- `admin/shell/shell-styles.ts:80` — `margin: 8px 16px 0;`
+- `admin/shell/shell-styles.ts:81` — `padding: 12px 16px;`
+- `admin/shell/shell-styles.ts:93` — `gap: 8px 16px;`
+- `admin/shell/shell-styles.ts:106` — `gap: 8px 16px;`
+- `admin/shell/shell-styles.ts:154` — `gap: 16px;`
+- `admin/shell/shell-styles.ts:157` — `padding: 24px;`
+- `admin/shell/shell-styles.ts:163` — `margin: 8px;`
+- `admin/shell/shell-styles.ts:177` — `margin-block: 8px;`
+- `admin/stories/hcm-stories-page.ts:65` — `gap: 8px;`
+- `admin/tiles/hcm-tiles-page.ts:59` — `gap: 8px;`
+- `admin/tiles/hcm-tiles-page.ts:69` — `gap: 8px;`
+- `admin/tiles/hcm-tiles-page.ts:70` — `padding-block: 8px;`
+- `admin/tiles/seam-pair.ts:124` — `gap: 12px;`
+- `admin/tiles/seam-pair.ts:130` — `gap: 12px;`
+- `admin/tiles/seam-pair.ts:136` — `gap: 4px;`
+- `admin/tiles/seam-pair.ts:158` — `margin: -6px;`
+- `admin/tiles/seam-pair.ts:188` — `gap: 8px;`
+- `admin/tiles/tile-grid.ts:103` — `gap: 12px;`
+- `admin/tiles/tile-grid.ts:110` — `padding: 6px;`
+- `admin/tiles/tile-grid.ts:116` — `gap: 4px;`
+- `admin/tiles/tile-grid.ts:150` — `gap: 8px;`
+- `admin/tiles/tile-grid.ts:160` — `gap: 8px;`
+- `admin/tiles/tile-preview.ts:70` — `gap: 16px;`
+- `admin/tiles/tile-preview.ts:98` — `gap: 4px;`
+- `admin/tiles/tiles-styles.ts:42` — `padding: 0 4px;`
+- `admin/worker/hcm-worker-household.ts:58` — `gap: 12px;`
+- `admin/worker/hcm-worker-household.ts:65` — `gap: 4px;`
+- `admin/worker/hcm-worker-household.ts:72` — `padding-inline: 12px;`
+- `admin/worker/hcm-worker-household.ts:81` — `margin-block-start: 8px;`
+- `admin/worker/hcm-worker-household.ts:96` — `gap: 16px;`
+- `admin/worker/hcm-worker-household.ts:106` — `gap: 8px;`
+- `admin/worker/hcm-worker-household.ts:112` — `gap: 12px;`
+- `admin/worker/hcm-worker-local.ts:94` — `gap: 12px;`
+- `admin/worker/hcm-worker-local.ts:100` — `gap: 12px;`
+- `admin/worker/hcm-worker-local.ts:105` — `gap: 8px;`
+- `admin/worker/hcm-worker-local.ts:109` — `padding-inline: 12px;`
+- `admin/worker/hcm-worker-local.ts:128` — `gap: 12px;`
+- `admin/worker/hcm-worker-local.ts:134` — `padding-block: 14px;`
+- `admin/worker/hcm-worker-machine.ts:45` — `gap: 12px;`
+- `admin/worker/hcm-worker-machine.ts:55` — `gap: 12px;`
+- `admin/worker/hcm-worker-versions.ts:54` — `gap: 8px;`
+- `admin/worker/worker-element.ts:50` — `gap: 12px;`
+- `admin/worker/worker-element.ts:73` — `gap: 4px;`
+- `census/hcm-imagery-census.ts:51` — `margin-block: 16px;`
+- `census/hcm-imagery-census.ts:52` — `padding: 16px;`
+- `census/hcm-imagery-census.ts:60` — `margin-block: 0 8px;`
+- `census/hcm-imagery-census.ts:65` — `margin-block: 4px;`
+- `census/hcm-imagery-census.ts:84` — `gap: 8px;`
+- `census/hcm-imagery-census.ts:113` — `padding-inline: 16px;`
+- `components/button.ts:47` — `gap: 8px;`
+- `components/button.ts:53` — `padding-inline: 16px;`
+- `components/button.ts:81` — `padding-inline: 12px;`
+- `components/card.ts:27` — `gap: 8px;`
+- `components/card.ts:29` — `padding: 16px;`
+- `components/card.ts:50` — `gap: 8px;`
+- `components/chip.ts:37` — `gap: 8px;`
+- `components/chip.ts:41` — `padding-inline: 8px 16px;`
+- `components/consent-banner.ts:36` — `gap: 8px 16px;`
+- `components/consent-banner.ts:40` — `padding: 16px 16px 16px 24px;`
+- `components/consent-banner.ts:53` — `margin: 0 0 4px;`
+- `components/consent-banner.ts:63` — `gap: 8px;`
+- `components/dialog.ts:64` — `gap: 8px;`
+- `components/dialog.ts:66` — `padding: 16px 12px 8px 24px;`
+- `components/dialog.ts:76` — `padding: 0 24px 16px;`
+- `components/dialog.ts:89` — `gap: 8px;`
+- `components/dialog.ts:91` — `padding: 4px 24px 24px;`
+- `components/fab-menu.ts:72` — `gap: 4px;`
+- `components/fab-menu.ts:100` — `gap: 8px;`
+- `components/fab.ts:39` — `gap: 12px;`
+- `components/fab.ts:45` — `padding-inline: 16px;`
+- `components/fab.ts:62` — `padding-inline: 8px;`
+- `components/fab.ts:69` — `padding-inline: 30px;`
+- `components/language-select.ts:39` — `padding-inline: 16px;`
+- `components/list-filter.ts:76` — `margin-block-end: 4px;`
+- `components/list-filter.ts:90` — `padding-inline: 12px 48px;`
+- `components/list-filter.ts:104` — `margin-block: 12px;`
+- `components/list.ts:16` — `padding-block: 8px;`
+- `components/list.ts:58` — `gap: 16px;`
+- `components/list.ts:63` — `padding: 8px 24px 8px 16px;`
+- `components/overlay-list.ts:110` — `margin: 8px 0 0;`
+- `components/overlay-list.ts:128` — `gap: 0 8px;`
+- `components/overlay-list.ts:179` — `gap: 12px;`
+- `components/overlay-subgroups.ts:124` — `padding-inline-start: 40px;`
+- `components/segmented-button.ts:71` — `gap: 8px;`
+- `components/segmented-button.ts:77` — `padding-inline: 12px;`
+- `components/segmented-button.ts:81` — `margin-inline-start: -1px;`
+- `components/sheet.ts:197` — `gap: 8px;`
+- `components/sheet.ts:199` — `padding: 8px 8px 8px 24px;`
+- `components/sheet.ts:222` — `padding: 0 24px 16px;`
+- `components/sheet.ts:237` — `gap: 8px;`
+- `components/sheet.ts:239` — `padding: 0 24px 16px;`
+- `components/slider.ts:118` — `padding-block: 14px;`
+- `components/slider.ts:119` — `padding-inline: 10px;`
+- `components/slider.ts:128` — `padding-inline: 11px;`
+- `components/snackbar.ts:51` — `padding-inline: 16px;`
+- `components/snackbar.ts:57` — `gap: 4px;`
+- `components/snackbar.ts:62` — `padding-inline: 16px 4px;`
+- `components/snackbar.ts:77` — `padding-block: 14px;`
+- `components/snackbar.ts:84` — `padding-block-end: 4px;`
+- `components/snackbar.ts:89` — `padding-block-end: 4px;`
+- `components/snackbar.ts:97` — `padding-inline: 12px;`
+- `components/styles.ts:96` — `margin: -1px;`
+- `components/switch.ts:61` — `margin-inline-start: 6px;`
+- `components/switch.ts:80` — `margin-inline-start: 2px;`
+- `components/switch.ts:91` — `margin-inline-start: 22px;`
+- `components/switch.ts:116` — `margin-inline-start: 4px;`
+- `components/switch.ts:129` — `margin-inline-start: 18px;`
+- `components/switch.ts:141` — `margin-inline-start: 20px;`
+- `components/switch.ts:147` — `margin-inline-start: 16px;`
+- `components/toolbar.ts:37` — `gap: 4px;`
+- `components/toolbar.ts:41` — `padding-inline: 8px;`
+- `components/toolbar.ts:59` — `padding-block: 8px;`
+- `start/start-styles.ts:34` — `gap: 8px;`
+- `start/start-styles.ts:35` — `padding-inline: 16px;`
+- `start/start-styles.ts:36` — `padding-block: 8px;`
+- `start/start-styles.ts:48` — `gap: 8px;`
+- `start/start-styles.ts:55` — `padding-inline: 16px;`
+- `start/start-styles.ts:56` — `padding-block: 16px 48px;`
+- `start/start-styles.ts:62` — `margin-block: 16px;`
+- `start/start-styles.ts:67` — `margin-block: 24px 8px;`
+- `start/start-styles.ts:78` — `margin-block: 4px;`
+- `start/start-styles.ts:93` — `margin-block: 4px;`
+- `start/start-styles.ts:108` — `padding-inline: 24px;`
+- `start/start-styles.ts:130` — `margin-block: 24px;`
+- `start/start-styles.ts:131` — `padding: 16px;`
+- `start/start-styles.ts:142` — `gap: 16px;`
+- `start/start-styles.ts:150` — `padding: 12px;`
+- `start/start-styles.ts:157` — `padding-inline: 4px;`
+- `start/start-styles.ts:162` — `gap: 4px;`
+- `start/start-styles.ts:171` — `padding-inline: 12px;`
+- `start/start-styles.ts:194` — `gap: 8px;`
+- `start/start-styles.ts:200` — `gap: 8px;`
+- `start/start-styles.ts:224` — `margin-block: 16px;`
+- `start/start-styles.ts:226` — `gap: 8px;`
+- `start/start-styles.ts:233` — `gap: 8px;`
+- `start/start-styles.ts:234` — `padding: 12px;`
+- `viewer/compare/compare-styles.ts:86` — `gap: 8px;`
+- `viewer/compare/compare-styles.ts:92` — `padding: 4px 4px 4px 16px;`
+- `viewer/compare/compare-styles.ts:118` — `padding-inline-start: 4px;`
+- `viewer/compare/compare-styles.ts:134` — `margin-inline-end: 8px;`
+- `viewer/compare/compare-styles.ts:143` — `padding-inline: 12px;`
+- `viewer/compare/compare-styles.ts:155` — `padding-block-end: 8px;`
+- `viewer/compare/compare-styles.ts:156` — `padding-inline-end: 16px;`
+- `viewer/compare/compare-styles.ts:163` — `padding-inline-start: 12px;`
+- `viewer/date-menu-row.ts:107` — `padding-inline-start: 4px;`
+- `viewer/date-menu-styles.ts:22` — `gap: 8px;`
+- `viewer/date-menu-styles.ts:38` — `padding-block: 8px;`
+- `viewer/date-menu-styles.ts:56` — `padding: 8px 16px;`
+- `viewer/date-menu-styles.ts:84` — `gap: 12px;`
+- `viewer/date-menu-styles.ts:87` — `padding-inline: 0 8px;`
+- `viewer/dock-styles.ts:81` — `gap: 8px;`
+- `viewer/dock-styles.ts:91` — `padding: 8px 16px 8px 12px;`
+- `viewer/dock-styles.ts:139` — `padding: 4px;`
+- `viewer/hcm-about-dialog.ts:125` — `margin-block: 12px;`
+- `viewer/hcm-error-card.ts:53` — `gap: 16px;`
+- `viewer/hcm-error-card.ts:54` — `padding: 24px;`
+- `viewer/hcm-favorite-star.ts:32` — `padding-block: 4px;`
+- `viewer/hcm-favorites.ts:45` — `gap: 4px;`
+- `viewer/hcm-favorites.ts:51` — `gap: 4px;`
+- `viewer/hcm-favorites.ts:58` — `gap: 12px;`
+- `viewer/hcm-favorites.ts:61` — `padding: 4px 8px;`
+- `viewer/hcm-licence-panel.ts:57` — `padding: 8px;`
+- `viewer/hcm-licence-panel.ts:67` — `padding-block: 8px;`
+- `viewer/hcm-licence-panel.ts:75` — `gap: 8px;`
+- `viewer/hcm-photo-list.ts:50` — `margin: 0 0 8px;`
+- `viewer/hcm-photo-list.ts:54` — `margin-block-end: 8px;`
+- `viewer/hcm-photo-list.ts:62` — `column-gap: 16px;`
+- `viewer/hcm-photo-list.ts:65` — `padding-block: 8px;`
+- `viewer/hcm-photo-list.ts:66` — `padding-inline: 8px 16px;`
+- `viewer/hcm-photo-sheet.ts:148` — `gap: 8px;`
+- `viewer/hcm-poi-detail.ts:90` — `gap: 8px;`
+- `viewer/hcm-poi-detail.ts:106` — `gap: 8px;`
+- `viewer/hcm-poi-detail.ts:135` — `margin: 0 0 8px;`
+- `viewer/hcm-poi-detail.ts:141` — `gap: 8px;`
+- `viewer/hcm-poi-detail.ts:144` — `padding-inline: 12px;`
+- `viewer/hcm-search.ts:63` — `gap: 4px;`
+- `viewer/hcm-search.ts:83` — `padding-inline: 44px 16px;`
+- `viewer/hcm-search.ts:121` — `padding: 6px;`
+- `viewer/hcm-search.ts:133` — `gap: 10px;`
+- `viewer/hcm-search.ts:136` — `padding: 8px 10px;`
+- `viewer/hcm-search.ts:171` — `padding: 12px 10px;`
+- `viewer/hcm-stories.ts:91` — `gap: 8px;`
+- `viewer/hcm-stories.ts:97` — `gap: 4px 12px;`
+- `viewer/hcm-stories.ts:101` — `padding: 4px;`
+- `viewer/hcm-unplaced-gallery.ts:37` — `gap: 16px;`
+- `viewer/hcm-unplaced-gallery.ts:38` — `margin-block-start: 12px;`
+- `viewer/hcm-unplaced-gallery.ts:44` — `gap: 4px;`
+- `viewer/layer-panel-sections.ts:123` — `gap: 8px;`
+- `viewer/layer-panel-sections.ts:126` — `padding-inline: 0 4px;`
+- `viewer/layer-panel-sections.ts:146` — `gap: 4px;`
+- `viewer/layer-panel-styles.ts:18` — `gap: 8px;`
+- `viewer/layer-panel-styles.ts:20` — `padding-inline: 16px 20px;`
+- `viewer/layer-panel-styles.ts:32` — `margin-block-start: 4px;`
+- `viewer/layer-panel-styles.ts:36` — `margin: 8px 24px;`
+- `viewer/layer-panel-styles.ts:45` — `scroll-padding-block-start: 60px;`
+- `viewer/layer-panel-styles.ts:97` — `gap: 12px;`
+- `viewer/layer-panel-styles.ts:103` — `gap: 4px;`
+- `viewer/layer-panel-styles.ts:106` — `padding-block: 4px;`
+- `viewer/layer-panel-styles.ts:120` — `gap: 12px;`
+- `viewer/layer-panel-styles.ts:121` — `padding: 8px 12px;`
+- `viewer/layer-panel-styles.ts:142` — `margin-block: 4px 8px;`
+- `viewer/layer-panel-styles.ts:153` — `gap: 12px;`
+- `viewer/lightbox-styles.ts:43` — `gap: 16px;`
+- `viewer/lightbox-styles.ts:44` — `padding-block: 8px;`
+- `viewer/lightbox-styles.ts:45` — `padding-inline: 16px 8px;`
+- `viewer/lightbox-styles.ts:79` — `gap: 8px;`
+- `viewer/lightbox-styles.ts:80` — `padding: 16px 24px;`
+- `viewer/lightbox-styles.ts:92` — `gap: 4px 16px;`
+- `viewer/lightbox-styles.ts:93` — `padding: 8px 16px;`
+- `viewer/lightbox-styles.ts:107` — `gap: 24px;`
+- `viewer/lightbox-styles.ts:108` — `padding: 8px;`
+- `viewer/lightbox-styles.ts:117` — `gap: 16px;`
+- `viewer/map-menu.ts:117` — `padding-block: 8px;`
+- `viewer/map-menu.ts:126` — `gap: 12px;`
+- `viewer/map-menu.ts:129` — `padding-inline: 12px;`
+- `viewer/map-menu.ts:141` — `padding-inline: 16px;`
+- `viewer/shared-styles.ts:68` — `gap: 8px;`
+- `viewer/shared-styles.ts:69` — `padding-block: 12px;`
+- `viewer/shared-styles.ts:70` — `padding-inline: 24px 12px;`
+- `viewer/shared-styles.ts:86` — `padding-block: 0 24px;`
+- `viewer/shared-styles.ts:87` — `padding-inline: 24px;`
+- `viewer/shared-styles.ts:100` — `gap: 12px;`
+- `viewer/shared-styles.ts:107` — `gap: 8px;`
+- `viewer/shared-styles.ts:111` — `margin-block-start: 4px;`
+- `viewer/shared-styles.ts:130` — `padding: 8px 12px;`
+- `viewer/timeline-dock-styles.ts:51` — `gap: 8px;`
+- `viewer/timeline-dock-styles.ts:56` — `padding: 12px 24px;`
+- `viewer/timeline-dock-styles.ts:66` — `gap: 8px;`
+- `viewer/timeline-extra-styles.ts:82` — `gap: 14px;`
+- `viewer/timeline-extra-styles.ts:89` — `padding: 10px 2px 0;`
+- `viewer/timeline-extra-styles.ts:126` — `padding: 0 2px;`
+- `viewer/timeline-extra-styles.ts:149` — `padding: 0 16px;`
+- `viewer/timeline-extra-styles.ts:217` — `gap: 8px;`
+- `viewer/timeline-extra-styles.ts:220` — `padding-block: 8px;`
+- `viewer/timeline-extra-styles.ts:246` — `gap: 8px;`
+- `viewer/timeline-extra-styles.ts:249` — `padding-inline: 12px 16px;`
+- `viewer/timeline-extra-styles.ts:279` — `padding: 8px 16px;`
+- `viewer/timeline-styles.ts:71` — `padding-block: 8px 28px;`
+- `viewer/timeline-styles.ts:72` — `padding-inline: 44px;`
+- `viewer/timeline-styles.ts:88` — `padding: 24px 8px;`
+- `viewer/timeline-styles.ts:189` — `padding-block-start: 28px;`
+- `viewer/timeline-styles.ts:211` — `padding-block: 2px;`
+- `viewer/timeline-styles.ts:225` — `padding-inline: 12px;`
+- `viewer/timeline-styles.ts:272` — `padding-inline: 4px;`
+- `viewer/timeline-styles.ts:317` — `padding: 4px;`
+- `viewer/timeline-styles.ts:338` — `padding-inline: 20px;`
+- `viewer/timeline-styles.ts:365` — `padding: 8px 16px;`
+- `viewer/viewer-styles.ts:27` — `padding-inline: 12px;`
+- `viewer/viewer-styles.ts:297` — `padding-inline: 16px;`
+- `viewer/viewer-styles.ts:331` — `gap: 16px;`
+- `viewer/viewer-styles.ts:358` — `gap: 16px;`
+
+## Insets and local spacing variables
+
+Offsets also position map overlays, badges and slider thumbs. Verify relationships to measured geometry before changing their values.
+
+- `admin/editing/wide-layout.ts:87` — `inset-block-start: 16px;`
+- `admin/georef/scan-viewer-styles.ts:32` — `inset-block-start: 8px;`
+- `admin/georef/scan-viewer-styles.ts:33` — `inset-inline-end: 8px;`
+- `admin/map/hcm-admin-map.ts:137` — `inset-block-start: 8px;`
+- `admin/map/hcm-admin-map.ts:138` — `inset-inline-end: 8px;`
+- `admin/map/hcm-admin-map.ts:146` — `inset-block-start: 8px;`
+- `admin/map/hcm-admin-map.ts:147` — `inset-inline-start: 8px;`
+- `admin/shell/hcm-admin-nav.ts:173` — `inset-block-start: 4px;`
+- `admin/shell/hcm-admin-nav.ts:174` — `inset-inline-start: calc(50% + 14px);`
+- `admin/shell/shell-styles.ts:182` — `bottom: 16px;`
+- `admin/tiles/tiles-styles.ts:40` — `inset-block-end: 2px;`
+- `admin/tiles/tiles-styles.ts:41` — `inset-inline-start: 2px;`
+- `components/list-filter.ts:69` — `inset-inline-end: 2px;`
+- `components/progress.ts:63` — `inset-inline: calc(var(--progress) * 100% + 4px) 0;`
+- `components/slider.ts:82` — `top: 22px;`
+- `components/slider.ts:97` — `inset-inline: calc(var(--used) + 8px) 0;`
+- `components/slider.ts:113` — `top: 2px;`
+- `components/slider.ts:114` — `inset-inline-start: calc(var(--used) - 4px);`
+- `components/snackbar.ts:47` — `bottom: 16px;`
+- `viewer/compare/compare-styles.ts:46` — `inset-inline-start: clamp(0px, calc(var(--hcm-compare-at, 50%) - 2px), calc(100% - 4px));`
+- `viewer/compare/compare-styles.ts:61` — `inset-block-start: calc(50% - 64px);`
+- `viewer/compare/compare-styles.ts:62` — `inset-inline-start: clamp(var(--hcm-compare-start), calc(var(--hcm-compare-at, 50%) - 24px), calc(100% - var(--hcm-compare-end)));`
+- `viewer/compare/compare-styles.ts:81` — `inset-block-start: calc(var(--hcm-gutter, 16px) + env(safe-area-inset-top, 0px));`
+- `viewer/dock-styles.ts:18` — `inset-block-start: calc(var(--hcm-gutter) + env(safe-area-inset-top, 0px));`
+- `viewer/dock-styles.ts:50` — `inset-inline: var(--hcm-gutter) calc(var(--hcm-gutter) + 72px);`
+- `viewer/dock-styles.ts:51` — `inset-block-end: calc(var(--hcm-map-chrome) + env(safe-area-inset-bottom, 0px));`
+- `viewer/dock-styles.ts:67` — `inset-inline: var(--hcm-gutter) calc(var(--hcm-gutter) + 72px);`
+- `viewer/dock-styles.ts:68` — `inset-block-end: calc(var(--hcm-map-chrome) + env(safe-area-inset-bottom, 0px));`
+- `viewer/dock-styles.ts:104` — `inset-block-end: calc(var(--hcm-map-chrome) + env(safe-area-inset-bottom, 0px));`
+- `viewer/dock-styles.ts:121` — `inset-block-end: calc(var(--hcm-map-chrome) + var(--hcm-timeline-block) + var(--hcm-dock-gap) + env(safe-area-inset-bottom, 0px));`
+- `viewer/dock-styles.ts:136` — `inset-inline-end: calc(var(--hcm-gutter) + 4px);`
+- `viewer/dock-styles.ts:151` — `inset-block-end: calc(var(--hcm-zoom-end) + 2 * var(--hcm-control-size, 40px) + 16px + var(--hcm-dock-gap));`
+- `viewer/dock-styles.ts:160` — `inset-block-end: calc(var(--hcm-zoom-end) + 2 * var(--hcm-control-size, 40px) + 16px + 48px + 2 * var(--hcm-dock-gap));`
+- `viewer/dock-styles.ts:164` — `inset-block-end: calc(var(--hcm-zoom-end) + 2 * var(--hcm-control-size, 40px) + 16px + 96px + 3 * var(--hcm-dock-gap));`
+- `viewer/dock-styles.ts:171` — `inset-inline-end: calc(var(--hcm-gutter) + 4px + 48px + var(--hcm-dock-gap));`
+- `viewer/dock-styles.ts:172` — `inset-block-end: calc(var(--hcm-zoom-end) + 48px);`
+- `viewer/dock-styles.ts:177` — `inset-block-end: calc(var(--hcm-zoom-end) + 96px + var(--hcm-dock-gap));`
+- `viewer/dock-styles.ts:181` — `inset-block-end: calc(var(--hcm-zoom-end) + 144px + 2 * var(--hcm-dock-gap));`
+- `viewer/dock-styles.ts:187` — `inset-inline-start: calc(var(--hcm-gutter) + 14px);`
+- `viewer/dock-styles.ts:188` — `inset-block-end: calc(var(--hcm-map-chrome) + var(--hcm-fab-size) + var(--hcm-dock-gap) + env(safe-area-inset-bottom, 0px));`
+- `viewer/dock-styles.ts:249` — `--hcm-fab-menu-item-padding: 16px;`
+- `viewer/dock-styles.ts:251` — `--hcm-fab-menu-padding: 4px;`
+- `viewer/dock-styles.ts:272` — `inset-inline: calc(var(--hcm-gutter) + 72px) var(--hcm-gutter);`
+- `viewer/dock-styles.ts:284` — `inset-inline: calc(var(--hcm-gutter) + 4px) auto;`
+- `viewer/dock-styles.ts:291` — `inset-inline: calc(var(--hcm-gutter) + 4px + 48px + var(--hcm-dock-gap)) auto;`
+- `viewer/dock-styles.ts:296` — `--hcm-fab-menu-gap: calc(40px + 2 * var(--hcm-dock-gap));`
+- `viewer/hcm-search.ts:70` — `inset-inline-start: 12px;`
+- `viewer/hcm-search.ts:117` — `inset-block-start: calc(100% + 6px);`
+- `viewer/layer-panel-styles.ts:49` — `--hcm-sheet-scroll-inset: 60px;`
+- `viewer/layer-panel-styles.ts:54` — `--hcm-sticky-inset: 60px;`
+- `viewer/layer-panel-styles.ts:65` — `--hcm-sheet-scroll-inset: 0px;`
+- `viewer/layer-panel-styles.ts:66` — `--hcm-sticky-inset: 0px;`
+- `viewer/timeline-dock-styles.ts:21` — `inset-inline-start: calc(var(--hcm-gutter) + 28px);`
+- `viewer/timeline-dock-styles.ts:48` — `inset: auto var(--hcm-gutter, 16px) calc(var(--hcm-map-chrome, 42px) + env(safe-area-inset-bottom, 0px));`
+- `viewer/timeline-extra-styles.ts:24` — `inset-block-start: 1px;`
+- `viewer/timeline-extra-styles.ts:36` — `inset-block-start: 19px;`
+- `viewer/timeline-extra-styles.ts:56` — `inset-block-start: -6px;`
+- `viewer/timeline-extra-styles.ts:64` — `inset-inline: auto -6px;`
+- `viewer/timeline-extra-styles.ts:77` — `inset-block-start: 12px;`
+- `viewer/timeline-extra-styles.ts:160` — `inset-block-end: -7px;`
+- `viewer/timeline-extra-styles.ts:202` — `inset-block-start: -4px;`
+- `viewer/timeline-extra-styles.ts:203` — `inset-inline-end: -4px;`
+- `viewer/timeline-extra-styles.ts:242` — `inset-block-end: calc(100% + 8px);`
+- `viewer/timeline-extra-styles.ts:243` — `inset-inline-end: 64px;`
+- `viewer/timeline-extra-styles.ts:265` — `inset-inline: calc(100% + 8px) auto;`
+- `viewer/timeline-extra-styles.ts:277` — `inset: auto 80px calc(48px + env(safe-area-inset-bottom, 0px)) !important;`
+- `viewer/timeline-extra-styles.ts:289` — `inset-block-start: -4px;`
+- `viewer/timeline-extra-styles.ts:290` — `inset-inline-start: -4px;`
+- `viewer/timeline-styles.ts:152` — `inset-block-start: 22px;`
+- `viewer/timeline-styles.ts:168` — `inset-inline-start: 24px;`
+- `viewer/timeline-styles.ts:182` — `inset-block-start: 20px;`
+- `viewer/timeline-styles.ts:218` — `inset-block-start: 4px;`
+- `viewer/timeline-styles.ts:288` — `inset-block-start: -8px;`
+- `viewer/timeline-styles.ts:289` — `inset-inline-end: -8px;`
+- `viewer/timeline-styles.ts:293` — `inset-block-start: -4px;`
+- `viewer/timeline-styles.ts:300` — `inset-inline: auto -6px;`
+- `viewer/viewer-styles.ts:45` — `--hcm-gutter: 16px;`
+- `viewer/viewer-styles.ts:54` — `--hcm-dock-gap: 8px;`
+- `viewer/viewer-styles.ts:204` — `--hcm-gutter: 24px;`
+- `viewer/viewer-styles.ts:293` — `inset-block-start: 8px;`
+- `viewer/viewer-styles.ts:313` — `inset-inline-start: calc(var(--hcm-pane-leading) + 8px);`
+
+## Colour literals
+
+The settings presets are selectable seed data. Map paints, canvas strokes and georeferencer marker fallbacks need a resolved colour at the rendering boundary. CSS variables can be used directly on DOM surfaces.
+
+- `admin/georef/marker-badge.ts:61` — `marker: t('--md-sys-color-tertiary', '#7d5260'),`
+- `admin/georef/marker-badge.ts:62` — `onMarker: t('--md-sys-color-on-tertiary', '#fff'),`
+- `admin/georef/marker-badge.ts:63` — `outline: t('--md-sys-color-on-surface', '#1d1b20'),`
+- `admin/georef/marker-badge.ts:64` — `warn: t('--md-sys-color-secondary', '#625b71'),`
+- `admin/georef/marker-badge.ts:65` — `bad: t('--md-sys-color-error', '#b3261e'),`
+- `admin/georef/scan-area.ts:54` — `context.fillStyle = 'rgba(0, 0, 0, 0.45)';`
+- `admin/georef/scan-area.ts:57` — `context.strokeStyle = 'rgba(255, 255, 255, 0.9)';`
+- `admin/map/hcm-admin-map.ts:113` — `color: rgb(0 0 0 / 75%);`
+- `admin/settings/categories-section.ts:30` — `return html<span class="swatch" aria-hidden="true" ${cssProperties({ '--swatch': color, '--swatch-glyph': '#ffffff' })}`
+- `admin/settings/theme-section.ts:18` — `const PRESETS = ['#8b5e3c', '#6750a4', '#006a6a', '#3f6836', '#9c4146', '#00658f', '#7d5700', '#5b5f72'] as const;`
+- `map/draw/terra-draw-modes.ts:14` — `const WHITE = '#ffffff';`
+- `map/icons.ts:32` — `const MARKER_FILL = '#5c3a1e';`
+- `map/icons.ts:33` — `const MARKER_STROKE = '#ffffff';`
+- `map/my-location.ts:29` — `const BLUE = '#1a73e8';`
+- `map/my-location.ts:101` — `'circle-stroke-color': '#fff',`
+- `map/my-location.ts:121` — `'circle-stroke-color': '#ffb74d',`
+- `map/photos.ts:28` — `const CONE_COLOR = '#ffb74d';`
+- `map/photos.ts:29` — `const AREA_COLOR = '#4fc3f7';`
+- `map/photos.ts:149` — `paint: { 'text-color': '#ffffff', ...layerOpacityPaint('photos', CLUSTERS, opacity) },`
+- `map/pois.ts:56` — `const LABEL_PAINT: Style = { 'text-color': '#ffffff', 'text-halo-color': '#1d1b1a', 'text-halo-width': 1.5 };`
+- `map/pois.ts:84` — `paint: { 'line-color': '#ffffff', 'line-width': POI_CASING_WIDTH, 'line-emissive-strength': 1 },`
+- `map/pois.ts:108` — `'circle-stroke-color': '#ffffff',`
+- `map/pois.ts:142` — `'circle-stroke-color': '#ffffff',`
+- `map/pois.ts:156` — `paint: { 'text-color': '#ffffff' },`
+- `map/today-streets.ts:36` — `{ ...base, id: id + '-casing', paint: { 'line-color': '#ffffff', 'line-width': 4 } },`
+- `map/today-streets.ts:37` — `{ ...base, id, paint: { 'line-color': '#253544', 'line-width': 2 } },`
+- `map/today-streets.ts:48` — `paint: { 'text-color': '#182632', 'text-halo-color': '#ffffff', 'text-halo-width': 2 },`
+
+## Shape, type and elevation
+
+- `admin/crashes/hcm-crashes-list-page.ts:72` — `font-size: 0.875em;`
+- `admin/crashes/statistics-styles.ts:30` — `font-size: 0.875em;`
+- `admin/georef/georef-styles.ts:231` — `border-radius: 2px;`
+- `admin/georef/place-search.ts:55` — `border-radius: 4px;`
+- `admin/georef/scan-viewer-styles.ts:41` — `border-radius: 50%;`
+- `admin/imagery/imagery-styles.ts:30` — `box-shadow: inset 0 0 0 3px var(--md-sys-color-surface, Canvas);`
+- `admin/layers/hcm-direction-dial.ts:70` — `border-radius: 50%;`
+- `admin/layers/hcm-direction-dial.ts:88` — `font: 600 11px/1 var(--md-ref-typeface-plain, system-ui, sans-serif);`
+- `admin/layers/layers-styles.ts:160` — `box-shadow: inset 0 3px 0 var(--md-sys-color-primary, Highlight);`
+- `admin/map/hcm-admin-map.ts:159` — `border-radius: 50%;`
+- `admin/map/hcm-admin-map.ts:160` — `box-shadow: 0 0 0 2px var(--md-sys-color-surface, Canvas);`
+- `admin/map/hcm-vertex-list.ts:62` — `box-shadow: inset 0 0 0 2px var(--md-sys-color-secondary, Highlight);`
+- `admin/photos/photo-styles.ts:114` — `border-radius: 2px;`
+- `admin/pois/poi-styles.ts:81` — `border-radius: 2px;`
+- `admin/pois/poi-styles.ts:134` — `border-radius: 50%;`
+- `admin/tiles/seam-pair.ts:160` — `border-radius: 50%;`
+- `admin/tiles/tile-preview.ts:103` — `border-radius: 4px;`
+- `admin/tiles/tile-preview.ts:111` — `border-radius: 4px;`
+- `admin/worker/hcm-worker-household.ts:74` — `border-radius: 4px;`
+- `census/hcm-imagery-census.ts:53` — `border-radius: 16px;`
+- `census/hcm-imagery-census.ts:59` — `font-size: 1.125rem;`
+- `census/hcm-imagery-census.ts:70` — `font-size: 0.875rem;`
+- `census/hcm-imagery-census.ts:98` — `border-radius: 8px;`
+- `census/hcm-imagery-census.ts:103` — `font-size: 0.75rem;`
+- `census/hcm-imagery-census.ts:115` — `border-radius: 20px;`
+- `components/fab-menu.ts:132` — `border-radius: 28px;`
+- `components/list-filter.ts:92` — `border-radius: 4px;`
+- `components/loading-indicator.ts:50` — `border-radius: 50%;`
+- `components/loading-indicator.ts:55` — `border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;`
+- `components/loading-indicator.ts:60` — `border-radius: 22%;`
+- `components/loading-indicator.ts:65` — `border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;`
+- `components/loading-indicator.ts:70` — `border-radius: 50%;`
+- `components/loading-indicator.ts:83` — `border-radius: 50%;`
+- `components/slider.ts:91` — `border-start-end-radius: 2px;`
+- `components/slider.ts:92` — `border-end-end-radius: 2px;`
+- `components/slider.ts:98` — `border-start-start-radius: 2px;`
+- `components/slider.ts:99` — `border-end-start-radius: 2px;`
+- `start/start-styles.ts:60` — `font-size: 2rem;`
+- `start/start-styles.ts:66` — `font-size: 1.25rem;`
+- `start/start-styles.ts:71` — `font-size: 1.125rem;`
+- `start/start-styles.ts:77` — `font-size: 0.875rem;`
+- `start/start-styles.ts:110` — `border-radius: 24px;`
+- `start/start-styles.ts:132` — `border-radius: 12px;`
+- `start/start-styles.ts:152` — `border-radius: 12px;`
+- `start/start-styles.ts:173` — `border-radius: 8px;`
+- `start/start-styles.ts:212` — `border-radius: 50%;`
+- `start/start-styles.ts:235` — `border-radius: 8px;`
+- `viewer/compare/compare-styles.ts:49` — `box-shadow: 0 0 0 1px var(--md-sys-color-outline);`
+- `viewer/date-menu-row.ts:129` — `border-radius: 2px;`
+- `viewer/hcm-compass.ts:96` — `font: 700 7px/1 var(--md-ref-typeface-plain, system-ui, sans-serif);`
+- `viewer/timeline-extra-styles.ts:29` — `border-radius: 50%;`
+- `viewer/timeline-extra-styles.ts:54` — `border-radius: 50%;`
+- `viewer/timeline-extra-styles.ts:95` — `font-size: 12px;`
+- `viewer/timeline-extra-styles.ts:208` — `border-radius: 50%;`
+- `viewer/timeline-extra-styles.ts:294` — `border-radius: 50%;`
+- `viewer/timeline-styles.ts:49` — `box-shadow: 0 4px 12px color-mix(in srgb, var(--md-sys-color-shadow, CanvasText) 30%, transparent);`
+- `viewer/timeline-styles.ts:154` — `border-radius: 2px;`
+- `viewer/timeline-styles.ts:190` — `font-size: 13px;`
+- `viewer/timeline-styles.ts:273` — `border-radius: 8px;`
+- `viewer/timeline-styles.ts:276` — `font-size: 11px;`
+- `viewer/viewer-styles.ts:337` — `border-radius: 6px;`
+
+## Motion and scrolling
+
+- `admin/crashes/statistics-live-styles.ts:297` — `animation: hcm-skeleton 1.5s ease-in-out infinite alternate;`
+- `components/loading-indicator.ts:84` — `animation: pulse 2s linear infinite;`
+- `components/overlay-list.ts:199` — `animation: hcm-revealed 1.6s ease-out;`
+- `components/overlay-list.ts:212` — `animation: hcm-under-header linear both;`
+- `components/progress.ts:115` — `animation: spin 1.4s linear infinite;`
+- `components/progress.ts:157` — `animation: pulse 2s linear infinite;`
+- `viewer/layer-panel-styles.ts:82` — `animation: hcm-under-header linear both;`
+- `viewer/timeline-styles.ts:38` — `--hcm-timeline-spring: cubic-bezier(0.42, 1.67, 0.21, 0.9);`
+- `viewer/timeline-styles.ts:162` — `transition: inline-size 350ms var(--hcm-timeline-spring);`
+- `viewer/timeline-styles.ts:232` — `transition: 350ms var(--hcm-timeline-spring);`
+- `viewer/viewer-styles.ts:345` — `animation: hcm-shimmer 1.4s linear infinite;`
+
+The sticky-header fades in the panel and overlay list follow scroll position. A linear progress mapping keeps the hit region synchronized with the visible row. The timeline paging control also uses browser smooth scrolling at `viewer/timeline-edges.ts:97`, with instant paging under reduced motion.
+
+The overlay reveal at `components/overlay-list.ts:286` uses the same browser scrolling policy.

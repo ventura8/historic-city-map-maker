@@ -44,7 +44,7 @@ export const timelineStyles = [
             box-sizing: border-box;
             border-radius: var(--md-sys-shape-corner-extra-large, 28px);
             background: var(--md-sys-color-surface-container, Canvas);
-            box-shadow: 0 4px 12px color-mix(in srgb, var(--md-sys-color-shadow, CanvasText) 30%, transparent);
+            box-shadow: var(--md-sys-elevation-level2);
             touch-action: none;
             user-select: none;
         }

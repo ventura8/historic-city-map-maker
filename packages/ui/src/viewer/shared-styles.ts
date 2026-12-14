@@ -6,17 +6,15 @@
  */
 import { css } from 'lit';
 
+import { focusRing } from '../components/styles.js';
+
 export const baseStyles = css`
     :host {
         font-family: var(--md-ref-typeface-plain);
         color: var(--md-sys-color-on-surface);
     }
 
-    /* The kit's ring (focusRing): secondary, or the colour a surface sets in --hcm-focus-ring-color. */
-    :focus-visible {
-        outline: var(--hcm-focus-ring-width, 3px) solid var(--hcm-focus-ring-color, var(--md-sys-color-secondary));
-        outline-offset: 2px;
-    }
+    ${focusRing}
 
     a {
         color: var(--md-sys-color-primary);
@@ -65,9 +63,9 @@ export const sheetStyles = css`
     .docked > header {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding-block: 12px;
-        padding-inline: 24px 12px;
+        gap: var(--hcm-space-small);
+        padding-block: var(--hcm-space-medium);
+        padding-inline: 24px var(--hcm-space-medium);
     }
 
     .docked > header > h2 {
@@ -97,14 +95,14 @@ export const detailStyles = css`
     .details {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--hcm-space-medium);
         line-height: 1.5;
     }
 
     .details section {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: var(--hcm-space-small);
     }
 
     .details li + li {
@@ -127,7 +125,7 @@ export const detailStyles = css`
     }
 
     .note {
-        padding: 8px 12px;
+        padding: var(--hcm-space-small) var(--hcm-space-medium);
         border-radius: var(--md-sys-shape-corner-small);
         background: var(--md-sys-color-secondary-container);
         color: var(--md-sys-color-on-secondary-container);

@@ -65,6 +65,8 @@ passed in already localized (the kit has no catalogue of its own).
 
 ## Theme
 
+The [Material 3 audit](../../docs/research/M3-token-audit.md) inventories token and component adoption across the kit, viewer and admin.
+
 - `applyTheme(target, tokens, mode, highContrast)` (`src/theme/apply.ts`) writes the scheme's `--md-sys-color-*` tokens
   plus every system token into one constructable stylesheet per target, through the CSSOM (no inline style, so the strict
   CSP holds and a token value cannot escape its declaration). `system` follows `prefers-color-scheme`; every mode follows

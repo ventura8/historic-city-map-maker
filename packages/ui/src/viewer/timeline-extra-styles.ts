@@ -92,8 +92,8 @@ export const timelineExtraStyles = css`
         background: transparent;
         color: var(--md-sys-color-on-surface-variant, CanvasText);
         font: inherit;
-        font-size: 12px;
-        line-height: 16px;
+        font-size: var(--md-sys-typescale-label-medium-size);
+        line-height: var(--md-sys-typescale-label-medium-line-height);
         cursor: pointer;
     }
 

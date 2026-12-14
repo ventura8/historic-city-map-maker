@@ -15,9 +15,9 @@ export const panelStyles = css`
         z-index: 20;
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: var(--hcm-space-small);
         min-block-size: 48px;
-        padding-inline: 16px 20px;
+        padding-inline: var(--hcm-space-large) 20px;
         border: 0;
         border-radius: var(--md-sys-shape-corner-large);
         background: var(--md-sys-color-secondary-container);
@@ -33,7 +33,7 @@ export const panelStyles = css`
     }
 
     .docked > [slot='actions'] {
-        margin: 8px 24px;
+        margin: var(--hcm-space-small) 24px;
     }
 
     /*
@@ -94,7 +94,7 @@ export const panelStyles = css`
     .content {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--hcm-space-medium);
     }
 
     .pinned {
@@ -117,8 +117,8 @@ export const panelStyles = css`
     .empty {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 8px 12px;
+        gap: var(--hcm-space-medium);
+        padding: var(--hcm-space-small) var(--hcm-space-medium);
         border-radius: var(--md-sys-shape-corner-medium);
         background: var(--md-sys-color-surface-container-high);
         color: var(--md-sys-color-on-surface-variant);
@@ -138,8 +138,8 @@ export const panelStyles = css`
     .compare {
         align-self: flex-start;
 
-        /* Its 48 px ring reaches 4 px above the 40 px button: clear of the pinned section's header above it (LESSONS 913). */
-        margin-block: 4px 8px;
+        /* Start beyond the sticky header's 12 px fade band so Compare accepts clicks as soon as the section opens. */
+        margin-block: var(--hcm-space-medium, 12px) var(--hcm-space-small, 8px);
     }
 
     /* The size, weight and margins are baseStyles' h3 (title small); a list and a paragraph have no margin there. */
@@ -150,7 +150,7 @@ export const panelStyles = css`
 
     .labels li {
         display: flex;
-        gap: 12px;
+        gap: var(--hcm-space-medium);
         align-items: center;
         justify-content: space-between;
 

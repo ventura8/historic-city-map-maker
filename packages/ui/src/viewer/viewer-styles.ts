@@ -342,7 +342,7 @@ export const viewerStyles = [
                 var(--md-sys-color-surface-container-high)
             );
             background-size: 200% 100%;
-            animation: hcm-shimmer 1.4s linear infinite;
+            animation: hcm-shimmer 1.4s var(--md-sys-motion-easing-standard) infinite;
         }
 
         @keyframes hcm-shimmer {

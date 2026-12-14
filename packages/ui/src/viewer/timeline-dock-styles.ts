@@ -68,21 +68,7 @@ export const timelineDockStyles = css`
     }
 
     .opacity-close {
-        display: grid;
-        place-items: center;
-        inline-size: 48px;
-        block-size: 48px;
-        padding: 0;
-        border: 0;
-        border-radius: var(--md-sys-shape-corner-full, 9999px);
-        background: transparent;
-        color: var(--md-sys-color-on-surface-variant, CanvasText);
-        cursor: pointer;
-    }
-
-    .opacity-close:focus-visible {
-        outline: 3px solid var(--md-sys-color-secondary, Highlight);
-        outline-offset: 2px;
+        --hcm-control-size: 48px;
     }
 
     .opacity-sliders .opacity-row {

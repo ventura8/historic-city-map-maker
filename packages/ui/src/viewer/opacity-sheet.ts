@@ -66,13 +66,7 @@ export function opacitySheet(model: OpacitySheetModel | null): TemplateResult {
             @keydown=${onKey}
         >
             <div class="opacity-sliders">${opacitySliders(model.year, model.locale, relay(model.send))}</div>
-            <button
-                type="button"
-                class="opacity-close touch-target"
-                aria-label=${translate(model.locale, 'action.close')}
-                @click=${model.close}
-            >
-                <hcm-icon name="close" aria-hidden="true"></hcm-icon>
-            </button>
+            <hcm-icon-button class="opacity-close" icon="close" .label=${translate(model.locale, 'action.close')} @click=${model.close}>
+            </hcm-icon-button>
         </div>`;
 }
