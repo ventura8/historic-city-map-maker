@@ -30,6 +30,7 @@ export const LAYER_EDITABLE = [
     'rights',
     'year',
     'date',
+    'dateAsWritten',
     'opacity',
     'defaultVisible',
     'adjustments',
@@ -53,6 +54,7 @@ export type LayerPatch = Partial<
         | 'rights'
         | 'year'
         | 'date'
+        | 'dateAsWritten'
         | 'defaultVisible'
         | 'published'
         | 'kind'

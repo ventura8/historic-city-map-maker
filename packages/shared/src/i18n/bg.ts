@@ -102,6 +102,7 @@ export const bg: Messages = {
     'photosScope.window': 'Колко години около нея',
     'photosScope.years': '±{years} години',
     'photosScope.nearOn': 'Само снимките в рамките на {years} години от избраната година',
+    'layers.dateAsWritten': 'Дата на картата: {date}',
     'layers.attribution': 'Източник: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, разсекретени изображения (обществено достояние)',
     'layers.attribution.unclear': 'Неясни права',

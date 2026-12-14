@@ -213,6 +213,7 @@ export const layerSchema = z
         id: idSchema,
         year: yearSchema,
         date: isoDateSchema.optional(),
+        dateAsWritten: plainText(100).optional(),
         label: localized(200),
         description: localized(5000).optional(),
         kind: z.enum(LAYER_KINDS),

@@ -6,6 +6,17 @@ import { readyState } from './fake-store.js';
 import { testManifest } from './fixtures.js';
 
 describe('the Layers panel model', () => {
+    it('happyPath_aLayerShowsItsInscriptionBesideTheTimelineYear', () => {
+        const manifest = testManifest((raw) => {
+            const [layer] = raw['layers'] as [Record<string, unknown>];
+            Object.assign(layer, { year: 1844, dateAsWritten: '1844-1846' });
+            delete layer['date'];
+        });
+        expect(overlayItems(readyState(manifest).overlays, manifest, 'en').map((item) => item.detail)).toContain(
+            '1844 · Date on the map: 1844-1846',
+        );
+    });
+
     it('happyPath_theNoteNamesTheCitysPlacesWhenItHasSome', () => {
         const withPlaces = labelsNote(testManifest(), 'en');
         const without = labelsNote(

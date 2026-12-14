@@ -104,6 +104,7 @@ export const ro = {
     'photosScope.window': 'Câți ani în jur',
     'photosScope.years': '±{years} ani',
     'photosScope.nearOn': 'Doar fotografiile la cel mult {years} ani de anul ales',
+    'layers.dateAsWritten': 'Data de pe hartă: {date}',
     'layers.attribution': 'Sursa: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, imagini desecretizate (domeniu public)',
     'layers.attribution.unclear': 'Drepturi neclare',

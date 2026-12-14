@@ -104,6 +104,7 @@ export const ko: Messages = {
     'photosScope.window': '앞뒤 몇 년',
     'photosScope.years': '±{years}년',
     'photosScope.nearOn': '선택한 연도에서 {years}년 이내의 사진만',
+    'layers.dateAsWritten': '지도에 표기된 날짜: {date}',
     'layers.attribution': '출처: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, 기밀 해제 이미지(퍼블릭 도메인)',
     'layers.attribution.unclear': '권리 불분명',

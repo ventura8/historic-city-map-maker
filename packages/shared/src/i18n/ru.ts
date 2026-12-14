@@ -106,6 +106,7 @@ export const ru: Messages = {
     'photosScope.window': 'Сколько лет вокруг',
     'photosScope.years': '±{years} лет',
     'photosScope.nearOn': 'Только фотографии в пределах {years} лет от выбранного года',
+    'layers.dateAsWritten': 'Дата на карте: {date}',
     'layers.attribution': 'Источник: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, рассекреченные изображения (общественное достояние)',
     'layers.attribution.unclear': 'права не выяснены',

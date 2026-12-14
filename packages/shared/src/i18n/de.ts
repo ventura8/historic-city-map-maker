@@ -106,6 +106,7 @@ export const de: Messages = {
     'photosScope.window': 'Wie viele Jahre davor und danach',
     'photosScope.years': '±{years} Jahre',
     'photosScope.nearOn': 'Nur Fotos bis {years} Jahre um das gewählte Jahr',
+    'layers.dateAsWritten': 'Datum auf der Karte: {date}',
     'layers.attribution': 'Quelle: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, freigegebenes Bildmaterial (gemeinfrei)',
     'layers.attribution.unclear': 'Rechte ungeklärt',

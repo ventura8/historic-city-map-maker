@@ -13,9 +13,20 @@ import { withOptionalText, withText } from '../settings/localized.js';
 
 /** The editor's text fields; each is also the path of the issue the page shows at it. */
 export type LayerTextField =
-    'label.ro' | 'label.en' | 'description.ro' | 'description.en' | 'attribution' | 'rights.licence' | 'rights.author' | 'year' | 'date';
+    | 'label.ro'
+    | 'label.en'
+    | 'description.ro'
+    | 'description.en'
+    | 'attribution'
+    | 'rights.licence'
+    | 'rights.author'
+    | 'year'
+    | 'date'
+    | 'dateAsWritten';
 
-export type LayerFieldPatch = Partial<Pick<LayerDoc, 'label' | 'description' | 'attribution' | 'rights' | 'year' | 'date'>>;
+export type LayerFieldPatch = Partial<
+    Pick<LayerDoc, 'label' | 'description' | 'attribution' | 'rights' | 'year' | 'date' | 'dateAsWritten'>
+>;
 
 type Licence = NonNullable<LayerDoc['rights']>['licence'];
 
@@ -94,6 +105,7 @@ const PATCHES: Readonly<Record<LayerTextField, (layer: LayerDoc, text: string) =
     'rights.licence': licencePatch,
     'rights.author': authorPatch,
     year: (_layer, text) => ({ year: yearOf(text) }),
+    dateAsWritten: (_layer, text) => ({ dateAsWritten: optional(text) }),
     date: (_layer, text) => ({ date: optional(text) }),
 };
 

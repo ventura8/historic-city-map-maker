@@ -102,6 +102,7 @@ export const id: Messages = {
     'photosScope.window': 'Rentang tahun di sekitarnya',
     'photosScope.years': '±{years} tahun',
     'photosScope.nearOn': 'Hanya foto dalam rentang {years} tahun dari tahun terpilih',
+    'layers.dateAsWritten': 'Tanggal pada peta: {date}',
     'layers.attribution': 'Sumber: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, citra yang telah dideklasifikasi (domain publik)',
     'layers.attribution.unclear': 'Hak penggunaan belum jelas',

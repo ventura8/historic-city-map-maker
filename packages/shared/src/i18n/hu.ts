@@ -103,6 +103,7 @@ export const hu: Messages = {
     'photosScope.window': 'Hány év távolságra',
     'photosScope.years': '±{years} év',
     'photosScope.nearOn': 'Csak a választott évtől {years} éven belüli fényképek',
+    'layers.dateAsWritten': 'A térképen szereplő dátum: {date}',
     'layers.attribution': 'Forrás: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, feloldott légifelvételek (közkincs)',
     'layers.attribution.unclear': 'Tisztázatlan jogok',

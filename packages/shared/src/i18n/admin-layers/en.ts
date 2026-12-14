@@ -63,6 +63,7 @@ export const en: Readonly<Record<AdminLayersKey, string>> = {
     'adminContent.layers.unclearNote': 'Rights not confirmed; the map stays public. Ask the scan source for permission to publish it.',
     'adminContent.layers.rightsAuthor': 'Author of the map (optional)',
     'adminContent.layers.year': 'Year',
+    'adminContent.layers.dateAsWritten': 'Date as written on the map (optional)',
     'adminContent.layers.date': 'Exact date (optional)',
     'adminContent.layers.display': 'Display',
     'adminContent.layers.shownAtStart': 'Shown when the map opens',

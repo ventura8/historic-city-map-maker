@@ -92,3 +92,5 @@ Map pictures belong to the manifest's `unplaced` list. Use their inclusive dates
 Place plans use the manifest layer's existing `placeIds`. Use `timelineLayers` for historical choices and the complete manifest for map sources and place media. The plan's temporary visibility follows its place card. Its card button toggles it (`aria-pressed`, `poi.hideMap` in every viewer catalogue); a link naming an unknown or foreign plan opens the place's card without it.
 
 Use `isFeaturedPoi` for the cross-category Featured sites switch and for excluding a featured place’s pictures from timeline stops and date cards. Gallery and place-detail lookups use the full manifest.
+
+Layer date scenarios cover the optional `dateAsWritten` transcription alongside the numeric timeline year and the fallback for older manifests.

@@ -29363,6 +29363,50 @@
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "M30. Tests: pipeline/tests/integration/test_sentinel_layer.py."
+        },
+        {
+            "id": "S-V03-HAPPY-WRITTEN-DATE",
+            "behaviour": "V03",
+            "area": "viewer",
+            "path": "happy",
+            "title": "A visitor reads the date printed on a historical map",
+            "asserts": "The Layers panel shows the year and the source wording together",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "e2e/specs/viewer/layers.spec.ts"
+        },
+        {
+            "id": "S-V03-BAD-NO-WRITTEN-DATE",
+            "behaviour": "V03",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A layer predating the written-date field still shows its year",
+            "asserts": "The layer detail shows 1966 on its own",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "e2e/specs/viewer/layers.spec.ts"
+        },
+        {
+            "id": "S-A21-HAPPY-WRITTEN-DATE",
+            "behaviour": "A21",
+            "area": "admin",
+            "path": "happy",
+            "title": "An editor transcribes a date range",
+            "asserts": "The range survives reloading and the numeric year and exact date are preserved",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "e2e/admin/specs/layers/dates.spec.ts"
+        },
+        {
+            "id": "S-A21-BAD-WRITTEN-DATE",
+            "behaviour": "A21",
+            "area": "admin",
+            "path": "bad",
+            "title": "A transcription exceeds the length limit",
+            "asserts": "The field is marked invalid and Save is disabled",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "e2e/admin/specs/layers/dates.spec.ts"
         }
     ]
 }

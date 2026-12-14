@@ -21,6 +21,14 @@ import { html } from 'lit';
 import type { OverlayListGroup, OverlayListItem } from '../components/overlay-list.js';
 import { dateText } from './timeline-dates.js';
 
+function layerDetail(layer: Manifest['layers'][number], locale: ViewerLocale): string {
+    const date = dateText(layer, locale);
+    if (layer.dateAsWritten === undefined) {
+        return date;
+    }
+    return `${date} · ${translate(locale, 'layers.dateAsWritten', { date: layer.dateAsWritten })}`;
+}
+
 /**
  * The list rows: overlay labels in `locale`; a POI category also gets its colour and its bundled icon; a historical layer its
  * date (or year) in `locale` as the row's second line. A row without a manifest layer (photos, places) has no date.
@@ -42,7 +50,7 @@ export function overlayItems(overlays: readonly Overlay[], manifest: Manifest, l
             ...(layer === undefined
                 ? {}
                 : {
-                      detail: dateText(layer, locale),
+                      detail: layerDetail(layer, locale),
                       // V91: a historical layer can be saved to the visitor's favourites.
                       trailing: html`<hcm-favorite-star kind="layer" item-id=${layer.id} .locale=${locale}></hcm-favorite-star>`,
                   }),

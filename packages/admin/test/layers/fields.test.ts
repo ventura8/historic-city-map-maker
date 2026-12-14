@@ -73,3 +73,13 @@ describe('layerFieldPatch rights', () => {
         expect(layerFieldPatch(layerDoc({ rights: undefined }), 'rights.author', 'IGA')).toEqual({});
     });
 });
+
+describe('the date written on a layer', () => {
+    it('happyPath_anInscriptionChangesOnlyTheWrittenDate', () => {
+        expect(layerFieldPatch(DRAWN, 'dateAsWritten', '1844-1846')).toEqual({ dateAsWritten: '1844-1846' });
+    });
+
+    it('badPath_aBlankInscriptionRemovesTheField', () => {
+        expect(layerFieldPatch(DRAWN, 'dateAsWritten', '   ')).toEqual({ dateAsWritten: undefined });
+    });
+});

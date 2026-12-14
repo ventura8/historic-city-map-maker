@@ -77,6 +77,9 @@ function isNamed(field: string): field is NamedField {
 
 /** The field's name in `locale` ("Title" for `title`), or the stored name for a field the catalogue does not know. */
 export function fieldName(locale: UiLocale, field: string): string {
+    if (field === 'dateAsWritten') {
+        return contentText(locale, 'adminContent.field.dateText');
+    }
     if (!isNamed(field)) {
         return field;
     }

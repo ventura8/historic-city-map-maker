@@ -99,6 +99,7 @@ export const hi: Messages = {
     'photosScope.window': 'आसपास कितने वर्ष',
     'photosScope.years': '±{years} वर्ष',
     'photosScope.nearOn': 'केवल चुने गए वर्ष से {years} वर्ष के भीतर की तस्वीरें',
+    'layers.dateAsWritten': 'मानचित्र पर लिखी तारीख: {date}',
     'layers.attribution': 'स्रोत: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, अवर्गीकृत चित्र (सार्वजनिक डोमेन)',
     'layers.attribution.unclear': 'अधिकार अस्पष्ट',

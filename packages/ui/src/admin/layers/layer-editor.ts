@@ -40,7 +40,7 @@ import {
     type MapStatusPort,
     type RejoinStatePort,
 } from './layers-port.js';
-import { licencePrompt, licenceSelect } from './rights-group.js';
+import { licencePrompt, licenceSelect, rightsTexts } from './rights-group.js';
 
 export interface EditorContext {
     readonly locale: UiLocale;
@@ -108,12 +108,6 @@ const TEXT_PAIRS: readonly TextPair[] = [
     },
 ];
 
-/** The rights' two fields as text (none without rights). */
-function rightsTexts(layer: LayerDoc): Readonly<Record<'rights.licence' | 'rights.author', string | undefined>> {
-    const rights = layer.rights;
-    return { 'rights.licence': rights?.licence, 'rights.author': rights?.author };
-}
-
 /** The text a field shows: its value in the draft ('' when absent). */
 function textOf(layer: LayerDoc, name: LayerTextFieldPort): string {
     const values: Readonly<Record<LayerTextFieldPort, string | number | undefined>> = {
@@ -125,6 +119,7 @@ function textOf(layer: LayerDoc, name: LayerTextFieldPort): string {
         ...rightsTexts(layer),
         year: Number.isNaN(layer.year) ? undefined : layer.year,
         date: layer.date,
+        dateAsWritten: layer.dateAsWritten,
     };
     const value = values[name];
     return value === undefined ? '' : String(value);
@@ -177,7 +172,7 @@ function textsGroup(context: EditorContext, editor: LayerEditorPort, layer: Laye
             ${licenceSelect(context, layer)}
             ${layer.rights === undefined ? nothing : text('rights.author', 'adminContent.layers.rightsAuthor')}
             ${text('year', 'adminContent.layers.year', { inputMode: 'numeric', required: true })}
-            ${text('date', 'adminContent.layers.date', { type: 'date' })}
+            ${text('dateAsWritten', 'adminContent.layers.dateAsWritten')} ${text('date', 'adminContent.layers.date', { type: 'date' })}
         </div>
     </section>`;
 }

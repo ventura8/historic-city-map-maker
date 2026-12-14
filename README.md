@@ -48,6 +48,8 @@ If you reload Setup during **Update the map**, the imagery and site updates wait
 
 A new city starts from the starter kit (from v1.0.0-beta.1, once it is published on npm under the dist-tag `beta`, `docs/research/M5-status.md` §3): `npx create-historic-city@1.0.0-beta.2 my-city` asks for the city's name and its rectangle on the map and writes the three files (the page, `city.json`, the README), ready for GitHub Pages. With a Firebase project of your own and the admin app, `npx create-historic-city@1.0.0-beta.2 self-host my-city --project <id>` walks you through the steps, with a yes/no for each; signing in to Google, the terms and billing happen in Google's own pages only, and the admin's Setup Assistant finishes the rest ([docs/SELF_HOST.md](docs/SELF_HOST.md)).
 
+In the layer editor, **Date as written on the map** preserves wording such as “c. 1935” or “1844-1846”. Visitors see it in Layers. The numeric year sets the timeline position.
+
 Schematic and sketched plans can be kept as map pictures. Choose their year in the viewer to open and zoom the scan.
 
 The layer editor and georeferencer use the viewer’s compass. Press it to return the preview or reference map to north. In the georeferencer, turn on **OSM streets** to match present-day roads, rivers and churches to the scan. A stitched archive map supports **Fit sheet by sheet**. For an older mosaic, **List the sheets** recovers their positions from the saved layout when available.

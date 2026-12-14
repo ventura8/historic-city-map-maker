@@ -148,7 +148,16 @@ export interface LayersViewState {
 }
 
 export type LayerTextFieldPort =
-    'label.ro' | 'label.en' | 'description.ro' | 'description.en' | 'attribution' | 'rights.licence' | 'rights.author' | 'year' | 'date';
+    | 'label.ro'
+    | 'label.en'
+    | 'description.ro'
+    | 'description.en'
+    | 'attribution'
+    | 'rights.licence'
+    | 'rights.author'
+    | 'year'
+    | 'date'
+    | 'dateAsWritten';
 
 /** M4 (CR-M4-4): the draft buttons beside the name and the description ride with the area's intents. */
 export interface LayersIntentsPort extends AssistActionsPort {

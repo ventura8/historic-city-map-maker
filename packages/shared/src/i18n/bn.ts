@@ -100,6 +100,7 @@ export const bn: Messages = {
     'photosScope.window': 'আশেপাশে কত বছর',
     'photosScope.years': '±{years} বছর',
     'photosScope.nearOn': 'শুধুমাত্র নির্বাচিত বছরের {years} বছরের মধ্যে থাকা ছবি',
+    'layers.dateAsWritten': 'মানচিত্রে লেখা তারিখ: {date}',
     'layers.attribution': 'উৎস: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, অবমুক্ত চিত্র (পাবলিক ডোমেইন)',
     'layers.attribution.unclear': 'অধিকার অস্পষ্ট',

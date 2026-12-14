@@ -192,6 +192,7 @@ function newLayer(version: LayerVersionDoc, order: number, stamp: Stamp): Omit<L
     return compact<Omit<LayerDoc, 'source' | 'minzoom' | 'maxzoom' | 'status'>>({
         year: version.year,
         date: version.date,
+        dateAsWritten: undefined,
         label: version.label,
         description: undefined,
         kind: kindOf(version),

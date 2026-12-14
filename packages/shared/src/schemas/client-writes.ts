@@ -79,6 +79,7 @@ const LAYER_EDITABLE = [
     'rights',
     'year',
     'date',
+    'dateAsWritten',
     'order',
     'opacity',
     'defaultVisible',

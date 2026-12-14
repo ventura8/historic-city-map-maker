@@ -65,6 +65,7 @@ export const ro = {
     'adminContent.layers.unclearNote': 'Drepturi neconfirmate; harta rămâne publică. Cere sursei scanării permisiunea de publicare.',
     'adminContent.layers.rightsAuthor': 'Autorul hărții (opțional)',
     'adminContent.layers.year': 'An',
+    'adminContent.layers.dateAsWritten': 'Data așa cum apare pe hartă (opțional)',
     'adminContent.layers.date': 'Data exactă (opțională)',
     'adminContent.layers.display': 'Afișare',
     'adminContent.layers.shownAtStart': 'Afișat la deschiderea hărții',

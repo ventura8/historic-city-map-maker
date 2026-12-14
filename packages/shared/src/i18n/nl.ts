@@ -103,6 +103,7 @@ export const nl: Messages = {
     'photosScope.window': 'Aantal jaren eromheen',
     'photosScope.years': '±{years} jaar',
     'photosScope.nearOn': 'Alleen foto’s binnen {years} jaar van het gekozen jaar',
+    'layers.dateAsWritten': 'Datum op de kaart: {date}',
     'layers.attribution': 'Bron: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, vrijgegeven beeldmateriaal (publiek domein)',
     'layers.attribution.unclear': 'Rechten onduidelijk',

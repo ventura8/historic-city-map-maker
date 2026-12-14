@@ -477,6 +477,7 @@ At most `MAX_LAYERS` (300; 100 until 2026-11-22, raised when the Bucharest manif
 | --- | --- | --- |
 | `id` | string | unique in the manifest; also an overlay id, so never `photos` and never a POI category id |
 | `year`, `date?` | integer, `YYYY-MM-DD` | 1500 to 2100; `date` within `year` |
+| `dateAsWritten?` | plain text | Up to 100 characters transcribed from the map, such as “c. 1935”. The Layers panel shows this beside the date or year. |
 | `label`, `description?` | `{ro, en}` | at most 200 and 5,000 characters |
 | `kind` | `satellite`, `aerial` or `map` | |
 | `sensor?`, `attribution` | string | at most 100 and 500 characters; the attribution is always shown with the layer, as plain text (markup in it is shown, never rendered) |

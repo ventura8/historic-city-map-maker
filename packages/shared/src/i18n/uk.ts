@@ -102,6 +102,7 @@ export const uk: Messages = {
     'photosScope.window': 'Скільки років навколо',
     'photosScope.years': '±{years} років',
     'photosScope.nearOn': 'Лише фотографії в межах {years} років від вибраного року',
+    'layers.dateAsWritten': 'Дата на карті: {date}',
     'layers.attribution': 'Джерело: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, розсекречені зображення (суспільне надбання)',
     'layers.attribution.unclear': 'права не з’ясовані',

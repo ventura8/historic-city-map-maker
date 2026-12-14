@@ -102,6 +102,7 @@ export const pt: Messages = {
     'photosScope.window': 'Quantos anos em volta',
     'photosScope.years': '±{years} anos',
     'photosScope.nearOn': 'Só as fotos a até {years} anos do ano escolhido',
+    'layers.dateAsWritten': 'Data no mapa: {date}',
     'layers.attribution': 'Fonte: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, imagens desclassificadas (domínio público)',
     'layers.attribution.unclear': 'direitos não esclarecidos',

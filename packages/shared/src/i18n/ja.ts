@@ -105,6 +105,7 @@ export const ja: Messages = {
     'photosScope.window': '前後何年',
     'photosScope.years': '±{years}年',
     'photosScope.nearOn': '選んだ年の前後{years}年以内の写真だけ',
+    'layers.dateAsWritten': '地図に記載の日付：{date}',
     'layers.attribution': '出典：{attribution}',
     'layers.attribution.usgs': 'USGS EROS、機密解除画像（パブリックドメイン）',
     'layers.attribution.unclear': '権利関係不明',

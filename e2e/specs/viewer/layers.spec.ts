@@ -309,3 +309,20 @@ test(
         expect(errors.filter((error) => !error.includes('ERR_CONNECTION_REFUSED'))).toEqual([]);
     },
 );
+
+test('The Layers panel shows the date printed on the map', { tag: '@S-V03-HAPPY-WRITTEN-DATE' }, async ({ page, lang }) => {
+    const manifest = siteManifestData();
+    const [layer] = manifest['layers'] as [Json, ...Json[]];
+    layer['dateAsWritten'] = 'c. 1966';
+    await serveManifest(page, manifest);
+    await openViewer(page, { lang });
+    await openLayers(page, lang);
+    const detail = `1966 · ${t(lang, 'layers.dateAsWritten', { date: 'c. 1966' })}`;
+    await expect(page.getByText(detail, { exact: true })).toBeVisible();
+});
+
+test('A layer without a written date still shows its year', { tag: '@S-V03-BAD-NO-WRITTEN-DATE' }, async ({ page, lang }) => {
+    await openViewer(page, { lang });
+    await openLayers(page, lang);
+    await expect(page.locator('hcm-overlay-list').getByText('1966', { exact: true })).toBeVisible();
+});

@@ -18,7 +18,7 @@ function result<T>(documents: readonly (readonly [string, T])[], invalid: readon
 function content(overrides: Partial<Omit<CityContent, 'city'>> & { readonly city?: Partial<CityDoc> } = {}): CityContent {
     return {
         cityId: CITY_ID,
-        layers: result([['flight-1940', layerDoc()]]),
+        layers: result([['flight-1940', layerDoc({ dateAsWritten: 'c. 1940' })]]),
         photos: result([
             ['p2', photoDoc('p2')],
             ['p1', photoDoc('p1', { title: { ro: 'Unu', en: 'One' } })],
@@ -65,6 +65,7 @@ describe('assembleManifest: the manifest', () => {
         expect(manifest.layers).toEqual([
             expect.objectContaining({
                 id: 'flight-1940',
+                dateAsWritten: 'c. 1940',
                 label: { ro: 'Zbor 1940', en: 'Zbor 1940' },
                 bounds: [
                     [26, 44.4],

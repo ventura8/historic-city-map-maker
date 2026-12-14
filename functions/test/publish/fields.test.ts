@@ -72,6 +72,13 @@ describe('needsManifestBuild', () => {
         expect(needsManifestBuild('poi', { published: true, photoIds: ['a'] }, { published: true, photoIds: ['a', 'b'] })).toBe(true);
     });
 
+    it('happyPath_updatingOrClearingTheWrittenDateRebuildsAPublishedLayer', () => {
+        const layer = { published: true, year: 1844 };
+        const written = { ...layer, dateAsWritten: '1844-1846' };
+        expect(needsManifestBuild('layer', layer, written)).toBe(true);
+        expect(needsManifestBuild('layer', written, layer)).toBe(true);
+    });
+
     it('happyPath_aLicenceChangeAloneCanChangeThePublicCredit', () => {
         expect(
             needsManifestBuild(

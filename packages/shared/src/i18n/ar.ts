@@ -100,6 +100,7 @@ export const ar: Messages = {
     'photosScope.window': 'كم سنة حولها',
     'photosScope.years': '±{years} سنة',
     'photosScope.nearOn': 'فقط الصور خلال {years} سنة من السنة المختارة',
+    'layers.dateAsWritten': 'التاريخ على الخريطة: {date}',
     'layers.attribution': 'المصدر: {attribution}',
     'layers.attribution.usgs': 'USGS EROS، صور رُفعت عنها السرية (ملك عام)',
     'layers.attribution.unclear': 'الحقوق غير واضحة',

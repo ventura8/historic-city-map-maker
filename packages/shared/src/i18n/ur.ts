@@ -99,6 +99,7 @@ export const ur: Messages = {
     'photosScope.window': 'اس کے آس پاس کتنے سال',
     'photosScope.years': '±{years} سال',
     'photosScope.nearOn': 'صرف منتخب سال کے {years} سال کے اندر کی تصاویر',
+    'layers.dateAsWritten': 'نقشے پر درج تاریخ: {date}',
     'layers.attribution': 'ماخذ: {attribution}',
     'layers.attribution.usgs': 'USGS EROS، غیر خفیہ تصاویر (عوامی ملکیت)',
     'layers.attribution.unclear': 'حقوق واضح نہیں',

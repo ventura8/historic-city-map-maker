@@ -503,6 +503,7 @@ service cloud.firestore {
         // provenance and Mapbox ids.
         function validLayer(data) {
             return isYear(data.year)
+                && data.get('dateAsWritten', 'x').matches('[\\s\\S]{1,100}')
                 // `YYYY-MM-DD` (zod `z.iso.date`; the calendar check is the server's).
                 && data.get('date', '2000-01-01').matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')
                 && titled(data.label, '[\\s\\S]{1,200}')
@@ -811,8 +812,8 @@ service cloud.firestore {
             match /layers/{layer} {
                 allow read: if isCityMember(city);
                 allow update: if isCityMember(city)
-                    && changedKeys().hasOnly(['label', 'description', 'attribution', 'rights', 'year', 'date', 'order', 'opacity',
-                        'defaultVisible', 'adjustments', 'published', 'kind', 'placeIds', 'level', 'shotDirection', 'updatedBy',
+                    && changedKeys().hasOnly(['label', 'description', 'attribution', 'rights', 'year', 'date', 'dateAsWritten', 'order',
+                        'opacity', 'defaultVisible', 'adjustments', 'published', 'kind', 'placeIds', 'level', 'shotDirection', 'updatedBy',
                         'updatedAt'])
                     && validLayer(request.resource.data);
 

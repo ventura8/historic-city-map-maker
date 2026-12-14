@@ -100,6 +100,7 @@ export const fa: Messages = {
     'photosScope.window': 'چند سال پیرامون آن',
     'photosScope.years': '±{years} سال',
     'photosScope.nearOn': 'فقط عکس‌های تا {years} سال پیرامون سال انتخاب‌شده',
+    'layers.dateAsWritten': 'تاریخ روی نقشه: {date}',
     'layers.attribution': 'منبع: {attribution}',
     'layers.attribution.usgs': 'USGS EROS، تصاویر از رده خارج‌شده (مالکیت عمومی)',
     'layers.attribution.unclear': 'حقوق نامشخص',

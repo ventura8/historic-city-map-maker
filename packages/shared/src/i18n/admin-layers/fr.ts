@@ -66,6 +66,7 @@ export const fr: Readonly<Partial<Record<AdminLayersKey, string>>> = {
     'adminContent.layers.licenceHelp': 'Change aussi la licence de l’attribution ; visible après Mettre à jour la carte.',
     'adminContent.layers.rightsAuthor': 'Auteur de la carte (facultatif)',
     'adminContent.layers.year': 'Année',
+    'adminContent.layers.dateAsWritten': 'Date telle qu’elle figure sur la carte (facultatif)',
     'adminContent.layers.date': 'Date exacte (facultatif)',
     'adminContent.layers.display': 'Afficher',
     'adminContent.layers.shownAtStart': 'Affiché au démarrage de la carte',

@@ -82,3 +82,5 @@ The georeferencer’s OSM streets scenario serves a synthetic Streets v8 vector 
 The viewer’s modern streets scenario uses the local Mapbox style fixture. Its keyboard switch writes `streets=1`, survives a reload and removes its road copies when switched off. The custom-basemap tour visits the enabled switch.
 
 For the layer crop, project handle locations after the map resizes and scrolls into view. Check the inserted corner and its final position in the saved version.
+
+Layer date scenarios cover the optional `dateAsWritten` transcription alongside the numeric timeline year and the fallback for older manifests.

@@ -102,6 +102,7 @@ export const el: Messages = {
     'photosScope.window': 'Πόσα έτη γύρω του',
     'photosScope.years': '±{years} έτη',
     'photosScope.nearOn': 'Μόνο οι φωτογραφίες εντός {years} ετών από το επιλεγμένο έτος',
+    'layers.dateAsWritten': 'Ημερομηνία στον χάρτη: {date}',
     'layers.attribution': 'Πηγή: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, αποχαρακτηρισμένες εικόνες (κοινό κτήμα)',
     'layers.attribution.unclear': 'Ασαφή δικαιώματα',

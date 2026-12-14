@@ -319,6 +319,7 @@ export const storedPhotoDocSchema = withPhotoDate(photoDocObject(storedViewedAre
 export const layerDocSchema = z.strictObject({
     year: yearSchema,
     date: isoDateSchema.optional(),
+    dateAsWritten: plainText(100).optional(),
     label: localizedPartial(200),
     description: localizedPartial(5000).optional(),
     kind: z.enum(LAYER_KINDS),

@@ -87,6 +87,7 @@ function layerOf(request: Request, order: number, caller: VerifiedCaller, now: D
     return compact<LayerDoc>({
         year: request.year,
         date: undefined,
+        dateAsWritten: undefined,
         label: request.label,
         description: undefined,
         kind: request.kind,

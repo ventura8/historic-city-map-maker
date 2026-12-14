@@ -101,6 +101,7 @@ export const vi: Messages = {
     'photosScope.window': 'Khoảng số năm xung quanh',
     'photosScope.years': '±{years} năm',
     'photosScope.nearOn': 'Chỉ hiển thị ảnh trong vòng {years} năm quanh năm đã chọn',
+    'layers.dateAsWritten': 'Ngày ghi trên bản đồ: {date}',
     'layers.attribution': 'Nguồn: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, ảnh giải mật (vùng công cộng)',
     'layers.attribution.unclear': 'Bản quyền chưa rõ',

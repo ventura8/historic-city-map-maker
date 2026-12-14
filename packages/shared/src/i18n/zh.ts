@@ -103,6 +103,7 @@ export const zh: Messages = {
     'photosScope.window': '前后多少年',
     'photosScope.years': '±{years} 年',
     'photosScope.nearOn': '仅显示所选年份前后 {years} 年内的照片',
+    'layers.dateAsWritten': '地图上标注的日期：{date}',
     'layers.attribution': '来源：{attribution}',
     'layers.attribution.usgs': 'USGS EROS，解密历史影像（公有领域）',
     'layers.attribution.unclear': '版权不明',

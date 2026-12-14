@@ -33,6 +33,7 @@ export const MANIFEST_FIELDS: Readonly<Record<HistoryEntity, readonly string[]>>
     layer: [
         'year',
         'date',
+        'dateAsWritten',
         'label',
         'description',
         'kind',

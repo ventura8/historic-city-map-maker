@@ -154,6 +154,7 @@ function layerEntry(layer: LayerDoc, id: string, listed: Listed): unknown {
         id,
         year: layer.year,
         date: layer.date,
+        dateAsWritten: layer.dateAsWritten,
         label: both(layer.label),
         description: maybeBoth(layer.description),
         kind: layer.kind,

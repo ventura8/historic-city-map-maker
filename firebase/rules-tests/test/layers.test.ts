@@ -44,6 +44,7 @@ describe('presentation', () => {
         ],
         ['a fully opaque default', { opacity: 1 }],
         ['a removed description, attribution and date', { description: deleted(), attribution: deleted(), date: deleted() }],
+        ['a transcribed date range', { dateAsWritten: '1844-1846' }],
         ['a leap day', { date: '1968-02-29' }],
         ['the oldest year', { year: 1500 }],
         ['an old city plan (Specht, 1790)', { year: 1790 }],
@@ -69,6 +70,7 @@ describe('presentation', () => {
     it.each([
         ['a year before 1500', { year: 1499 }],
         ['a published layer without a licence', { published: true, rights: deleted() }],
+        ['a transcription over 100 characters', { dateAsWritten: 'x'.repeat(101) }],
         ['a fractional year', { year: 1966.5 }],
         ['a date that is not ISO', { date: '20.08.1966' }],
         ['a date in month 13', { date: '1966-13-01' }],

@@ -26,7 +26,7 @@ function dateField(page: Page, lang: 'ro' | 'en') {
 
 async function openLayer(page: Page, lang: 'ro' | 'en', content: ContentWorld): Promise<void> {
     await seedPublicCity(content, AT);
-    await seedLayer(content, LAYER, AT, { attribution: 'USGS EarthExplorer (e2e)', date: '1968-08-24' });
+    await seedLayer(content, LAYER, AT, { attribution: 'USGS EarthExplorer (e2e)', date: '1968-08-24', rights: { licence: 'PD' } });
     await page.goto(content.address(lang, `layers/${LAYER}`));
     await expect(page.getByRole('heading', { level: 2, name: 'Corona 1968' })).toBeVisible();
 }
@@ -68,3 +68,22 @@ test(
         expect((await content.document(`layers/${LAYER}`))?.['date']).toBe('1968-08-24');
     },
 );
+
+test('An editor can save a written date independently', { tag: '@S-A21-HAPPY-WRITTEN-DATE' }, async ({ page, lang, content }) => {
+    await openLayer(page, lang, content);
+    const field = page.getByRole('textbox', { name: text(lang, 'adminContent.layers.dateAsWritten') });
+    await field.fill('1967-1968');
+    await page.getByRole('button', { name: text(lang, 'adminContent.common.save'), exact: true }).click();
+    const expected = { dateAsWritten: '1967-1968', year: 1968, date: '1968-08-24' };
+    await expect.poll(() => content.document(`layers/${LAYER}`)).toMatchObject(expected);
+    await page.reload();
+    await expect(field).toHaveValue('1967-1968');
+});
+
+test('An overlong written date stays in the draft', { tag: '@S-A21-BAD-WRITTEN-DATE' }, async ({ page, lang, content }) => {
+    await openLayer(page, lang, content);
+    const field = page.getByRole('textbox', { name: text(lang, 'adminContent.layers.dateAsWritten') });
+    await field.fill('x'.repeat(101));
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByRole('button', { name: text(lang, 'adminContent.common.save'), exact: true })).toBeDisabled();
+});

@@ -70,3 +70,9 @@ export function licenceSelect(context: RightsContext, layer: LayerDoc): Template
         ${licenceNotes(locale, current)}
     </div>`;
 }
+
+/** The rights' two fields as text (none without rights). */
+export function rightsTexts(layer: LayerDoc): Readonly<Record<'rights.licence' | 'rights.author', string | undefined>> {
+    const rights = layer.rights;
+    return { 'rights.licence': rights?.licence, 'rights.author': rights?.author };
+}

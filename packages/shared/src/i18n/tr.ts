@@ -102,6 +102,7 @@ export const tr: Messages = {
     'photosScope.window': 'Kaç yıl öncesi ve sonrası',
     'photosScope.years': '±{years} yıl',
     'photosScope.nearOn': 'Yalnızca seçilen yıla en fazla {years} yıl uzaklıktaki fotoğraflar',
+    'layers.dateAsWritten': 'Haritada yazan tarih: {date}',
     'layers.attribution': 'Kaynak: {attribution}',
     'layers.attribution.usgs': 'USGS EROS, gizliliği kaldırılmış görüntüler (kamu malı)',
     'layers.attribution.unclear': 'haklar belirsiz',

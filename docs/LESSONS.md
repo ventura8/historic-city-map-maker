@@ -5508,3 +5508,7 @@ Single scans use the native EPSG:3857 pixel size from the GDAL warp probe to cho
 ### 918. Jobs kept showing the worker version from sign-in
 
 Idle polls and job lease renewals refreshed the worker record that Jobs watches, but only sign-in recorded the running version. Both heartbeat paths now send the image release and store it alongside the last-seen time.
+
+### 918. The layer date editor fixture lacked a licence (2026-12-13)
+
+The date editor scenarios seeded a published layer without rights. The editor's publication check disables Save in that state, so even a valid date could not be saved. The fixture now supplies a public-domain licence so a disabled Save in the invalid-date scenario tests the date itself.
