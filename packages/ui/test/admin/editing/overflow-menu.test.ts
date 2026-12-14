@@ -27,14 +27,14 @@ async function menu(actions: readonly OverflowAction[] = ACTIONS): Promise<HcmOv
     const host = document.createElement('div');
     document.body.append(host);
     applyTheme(host, BASELINE_THEME, 'light', false);
-    render(html`<hcm-overflow-menu label="More actions" close-label="Close" .actions=${actions}></hcm-overflow-menu>`, host);
+    render(html`<hcm-overflow-menu label="More actions" .actions=${actions}></hcm-overflow-menu>`, host);
     const element = host.firstElementChild as HcmOverflowMenu;
     await settle(element);
     return element;
 }
 
 function opener(element: HcmOverflowMenu): HTMLElement {
-    const button = element.shadowRoot?.querySelector<HTMLElement>('hcm-icon-button');
+    const button = element.shadowRoot?.querySelector<HTMLButtonElement>('[popovertarget]');
     if (button === null || button === undefined) {
         throw new Error('no menu button');
     }
@@ -65,13 +65,16 @@ describe('<hcm-overflow-menu>', () => {
         opener(element).click();
         await settle(element);
         const violations = await axeViolations(element);
-        const labels = [...(element.shadowRoot?.querySelectorAll('hcm-button') ?? [])].map((button) => button.textContent.trim());
+        const labels = [...(element.shadowRoot?.querySelectorAll('[role=menuitem]') ?? [])].map((button) => button.textContent.trim());
         expect(element.open).toBe(true);
         expect(labels).toEqual(['History', 'Redraw as point', 'Redraw as area']);
         expect(item(element, 'redraw-area').disabled).toBe(true);
         expect(violations).toEqual([]);
 
-        item(element, 'history').click();
+        expect(deepActiveElement(document)).toBe(item(element, 'history'));
+        await userEvent.keyboard('{ArrowUp}');
+        expect(deepActiveElement(document)).toBe(item(element, 'redraw-point'));
+        await userEvent.keyboard('{ArrowDown}{Enter}');
         await settle(element);
 
         expect(element.open).toBe(false);
@@ -92,7 +95,7 @@ describe('<hcm-overflow-menu>', () => {
 
         expect(element.open).toBe(false);
         expect(chosen).toEqual([]);
-        expect(active?.closest('hcm-icon-button') ?? (active?.getRootNode() as ShadowRoot | null)?.host).toBe(opener(element));
+        expect(active).toBe(opener(element));
     });
 
     it('badPath_withEveryActionDisabledTheButtonIsDisabled', async () => {

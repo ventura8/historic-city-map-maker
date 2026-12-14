@@ -218,7 +218,7 @@ export class HcmAdminPhotoList extends LitElement {
             count: photoText(locale, 'adminContent.photos.bulk.selected', { count: String(selection.length) }),
             clear: text('adminContent.photos.bulk.clear'),
             ...bulkActions(locale, view.role),
-            ...{ moreLabel: text('adminContent.photos.bulk.more'), closeLabel: text('adminContent.common.close') },
+            moreLabel: text('adminContent.photos.bulk.more'),
             off: view.busy || this.readOnly,
             onSelectAll: () => intents?.selectAll(),
             onClear: () => intents?.clearSelection(),

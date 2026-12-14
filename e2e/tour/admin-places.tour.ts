@@ -7,7 +7,7 @@ import { recordLiveRegions } from '../support/live-regions.js';
 import { expectStateSound } from '../support/state-check.js';
 import { adminVisit } from './states.js';
 import { expect, test } from '../admin/support/content-test.js';
-import { menuDialog } from '../admin/support/menu.js';
+import { overflowMenu } from '../admin/support/menu.js';
 import { chooseImport, feature, poisText, seedCategories, seedPlace, seedPoisCity } from '../admin/specs/pois/places.js';
 
 /**
@@ -49,7 +49,15 @@ async function typeCoordinate(page: Page, id: string, value: string): Promise<vo
 
 test(
     'Without the Mapbox token a place is still drawn from its positions, saved, and deleted after a question',
-    { tag: ['@S-A32-BAD-NO-MAP-TOKEN', '@S-A31-HAPPY-EDITORS', '@S-A21-BAD-LEAK-CHECK'] },
+    {
+        tag: [
+            '@S-A32-BAD-NO-MAP-TOKEN',
+            '@S-A31-HAPPY-EDITORS',
+            '@S-A21-BAD-LEAK-CHECK',
+            '@S-A31-HAPPY-ANCHORED-ACTIONS',
+            '@S-A31-BAD-DISMISS-ACTIONS',
+        ],
+    },
     async ({ page, lang, content }) => {
         await page.context().addInitScript(recordLiveRegions);
         await seedPoisCity(content, AT);
@@ -126,10 +134,21 @@ test(
         await notice.hover();
         await expectStateSound(page, adminVisit('pois.editor', lang, { announcements: [savedNotice] }));
 
-        // History and Redraw as… wait in the editor's overflow menu (a dialog; DECISIONS-for-review.md §42e).
+        // History and Redraw as… wait in the editor's overflow menu.
         const more = poisText(lang, 'adminContent.pois.actions');
-        await page.locator('hcm-poi-editor').getByRole('button', { name: more, exact: true }).click();
-        await expect(menuDialog(page, more).getByRole('button', { name: poisText(lang, 'adminContent.pois.history') })).toBeVisible();
+        const opener = page.locator('hcm-poi-editor').getByRole('button', { name: more, exact: true });
+        await opener.click();
+        const actions = overflowMenu(page, more);
+        await expect(actions.getByRole('menuitem', { name: poisText(lang, 'adminContent.pois.history') })).toBeVisible();
+        const trigger = await opener.evaluate((button) => {
+            const { top, bottom } = button.getBoundingClientRect();
+            return { top, bottom };
+        });
+        const gap = await actions.evaluate((menu, anchor) => {
+            const { top, bottom } = menu.getBoundingClientRect();
+            return Math.min(Math.abs(top - anchor.bottom), Math.abs(anchor.top - bottom));
+        }, trigger);
+        expect(gap).toBeLessThan(2);
         await expectStateSound(page, adminVisit('pois.more-actions', lang, { escape: { opener: more } }));
 
         // Delete asks first; the place leaves the list.

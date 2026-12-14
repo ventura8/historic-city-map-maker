@@ -632,7 +632,7 @@ const ADMIN_STATES = {
         visit: PHOTOS_TOUR,
     },
     'photos.bulk': { title: 'Photos: four selected, the bulk actions', visit: PHOTOS_TOUR },
-    'photos.bulk-more': { title: "Photos: the selection's other actions (a dialog)", visit: PHOTOS_TOUR },
+    'photos.bulk-more': { title: "Photos: the selection's other actions (an anchored menu)", visit: PHOTOS_TOUR },
     'photos.report': { title: 'Photos: the photos a bulk Publish skipped, each with its reason (a dialog)', visit: PHOTOS_TOUR },
     'photos.editor': { title: "Photos: a photo's editor (beside the list from 840 px, full screen on a phone)", visit: PHOTOS_TOUR },
     'photos.set-fields': { title: 'Photos: author, source and licence for the selection (a dialog)', visit: PHOTOS_TOUR },

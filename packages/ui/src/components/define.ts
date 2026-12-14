@@ -10,6 +10,7 @@ import { defineHcmIcon } from './icon.js';
 import { defineHcmLanguageSelect } from './language-select.js';
 import { defineHcmList } from './list.js';
 import { defineHcmLoadingIndicator } from './loading-indicator.js';
+import { defineHcmMenu } from './menu.js';
 import { defineHcmOverlayList } from './overlay-list.js';
 import { defineHcmProgress } from './progress.js';
 import { defineHcmSegmentedButton } from './segmented-button.js';
@@ -32,6 +33,7 @@ const DEFINERS: readonly ((registry: CustomElementRegistry) => void)[] = [
     defineHcmLanguageSelect,
     defineHcmCard,
     defineHcmList,
+    defineHcmMenu,
     defineHcmSheet,
     defineHcmDialog,
     defineHcmSnackbar,

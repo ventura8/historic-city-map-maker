@@ -217,9 +217,9 @@ export async function bulkAction(root: Element, id: string): Promise<void> {
         await updated(root);
         return;
     }
-    deep(deep(deep(bar, 'hcm-overflow-menu'), 'hcm-icon-button'), 'button').click();
+    deep(deep(bar, 'hcm-overflow-menu'), '[popovertarget]').click();
     await updated(root);
-    deep(deep(bar, `[data-action="${id}"]`), 'button').click();
+    deep(bar, `[data-action="${id}"]`).click();
     await updated(root);
 }
 

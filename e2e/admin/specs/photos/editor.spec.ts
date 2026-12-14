@@ -8,7 +8,7 @@ import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
 import type { ContentWorld } from '../../support/content.js';
 import { awaitManifest, entry, openPublicViewer, seedPublicCity } from '../../support/flows.js';
 import { adminMapReady, clickMapAt, mapPointOf, photoCone, photoMarker } from '../../support/map.js';
-import { menuDialog } from '../../support/menu.js';
+import { overflowMenu } from '../../support/menu.js';
 import { photosText, seedPhoto, servePhotoImages } from '../../support/photos.js';
 
 /**
@@ -306,8 +306,8 @@ test(
 async function openSetFields(page: Page, lang: 'ro' | 'en'): Promise<Locator> {
     const more = photosText(lang, 'adminContent.photos.bulk.more');
     await page.locator('hcm-admin-photo-list .bulk-bar').getByRole('button', { name: more, exact: true }).click();
-    await menuDialog(page, more)
-        .getByRole('button', { name: photosText(lang, 'adminContent.photos.bulk.setFieldsAction'), exact: true })
+    await overflowMenu(page, more)
+        .getByRole('menuitem', { name: photosText(lang, 'adminContent.photos.bulk.setFieldsAction'), exact: true })
         .click();
     await expect(page.getByRole('dialog', { name: photosText(lang, 'adminContent.photos.setFields.title') })).toBeVisible();
     // The dialog's form is slotted content of its element (light DOM), not inside the native dialog of its shadow root.

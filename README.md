@@ -24,7 +24,7 @@ Imagery approval checks where the rendered map lands. An out-of-city map waits f
 
 Viewer search finds historical map entries and present-day streets and places within the city. In the Layers panel, long labels wrap beside switches with a 48 px touch target.
 
-Dated lists in the admin and viewer use the capture date, then the year, then the range end. They show the newest first and place undated entries last, alphabetically. The photo editor pins Mapbox Standard and Current satellite imagery above saved layers.
+Dated lists in the admin and viewer use the capture date, then the year, then the range end. They show the newest first and place undated entries last, alphabetically. The admin’s More actions button opens a menu beside the button. The photo editor pins Mapbox Standard and Current satellite imagery above saved layers.
 
 Jobs shows the pipeline version reported by each computer on its latest idle poll or job heartbeat. Older workers keep their last reported version.
 If the local worker’s work drive refuses its sign-in file, the worker logs where it saved the session so it can resume after a restart.

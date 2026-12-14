@@ -116,7 +116,6 @@ function actions(input: HeadInput): TemplateResult {
         <hcm-overflow-menu
             class="more"
             .label=${poiText(locale, 'adminContent.pois.actions')}
-            .closeLabel=${poiText(locale, 'adminContent.common.close')}
             .actions=${overflowActions(input)}
             @hcm-action=${(event: CustomEvent<{ readonly id: string }>) => {
                 chosen(input.host, event.detail.id);

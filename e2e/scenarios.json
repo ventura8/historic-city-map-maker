@@ -10171,6 +10171,28 @@
             "notes": "Since 2026-10-17. The user's request of 2026-10-12 ('in the phone screens the menu button sometimes overlaps with other elements. we should have tests for overlapping elements!!! also for accessibility!!'): the generic checkers of e2e/support/layout.ts and e2e/support/a11y.ts over the state inventory e2e/tour/states.ts (docs/TESTING.md, The tour's checkers)."
         },
         {
+            "id": "S-A31-HAPPY-ANCHORED-ACTIONS",
+            "behaviour": "A31",
+            "area": "admin",
+            "path": "happy",
+            "title": "The editor opens its actions beside the overflow button",
+            "asserts": "The named menu opens against the top or bottom edge of its button and exposes History as a menu item",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M3E-03. Covered by the places editor tour."
+        },
+        {
+            "id": "S-A31-BAD-DISMISS-ACTIONS",
+            "behaviour": "A31",
+            "area": "admin",
+            "path": "bad",
+            "title": "Escape dismisses the actions without selecting one",
+            "asserts": "Escape closes the menu and restores focus to the overflow button with the same place still open",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M3E-03. Covered by the places editor tour."
+        },
+        {
             "id": "S-A31-HAPPY-EDITORS",
             "behaviour": "A31",
             "area": "admin",

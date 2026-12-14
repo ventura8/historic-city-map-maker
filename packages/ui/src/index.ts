@@ -18,6 +18,7 @@ export { HCM_CHIP_TAG, HcmChip, defineHcmChip } from './components/chip.js';
 export { HCM_CONSENT_BANNER_TAG, HcmConsentBanner, defineHcmConsentBanner } from './components/consent-banner.js';
 export type { ConsentDecision } from './components/consent-banner.js';
 export { defineUiKit } from './components/define.js';
+export { HCM_MENU_TAG, HcmMenu, defineHcmMenu } from './components/menu.js';
 export { HCM_DIALOG_TAG, HcmDialog, defineHcmDialog } from './components/dialog.js';
 export { HCM_FAB_MENU_TAG, HcmFabMenu, defineHcmFabMenu } from './components/fab-menu.js';
 export type { FabMenuItem } from './components/fab-menu.js';

@@ -260,7 +260,7 @@ export class HcmPoiList extends LitElement {
                 { id: 'move', label: text('adminContent.pois.bulk.move'), icon: 'place' },
                 { id: 'delete', label: text('adminContent.pois.bulk.delete'), icon: 'delete' },
             ],
-            ...{ moreLabel: text('adminContent.pois.bulk.more'), closeLabel: text('adminContent.common.close') },
+            moreLabel: text('adminContent.pois.bulk.more'),
             off: view.busy || this.readOnly,
             onSelectAll: () => this.intents?.selectAll(),
             onClear: () => this.intents?.clearSelection(),

@@ -7,7 +7,7 @@ import { expectStateSound } from '../support/state-check.js';
 import { adminVisit } from './states.js';
 import { expect, test } from '../admin/support/content-test.js';
 import { adminMapReady } from '../admin/support/map.js';
-import { menuDialog } from '../admin/support/menu.js';
+import { overflowMenu } from '../admin/support/menu.js';
 import { photosText, seedPhoto, seedPhotosCity, servePhotoImages } from '../admin/support/photos.js';
 
 /**
@@ -131,14 +131,14 @@ test(
 
         // Author, source and licence for a selection: a dialog.
         await page.getByRole('checkbox', { name: photosText(lang, 'adminContent.photos.select', { title: 'Piața Romană' }) }).check();
-        // Author, source and licence is in the selection's overflow menu (DECISIONS-for-review.md §42e): its dialog first.
+        // Author, source and licence is in the selection's overflow menu (DECISIONS-for-review.md §42e).
         const more = photosText(lang, 'adminContent.photos.bulk.more');
         await page.locator('hcm-admin-photo-list .bulk-bar').getByRole('button', { name: more, exact: true }).click();
-        await expect(page.getByRole('dialog', { name: more })).toBeVisible();
+        await expect(overflowMenu(page, more)).toBeVisible();
         await expectStateSound(page, adminVisit('photos.bulk-more', lang, { escape: { opener: more } }));
         await page.locator('hcm-admin-photo-list .bulk-bar').getByRole('button', { name: more, exact: true }).click();
-        await menuDialog(page, more)
-            .getByRole('button', { name: photosText(lang, 'adminContent.photos.bulk.setFieldsAction'), exact: true })
+        await overflowMenu(page, more)
+            .getByRole('menuitem', { name: photosText(lang, 'adminContent.photos.bulk.setFieldsAction'), exact: true })
             .click();
         await expect(page.getByRole('dialog', { name: photosText(lang, 'adminContent.photos.setFields.title') })).toBeVisible();
         await expectStateSound(page, adminVisit('photos.set-fields', lang, { escape: { opener: more } }));

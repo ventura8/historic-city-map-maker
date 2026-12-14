@@ -26,7 +26,6 @@ export interface BulkBarInput {
     readonly buttons: readonly BulkButton[];
     readonly more: readonly OverflowAction[];
     readonly moreLabel: string;
-    readonly closeLabel: string;
     /** An action runs, or the page is read only: the actions are off (Select all and Clear still work). */
     readonly off: boolean;
     readonly onSelectAll: () => void;
@@ -60,7 +59,6 @@ export function bulkBar(input: BulkBarInput): TemplateResult {
             <hcm-overflow-menu
                 class="bulk-more"
                 .label=${input.moreLabel}
-                .closeLabel=${input.closeLabel}
                 .actions=${more}
                 @hcm-action=${(event: CustomEvent<{ readonly id: string }>) => {
                     input.onAction(event.detail.id);
@@ -86,7 +84,7 @@ export const bulkBarStyles = css`
     }
 
     /* The bar's icon buttons (Clear, and the overflow menu's through its exported part) draw in the bar's own colour: the
-       surface-variant tone reached 1.99:1 on the secondary container in high contrast (the tour's checkers). Its dialog
+       surface-variant tone reached 1.99:1 on the secondary container in high contrast (the tour's checkers). Its menu
        keeps the kit's colours. */
     .bulk-bar hcm-icon-button::part(button),
     .bulk-bar hcm-overflow-menu::part(more-button) {

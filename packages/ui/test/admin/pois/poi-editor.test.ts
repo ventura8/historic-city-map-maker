@@ -205,11 +205,11 @@ describe('<hcm-poi-editor>: actions and banners', () => {
     beforeAll(defineAll);
     afterEach(cleanup);
 
-    /** Opens the overflow menu, then chooses `action` in it (the menu fires once its dialog has closed). */
+    /** Opens the overflow menu, then chooses `action` in it. */
     async function choose(element: HcmPoiEditor, action: string): Promise<void> {
-        press(deep(deep(element, 'hcm-overflow-menu'), 'hcm-icon-button'));
+        deep(deep(element, 'hcm-overflow-menu'), '[popovertarget]').click();
         await updated(element);
-        press(deep(element, `[data-action="${action}"]`));
+        deep(element, `[data-action="${action}"]`).click();
         await updated(element);
     }
 

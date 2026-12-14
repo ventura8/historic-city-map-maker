@@ -625,6 +625,7 @@ admin compute the same paint from the same values, so what the admin previews is
 
 ### 5.5 History from the editors
 
+- The overflow menu opens beside its button. Arrow keys move between enabled actions, and Escape closes it and restores focus.
 - Every editor's overflow menu has **History** (`#/history/<entity>/<id>`); the document's newest versions are listed
   there with who, when and which fields (§9.2).
 - A revert (from History or the delete snackbar's Undo) reaches an open editor as a new snapshot: a clean draft follows

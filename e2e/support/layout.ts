@@ -31,6 +31,7 @@ const FLOATING_CHROME: readonly ChromeSource[] = [
     { kind: 'fab', selector: 'hcm-fab-menu >>> button.fab' },
     { kind: 'fab', selector: 'hcm-fab >>> button' },
     { kind: 'menu', selector: 'hcm-fab-menu >>> [role="menu"]' },
+    { kind: 'menu', selector: 'hcm-menu:popover-open' },
     { kind: 'context-menu', selector: 'hcm-map-menu >>> [role="menu"]' },
     { kind: 'timeline', selector: 'hcm-timeline' },
     { kind: 'toolbar', selector: 'hcm-toolbar, [role="toolbar"]' },

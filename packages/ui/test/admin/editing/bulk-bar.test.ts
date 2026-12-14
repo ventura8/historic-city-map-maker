@@ -22,7 +22,6 @@ function makeInput(overrides: Partial<BulkBarInput> = {}): BulkBarInput {
             { id: 'delete', label: 'Delete', icon: 'delete', disabled: true },
         ],
         moreLabel: 'More actions',
-        closeLabel: 'Close',
         off: false,
         onSelectAll: () => undefined,
         onClear: () => undefined,

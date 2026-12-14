@@ -93,6 +93,7 @@ export function defineHcmExample(registry: CustomElementRegistry = customElement
 ## Accessibility
 
 - A toggle `hcm-button` sets `.pressed` (true or false), which its inner `<button>` states as `aria-pressed`; ARIA on the host names nothing (the focus is delegated to the inner button). Undefined is no toggle.
+- For secondary editor actions, use the anchored `hcm-menu` auto popover. Its 48 px rows support wrapping arrow keys, Home and End.
 - A text button inside an error-container `.alert` reads in `on-error-container` (`editingStyles`); icon buttons on the bulk bar in `on-secondary-container` (an overflow menu's button through its exported part `more-button`): the defaults fail 3:1 or 4.5:1 in high contrast.
 - A lazy area chunk defines every element it renders (`<hcm-admin-map>` in the settings chunk: lesson 136); `packages/ui/test/admin/editing/areas.test.ts` checks the map-showing chunks.
 - Every interactive element has a role and an accessible name; keyboard order follows the visual order; focus returns to the opener when a dialog or lightbox closes.

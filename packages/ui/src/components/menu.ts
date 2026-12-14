@@ -1,0 +1,154 @@
+import { LitElement, css, html, type TemplateResult } from 'lit';
+
+import { defineOnce } from './internal.js';
+
+export const HCM_MENU_TAG = 'hcm-menu';
+
+/** Native auto popover. The owner supplies named button[role=menuitem] rows and the invoking button. */
+export class HcmMenu extends LitElement {
+    static override readonly styles = css`
+        :host {
+            position: fixed;
+            inset: auto;
+            top: anchor(bottom);
+            right: anchor(right);
+            position-try-fallbacks:
+                flip-block,
+                flip-inline,
+                flip-block flip-inline;
+            box-sizing: border-box;
+            min-width: min(112px, 100vw);
+            max-width: min(280px, 100vw);
+            max-height: 100dvh;
+            margin: 0;
+            padding: 8px 0;
+            overflow: auto;
+            border: 0;
+            border-radius: var(--md-sys-shape-corner-medium);
+            background: var(--md-sys-color-surface-container);
+            color: var(--md-sys-color-on-surface);
+            box-shadow: var(--md-sys-elevation-level2);
+        }
+
+        ::slotted([role='menuitem']) {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-height: 48px;
+            padding: 0 16px;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            text-align: start;
+            overflow-wrap: anywhere;
+        }
+
+        ::slotted(button:enabled:is(:hover, :focus-visible)) {
+            background: var(--md-sys-color-surface-container-highest);
+            outline-offset: -2px;
+        }
+
+        ::slotted(button:disabled) {
+            opacity: 0.38;
+        }
+    `;
+
+    override render(): TemplateResult {
+        return html`<slot></slot>`;
+    }
+
+    readonly #position = (): void => {
+        const anchor = this.previousElementSibling;
+        if (!anchor) {
+            return;
+        }
+        const rect = anchor.getBoundingClientRect();
+        const top = rect.bottom + this.offsetHeight <= window.innerHeight ? rect.bottom : rect.top - this.offsetHeight;
+        this.style.top = `${String(Math.max(0, top))}px`;
+        this.style.left = `${String(Math.max(0, Math.min(rect.right - this.offsetWidth, window.innerWidth - this.offsetWidth)))}px`;
+    };
+
+    override connectedCallback(): void {
+        super.connectedCallback();
+        this.addEventListener('keydown', this.#navigate);
+        this.addEventListener('toggle', this.#toggle);
+    }
+
+    override disconnectedCallback(): void {
+        super.disconnectedCallback();
+        this.removeEventListener('keydown', this.#navigate);
+        this.removeEventListener('toggle', this.#toggle);
+        this.#stopPositioning();
+    }
+
+    readonly #toggle = (): void => {
+        this.#stopPositioning();
+        if (!this.matches(':popover-open')) {
+            return;
+        }
+        if (!CSS.supports('top: anchor(bottom)')) {
+            this.#position();
+            window.addEventListener('resize', this.#position);
+            window.addEventListener('scroll', this.#position, true);
+        }
+        this.#focus(this.querySelector<HTMLButtonElement>('button:enabled'));
+    };
+
+    #stopPositioning(): void {
+        window.removeEventListener('resize', this.#position);
+        window.removeEventListener('scroll', this.#position, true);
+    }
+
+    readonly #navigate = (event: KeyboardEvent): void => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            this.hidePopover();
+            if (this.previousElementSibling instanceof HTMLButtonElement) {
+                this.previousElementSibling.focus();
+            }
+            return;
+        }
+        if (event.key === 'Tab') {
+            this.hidePopover();
+            return;
+        }
+        this.#moveFocus(event);
+    };
+
+    #moveFocus(event: KeyboardEvent): void {
+        const rows = [...this.querySelectorAll<HTMLButtonElement>('button:enabled')];
+        const index = rows.indexOf(event.target as HTMLButtonElement);
+        const targets: Readonly<Record<string, number>> = {
+            ArrowDown: (index + 1) % rows.length,
+            ArrowUp: (index + rows.length - 1) % rows.length,
+            Home: 0,
+            End: rows.length - 1,
+        };
+        const target = targets[event.key];
+        if (target !== undefined) {
+            event.preventDefault();
+            this.#focus(rows[target]);
+        }
+    }
+
+    #focus(row: HTMLButtonElement | null | undefined): void {
+        if (row) {
+            this.querySelector('[tabindex="0"]')?.setAttribute('tabindex', '-1');
+            row.tabIndex = 0;
+            row.focus();
+        }
+    }
+}
+
+export function defineHcmMenu(registry: CustomElementRegistry = customElements): void {
+    defineOnce(registry, HCM_MENU_TAG, HcmMenu);
+}
+
+declare global {
+    interface HTMLElementTagNameMap {
+        'hcm-menu': HcmMenu;
+    }
+}
