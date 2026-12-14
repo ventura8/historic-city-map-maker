@@ -2,6 +2,8 @@
 tokens, a server out of reach at `worker.hello`, a refreshed paired session kept again, and a loop without a connector."""
 
 import json
+import logging
+import os
 from collections.abc import Callable
 from pathlib import Path
 
@@ -75,17 +77,52 @@ def test_bad_path_a_damaged_undecodable_id_file_starts_as_a_new_worker(tmp_path:
     assert file.id_path.read_text("utf-8") == "w-fedcba9876543210"
 
 
-def test_bad_path_a_folder_that_cannot_be_written_keeps_the_id_and_the_session_in_memory(tmp_path: Path) -> None:
-    """Scenarios: S-P04-BAD-WORKER-ID-UNWRITABLE"""
-    not_a_folder = tmp_path / "work"
-    not_a_folder.write_text("a file where the folder should be", "utf-8")
-    file = SessionFile(not_a_folder, "bucharest")
+@pytest.fixture
+def pairing_log(caplog: pytest.LogCaptureFixture, request: pytest.FixtureRequest) -> pytest.LogCaptureFixture:
+    logger = logging.getLogger("hcm_pipeline.worker.pairing")
+    logger.addHandler(caplog.handler)
+    request.addfinalizer(lambda: logger.removeHandler(caplog.handler))
+    caplog.set_level("INFO", logger=logger.name)
+    return caplog
 
+
+def test_read_only_work_session_resumes_from_private_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pairing_log: pytest.LogCaptureFixture
+) -> None:
+    """Scenarios: S-P04-HAPPY-SESSION-FALLBACK"""
+    monkeypatch.setenv("HCM_SESSION_HOME", str(tmp_path / "home"))
+    work = tmp_path / "work"
+    file = SessionFile(work, "bucharest")
+    file.save(Kept("old", PAIR, "d" * 64))
+
+    def refuse_replace(source: str | Path, target: str | Path) -> None:
+        if Path(target) == file.path:
+            raise PermissionError("read-only")
+        original_replace(source, target)
+
+    original_replace = os.replace
+    monkeypatch.setattr(os, "replace", refuse_replace)
+    kept = Kept("renewed-session", PAIR, "e" * 64)
+    file.save(kept)
+    restarted = SessionFile(work, "bucharest")
+    assert restarted.load() == kept
+    assert restarted.fallback.stat().st_mode & 0o777 == 0o600
+    assert str(restarted.fallback) in pairing_log.text
+    assert kept.refresh_token not in pairing_log.text
+    restarted.clear()
+    assert file.load() is None
+
+
+def test_both_session_folders_unwritable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pairing_log: pytest.LogCaptureFixture) -> None:
+    """Scenarios: S-P04-BAD-SESSION-FALLBACK S-P04-BAD-WORKER-ID-UNWRITABLE"""
+    blocked = tmp_path / "blocked"
+    blocked.touch()
+    monkeypatch.setenv("HCM_SESSION_HOME", str(blocked))
+    file = SessionFile(blocked, "bucharest")
     assert file.worker_id(lambda: "w-fedcba9876543210") == "w-fedcba9876543210"
-
     file.save(Kept("refresh", PAIR, "e" * 64))
+    assert "next start needs a new code" in pairing_log.text
     file.clear()
-    file.forget_id()
     assert file.load() is None
 
 

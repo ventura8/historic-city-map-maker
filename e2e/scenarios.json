@@ -15539,6 +15539,28 @@
             "notes": "Findings of the review of 2026-11-06 (workstream pipeline-robust). Test: pipeline/tests/unit/test_worker_pairing.py."
         },
         {
+            "id": "S-P04-HAPPY-SESSION-FALLBACK",
+            "behaviour": "P04",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A worker resumes its sign-in from its private folder",
+            "asserts": "A refused work-folder write logs the private path and a restart reads the renewed session there.",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Test: pipeline/tests/unit/test_worker_pairing.py."
+        },
+        {
+            "id": "S-P04-BAD-SESSION-FALLBACK",
+            "behaviour": "P04",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "Both folders refuse the session",
+            "asserts": "The worker continues and its log explains that the next start needs a new code.",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "Test: pipeline/tests/unit/test_worker_pairing.py."
+        },
+        {
             "id": "S-A65-HAPPY",
             "behaviour": "A65",
             "area": "admin",

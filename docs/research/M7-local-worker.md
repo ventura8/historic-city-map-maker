@@ -1213,3 +1213,5 @@ the Computers card. A claim that takes the job drops the reason. The admin's cou
 queued `layer-delete` with a date "Scheduled deletion" (Home: *Jobs waiting for a computer*, *Scheduled layer deletions*; Jobs:
 the **Running** chip beside **Not finished**). Scenarios `S-A62-HAPPY-HEAVY-QUIET`, `S-A62-BAD-HEAVY-QUIET-OTHER`,
 `S-A186-HAPPY-HEAVY-QUIET`, `S-A186-BAD-HEAVY-QUIET-NONE`, `S-A40-HAPPY-JOB-COUNTS-SPLIT`, `S-A40-BAD-QUEUED-NOT-RUNNING`.
+
+When the work drive refuses the pairing file, the worker logs the private file path where it saved the sign-in. Both starters mount a separate Docker volume named after the worker with the suffix `-session`. Recreating the container reuses this volume. Removing the worker deletes it even when the owner keeps scanned maps. Outside the image the default folder is `~/.hcm-worker`.

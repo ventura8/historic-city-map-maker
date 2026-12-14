@@ -5522,3 +5522,7 @@ The stitched preview test timed out while uploading its reference image to the l
 ### 918. The approval card called rejection deletion
 
 The approval card said Delete even though its callable retained the version. Check the decision label, confirmation, and resulting status together. A rejected join stays in history, refuses approval, and releases its frames for another join.
+
+### 918. Pairing was lost when the work drive refused the session file
+
+A Windows drive mounted in WSL could refuse the worker's atomic session write. The pairing code was already spent when the worker restarted. Save the renewed session in the private worker folder when the work drive refuses it, and read that copy first on restart (S-P04-HAPPY-SESSION-FALLBACK).

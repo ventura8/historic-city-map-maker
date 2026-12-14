@@ -14,12 +14,13 @@ the starter file started with no code at all. A new pairing `worker.hello` refus
 while the computer was off, or another account's) would be refused for every later code too: the id is forgotten, the new
 pairing kept, and the process ends (`Signer.restart`), so the supervisor or Docker's restart policy starts it as a new
 worker, with no new code. An id file or a session file the work folder cannot hold (read-only, damaged) is only logged:
-the id and the session then live in memory.
+the id then lives in memory and the session uses the private fallback folder.
 """
 
 import contextlib
 import hashlib
 import json
+import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -79,23 +80,40 @@ class Kept:
 class SessionFile:
     """`<work>/.hcm-session-<city>.json`, readable by the worker's user only."""
 
-    def __init__(self, folder: Path, city: str) -> None:
+    def __init__(self, folder: Path, city: str, project: str = "") -> None:
         self.path = folder / f".hcm-session-{city}.json"
         self.id_path = folder / f".hcm-worker-{city}.id"
 
+        scope = code_hash(f"{project}/{folder.absolute()}")
+        root = os.environ.get("HCM_SESSION_HOME")
+        home = Path(root) if root else Path.home() / ".hcm-worker"
+        self.fallback = home / scope / self.path.name
+
     def load(self) -> Kept | None:
-        try:
-            return Kept.of(json.loads(self.path.read_text("utf-8")))
-        except OSError, ValueError:
-            return None
+        for path in (self.fallback, self.path):
+            try:
+                return Kept.of(json.loads(path.read_text("utf-8")))
+            except OSError:
+                continue
+            except ValueError:
+                return None
+        return None
 
     def save(self, kept: Kept) -> None:
-        """Written to a new file of mode 600, then moved over the old one (never readable by others, never half written).
-        A work folder that refuses it costs the next restart a new code, not this run."""
+        """Once the work folder refuses a write, keep subsequent refreshes in the same private fallback."""
+        data = json.dumps(kept.record())
         try:
-            write_atomic(self.path, json.dumps(kept.record()), FILE_MODE)
+            if not self.fallback.is_file():
+                write_atomic(self.path, data, FILE_MODE)
+                return
         except OSError as error:
-            LOG.warning("the session cannot be kept in the work folder (%s): the next start needs a new code", type(error).__name__)
+            LOG.warning("the work folder refused the session (%s), trying %s", type(error).__name__, self.fallback)
+        try:
+            self.fallback.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            write_atomic(self.fallback, data, FILE_MODE)
+            LOG.info("worker sign-in kept at %s", self.fallback)
+        except OSError as error:
+            LOG.warning("cannot keep the session at %s (%s): the next start needs a new code", self.fallback, type(error).__name__)
 
     def _kept_id(self) -> str | None:
         """The id file's id; None without a file, with a damaged one, or with one that cannot be read."""
@@ -125,7 +143,7 @@ class SessionFile:
             self.id_path.unlink()
 
     def clear(self) -> None:
-        for path in (self.path, self.id_path):
+        for path in (self.path, self.fallback, self.id_path):
             with contextlib.suppress(OSError):
                 path.unlink()
 

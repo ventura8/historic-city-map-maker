@@ -34,7 +34,7 @@ set -u
 
 # This file's version: the first 12 hex digits of the SHA-256 of both starter templates with this line emptied
 # (scripts/site/src/admin/starter.ts; a test fails when the files change and it does not). The worker gets it as HCM_STARTER.
-STARTER_VERSION=fcabc94e94be
+STARTER_VERSION=d3e4bc78cfcf
 
 HCM_PROJECT='__HCM_PROJECT__'
 HCM_CITY='__HCM_CITY__'
@@ -904,7 +904,8 @@ start_worker() {
 	if [ -n "${HCM_WORKER_THREADS:-}" ]; then
 		set -- "$@" -e "GDAL_NUM_THREADS=$HCM_WORKER_THREADS"
 	fi
-	docker run --restart unless-stopped --name "$NAME" "$@" -p "127.0.0.1:$PORT:$PORT" -v "$NAME:/work" \
+	docker run --restart unless-stopped --name "$NAME" "$@" -p "127.0.0.1:$PORT:$PORT" \
+		-v "${NAME}-session:/var/lib/hcm-worker-session" -v "$NAME:/work" \
 		-v "$AI_FILES:/ai/files" -v "$AI_BOX:/ai/box" ${downloads:+--mount} ${downloads:+"type=bind,src=$downloads,dst=/host/downloads,readonly"} \
 		${downloads:+-e} ${downloads:+"HCM_LOCAL_FOLDERS=$downloads=/host/downloads"} \
 		-e HCM_STARTER="$STARTER_VERSION" -e HCM_STARTER_UPDATE="$update_said" \
@@ -1260,6 +1261,7 @@ remove_ai() {
 # The worker's container, its volume (or, keeping the scanned maps, only its sign-in in it), the pipeline's images, this folder.
 remove_worker_files() {
 	docker rm -f "$NAME" >/dev/null 2>&1 || true
+	docker volume rm "${NAME}-session" >/dev/null 2>&1 || true
 	if [ "$1" = 1 ]; then
 		docker run --rm -v "$NAME:/work" --entrypoint sh "$2" -c 'rm -f /work/.hcm-session-*' >/dev/null 2>&1 || true
 	else
@@ -1303,7 +1305,8 @@ remove_by_order() {
 	if [ $((flags % 2)) = 1 ] && [ -n "$marker" ]; then
 		if [ "$marker" = colima ] || sudo -n true >/dev/null 2>&1; then drop=true; else left=true; fi
 	fi
-	docker run --rm --name "$NAME" -v "$NAME:/work" -e HCM_REMOVAL=done -e HCM_REMOVAL_DOCKER_LEFT="$left" "$2" \
+	docker run --rm --name "$NAME" -v "${NAME}-session:/var/lib/hcm-worker-session" -v "$NAME:/work" \
+		-e HCM_REMOVAL=done -e HCM_REMOVAL_DOCKER_LEFT="$left" "$2" \
 		worker --city "$HCM_CITY" --project "$HCM_PROJECT" --supervised --image "sha256:${2##*@sha256:}" >/dev/null 2>&1 || true
 	remove_worker_files $((flags / 2)) "$2"
 	if [ "$drop" = true ] && remove_docker "$marker"; then

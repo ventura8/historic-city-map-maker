@@ -173,7 +173,7 @@ class Worker:
         clock: Callable[[], float] = time.time,
         steps: StepsFactory = default_steps,
     ) -> Worker:
-        session_file = SessionFile(args.work, args.city)
+        session_file = SessionFile(args.work, args.city, args.project)
         worker_id = session_file.worker_id(new_worker_id)
         # A power cut's leftovers (`*.tmp`, `*.part` of an interrupted write) go before anything runs.
         LocalObjectStore(args.work).sweep_leftovers(clock())

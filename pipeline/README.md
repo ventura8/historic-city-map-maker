@@ -90,7 +90,8 @@ runs the city's jobs chosen for the owner's computer (`docs/research/M7-local-wo
 <city> --project <project> --pair <code>` (the named volume is initialised from the image's `/work`, owned by the
 worker's user). `--pair` (`worker/pairing.py`) exchanges the one-time code through `worker.pair` for a custom token,
 signs in at Identity Toolkit (the Hosting origin as `Referer`) and keeps the refresh token in
-`/work/.hcm-session-<city>.json` (mode 600), so a restart resumes it; without a code, the page at
+`/work/.hcm-session-<city>.json` (mode 600), so a restart resumes it. If that drive refuses the write, the starter keeps the session in its separate
+private volume and the worker logs the file path. Without a code or a saved session, the page at
 `http://localhost:8765/` offers a Google sign-in as a fallback (it gives up after 90 s). After `worker.hello` accepted
 the token, the worker claims a job every `pollSeconds`, runs it with the normal runner (documents through
 `worker.step`, the version's files through signed URLs, the delivery, the scratch and the reference cache in `/work`,

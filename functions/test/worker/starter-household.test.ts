@@ -325,6 +325,7 @@ describe('Remove this computer, on the computer', () => {
     it('happyPath_keepingTheScannedMapsKeepsTheVolumeButNotTheSignIn', async () => {
         const run = await removal(78, null);
 
+        expect(run.calls).toContain('docker volume rm hcm-worker-session');
         expect(run.calls).not.toContain('docker volume rm hcm-worker');
         expect(run.calls.some((call) => call.includes('rm -f /work/.hcm-session-*'))).toBe(true);
     });

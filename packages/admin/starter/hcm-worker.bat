@@ -24,7 +24,7 @@ exit /b
 $Project = $env:HCM_PROJECT
 # This file's version: the first 12 hex digits of the SHA-256 of both starter templates with this line emptied
 # (scripts/site/src/admin/starter.ts; a test fails when the files change and it does not). The worker gets it as HCM_STARTER.
-$StarterVersion = 'fcabc94e94be'
+$StarterVersion = 'd3e4bc78cfcf'
 $City = $env:HCM_CITY
 $Action = $env:HCM_ACTION
 $Name = 'hcm-worker'
@@ -600,7 +600,8 @@ function Start-Supervisor {
                 Remove-OldPipelineImages $image
                 $started = Get-Date
                 $digest = 'sha256:' + $image.Split('@')[1].Substring(7)
-                $arguments = @('run', '--restart', 'unless-stopped', '--name', $Name) + (Get-WorkerLimits) + @('-p', "127.0.0.1:${Port}:${Port}", '-v', "${Name}:/work")
+                $arguments = @('run', '--restart', 'unless-stopped', '--name', $Name) + (Get-WorkerLimits)
+                $arguments += @('-p', "127.0.0.1:${Port}:${Port}", '-v', "${Name}:/work", '-v', "${Name}-session:/var/lib/hcm-worker-session")
                 $arch = & docker version --format '{{.Server.Arch}}' 2> $null
                 $arguments += @('-v', "${AiFiles}:/ai/files", '-v', "${AiBox}:/ai/box", '-e', "HCM_STARTER=$StarterVersion")
                 $arguments += @('-e', "HCM_STARTER_UPDATE=$($script:UpdateSaid)", '-e', "HCM_DOCKER_ARCH=$arch")
@@ -728,6 +729,7 @@ function Remove-Ai {
 # The worker's container, its volume (or, keeping the scanned maps, only its sign-in), the pipeline's images.
 function Remove-WorkerFiles($Keep, $Image) {
     & docker rm -f $Name *> $null
+    & docker volume rm "${Name}-session" *> $null
     if ($Keep) {
         & docker run --rm -v "${Name}:/work" --entrypoint sh $Image -c 'rm -f /work/.hcm-session-*' *> $null
     } else {
@@ -756,7 +758,8 @@ function Remove-ByOrder($Code, $Image, $Digest) {
     Stop-Processes "*$Name.ps1*matcher*"
     Stop-Processes "*$Name.ps1*governor*"
     Remove-Ai
-    & docker run --rm --name $Name -v "${Name}:/work" -e HCM_REMOVAL=done -e HCM_REMOVAL_DOCKER_LEFT=false $Image worker --city $City --project $Project --supervised --image $Digest *> $null
+    & docker run --rm --name $Name -v "${Name}:/work" -v "${Name}-session:/var/lib/hcm-worker-session" `
+        -e HCM_REMOVAL=done -e HCM_REMOVAL_DOCKER_LEFT=false $Image worker --city $City --project $Project --supervised --image $Digest *> $null
     Remove-WorkerFiles ($flags -ge 2) $Image
     $ownLinux = $script:ViaWsl -and (Test-Path -LiteralPath $DistroNote)
     Remove-Service
