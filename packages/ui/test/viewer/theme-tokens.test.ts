@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { typeStyles } from '../../src/components/styles.js';
 import { themeRules } from '../../src/theme/apply.js';
 import { VIEWER_BASELINE } from '../../src/viewer/viewer-baseline.js';
 
@@ -17,7 +18,7 @@ const SOURCES = import.meta.glob<string>(['../../src/viewer/**/*.ts', '../../src
 
 /** Every `--md-sys-*` / `--md-ref-*` name a source reads with `var(...)`. */
 function usedTokens(): ReadonlySet<string> {
-    const names = Object.values(SOURCES).flatMap((source) =>
+    const names = [...Object.values(SOURCES), typeStyles.cssText].flatMap((source) =>
         [...source.matchAll(/var\((--md-(?:sys|ref)-[a-z0-9-]+)/g)].map((match) => match[1]),
     );
     return new Set(names.filter((name): name is string => name !== undefined));
@@ -37,6 +38,7 @@ describe('the viewer and the theme tokens', () => {
         // A scan that found nothing would pass the check above vacuously.
         expect(Object.keys(SOURCES).length).toBeGreaterThan(20);
         expect(usedTokens().has('--md-sys-color-on-surface')).toBe(true);
+        expect(usedTokens().has('--md-sys-typescale-emphasized-title-medium-weight')).toBe(true);
         expect(usedTokens().has('--md-ref-typeface-plain')).toBe(true);
     });
 });

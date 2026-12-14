@@ -2,9 +2,10 @@ import type { ThemeTokens } from '@hcm/shared';
 import { LitElement, html, type TemplateResult } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { typeStyles } from '../../src/components/styles.js';
 import { THEME_ATTRIBUTE, applyTheme, clearTheme, themeRules, writeThemeSheet } from '../../src/theme/apply.js';
 import { BASELINE_THEME } from '../../src/theme/baseline.js';
-import { REDUCED_MOTION_TOKENS } from '../../src/theme/system.js';
+import { REDUCED_MOTION_TOKENS, TYPE_SCALE } from '../../src/theme/system.js';
 
 const PRIMARY = '--md-sys-color-primary';
 
@@ -80,6 +81,26 @@ describe('applyTheme', () => {
             clearTheme(node);
         }
         document.body.replaceChildren();
+    });
+
+    it('happyPath_emphasizedRolesKeepTheMetricsAndUseTheirOwnWeight', () => {
+        const host = element();
+        const root = host.attachShadow({ mode: 'open' });
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(typeStyles.cssText);
+        root.adoptedStyleSheets = [sheet];
+        applyTheme(host, tokens(), 'light', false);
+        const sample = root.appendChild(document.createElement('span'));
+        for (const [role, style] of Object.entries(TYPE_SCALE)) {
+            sample.className = role;
+            const baseline = getComputedStyle(sample);
+            const metrics = [baseline.fontFamily, baseline.fontSize, baseline.lineHeight, baseline.letterSpacing];
+            expect(baseline.fontWeight).toBe(style.weight);
+            sample.className = `emphasized-${role}`;
+            const emphasized = getComputedStyle(sample);
+            expect([emphasized.fontFamily, emphasized.fontSize, emphasized.lineHeight, emphasized.letterSpacing]).toEqual(metrics);
+            expect(emphasized.fontWeight).toBe(style.emphasizedWeight);
+        }
     });
 
     it('happyPath_aLightDomTargetGetsItsTokensThroughTheDocument', () => {

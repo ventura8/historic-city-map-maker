@@ -117,6 +117,8 @@ The public contract (config.js, `<hcm-map-viewer>`, the JavaScript API, the URL 
 
 Lit 3 custom elements with the `hcm-` prefix and no decorators; every Material 3 Expressive component is our own Lit element built on Google's token values (no `@m3e/web` or `@material/web` runtime: why in [packages/ui/README.md](../packages/ui/README.md) → *Decisions*); colour tokens generated from the city seed with `@material/material-color-utilities` (light, dark, high contrast) when the manifest is built, so the viewer applies the manifest's tokens and ships no colour library (a precomputed baseline theme covers loading and errors); window classes measured on the host element (compact below 600, medium, expanded, large, extra-large from 1600, compact height below 480); 48 dp touch targets; self-hosted Roboto Flex and Material Symbols; reduced motion honoured.
 
+The kit exposes baseline and emphasized classes for every type role. Its theme selects sampled CSS `linear()` springs when supported and uses cubic-bezier curves as the fallback. Reduced motion makes spatial transitions instant.
+
 ## Data
 
 Firestore (zod schemas in `@hcm/shared` are reused by every writer):

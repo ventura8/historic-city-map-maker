@@ -74,8 +74,10 @@ passed in already localized (the kit has no catalogue of its own).
   (Firefox, an installed Chromium app); `withAccent` turns a theme's schemes to the accent's OKLCH hue with every colour's
   WCAG luminance kept, so every contrast ratio stays the city's; `accentTokens(tokens, 'device' | 'map', document)`.
 - `src/theme/system.ts`: the shape scale (with 20, 32 and 48 px), the type scale and its emphasized weights, the
-  Expressive springs as Google's web cubic-bezier curves, elevation shadows and state-layer opacities, from
+  Expressive springs sampled into CSS `linear()` with Google's cubic-bezier fallback, elevation shadows and state-layer opacities, from
   `@material/web@2.5.0` `tokens/versions/latest` (design system 34.0.21).
+- Include `typeStyles` in a component stylesheet for every type role. For example, `.emphasized-label-large` uses
+  the metrics of `.label-large` with its emphasized weight.
 - `src/theme/baseline.ts`: the precomputed theme of the default seed (the admin's, the start page's). The viewer applies
   `src/viewer/viewer-baseline.ts`, the same values cut to the 27 colour tokens the viewer, the kit and the map name,
   before a manifest arrives and under a city theme that sets only some tokens (the viewer never ships the colour

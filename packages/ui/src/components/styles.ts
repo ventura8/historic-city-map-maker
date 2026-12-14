@@ -2,7 +2,9 @@
  * Style fragments shared by the kit elements. Colours, shapes, type and motion come only from the `--md-sys-*` tokens
  * that `applyTheme` sets on the app's root (stylelint bans hex and named colours here).
  */
-import { css } from 'lit';
+import { css, unsafeCSS } from 'lit';
+
+import { TYPE_SCALE } from '../theme/system.js';
 
 /** Base of every element: the kit's typeface, no tap flash, `hidden` really hides. */
 export const baseStyles = css`
@@ -125,37 +127,20 @@ export const touchTarget = css`
     }
 `;
 
-/** Type roles used by several elements. */
-export const typeStyles = css`
-    .label-large {
-        font-family: var(--md-sys-typescale-label-large-font);
-        font-size: var(--md-sys-typescale-label-large-size);
-        font-weight: var(--md-sys-typescale-label-large-weight);
-        line-height: var(--md-sys-typescale-label-large-line-height);
-        letter-spacing: var(--md-sys-typescale-label-large-tracking);
-    }
-
-    .body-medium {
-        font-family: var(--md-sys-typescale-body-medium-font);
-        font-size: var(--md-sys-typescale-body-medium-size);
-        font-weight: var(--md-sys-typescale-body-medium-weight);
-        line-height: var(--md-sys-typescale-body-medium-line-height);
-        letter-spacing: var(--md-sys-typescale-body-medium-tracking);
-    }
-
-    .title-medium {
-        font-family: var(--md-sys-typescale-title-medium-font);
-        font-size: var(--md-sys-typescale-title-medium-size);
-        font-weight: var(--md-sys-typescale-title-medium-weight);
-        line-height: var(--md-sys-typescale-title-medium-line-height);
-        letter-spacing: var(--md-sys-typescale-title-medium-tracking);
-    }
-
-    .headline-small {
-        font-family: var(--md-sys-typescale-headline-small-font);
-        font-size: var(--md-sys-typescale-headline-small-size);
-        font-weight: var(--md-sys-typescale-headline-small-weight);
-        line-height: var(--md-sys-typescale-headline-small-line-height);
-        letter-spacing: var(--md-sys-typescale-headline-small-tracking);
-    }
-`;
+/** Only the kit's fixed role names enter the stylesheet. Both weights share their role's metrics. */
+export const typeStyles = unsafeCSS(
+    Object.keys(TYPE_SCALE)
+        .map((role) => {
+            const token = `--md-sys-typescale-${role}`;
+            const emphasizedWeight = `--md-sys-typescale-emphasized-${role}-weight`;
+            return `.${role}, .emphasized-${role} {
+                font-family: var(${token}-font);
+                font-size: var(${token}-size);
+                font-weight: var(${token}-weight);
+                line-height: var(${token}-line-height);
+                letter-spacing: var(${token}-tracking);
+            }
+            .emphasized-${role} { font-weight: var(${emphasizedWeight}); }`;
+        })
+        .join(''),
+);

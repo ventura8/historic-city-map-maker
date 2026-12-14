@@ -9,6 +9,7 @@ import {
     STATE_TOKENS,
     SYSTEM_TOKENS,
     TYPE_SCALE,
+    springEasing,
 } from '../../src/theme/system.js';
 
 describe('system tokens', () => {
@@ -44,8 +45,17 @@ describe('system tokens', () => {
         expect(SYSTEM_TOKENS['--md-sys-typescale-emphasized-title-medium-weight']).toBe('700');
     });
 
-    it('happyPath_springsUseTheOfficialWebCurves', () => {
-        expect(SYSTEM_TOKENS['--md-sys-motion-spring-fast-spatial-easing']).toBe('cubic-bezier(0.42, 1.67, 0.21, 0.9)');
+    it('happyPath_sampledSpringsOvershootOnlyForSpatialMotion', () => {
+        for (const [name, spring] of Object.entries(MOTION_SPRINGS)) {
+            const easing = springEasing(spring, true);
+            expect(CSS.supports('animation-timing-function', easing)).toBe(true);
+            expect(SYSTEM_TOKENS[`--md-sys-motion-spring-${name}-easing`]).toBe(easing);
+            const stops = easing.slice(7, -1).split(', ').map(Number);
+            expect(stops[0]).toBe(0);
+            expect(stops.at(-1)).toBe(1);
+            expect(Math.max(...stops) > 1).toBe(name.endsWith('-spatial'));
+            expect(springEasing(spring, false)).toBe(spring.easing);
+        }
         expect(SYSTEM_TOKENS['--md-sys-motion-spring-default-spatial-duration']).toBe('500ms');
         expect(MOTION_SPRINGS['default-spatial']).toMatchObject({ stiffness: 700, damping: 0.9 });
         expect(SYSTEM_TOKENS['--md-sys-motion-easing-standard']).toBe(MOTION_EASINGS.standard);

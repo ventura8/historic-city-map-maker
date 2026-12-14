@@ -146,9 +146,33 @@ function typeTokens(): TokenMap {
     );
 }
 
+/** Unit-mass spring released from rest. Sample equal time intervals over the token's duration. */
+function springProgress(time: number, damping: number): number {
+    if (damping === 1) {
+        return 1 - (1 + time) * Math.exp(-time);
+    }
+    const frequency = Math.sqrt(1 - damping ** 2);
+    const phase = frequency * time;
+    return 1 - Math.exp(-damping * time) * (Math.cos(phase) + (damping / frequency) * Math.sin(phase));
+}
+
+export function springEasing(spring: Spring, supportsLinear: boolean): string {
+    if (!supportsLinear) {
+        return spring.easing;
+    }
+    const duration = Number.parseFloat(spring.duration) / 1000;
+    const endTime = duration * Math.sqrt(spring.stiffness);
+    const samples = Array.from({ length: 31 }, (_, index) => {
+        const progress = springProgress((endTime * (index + 1)) / 32, spring.damping);
+        return progress.toFixed(5);
+    });
+    return `linear(0, ${samples.join(', ')}, 1)`;
+}
+
 function motionTokens(): TokenMap {
+    const supportsLinear = typeof CSS !== 'undefined' && CSS.supports('animation-timing-function', 'linear(0, 1)');
     const springs = Object.entries(MOTION_SPRINGS).flatMap(([name, spring]): [string, string][] => [
-        [`--md-sys-motion-spring-${name}-easing`, spring.easing],
+        [`--md-sys-motion-spring-${name}-easing`, springEasing(spring, supportsLinear)],
         [`--md-sys-motion-spring-${name}-duration`, spring.duration],
     ]);
     const easings = Object.entries(MOTION_EASINGS).map(([name, value]): [string, string] => [`--md-sys-motion-easing-${name}`, value]);
