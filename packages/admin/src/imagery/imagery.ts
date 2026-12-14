@@ -5,12 +5,11 @@
  * compute-unit choices, and the GeoTIFF upload. The happy path is search (by itself when the harvest is stale), Import,
  * then nothing: the pipeline georeferences and the policy publishes under the city's threshold.
  */
-import { isId } from '@hcm/shared';
-
 import type { AreaModule, AreaStore } from '../content/areas.js';
 import type { ContentServices } from '../content/services.js';
 import { Store } from '../state/store.js';
 import { callImagery, refusalOf, removeIntent } from './api.js';
+import { addSheetsOf, detailOf, replaceOf, routedId, sameDetail } from './detail-route.js';
 import { BrowseImages } from './browse.js';
 import { ImageryFeeds, type FeedsPatch } from './feeds.js';
 import { resumeGuard } from './guard.js';
@@ -19,6 +18,7 @@ import { NO_FILES } from './files.js';
 import { BROWSE_PICTURE, ImageryMap, sceneCorners } from './imagery-map.js';
 import { sceneNamed, visibleScenes, wantsMore, type SceneFilters, type SceneItem } from './model.js';
 import { archiveJoinIntents, orderIntents, uploadDoor, type UploadDoor } from './lazy-intents.js';
+import { importSentinel } from './sentinel.js';
 import { HarvestSearch } from './search.js';
 import { INITIAL_IMAGERY, type ImageryDetail, type ImageryIntents, type ImageryState } from './state.js';
 import { VersionPage, type VersionPageState } from './version.js';
@@ -26,41 +26,11 @@ import { VersionImage } from './version-image.js';
 import { versionPageIntents, type VersionPageIntents } from './version-intents.js';
 import { VersionThumbs } from './version-thumbs.js';
 
-/** The routed item's id when it is a `kind`, else null. */
-function routedId(detail: ImageryDetail | null, kind: ImageryDetail['kind']): string | null {
-    return detail?.kind === kind ? detail.id : null;
-}
-
-/** The routed item of `#/imagery/<kind>/<id>`, or null for the area alone (or an address that names none). */
-export function detailOf(params: readonly string[]): ImageryDetail | null {
-    const [kind, id] = params;
-    return isDetailKind(kind) && isId(id) ? { kind, id } : null;
-}
-
-/** The layer of `#/imagery/replace/<layerId>` (the layer editor's Replace image), or null. */
-export function replaceOf(params: readonly string[]): string | null {
-    const [kind, id] = params;
-    return kind === 'replace' && isId(id) ? id : null;
-}
-
-function isDetailKind(kind: string | undefined): kind is ImageryDetail['kind'] {
-    return kind === 'scene' || kind === 'version' || kind === 'archive';
-}
-
-/** The same routed item (or none on both sides). */
-function sameDetail(a: ImageryDetail | null, b: ImageryDetail | null): boolean {
-    return a === b || (a !== null && b !== null && a.kind === b.kind && a.id === b.id);
-}
+export { detailOf, replaceOf };
 
 /** The USGS scene the open version came from. */
 function entityOf(version: VersionPageState | null): string | null {
     return version?.version.doc?.data.entityId ?? null;
-}
-
-/** `#/imagery/add-sheets/<layer>/<version>`: the version an archive series' missing sheets are added to. */
-function addSheetsOf(params: readonly string[]): { readonly layerId: string; readonly versionId: string } | null {
-    const [route, layerId, versionId] = params;
-    return route === 'add-sheets' && isId(layerId) && isId(versionId) ? { layerId, versionId } : null;
 }
 
 class ImageryStore implements AreaStore<ImageryState, ImageryIntents> {
@@ -182,6 +152,7 @@ class ImageryStore implements AreaStore<ImageryState, ImageryIntents> {
             this.#cell.update(state);
         });
         return {
+            importSentinel: (year) => importSentinel(this.#services, year),
             ...{ ...this.#findIntents(), ...this.#versionIntents(), ...this.#uploader.intents, ...orders, resumeGuard },
             ...{ joinFrames: (entityIds: readonly string[]) => this.#join.join(entityIds), ...archiveJoinIntents(this.#services) },
             ...{ addTargetYear: (year: number) => this.#addYear(year), removeVersion: removeIntent(this.#services) },

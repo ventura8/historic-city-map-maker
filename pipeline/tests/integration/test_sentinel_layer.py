@@ -9,11 +9,13 @@ import pytest
 from hcm_pipeline.geo import Bounds, to_lnglat
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.rasters import GeoTiff, write_geotiff
+from hcm_pipeline.runner import RunOutcome
 from hcm_pipeline.sentinel import historical_layer
 from hcm_pipeline.sentinel.catalog import search
 from numpy.typing import NDArray
 
 from tests.fakes.http import FakeHttpServer, Reply
+from tests.fakes.world import CITY, JOB_ID, STAC_PATH, PipelineWorld
 
 BOUNDS = Bounds(0, 0, *to_lnglat(200, 100))
 
@@ -80,3 +82,21 @@ def test_southern_calendar_year() -> None:
             "2020-01-01T00:00:00Z/2020-02-29T23:59:59Z",
             "2020-12-01T00:00:00Z/2020-12-31T23:59:59Z",
         ]
+
+
+def test_sentinel_job_registers_the_selected_acquisition(world: PipelineWorld, tmp_path: Path) -> None:
+    world.seed_city()
+    world.store.update(f"cities/{CITY}", {"bounds": BOUNDS.as_record(12)})
+    world.seed_job(JOB_ID, "sentinel-import", {"year": 2020})
+    world.store.seed(world.version_path(), {"layerId": "sentinel-2-2020", "origin": "sentinel", "state": "processing", "year": 2020})
+    pixels = np.full((10, 20), 4, np.uint8)
+    for name in ("red", "green", "blue", "clear"):
+        _serve(world.http, tmp_path, name, pixels)
+    feature = _feature(world.http, "clear", "2020-07-12")
+    world.http.enqueue(f"{STAC_PATH}/search", Reply.json(json.dumps({"features": [feature]})))
+
+    assert world.run() is RunOutcome.DONE
+    assert world.job()["status"] == "awaiting_approval"
+    assert world.version()["layerId"] == "sentinel-2-2020-07-12"
+    assert world.version()["date"] == "2020-07-12"
+    assert world.version()["label"] == {"ro": "Sentinel-2, 2020-07-12", "en": "Sentinel-2, 2020-07-12"}

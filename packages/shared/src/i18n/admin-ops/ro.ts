@@ -103,6 +103,7 @@ export const ro = {
     'adminContent.jobs.filter.failed': 'Eșuate',
     'adminContent.jobs.filter.done': 'Încheiate',
     'adminContent.jobs.type.usgsImport': 'Import USGS',
+    'adminContent.jobs.type.sentinelImport': 'Import Sentinel-2',
     'adminContent.jobs.type.geotiffImport': 'Import GeoTIFF',
     'adminContent.jobs.type.regeoref': 'Georeferențiere din nou',
     'adminContent.jobs.type.republish': 'Publicare din nou',

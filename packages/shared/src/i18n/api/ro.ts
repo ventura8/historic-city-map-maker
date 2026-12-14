@@ -85,6 +85,7 @@ export const ro = {
     'apiError.imagery.processingFailed': 'Imaginea nu a putut fi procesată. Încearcă din nou; dacă eșuează iar, deschide jurnalul.',
     'apiError.imagery.archiveCorrupt': 'Arhiva primită de la USGS este deteriorată. Încearcă din nou: o descărcăm din nou.',
     'apiError.imagery.downloadIncomplete': 'Descărcarea de la USGS nu a ajuns întreagă. Reîncercăm automat.',
+    'apiError.imagery.noSummerScene': 'Nicio imagine de vară din {year} nu arată clar întregul oraș. Alege alt an în Imagini.',
     'apiError.imagery.referenceUnavailable': 'Imaginile de referință (OpenStreetMap, Sentinel-2) nu sunt disponibile acum pentru zonă.',
     'apiError.imagery.frameCoarse': 'Pixelii depășesc 30 de metri. Alege un cadru mai detaliat.',
     'apiError.imagery.frameCoverage': 'Cadrul acoperă mai puțin de 20% din oraș. Alege alt cadru.',

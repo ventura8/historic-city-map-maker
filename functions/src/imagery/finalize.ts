@@ -11,14 +11,9 @@
  * rejection during the copy wins.
  */
 import {
-    DEM_ATTRIBUTION,
     FIRESTORE_PATHS,
     MAPBOX_FREE_COMPUTE_UNITS,
     SENSOR_SPECS,
-    LANDSAT_ATTRIBUTION,
-    USGS_ATTRIBUTION,
-    isLandsatDataset,
-    creditLine,
     versionLayerRights,
     jobDocSchema,
     layerDocSchema,
@@ -37,6 +32,7 @@ import {
 import { compact, omit } from '../api/objects.js';
 import type { DocumentTransaction } from '../ports/documents.js';
 import type { Ports } from '../ports/index.js';
+import { attributionOf, kindOf, opacityOf } from './finalize-description.js';
 import { joinFrameWrites, readJoinFrames, retiredByJoin, retiredLayer } from './finalize-join.js';
 import { provenanceOf } from './finalize-provenance.js';
 import { dataBoundsOf } from './layer-bounds.js';
@@ -70,103 +66,10 @@ export type Finish = MapboxFinish | OwnFinish;
 
 type Output = NonNullable<LayerVersionDoc['output']>;
 
-/** A file name or label that says it shows a plan or a map (else an aerial photograph). */
-const MAP_OPACITY = 0.85;
-/**
- * Words of a drawn map in an upload's name (live 2026-11-22: "Împărțirea administrativă a Bucureștilor" and a 1935 systematisation
- * plan were listed as aerial photos). Matched without diacritics, at a word's start.
- */
-const MAP_WORDS = /(?:^|[^a-z])(?:plan|hart|harta|map|carte|atlas|impartire|impartirea|administrativ|sistematizare|cadastr|topograf)/u;
-/** Words of a photo from above: an upload so named stays aerial (or satellite) rather than a map. */
-const AERIAL_WORDS = /(?:^|[^a-z])(?:aerian|aerial|ortofoto|orthophoto|foto|photo|satelit|satellite)/u;
-
-/** Lower case, without diacritics, so "Împărțirea" reads "impartirea". */
-function plainName(name: string): string {
-    return name.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
-}
-
 type Apply = (transaction: DocumentTransaction) => Promise<void>;
 
 function setting<T>(path: string, schema: Schema<T>, data: T): Apply {
     return (transaction) => transaction.set(path, schema, data);
-}
-
-/** An upload's own file name, else the version's label. */
-function nameOf(version: LayerVersionDoc): string {
-    return version.source?.kind === 'upload' ? (version.source.originalName ?? version.label.ro) : version.label.ro;
-}
-
-/** A USGS frame is a satellite layer; M20: an archive series is a map (`docs/research/M20-import-local.md` §9). */
-function knownKindOf(version: LayerVersionDoc): LayerDoc['kind'] | undefined {
-    if (version.source?.kind === 'usgs' || version.sensor !== undefined) {
-        return 'satellite';
-    }
-    return version.origin === 'archive' ? 'map' : undefined;
-}
-
-function kindOf(version: LayerVersionDoc): LayerDoc['kind'] {
-    return knownKindOf(version) ?? uploadKindOf(plainName(nameOf(version)));
-}
-
-/** An upload is a drawn map unless its name says it is a photo from above (live 2026-11-22: maps were listed as photos). */
-function uploadKindOf(name: string): LayerDoc['kind'] {
-    if (MAP_WORDS.test(name)) {
-        return 'map';
-    }
-    return AERIAL_WORDS.test(name) ? 'aerial' : 'map';
-}
-
-/** M20 (§9): a drawn map starts at 0.85, so the streets beneath it show; every other layer at 1. */
-function opacityOf(version: LayerVersionDoc): number {
-    return version.origin === 'archive' ? MAP_OPACITY : 1;
-}
-
-/**
- * USGS's courtesy credit for a frame or a join of frames, an upload's own name until the admin writes one, nothing for an
- * archive scan without rights (a scanned map is never a USGS frame); a frame fitted over terrain adds the DEM's notice (M15).
- */
-function attributionOf(version: LayerVersionDoc): string | undefined {
-    // M20 (docs/research/M20-import-local.md §7): an archive series credits its author, title, year, licence and the scan's source.
-    return version.rights === undefined ? ownAttribution(version) : creditLine(version.rights, version.label.ro);
-}
-
-function ownAttribution(version: LayerVersionDoc): string | undefined {
-    const own = baseCredit(version);
-    if (own === undefined || version.georef?.terrain === undefined) {
-        return own;
-    }
-    return `${own}; ${DEM_ATTRIBUTION}`.slice(0, 500);
-}
-
-/** LESSONS 2026-11-22: only a USGS frame (or a join of them) carries USGS's text; an archive scan or local import carries none. */
-function baseCredit(version: LayerVersionDoc): string | undefined {
-    const kind = sourceKindOf(version);
-    if (kind === 'upload') {
-        return nameOf(version).slice(0, 500);
-    }
-    return USGS_KINDS.has(kind) && joinsUsgs(version) ? usgsCredit(version) : undefined;
-}
-
-/** A join credits USGS only when its parts are USGS scenes (they carry a `dataset`); a join of archive maps never does. */
-function joinsUsgs(version: LayerVersionDoc): boolean {
-    const source = version.source;
-    return source?.kind !== 'join' || source.parts.some((part) => part.dataset !== undefined);
-}
-
-/** A rendition without a source of its own (crop, re-georeference) counts as a USGS frame only when it has a camera. */
-function sourceKindOf(version: LayerVersionDoc): string {
-    if (version.source !== undefined) {
-        return version.source.kind;
-    }
-    return version.sensor === undefined ? 'none' : 'usgs';
-}
-
-/** The sources whose tiles are USGS frames: one frame, or one date's frames joined (M8). */
-const USGS_KINDS: ReadonlySet<string> = new Set(['usgs', 'join']);
-
-/** M25: a Landsat scene credits NASA and USGS as they ask; a declassified frame USGS EROS. */
-function usgsCredit(version: LayerVersionDoc): string {
-    return version.source?.kind === 'usgs' && isLandsatDataset(version.source.dataset) ? LANDSAT_ATTRIBUTION : USGS_ATTRIBUTION;
 }
 
 function mapboxOf(finish: MapboxFinish, output: Output): NonNullable<LayerDoc['mapbox']> {
@@ -292,7 +195,14 @@ function withoutMapbox(job: JobDoc, stamp: Stamp): JobDoc {
 function succeededJob(held: Held, finish: Finish, stamp: Stamp): JobDoc {
     const walked = finish.origin === 'own' ? withoutMapbox(held.job, stamp) : tilesDone(held.job, stamp);
     const job = withStep(walked, 'finalize', 'done', stamp.updatedAt);
-    return { ...omit(job, ['waitReason', 'error', 'lease']), status: 'succeeded', finishedAt: stamp.updatedAt, progress: 1, ...stamp };
+    return {
+        ...omit(job, ['waitReason', 'error', 'lease']),
+        layerId: held.version.layerId,
+        status: 'succeeded',
+        finishedAt: stamp.updatedAt,
+        progress: 1,
+        ...stamp,
+    };
 }
 
 function studioUsage(usage: UsageDoc, stamp: Stamp): UsageDoc {

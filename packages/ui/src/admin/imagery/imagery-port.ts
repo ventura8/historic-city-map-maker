@@ -18,6 +18,7 @@ import type {
     JoinPart,
     JoinReport,
     LandsatReport,
+    LayerVersionDoc,
     LayerVersionState,
     LngLat,
     OrderState,
@@ -101,7 +102,7 @@ export interface VersionItemPort {
     readonly label: { readonly ro: string; readonly en?: string | undefined };
     readonly year: number;
     readonly date?: string | undefined;
-    readonly origin: 'usgs' | 'upload' | 'regeoref' | 'crop' | 'join' | 'archive';
+    readonly origin: LayerVersionDoc['origin'];
     readonly state: LayerVersionState;
     readonly updatedAt: string;
     readonly needsYou: boolean;
@@ -187,7 +188,7 @@ export interface VersionViewPort {
     readonly year: number;
     readonly date: string | null;
     readonly sensor: Sensor | null;
-    readonly origin: 'usgs' | 'upload' | 'regeoref' | 'crop' | 'join' | 'archive';
+    readonly origin: LayerVersionDoc['origin'];
     readonly state: LayerVersionState;
     readonly georef: {
         readonly method: string;
@@ -414,6 +415,7 @@ export interface ImageryIntentsPort {
     search(): Promise<void>;
     more(): void;
     retry(): void;
+    importSentinel(year: number): Promise<string | null>;
     importScene(id: string, again?: boolean): Promise<string | null>;
     retryBrowse(id: string): void;
     /** M16: `acceptWorse`: the owner chose a recalibration not shown better. */

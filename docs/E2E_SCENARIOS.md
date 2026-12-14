@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 226 | 2541 | 1116 | 1425 | 2475 | 66 | 670 |
+| 227 | 2543 | 1117 | 1426 | 2477 | 66 | 671 |
 
 ## Viewer
 
@@ -1382,6 +1382,8 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-A242-HAPPY-DUPLICATE-MERGE` | A242 | happy | Saving a place with a similar name within 50 m warns and merges into the existing place | saving a place whose name matches or closely resembles another place within 50 m opens the duplicate dialog with Open the other place and Merge into it; merging moves photos and media placeIds, keeps both categories via extraCategories (published in the manifest and shown in the viewer place detail and admin place editor), and removes the duplicate | e2e-admin | exists | `e2e/admin/specs/pois/duplicate.spec.ts` |
 | `S-A242-BAD-DUPLICATE-MERGE-GONE` | A242 | bad | A merge into a place deleted meanwhile is refused | Merge into a place another admin deleted while the dialog was open shows that it was deleted meanwhile; the open place keeps its stored title and gains no extra category. | e2e-admin | exists | `e2e/admin/specs/pois/duplicate.spec.ts` |
 | `S-A242-BAD-DUPLICATE-SAVE-ANYWAY` | A242 | bad | A name match that is not the same place is saved as it is with Save anyway | Save anyway saves the place with its new name and leaves the other place without extraCategories; a merge whose target update or media read fails returns the failure and deletes nothing (unit) | e2e-admin | exists | `e2e/admin/specs/pois/duplicate.spec.ts` |
+| `S-A243-HAPPY` | A243 | happy | Publish a Sentinel-2 summer layer | Importing 2015 publishes the dated satellite layer with its Copernicus credit and licence. | e2e-admin | exists | `e2e/admin/specs/imagery/sentinel.spec.ts` |
+| `S-A243-BAD-DUPLICATE` | A243 | bad | Request an existing Sentinel-2 year | The same button opens the published version again. | e2e-admin | exists | `e2e/admin/specs/imagery/sentinel.spec.ts` |
 | `S-A25-HAPPY` | A25 | happy | Before Blaze the owner signs in and sets up without any server | a start-up deploy (runtime.json says startUp: the Hosting-only deploy of a new map) calls nothing of the server, the probe included, and the browser logs no console error -> Sign in asks Google for read-only Cloud access with the consent note -> testIamPermissions on the mock proves ownership -> Setup in start-up mode with only the Setup destination; no Firestore, Storage or callable request until the server's installation | e2e-admin | exists | `e2e/admin/specs/journey.spec.ts` |
 | `S-A25-BAD-NO-START-UP-DEPLOY` | A25 | bad | A Hosting-only deploy that does not say start-up still starts the setup | runtime.json without startUp and no server -> the anonymous probe of admin-session gets no answer (the browser logs its error) -> the same start-up sign-in with the read-only consent note | e2e-admin | exists | `e2e/admin/specs/journey.spec.ts` |
 | `S-A25-BAD-NOT-OWNER` | A25 | bad | A Google account that does not own the project cannot start the setup | testIamPermissions grants nothing and Cloud Functions was never enabled -> adminShell.auth.notOwner naming the project id and Use another Google account (the sign-out); nothing else called | e2e-admin | exists | `e2e/admin/steps/startup.spec.ts` |

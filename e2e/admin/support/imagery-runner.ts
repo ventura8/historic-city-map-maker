@@ -52,6 +52,7 @@ const log = createLogger('e2e-imagery-runner');
 
 /** What a job type does without a script: an import georeferences under the threshold, an upload carries its own. */
 const DEFAULT_OUTCOMES: Readonly<Record<JobType, StandinAttempt['outcome']>> = {
+    'sentinel-import': 'embedded',
     'usgs-import': 'under',
     'geotiff-import': 'embedded',
     regeoref: 'under',

@@ -1527,6 +1527,13 @@
             "name": "Dated Sentinel-2 city imagery",
             "milestone": "M30",
             "source": "docs/research/M30-sentinel.md"
+        },
+        {
+            "id": "A243",
+            "area": "admin",
+            "name": "Sentinel-2 yearly imports and autumn publication",
+            "milestone": "M30",
+            "source": "docs/research/M30-sentinel.md"
         }
     ],
     "scenarios": [
@@ -29473,6 +29480,28 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "e2e/admin/specs/layers/dates.spec.ts"
+        },
+        {
+            "id": "S-A243-HAPPY",
+            "behaviour": "A243",
+            "area": "admin",
+            "path": "happy",
+            "title": "Publish a Sentinel-2 summer layer",
+            "asserts": "Importing 2015 publishes the dated satellite layer with its Copernicus credit and licence.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M30. Tests: e2e/admin/specs/imagery/sentinel.spec.ts."
+        },
+        {
+            "id": "S-A243-BAD-DUPLICATE",
+            "behaviour": "A243",
+            "area": "admin",
+            "path": "bad",
+            "title": "Request an existing Sentinel-2 year",
+            "asserts": "The same button opens the published version again.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M30. Tests: e2e/admin/specs/imagery/sentinel.spec.ts."
         }
     ]
 }

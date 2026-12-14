@@ -7,6 +7,7 @@ import { runAs } from '../global-options.js';
 import type { Ports } from '../ports/index.js';
 import { cityIds } from './limits.js';
 import { backfillCloudUsage } from './cloud-usage-backfill.js';
+import { autumnSentinel } from './sentinel-import.js';
 import { importLandsat } from './landsat-auto.js';
 import { guardIsRed } from './records.js';
 import { watchOrders } from './orders/watch.js';
@@ -58,6 +59,7 @@ const PARTS: readonly (readonly [name: string, part: Part, whileRed: boolean])[]
     ['bounds', (deps, cityId) => correctLayerBounds(deps, cityId), true],
     ['harvest', monthlyHarvest, false],
     // M25 (docs/research/M25-landsat.md §4): the best Landsat scene of a wanted year, imported on its own within the daily cap.
+    ['sentinel', autumnSentinel, false],
     ['landsat', importLandsat, false],
     // M4 (docs/research/M4-interfaces.md §1.5): the order watch asks USGS and reminds while the guard is red; its import waits.
     ['orders', watchOrders, true],

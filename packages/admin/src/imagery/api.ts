@@ -36,6 +36,7 @@ import type {
     imageryChooseRequestSchema,
     imageryConfirmRightsRequestSchema,
     imageryCropRequestSchema,
+    imagerySentinelRequestSchema,
     imageryImportRequestSchema,
     imageryJoinRequestSchema,
     imageryAcceptLayoutRequestSchema,
@@ -61,6 +62,7 @@ import type { NoticeInput } from '../state/state.js';
 const IMAGERY_RESPONSES = {
     'imagery.search': imagerySearchResponseSchema,
     'imagery.browse': imageryBrowseResponseSchema,
+    'imagery.sentinelImport': imageryImportResponseSchema,
     'imagery.import': imageryImportResponseSchema,
     'imagery.join': imageryJoinResponseSchema,
     'imagery.approve': imageryApproveResponseSchema,
@@ -96,6 +98,7 @@ const IMAGERY_RESPONSES = {
 interface ImageryRequests {
     'imagery.search': typeof imagerySearchRequestSchema;
     'imagery.browse': typeof imageryBrowseRequestSchema;
+    'imagery.sentinelImport': typeof imagerySentinelRequestSchema;
     'imagery.import': typeof imageryImportRequestSchema;
     'imagery.join': typeof imageryJoinRequestSchema;
     'imagery.approve': typeof imageryApproveRequestSchema;

@@ -49,6 +49,10 @@ def _summer(bounds: Bounds, year: int) -> list[tuple[date, date]]:
     return [(date(year, 1, 1), date(year, 3, 1) - timedelta(days=1)), (date(year, 12, 1), date(year, 12, 31))]
 
 
+def _next_link(page: dict[str, Any]) -> str | None:
+    return next((entry["href"] for entry in page.get("links", []) if entry["rel"] == "next"), None)
+
+
 def _pages(http: httpx.Client, params: dict[str, str], root: str) -> list[dict[str, Any]]:
     url = f"{root}/search"
     response = http.get(url, params=params)
@@ -58,10 +62,10 @@ def _pages(http: httpx.Client, params: dict[str, str], root: str) -> list[dict[s
         visited.add(str(response.url))
         page = response.raise_for_status().json()
         features.extend(page["features"])
-        link = next((entry for entry in page.get("links", []) if entry["rel"] == "next"), None)
+        link = _next_link(page)
         if link is None:
             return features
-        following = urljoin(str(response.url), link["href"])
+        following = urljoin(str(response.url), link)
         if following.partition("?")[0] != url:
             raise ValueError("Unexpected Earth Search pagination address")
         response = http.get(following)

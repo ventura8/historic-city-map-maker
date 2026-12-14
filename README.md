@@ -96,7 +96,7 @@ PIPELINE_STAGE=build bash scripts/ci/run-all-checks.sh    # engine and admin bun
 
 ## Documentation
 
-The [Sentinel-2 historical layer pipeline](docs/research/M30-sentinel.md) produces a dated city raster from public summer acquisitions.
+The [Sentinel-2 historical layer pipeline](docs/research/M30-sentinel.md) imports a summer scene for a selected year from 2015 and publishes the latest summer automatically in autumn.
 
 A published archive join opens with its current sheets selected. Keep, add or remove sheets to prepare the next version of the same layer.
 

@@ -150,6 +150,10 @@ export const IMAGERY_STATES = {
         visit: 'specs/imagery/own-tiles.spec.ts',
     },
     // M25 (docs/research/M25-landsat.md §8): Landsat beside the declassified sources.
+    'imagery.sentinel-years': {
+        title: 'Historical imagery with Sentinel-2 import years expanded',
+        visit: 'specs/imagery/sentinel.spec.ts',
+    },
     'imagery.results-landsat': {
         title: 'Historical imagery: the Landsat chip chosen, its scenes ranked by cloud and season, each free',
         visit: 'specs/imagery/landsat.spec.ts',

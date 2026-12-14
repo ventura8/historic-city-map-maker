@@ -167,15 +167,40 @@ function sourceAllowed(current: LayerVersionDoc, merged: LayerVersionDoc): boole
     return isDeepStrictEqual(serverSource(current), serverSource(merged));
 }
 
+const SENTINEL_FIELDS = new Set([...WORKER_VERSION_FIELDS, 'date', 'layerId', 'label']);
+
+function matchesSentinelLabel(version: LayerVersionDoc): boolean {
+    const suffix = version.date ?? String(version.year);
+    const label = `Sentinel-2, ${suffix}`;
+    return (
+        suffix.slice(0, 4) === String(version.year) &&
+        version.layerId === `sentinel-2-${suffix}` &&
+        isDeepStrictEqual(version.label, { ro: label, en: label })
+    );
+}
+
+function sentinelIdentity(current: LayerVersionDoc, version: LayerVersionDoc): boolean {
+    if (version.origin !== 'sentinel') {
+        return true;
+    }
+    if (current.date !== undefined && current.date !== version.date) {
+        return false;
+    }
+    return matchesSentinelLabel(version);
+}
+
+function versionContentAllowed(scope: JobScope, current: LayerVersionDoc, merged: LayerVersionDoc): boolean {
+    return sentinelIdentity(current, merged) && outputAllowed(scope, current, merged) && sourceAllowed(current, merged);
+}
+
 function versionWritable(scope: JobScope): Writable<LayerVersionDoc> {
     const { job } = scope;
     return {
         schema: layerVersionDocSchema,
-        fields: WORKER_VERSION_FIELDS,
+        fields: job.type === 'sentinel-import' ? SENTINEL_FIELDS : WORKER_VERSION_FIELDS,
         allowed: (current, merged) =>
-            outputAllowed(scope, current, merged) &&
+            versionContentAllowed(scope, current, merged) &&
             recalibrationAllowed(current, merged) &&
-            sourceAllowed(current, merged) &&
             (IN_RUN.has(job.status) ? versionStateAllowed(job, current, merged) : endsWithJob(job, current, merged)),
         ends: (current, merged) => merged.state !== current.state && ENDINGS.has(merged.state),
     };

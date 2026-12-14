@@ -17,6 +17,7 @@ import { confirmRightsFunction } from './confirm-rights.js';
 import { cropFunction } from './crop.js';
 import { deleteVersionFunction } from './delete-version.js';
 import { makeLiveFunction } from './make-live.js';
+import { sentinelImportFunction } from './sentinel-import.js';
 import { importFunction } from './import.js';
 import { joinFunction } from './join.js';
 import { onJobWriteFunction } from './on-job-write.js';
@@ -49,6 +50,7 @@ export function imageryFunctions(getDeps: () => ImageryFamilyDeps, bucket?: stri
         search: searchFunction(getDeps),
         browse: browseFunction(getDeps),
         markScene: markSceneFunction(getDeps),
+        sentinelImport: sentinelImportFunction(getDeps),
         import: importFunction(getDeps),
         approve: approveFunction(getDeps),
         reject: rejectFunction(getDeps),

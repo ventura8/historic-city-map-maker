@@ -99,6 +99,7 @@ export const fr: Readonly<Partial<Record<AdminOpsKey, string>>> = {
     'adminContent.jobs.filter.failed': 'Échouées',
     'adminContent.jobs.filter.done': 'Terminé',
     'adminContent.jobs.type.usgsImport': 'Importation des données USGS',
+    'adminContent.jobs.type.sentinelImport': 'Importation Sentinel-2',
     'adminContent.jobs.type.geotiffImport': 'Importer un fichier GeoTIFF',
     'adminContent.jobs.type.regeoref': 'Nouvelle géoréférenciation',
     'adminContent.jobs.type.republish': 'Republier',

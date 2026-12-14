@@ -131,6 +131,7 @@ export const imageryMarkSceneResponseSchema = z.strictObject({ status: z.enum(['
  * imported before is downloaded and processed once more into a new version of its own layer, which replaces the old one once
  * approved (lesson 645: the 1966 KH-7 strip joined half, before the stitch was fixed).
  */
+export const imagerySentinelRequestSchema = z.strictObject({ cityId: cityIdSchema, year: z.number().int().min(2015) });
 export const imageryImportRequestSchema = z.strictObject({ cityId: cityIdSchema, entityId: idSchema, again: z.literal(true).optional() });
 export const imageryImportResponseSchema = z.strictObject({ jobId: idSchema, versionId: idSchema, layerId: idSchema });
 

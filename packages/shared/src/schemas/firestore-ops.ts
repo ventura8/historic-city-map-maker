@@ -28,7 +28,7 @@ import { jobRunFields } from './job-run.js';
 export { USGS_SCENE_STATUSES, usgsSceneDocSchema, type UsgsSceneDoc } from './usgs-scene.js';
 
 /** The jobs the admin's own screens start; the rules do not list job types, a client never creates a job (imagery callables do). */
-export const CLIENT_JOB_TYPES = ['usgs-import', 'geotiff-import', 'regeoref', 'republish'] as const;
+export const CLIENT_JOB_TYPES = ['usgs-import', 'sentinel-import', 'geotiff-import', 'regeoref', 'republish'] as const;
 /**
  * Every job type: the client's, `layer-delete`, which only `layers.delete` queues (CR-M2c-3), and `layer-join`, which only
  * `imagery.join` queues (M8, `docs/research/M8-join-interfaces.md` §2), and `layer-tiles`, which only `imagery.tick` queues: a version

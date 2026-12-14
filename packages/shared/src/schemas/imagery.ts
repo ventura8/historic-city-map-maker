@@ -69,7 +69,7 @@ export const ENDED_VERSION_STATES = ['published', 'rejected', 'superseded', 'fai
  * What a version was made from: a USGS scene, an uploaded GeoTIFF, new points on an earlier version, a crop of one, joined frames,
  * M20 (`docs/research/M20-import-local.md` §1.2): a series of a local archive, whose sheets are the parts of one version.
  */
-export const VERSION_ORIGINS = ['usgs', 'upload', 'regeoref', 'crop', 'join', 'archive'] as const;
+export const VERSION_ORIGINS = ['usgs', 'sentinel', 'upload', 'regeoref', 'crop', 'join', 'archive'] as const;
 
 /** The compute-unit guard's three ways out when a publish does not fit the month (security review §3.3). */
 export const PUBLISH_CHOICES = ['studio', 'defer', 'pay'] as const;
@@ -429,6 +429,7 @@ export const layerTilesParamsSchema = z.strictObject({ versionId: idSchema });
 
 /** The `params` schema of each job type: the dispatcher and the pipeline refuse a job whose params fail it. */
 export const JOB_PARAMS_SCHEMAS: Readonly<Record<JobType, z.ZodType>> = {
+    'sentinel-import': z.strictObject({ year: z.number().int().min(2015) }),
     'usgs-import': usgsImportParamsSchema,
     'geotiff-import': geotiffImportParamsSchema,
     regeoref: regeorefParamsSchema,
@@ -476,6 +477,7 @@ export type JobStep = PipelineStep | PublishStep | 'delete';
 
 /** Each job type's steps in order: the keys of the job's `steps`, which the Jobs page lists. */
 export const JOB_STEPS: Readonly<Record<JobType, readonly JobStep[]>> = {
+    'sentinel-import': ['warp', 'export', 'pyramid', 'register', ...PUBLISH_STEPS],
     'usgs-import': [
         'fetch',
         'extract',

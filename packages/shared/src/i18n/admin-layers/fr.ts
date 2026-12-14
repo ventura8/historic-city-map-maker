@@ -5,6 +5,7 @@ import type { AdminLayersKey } from './ro.js';
  * Partial while the translation goes on: a key not here shows in English.
  */
 export const fr: Readonly<Partial<Record<AdminLayersKey, string>>> = {
+    'adminContent.layers.sentinelImport': 'Importer Sentinel-2',
     'adminContent.layers.empty':
         'Les calques historiques proviennent des images historiques : importez une scène USGS ou téléchargez un fichier GeoTIFF.',
     'adminContent.layers.title': 'Calques historiques',

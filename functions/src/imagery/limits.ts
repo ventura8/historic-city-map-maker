@@ -39,7 +39,13 @@ const TURNSTILE = opsDailyDocSchema();
  * new imagery in (a scene, an upload, a join). A re-run of what is already here (new points, a crop, Locate again) never
  * counts, whatever it costs: the cap guards the downloads and the new layers, and the budget guard still stops any start.
  */
-const COUNTED: ReadonlySet<JobType> = new Set<JobType>(['usgs-import', 'geotiff-import', 'layer-join', 'archive-series']);
+const COUNTED: ReadonlySet<JobType> = new Set<JobType>([
+    'sentinel-import',
+    'usgs-import',
+    'geotiff-import',
+    'layer-join',
+    'archive-series',
+]);
 
 /**
  * M20 (`docs/research/M20-import-local.md` §1.3): when a job counted. An archive series counts once, on the day it was let

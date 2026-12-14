@@ -310,6 +310,12 @@ Landsat satellite images (Landsat 4 and 5 from 1982, Landsat 7 to May 2003, Land
 - **What it checks**: the image must lie within one Landsat pixel (30 m, 15 m for Landsat 7, 8 and 9) of today's Sentinel-2 picture, with at most a tenth of the city under clouds; then it goes on the map by itself, credited "Landsat imagery courtesy of NASA Goddard Space Flight Center and U.S. Geological Survey". Otherwise it waits for **Approve**, and says how far off it is and how cloudy the city is.
 - A delivery that lacks a colour band stops with "The Landsat delivery lacks band B3…" (B4 for Landsat 8 and 9): choose another scene of that year.
 
+### Sentinel-2
+
+Open **Imagery → Find → Import Sentinel-2** and choose a year from 2015 onward. The import needs no account. It chooses the clearest summer acquisition covering the whole city with less than 5% cloud or shadow. If none qualifies, open Find and choose another year. The same year opens its existing job.
+
+Each autumn the app requests the past summer automatically. A successful import publishes **Sentinel-2, YYYY-MM-DD** with the scene’s acquisition date and Copernicus credit. The city’s processing location, budget guard and daily cloud allowance apply.
+
 ### A whole-city layer from one date's frames
 
 A KH-9 frame often holds only part of the city. Frames of one date, from one camera, can be joined into one layer. The design: `docs/research/M8-join-interfaces.md`.

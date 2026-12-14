@@ -94,7 +94,7 @@ def test_happy_path_the_constants_equal_the_shared_copy() -> None:
     }
 
 
-@pytest.mark.parametrize("job_type", ["usgs-import", "geotiff-import", "regeoref", "layer-join", "archive-series"])
+@pytest.mark.parametrize("job_type", ["sentinel-import", "usgs-import", "geotiff-import", "regeoref", "layer-join", "archive-series"])
 def test_happy_path_each_pipeline_job_type_weighs_its_steps_to_one(job_type: str) -> None:
     weights = contract.step_weights(job_type)
 

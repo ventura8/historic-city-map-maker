@@ -178,12 +178,19 @@ function thresholdOf(version: LayerVersionDoc, settings: ImagerySettings): numbe
 
 /** True when the version may be published without anyone's click. M16: a recalibration is first seen beside the current one, always. */
 function autoApproves(version: Rendered, settings: ImagerySettings): boolean {
+    if (version.origin === 'sentinel') {
+        return version.date !== undefined && version.layerId === `sentinel-2-${version.date}`;
+    }
     if (versionLayerRights(version) === undefined) {
         return false;
     }
     if (version.origin === 'archive') {
         return archiveApproves(version, settings);
     }
+    return autoApprovesFrame(version, settings);
+}
+
+function autoApprovesFrame(version: Rendered, settings: ImagerySettings): boolean {
     return settings.autoPublish && version.recalibration === undefined && evidenceWithin(version, settings.rmseThresholdM);
 }
 

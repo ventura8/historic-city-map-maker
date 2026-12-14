@@ -14,6 +14,7 @@ import type { Measure } from './telemetry.js';
 /** The callables that are a journey's step; the others (reads, Setup's checks) are not counted. */
 const MEASURED_ACTIONS: ReadonlySet<string> = new Set([
     'imagery.import',
+    'imagery.sentinelImport',
     'imagery.archiveImport',
     // Delete archive (2026-12-03), with `apiError.imagery.archiveInUse` when refused.
     'imagery.deleteArchive',

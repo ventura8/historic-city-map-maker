@@ -12,7 +12,7 @@ For USGS imports, use the harvest's city coverage and nominal ground sample dist
 For quarter sheets, score the seams along rows, along columns and around the cell in both directions from every corner. Keep row and column orders first for ties. Bucharest IPB 1:500 sheets 13B1 through 13B4 run clockwise from the northwest (lesson 905).
 For atlas seam crops, check each side independently. An inner grid line can span a sheet with streets beyond it. Keep those streets and trim only blank margin on an unframed side (lesson 906).
 
-For dated Sentinel-2 layers, score the city crop from same-day SCL tiles. The reference search can mix dates and cannot supply a historical layer. The import contract is in `docs/research/M30-sentinel.md`.
+For dated Sentinel-2 layers, score the city crop from same-day SCL tiles. The reference search can mix dates and cannot supply a historical layer. Reserve each city and year once. Use the chosen acquisition date for the published layer ID and the year for its credit. The import contract is in `docs/research/M30-sentinel.md`.
 
 ## Toolchain
 

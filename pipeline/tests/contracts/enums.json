@@ -70,6 +70,7 @@
             "tiles",
             "finalize"
         ],
+        "sentinel-import": ["warp", "export", "pyramid", "register", "guard", "upload", "publish", "tiles", "finalize"],
         "geotiff-import": [
             "inspect",
             "reference",
@@ -104,7 +105,7 @@
         "cancelled",
         "joined"
     ],
-    "VERSION_ORIGINS": ["usgs", "upload", "regeoref", "crop", "join", "archive"],
+    "VERSION_ORIGINS": ["usgs", "sentinel", "upload", "regeoref", "crop", "join", "archive"],
     "GEOREF_TRANSFORMS": ["affine", "poly2", "tps"],
     "MIN_GCPS": {
         "affine": 3,
@@ -314,6 +315,7 @@
         "apiError.imagery.noMatch",
         "apiError.imagery.noScan",
         "apiError.imagery.noSpread",
+        "apiError.imagery.noSummerScene",
         "apiError.imagery.notImproved",
         "apiError.imagery.notScanned",
         "apiError.imagery.originalMissing",

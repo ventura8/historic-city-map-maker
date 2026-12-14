@@ -147,6 +147,7 @@ function seenOf(doc: Stored<WorkerDoc>): WorkerSeen {
 
 /** The jobs the raster pipeline runs, whose place may be the computer or the cloud. */
 const PIPELINE_TYPES: ReadonlySet<JobDoc['type']> = new Set<JobDoc['type']>([
+    'sentinel-import',
     'usgs-import',
     'geotiff-import',
     'regeoref',

@@ -36,6 +36,7 @@ export function arrangeTiles(locale: UiLocale, error: JobItemPort['error']): Tem
 
 const TYPES: Readonly<Record<string, AdminContentKey>> = {
     'usgs-import': 'adminContent.jobs.type.usgsImport',
+    'sentinel-import': 'adminContent.jobs.type.sentinelImport',
     'geotiff-import': 'adminContent.jobs.type.geotiffImport',
     regeoref: 'adminContent.jobs.type.regeoref',
     republish: 'adminContent.jobs.type.republish',

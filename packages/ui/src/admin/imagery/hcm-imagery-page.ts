@@ -27,6 +27,7 @@ import { numberText } from './imagery-text.js';
 import { openOrderCount } from './orders/order-list.js';
 import { orderStyles } from './orders/order-styles.js';
 import { sceneDetail } from './scene-detail.js';
+import { sentinelYears } from './sentinel.js';
 import { findView } from './scene-list.js';
 import { SceneOrderHold } from './scene-order-hold.js';
 import { chunkLoader, chunkTemplate } from './orders/lazy-card.js';
@@ -52,7 +53,7 @@ function sourcesOff(context: ImageryContext, part: 'find' | 'archives'): Templat
 /** M28: Find, while the USGS frames or Landsat are among the sources. */
 function findOrOff(context: ImageryContext): TemplateResult {
     const { sources } = context.view;
-    return sources.usgs || sources.landsat ? findView(context) : sourcesOff(context, 'find');
+    return html`${sentinelYears(context)} ${sources.usgs || sources.landsat ? findView(context) : sourcesOff(context, 'find')}`;
 }
 
 /** The Upload view as a chunk of its own, fetched when its tab first opens (M8: room in the area's chunk for the join's plan). */

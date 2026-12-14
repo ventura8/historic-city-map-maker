@@ -101,6 +101,7 @@ export const en: Readonly<Record<AdminOpsKey, string>> = {
     'adminContent.jobs.filter.failed': 'Failed',
     'adminContent.jobs.filter.done': 'Finished',
     'adminContent.jobs.type.usgsImport': 'USGS import',
+    'adminContent.jobs.type.sentinelImport': 'Sentinel-2 import',
     'adminContent.jobs.type.geotiffImport': 'GeoTIFF import',
     'adminContent.jobs.type.regeoref': 'Georeferencing again',
     'adminContent.jobs.type.republish': 'Publishing again',

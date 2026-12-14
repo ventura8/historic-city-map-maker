@@ -42,6 +42,7 @@ from hcm_pipeline.placing.redraw_layout import layout_of, rebuilt_record
 from hcm_pipeline.placing.sheet_plan import SheetPlans
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.rasters import GTIFF_OPTIONS, warp_memory_mb
+from hcm_pipeline.sentinel.import_step import render as render_sentinel
 from hcm_pipeline.steps.common import city_window, gdal_step
 from hcm_pipeline.surface import write_heights
 
@@ -320,6 +321,11 @@ class WarpStep:
     name = "warp"
 
     def run(self, ctx: JobContext) -> StepResult:
+        if ctx.job.type == "sentinel-import":
+            return render_sentinel(ctx)
+        return self._warp_scan(ctx)
+
+    def _warp_scan(self, ctx: JobContext) -> StepResult:
         version = ctx.version
         if version.scan is None or version.georef is None:
             raise StepFailedError(Errors.NO_SCAN, "the version has no georeferenced scan")

@@ -8,6 +8,7 @@
  */
 export const ro = {
     // [section layers] owner: layers-settings; keys adminContent.layers.*
+    'adminContent.layers.sentinelImport': 'Importă Sentinel-2',
     'adminContent.layers.empty': 'Straturile istorice vin din Imagini istorice: importă acolo o scenă USGS sau încarcă un GeoTIFF.',
     'adminContent.layers.title': 'Straturi istorice',
     'adminContent.layers.listLabel': 'Lista straturilor',

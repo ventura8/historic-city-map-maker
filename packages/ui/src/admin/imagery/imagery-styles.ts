@@ -79,6 +79,7 @@ export const imageryStyles = [
         }
 
         /* t130/t131: the folded Cancelled versions and each row's Remove open from a full-size target. */
+        [data-sentinel-years] > summary,
         [data-cancelled-versions] > summary,
         .remove > summary {
             display: flex;

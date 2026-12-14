@@ -81,6 +81,7 @@ export const en: ApiMessages = {
     'apiError.imagery.processingFailed': 'The image could not be processed. Try again; if it fails again, open the job’s log.',
     'apiError.imagery.archiveCorrupt': 'The archive from USGS is damaged. Try again: it is downloaded again.',
     'apiError.imagery.downloadIncomplete': 'The download from USGS did not arrive whole. It is retried automatically.',
+    'apiError.imagery.noSummerScene': 'No clear summer image covers the whole city for {year}. Choose another year in Imagery.',
     'apiError.imagery.referenceUnavailable': 'The reference imagery (OpenStreetMap, Sentinel-2) is not available for this area right now.',
     'apiError.imagery.frameCoarse': 'The pixels are larger than 30 metres. Choose a more detailed frame.',
     'apiError.imagery.frameCoverage': 'The frame covers less than 20% of the city. Choose another frame.',

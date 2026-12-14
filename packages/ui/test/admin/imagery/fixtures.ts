@@ -336,6 +336,7 @@ export function imageryPage(
 ): Promise<Mounted<ImageryViewState, ImageryIntentsPort>> {
     const area = new FakeArea<ImageryViewState, ImageryIntentsPort>(state, {
         ...{
+            importSentinel: Promise.resolve('sentinel-2-2015'),
             importScene: Promise.resolve('job-new'),
             search: Promise.resolve(),
             approve: Promise.resolve(true),

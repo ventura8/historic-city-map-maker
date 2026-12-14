@@ -76,6 +76,7 @@ JOB_MACHINES: Final = ("fetch", "std", "xl")
 PUBLISH_STEPS: Final = ("guard", "upload", "publish", "tiles", "finalize")
 JOB_STEPS: Final[Mapping[str, tuple[str, ...]]] = {
     "usgs-import": ("fetch", "extract", "stitch", "locate", "reference", "georef", "warp", "export", "pyramid", "register", *PUBLISH_STEPS),
+    "sentinel-import": ("warp", "export", "pyramid", "register", *PUBLISH_STEPS),
     "geotiff-import": ("inspect", "reference", "georef", "warp", "export", "pyramid", "register", *PUBLISH_STEPS),
     "regeoref": ("georef", "warp", "export", "pyramid", "register", *PUBLISH_STEPS),
     "republish": PUBLISH_STEPS,
@@ -283,6 +284,7 @@ class Errors:
     PROCESSING_FAILED: Final = "apiError.imagery.processingFailed"
     ARCHIVE_CORRUPT: Final = "apiError.imagery.archiveCorrupt"
     DOWNLOAD_INCOMPLETE: Final = "apiError.imagery.downloadIncomplete"
+    NO_SUMMER_SCENE: Final = "apiError.imagery.noSummerScene"
     REFERENCE_UNAVAILABLE: Final = "apiError.imagery.referenceUnavailable"
     FRAME_COARSE: Final = "apiError.imagery.frameCoarse"
     FRAME_COVERAGE: Final = "apiError.imagery.frameCoverage"

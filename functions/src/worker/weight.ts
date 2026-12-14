@@ -17,6 +17,7 @@ export type JobWeight = 'light' | 'heavy';
 /** The job types that are heavy whatever their size. */
 const HEAVY_JOB_TYPES: ReadonlySet<JobDoc['type']> = new Set<JobDoc['type']>([
     'layer-join',
+    'sentinel-import',
     'usgs-import',
     'geotiff-import',
     'archive-series',

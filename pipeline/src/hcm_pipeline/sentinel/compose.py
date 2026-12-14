@@ -93,12 +93,16 @@ def _write(mosaic: Mosaic, bounds: Bounds, output: Path) -> None:
         cog.replace(output)
 
 
+class NoSummerSceneError(ValueError):
+    """No acquisition meets the city coverage and cloud limits for the selected year."""
+
+
 def historical_layer(http: httpx.Client, bounds: Bounds, year: int, output: Path) -> str:
     """Atomically write a publishable COG and return its UTC acquisition date."""
     days = search(http, bounds, year)
     candidates = (_score(day, days[day], bounds) for day in sorted(days))
     best = min((item for item in candidates if item is not None), key=lambda item: item.cloud, default=None)
     if best is None:
-        raise ValueError(f"No summer acquisition covers the city with less than 5% cloud in {year}")
+        raise NoSummerSceneError(f"No summer acquisition covers the city with less than 5% cloud in {year}")
     _write(best, bounds, output)
     return best.day

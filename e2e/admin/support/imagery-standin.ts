@@ -355,7 +355,14 @@ const STEPS: Readonly<Record<PipelineStep, (run: Run) => Promise<StepResult>>> =
         await run.writeVersion({ join: joinReportOf(run, checkpointRmse(run)) });
         return writeWarped(run, 'merge');
     },
-    warp: (run) => (isLandsat(run) ? composeLandsat(run) : writeWarped(run, 'warp')),
+    warp: async (run) => {
+        if (run.type === 'sentinel-import') {
+            const day = `${String(run.version['year'])}-07-12`;
+            const label = `Sentinel-2, ${day}`;
+            await run.writeVersion({ date: day, layerId: `sentinel-2-${day}`, label: { ro: label, en: label } });
+        }
+        return isLandsat(run) ? composeLandsat(run) : writeWarped(run, 'warp');
+    },
     // M20 (docs/research/M20-import-local.md §4): an archive series' originals checked, then placed by its class.
     gather: async (run) => {
         await run.stepEnded('gather', 'done');

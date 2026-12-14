@@ -7552,3 +7552,7 @@ not asked about.
 ## 279. The quality container gets 2 GiB of `/dev/shm` (2026-12-09) — APPLIED
 
 `scripts/ci/run-all-checks.sh` now passes `--shm-size 2g` to `docker run`. Chromium keeps its shared memory in `/dev/shm`. Docker's default of 64 MB is a known cause of "Target crashed" (Playwright's Docker guide), and the tour's 4K pages with several workers are its heaviest users. This keeps the tool working and relaxes no gate. A container gets its memory only when it uses it. Pre-approved edit class (keeps a tool working); docs/LESSONS.md 913.
+
+## 280. Direct npm tool runs get an 8 GiB Node heap ceiling (2026-12-13)
+
+The Sentinel-2 targeted check invokes `npx eslint` directly across workspaces. It exhausted Node's roughly 2 GiB default heap before reporting lint results. The project `.npmrc` sets the same 8192 MiB old-space ceiling used by `scripts/ci/lint-changed.sh` for npm-launched tools. Memory is allocated on demand.

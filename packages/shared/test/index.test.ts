@@ -490,6 +490,7 @@ const EXPORTS = {
         'imageryChooseResponseSchema',
         'imageryCropRequestSchema',
         'imageryCropResponseSchema',
+        'imagerySentinelRequestSchema',
         'imageryImportRequestSchema',
         'imageryImportResponseSchema',
         'imageryProbeRequestSchema',

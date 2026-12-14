@@ -6,6 +6,7 @@ import type { AdminLayersKey } from './ro.js';
  */
 export const en: Readonly<Record<AdminLayersKey, string>> = {
     // [section layers] owner: layers-settings; keys adminContent.layers.*
+    'adminContent.layers.sentinelImport': 'Import Sentinel-2',
     'adminContent.layers.empty': 'Historical layers arrive from Historical imagery: import a USGS scene or upload a GeoTIFF there.',
     'adminContent.layers.title': 'Historical layers',
     'adminContent.layers.listLabel': 'Layer list',

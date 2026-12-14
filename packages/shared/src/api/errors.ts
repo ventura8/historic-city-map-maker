@@ -140,6 +140,7 @@ export const API_ERRORS: Readonly<Record<ApiErrorCode, ApiErrorSpec>> = {
     'apiError.imagery.processingFailed': spec('internal'),
     'apiError.imagery.archiveCorrupt': spec('failed-precondition'),
     'apiError.imagery.downloadIncomplete': spec('unavailable'),
+    'apiError.imagery.noSummerScene': spec('failed-precondition'),
     'apiError.imagery.referenceUnavailable': spec('unavailable'),
     'apiError.imagery.frameCoarse': spec('failed-precondition'),
     'apiError.imagery.frameCoverage': spec('failed-precondition'),

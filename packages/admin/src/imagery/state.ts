@@ -124,6 +124,7 @@ export interface ImageryIntents {
     /** Try again after a listener's failure. */
     retry(): void;
     /** `imagery.import` of a free scene: the new version's id (the page opens it), or null when refused. `again`: an imported one, once more. */
+    importSentinel(year: number): Promise<string | null>;
     importScene(id: string, again?: boolean): Promise<string | null>;
     retryBrowse(id: string): void;
     /** M16: `acceptWorse`: the owner chose a recalibration not shown better. */

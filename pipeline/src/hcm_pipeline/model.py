@@ -397,8 +397,27 @@ class ArchiveSeriesParams:
         return cls(id_of(params, "archiveId"), id_of(params, "seriesId"))
 
 
-JobParams = UsgsImportParams | GeotiffImportParams | RegeorefParams | JoinParams | LayerTilesParams | ArchiveSeriesParams
+FIRST_SENTINEL_YEAR: Final = 2015
+
+
+@dataclass(frozen=True)
+class SentinelImportParams:
+    year: int
+
+    @classmethod
+    def of(cls, params: Mapping[str, object]) -> SentinelImportParams:
+        _strict(params, frozenset({"year"}))
+        year = params.get("year")
+        if not isinstance(year, int) or year < FIRST_SENTINEL_YEAR:
+            raise DocumentError("Sentinel-2 requires a year from 2015")
+        return cls(year)
+
+
+JobParams = (
+    SentinelImportParams | UsgsImportParams | GeotiffImportParams | RegeorefParams | JoinParams | LayerTilesParams | ArchiveSeriesParams
+)
 _PARAMS: Final[Mapping[str, Callable[[Mapping[str, object]], JobParams]]] = {
+    "sentinel-import": SentinelImportParams.of,
     "usgs-import": UsgsImportParams.of,
     "geotiff-import": GeotiffImportParams.of,
     "regeoref": RegeorefParams.of,

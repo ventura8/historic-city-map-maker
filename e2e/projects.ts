@@ -378,6 +378,7 @@ const IMAGERY_PUBLISH_SPECS = [
     'specs/imagery/join.spec.ts',
     // M25: Landsat from Find to the published layer, and the tick's own import.
     'specs/imagery/landsat.spec.ts',
+    'specs/imagery/sentinel.spec.ts',
 ];
 const PIPELINE_SPECS = ['specs/imagery/pipeline.spec.ts', 'specs/imagery/worker-run.spec.ts', 'specs/imagery/join-pipeline.spec.ts'];
 

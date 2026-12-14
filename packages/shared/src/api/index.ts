@@ -200,6 +200,7 @@ export {
     imageryMakeLiveResponseSchema,
     imageryCropRequestSchema,
     imageryCropResponseSchema,
+    imagerySentinelRequestSchema,
     imageryImportRequestSchema,
     imageryImportResponseSchema,
     imageryJoinRequestSchema,
