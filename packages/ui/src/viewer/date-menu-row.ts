@@ -126,7 +126,7 @@ export const dateRowStyles = css`
         block-size: 18px;
         padding: 0;
         border: 2px solid var(--md-sys-color-on-surface-variant);
-        border-radius: 2px;
+        border-radius: calc(var(--md-sys-shape-corner-extra-small) / 2);
         background: transparent;
         color: var(--md-sys-color-on-primary);
         cursor: pointer;

@@ -12,7 +12,7 @@ export interface FabMenuItem {
     /** Already localized. */
     readonly label: string;
     readonly icon: string;
-    /** An item that is on or off (`menuitemcheckbox` with `aria-checked`, a 3 px ring while on); absent: an action. */
+    /** An item that is on or off (`menuitemcheckbox` with `aria-checked`, selected container and check icon while on); absent: an action. */
     readonly checked?: boolean;
 }
 
@@ -123,13 +123,14 @@ export class HcmFabMenu extends LitElement {
                 }
             }
 
-            /* A switch that is on wears a ring in its text colour (ButtonText under forced colours, as its edge). */
+            /* A switch that is on uses the M3 selected container role (primary / on-primary) and a leading check icon. */
             .item[aria-checked='true'] {
-                border: 3px solid;
+                background: var(--md-sys-color-primary);
+                color: var(--md-sys-color-on-primary);
             }
 
             :host([open]) .fab {
-                border-radius: 28px;
+                border-radius: var(--md-sys-shape-corner-extra-large);
                 background: var(--md-sys-color-primary);
                 color: var(--md-sys-color-on-primary);
 
@@ -140,6 +141,12 @@ export class HcmFabMenu extends LitElement {
                 .item,
                 .fab {
                     border: 1px solid ButtonText;
+                }
+
+                .item[aria-checked='true'] {
+                    border-color: Highlight;
+                    background: Highlight;
+                    color: HighlightText;
                 }
             }
         `,
@@ -202,7 +209,7 @@ export class HcmFabMenu extends LitElement {
                             this.choose(item.value);
                         }}
                     >
-                        <hcm-icon name=${item.icon}></hcm-icon><span>${item.label}</span>
+                        <hcm-icon name=${item.checked === true ? 'check' : item.icon}></hcm-icon><span>${item.label}</span>
                     </button>`,
             )}
         </div>`;

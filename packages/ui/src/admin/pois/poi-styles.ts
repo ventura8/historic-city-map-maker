@@ -78,7 +78,7 @@ export const poiStyles = [
             block-size: 18px;
             margin: 0;
             border: 2px solid var(--md-sys-color-on-surface-variant, CanvasText);
-            border-radius: 2px;
+            border-radius: calc(var(--md-sys-shape-corner-extra-small) / 2);
             appearance: none;
             cursor: pointer;
         }

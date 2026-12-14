@@ -228,7 +228,7 @@ export const georefStyles = [
         .use input {
             inline-size: 18px;
             block-size: 18px;
-            border-radius: 2px;
+            border-radius: calc(var(--md-sys-shape-corner-extra-small) / 2);
         }
 
         .transforms input::after,

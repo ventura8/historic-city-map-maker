@@ -100,7 +100,7 @@ class HcmTilePreview extends LitElement {
 
             .bar {
                 block-size: 8px;
-                border-radius: 4px;
+                border-radius: var(--md-sys-shape-corner-extra-small);
                 background: var(--md-sys-color-surface-container-highest, GrayText);
             }
 
@@ -108,7 +108,7 @@ class HcmTilePreview extends LitElement {
                 display: block;
                 inline-size: var(--share);
                 block-size: 100%;
-                border-radius: 4px;
+                border-radius: var(--md-sys-shape-corner-extra-small);
                 background: var(--md-sys-color-error, Mark);
             }
 

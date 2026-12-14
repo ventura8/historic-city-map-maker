@@ -334,7 +334,7 @@ export const viewerStyles = [
         .skeleton .shimmer {
             inline-size: min(320px, 70cqi);
             block-size: 12px;
-            border-radius: 6px;
+            border-radius: var(--md-sys-shape-corner-small);
             background: linear-gradient(
                 90deg,
                 var(--md-sys-color-surface-container-high),

@@ -205,10 +205,13 @@ describe('<hcm-fab-menu>: an item that is on or off', () => {
         const off = shadowPart(element, '[role="menuitemcheckbox"]');
         const action = shadowPart(element, '[role="menuitem"]');
         expect(off.getAttribute('aria-checked')).toBe('false');
-        expect(getComputedStyle(off).borderTopWidth).toBe(getComputedStyle(action).borderTopWidth);
+        expect(off.querySelector('hcm-icon')?.getAttribute('name')).toBe('my_location');
+        expect(getComputedStyle(off).backgroundColor).toBe(getComputedStyle(action).backgroundColor);
         element.items = [{ value: 'locate', label: 'Arată-mi locația', icon: 'my_location', checked: true }, ...ITEMS];
         await element.updateComplete;
-        expect(getComputedStyle(off).borderTopWidth).toBe('3px');
+        expect(off.querySelector('hcm-icon')?.getAttribute('name')).toBe('check');
+        expect(getComputedStyle(off).backgroundColor).not.toBe(getComputedStyle(action).backgroundColor);
+        expect(getComputedStyle(off).borderTopWidth).toBe('0px');
         expect(getComputedStyle(action).borderTopWidth).toBe('0px');
     });
 });
