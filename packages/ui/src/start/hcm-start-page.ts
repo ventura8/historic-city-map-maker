@@ -7,6 +7,7 @@ import { directionOf, familyLanguage, translateStart, type UiLocale, type StartK
 import { trackFunnel } from '@hcm/shared/funnels';
 import { LitElement, html, nothing, type TemplateResult } from 'lit';
 
+import { radioStyles } from '../components/radio-styles.js';
 import { defineHcmImageryCensus } from '../census/hcm-imagery-census.js';
 import { defineOnce } from '../components/internal.js';
 import { applyTheme } from '../theme/apply.js';
@@ -84,7 +85,7 @@ const valueOf = (event: Event): string => (event.target as HTMLInputElement).val
 
 export class HcmStartPage extends LitElement {
     static override readonly properties = { port: { attribute: false } };
-    static override readonly styles = [startHostStyles, startStyles];
+    static override readonly styles = [radioStyles, startHostStyles, startStyles];
 
     declare port: StartPagePort | undefined;
     #unsubscribe: (() => void) | null = null;

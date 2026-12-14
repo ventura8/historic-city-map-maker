@@ -12,13 +12,13 @@ async function control(properties: Partial<HcmPhotosControl> = {}): Promise<HcmP
     return mountElement<HcmPhotosControl>(HCM_PHOTOS_CONTROL_TAG, { locale: 'en', ...properties });
 }
 
-/** The radios of the popover's segmented button `name` (`scope` or `window`). */
+/** The radios of the popover's group `name` (`scope` or `window`). */
 function radios(element: HcmPhotosControl, name: string): HTMLElement[] {
-    return shadowQueryAll(shadowQuery(element, `hcm-segmented-button.${name}`), '[role="radio"]');
+    return shadowQueryAll(element, `input[name=${name}]`);
 }
 
 function checked(radio: HTMLElement | undefined): boolean {
-    return radio?.getAttribute('aria-checked') === 'true';
+    return radio instanceof HTMLInputElement && radio.checked;
 }
 
 describe('<hcm-photos-control> (design B)', () => {
@@ -54,7 +54,7 @@ describe('<hcm-photos-control> (design B)', () => {
         await element.updateComplete;
 
         expect(chevron.getAttribute('aria-expanded')).toBe('true');
-        expect(shadowQueryAll(element, 'hcm-segmented-button')).toHaveLength(2);
+        expect(shadowQueryAll(element, '[role=radiogroup]')).toHaveLength(2);
         expect(checked(radios(element, 'scope')[0])).toBe(true);
         expect(checked(radios(element, 'window')[1])).toBe(true);
         radios(element, 'scope')[1]?.click();

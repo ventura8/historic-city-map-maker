@@ -201,23 +201,6 @@ export const startStyles = css`
         min-block-size: 48px;
     }
 
-    .choice input {
-        appearance: none;
-        box-sizing: border-box;
-        flex: none;
-        inline-size: 48px;
-        block-size: 48px;
-        margin: 0;
-        border: 2px solid var(--line);
-        border-radius: 50%;
-        background: var(--surface);
-    }
-
-    .choice input:checked {
-        border-color: var(--primary);
-        background: radial-gradient(circle, var(--primary) 0 30%, var(--surface) 35%);
-    }
-
     .steps {
         list-style: none;
         padding: 0;

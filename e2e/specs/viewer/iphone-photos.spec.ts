@@ -84,7 +84,14 @@ test(
         await control.getByRole('button', { name: t(lang, 'photosScope.options'), exact: true }).tap();
         const all = control.getByRole('radio', { name: t(lang, 'photosScope.all'), exact: true });
         await expect(all).toBeChecked();
-        expect((await all.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(48);
+        expect(
+            (
+                await control
+                    .locator('label')
+                    .filter({ hasText: t(lang, 'photosScope.all') })
+                    .boundingBox()
+            )?.height ?? 0,
+        ).toBeGreaterThanOrEqual(48);
         await control.getByRole('radio', { name: t(lang, 'photosScope.years', { years: '5' }), exact: true }).tap();
         await expect.poll(() => hashParam(page, 'near')).toBe('5');
         await control.getByRole('radio', { name: t(lang, 'photosScope.all'), exact: true }).tap();

@@ -124,13 +124,6 @@ export const fieldStyles = css`
         align-items: center;
         min-block-size: 48px;
     }
-
-    .radio {
-        inline-size: 20px;
-        block-size: 20px;
-        margin: 0;
-        accent-color: var(--md-sys-color-primary);
-    }
 `;
 
 /** Rows of a value with a copy button. */

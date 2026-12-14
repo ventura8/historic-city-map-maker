@@ -10,6 +10,7 @@
 import { PHOTO_YEAR_WINDOW, PHOTOS_NEAR_WINDOWS, PHOTOS_OVERLAY_ID, translate, DEFAULT_LOCALE, type ViewerLocale } from '@hcm/shared';
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 
+import { radioStyles } from '../components/radio-styles.js';
 import { EMPTY } from './empty.js';
 import { visuallyHidden } from '../components/styles.js';
 import { baseStyles } from './shared-styles.js';
@@ -36,6 +37,7 @@ export class HcmPhotosControl extends LitElement {
 
     static override readonly styles = [
         baseStyles,
+        radioStyles,
         visuallyHidden,
         css`
             :host {
@@ -85,8 +87,6 @@ export class HcmPhotosControl extends LitElement {
             }
 
             .popover {
-                --hcm-control-size: 48px;
-
                 display: flex;
                 flex-direction: column;
                 gap: var(--hcm-space-small);
@@ -96,6 +96,19 @@ export class HcmPhotosControl extends LitElement {
                 background: var(--md-sys-color-surface-container-high);
                 color: var(--md-sys-color-on-surface);
                 box-shadow: var(--md-sys-elevation-level2);
+            }
+
+            [role='radiogroup'] {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0 16px;
+            }
+
+            .popover label {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                min-block-size: 48px;
             }
 
             .popover p {
@@ -175,41 +188,33 @@ export class HcmPhotosControl extends LitElement {
         return html`<span class="badge" role="img" aria-label=${label} title=${label}><hcm-icon name="event"></hcm-icon></span>`;
     }
 
-    /** Two kit segmented buttons (radio groups with 48 px targets): the scope, then the window of years. */
+    #choice(group: string, label: string, checked: boolean, near: number | null): TemplateResult {
+        return html`<label>
+            <input
+                type="radio"
+                name=${group}
+                .checked=${checked}
+                @click=${() => {
+                    this.#setNear(near);
+                }}
+            />
+            ${label}
+        </label>`;
+    }
+
     #popover(): TemplateResult {
         const window = this.near ?? PHOTO_YEAR_WINDOW;
-        const scopes = [
-            { value: 'all', label: translate(this.locale, 'photosScope.all') },
-            { value: 'near', label: translate(this.locale, 'photosScope.near') },
-        ];
-        const windows = PHOTOS_NEAR_WINDOWS.map((years) => ({
-            value: String(years),
-            label: translate(this.locale, 'photosScope.years', { years: String(years) }),
-        }));
-        const onScope = (event: CustomEvent<{ readonly value: string }>): void => {
-            event.stopPropagation();
-            this.#setNear(event.detail.value === 'all' ? null : window);
-        };
-        const onWindow = (event: CustomEvent<{ readonly value: string }>): void => {
-            event.stopPropagation();
-            this.#setNear(Number(event.detail.value));
-        };
         return html`<div id="photos-scope" class="popover" @keydown=${this.#onPopoverKey}>
-            <hcm-segmented-button
-                class="scope"
-                .label=${translate(this.locale, 'photosScope.options')}
-                .options=${scopes}
-                .value=${this.near === null ? 'all' : 'near'}
-                @hcm-change=${onScope}
-            ></hcm-segmented-button>
+            <div role="radiogroup" aria-label=${translate(this.locale, 'photosScope.options')}>
+                ${this.#choice('scope', translate(this.locale, 'photosScope.all'), this.near === null, null)}
+                ${this.#choice('scope', translate(this.locale, 'photosScope.near'), this.near !== null, window)}
+            </div>
             <p id="photos-window">${translate(this.locale, 'photosScope.window')}</p>
-            <hcm-segmented-button
-                class="window"
-                .label=${translate(this.locale, 'photosScope.window')}
-                .options=${windows}
-                .value=${String(window)}
-                @hcm-change=${onWindow}
-            ></hcm-segmented-button>
+            <div role="radiogroup" aria-labelledby="photos-window">
+                ${PHOTOS_NEAR_WINDOWS.map((years) =>
+                    this.#choice('window', translate(this.locale, 'photosScope.years', { years: String(years) }), years === window, years),
+                )}
+            </div>
             ${this.#opacitySlider()}
         </div>`;
     }
@@ -310,8 +315,7 @@ export class HcmPhotosControl extends LitElement {
     #show(): void {
         this.open = true;
         void this.updateComplete.then(() => {
-            const scope = this.renderRoot.querySelector('hcm-segmented-button.scope');
-            scope?.shadowRoot?.querySelector<HTMLElement>("[aria-checked='true']")?.focus();
+            this.renderRoot.querySelector<HTMLInputElement>('input[name=scope]:checked')?.focus();
         });
     }
 }

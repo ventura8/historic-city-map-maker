@@ -1945,6 +1945,16 @@
             "notes": "The owner, 2026-11-15, design B. packages/ui/src/viewer/hcm-photos-control.ts, hcm-layer-panel.ts, timeline-extra-styles.ts (near-year); packages/engine/src/core/store.ts (setPhotosNear), map-specs.ts (photosScope); packages/shared/src/url/hash.ts (near=). Tests: e2e/specs/viewer/iphone-photos.spec.ts (project fn-webkit-iphone15); packages/ui/test/viewer/hcm-photos-control.test.ts; packages/engine/test/core/store-photos-near.test.ts."
         },
         {
+            "id": "S-V04-BAD-PIXEL-RADIOS",
+            "behaviour": "V04",
+            "area": "viewer",
+            "path": "bad",
+            "title": "Photos choices retain the dark theme on Pixel Chrome",
+            "asserts": "The Photos popover is dark. A tap moves the primary ring and dot to Selected year and restores the outline on All.",
+            "tier": "e2e-viewer",
+            "status": "exists"
+        },
+        {
             "id": "S-V04-BAD-IPHONE-PHOTOS-ALL",
             "behaviour": "V04",
             "area": "viewer",

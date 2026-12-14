@@ -76,54 +76,6 @@ export const settingsStyles = css`
         min-block-size: 48px;
     }
 
-    /* Drawn radios: a 2 px ring with 3:1 against the surface, the dot in primary when chosen (the label is the target). */
-    .choice input {
-        position: relative;
-        display: grid;
-        place-content: center;
-        box-sizing: border-box;
-        inline-size: 20px;
-        block-size: 20px;
-        margin: 0;
-        border: 2px solid var(--md-sys-color-on-surface-variant, CanvasText);
-        border-radius: var(--md-sys-shape-corner-full, 50%);
-        appearance: none;
-        cursor: pointer;
-    }
-
-    /* The whole 48 px square around the radio takes the pointer (M3 touch target), as the label does. */
-    .choice input::after {
-        position: absolute;
-        inset: 50% auto auto 50%;
-        inline-size: 48px;
-        block-size: 48px;
-        content: '';
-        transform: translate(-50%, -50%);
-    }
-
-    .choice input:checked {
-        border-color: var(--md-sys-color-primary, Highlight);
-    }
-
-    .choice input:checked::before {
-        inline-size: 10px;
-        block-size: 10px;
-        border-radius: var(--md-sys-shape-corner-full, 50%);
-        background: var(--md-sys-color-primary, Highlight);
-        content: '';
-    }
-
-    @media (forced-colors: active) {
-        .choice input:checked {
-            border-color: Highlight;
-        }
-
-        .choice input:checked::before {
-            background: Highlight;
-            forced-color-adjust: none;
-        }
-    }
-
     .credits {
         display: flex;
         flex-direction: column;

@@ -10,6 +10,7 @@
 import type { UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
+import { radioStyles } from '../../components/radio-styles.js';
 import { MAPBOX_GL_CSS_URL } from '../../map/mapbox-loader.js';
 
 import type { AdminRouteIdPort } from '../admin-port.js';
@@ -92,7 +93,7 @@ const RENDERERS: Readonly<Record<Exclude<SettingsSectionPort, 'categories'>, (co
 export class HcmSettingsPage extends AreaPage<SettingsViewState, SettingsIntentsPort> {
     static override readonly properties = { ...AreaPage.properties, announcement: { state: true }, mapCss: { attribute: false } };
 
-    static override readonly styles = [...layersStyles, settingsStyles, publicAddressStyles];
+    static override readonly styles = [radioStyles, ...layersStyles, settingsStyles, publicAddressStyles];
 
     protected readonly route: AdminRouteIdPort = 'settings';
     declare announcement: string;

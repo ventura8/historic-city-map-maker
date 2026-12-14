@@ -8,6 +8,7 @@
  */
 import { html, type TemplateResult } from 'lit';
 
+import { radioStyles } from '../../components/radio-styles.js';
 import { defineHcmButton } from '../../components/button.js';
 import { defineHcmIcon } from '../../components/icon.js';
 import { defineOnce } from '../../components/internal.js';
@@ -25,7 +26,7 @@ const HCM_SETUP_BILLING_TAG = 'hcm-setup-billing';
 const NO_ACCOUNT: ReadonlySet<string> = new Set(['adminSetup.billing.noAccount', 'adminSetup.billing.waitTimeout']);
 
 export class HcmSetupBilling extends SetupBody {
-    static override readonly styles = [setupTextStyles, fieldStyles, linkButtonStyles, visuallyHidden];
+    static override readonly styles = [radioStyles, setupTextStyles, fieldStyles, linkButtonStyles, visuallyHidden];
 
     protected override renderBody(state: SetupViewState): TemplateResult {
         const amount = formatMoney(this.locale, state.billing.amount, state.billing.currency);

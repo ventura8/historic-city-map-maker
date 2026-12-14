@@ -108,6 +108,7 @@ function project(tier: Tier, name: string, testMatch: string | string[], use: Us
 
 /** Globs relative to the project's test folder (`specs` unless the project says otherwise). */
 const SPECS = ['viewer/**/*.spec.ts', 'starter-kit/**/*.spec.ts'];
+const PIXEL_RADIO_SPEC = 'viewer/pixel-radios.spec.ts';
 const NO_WEBGL_SPEC = 'viewer/no-webgl.spec.ts';
 /** The owner's iPhone (2026-11-15): Safari's taps on the menu's and the Layers panel's X, and Back to the photo list (V75), in WebKit only. */
 const IPHONE_SPECS = ['viewer/iphone-sheet.spec.ts', 'viewer/iphone-photo-back.spec.ts', 'viewer/iphone-photos.spec.ts'];
@@ -182,7 +183,9 @@ function functionalProjects(tier: 'fn' | 'repeat'): E2eProject[] {
     const variants = FUNCTIONAL_VARIANTS.filter((variant) => variant.tier === tier);
     const projects = variants.map(({ name, use, everySpec }) =>
         project(tier, name, SPECS, use, {
-            testIgnore: everySpec ? [NO_WEBGL_SPEC, ...IPHONE_SPECS] : [NO_WEBGL_SPEC, ...IPHONE_SPECS, ...ONE_PROJECT_SPECS],
+            testIgnore: everySpec
+                ? [NO_WEBGL_SPEC, PIXEL_RADIO_SPEC, ...IPHONE_SPECS]
+                : [NO_WEBGL_SPEC, PIXEL_RADIO_SPEC, ...IPHONE_SPECS, ...ONE_PROJECT_SPECS],
             timeout: SCENARIO_TIMEOUT_MS,
         }),
     );
@@ -190,6 +193,13 @@ function functionalProjects(tier: 'fn' | 'repeat'): E2eProject[] {
         return projects;
     }
     return projects.concat(
+        project(
+            'fn',
+            'fn-pixel-dark',
+            PIXEL_RADIO_SPEC,
+            { ...chromium('c360', 'ro', [...GL_ARGS, FORCE_DARK]), ...devices['Pixel 7'], colorScheme: 'dark' },
+            { timeout: SCENARIO_TIMEOUT_MS },
+        ),
         // WebKit as an iPhone 15 (touch, 393 x 659, Safari's user agent): the menu's and the Layers panel's X on every push.
         project(
             'fn',

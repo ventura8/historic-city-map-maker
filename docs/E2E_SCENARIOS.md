@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 227 | 2543 | 1117 | 1426 | 2477 | 66 | 671 |
+| 227 | 2544 | 1117 | 1427 | 2478 | 66 | 672 |
 
 ## Viewer
 
@@ -107,6 +107,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-V04-BAD-PHONE-NO-YEAR-NO-BUTTON` | V04 | bad | On a phone no year, or a year without photos, shows no button; a wide window keeps the text chip | at 390x844 at today (the year is null) there is no chip dock and no button; back at today after a year with photos the button is gone; the same year at 1024x768 shows the text chip under a mouse (the icon button in a touch project) | e2e-viewer | exists | `e2e/specs/viewer/timeline.spec.ts` |
 | `S-V04-BAD-PICTURES-MARK-ON-LAYER-YEAR` | V04 | bad | A year with a layer carries no picture-only mark | a layer year (1980) and today -> no mark and no 'only pictures' in the slider's value text | e2e-viewer | exists | `e2e/specs/viewer/timeline-pictures.spec.ts` |
 | `S-V04-BAD-PILL-HIDES-NO-LABEL` | V04 | bad | The selected year's pill hides no other year's label | with the owner's twelve stops (1966 … 1984, today) at 320x568, 375x812 and 915x412, at every selected stop no other stop's label box meets the pill's box | e2e-viewer | exists | `e2e/specs/viewer/timeline-orientation.spec.ts` |
+| `S-V04-BAD-PIXEL-RADIOS` | V04 | bad | Photos choices retain the dark theme on Pixel Chrome | The Photos popover is dark. A tap moves the primary ring and dot to Selected year and restores the outline on All. | e2e-viewer | exists | `e2e/specs/viewer/pixel-radios.spec.ts` |
 | `S-V04-BAD-SCROLL-HINT-FITS` | V04 | bad | A timeline whose years fit, or that rests as its pill, shows no scroll buttons | the fixture's few years at 1440x900 -> density roomy and no .edge button; 63 stops at 360x800 with the card idle -> the pill (collapsed) and no .edge button | e2e-viewer | exists | `e2e/specs/viewer/timeline-scroll-hint.spec.ts` |
 | `S-V04-BAD-START-AT-YEAR-EDGE` | V04 | bad | A year at the far end opens in view at its edge, never a blank card or today | with layers=e2e-1924 (the first year) at 1440x900 and 360x800 -> the 1924 stop is inside the card (it cannot be centred) and the button naming today at the other edge is visible | e2e-viewer | exists | `e2e/specs/viewer/timeline-scroll-hint.spec.ts` |
 | `S-V04-BAD-TIMELINE-UNDER-PANE` | V04 | bad | With the Layers pane docked the lying timeline spans the narrower map, never under the pane | at 1440x900 with Layers docked the timeline still runs gutter to the menu column of the narrower map pane and does not overlap the docked pane | e2e-viewer | exists | `e2e/specs/viewer/timeline.spec.ts` |

@@ -5,12 +5,14 @@
  */
 import { css } from 'lit';
 
+import { radioStyles } from '../../components/radio-styles.js';
 import { visuallyHidden } from '../../components/styles.js';
 import { editingStyles } from '../editing/editing-styles.js';
 import { areaPanelStyles } from './map-area-panel.js';
 
 export const georefStyles = [
     ...editingStyles,
+    radioStyles,
     areaPanelStyles,
     visuallyHidden,
     css`
@@ -207,31 +209,22 @@ export const georefStyles = [
             min-block-size: 48px;
         }
 
-        /* The transform's radios and the fit's checkboxes drawn like the kit's: a 2 px border that reads against the
-           page (a native one reached 1:1, CR-M3-35 i), and the 48 px square around each takes the pointer. */
-        .transforms input,
+        /* The fit checkbox shares the radio's 48 px target and uses a square tick. */
         .use input {
             position: relative;
             display: grid;
             flex: none;
             place-content: center;
             box-sizing: border-box;
-            inline-size: 20px;
-            block-size: 20px;
+            inline-size: 18px;
+            block-size: 18px;
             margin: 0;
             border: 2px solid var(--md-sys-color-on-surface-variant, CanvasText);
-            border-radius: var(--md-sys-shape-corner-full, 50%);
+            border-radius: calc(var(--md-sys-shape-corner-extra-small) / 2);
             appearance: none;
             cursor: pointer;
         }
 
-        .use input {
-            inline-size: 18px;
-            block-size: 18px;
-            border-radius: calc(var(--md-sys-shape-corner-extra-small) / 2);
-        }
-
-        .transforms input::after,
         .use input::after {
             position: absolute;
             inset: 50% auto auto 50%;
@@ -241,20 +234,8 @@ export const georefStyles = [
             transform: translate(-50%, -50%);
         }
 
-        .transforms input:checked,
         .use input:checked {
             border-color: var(--md-sys-color-primary, Highlight);
-        }
-
-        .transforms input:checked::before {
-            inline-size: 10px;
-            block-size: 10px;
-            border-radius: var(--md-sys-shape-corner-full, 50%);
-            background: var(--md-sys-color-primary, Highlight);
-            content: '';
-        }
-
-        .use input:checked {
             background: var(--md-sys-color-primary, Highlight);
         }
 
@@ -266,25 +247,21 @@ export const georefStyles = [
             content: '';
         }
 
-        .transforms input:disabled,
         .use input:disabled {
             border-color: color-mix(in srgb, var(--md-sys-color-on-surface, CanvasText) 38%, transparent);
             cursor: default;
         }
 
-        .transforms input:focus-visible,
         .use input:focus-visible {
             outline: var(--md-sys-state-focus-indicator-thickness, 3px) solid var(--md-sys-color-secondary, Highlight);
             outline-offset: 2px;
         }
 
         @media (forced-colors: active) {
-            .transforms input:checked,
             .use input:checked {
                 border-color: Highlight;
             }
 
-            .transforms input:checked::before,
             .use input:checked::before {
                 background: Highlight;
                 forced-color-adjust: none;
