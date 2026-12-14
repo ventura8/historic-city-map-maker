@@ -4,13 +4,13 @@
  * result so the viewer flies the map there and opens it. The input is an ARIA combobox: its options take no focus and hold
  * no button (axe's nested-interactive, the tour of 2026-11-29), the arrows move `aria-activedescendant` over them and a
  * click or Enter picks one. Results wrap rather than clip at 320 px and are 48 px tall; the clear button is a 48 px target
- * beside the field.
+ * inside the trailing end of the search pill.
  */
 import { DEFAULT_LOCALE, translate, type Manifest, type ViewerLocale } from '@hcm/shared';
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 
 import { defineOnce } from '../components/internal.js';
-import { focusRing, stateLayer } from '../components/styles.js';
+import { focusRing } from '../components/styles.js';
 import { EMPTY } from './empty.js';
 import { baseStyles } from './shared-styles.js';
 import { searchManifest, type SearchResult } from './viewer-search.js';
@@ -40,7 +40,6 @@ export class HcmSearch extends LitElement {
     static override readonly styles = [
         baseStyles,
         focusRing,
-        stateLayer,
         css`
             :host {
                 display: block;
@@ -51,64 +50,52 @@ export class HcmSearch extends LitElement {
                 position: relative;
             }
 
-            /*
-             * The input is the pill itself, its outline the field's boundary at 3:1 or more against its surface (WCAG 1.4.11;
-             * lesson 804: a borderless input inside a filled pill reached 1:1, and over the map the pill's own edge cannot be
-             * measured). The search icon sits over its start; the clear button, a 48 px target, beside its end: over the input
-             * it hid the field's own points (the tour's occlusion check, 2026-11-29).
-             */
+            /* The outline bounds the whole control over the map. Separate flex items keep the clear target off the text. */
             .field {
-                position: relative;
                 display: flex;
-                gap: 4px;
+                box-sizing: border-box;
                 align-items: center;
+                gap: 8px;
+                block-size: 56px;
+                padding-inline: 16px 3px;
+                border: 1px solid var(--md-sys-color-outline);
+                border-radius: var(--md-sys-shape-corner-full);
+                background: var(--md-sys-color-surface-container-high);
+                box-shadow: var(--md-sys-elevation-level2);
             }
 
-            .field > hcm-icon {
-                position: absolute;
-                inset-block-start: 50%;
-                inset-inline-start: 12px;
-                translate: 0 -50%;
+            .field > label {
+                display: flex;
+                flex: none;
                 color: var(--md-sys-color-on-surface-variant);
-                pointer-events: none;
+            }
+
+            .field > hcm-icon-button {
+                --hcm-control-size: 48px;
+                flex: none;
             }
 
             input {
                 box-sizing: border-box;
-                flex: 1 1 auto;
+                flex: 1;
                 min-inline-size: 0;
-                min-block-size: 48px;
+                block-size: 48px;
                 margin: 0;
-                padding-block: 0;
-                padding-inline: 44px 16px;
-                border: 1px solid var(--md-sys-color-outline);
-                border-radius: var(--md-sys-shape-corner-full);
-                background: var(--md-sys-color-surface-container-high);
-                box-shadow: var(--md-sys-elevation-level2);
+                padding-inline: 0 8px;
+                border: none;
+                background: transparent;
                 color: var(--md-sys-color-on-surface);
                 font: inherit;
-                font-size: var(--md-sys-typescale-body-medium-size, 14px);
-                line-height: 1.4;
+                font-size: var(--md-sys-typescale-body-large-size, 16px);
+                line-height: var(--md-sys-typescale-body-large-line-height, 24px);
+            }
+
+            input::-webkit-search-cancel-button {
+                appearance: none;
             }
 
             input::placeholder {
                 color: var(--md-sys-color-on-surface-variant);
-            }
-
-            .clear {
-                position: relative;
-                display: inline-grid;
-                place-items: center;
-                flex: none;
-                inline-size: 48px;
-                block-size: 48px;
-                padding: 0;
-                border: 1px solid var(--md-sys-color-outline);
-                border-radius: var(--md-sys-shape-corner-full);
-                background: var(--md-sys-color-surface-container-high);
-                color: var(--md-sys-color-on-surface-variant);
-                box-shadow: var(--md-sys-elevation-level2);
-                cursor: pointer;
             }
 
             .results {
@@ -345,8 +332,9 @@ export class HcmSearch extends LitElement {
         const label = translate(this.locale, 'search.label');
         return html`<div class="box">
             <div class="field">
-                <hcm-icon name="search"></hcm-icon>
+                <label for="query"><hcm-icon name="search"></hcm-icon></label>
                 <input
+                    id="query"
                     type="search"
                     role="combobox"
                     autocomplete="off"
@@ -363,14 +351,11 @@ export class HcmSearch extends LitElement {
                 ${
                     this.query === ''
                         ? nothing
-                        : html`<button
-                              type="button"
-                              class="clear"
-                              aria-label=${translate(this.locale, 'search.clear')}
+                        : html`<hcm-icon-button
+                              icon="close"
+                              label=${translate(this.locale, 'search.clear')}
                               @click=${this.#onClear}
-                          >
-                              <hcm-icon name="close"></hcm-icon>
-                          </button>`
+                          ></hcm-icon-button>`
                 }
             </div>
             ${this.open ? this.#renderList(results) : nothing}

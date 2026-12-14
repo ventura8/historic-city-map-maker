@@ -658,6 +658,8 @@ A release is a tag `vX.Y.Z` of this repository ([releases/README.md](releases/RE
 
 ## Search
 
+The viewer search bar is a 56 px pill. Typing reveals a trailing Clear button inside the bar. Clearing returns focus to the input.
+
 The viewer includes a floating search box (`<hcm-search>`, `packages/ui/src/viewer/hcm-search.ts`, `packages/ui/src/viewer/viewer-search.ts`, scenario V78, `e2e/specs/viewer/search.spec.ts`) that searches the already-loaded static manifest immediately. After three characters and a 300 ms pause, Mapbox's Search Box forward search also searches the city bounds (points of interest such as museums, churches and palaces beside addresses, streets, places and neighbourhoods) in the viewer language using the city’s public token. Current places appear below historical matches. Picking one flies there and marks it for five seconds. Editing the query cancels the previous lookup. A lookup failure leaves historical matches available.
 
 - Matches places, POIs, disappeared streets, photos and stories by title across both Romanian (`ro`) and English (`en`), diacritics-insensitively, ranking prefix matches ahead of substring matches.

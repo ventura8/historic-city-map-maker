@@ -191,6 +191,8 @@ test(
         await expect(searchListbox(page, lang)).toHaveCount(0);
         await expect(clear).toBeVisible();
 
+        await expect(clear).toHaveCSS('width', '48px');
+        await expect(clear).toHaveCSS('height', '48px');
         await clear.click();
         await expect(input).toHaveValue('');
         await expect(input).toHaveAttribute(ARIA_EXPANDED, 'false');

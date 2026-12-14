@@ -109,3 +109,5 @@ export function defineHcmExample(registry: CustomElementRegistry = customElement
 For pointer tests on a moving sheet handle, wait for the Lit update and the panel’s Web Animations promises before aiming each click (lesson 830).
 
 The viewer’s Photos options use the kit’s 8 px gap between labels and controls, 12 px between groups and 16 px horizontal insets. Keep touch targets at least 48 px across and tall.
+
+Keep the viewer search input and its 48 px clear target in separate flex items inside the same 56 px pill so the target cannot cover query text.

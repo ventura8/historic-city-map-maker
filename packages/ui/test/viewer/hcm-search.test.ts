@@ -133,12 +133,14 @@ describe('<hcm-search>', () => {
 
     it('badPath_unmatchedQueryShowsEmptyMessageAndClearResets', async () => {
         const el = await mountSearch(testManifest(), 'en');
-        await typeQuery(el, 'zzzz-unknown-place');
+        const input = await typeQuery(el, 'zzzz-unknown-place');
         expect(shadowQuery(el, '.empty').textContent).toContain('No matches found');
 
-        const clear = shadowQuery(el, 'button.clear');
-        const box = clear.getBoundingClientRect();
-        expect([box.width, box.height], 'a 48 px target').toEqual([48, 48]);
+        const field = shadowQuery(el, '.field').getBoundingClientRect();
+        const clear = shadowQuery(el, '.field > hcm-icon-button[icon="close"]');
+        expect(field.height).toBe(56);
+        expect(getComputedStyle(input).fontSize).toBe('16px');
+        expect(input.getBoundingClientRect().right).toBeLessThan(clear.getBoundingClientRect().left);
         clear.click();
         await el.updateComplete;
         expect(el.query).toBe('');
