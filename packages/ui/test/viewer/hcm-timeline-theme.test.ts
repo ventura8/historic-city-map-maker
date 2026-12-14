@@ -6,9 +6,10 @@ import { VIEWER_BASELINE } from '../../src/viewer/viewer-baseline.js';
 import { mountElement, shadowQuery, shadowQueryAll } from './doubles.js';
 
 /**
- * The timeline's chips follow the theme (the owner's Android in dark, 2026-11-13: the year chips were light): the year chip,
- * the pill and the badge are dark in the dark theme and light in the light one, each painted with its theme roles, never
- * with M3's inverse surface, `primary` or `error`, whose dark-theme tones are light.
+ * The timeline's chips follow the theme (the owner's Android in dark, 2026-11-13: the year chips were light): the year chip
+ * and the pill are dark in the dark theme and light in the light one, each painted with its theme roles, never with M3's
+ * inverse surface or `primary`, whose dark-theme tones are light. The multi-date badge uses M3's `error` / `on-error`
+ * badge roles in both themes.
  */
 
 /** Six stops, 1964 to 1968 and today, roomy in a 420 px card; 1964 has two dates (a badge). */
@@ -73,8 +74,10 @@ async function showTip(element: HcmTimeline): Promise<void> {
 const CHIPS = [
     { name: 'year chip', selector: '.tip', background: 'surface-container-highest', text: 'on-surface' },
     { name: 'pill', selector: '.thumb', background: 'primary-container', text: 'on-primary-container' },
-    { name: 'badge', selector: '.thumb .badge', background: 'error-container', text: 'on-error-container' },
 ] as const;
+
+/** All themed badges and chips on the timeline, including M3's `error` / `on-error` multi-date badge. */
+const THEMED_PARTS = [...CHIPS, { name: 'badge', selector: '.thumb .badge', background: 'error', text: 'on-error' }] as const;
 
 describe('<hcm-timeline> chips in the light and the dark theme', () => {
     afterEach(() => {
@@ -87,11 +90,11 @@ describe('<hcm-timeline> chips in the light and the dark theme', () => {
             await showTip(element);
             const tokens = VIEWER_BASELINE[mode];
 
-            for (const chip of CHIPS) {
-                const style = getComputedStyle(shadowQuery(element, chip.selector));
-                expect(style.backgroundColor, `${chip.name} in ${mode}`).toBe(rgb(tokens[`--md-sys-color-${chip.background}`]));
-                expect(style.color, `${chip.name} in ${mode}`).toBe(rgb(tokens[`--md-sys-color-${chip.text}`]));
-                expect(contrast(style.backgroundColor, style.color), `${chip.name}: AA text`).toBeGreaterThanOrEqual(4.5);
+            for (const part of THEMED_PARTS) {
+                const style = getComputedStyle(shadowQuery(element, part.selector));
+                expect(style.backgroundColor, `${part.name} in ${mode}`).toBe(rgb(tokens[`--md-sys-color-${part.background}`]));
+                expect(style.color, `${part.name} in ${mode}`).toBe(rgb(tokens[`--md-sys-color-${part.text}`]));
+                expect(contrast(style.backgroundColor, style.color), `${part.name}: AA text`).toBeGreaterThanOrEqual(4.5);
             }
         });
     }

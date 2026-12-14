@@ -17,9 +17,9 @@
  * standing or on a compact window (the owner, 2026-11-14: "bigger year labels"); the selected one is the pill.
  * A year with several dates has a badge on its point (V13); on a phone, idle, the card collapses to its pill (V12).
  * The year chip (`.tip`) is a chip outside the scroller, so the card's mask never clips it. Every chip (the year chip, the
- * pill, the badge) takes theme roles that are light in the light theme and dark in the dark one: a container role on its
- * own role's text, never `primary`, `error` or the inverse surface, whose dark-theme tones are light (lesson 'chips in the
- * dark'); nothing relies on the browser's darkening of the page.
+ * pill) takes theme roles that are light in the light theme and dark in the dark one: a container role on its own role's
+ * text, never `primary` or the inverse surface, whose dark-theme tones are light (lesson 'chips in the dark'); the badge
+ * uses M3's `error` / `on-error` badge roles; nothing relies on the browser's darkening of the page.
  */
 import { css } from 'lit';
 
@@ -35,8 +35,6 @@ export const timelineStyles = [
     visuallyHidden,
     css`
         :host {
-            --hcm-timeline-spring: cubic-bezier(0.42, 1.67, 0.21, 0.9);
-
             /* What centres a stop or the thumb on its place: right to left, inline-start is the right edge. */
             --hcm-x: -50%;
 
@@ -151,7 +149,7 @@ export const timelineStyles = [
             inset-inline: 0;
             inset-block-start: 22px;
             block-size: 4px;
-            border-radius: 2px;
+            border-radius: var(--md-sys-shape-corner-full, 9999px);
             background: var(--md-sys-color-secondary-container, GrayText);
         }
 
@@ -159,7 +157,8 @@ export const timelineStyles = [
             inset-inline-end: auto;
             inline-size: var(--hcm-position);
             background: var(--md-sys-color-primary, Highlight);
-            transition: inline-size 350ms var(--hcm-timeline-spring);
+            transition: inline-size var(--md-sys-motion-spring-fast-spatial-duration, 350ms)
+                var(--md-sys-motion-spring-fast-spatial-easing, cubic-bezier(0.42, 1.67, 0.21, 0.9));
         }
 
         :host([orientation='vertical']) .rail,
@@ -187,8 +186,8 @@ export const timelineStyles = [
 
             /* The label's row begins below the pill (4 to 44 px) and the rail, not beside them (no tick holds it down). */
             padding-block-start: 28px;
-            font-size: 13px;
-            line-height: 16px;
+            font-size: var(--md-sys-typescale-label-medium-size, 0.75rem);
+            line-height: var(--md-sys-typescale-label-medium-line-height, 1rem);
             color: var(--md-sys-color-on-surface-variant, GrayText);
             white-space: nowrap;
         }
@@ -227,9 +226,10 @@ export const timelineStyles = [
             border-radius: var(--md-sys-shape-corner-full, 9999px);
             background: var(--md-sys-color-primary-container, Canvas);
             color: var(--md-sys-color-on-primary-container, CanvasText);
-            font-weight: 600;
+            font-weight: var(--md-sys-typescale-emphasized-label-large-weight, 700);
             cursor: grab;
-            transition: 350ms var(--hcm-timeline-spring);
+            transition: var(--md-sys-motion-spring-fast-spatial-duration, 350ms)
+                var(--md-sys-motion-spring-fast-spatial-easing, cubic-bezier(0.42, 1.67, 0.21, 0.9));
             transition-property: inset-inline-start, inset-block-end, border-radius, transform;
 
             /* The thumb drags under a finger also where the card scrolls. */
@@ -270,11 +270,11 @@ export const timelineStyles = [
             min-inline-size: 16px;
             block-size: 16px;
             padding-inline: 4px;
-            border-radius: 8px;
-            background: var(--md-sys-color-error-container, Mark);
-            color: var(--md-sys-color-on-error-container, MarkText);
-            font-size: 11px;
-            font-weight: 600;
+            border-radius: var(--md-sys-shape-corner-full, 9999px);
+            background: var(--md-sys-color-error, Mark);
+            color: var(--md-sys-color-on-error, MarkText);
+            font-size: var(--md-sys-typescale-label-small-size, 0.6875rem);
+            font-weight: var(--md-sys-typescale-emphasized-label-small-weight, 700);
             line-height: 1;
             visibility: visible;
 
