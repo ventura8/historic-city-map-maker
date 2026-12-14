@@ -3,12 +3,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { defineHcmButton } from '../../src/components/button.js';
 import { defineHcmChip } from '../../src/components/chip.js';
+import { defineHcmFab } from '../../src/components/fab.js';
 import { defineHcmIconButton } from '../../src/components/icon-button.js';
 import { defineHcmSegmentedButton } from '../../src/components/segmented-button.js';
 import { cleanup, fixture, part, shadowPart } from '../helpers.js';
 
 defineHcmButton();
 defineHcmChip();
+defineHcmFab();
 defineHcmIconButton();
 defineHcmSegmentedButton();
 
@@ -31,6 +33,7 @@ function ringPoints(control: DOMRect): { inside: [number, number][]; beyond: [nu
 }
 
 const CONTROLS: readonly [string, TemplateResult][] = [
+    ['hcm-fab', html`<hcm-fab size="small" icon="layers" label="Layers"></hcm-fab>`],
     ['hcm-icon-button', html`<hcm-icon-button icon="close" label="Close"></hcm-icon-button>`],
     ['hcm-button', html`<hcm-button>Retry</hcm-button>`],
     ['hcm-chip', html`<hcm-chip label="1945"></hcm-chip>`],

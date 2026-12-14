@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 
 import { defineHcmIcon } from './icon.js';
 import { defineOnce } from './internal.js';
-import { baseStyles, focusRing, stateLayer, typeStyles } from './styles.js';
+import { baseStyles, focusRing, stateLayer, touchTarget, typeStyles } from './styles.js';
 
 export const HCM_FAB_TAG = 'hcm-fab';
 
@@ -27,6 +27,7 @@ export class HcmFab extends LitElement {
         baseStyles,
         focusRing,
         stateLayer,
+        touchTarget,
         typeStyles,
         css`
             :host {
@@ -94,7 +95,7 @@ export class HcmFab extends LitElement {
     }
 
     override render(): TemplateResult {
-        return html`<button class="interactive label-large" part="button" aria-label=${this.extended ? nothing : this.label}>
+        return html`<button class="interactive touch-target label-large" part="button" aria-label=${this.extended ? nothing : this.label}>
             <hcm-icon name=${this.icon}></hcm-icon>${this.extended ? html`<span>${this.label}</span>` : nothing}
         </button>`;
     }
