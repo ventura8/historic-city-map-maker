@@ -83,6 +83,8 @@ interface Listed {
     readonly pois: ReadonlySet<string>;
     /** M27: the listed layers, which a place's `sourceLayer` must name. */
     readonly layers: ReadonlySet<string>;
+    /** The listed POI categories, which a merged place's `extraCategories` must name. */
+    readonly poiCategories: ReadonlySet<string>;
 }
 
 /** One listed document: its id and its manifest entry (its references are the ones the manifest still lists). */
@@ -258,6 +260,7 @@ function poiEntry(poi: PoiDoc, id: string, listed: Listed): unknown {
     return {
         id,
         category: poi.category,
+        extraCategories: stillListed(poi.extraCategories, listed.poiCategories),
         geometry: geometryFromDoc(poi.geometry),
         title: poi.title,
         currentName: poi.currentName,
@@ -345,6 +348,7 @@ function draft(content: CityContent, city: unknown, lists: Lists, links: Manifes
         photos: new Set([...ids('photos'), ...ids('unplaced')]),
         pois: new Set(ids('pois')),
         layers: new Set(ids('layers')),
+        poiCategories: new Set(ids('poiCategories')),
     };
     const entries = (key: ListKey) => lists[key].map((item) => item.entry(listed));
     return {

@@ -43,6 +43,8 @@ export const ro = {
     'adminContent.pois.section.photos': 'Fotografii',
     'adminContent.pois.section.publishing': 'Publicare',
     'adminContent.pois.field.category': 'Categorie',
+    'adminContent.pois.field.extraCategories': 'Categorii suplimentare',
+    'adminContent.pois.field.removeExtraCategory': 'Elimină categoria {category}',
     'adminContent.pois.field.titleRo': 'Titlu (română)',
     'adminContent.pois.field.titleEn': 'Titlu (engleză, opțional)',
     'adminContent.pois.field.descriptionRo': 'Descriere (română, opțională)',

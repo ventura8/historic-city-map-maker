@@ -290,11 +290,12 @@ function planOpacity({ overlays, planId }: ViewerState): number {
 }
 
 function photoSheet(view: ViewerView, ready: Ready, placement: Placement, handlers: ViewerHandlers): TemplateResult {
-    const { photo, poi, category, thumbnail } = selectionOf(ready.state, ready.manifest);
+    const { photo, poi, category, extraCategories, thumbnail } = selectionOf(ready.state, ready.manifest);
     return html`<hcm-photo-sheet
         .photo=${photo}
         .poi=${poi}
         .category=${category}
+        .extraCategories=${extraCategories}
         .thumbnail=${thumbnail}
         .planId=${ready.state.planId}
         .planOpacity=${planOpacity(ready.state)}

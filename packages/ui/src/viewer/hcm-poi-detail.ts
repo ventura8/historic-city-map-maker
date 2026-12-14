@@ -11,10 +11,8 @@ import {
     DEFAULT_LOCALE,
     isFeaturedPoi,
     localized,
-    categoryLabel,
     placeMedia,
     placeMediaKinds,
-    poiIcon,
     shownLanguage,
     translate,
     type Layer,
@@ -28,11 +26,11 @@ import {
 } from '@hcm/shared';
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 
-import { cssProperties } from '../components/css-properties.js';
 import { EMPTY } from './empty.js';
 import { externalLink, renderMarkdown } from './markdown.js';
 import { creditLine } from './photo-rights.js';
 import { opacitySlider } from './timeline-opacity-card.js';
+import { renderCategory, renderExtraCategories } from './poi-category.js';
 import { placeFacts } from './poi-facts.js';
 import { planItems } from './place-plans.js';
 import { resolveAssetUrl } from './services.js';
@@ -41,9 +39,6 @@ import { baseStyles, detailStyles } from './shared-styles.js';
 import { localizedText, placeYearsText } from './text.js';
 
 export const HCM_POI_DETAIL_TAG = 'hcm-poi-detail';
-
-/** Category colours come from the manifest (`#rrggbb`, schema-checked); anything else is ignored. */
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 /** M17 §12: the viewer-internal event asking to show a place's map (switched on, at its year, fitted). */
 /** Takes the place's plan off the map (the store's `toggleOverlay` of the plan, off). */
@@ -64,6 +59,7 @@ export class HcmPoiDetail extends LitElement {
     static override readonly properties = {
         poi: { attribute: false },
         category: { attribute: false },
+        extraCategories: { attribute: false },
         thumbnail: { attribute: false },
         planId: { attribute: false },
         planOpacity: { attribute: false },
@@ -88,6 +84,19 @@ export class HcmPoiDetail extends LitElement {
                 display: flex;
                 align-items: center;
                 gap: 8px;
+            }
+
+            .extra-categories {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin: 0;
+                padding: 0;
+                list-style: none;
+            }
+
+            .details .extra-categories li + li {
+                margin-block-start: 0;
             }
 
             .swatch {
@@ -162,6 +171,8 @@ export class HcmPoiDetail extends LitElement {
 
     declare poi: Poi | null;
     declare category: PoiCategory | null;
+    /** Additional categories merged in from duplicate places. */
+    declare extraCategories: readonly PoiCategory[];
     /** M31: a Wikipedia article's free thumbnail (relative to the manifest), shown above its text; null for none. */
     declare thumbnail: string | null;
     /** The place plan shown on the map from this card, if any, and its opacity (0-1). */
@@ -184,6 +195,7 @@ export class HcmPoiDetail extends LitElement {
         super();
         this.poi = null;
         this.category = null;
+        this.extraCategories = [];
         this.thumbnail = null;
         this.planOpacity = 1;
         this.layers = [];
@@ -220,8 +232,8 @@ export class HcmPoiDetail extends LitElement {
         const years = placeYearsText(poi, this.locale);
         return html`<div class="details" ?data-featured=${isFeaturedPoi(poi)}>
             <hcm-favorite-star row kind="poi" item-id=${poi.id} .locale=${this.locale}></hcm-favorite-star>
-            ${this.#category()} ${this.#thumbnail()} ${this.#currentName(poi)}
-            ${years === null ? nothing : html`<p class="years">${years}</p>`}
+            ${renderCategory(this.category, this.locale)} ${renderExtraCategories(this.extraCategories, this.locale)} ${this.#thumbnail()}
+            ${this.#currentName(poi)} ${years === null ? nothing : html`<p class="years">${years}</p>`}
             ${
                 poi.description === undefined
                     ? nothing
@@ -232,18 +244,6 @@ export class HcmPoiDetail extends LitElement {
             ${fallbackNote(poi.title, this.locale)} ${creditLine(poi.credit, this.locale)} ${this.#facts(poi)} ${this.#sources(poi)}
             ${this.#links(poi)} ${this.#media(poi)}
         </div>`;
-    }
-
-    #category(): TemplateResult {
-        const category = this.category;
-        if (category === null) {
-            return EMPTY;
-        }
-        const color = HEX_COLOR.test(category.color) ? { '--hcm-poi-color': category.color } : {};
-        return html`<p class="category">
-            <span class="swatch" ${cssProperties(color)}><hcm-icon .name=${poiIcon(category.icon)}></hcm-icon></span>
-            <span>${translate(this.locale, 'poi.category', { category: categoryLabel(category, this.locale) })}</span>
-        </p>`;
     }
 
     /** M17 §13: the place's facts; a related place fires `hcm-poi-select`. */

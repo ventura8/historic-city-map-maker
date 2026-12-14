@@ -52,4 +52,17 @@ describe('selectionOf', () => {
             selectionOf({ sheet: 'poi', selectedPoiId: 'wikipedia-ro-1', selectedPhotoId: null, locale: 'ro' }, MANIFEST).poi,
         ).toBeNull();
     });
+
+    it('happyPath_extraCategoriesResolveKnownCategoriesAndSkipPrimaryOrUnknown', () => {
+        const own = MANIFEST.pois?.[0];
+        const second = MANIFEST.poiCategories?.find((candidate) => candidate.id !== own?.category);
+        if (own === undefined || second === undefined) {
+            throw new Error('fixture');
+        }
+        const merged = { ...own, extraCategories: [second.id, own.category, 'unknown-cat'] };
+        const manifest = { ...MANIFEST, pois: [merged] };
+        const selection = selectionOf({ ...BASE, selectedPoiId: merged.id }, manifest);
+
+        expect(selection.extraCategories.map((candidate) => candidate.id)).toEqual([second.id]);
+    });
 });

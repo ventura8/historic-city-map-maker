@@ -363,3 +363,34 @@ describe('<hcm-poi-detail> the plan button (2026-12-09)', () => {
         await expect.element(button).toHaveAttribute('aria-pressed', 'false');
     });
 });
+
+describe('<hcm-poi-detail> extraCategories', () => {
+    beforeAll(() => {
+        defineKitDoubles();
+        defineHcmPoiDetail();
+    });
+
+    afterEach(() => {
+        document.body.replaceChildren();
+    });
+
+    it('happyPath_rendersExtraCategoriesWithSwatchesAndLabels', async () => {
+        const place = poi('casa-uranus');
+        const primary = category(place.category);
+        const extra = (MANIFEST.poiCategories ?? []).find((candidate) => candidate.id !== primary.id);
+        if (extra === undefined) {
+            throw new Error('fixture');
+        }
+        const element = await detail({ poi: place, category: primary, extraCategories: [extra], locale: 'en' });
+
+        expect(shadowQueryAll(element, '.extra-categories li')).toHaveLength(1);
+        expect(shadowText(element)).toContain(extra.label.en);
+    });
+
+    it('badPath_omitsExtraCategoriesListWhenEmpty', async () => {
+        const place = poi('casa-uranus');
+        const element = await detail({ poi: place, category: category(place.category), extraCategories: [], locale: 'en' });
+
+        expect(shadowQueryAll(element, '.extra-categories')).toHaveLength(0);
+    });
+});

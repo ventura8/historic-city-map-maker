@@ -41,6 +41,8 @@ export const en: Readonly<Record<AdminPoisKey, string>> = {
     'adminContent.pois.section.photos': 'Photos',
     'adminContent.pois.section.publishing': 'Publishing',
     'adminContent.pois.field.category': 'Category',
+    'adminContent.pois.field.extraCategories': 'Additional categories',
+    'adminContent.pois.field.removeExtraCategory': 'Remove category {category}',
     'adminContent.pois.field.titleRo': 'Title (Romanian)',
     'adminContent.pois.field.titleEn': 'Title (English, optional)',
     'adminContent.pois.field.descriptionRo': 'Description (Romanian, optional)',

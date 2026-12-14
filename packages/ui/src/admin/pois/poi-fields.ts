@@ -142,7 +142,12 @@ export function categoryField(context: FieldContext, choice: CategoryChoice): Te
             aria-invalid=${invalid}
             aria-describedby=${describedBy}
             @change=${(event: Event) => {
-                context.edit({ category: inputOf(event) });
+                const category = inputOf(event);
+                const extras = context.value.extraCategories?.filter((id) => id !== category);
+                context.edit({
+                    category,
+                    ...(extras === undefined ? {} : { extraCategories: extras.length > 0 ? extras : undefined }),
+                });
             }}
         >
             ${categories.map(

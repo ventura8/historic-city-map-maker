@@ -541,6 +541,7 @@ At most 50 categories.
 | --- | --- | --- |
 | `id` | string | unique |
 | `category` | string | the id of one of `poiCategories` |
+| `extraCategories` | string[] (optional) | additional category ids retained by a merge, in order and limited to published categories |
 | `geometry` | GeoJSON | `Point`, `LineString` (2 positions or more) or `Polygon` (closed rings of 4 positions or more, at most 20 rings); `[lng, lat]` positions only (no altitude, no `bbox`); at most 500 positions per geometry; every position within the city bounds plus 0.5° |
 | `title`, `description?` | `{ro, en?}` | at most 200 and 5,000 characters; `description` is Markdown subset |
 | `yearStart?`, `yearEnd?` | integer | 1500 to 2100; either may be absent (an open end), never `yearEnd` before `yearStart` |

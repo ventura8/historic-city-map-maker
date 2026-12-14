@@ -90,6 +90,7 @@ export class HcmPhotoSheet extends LitElement {
         photo: { attribute: false },
         poi: { attribute: false },
         category: { attribute: false },
+        extraCategories: { attribute: false },
         thumbnail: { attribute: false },
         planId: { attribute: false },
         planOpacity: { attribute: false },
@@ -157,6 +158,8 @@ export class HcmPhotoSheet extends LitElement {
     declare photo: Photo | null;
     declare poi: Poi | null;
     declare category: PoiCategory | null;
+    /** Additional categories merged in from duplicate places. */
+    declare extraCategories: readonly PoiCategory[];
     /** M31: a Wikipedia article's free thumbnail (relative to the manifest), or null. */
     declare thumbnail: string | null;
     /** The place plan shown on the map from this card, if any, and its opacity (0-1). */
@@ -191,6 +194,7 @@ export class HcmPhotoSheet extends LitElement {
         this.photo = null;
         this.poi = null;
         this.category = null;
+        this.extraCategories = [];
         this.thumbnail = null;
         this.planOpacity = 1;
         this.layers = [];
@@ -240,6 +244,7 @@ export class HcmPhotoSheet extends LitElement {
             return html`<hcm-poi-detail
                     .poi=${this.poi}
                     .category=${this.category}
+                    .extraCategories=${this.extraCategories}
                     .thumbnail=${this.thumbnail}
                     .planId=${this.planId}
                     .planOpacity=${this.planOpacity}

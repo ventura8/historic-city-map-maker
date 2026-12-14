@@ -29316,10 +29316,10 @@
             "area": "admin",
             "path": "happy",
             "title": "Saving a place with a similar name within 50 m warns and merges into the existing place",
-            "asserts": "saving a place whose name matches or closely resembles another place within 50 m opens the duplicate dialog with Open the other place and Merge into it; merging moves photos and media placeIds, keeps both categories via extraCategories, and removes the duplicate",
+            "asserts": "saving a place whose name matches or closely resembles another place within 50 m opens the duplicate dialog with Open the other place and Merge into it; merging moves photos and media placeIds, keeps both categories via extraCategories (published in the manifest and shown in the viewer place detail and admin place editor), and removes the duplicate",
             "tier": "e2e-admin",
             "status": "exists",
-            "notes": "Tests: e2e/admin/specs/pois/duplicate.spec.ts; packages/admin/test/pois/duplicates.test.ts, packages/admin/test/pois/merge.test.ts."
+            "notes": "Tests: e2e/admin/specs/pois/duplicate.spec.ts; packages/admin/test/pois/duplicates.test.ts, packages/admin/test/pois/merge.test.ts, functions/test/publish/extra-categories.test.ts, functions/test/publish/fields.test.ts, packages/ui/test/viewer/hcm-poi-detail.test.ts, packages/ui/test/viewer/viewer-selection.test.ts, packages/ui/test/admin/pois/poi-editor.test.ts."
         },
         {
             "id": "S-A242-BAD-DUPLICATE-SAVE-ANYWAY",

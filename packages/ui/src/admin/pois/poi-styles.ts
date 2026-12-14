@@ -290,6 +290,42 @@ export const poiStyles = [
             padding: 0;
             list-style: none;
         }
+
+        .extra-categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .extra-category {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding-inline-start: 12px;
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-sys-shape-corner-small, 8px);
+            background: var(--md-sys-color-surface-container-low);
+        }
+
+        .remove-extra {
+            display: inline-grid;
+            place-items: center;
+            min-inline-size: 48px;
+            min-block-size: 48px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+        }
+
+        .remove-extra:disabled {
+            opacity: 0.38;
+            cursor: default;
+        }
     `,
     mapBesideStyles,
 ];

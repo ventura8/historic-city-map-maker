@@ -113,4 +113,8 @@ describe('needsManifestBuild: M13', () => {
     it('happyPath_aCreditChangesTheManifest', () => {
         expect(needsManifestBuild('poi', { ...photo, credit: 'a' }, { ...photo, credit: 'b' })).toBe(true);
     });
+
+    it('happyPath_extraCategoriesChangesTheManifest', () => {
+        expect(needsManifestBuild('poi', { ...photo }, { ...photo, extraCategories: ['markets'] })).toBe(true);
+    });
 });

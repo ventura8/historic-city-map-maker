@@ -550,3 +550,31 @@ describe("<hcm-poi-editor>: the place's photo order (M17 §12)", () => {
         expect(deep(element, '.chosen li:last-child .move-down').hasAttribute('disabled')).toBe(true);
     });
 });
+
+describe('<hcm-poi-editor>: merged extraCategories', () => {
+    beforeAll(defineAll);
+    afterEach(cleanup);
+
+    it('happyPath_showsExtraCategoriesAndRemovesOne', async () => {
+        const { element, store } = await mounted(
+            editor({ draft: draft({ value: { ...VALUE, extraCategories: ['eq-1977', 'unknown-id'] } }) }),
+        );
+
+        expect(deepAll(element, '.extra-categories li')).toHaveLength(2);
+        expect(deepText(element)).toContain('Additional categories');
+        expect(deepText(element)).toContain('unknown-id');
+
+        deep(element, '.extra-categories li:first-child .remove-extra').click();
+        expect(asked(store, 'edit')).toEqual(['edit {"extraCategories":["unknown-id"]}']);
+    });
+
+    it('badPath_omitsExtraCategoriesWhenEmptyAndDisablesRemovalWhenReadOnly', async () => {
+        const { element } = await mounted(editor({ draft: draft({ value: { ...VALUE } }) }));
+        expect(deepAll(element, '.extra-categories')).toEqual([]);
+
+        const readonly = await mounted(editor({ draft: draft({ value: { ...VALUE, extraCategories: ['eq-1977'] } }) }));
+        readonly.element.readOnly = true;
+        await updated(readonly.element);
+        expect(deep(readonly.element, '.remove-extra').hasAttribute('disabled')).toBe(true);
+    });
+});

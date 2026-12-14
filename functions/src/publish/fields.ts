@@ -84,6 +84,7 @@ export const MANIFEST_FIELDS: Readonly<Record<HistoryEntity, readonly string[]>>
     ],
     poi: [
         'category',
+        'extraCategories',
         'geometry',
         'title',
         'description',

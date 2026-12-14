@@ -56,6 +56,9 @@ test(
         const kept = await content.document('pois/hala');
         expect(kept?.['category']).toBe('monuments');
         expect(kept?.['extraCategories']).toEqual(['markets']);
+        await page.goto(content.address(lang, 'pois/hala', { map: false }));
+        const extras = page.getByRole('group', { name: poisText(lang, 'adminContent.pois.field.extraCategories') });
+        await expect(extras.getByRole('listitem')).toContainText({ ro: 'Piețe', en: 'Markets' }[lang]);
     },
 );
 
@@ -72,6 +75,7 @@ test(
         const other = await content.document('pois/hala');
         expect(other?.['title']).toEqual({ ro: 'Hala Matache' });
         expect(other).not.toHaveProperty('extraCategories');
+        await expect(page.getByRole('group', { name: poisText(lang, 'adminContent.pois.field.extraCategories') })).toHaveCount(0);
     },
 );
 

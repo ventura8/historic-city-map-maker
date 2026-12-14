@@ -20,6 +20,8 @@ export interface Selection {
     readonly photo: Photo | null;
     readonly poi: Poi | null;
     readonly category: PoiCategory | null;
+    /** Additional categories merged in from duplicate places. */
+    readonly extraCategories: readonly PoiCategory[];
     /** M31: the article's thumbnail path, relative to the manifest; null otherwise. */
     readonly thumbnail: string | null;
 }
@@ -28,6 +30,17 @@ type SelectionState = Pick<ViewerState, 'sheet' | 'selectedPoiId' | 'selectedPho
 
 function categoryOf(manifest: Manifest, poi: Poi | null): PoiCategory | null {
     return poi === null ? null : ((manifest.poiCategories ?? []).find((candidate) => candidate.id === poi.category) ?? null);
+}
+
+function extraCategoriesOf(manifest: Manifest, poi: Poi | null): readonly PoiCategory[] {
+    if (poi?.extraCategories === undefined || poi.extraCategories.length === 0) {
+        return [];
+    }
+    const byId = new Map((manifest.poiCategories ?? []).map((candidate) => [candidate.id, candidate]));
+    return poi.extraCategories.flatMap((id) => {
+        const found = byId.get(id);
+        return found === undefined || found.id === poi.category ? [] : [found];
+    });
 }
 
 function ownPlace(manifest: Manifest, poiId: string | null): Poi | undefined {
@@ -52,5 +65,5 @@ function placeOf(state: SelectionState, manifest: Manifest): { readonly poi: Poi
 export function selectionOf(state: SelectionState, manifest: Manifest): Selection {
     const { poi, thumbnail } = state.sheet === 'poi' ? placeOf(state, manifest) : { poi: null, thumbnail: null };
     const photo = manifest.photos.find((candidate) => candidate.id === state.selectedPhotoId) ?? null;
-    return { photo, poi, category: categoryOf(manifest, poi), thumbnail };
+    return { photo, poi, category: categoryOf(manifest, poi), extraCategories: extraCategoriesOf(manifest, poi), thumbnail };
 }

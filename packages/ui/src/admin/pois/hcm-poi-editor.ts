@@ -19,6 +19,7 @@ import type { DrawToolPort } from '../map/hcm-draw-toolbar.js';
 import { EMPTY } from '../shell/empty.js';
 import type { PlacePickPort } from '../editing/place-pick-port.js';
 import { factsFields, featuredField } from './poi-facts-fields.js';
+import { extraCategoriesField } from './poi-extra-categories.js';
 import {
     categoryField,
     descriptionFields,
@@ -155,7 +156,8 @@ export class HcmPoiEditor extends LitElement {
             </fieldset>
             <fieldset>
                 <legend>${poiText(this.locale, 'adminContent.pois.section.texts')}</legend>
-                ${categoryField(this.#context(draft), this.#categoryChoice())} ${titleFields(this.#context(draft))}
+                ${categoryField(this.#context(draft), this.#categoryChoice())}
+                ${extraCategoriesField(this.#context(draft), this.categories)} ${titleFields(this.#context(draft))}
                 ${this.#assists(draft.value, 'title')} ${descriptionFields(this.#context(draft))}
                 ${this.#assists(draft.value, 'description')}
             </fieldset>
