@@ -178,6 +178,9 @@ for (const width of [320, 360]) {
             await chooseMenuItem(page, 'ro', t('ro', 'settings.title'));
             await expect(page.getByRole('dialog', { name: t('ro', 'settings.title') })).toBeVisible();
 
+            const light = page.getByRole('radio', { name: t('ro', 'theme.light'), exact: true });
+            const theme = page.getByRole('radiogroup').filter({ has: light });
+            await expect(theme).toHaveCSS('gap', '2px');
             const facts = await page.evaluate(aboutFacts);
             expect(facts.overflow).toBe(0);
             expect(facts.themeIcons, 'only the check mark of the chosen theme').toBeLessThanOrEqual(1);

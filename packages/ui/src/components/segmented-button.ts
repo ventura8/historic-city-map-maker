@@ -27,7 +27,7 @@ function segmentsOf(options: readonly SegmentOption[] | undefined): string {
 }
 
 /**
- * An M3 single-select segmented button, with radio-group semantics: one Tab stop on the selected segment, arrow keys
+ * An M3 Expressive single-select connected button group, with radio-group semantics: one Tab stop on the selected segment, arrow keys
  * (wrapping), Home and End move and select, a click selects. Every selection fires `hcm-change` with `{value}`; the
  * selected segment shows a check mark. `label` names the group. When the segments do not fit side by side even with
  * their labels wrapped (single words, a narrow dialog, WCAG 1.4.12's text spacing), the group stacks them one per row
@@ -62,6 +62,7 @@ export class HcmSegmentedButton extends LitElement {
 
             .group {
                 display: inline-flex;
+                gap: 2px;
                 max-inline-size: 100%;
             }
 
@@ -78,11 +79,12 @@ export class HcmSegmentedButton extends LitElement {
                 padding-block: 0;
                 text-align: center;
                 margin: 0;
-                margin-inline-start: -1px;
-                border: 1px solid var(--md-sys-color-outline);
-                background: none;
+                border: 0;
+                border-radius: var(--md-sys-shape-corner-small);
+                background: var(--md-sys-color-surface-container);
                 color: var(--md-sys-color-on-surface);
                 overflow: visible;
+                transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
 
                 --hcm-icon-size: 18px;
             }
@@ -95,20 +97,14 @@ export class HcmSegmentedButton extends LitElement {
                 min-inline-size: 24px;
             }
 
-            button:first-child {
-                margin-inline-start: 0;
+            :host(:not([stacked])) button:first-child {
                 border-start-start-radius: var(--md-sys-shape-corner-full);
                 border-end-start-radius: var(--md-sys-shape-corner-full);
             }
 
-            button:last-child {
+            :host(:not([stacked])) button:last-child {
                 border-start-end-radius: var(--md-sys-shape-corner-full);
                 border-end-end-radius: var(--md-sys-shape-corner-full);
-            }
-
-            button[aria-checked='true'] {
-                background: var(--md-sys-color-secondary-container);
-                color: var(--md-sys-color-on-secondary-container);
             }
 
             /* One segment per row: the host takes the whole line, so its width says when they fit side by side again. */
@@ -121,27 +117,29 @@ export class HcmSegmentedButton extends LitElement {
                 inline-size: 100%;
             }
 
-            /*
-             * Rows touch, so each row is its own 48 px target: a 40 px row's ring lay under the row after it. A row after
-             * the first draws no top border (the row above draws it), rather than overlapping it by 1 px: a row scrolled to
-             * a strip under the dialog's header had its last pixel covered by the next one (25 languages, 360 px).
-             */
+            /* Each stacked segment contains its entire touch target. */
             :host([stacked]) button {
                 min-height: 48px;
-                margin: 0;
-                border-block-start-width: 0;
-                border-radius: 0;
             }
 
             :host([stacked]) button:first-child {
-                border-block-start-width: 1px;
-                border-start-start-radius: var(--md-sys-shape-corner-large);
-                border-start-end-radius: var(--md-sys-shape-corner-large);
+                border-start-start-radius: var(--md-sys-shape-corner-full);
+                border-start-end-radius: var(--md-sys-shape-corner-full);
             }
 
             :host([stacked]) button:last-child {
-                border-end-start-radius: var(--md-sys-shape-corner-large);
-                border-end-end-radius: var(--md-sys-shape-corner-large);
+                border-end-start-radius: var(--md-sys-shape-corner-full);
+                border-end-end-radius: var(--md-sys-shape-corner-full);
+            }
+
+            button:active,
+            button[aria-checked='true'] {
+                border-radius: var(--md-sys-shape-corner-full);
+            }
+
+            button[aria-checked='true'] {
+                background: var(--md-sys-color-secondary-container);
+                color: var(--md-sys-color-on-secondary-container);
             }
 
             @media (forced-colors: active) {

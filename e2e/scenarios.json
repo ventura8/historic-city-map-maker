@@ -2944,7 +2944,7 @@
             "area": "viewer",
             "path": "happy",
             "title": "System dark theme, the visitor's choice in Settings and the seed colour apply",
-            "asserts": "system dark; the theme chosen in the menu's Settings persists after reload; seed colour applied (axe contrast)",
+            "asserts": "system dark; the middle theme button rounds from 8 px corners to a pill when chosen; the theme chosen in the menu's Settings persists after reload; seed colour applied (axe contrast)",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Milestone M1."
@@ -3681,7 +3681,7 @@
             "area": "viewer",
             "path": "bad",
             "title": "Long Romanian labels in Settings wrap inside their choice instead of scrolling the dialog sideways",
-            "asserts": "at 320 and 360 px the full-screen Settings dialog has no horizontal scroll and its theme choice shows no icon beside the labels (only the check mark); at 1440 px no language or theme label wraps",
+            "asserts": "at 320 and 360 px the full-screen Settings dialog has no horizontal scroll, keeps a 2 px gap between theme choices and its theme choice shows no icon beside the labels (only the check mark); at 1440 px no language or theme label wraps",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Milestone M1. Integrator, found in the M1 review screenshots: hcm-segmented-button segments are content-sized and wrap in a narrow container (packages/ui/src/components/segmented-button.ts; unit tests in packages/ui/test/components/segmented-button.test.ts and packages/ui/test/viewer/hcm-about-dialog.test.ts)."
