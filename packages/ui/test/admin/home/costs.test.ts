@@ -2,13 +2,14 @@
  * Home's Monthly costs card (the owner, 2026-11-16): each paid service with this month's spend, the forecast, measured or an
  * estimate and why, its console; the total against the budget; past the budget, what happens and where to act.
  */
+import { html } from 'lit';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { defineHcmHomeCosts } from '../../../src/admin/home/hcm-home-costs.js';
+import { defineHcmHomeCosts, HCM_HOME_COSTS_TAG } from '../../../src/admin/home/hcm-home-costs.js';
 import type { HomeIntentsPort, HomeViewState } from '../../../src/admin/home/home-port.js';
 import { FakeArea } from '../editing/fake-area.js';
 import { COSTS, homeState, page } from '../ops/fixtures.js';
-import { cleanup, deep, deepAll, deepText, defineAll } from '../shell/fake-app.js';
+import { cleanup, deep, deepAll, deepText, defineAll, mount, updated } from '../shell/fake-app.js';
 
 const INTENTS = { dismissTrial: Promise.resolve() };
 
@@ -54,5 +55,16 @@ describe('<hcm-home-page> monthly costs', () => {
 
         expect(deepText(element)).toContain('Reading this month’s use…');
         expect(deepAll(element, 'li.cost')).toHaveLength(0);
+    });
+
+    it('badPath_withoutCostsRendersNothingAndRedefineIsIdempotent', async () => {
+        defineHcmHomeCosts();
+        expect(customElements.get(HCM_HOME_COSTS_TAG)).toBeDefined();
+
+        const host = mount(html`<hcm-home-costs></hcm-home-costs>`);
+        await updated(host);
+
+        expect(deepAll(host, '[data-costs]')).toHaveLength(0);
+        expect(deepText(host).trim()).toBe('');
     });
 });
