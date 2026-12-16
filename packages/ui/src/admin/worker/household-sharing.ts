@@ -14,22 +14,26 @@ const MB = 1024 ** 2;
 const GB = 1024 ** 3;
 
 /** Bytes in whole megabytes, in the admin's language. */
-function megabytes(locale: UiLocale, bytes: number): string {
-    return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.round(bytes / MB));
+export function megabytes(locale: UiLocale, bytes: number): string {
+    // Ensure we don't format negative values unexpectedly, though bytes should be non-negative.
+    const value = Math.max(0, bytes);
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.round(value / MB));
 }
 
 /** The copy under way: for how many computers, and how far (a bar once its size is known). */
-function sendingWords({ t, locale }: PartContext, sharing: NonNullable<ComputerViewPort['sharing']>): TemplateResult {
+export function sendingWords({ t, locale }: PartContext, sharing: NonNullable<ComputerViewPort['sharing']>): TemplateResult {
     const count = sharing.computers;
     const who = t(`adminWorkerHousehold.sharing.${pluralOf(locale, count)}`, { count: String(count) });
     if (sharing.totalBytes === 0) {
         return html`<p class="note" role="status" data-sharing="sending">${who} ${t('adminWorkerHousehold.sharingStarts')}</p>`;
     }
-    const sent = megabytes(locale, sharing.sentBytes);
+    // Clamp sentBytes to totalBytes to ensure progress bar value is within [0, max] range.
+    const safeSent = Math.min(sharing.sentBytes, sharing.totalBytes);
+    const sent = megabytes(locale, safeSent);
     const total = megabytes(locale, sharing.totalBytes);
     return html`<p class="note" role="status" data-sharing="sending">
         ${who} ${t('adminWorkerHousehold.sharingProgress', { sent, total })}
-        <progress max=${sharing.totalBytes} value=${sharing.sentBytes} aria-label=${t('adminWorkerHousehold.sharingBar')}></progress>
+        <progress max=${sharing.totalBytes} value=${safeSent} aria-label=${t('adminWorkerHousehold.sharingBar')}></progress>
     </p>`;
 }
 
@@ -42,6 +46,7 @@ export function sharingPart(context: PartContext, computer: ComputerViewPort): T
     if (sharing.state === 'sending') {
         return sendingWords(context, sharing);
     }
+    // Default case for any other state (e.g., 'idle', 'done', or unknown).
     const limit = new Intl.NumberFormat(context.locale).format(ARCHIVE_SHARE_DAY_BYTES / GB);
     return html`<p class="note" role="status" data-sharing="dayLimit">
         ${context.t('adminWorkerHousehold.sharingDayLimit', { limit })} ${context.t('adminWorkerHousehold.sharingDayLimit2')}
