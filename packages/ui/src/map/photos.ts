@@ -49,13 +49,23 @@ function isPoint(feature: PhotoFeature): feature is PhotoPointFeature {
 /** A point without a null bearing or year: Mapbox expressions test `has`, and a null would still count as present. */
 function pointForMap(feature: PhotoPointFeature): Readonly<Record<string, unknown>> {
     const { id, title, year, bearing, aerial } = feature.properties;
-    const properties = {
+    const properties: Record<string, unknown> = {
         id,
         title,
-        ...(year === null ? {} : { year }),
-        ...(bearing === null ? {} : { bearing }),
-        ...(aerial === true ? { aerial } : {}),
     };
+
+    if (year !== null) {
+        properties['year'] = year;
+    }
+
+    if (bearing !== null) {
+        properties['bearing'] = bearing;
+    }
+
+    if (aerial === true) {
+        properties['aerial'] = aerial;
+    }
+
     return { type: 'Feature', geometry: feature.geometry, properties };
 }
 
@@ -114,6 +124,7 @@ export function photoLayers(slot: MapSlot, visible: boolean, opacity: number): r
     const visibility = visibilityValue(visible);
     const cone = { source: PHOTO_CONES_SOURCE, slot, minzoom: CONE_MIN_ZOOM, filter: ['!', ['has', 'area']], layout: { visibility } };
     const points = { source: PHOTO_POINTS_SOURCE, slot };
+
     return [
         ...areaLayers(slot, visibility, opacity),
         {
