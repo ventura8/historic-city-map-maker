@@ -127,3 +127,24 @@ export function contrastIssues(tokens: ColorTokens, minimum: number): ContrastIs
         return ratio < minimum ? [{ foreground, background, ratio }] : [];
     });
 }
+
+/** Helper to get a token value safely. */
+export function getTokenValue(tokens: ColorTokens, name: string): string {
+    return tokens[tokenName(name)] ?? '#000000';
+}
+
+/** Helper to check if a specific contrast pair exists in the list. */
+export function hasContrastPair(foreground: string, background: string): boolean {
+    return CONTRAST_PAIRS.some(([f, b]) => f === foreground && b === background);
+}
+
+/** Helper to get all token names for a given base name (e.g., 'primary' -> ['primary', 'on-primary', ...]). */
+export function getRelatedTokenNames(baseName: string): string[] {
+    const onName = `on-${baseName}`;
+    return [baseName, onName];
+}
+
+/** Helper to validate a seed color format. */
+export function validateSeedColor(seed: string): boolean {
+    return isHexColor(seed);
+}
