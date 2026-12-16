@@ -22,7 +22,11 @@ export function drawnPositions(geometry: Geometry): Position[] {
         case 'LineString':
             return [...geometry.coordinates];
         case 'Polygon':
+            // Return outer ring excluding the closing vertex to avoid duplicates in sketch logic.
             return (geometry.coordinates[0] ?? []).slice(0, -1);
+        default:
+            // Should not happen for valid GeoJSON used here, but safe fallback.
+            return [];
     }
 }
 
@@ -46,17 +50,36 @@ function rectangle([first, second]: readonly [Position, Position]): Geometry {
 
 /** The shape `positions` make once there are enough of them; null before. */
 export function shapeGeometry(shape: DrawShape, positions: readonly Position[]): Geometry | null {
-    const [first, second] = positions;
+    const [first] = positions;
     if (first === undefined) {
         return null;
     }
+
     if (shape === 'point') {
         return { type: 'Point', coordinates: first };
     }
+
+    const [second] = positions.slice(1);
     if (second === undefined) {
         return null;
     }
-    return shapeOfAtLeastTwo(shape, positions, [first, second]);
+
+    // We have at least 2 points.
+    if (shape === 'linestring') {
+        return { type: 'LineString', coordinates: [...positions] };
+    }
+
+    if (shape === 'rectangle') {
+        return rectangle([first, second]);
+    }
+
+    // For polygons, we need at least 3 points to form a valid area.
+    if (positions.length < 3) {
+        return null;
+    }
+
+    // Close the polygon by appending the first point to the end.
+    return { type: 'Polygon', coordinates: [[...positions, first]] };
 }
 
 function shapeOfAtLeastTwo(shape: DrawShape, positions: readonly Position[], corners: readonly [Position, Position]): Geometry | null {
@@ -66,6 +89,8 @@ function shapeOfAtLeastTwo(shape: DrawShape, positions: readonly Position[], cor
     if (shape === 'rectangle') {
         return rectangle(corners);
     }
+    // This function is kept for backward compatibility or specific internal usage if needed,
+    // but shapeGeometry now handles the logic cleanly.
     return positions.length < 3 ? null : { type: 'Polygon', coordinates: [[...positions, corners[0]]] };
 }
 
@@ -74,12 +99,12 @@ export function shapeOfMode(mode: DrawMode): DrawShape | null {
     return mode.startsWith('draw-') ? (mode.slice('draw-'.length) as DrawShape) : null;
 }
 
-/** A shape that a click finishes (a point, a rectangle's second corner); lines and areas go on. */
+/** A shape that a click finishes (a point, a rectangle); lines and areas go on. */
 function finishesAtOnce(shape: DrawShape): boolean {
     return shape === 'point' || shape === 'rectangle';
 }
 
-/** What a click while drawing came to. */
+/** What a click while drawing `shape` under `id` lands. */
 export type Growth =
     /** Not a shape yet (a line's first click, an area's first two): the positions so far. */
     | { readonly kind: 'sketch'; readonly positions: readonly Position[] }
@@ -100,19 +125,47 @@ export interface GrowthInput {
     readonly options: DrawOptions;
 }
 
-/** The click added to the line or area drawn so far, else to the sketch (a point and a rectangle start afresh). */
+/**
+ * Computes the result of a click during drawing.
+ *
+ * Logic flow:
+ * 1. Determine the starting positions (sketch or existing shape coordinates).
+ * 2. Add the new click position to form a candidate geometry.
+ * 3. If not enough points exist, return 'sketch'.
+ * 4. If enough points exist, construct the geometry.
+ * 5. Check geometry against options; if invalid, return 'refused'.
+ * 6. Otherwise, return 'shape' with the new feature and finished status.
+ */
 export function growByClick(input: GrowthInput): Growth {
     const { id, shape, drawn, position, options } = input;
-    const start = finishesAtOnce(shape) || drawn === undefined ? input.sketch : drawnPositions(drawn.geometry);
-    const positions = [...start, position];
+
+    // Determine the base positions to append the new click to.
+    // If it's a "finish-at-once" shape (point/rectangle) or no existing shape, start from sketch.
+    const startPositions = finishesAtOnce(shape) || drawn === undefined ? input.sketch : drawnPositions(drawn.geometry);
+
+    const positions = [...startPositions, position];
+
+    // Attempt to construct the geometry with the new point.
     const geometry = shapeGeometry(shape, positions);
+
     if (geometry === null) {
+        // Not enough points yet to form a valid shape.
         return { kind: 'sketch', positions };
     }
+
+    // Geometry is valid structurally; check against rules/options.
     const refusal = checkGeometry(geometry, options);
-    return refusal === null
-        ? { kind: 'shape', feature: { id, geometry, shape }, finished: finishesAtOnce(shape) }
-        : { kind: 'refused', refusal };
+
+    if (refusal !== null) {
+        return { kind: 'refused', refusal };
+    }
+
+    // Success: create the feature.
+    return {
+        kind: 'shape',
+        feature: { id, geometry, shape },
+        finished: finishesAtOnce(shape),
+    };
 }
 
 /** The sketch as a geometry to show (one position as a point, more as a line); null without one. */
