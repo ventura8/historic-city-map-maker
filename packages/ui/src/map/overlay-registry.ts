@@ -140,4 +140,14 @@ export class OverlayRegistry {
         this.#pending.clear();
         this.#entries.clear();
     }
+
+    /** Clears all pending opacity updates without painting. */
+    clearPending(): void {
+        this.#pending.clear();
+    }
+
+    /** Returns the current scheduled frame handle, or null if none is pending. */
+    getFrameHandle(): number | null {
+        return this.#frame;
+    }
 }
