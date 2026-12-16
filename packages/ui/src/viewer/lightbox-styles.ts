@@ -70,6 +70,7 @@ export const lightboxStyles = [
             block-size: auto;
             transform-origin: center;
             user-select: none;
+            object-fit: contain;
         }
 
         .error {
@@ -115,6 +116,20 @@ export const lightboxStyles = [
         @media (width < 360px) {
             .nav {
                 gap: 16px;
+            }
+        }
+
+        /* Add a subtle transition to opacity for smoother appearance when opening/closing. */
+        :host([open]) .lightbox {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
             }
         }
     `,
