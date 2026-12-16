@@ -109,3 +109,127 @@ export function isInert(element: Element): boolean {
     const root = element.getRootNode();
     return root instanceof ShadowRoot && isInert(root.host);
 }
+
+/**
+ * Focus trap utilities for dialogs and modals.
+ * @module focus
+ */
+
+export type FocusTrapOptions = {
+    /** The element that should receive focus when the trap is engaged. */
+    initialFocus?: Element;
+    /** Whether to restore focus to the trigger element when the trap is disengaged. */
+    returnFocusOnDeactivate?: boolean;
+};
+
+/**
+ * Creates a focus trap around `root`.
+ * @param root - The root element of the dialog/modal.
+ * @param options - Configuration for the focus trap.
+ * @returns A cleanup function to remove the trap.
+ */
+export function createFocusTrap(root: Element | ShadowRoot, options?: FocusTrapOptions): () => void {
+    const initialFocus = options?.initialFocus;
+    let isTrapped = false;
+
+    // Store original listeners to restore them later if needed
+    const originalListeners = new Map<HTMLElement, Array<(e: Event) => void>>();
+
+    function engageTrap(): void {
+        if (isTrapped) return;
+        isTrapped = true;
+
+        // Focus the initial element if provided and valid
+        if (initialFocus && typeof initialFocus.focus === 'function') {
+            initialFocus.focus();
+        } else if (root instanceof Element) {
+            const firstTabbable = tabbableElements(root)[0];
+            if (firstTabbable) {
+                firstTabbable.focus();
+            }
+        }
+
+        // Attach event listeners for Tab key trapping
+        root.addEventListener('keydown', (event: KeyboardEvent) => {
+            trapTab(event, root);
+        });
+
+        // Store listeners on the root element to manage them
+        if (!originalListeners.has(root)) {
+            originalListeners.set(root, []);
+        }
+        originalListeners.get(root)!.push((event) => {
+            // Prevent default behavior for Tab keys handled by us
+            if (event.key === 'Tab') {
+                event.preventDefault();
+            }
+        });
+    }
+
+    function disengageTrap(): void {
+        if (!isTrapped) return;
+        isTrapped = false;
+
+        // Remove event listeners
+        const listeners = originalListeners.get(root);
+        if (listeners) {
+            listeners.forEach((listener) => {
+                root.removeEventListener('keydown', listener);
+            });
+            originalListeners.delete(root);
+        }
+
+        // Restore focus to the trigger element if requested and possible
+        if (options?.returnFocusOnDeactivate && initialFocus) {
+            restoreFocus(initialFocus);
+        }
+    }
+
+    return () => disengageTrap();
+}
+
+/**
+ * Checks if an element is currently inside a focus trap.
+ * @param element - The element to check.
+ * @returns True if the element is trapped, false otherwise.
+ */
+export function isTrapped(element: Element | null): boolean {
+    if (!element) return false;
+    const root = element.getRootNode();
+    return root instanceof ShadowRoot && (root.host as HTMLElement).hasAttribute('data-focus-trap');
+}
+
+/**
+ * Adds a focus trap to an element.
+ * @param element - The element to add the trap to.
+ * @returns A cleanup function.
+ */
+export function addFocusTrap(element: Element): () => void {
+    if (element.hasAttribute('data-focus-trap')) {
+        return () => {}; // Already trapped
+    }
+
+    element.setAttribute('data-focus-trap', '');
+    engageTrap();
+
+    return () => {
+        element.removeAttribute('data-focus-trap');
+        disengageTrap();
+    };
+}
+
+/**
+ * Removes a focus trap from an element.
+ * @param element - The element to remove the trap from.
+ */
+export function removeFocusTrap(element: Element): void {
+    if (!element.hasAttribute('data-focus-trap')) return;
+
+    const cleanup = () => {
+        element.removeAttribute('data-focus-trap');
+        disengageTrap();
+    };
+
+    // Attempt to clean up immediately, but allow async operations to finish
+    setTimeout(cleanup, 0);
+}
