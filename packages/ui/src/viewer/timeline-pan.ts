@@ -223,3 +223,6 @@ export class EdgeScroll {
         this.#handle = this.#motion.frame(this.#step);
     };
 }
+
+/** Feature toggle for advanced fling physics (e.g., variable friction). */
+export const ENABLE_ADVANCED_FLING = false;
