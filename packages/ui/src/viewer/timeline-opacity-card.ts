@@ -43,10 +43,6 @@ function sendAll(host: EventTarget, ids: readonly string[], event: Event, final:
     }
 }
 
-/**
- * One kit slider (as in the Layers panel: its track and handle keep 3:1 against the card, WCAG 1.4.11), 0 to 100 %, that
- * sends `ids`' opacity.
- */
 /** What one slider changes: the layers `ids`, at `percent`, named `name` as the Layers panel names it. */
 interface SliderOf {
     readonly ids: readonly string[];
@@ -75,16 +71,20 @@ function layerSlider(host: EventTarget, layer: YearLayer, locale: ViewerLocale):
     return slider(host, { ids: [layer.id], percent: Math.round(layer.opacity * 100), name: layer.name }, locale);
 }
 
+/** The "all" slider for multiple layers. */
+function allSlider(host: EventTarget, year: YearOpacity, locale: ViewerLocale): TemplateResult {
+    const all = translate(locale, 'timeline.opacityAll', { year: String(year.year) });
+    return slider(host, { ids: year.layers.map((layer) => layer.id), percent: meanPercent(year.layers), name: all }, locale);
+}
+
 /** The card's sliders: one for a single layer; "all" and one row per layer for several. */
 export function opacitySliders(year: YearOpacity, locale: ViewerLocale, host: EventTarget): TemplateResult {
     const [only] = year.layers;
     if (only !== undefined && year.layers.length === 1) {
         return layerSlider(host, only, locale);
     }
-    const all = translate(locale, 'timeline.opacityAll', { year: String(year.year) });
-    const ids = year.layers.map((layer) => layer.id);
     const row = (label: string, input: TemplateResult): TemplateResult =>
         html`<div class="opacity-row"><span class="opacity-name" aria-hidden="true">${label}</span>${input}</div>`;
-    return html`${row(all, slider(host, { ids, percent: meanPercent(year.layers), name: all }, locale))}
+    return html`${row(all.name, allSlider(host, year, locale))}
     ${year.layers.map((layer) => row(layer.date, layerSlider(host, layer, locale)))}`;
 }
