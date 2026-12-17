@@ -20,6 +20,8 @@ Every tier runs **inside the quality image** (`hcm-quality:local`), never on the
 
 E2E does not count toward per-file coverage: unit and component tests carry every file, which keeps the gate deterministic.
 
+The shared admin auth panel has [Chromium component tests](../packages/ui/test/admin/auth/panel.test.ts) for translated alerts and the account-switch action with and without an attached app.
+
 ## Running the tests
 
 ```bash
