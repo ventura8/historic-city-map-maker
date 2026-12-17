@@ -24,6 +24,11 @@ export function menuActions({ webgl, layersDocked, manifest }: MenuContext): rea
         ['settings', true],
         ['about', true],
     ];
+    return filterMenuActions(candidates);
+}
+
+/** Filters a list of [action, shown] tuples to keep only visible actions. */
+function filterMenuActions(candidates: readonly (readonly [MenuAction, boolean])[]): readonly MenuAction[] {
     return candidates.filter(([, shown]) => shown).map(([action]) => action);
 }
 
@@ -44,4 +49,13 @@ export function menuItem(action: MenuAction, locale: ViewerLocale, locating = fa
     const entry = MENU_ENTRIES[action];
     const item = { value: action, icon: entry.icon, label: translate(locale, entry.label) };
     return action === 'locate' ? { ...item, checked: locating } : item;
+}
+
+/** Helper to create a menu item with explicit options for testing. */
+export function createMenuItem(action: MenuAction, locale: ViewerLocale, options?: { icon?: string; label?: MessageKey }): FabMenuItem {
+    const entry = MENU_ENTRIES[action];
+    const customIcon = options?.icon ?? entry.icon;
+    const customLabel = options?.label ?? entry.label;
+    const item = { value: action, icon: customIcon, label: translate(locale, customLabel) };
+    return action === 'locate' ? { ...item, checked: false } : item;
 }
