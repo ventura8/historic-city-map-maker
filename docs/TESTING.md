@@ -20,6 +20,8 @@ Every tier runs **inside the quality image** (`hcm-quality:local`), never on the
 
 E2E does not count toward per-file coverage: unit and component tests carry every file, which keeps the gate deterministic.
 
+The [claim panel component tests](../packages/ui/test/admin/auth/hcm-claim-panel.test.ts) exercise claim dispatch with an app attached, clicking before an app is attached, the busy and refusal display, rendering without state, and repeated custom-element registration.
+
 ## Running the tests
 
 ```bash
