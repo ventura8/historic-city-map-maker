@@ -39,8 +39,10 @@ function mercatorY(lat: number): number {
 }
 
 /** The lowest zoom at which `bounds` still cover a map of `size` (Mapbox's world is 512 px wide at zoom 0). */
-export function coverZoom([[west, south], [east, north]]: BBox, size: MapSize): number {
-    return Math.log2(Math.max((size.width * 360) / (east - west), size.height / (mercatorY(north) - mercatorY(south))) / 512);
+export function coverZoom(bounds: BBox, size: MapSize): number {
+    const widthRatio = (size.width * 360) / (bounds[1][0] - bounds[0][0]);
+    const heightRatio = size.height / (mercatorY(bounds[0][1]) - mercatorY(bounds[1][1]));
+    return Math.log2(Math.max(widthRatio, heightRatio) / 512);
 }
 
 /** What the group's buttons do: one level in (1) or out (-1), and the compass's press (north up, V64). */
@@ -82,5 +84,8 @@ export function zoomButtons(
  */
 export function markMenuOpen(event: Event): void {
     const open = (event as CustomEvent<{ readonly open: boolean }>).detail.open;
-    (event.currentTarget as Element).closest('.frame')?.toggleAttribute('data-menu-open', open);
+    const frame = (event.currentTarget as Element).closest('.frame');
+    if (frame) {
+        frame.toggleAttribute('data-menu-open', open);
+    }
 }
