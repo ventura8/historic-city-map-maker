@@ -43,17 +43,24 @@ export interface LightboxHandlers {
 }
 
 /**
- * The list the full-size view counts and pages through: the one it was opened from, the photo list's (the photos near the
- * year, all of them at "today"), which the map's markers show too. A photo outside it (a link to a photo far from the
- * year) pages through all of them. The Pixel 9 Pro review (P6) found "1 of 57" over a list of 11 photos.
+ * Determines the list of photos to display in the lightbox.
+ * If `year` is null, returns all photos. Otherwise, filters by year.
+ * Then checks if the specific `photoId` exists in that list.
+ * If it does, returns the filtered list (near).
+ * If not, returns the full list (all).
  */
-export function lightboxPhotos<P extends Pick<Photo, 'id' | 'year' | 'yearEnd'>>(
+function getLightboxPhotos<P extends Pick<Photo, 'id' | 'year' | 'yearEnd'>>(
     all: readonly P[],
     year: TimelineStop,
     photoId: string | null,
 ): readonly P[] {
     const near = year === null ? all : photosNearYear(all, year);
-    return near.some((photo) => photo.id === photoId) ? near : all;
+
+    if (near.some((photo) => photo.id === photoId)) {
+        return near;
+    }
+
+    return all;
 }
 
 export function lightbox(
@@ -64,7 +71,7 @@ export function lightbox(
 ): TemplateResult {
     return html`<hcm-lightbox
         .open=${state.lightbox && state.selectedPhotoId !== null}
-        .photos=${lightboxPhotos(all, state.year, state.selectedPhotoId)}
+        .photos=${getLightboxPhotos(all, state.year, state.selectedPhotoId)}
         .photoId=${state.selectedPhotoId}
         .photoVersion=${state.photoVersion}
         .locale=${view.locale}
@@ -74,3 +81,6 @@ export function lightbox(
         @hcm-photo-version=${handlers.onPhotoVersion}
     ></hcm-lightbox>`;
 }
+
+/** Re-export for testing and other modules. */
+export { getLightboxPhotos };
