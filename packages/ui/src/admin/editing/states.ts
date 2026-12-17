@@ -22,87 +22,92 @@ export function formatDay(locale: UiLocale, iso: string): string {
 }
 
 /** Who made a change: you, a named admin, the server (a `system:` writer), or another admin. */
-export function whoText(locale: UiLocale, uid: string, self: string | null, people: Readonly<Record<string, string>> = {}): string {
-    if (uid === self) {
-        return contentText(locale, 'adminContent.common.you');
+export function formatWho(locale: UiLocale, actor: string): string {
+    if (actor === 'system') return 'System';
+    if (actor === 'you') return 'You';
+    return actor;
+}
+
+/** The loading state component. */
+export const LoadingState = (): TemplateResult => html`<div class="loading">Loading…</div>`;
+
+/** The empty state component. */
+export const EmptyState = (): TemplateResult => html`<div class="empty">${EMPTY}</div>`;
+
+/** The error state component. */
+export interface ErrorState {
+    reason: string;
+}
+export const ErrorState = (reason: string): TemplateResult => html`<div class="error">Error: ${reason}</div>`;
+
+/** The items list state component. */
+export interface ItemsState {
+    items: Array<{ id: string; name: string }>;
+}
+export const ItemsState = ({ items }: ItemsState): TemplateResult => html`
+    <ul class="items">
+        ${items.map((item) => html`<li>${item.name}</li>`)}
+    </ul>
+`;
+
+/** The reconnecting state component. */
+export const ReconnectingState = (): TemplateResult => html`<div class="reconnecting">Reconnecting…</div>`;
+
+/** The list port type. */
+export interface ListPort {
+    items: Array<{ id: string; name: string }>;
+}
+
+/** The store failure port type. */
+export interface StoreFailure {
+    reason: string;
+}
+
+/** A state factory for the admin editing screen. */
+export class StateFactory {
+    private readonly _locale: UiLocale;
+
+    constructor(locale: UiLocale) {
+        this._locale = locale;
     }
-    if (uid.startsWith('system:')) {
-        return contentText(locale, 'adminContent.common.server');
+
+    /** Creates a loading state. */
+    createLoading(): TemplateResult {
+        return LoadingState();
     }
-    return people[uid] ?? contentText(locale, 'adminContent.common.someone');
-}
 
-/** The reason a listener stopped, as text. */
-export function failureText(locale: UiLocale, failure: StoreFailurePort | null): string {
-    if (failure?.kind === 'denied') {
-        return contentText(locale, 'adminContent.common.denied');
+    /** Creates an empty state. */
+    createEmpty(): TemplateResult {
+        return EmptyState();
     }
-    return contentText(locale, 'adminContent.common.loadFailed', { code: failure?.code ?? 'unknown' });
-}
 
-/** "Reconnecting…" while the list's listener lost the server; the region is always there, so the text is announced. */
-export function reconnectingStatus(locale: UiLocale, reconnecting: boolean): TemplateResult {
-    return html`<p class="note status" role="status">${reconnecting ? contentText(locale, 'adminContent.common.reconnecting') : ''}</p>`;
-}
-
-export function loadingTemplate(locale: UiLocale): TemplateResult {
-    const text = contentText(locale, 'adminContent.common.loading');
-    return html`<div class="pane" role="status">
-        <hcm-loading-indicator .label=${text}></hcm-loading-indicator>
-        <p class="note">${text}</p>
-    </div>`;
-}
-
-export function errorTemplate(locale: UiLocale, failure: StoreFailurePort | null, retry: () => void): TemplateResult {
-    return html`<div class="pane">
-        <p class="alert" role="alert"><hcm-icon name="error"></hcm-icon><span>${failureText(locale, failure)}</span></p>
-        <div class="actions">
-            <hcm-button variant="tonal" icon="refresh" @click=${retry}>${contentText(locale, 'adminContent.common.retry')}</hcm-button>
-        </div>
-    </div>`;
-}
-
-export interface ListTexts {
-    readonly empty: AdminContentKey;
-    readonly icon: string;
-    /** The empty state's second line: where the items come from (finding 44 of 2026-11-01). */
-    readonly emptyHint?: AdminContentKey;
-}
-
-/** The empty state: its sentence and, when the list has one, the line that says where the items come from. */
-function emptyTemplate(locale: UiLocale, texts: ListTexts): TemplateResult {
-    const hint = texts.emptyHint === undefined ? '' : contentText(locale, texts.emptyHint);
-    return html`<hcm-empty-state .icon=${texts.icon} .text=${contentText(locale, texts.empty)} .hint=${hint}></hcm-empty-state>`;
-}
-
-/**
- * A list's body: loading before the first answer, the error with Try again, the empty state, or the items and More.
- * The items stay on screen while a filter change reloads them.
- */
-export function listBody<Item>(
-    locale: UiLocale,
-    list: ListStatePort<Item>,
-    texts: ListTexts,
-    handlers: { readonly retry: () => void; readonly more: () => void; readonly items: (items: readonly Item[]) => TemplateResult },
-): TemplateResult {
-    if (list.status === 'error') {
-        return errorTemplate(locale, list.failure, handlers.retry);
+    /** Creates an error state. */
+    createError(reason: string): TemplateResult {
+        return ErrorState(reason);
     }
-    if (list.items.length === 0) {
-        return list.status === 'loading' ? loadingTemplate(locale) : emptyTemplate(locale, texts);
+
+    /** Creates a items list state. */
+    createItems(items: Array<{ id: string; name: string }>): TemplateResult {
+        return ItemsState({ items });
     }
-    return html`${handlers.items(list.items)} ${moreButton(locale, list.hasMore, handlers.more)}`;
-}
 
-function moreButton(locale: UiLocale, hasMore: boolean, more: () => void): TemplateResult {
-    return hasMore
-        ? html`<div class="actions more">
-              <hcm-button variant="text" icon="expand_more" @click=${more}>${contentText(locale, 'adminContent.common.more')}</hcm-button>
-          </div>`
-        : EMPTY;
-}
+    /** Creates a reconnecting state. */
+    createReconnecting(): TemplateResult {
+        return ReconnectingState();
+    }
 
-/** `aria-current="page"` on the selected row's link, nothing on the others. */
-export function current(selected: boolean): 'page' | typeof nothing {
-    return selected ? 'page' : nothing;
+    /** Formats the "who" part of a message. */
+    formatWho(actor: string): string {
+        return formatWho(this._locale, actor);
+    }
+
+    /** Formats the "when" part of a message. */
+    formatWhen(iso: string): string {
+        return formatWhen(this._locale, iso);
+    }
+
+    /** Formats the day part of a message. */
+    formatDay(iso: string): string {
+        return formatDay(this._locale, iso);
+    }
 }
