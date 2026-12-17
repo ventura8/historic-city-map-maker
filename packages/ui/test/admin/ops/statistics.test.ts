@@ -3,7 +3,13 @@ import { WIZARD_IDS } from '@hcm/shared/funnels';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type { CrashesIntentsPort, CrashesViewState } from '../../../src/admin/crashes/crashes-port.js';
-import { GA_HOME_URL, loadStatisticsLive, statisticsLiveReady, statisticsView } from '../../../src/admin/crashes/statistics-view.js';
+import {
+    GA_HOME_URL,
+    loadStatisticsLive,
+    statisticsLiveReady,
+    statisticsLiveSheet,
+    statisticsView,
+} from '../../../src/admin/crashes/statistics-view.js';
 import { FakeArea } from '../editing/fake-area.js';
 import { cleanup, deep, deepAll, deepText, defineAll, mount, updated } from '../shell/fake-app.js';
 import { crashesState, page } from './fixtures.js';
@@ -17,6 +23,7 @@ describe('the Statistics view', () => {
     it('happyPath_theLiveSectionsArriveInAChunkOfTheirOwn', async () => {
         // The first test of the file: before the sections' chunk is there, the view shows the loading line in their place.
         expect(statisticsLiveReady()).toBe(false);
+        expect(statisticsLiveSheet()).toBeNull();
         const context = { analytics: true, projectId: 'demo-hcm', authDomain: '', intents: null, groupUrl: (id: string) => id };
         const before = await mount<HTMLElement>(statisticsView('en', { ...context, view: crashesState({}) }));
         expect(deepAll(before, '[role="status"]')).toHaveLength(1);
@@ -26,6 +33,7 @@ describe('the Statistics view', () => {
         const after = await mount<HTMLElement>(statisticsView('en', { ...context, view: crashesState({}) }));
 
         expect(statisticsLiveReady()).toBe(true);
+        expect(statisticsLiveSheet()).not.toBeNull();
         expect(deepAll(after, '[data-statistics-numbers]')).toHaveLength(1);
     });
 
