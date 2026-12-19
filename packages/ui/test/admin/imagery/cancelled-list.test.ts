@@ -3,8 +3,11 @@
  * is listed apart, closed at first, never among the live ones; Remove warns that it goes for good, then deletes it by id.
  */
 import { axeViolations } from '@hcm/test-support/axe';
+import { html, render } from 'lit';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
+import { cancelledGroup } from '../../../src/admin/imagery/cancelled-list.js';
+import type { ImageryContext } from '../../../src/admin/imagery/context.js';
 import { cleanup, deep, deepAll, deepText, updated } from '../shell/fake-app.js';
 import { click, defineImagery, imageryPage, imageryState, ready, versionItem } from './fixtures.js';
 
@@ -65,5 +68,27 @@ describe('<hcm-imagery-page>: Cancelled versions', () => {
 
         expect(deepAll(element, '[data-cancelled-versions]')).toHaveLength(1);
         expect(deepAll(element, '[data-remove]')).toHaveLength(0);
+    });
+
+    it('badPath_missingCancelledListOrIntentsRendersSafelyWithoutRemove @S-A191-BAD-READ-ONLY', () => {
+        const host = document.createElement('div');
+        const baseContext: Omit<ImageryContext, 'view' | 'intents'> = {
+            locale: 'en',
+            href: () => '#',
+            go: () => undefined,
+            readOnly: false,
+            ask: () => undefined,
+            refresh: () => undefined,
+            focusDetail: () => undefined,
+            showMap: () => undefined,
+        };
+        const row = (version: typeof SNAPPED, extra: unknown) => html`<li data-version=${version.id}>${extra}</li>`;
+
+        render(cancelledGroup({ ...baseContext, view: imageryState({ tab: 'work', cancelled: undefined }), intents: null }, row), host);
+        expect(host.querySelectorAll('[data-cancelled-versions]')).toHaveLength(0);
+
+        render(cancelledGroup({ ...baseContext, view: work(), intents: null }, row), host);
+        expect(host.querySelectorAll('[data-cancelled-versions]')).toHaveLength(1);
+        expect(host.querySelectorAll('[data-remove]')).toHaveLength(0);
     });
 });
