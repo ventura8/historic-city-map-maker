@@ -15,6 +15,7 @@ describe('issueText', () => {
         [{ path: 'yearStart', code: 'validation.required' }, 'en', 'Write a year, or the years from and to'],
         [{ path: 'yearStart', code: 'validation.tooBig' }, 'en', 'The year cannot be after next year.'],
         [{ path: 'yearEnd', code: 'validation.tooBig' }, 'ro', 'Anul nu poate fi după anul viitor.'],
+        [{ path: 'yearSeen', code: 'validation.tooBig' }, 'en', 'The year cannot be after next year.'],
     ] as const)('happyPath_%j_inLocale_%s_saysWhatToDo', (issue, locale, expected) => {
         expect(issueText(locale, issue)).toBe(expected);
     });
