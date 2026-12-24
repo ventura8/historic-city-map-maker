@@ -304,6 +304,39 @@ describe('the export card’s chunk', () => {
         expect(clicked).toEqual(['https://storage.googleapis.com/b/x.zip?sig oras-2026-11-02.zip noopener']);
         expect(link.isConnected).toBe(false);
     });
+
+    it('happyPath_explicitScopeReceivesTheDownloadLink', async () => {
+        const clicked: string[] = [];
+        const link = document.createElement('a');
+        link.addEventListener('click', (event) => {
+            event.preventDefault();
+            clicked.push(`${link.href} ${link.download}`);
+        });
+        const scope = { document: { createElement: () => link, body: document.body } as unknown as Document };
+        const chunk = chunkLoader<ExportCardChunk>(async () => import('../../../src/admin/export/export-card.js'));
+        await chunk.load();
+        const root = document.createElement('div');
+        document.body.append(root);
+        const intents: ExportIntentsPort = {
+            setExportScans: () => undefined,
+            startExport: () => Promise.resolve(),
+            downloadExport: () => Promise.resolve({ url: 'https://storage.googleapis.com/b/x.zip?sig', fileName: 'oras-2026-11-02.zip' }),
+            retryExport: () => undefined,
+        };
+        const context = {
+            locale: 'en' as const,
+            view: sectionOf({ latest: READY }),
+            intents,
+            readOnly: false,
+            refresh: () => undefined,
+        };
+
+        render(lazyExportCard(context, chunk, scope), root);
+        await click(deep(root, 'hcm-button'));
+
+        expect(clicked).toEqual(['https://storage.googleapis.com/b/x.zip?sig oras-2026-11-02.zip']);
+        expect(link.isConnected).toBe(false);
+    });
 });
 
 describe('<hcm-settings-page> export', () => {
