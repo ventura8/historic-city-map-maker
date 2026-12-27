@@ -196,6 +196,13 @@ describe('the georeferencer’s suggestions', () => {
         expect(deep(element, '[data-suggestion="a009"] .fill').style.getPropertyValue('--confidence')).toBe('0');
     });
 
+    it('happyPath_aMatchedVersionWithEnoughReliablePairsHidesTheNoMatchNote', async () => {
+        const { element } = await georefPage(withSuggestions({ confident: null }));
+
+        expect(deepAll(element, '[data-state="no-match"]')).toHaveLength(0);
+        expect(deepAll(element, 'button.suggestion')).toHaveLength(ROWS.length);
+    });
+
     it('happyPath_romanianTexts', async () => {
         const { element } = await georefPage(withSuggestions(), { locale: 'ro' });
 
