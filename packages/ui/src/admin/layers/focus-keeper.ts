@@ -5,21 +5,21 @@
  */
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
-class FocusKeeper implements ReactiveController {
+export class FocusKeeper implements ReactiveController {
     readonly #host: ReactiveControllerHost & HTMLElement;
-    #focused: Element | null = null;
+    focused: Element | null = null;
 
     constructor(host: ReactiveControllerHost & HTMLElement) {
         this.#host = host;
     }
 
     hostUpdate(): void {
-        this.#focused = this.#host.shadowRoot?.activeElement ?? null;
+        this.focused = this.#host.shadowRoot?.activeElement ?? null;
     }
 
     hostUpdated(): void {
-        const focused = this.#focused;
-        this.#focused = null;
+        const focused = this.focused;
+        this.focused = null;
         if (focused?.hasAttribute('disabled') === true) {
             this.#host.shadowRoot?.querySelector<HTMLElement>('[data-detail-heading]')?.focus();
         }
