@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { labelText, pluralOf, reasonText, versionDetail, waitText } from '../../../src/admin/imagery/imagery-text.js';
+import {
+    datasetText,
+    dayText,
+    labelText,
+    numberText,
+    pluralOf,
+    reasonText,
+    versionDetail,
+    versionStateText,
+    waitText,
+    wordedWait,
+} from '../../../src/admin/imagery/imagery-text.js';
 import { versionItem } from './fixtures.js';
 
 describe('the Imagery words', () => {
@@ -8,9 +19,29 @@ describe('the Imagery words', () => {
         const job = { id: 'job-1966', status: 'running', progress: null, step: null, waitReason: null, retryAt: null, attempt: 1 } as const;
 
         expect(waitText('en', 'deferred', null)).not.toContain('{date}');
+        expect(waitText('en', 'deferred', '2026-05-12T00:00:00Z')).toContain('2026');
         expect(labelText({ ro: 'Planul 1911' }, 'en')).toBe('Planul 1911');
+        expect(labelText({ ro: 'Planul 1911', en: 'The 1911 plan' }, 'en')).toBe('The 1911 plan');
         expect(labelText({ ro: 'Planul 1911', en: 'The 1911 plan' }, 'ro')).toBe('Planul 1911');
+        expect(versionDetail('en', versionItem({ state: 'processing' }), undefined)).toBe('Processing');
         expect(versionDetail('en', versionItem({ state: 'processing' }), job)).toBe('Processing');
+        expect(versionDetail('en', versionItem({ state: 'processing' }), { ...job, progress: 0.42 })).toBe('Processing, 42%');
+        const deferred = { ...job, waitReason: 'deferred', retryAt: '2026-05-12T00:00:00Z' } as const;
+        expect(versionDetail('en', versionItem({ state: 'processing' }), deferred)).toContain('Processing · Publishes on');
+    });
+
+    it('happyPath_formatsDatasetsDaysNumbersStatesAndWordedWaits', () => {
+        expect(versionStateText('en', 'processing')).toBe('Processing');
+        expect(datasetText('en', 'corona2')).toBe('Corona (Declass 1)');
+        expect(dayText('en', '1966-05-12T00:00:00Z')).toContain('1966');
+        expect(numberText('en', 12.34)).toBe('12.3');
+        expect(numberText('en', 12.345, 2)).toBe('12.35');
+        expect([wordedWait(null), wordedWait('worker'), wordedWait('free-tier'), wordedWait('deferred')]).toEqual([
+            null,
+            null,
+            null,
+            'deferred',
+        ]);
     });
 
     it('happyPath_theYearsToTheNearestLayerTakeTheirPluralForm', () => {
@@ -26,6 +57,9 @@ describe('the Imagery words', () => {
             'Cel mai apropiat strat este la 24 de ani de acest cadru',
         ]);
         expect(reasonText('en', { code: 'noLayers' })).toBe('The city has no layer yet: any year is new');
+        expect(reasonText('en', { code: 'targetYear', params: { year: '1966' } })).toBe('1966 is one of the years the city wants');
+        expect(reasonText('en', { code: 'season', params: { month: 'April' } })).toBe('Taken in month April, outside the leaf-on summer');
+        expect(reasonText('en', { code: 'newYear' })).toContain('years from this frame');
     });
 
     it('badPath_aCountWithoutItsOwnFormTakesTheOtherOne', () => {

@@ -118,3 +118,23 @@ export function versionDetail(locale: UiLocale, version: VersionItemPort, job: J
         ? state
         : contentText(locale, 'adminContent.imagery.progress', { state, percent: String(Math.round(job.progress * 100)) });
 }
+
+/** A version row's first line: its dataset and name. */
+export function versionName(locale: UiLocale, version: VersionItemPort): string {
+    return contentText(locale, 'adminContent.imagery.version.name', {
+        dataset: datasetText(locale, version.dataset),
+        name: version.name,
+    });
+}
+
+/** A full version row text combining name and detail. */
+export function versionRowText(locale: UiLocale, version: VersionItemPort, job: JobProgressPort | undefined): string {
+    const name = versionName(locale, version);
+    const detail = versionDetail(locale, version, job);
+    return `${name} — ${detail}`;
+}
+
+/** A dataset's full text including its description. */
+export function datasetFullText(locale: UiLocale, dataset: UsgsDataset): string {
+    return contentText(locale, `adminContent.imagery.dataset.${dataset}.full`);
+}
