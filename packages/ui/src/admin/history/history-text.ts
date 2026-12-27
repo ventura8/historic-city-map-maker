@@ -95,3 +95,13 @@ export function fieldsText(locale: UiLocale, item: HistoryItemPort): string {
         ? contentText(locale, 'adminContent.history.noFields')
         : contentText(locale, 'adminContent.history.fields', { fields: fieldNames(locale, item.changedFields) });
 }
+
+/** The entity filter text for a specific entity type. */
+export function getEntityFilterText(locale: UiLocale, entity: HistoryEntityPort): string {
+    return contentText(locale, ENTITIES[entity]);
+}
+
+/** The action filter text for a specific action type. */
+export function getActionFilterText(locale: UiLocale, action: HistoryActionFilterPort): string {
+    return contentText(locale, ACTIONS[action]);
+}
