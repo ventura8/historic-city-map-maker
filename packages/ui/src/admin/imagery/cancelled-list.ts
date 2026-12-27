@@ -13,15 +13,15 @@ import type { VersionItemPort } from './imagery-port.js';
 
 /** The row's Remove: a disclosure with the warning and the one button that deletes (none on a read-only page). */
 function removeControl(context: ImageryContext, version: VersionItemPort): TemplateResult {
-    const intents = context.intents;
-    if (context.readOnly || intents?.removeVersion === undefined) {
+    const removeVersion = context.intents?.removeVersion;
+    if (context.readOnly || removeVersion === undefined) {
         return EMPTY;
     }
     const { locale } = context;
     return html`<details class="remove" data-remove=${version.id}>
         <summary>${contentText(locale, 'adminContent.imagery.removeVersion')}</summary>
         <p class="note">${contentText(locale, 'adminContent.imagery.removeVersionWarning')}</p>
-        <hcm-button variant="outlined" icon="delete_forever" data-remove-confirm @click=${() => void intents.removeVersion?.(version.id)}
+        <hcm-button variant="outlined" icon="delete_forever" data-remove-confirm @click=${() => void removeVersion(version.id)}
             >${contentText(locale, 'adminContent.imagery.removeVersionConfirm')}</hcm-button
         >
     </details>`;
