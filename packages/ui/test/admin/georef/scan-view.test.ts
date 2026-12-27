@@ -32,8 +32,8 @@ describe('scan-view', () => {
 
     it('happyPath_paneCentreReturnsScanPixelAtPaneMiddle', () => {
         const pane = { width: 400, height: 200 };
-        const view = fitView(pane, { width: 400, height: 200 });
-        expect(paneCentre(view, pane, { width: 800, height: 400 }, 0.5)).toEqual({ x: 400, y: 200 });
+        const view = { scale: 2, offset: { x: 40, y: -20 } };
+        expect(paneCentre(view, pane, { width: 800, height: 400 }, 0.5)).toEqual({ x: 160, y: 120 });
     });
 
     it('badPath_paneCentreFallsBackToScanMiddleWhenPaneIsCollapsed', () => {
