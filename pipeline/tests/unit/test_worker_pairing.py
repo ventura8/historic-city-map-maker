@@ -4,7 +4,7 @@ tokens, a server out of reach at `worker.hello`, a refreshed paired session kept
 import json
 import logging
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import httpx
@@ -78,12 +78,12 @@ def test_bad_path_a_damaged_undecodable_id_file_starts_as_a_new_worker(tmp_path:
 
 
 @pytest.fixture
-def pairing_log(caplog: pytest.LogCaptureFixture, request: pytest.FixtureRequest) -> pytest.LogCaptureFixture:
+def pairing_log(caplog: pytest.LogCaptureFixture) -> Iterator[pytest.LogCaptureFixture]:
     logger = logging.getLogger("hcm_pipeline.worker.pairing")
     logger.addHandler(caplog.handler)
-    request.addfinalizer(lambda: logger.removeHandler(caplog.handler))
     caplog.set_level("INFO", logger=logger.name)
-    return caplog
+    yield caplog
+    logger.removeHandler(caplog.handler)
 
 
 def test_read_only_work_session_resumes_from_private_folder(

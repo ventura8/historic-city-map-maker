@@ -97,16 +97,6 @@ export class HcmSegmentedButton extends LitElement {
                 min-inline-size: 24px;
             }
 
-            :host(:not([stacked])) button:first-child {
-                border-start-start-radius: var(--md-sys-shape-corner-full);
-                border-end-start-radius: var(--md-sys-shape-corner-full);
-            }
-
-            :host(:not([stacked])) button:last-child {
-                border-start-end-radius: var(--md-sys-shape-corner-full);
-                border-end-end-radius: var(--md-sys-shape-corner-full);
-            }
-
             /* One segment per row: the host takes the whole line, so its width says when they fit side by side again. */
             :host([stacked]) {
                 display: flex;
@@ -117,9 +107,24 @@ export class HcmSegmentedButton extends LitElement {
                 inline-size: 100%;
             }
 
+            button:active,
+            button[aria-checked='true'] {
+                border-radius: var(--md-sys-shape-corner-full);
+            }
+
             /* Each stacked segment contains its entire touch target. */
             :host([stacked]) button {
                 min-height: 48px;
+            }
+
+            :host(:not([stacked])) button:first-child {
+                border-start-start-radius: var(--md-sys-shape-corner-full);
+                border-end-start-radius: var(--md-sys-shape-corner-full);
+            }
+
+            :host(:not([stacked])) button:last-child {
+                border-start-end-radius: var(--md-sys-shape-corner-full);
+                border-end-end-radius: var(--md-sys-shape-corner-full);
             }
 
             :host([stacked]) button:first-child {
@@ -130,11 +135,6 @@ export class HcmSegmentedButton extends LitElement {
             :host([stacked]) button:last-child {
                 border-end-start-radius: var(--md-sys-shape-corner-full);
                 border-end-end-radius: var(--md-sys-shape-corner-full);
-            }
-
-            button:active,
-            button[aria-checked='true'] {
-                border-radius: var(--md-sys-shape-corner-full);
             }
 
             button[aria-checked='true'] {

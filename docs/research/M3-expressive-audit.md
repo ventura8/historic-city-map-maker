@@ -14,11 +14,11 @@ Material 3 Expressive (M3E), introduced by Google in 2025 and expanded through 2
 M3 Expressive replaces fixed duration/cubic-bezier easing curves with a **physics-based spring system** defined by stiffness and damping ratio:
 
 - **Two motion schemes:**
-    - **Expressive (default):** spatial springs slightly overshoot (`damping < 1.0`, typically `0.8`–`0.9`) to create energetic, tactile feedback for hero transitions, button presses, and component state changes.
-    - **Standard:** critically damped or lightly damped (`damping ≈ 0.9`–`1.0`) for calmer, utilitarian surfaces.
+  - **Expressive (default):** spatial springs slightly overshoot (`damping < 1.0`, typically `0.8`–`0.9`) to create energetic, tactile feedback for hero transitions, button presses, and component state changes.
+  - **Standard:** critically damped or lightly damped (`damping ≈ 0.9`–`1.0`) for calmer, utilitarian surfaces.
 - **Spatial vs. Effects springs:**
-    - **Spatial springs** (`fast-spatial`, `default-spatial`, `slow-spatial`) animate position, size, scale, and corner radius, and are allowed to overshoot.
-    - **Effects springs** (`fast-effects`, `default-effects`, `slow-effects`) animate colour, opacity, and elevation fades, and **never** overshoot (`damping = 1.0`).
+  - **Spatial springs** (`fast-spatial`, `default-spatial`, `slow-spatial`) animate position, size, scale, and corner radius, and are allowed to overshoot.
+  - **Effects springs** (`fast-effects`, `default-effects`, `slow-effects`) animate colour, opacity, and elevation fades, and **never** overshoot (`damping = 1.0`).
 - **Web implementation:** Modern browsers (Chrome 113+, Firefox 112+, Safari 17.2+) support CSS `linear()` for true spring curves; cubic-bezier approximations remain a fallback but can clip or distort overshoot on `border-radius`. Under `prefers-reduced-motion: reduce`, spatial springs collapse to instant or non-overshooting standard transitions while effects fades remain subtle.
 
 ### 1.2 Shape System & Shape Morphing
@@ -100,9 +100,9 @@ Findings are ranked from **P0 (Critical)** to **P3 (Low)** by user impact (acces
 
 - **Location:** `packages/ui/src/components/icon-button.ts:62-83`
 - **Finding:** In `icon-button.ts`, `:host([variant='filled']) button` unconditionally sets `background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary)` (lines 71–74), and `:host([variant='tonal']) button` unconditionally sets `secondary-container` (lines 76–79). Because these rules come *after* `:host([selected]) button` (lines 67–69), a `toggle` icon button with `variant="filled"` or `variant="tonal"` renders the **same** background and icon colour whether `selected` is `true` or `false` (only the corner radius and icon fill change). M3 Expressive specifies:
-    - `filled` toggle: unselected = `surface-container-highest` / `primary`; selected = `primary` / `on-primary`.
-    - `tonal` toggle: unselected = `surface-container-highest` / `on-surface-variant`; selected = `secondary-container` / `on-secondary-container`.
-    - `outlined` toggle: unselected = transparent + `outline` border / `on-surface-variant`; selected = `inverse-surface` / `inverse-on-surface` (no border).
+  - `filled` toggle: unselected = `surface-container-highest` / `primary`; selected = `primary` / `on-primary`.
+  - `tonal` toggle: unselected = `surface-container-highest` / `on-surface-variant`; selected = `secondary-container` / `on-secondary-container`.
+  - `outlined` toggle: unselected = transparent + `outline` border / `on-surface-variant`; selected = `inverse-surface` / `inverse-on-surface` (no border).
 - **Fix:** Scope the unselected vs. selected rules with `[aria-pressed='false']` and `[aria-pressed='true']` (matching how `hcm-button` handles toggle state in `button.ts:88-98`).
 
 ---
@@ -118,9 +118,9 @@ Findings are ranked from **P0 (Critical)** to **P3 (Low)** by user impact (acces
 #### M3E-04: Raw native `<select>` and `<input type="checkbox">` across Viewer and Admin
 
 - **Location:**
-    - Viewer: `packages/ui/src/viewer/compare/hcm-compare.ts:142`
-    - Admin (`<select>`): `packages/ui/src/admin/worker/hcm-run-place.ts:139`, `packages/ui/src/admin/editing/place-links.ts:95`, `packages/ui/src/admin/imagery/approval-card.ts:49`, `packages/ui/src/admin/layers/rights-group.ts:55`, `packages/ui/src/admin/layers/link-dialog.ts:43,54`, `packages/ui/src/admin/history/hcm-history-page.ts:135,147`, `packages/ui/src/admin/stories/hcm-stories-page.ts:302`, `packages/ui/src/admin/admins/roles.ts:69`, `packages/ui/src/admin/contribute/hcm-contribute-page.ts:229`, `packages/ui/src/admin/settings/categories-section.ts:172`, `packages/ui/src/admin/georef/map-area-panel.ts:140`, `packages/ui/src/admin/georef/georef-panes.ts:241`, `packages/ui/src/admin/photos/hcm-photos-page.ts:138`, `packages/ui/src/admin/photos/photo-dialogs.ts:117`, `packages/ui/src/admin/photos/editor-fields.ts:129`
-    - Admin (`<input type="checkbox">`): `packages/ui/src/admin/imagery/low-resolution.ts:48`
+  - Viewer: `packages/ui/src/viewer/compare/hcm-compare.ts:142`
+  - Admin (`<select>`): `packages/ui/src/admin/worker/hcm-run-place.ts:139`, `packages/ui/src/admin/editing/place-links.ts:95`, `packages/ui/src/admin/imagery/approval-card.ts:49`, `packages/ui/src/admin/layers/rights-group.ts:55`, `packages/ui/src/admin/layers/link-dialog.ts:43,54`, `packages/ui/src/admin/history/hcm-history-page.ts:135,147`, `packages/ui/src/admin/stories/hcm-stories-page.ts:302`, `packages/ui/src/admin/admins/roles.ts:69`, `packages/ui/src/admin/contribute/hcm-contribute-page.ts:229`, `packages/ui/src/admin/settings/categories-section.ts:172`, `packages/ui/src/admin/georef/map-area-panel.ts:140`, `packages/ui/src/admin/georef/georef-panes.ts:241`, `packages/ui/src/admin/photos/hcm-photos-page.ts:138`, `packages/ui/src/admin/photos/photo-dialogs.ts:117`, `packages/ui/src/admin/photos/editor-fields.ts:129`
+  - Admin (`<input type="checkbox">`): `packages/ui/src/admin/imagery/low-resolution.ts:48`
 - **Finding:** `@hcm/ui` lacks `<hcm-select>` (M3 Exposed Dropdown Menu) and `<hcm-checkbox>` (M3 Checkbox), so 16+ screens fall back to OS-styled native `<select>` and `<input type="checkbox">`. Native controls break dark-mode/dynamic-colour theming on several platforms, ignore M3 shape/state-layer tokens, and native checkboxes default to ~13–16px targets unless wrapped carefully.
 - **Fix:** Add `<hcm-checkbox>` (`18px` visual box inside a `48px` `touchTarget`, `corner-extra-small` 2px, `primary` / `on-primary` checked state, `error` state) and `<hcm-select>` (M3 outlined/filled text-field trigger + `<hcm-menu>` popover), then migrate the listed call sites.
 
@@ -168,9 +168,9 @@ Findings are ranked from **P0 (Critical)** to **P3 (Low)** by user impact (acces
 
 - **Location:** `packages/ui/src/viewer/timeline-styles.ts:154, 162, 190-191, 230, 232, 273-278`
 - **Finding:**
-    - Lines 162 & 232: `transition: inline-size 350ms var(--hcm-timeline-spring)` and `transition: 350ms var(--hcm-timeline-spring)` hardcode `350ms` instead of `--md-sys-motion-spring-fast-spatial-duration` and `--md-sys-motion-spring-fast-spatial-easing`.
-    - Lines 190–191, 230, 276–277: Hardcoded `font-size: 13px`, `line-height: 16px`, `font-weight: 600`, `font-size: 11px` instead of `--md-sys-typescale-label-medium-*` / `label-small-*` and emphasized weight tokens.
-    - Lines 273–275: `.badge` uses hardcoded `border-radius: 8px` (should be `--md-sys-shape-corner-full`) and `error-container` / `on-error-container` instead of M3's badge colour roles `error` / `on-error` (which `hcm-admin-nav.ts:180` already uses).
+  - Lines 162 & 232: `transition: inline-size 350ms var(--hcm-timeline-spring)` and `transition: 350ms var(--hcm-timeline-spring)` hardcode `350ms` instead of `--md-sys-motion-spring-fast-spatial-duration` and `--md-sys-motion-spring-fast-spatial-easing`.
+  - Lines 190–191, 230, 276–277: Hardcoded `font-size: 13px`, `line-height: 16px`, `font-weight: 600`, `font-size: 11px` instead of `--md-sys-typescale-label-medium-*` / `label-small-*` and emphasized weight tokens.
+  - Lines 273–275: `.badge` uses hardcoded `border-radius: 8px` (should be `--md-sys-shape-corner-full`) and `error-container` / `on-error-container` instead of M3's badge colour roles `error` / `on-error` (which `hcm-admin-nav.ts:180` already uses).
 - **Fix:** Replace hardcoded motion, font, radius, and badge colour values in `timeline-styles.ts` with `--md-sys-*` system tokens.
 
 #### M3E-11: Missing M3 Expressive primitives and emphasized type helpers in `@hcm/ui`
@@ -189,8 +189,8 @@ Findings are ranked from **P0 (Critical)** to **P3 (Low)** by user impact (acces
 #### M3E-12: Hardcoded `border-radius` values and custom checked-item border in `fab-menu.ts`
 
 - **Location:**
-    - `packages/ui/src/viewer/viewer-styles.ts:337` (`border-radius: 6px`), `packages/ui/src/viewer/date-menu-row.ts:129` (`2px`), `packages/ui/src/admin/worker/hcm-worker-household.ts:74` (`4px`), `packages/ui/src/admin/tiles/tile-preview.ts:103,111` (`4px`), `packages/ui/src/admin/georef/place-search.ts:55` (`4px`), `packages/ui/src/admin/georef/georef-styles.ts:231` (`2px`), `packages/ui/src/admin/photos/photo-styles.ts:114` (`2px`), `packages/ui/src/admin/pois/poi-styles.ts:81` (`2px`), `packages/ui/src/components/list-filter.ts:92` (`4px`)
-    - `packages/ui/src/components/fab-menu.ts:127-129` (`.item[aria-checked='true'] { border: 3px solid; }`)
+  - `packages/ui/src/viewer/viewer-styles.ts:337` (`border-radius: 6px`), `packages/ui/src/viewer/date-menu-row.ts:129` (`2px`), `packages/ui/src/admin/worker/hcm-worker-household.ts:74` (`4px`), `packages/ui/src/admin/tiles/tile-preview.ts:103,111` (`4px`), `packages/ui/src/admin/georef/place-search.ts:55` (`4px`), `packages/ui/src/admin/georef/georef-styles.ts:231` (`2px`), `packages/ui/src/admin/photos/photo-styles.ts:114` (`2px`), `packages/ui/src/admin/pois/poi-styles.ts:81` (`2px`), `packages/ui/src/components/list-filter.ts:92` (`4px`)
+  - `packages/ui/src/components/fab-menu.ts:127-129` (`.item[aria-checked='true'] { border: 3px solid; }`)
 - **Finding:** Raw pixel `border-radius` values bypass `--md-sys-shape-corner-extra-small` (`4px`) / `--md-sys-shape-corner-small` (`8px`). In `fab-menu.ts`, checked items draw a custom `3px solid` border rather than using an M3 selected container role (`primary` / `on-primary` or a leading checkmark).
 - **Fix:** Replace `4px` / `6px` with `--md-sys-shape-corner-extra-small` / `--md-sys-shape-corner-small` (and `2px` with `calc(var(--md-sys-shape-corner-extra-small) / 2)` where intentional for thin tracks/bars). In `fab-menu.ts`, consider using a selected container fill + checkmark icon instead of a 3px border.
 

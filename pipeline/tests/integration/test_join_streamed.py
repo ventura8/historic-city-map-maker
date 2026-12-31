@@ -80,6 +80,14 @@ def _bands(path: Path) -> numpy.typing.NDArray[numpy.uint8]:
     return found
 
 
+def _folders(root: Path) -> tuple[Path, Path, Path]:
+    """The stored parts' folder, and one for each composite's scratch."""
+    store, old, new = root / "store", root / "old", root / "new"
+    for folder in (store, old, new):
+        folder.mkdir()
+    return store, old, new
+
+
 @pytest.fixture
 def blocks_of_256(monkeypatch: pytest.MonkeyPatch) -> None:
     for module in (compose_module, streamed_module):
@@ -90,9 +98,7 @@ def blocks_of_256(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.usefixtures("blocks_of_256")
 def test_happy_path_the_bounded_composite_is_pixel_identical_and_holds_one_part_at_a_time(tmp_path: Path) -> None:
     """Scenarios: S-P05-HAPPY-BOUNDED-MERGE"""
-    store, old, new = tmp_path / "store", tmp_path / "old", tmp_path / "new"
-    for folder in (store, old, new):
-        folder.mkdir()
+    store, old, new = _folders(tmp_path)
     stored = [_part(store / f"part-{index}.tif", index) for index in range(PARTS)]
     small = [measured(file, TONE_GRID, OWNER_GRID, CELL_M) for file in stored]
 

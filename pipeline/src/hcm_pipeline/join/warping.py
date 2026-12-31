@@ -193,7 +193,7 @@ class Warper:
         if part.georef.method == "embedded":
             self.ctx.log.info(f"reusing the published mosaic {part.version.id}", self.ctx.step)
             return Sharpest(self._scan(part), part.georef, ())
-        original = self._original(part) if part.georef.method == "gcps" and part.georef.terrain is None else None
+        original = self._original(part)
         if original is None:
             longest = max(part.scan.width, part.scan.height)
             self.ctx.log.info(f"part {part.entity_id} warped on its {longest} px copy (original missing)", self.ctx.step)
@@ -205,20 +205,28 @@ class Warper:
         return Sharpest(original, scaled(part.georef, sx, sy), moved, original=True)
 
     def _original(self, part: Part) -> Path | None:
-        """`version_original`, or None when reading it fails: the merge never fails on an original."""
+        """`version_original` of a frame placed by points on flat ground, or None when reading it fails: the merge never fails on
+        an original."""
+        if part.georef.method != "gcps" or part.georef.terrain is not None:
+            return None
         try:
             return version_original(self.ctx, part.version)
         except (StepFailedError, RuntimeError) as error:
             self.ctx.log.warn(f"the original of part {part.entity_id} could not be read ({error})", self.ctx.step)
             return None
 
+    def _picture(self, part: Part, sharpest: Sharpest | None) -> tuple[Path, GeorefInfo]:
+        """The picture to warp with its own points: the staged scan, or `sharpest`'s."""
+        if sharpest is None:
+            return self._scan(part), part.georef
+        return sharpest.picture, sharpest.georef
+
     def attached(
         self, part: Part, grid: Grid, nodes: Sequence[Node] = (), sharpest: Sharpest | None = None
     ) -> tuple[Path, dict[str, object]]:
         """The staged scan (or `sharpest`'s picture) as a VRT with its own map, or with its nodes (a thin-plate warp); a part over
         terrain with nodes is read onto `grid` first, its nodes moved to that grid."""
-        scan = self._scan(part) if sharpest is None else sharpest.picture
-        georef = part.georef if sharpest is None else sharpest.georef
+        scan, georef = self._picture(part, sharpest)
 
         def local(name: str) -> Path:
             return self.ctx.local(f"{part.version.id}-{name}")

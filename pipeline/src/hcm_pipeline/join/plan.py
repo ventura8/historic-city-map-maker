@@ -49,6 +49,10 @@ def _number(record: Mapping[str, object], key: str) -> float | None:
     return float(value) if isinstance(value, int | float) else None
 
 
+def _count(record: Mapping[str, object], key: str) -> int:
+    return int(_number(record, key) or 0)
+
+
 def _missing(frame: str, why: str) -> StepFailedError:
     return StepFailedError(Errors.JOIN_PART_MISSING, f"the frame {frame} {why}", {FRAME_PARAM: frame})
 
@@ -76,7 +80,7 @@ def _mosaic(version: Version, record: Mapping[str, object]) -> Part:
     if not isinstance(path, str):
         raise _missing(version.id, "has no stored mosaic")
     size = optional_record(record.get("nativeResolution"))
-    scan = MosaicInput(path, int(_number(size, "width") or 0), int(_number(size, "height") or 0))
+    scan = MosaicInput(path, _count(size, "width"), _count(size, "height"))
     report = optional_record(record.get("join"))
     return Part(
         version,
@@ -84,7 +88,7 @@ def _mosaic(version: Version, record: Mapping[str, object]) -> Part:
         GeorefInfo("embedded", "affine"),
         version.id,
         _number(report, "checkpointRmseM"),
-        int(_number(report, "checkpointCount") or 0),
+        _count(report, "checkpointCount"),
     )
 
 
@@ -100,7 +104,7 @@ def part_of(version_id: str, record: Mapping[str, object] | None) -> Part:
     if _unplaced(georef, record):
         raise _missing(entity_id, "was never placed: calibration found no match for it")
     raw = optional_record(record.get("georef"))
-    return Part(version, scan, georef, entity_id, _number(raw, "checkpointRmseM"), int(_number(raw, "checkpointCount") or 0))
+    return Part(version, scan, georef, entity_id, _number(raw, "checkpointRmseM"), _count(raw, "checkpointCount"))
 
 
 def read_parts(ctx: JobContext) -> list[Part]:

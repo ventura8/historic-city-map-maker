@@ -72,6 +72,7 @@ export class HcmSearch extends LitElement {
 
             .field > hcm-icon-button {
                 --hcm-control-size: 48px;
+
                 flex: none;
             }
 

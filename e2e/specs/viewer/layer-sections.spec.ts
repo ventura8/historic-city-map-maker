@@ -1,3 +1,4 @@
+import type { ViewerLocale } from '@hcm/shared';
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '../../support/test.js';
@@ -10,6 +11,19 @@ const LAYER_LABEL = 'Corona 1966 (e2e)';
 
 function header(page: Page, name: string) {
     return viewer(page).locator('hcm-layer-panel').getByRole('button', { name, exact: true });
+}
+
+/** The open section's golden, on the phone and the desktop project that keep one. */
+async function matchAerialSection(page: Page, lang: ViewerLocale, project: string) {
+    if (!['fn-c360-ro', 'fn-l1440-ro'].includes(project)) {
+        return;
+    }
+    if (hasBottomSheets(page)) {
+        await toDetent(page, lang, 'full');
+    }
+    const section = viewer(page).locator('hcm-layer-panel [data-section="aerial"]');
+    await section.scrollIntoViewIfNeeded();
+    await expect(section).toHaveScreenshot('aerial-section.png');
 }
 
 test(
@@ -37,14 +51,7 @@ test(
         await expect(layers).toHaveAttribute('aria-expanded', 'true');
         await expect(visibilitySwitch(page, lang, LAYER_LABEL)).toBeVisible();
 
-        if (['fn-c360-ro', 'fn-l1440-ro'].includes(testInfo.project.name)) {
-            if (hasBottomSheets(page)) {
-                await toDetent(page, lang, 'full');
-            }
-            const section = viewer(page).locator('hcm-layer-panel [data-section="aerial"]');
-            await section.scrollIntoViewIfNeeded();
-            await expect(section).toHaveScreenshot('aerial-section.png');
-        }
+        await matchAerialSection(page, lang, testInfo.project.name);
 
         await page.reload();
         await openLayers(page, lang);

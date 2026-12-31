@@ -232,7 +232,9 @@ def test_happy_path_the_next_frame_is_tied_through_the_map_its_layer_shows(world
     found = frame(world, tmp_path)
     window = box_around()
 
-    mine = ours(ctx, found.georef, found.part.scan, (100, 40), window)
+    scan = found.part.scan
+    assert isinstance(scan, ScanInfo)
+    mine = ours(ctx, found.georef, scan, (100, 40), window)
 
     film = numpy.array([[150.0, 120.0], [700.0, 380.0], [1000.0, 800.0], [640.0, 450.0]])
     places = ground(film, found.heights)
