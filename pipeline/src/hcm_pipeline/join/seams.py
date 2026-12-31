@@ -28,8 +28,14 @@ OWNER_SHIFT: Final = 256
 
 
 def depth(alpha: UInt8Array) -> FloatArray:
-    """How many cells each cell lies inside the part's own frame (0 outside it)."""
-    return numpy.asarray(cv2.distanceTransform(as_uint8(alpha > 0), cv2.DIST_L2, cv2.DIST_MASK_PRECISE), numpy.float64)
+    """How many cells each cell lies inside the part's own frame (0 outside it).
+
+    A part over the whole window has no edge there: OpenCV leaves that distance undefined (it changed from run to run, and two such
+    parts tied either way, 2026-12-31), so it is one depth no frame with an edge reaches."""
+    covered = alpha > 0
+    if covered.all():
+        return numpy.full(alpha.shape, float(sum(alpha.shape)), numpy.float64)
+    return numpy.asarray(cv2.distanceTransform(as_uint8(covered), cv2.DIST_L2, cv2.DIST_MASK_PRECISE), numpy.float64)
 
 
 def owners(alphas: Sequence[UInt8Array]) -> UInt8Array:

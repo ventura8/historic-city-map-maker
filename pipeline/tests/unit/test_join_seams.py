@@ -8,6 +8,7 @@ from hcm_pipeline.join.seams import (
     MAX_SAMPLE_SPACING_M,
     MIN_SAMPLE_SPACING_M,
     assign,
+    depth,
     find_seams,
     owners,
     pair_boundary,
@@ -30,6 +31,13 @@ def test_happy_path_each_cell_goes_to_the_part_deepest_inside_its_frame() -> Non
     assert (owner[40, 10], owner[40, 90]) == (1, 2)
     # The seam lies in the middle of the overlap, off both frames' edges.
     assert (owner[40, 49], owner[40, 50]) == (1, 2)
+
+
+def test_bad_path_two_parts_over_the_whole_window_go_to_the_first_every_time() -> None:
+    whole = frame(0, 100)
+
+    assert numpy.array_equal(depth(whole), numpy.full((80, 100), 180.0))
+    assert numpy.array_equal(owners([frame(10, 30), whole, whole]), numpy.full((80, 100), 2))
 
 
 def test_bad_path_a_cell_no_part_covers_has_no_owner() -> None:

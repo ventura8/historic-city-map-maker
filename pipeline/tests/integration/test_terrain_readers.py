@@ -116,6 +116,15 @@ def picture_of(dataset: gdal.Dataset) -> Picture:
     return Picture(u, v, alpha == 255)
 
 
+def over(layer: Picture, dataset: gdal.Dataset) -> Picture:
+    """A join's part over the layer's own cells: its window is the join's grid, which rounds up where GDAL's warp rounds down."""
+    whole = picture_of(dataset)
+    rows, columns = layer.u.shape
+    assert 0 <= whole.u.shape[0] - rows <= 1
+    assert 0 <= whole.u.shape[1] - columns <= 1
+    return Picture(whole.u[:rows, :columns], whole.v[:rows, :columns], whole.valid[:rows, :columns])
+
+
 def box_around() -> MercatorBox:
     """The scan's box and 2 km around, in whole cells of the output grid."""
     corners = flat(numpy.array([[0.0, 0.0], [SIZE[0], SIZE[1]]]))
@@ -189,7 +198,7 @@ def test_happy_path_a_join_part_over_terrain_shows_what_its_layer_shows(world: P
     with Warper(ctx, box).rendered(found.part, (), grid) as (part, _size):
         assert part.suffix == ".vrt"
         dataset = gdal.Open(str(part))
-        joined = picture_of(dataset)
+        joined = over(layer, dataset)
         dataset.Close()
     assert not part.exists()
     both = layer.valid & joined.valid
@@ -210,7 +219,7 @@ def test_happy_path_a_join_part_over_terrain_with_nodes_still_shows_its_layer_pa
     with Warper(ctx, box).rendered(found.part, nodes, grid) as (part, _size):
         assert part.suffix == ".vrt"
         dataset = gdal.Open(str(part))
-        moved = picture_of(dataset)
+        moved = over(layer, dataset)
         dataset.Close()
     assert not part.exists()
     x = grid.left + (numpy.arange(layer.u.shape[1]) + 0.5) * grid.resolution
