@@ -32,7 +32,7 @@ test(
         await page.getByRole('button', { name: photosText(lang, 'adminContent.photos.reprocess.action') }).click();
         const message = page.getByText(photosText(lang, 'adminContent.photos.reprocess.missing'));
         await expect(message).toBeVisible();
-        expect(consoleErrors.takeMatching(/status of 404.*photos-reprocess/).length).toBe(1);
+        expect(consoleErrors.takeMatching(/status of 404.*photos-reprocess/)).toHaveLength(1);
         await expectStateSound(page, adminVisit('photos.reprocess-missing', lang));
         const chooser = page.waitForEvent('filechooser');
         await message
