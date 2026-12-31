@@ -183,7 +183,9 @@ Warping stays memory-bounded (`warpMemoryLimit`, `flags.gdal_progress`).
 ### Step `merge` (output `work/{city}/{job}/warped.tif`)
 
 Each part is warped over its own ground only (`join/warping.footprint`) and placed in an empty frame of the window (`framed`), so a
-join of many small sheets takes seconds a sheet, not the time of the whole city for each (LESSONS 931).
+join of many small sheets takes seconds a sheet, not the time of the whole city for each (LESSONS 931). An archive original's ground is
+warped once, on every core, into a file that all the merge's reads share (`join/ground_file.py`, LESSONS 932); a part without its
+original, or a disk without twice the file's uncompressed size free, keeps the lazy warp.
 
 1. **Warp used parts.** The plan's box and owners are first cut to where the sheets lie, plus the largest move the correction allows (`max_shift_m`) and one tone cell (`join/plan.py` `trimmed`, 2026-12-31); a join with a part over terrain keeps the city's window. Each pass opens one sheet through a warped GDAL VRT on the final grid. The first reads its tone and cover levels. The second reads the windows needed for each block, writes compressed pieces, and composites a block as soon as its last contributor arrives. The sweep releases the pieces after writing the compressed output block. Empty TIFF tiles are sparse. The scan or tiled original stays available until the VRT reader closes.
    - Before compositing, estimate the mosaic from the compressed sizes of the actual sources and the peak pending pieces from their share of the grid. The estimate includes one staged source. Actual size depends on the resampled imagery and overlap.

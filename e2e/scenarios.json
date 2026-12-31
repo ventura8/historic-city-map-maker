@@ -24037,6 +24037,28 @@
             "notes": "2026-12-31. Tests: pipeline/tests/integration/test_join_footprint.py."
         },
         {
+            "id": "S-P05-HAPPY-JOIN-GROUND-FILE",
+            "behaviour": "P05",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A join warps a sheet once and reads it from a file",
+            "asserts": "an original's ground is warped into one file with the cover and pixels of a lazy warp, and the file is gone afterwards",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-31, the 1988-1995 plan took six minutes a sheet. Tests: pipeline/tests/integration/test_join_ground_file.py."
+        },
+        {
+            "id": "S-P05-BAD-JOIN-GROUND-NO-ROOM",
+            "behaviour": "P05",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A sheet with no original or no disk room is read lazily",
+            "asserts": "without an original, or one byte short of the room, the ground stays a warped VRT and the join goes on",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-31, the 1988-1995 plan took six minutes a sheet. Tests: pipeline/tests/integration/test_join_ground_file.py."
+        },
+        {
             "id": "S-P20-HAPPY-REDRAW-ZOOM",
             "behaviour": "P20",
             "area": "pipeline",

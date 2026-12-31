@@ -5625,3 +5625,12 @@ hundredth. The join would have met the 240 minute limit with most sheets unread;
 warped over its own ground (`footprint`) and placed in an empty frame of the window (`framed`): about 20 seconds a sheet at the real
 size, with the same cover as an exact warp (`test_join_footprint.py`). The rule: a lazy raster is only as cheap as the widest read made
 of it, so a step over many parts is timed once at the real window's size.
+
+### 932. A join computed every pixel of a sheet eight times, on one core
+
+With each sheet on its own ground (931), the 1988–1995 plan still took six minutes a sheet on 2026-12-31, and would again have met the 240
+minute limit. The ground was a warped VRT: the merge reads each band and the alpha at two levels, and a VRT warps again for each read
+that its 128 MB block cache no longer holds, on one core, here through 289 nodes. An original's ground is now warped once into a tiled file
+with every core (`join/ground_file.py`): 17 seconds instead of 572 on a synthetic sheet of the real size (31,943 by 10,200 px), the same
+picture. The 20 seconds of 931 were measured on a sheet with a simple fit. The rule: time a step on the slowest real transform, and count
+how many times a lazy raster is read before leaving it lazy.

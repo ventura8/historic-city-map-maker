@@ -16,6 +16,7 @@ the job's log names which one each part used. Align and its previews stay on the
 
 The full-resolution warp covers the part's own ground only (`footprint`), placed in an empty frame of the whole window (`framed`): a
 sheet is about a hundredth of a city, and warping the empty rest took 25 minutes a sheet (the 1990 plan's 48 sheets, 2026-12-31).
+An original's ground is warped once into a file, which the merge's many reads then share (`join/ground_file.py`).
 """
 
 import math
@@ -47,6 +48,7 @@ from hcm_pipeline.join.canvas import (
     spilled,
 )
 from hcm_pipeline.join.correction import BaseTransform, Mapping, Node
+from hcm_pipeline.join.ground_file import ground_target
 from hcm_pipeline.join.mosaic import mosaic_raster
 from hcm_pipeline.join.plan import Part
 from hcm_pipeline.join.room import out_of_room
@@ -331,14 +333,18 @@ class Warper:
         """Keep the original alive while GDAL reads windows of its warped VRT."""
         sharpest = self.full(part, nodes)
         previous = gdal.GetCacheMax()
-        target, own = self.ctx.local(f"{part.version.id}-warped.vrt"), self.ctx.local(f"{part.version.id}-own.vrt")
+        target = self.ctx.local(f"{part.version.id}-warped.vrt")
+        own = self.ctx.local(f"{part.version.id}-own.vrt")
         try:
             gdal.SetCacheMax(CACHE_BYTES)
             source, method = self.attached(part, grid, sharpest.nodes, sharpest)
             box = gdal_step(self.ctx, lambda: footprint(source, grid, method), "find a frame's ground")
-            ground = _over(grid, box).box()
-            bounds = (ground.left, ground.bottom, ground.right, ground.top)
-            options = {**self._options(part, grid, method), "outputBounds": bounds, "format": "VRT"}
+            ground = _over(grid, box)
+            own, output = ground_target(own.parent, own.stem, ground, sharpest.original)
+            edge = ground.box()
+            bounds = (edge.left, edge.bottom, edge.right, edge.top)
+            stop = {"callback": self.ctx.flags.gdal_progress}
+            options = {**self._options(part, grid, method), "outputBounds": bounds, **output, **stop}
             gdal_step(self.ctx, lambda: gdal.Warp(str(own), str(source), **options).Close(), "warp a frame")
             gdal_step(self.ctx, lambda: framed(own, box, grid, target), "place a frame in the window")
             yield target, sharpest.picture.stat().st_size
