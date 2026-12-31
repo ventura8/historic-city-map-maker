@@ -8,7 +8,10 @@ bands, its "Seria / Coloana" headers at every seam and its streets broken across
    when the sample shares a cell on both axes and at least `FRAMED_SHARE_MIN` of it is framed confidently (`neatline.CONFIDENT`). A
    series of photos or pages without a printed frame costs that sample and nothing more.
 2. Then every sheet is read, the cell learnt from all of them, and each sheet framed with the same rules as a grid's sheet.
-3. A framed sheet is read straight onto its frame (`read_framed`: the frame's box, then an affine onto the frame's rectangle, paper
+3. A neat line is where the drawing stops: when the drawing of most of the sample runs on past its frame (`_runs_past`), the lines
+   found are an inner map grid's (the plan of 1911 in four sheets, its border printed on the outer sides only), and the series is
+   read as one without frames.
+4. A framed sheet is read straight onto its frame (`read_framed`: the frame's box, then an affine onto the frame's rectangle, paper
    beyond a side the scanner cut); a sheet with no confident frame is marked `unframed` and never mosaicked with its margins: the
    series waits in Help calibrate with it named (`no-frame`, `frame-not-found`).
 
@@ -23,15 +26,23 @@ import cv2
 import numpy
 
 from hcm_pipeline.placing import neatline
-from hcm_pipeline.placing.geometry import FloatArray, affine
+from hcm_pipeline.placing.geometry import BoolArray, FloatArray, affine
 from hcm_pipeline.placing.neatline import NeatLine
 from hcm_pipeline.placing.raster_io import RGB, UInt8Array, read_box, read_box_inked
+from hcm_pipeline.placing.streets import grey_of
 from hcm_pipeline.rasters import raster_info
 
 SAMPLE: Final = 24
 FRAMED_SHARE_MIN: Final = 0.5
 PAPER: Final = 255
 INSIDE_SLACK: Final = 0.01
+# The long side of the copy a sheet's drawing is measured on, inside its frame and beyond it.
+BEYOND_PX: Final = 1500
+# Beyond a frame, its border line and title (this share of its size) are passed over; a shallower rest is no evidence.
+BEYOND_SKIP: Final = 0.05
+BEYOND_MIN: Final = 0.02
+# Line edges beyond a side, as a share of those inside: 1.0 to 2.1 where a map runs on, at most 0.3 on the cadastral of 1911-1914.
+BEYOND_DENSITY: Final = 0.5
 UNFRAMED: Final = (
     "The frame of {count} of {total} sheets was not found, so they would be missing from the map: open Help calibrate, which"
     " lists them, and place the series there."
@@ -60,13 +71,53 @@ def _frames(sheets: Sequence[neatline.SheetLines], aspect: float) -> list[NeatLi
     return frames if _framed_share(frames) >= FRAMED_SHARE_MIN else None
 
 
+def _edges(ink: BoolArray) -> float:
+    """The share of pixels where ink starts or stops: drawn lines count, a scanner's black bed or a filled area does not."""
+    return float((ink[:, 1:] != ink[:, :-1]).mean() + (ink[1:] != ink[:-1]).mean()) if min(ink.shape) > 1 else 0.0
+
+
+def _beyond(ink: BoolArray, box: Box, skip: int) -> list[BoolArray]:
+    """The scan beyond each side of the frame's `box`, along that side only, `skip` pixels out."""
+    left, top, right, bottom = box
+    return [
+        ink[: max(0, top - skip), left:right],
+        ink[bottom + skip :, left:right],
+        ink[top:bottom, : max(0, left - skip)],
+        ink[top:bottom, right + skip :],
+    ]
+
+
+def _runs_past(path: Path, frame: NeatLine | None) -> bool:
+    """True when the sheet's drawing goes on beyond its frame on some side, about as dense as inside it."""
+    if frame is None or not frame.confident:
+        return False
+    info = raster_info(path)
+    block = max(1, max(info.width, info.height) // BEYOND_PX)
+    size = (max(1, info.width // block), max(1, info.height // block))
+    grey = grey_of(read_box_inked(path, (0, 0, size[0] * block, size[1] * block), size))
+    ink = numpy.asarray(grey < numpy.percentile(grey, neatline.PAPER_PERCENTILE) - neatline.INK_LEVELS, numpy.bool_)
+    left, top, right, bottom = (round(value / block) for value in bounds(frame.corners, (info.width, info.height)))
+    side = max(right - left, bottom - top)
+    inside = _edges(ink[top:bottom, left:right])
+    strips = _beyond(ink, (left, top, right, bottom), round(BEYOND_SKIP * side))
+    deep = [_edges(strip) for strip in strips if min(strip.shape) >= BEYOND_MIN * side]
+    return inside > 0 and max(deep, default=0.0) >= BEYOND_DENSITY * inside
+
+
+def _grid_not_frame(paths: Sequence[Path], frames: Sequence[NeatLine | None]) -> bool:
+    """True when the drawing of at least half of the framed sheets runs on past its frame: an inner grid's lines, not neat lines."""
+    framed = [(path, frame) for path, frame in zip(paths, frames, strict=True) if frame is not None and frame.confident]
+    return 2 * sum(_runs_past(path, frame) for path, frame in framed) >= len(framed)
+
+
 def series_neatlines(paths: Sequence[Path], aspect: float) -> list[NeatLine | None] | None:
     """Every sheet's neat line (None for a sheet with none), or None when the series is not one of framed sheets (`aspect`: the
     cell's width over its height, used only where one axis shares no gap)."""
     if not paths:
         return None
     lines = {index: neatline.read_lines(paths[index]) for index in sample_of(len(paths))}
-    if _frames(list(lines.values()), aspect) is None:
+    sampled = _frames(list(lines.values()), aspect)
+    if sampled is None or _grid_not_frame([paths[index] for index in lines], sampled):
         return None
     return _frames(_all_lines(paths, lines), aspect)
 

@@ -21823,7 +21823,7 @@
             "asserts": "framed sheets -> each part cut at its inner neat line (square, its box at the frame); tiles carry the frame; the mosaic has no paper column at a seam; the full-resolution part is clipped to the frame; the thumbnail reads the frame; a colour tile keeps three bands and a side the scanner cut is paper; a pixel whose sampled owner does not cover it goes to a covering tile",
             "tier": "e2e-pipeline",
             "status": "exists",
-            "notes": "M20 §19.20 (plan cadastral 1911-1914, the owner's layout: 123 of 124 sheets cut, no header bands, checked by eye). Tests: pipeline/tests/unit/test_placing_framing.py."
+            "notes": "M20 §19.20 (plan cadastral 1911-1914, the owner's layout: 123 of 124 sheets cut, no header bands, checked by eye). Tests: pipeline/tests/unit/test_placing_framing.py, pipeline/tests/unit/test_placing_framing_grid.py."
         },
         {
             "id": "S-P20-BAD-NEATLINE-ATLAS-UNFRAMED",
@@ -29080,7 +29080,7 @@
             "area": "pipeline",
             "path": "happy",
             "title": "An atlas sheet's content box is trimmed only on the sides its border prints",
-            "asserts": "a sheet framed on four sides is trimmed to the inside; one framed on two sides, in each of four turns, is trimmed on those two only; a single street near the margin survives",
+            "asserts": "closed frames retain their crop; two adjacent outer borders survive a lost thin grid and scanner dust at the 1024-pixel working size in all four turns; a single street near the margin survives",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "2026-12-09 (620bfcb90). Tests: pipeline/tests/unit/test_placing_atlas_edges.py."
@@ -29091,10 +29091,10 @@
             "area": "pipeline",
             "path": "bad",
             "title": "An inner grid with sparse ink beyond it is not taken for a border",
-            "asserts": "a sheet whose inner grid line has sparse ink beyond it keeps the seam side untrimmed",
+            "asserts": "a thick tilted outer border continuing past an inner grid keeps the last grid row and column at the 1024-pixel working size, in all four turns and both mirror states, while outer paper stays cropped; evenly spaced inner grid lines on every sheet are not taken for neat lines when the drawing runs on past them",
             "tier": "e2e-pipeline",
             "status": "exists",
-            "notes": "2026-12-09 (620bfcb90). Tests: pipeline/tests/unit/test_placing_atlas_edges.py."
+            "notes": "2026-12-09 (620bfcb90). Tests: pipeline/tests/unit/test_placing_atlas_edges.py, pipeline/tests/unit/test_placing_framing_grid.py."
         },
         {
             "id": "S-P20-HAPPY-ARCHIVE-ZOOM-22",

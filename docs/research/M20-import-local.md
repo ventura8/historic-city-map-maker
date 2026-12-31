@@ -1102,6 +1102,10 @@ owner's layout with it, so the next `place` laid the series out again by names.
 - `placing/framing.py` frames an atlas's sheets with §19.19's finder and rules: a sample of up to 24 sheets spread over the series
   first (a series of photos or pages without a printed frame costs that sample and nothing more), and only when the sample shares a
   cell on both axes and at least half of it is framed confidently, every sheet, the cell learnt from all of them.
+- A neat line is where the drawing stops (2026-12-31, lesson 929). When the drawing of at least half of the sample's framed sheets
+  runs on past its frame, the lines are an inner map grid's and the series is read without frames. Line edges beyond a side are
+  compared with those inside it (`BEYOND_DENSITY`, 0.5): 1.0 to 2.0 on the plan of 1911 in four sheets, at most 0.3 on the cadastral
+  of 1911-1914, whose 123 frames stay identical. Line edges, not dark area, so a scanner's black bed says nothing.
 - `sheetwork.read_parts` then cuts each framed sheet at its neat line (`Part.frame`, its four corners; the working copy straightened
   onto the frame), unless its content box already lies inside the frame (`framing.holds`: `frame.content_box` found the frame and
   trimmed its line, as on pages framed around an overlap; when every sheet's does, the series is read as before); a canvas tile, its full-resolution part (clipped to the frame) and the wizard's thumbnail read the frame the same

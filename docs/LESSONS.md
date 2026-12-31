@@ -5585,3 +5585,19 @@ HTMLHint's scoped override (`"htmlhint": { "glob": "$glob-compat" }`) names a ro
 dropped such references only at the top level, so the artifact's `package.json` changed and `functions/build.mjs` refused the stale
 deploy lock; the static and unit stages did not see it, only the build of the test site did. References are now left out at any
 depth. The rule: after a change to the root `overrides`, run `node functions/deploy-lock.mjs` and the `build` stage.
+
+### 928. Atlas border continuation must use the working size and both corners
+
+At the 1024-pixel four-sheet working size, a thick tilted border misses a single-pixel continuation probe, and checking only one
+perpendicular side depends on the sheet's corner. Probe a narrow band at both endpoints, decide every opening from the original
+box, and keep two adjacent outer rules when reduction loses the thin grid. Open edges end at connected ink inside the
+perpendicular printed border, scanner marks outside it left out. `test_placing_atlas_edges.py` pins rotated and mirrored seams,
+closed frames and scanner dust (`S-P20-BAD-ATLAS-INNER-GRID`, `S-P20-HAPPY-ATLAS-PRINTED-SIDES`).
+
+### 929. A map's inner grid was taken for every sheet's neat line
+
+The four sheets of the plan of 1911 lost a strip of the city at each seam. The crop was not `content_box`'s: `sheetwork.neat_cut`
+cut them again, because `framing.series_neatlines` found evenly spaced lines on all four, the plan's own grid eight squares apart.
+The first fix (lessons 906 and 928) worked on the wrong function and its synthetic tests passed. Running `read_parts` on the real
+sheets gave production's boxes to the pixel. The rule: before a fix, reproduce the production numbers through the production entry
+point, and measure the fix there too. A frame now also has to be where the drawing stops (`test_placing_framing_grid.py`).

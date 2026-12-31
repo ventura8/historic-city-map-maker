@@ -284,34 +284,98 @@ def _trim_sides(drawing: numpy.ndarray, start: int, stop: int, shape: tuple[int,
     return (low, high) if low < high else (start, stop)
 
 
-def _runs_on(line: numpy.ndarray) -> bool:
-    """True when a frame side's line carries on past the corner: mostly ink over `FRAME_LINE_SHARE` of the page beyond it."""
-    return len(line) > 0 and float(line.mean()) >= LINE_INK
+def _runs_on(ink: numpy.ndarray, row: int, column: int) -> bool:
+    """A rule continuing beyond a corner, within a band for its thickness and the fitted box's tilt.
+
+    The cropped box is not the rule's centreline: testing just its preceding pixel misses a thick or tilted printed border.
+    Require a mostly inked row, not the combined ink of unrelated marks throughout the band.
+    """
+    reach = max(2, round(FRAME_LINE_SHARE * max(ink.shape)))
+    band = ink[max(0, row - reach) : row + reach + 1, column + 1 : column + 1 + reach]
+    return band.size > 0 and float(band.mean(axis=1).max()) >= LINE_INK
 
 
 def _open_far(ink: numpy.ndarray, box: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
     """The right and bottom sides of `_open_sides`."""
     left, top, right, bottom = box
-    reach = max(2, round(FRAME_LINE_SHARE * max(ink.shape)))
     columns, rows = _inked_span(ink.mean(axis=0)), _inked_span(ink.mean(axis=1))
-    right = columns[1] if _runs_on(ink[max(0, top - 1), right + 1 : right + 1 + reach]) else right
-    bottom = rows[1] if _runs_on(ink[bottom + 1 : bottom + 1 + reach, max(0, left - 1)]) else bottom
-    return left, top, right, bottom
+    open_right = any(_runs_on(ink, row, right) for row in (top, bottom - 1))
+    open_bottom = any(_runs_on(ink.T, column, bottom) for column in (left, right - 1))
+    return left, top, columns[1] if open_right else right, rows[1] if open_bottom else bottom
 
 
 def _open_sides(ink: numpy.ndarray, box: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
     """An atlas sheet prints its border on its outer sides only: there the border's lines run on past the inner grid's lines, and
     the drawing beyond those is the sheet's own (the next sheet's seam). Such a side ends where the ink ends, on any of the four."""
     height, width = ink.shape
-    left, top, right, bottom = _open_far(ink, box)
+    left, top, right, bottom = box
     turned = _open_far(ink[::-1, ::-1], (width - right, height - bottom, width - left, height - top))
-    return width - turned[2], height - turned[3], right, bottom
+    far = _open_far(ink, box)
+    return width - turned[2], height - turned[3], far[2], far[3]
+
+
+def _drawn_limits(ink: UInt8Array) -> tuple[float, float]:
+    """Ink limits for an open side, ignoring isolated scanner dust but retaining even a one-pixel-wide connected rule.
+
+    These are pixel boundaries, not fitted ink centres: `_content_corners` adds half a pixel to the fitted rules.
+    Keep the scan extent if clipping to the perpendicular border leaves no supported ink.
+    """
+    _count, labels, stats, _centres = cv2.connectedComponentsWithStats(ink, connectivity=8)
+    areas = stats[:, cv2.CC_STAT_AREA].copy()
+    areas[0] = 0
+    rows = numpy.flatnonzero((areas[labels] >= MARK_MIN_PX).any(axis=1))
+    if len(rows) == 0:
+        return -0.5, float(ink.shape[0]) - 0.5
+    return float(rows[0]) - 0.5, float(rows[-1]) + 0.5
+
+
+type FrameSides = tuple[FloatArray | None, FloatArray | None]
+
+
+def _one_side(ink: UInt8Array) -> FrameSides | None:
+    """Exactly one printed rule on this axis; two such axes identify an atlas corner."""
+    first, last = _outermost(ink, True), _outermost(ink, False)
+    return (first, last) if (first is None) != (last is None) else None
+
+
+def _between_rules(ink: UInt8Array, sides: FrameSides) -> UInt8Array:
+    """Ignore ink outside the perpendicular printed border when locating an open edge (scanner marks there are not the map)."""
+    first, last = sides
+    rows = numpy.arange(ink.shape[0])[:, None]
+    columns = numpy.arange(ink.shape[1])[None, :]
+    low = first[0] * rows + first[1] if first is not None else 0
+    high = last[0] * rows + last[1] if last is not None else ink.shape[1]
+    return numpy.asarray(numpy.where((columns >= low) & (columns <= high), ink, 0), numpy.uint8)
+
+
+def _continued_axis(ink: UInt8Array, sides: FrameSides, across: FrameSides) -> tuple[FloatArray, FloatArray]:
+    """Printed rules keep their fit; a missing rule ends at supported ink inside the perpendicular border."""
+    first, last = sides
+    start, stop = _drawn_limits(_between_rules(ink, across))
+    low = numpy.array([0.0, start]) if first is None else first
+    high = numpy.array([0.0, stop]) if last is None else last
+    return low, high
+
+
+def _content_corners(grey: UInt8Array) -> FloatArray | None:
+    """Prefer the full frame; also accept exactly two adjacent rules, subject to the same paper and solid-backing guards."""
+    found = find_frame(grey)
+    if found is not None:
+        return found
+    ink = _ink(grey)
+    horizontal, vertical = _one_side(ink), _one_side(ink.T)
+    if horizontal is None or vertical is None:
+        return None
+    top, bottom = _continued_axis(ink, horizontal, vertical)
+    left, right = _continued_axis(ink.T, vertical, horizontal)
+    corners = numpy.array([_crossing(top, left), _crossing(top, right), _crossing(bottom, right), _crossing(bottom, left)]) + 0.5
+    return corners if _fits(corners, float(grey.size)) else None
 
 
 def content_box(grey: UInt8Array) -> tuple[int, int, int, int]:
     """The page's content (left, top, right, bottom): inside its frame, its line trimmed off; else with its paper margins trimmed."""
     ink = grey < float(numpy.percentile(grey, PAPER_PERCENTILE)) - 2 * FAINT_LEVELS
-    corners = find_frame(grey)
+    corners = _content_corners(grey)
     inside = _inside_frame(ink, corners) if corners is not None and _paper_outside(ink, corners) else None
     if inside is not None and not _solid_inside(ink, inside):
         return _open_sides(ink, inside)
