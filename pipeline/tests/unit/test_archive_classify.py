@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 from hcm_pipeline.archive import classify, encoding, report, rights, sidecar
-from hcm_pipeline.archive.model import ARCHIVE_ISSUES_MAX, ARCHIVE_MAX_SERIES, FileRow, Probe, Series, Skip
+from hcm_pipeline.archive.model import ARCHIVE_ISSUES_MAX, ARCHIVE_MAX_SERIES, ARCHIVE_SERIES_MAX_BYTES, FileRow, Probe, Series, Skip
 
 G4 = Probe("tiff", 7008, 9933, 1, 1, "bilevel", "CCITTFAX4", 300.0)
 GREY = Probe("jpeg", 4000, 3000, 1, 8, "grey", "JPEG", 200.0)
@@ -283,7 +283,7 @@ def test_bad_path_an_archive_past_the_budget_is_lowered_until_it_fits() -> None:
     wide = encoding.estimate(837e6, 21, "lineart", 512, 44.43)
 
     assert wide.maxzoom == 20
-    assert wide.tiles_bytes <= encoding.ARCHIVE_SERIES_MAX_BYTES
+    assert wide.tiles_bytes <= ARCHIVE_SERIES_MAX_BYTES
 
 
 def test_happy_path_a_scan_of_unknown_scale_is_estimated_from_its_pixels() -> None:
