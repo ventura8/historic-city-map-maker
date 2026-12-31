@@ -15,7 +15,7 @@ from hcm_pipeline.sentinel.catalog import search
 from numpy.typing import NDArray
 
 from tests.fakes.http import FakeHttpServer, Reply
-from tests.fakes.world import CITY, JOB_ID, STAC_PATH, PipelineWorld
+from tests.fakes.world import CITY, JOB_ID, STAC_PATH, PipelineWorld, dig
 
 BOUNDS = Bounds(0, 0, *to_lnglat(200, 100))
 
@@ -100,3 +100,22 @@ def test_sentinel_job_registers_the_selected_acquisition(world: PipelineWorld, t
     assert world.version()["layerId"] == "sentinel-2-2020-07-12"
     assert world.version()["date"] == "2020-07-12"
     assert world.version()["label"] == {"ro": "Sentinel-2, 2020-07-12", "en": "Sentinel-2, 2020-07-12"}
+
+
+@pytest.mark.parametrize(
+    ("reply", "code"),
+    [
+        (Reply.json('{"features":[]}'), "apiError.imagery.noSummerScene"),
+        (Reply.json('{"message":"unavailable"}', status=503), "apiError.imagery.referenceUnavailable"),
+    ],
+)
+def test_bad_path_failed_catalogue_is_reported_on_the_job(world: PipelineWorld, reply: Reply, code: str) -> None:
+    world.seed_city()
+    world.seed_job(JOB_ID, "sentinel-import", {"year": 2020})
+    world.store.seed(world.version_path(), {"layerId": "sentinel-2-2020", "origin": "sentinel", "state": "processing", "year": 2020})
+    world.http.enqueue(f"{STAC_PATH}/search", reply)
+
+    assert world.run() is RunOutcome.FAILED
+    assert dig(world.job(), "error", "code") == code
+    assert world.version()["state"] == "failed"
+    assert "date" not in world.version()

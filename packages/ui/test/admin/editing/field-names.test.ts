@@ -4,6 +4,8 @@ import { fieldName, fieldNames } from '../../../src/admin/editing/field-names.js
 
 describe('field names in the admin language', () => {
     it('happyPath_knownFieldsUseTheCatalogueNameInTheChosenLanguage', () => {
+        expect(fieldName('en', 'dateAsWritten')).toBe('Date as written');
+        expect(fieldName('ro', 'dateAsWritten')).toBe('Data, așa cum e scrisă');
         expect(fieldName('en', 'title')).toBe('Title');
         expect(fieldName('ro', 'title')).toBe('Titlul');
         expect(fieldNames('en', ['title', 'year'])).toBe('Title, Year');

@@ -45,6 +45,10 @@ describe('viewer store: the photos near the year', () => {
         store.setMapLabels({ streets: !defaults.mapLabels.shown.streets });
         store.setPhotosNear(10);
 
+        store.setFeaturedSites(false);
+        expect(store.getState().featuredSites).toBe(false);
+        store.setFeaturedSites(true);
+        expect(store.getState().featuredSites).toBe(true);
         store.setTodayStreets(true);
         store.resetLayers();
         vi.advanceTimersByTime(HASH_WRITE_DELAY_MS);

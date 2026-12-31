@@ -1,0 +1,101 @@
+import { html } from 'lit';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { defineHcmMenu, type HcmMenu } from '../../src/components/menu.js';
+import { cleanup, fixture, part, press } from '../helpers.js';
+
+defineHcmMenu();
+
+async function openMenu(): Promise<{ box: HTMLElement; menu: HcmMenu }> {
+    const box = await fixture<HTMLElement>(
+        html`<div>
+            <button>Open</button>
+            <hcm-menu popover="auto" role="menu">
+                <button role="menuitem">First</button>
+                <button role="menuitem" disabled>Unavailable</button>
+                <button role="menuitem">Last</button>
+            </hcm-menu>
+        </div>`,
+    );
+    const menu = part(box, 'hcm-menu') as HcmMenu;
+    await menu.updateComplete;
+    const toggled = new Promise((resolve) => {
+        menu.addEventListener('toggle', resolve, { once: true });
+    });
+    menu.showPopover();
+    await toggled;
+    return { box, menu };
+}
+
+describe('native action menu', () => {
+    afterEach(() => {
+        cleanup();
+        vi.restoreAllMocks();
+    });
+
+    it('happyPath_keyboardSkipsDisabledActionsAndReturnsFocusOnEscape', async () => {
+        const { box, menu } = await openMenu();
+        const first = part(menu, 'button');
+        const last = part(menu, 'button:last-child');
+        expect(document.activeElement).toBe(first);
+        press(first, 'ArrowUp');
+        expect(document.activeElement).toBe(last);
+        press(last, 'Home');
+        expect(document.activeElement).toBe(first);
+        press(first, 'End');
+        expect(document.activeElement).toBe(last);
+        press(last, 'ArrowDown');
+        expect(document.activeElement).toBe(first);
+        expect(press(first, 'x').defaultPrevented).toBe(false);
+        press(first, 'Escape');
+        expect(menu.matches(':popover-open')).toBe(false);
+        expect(document.activeElement).toBe(part(box, 'button'));
+    });
+
+    it('happyPath_tabClosesWithoutPreventingNormalFocusNavigation', async () => {
+        const { menu } = await openMenu();
+        expect(press(part(menu, 'button'), 'Tab').defaultPrevented).toBe(false);
+        expect(menu.matches(':popover-open')).toBe(false);
+    });
+});
+
+describe('native action menu positioning', () => {
+    afterEach(() => {
+        cleanup();
+        vi.restoreAllMocks();
+    });
+
+    it('happyPath_withoutAnchorSupportRepositionsAboveABottomEdgeOpener', async () => {
+        vi.spyOn(CSS, 'supports').mockReturnValue(false);
+        const { box, menu } = await openMenu();
+        const opener = part(box, 'button');
+        vi.spyOn(opener, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, window.innerHeight - 20, 100, 20));
+        window.dispatchEvent(new Event('resize'));
+        expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight - 20);
+        expect(Number.parseFloat(menu.style.left)).toBeGreaterThanOrEqual(0);
+        vi.spyOn(opener, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 0, 100, 20));
+        window.dispatchEvent(new Event('scroll'));
+        expect(menu.style.top).toBe('20px');
+        menu.hidePopover();
+        menu.dispatchEvent(new Event('toggle'));
+        const previous = menu.style.top;
+        vi.spyOn(opener, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 100, 100, 20));
+        window.dispatchEvent(new Event('resize'));
+        expect(menu.style.top).toBe(previous);
+    });
+
+    it('badPath_anEmptyUnanchoredMenuCanStillClose', async () => {
+        vi.spyOn(CSS, 'supports').mockReturnValue(false);
+        const menu = await fixture<HcmMenu>(html`<hcm-menu popover="auto" role="menu"></hcm-menu>`);
+        const toggled = new Promise((resolve) => {
+            menu.addEventListener('toggle', resolve, { once: true });
+        });
+        menu.showPopover();
+        await toggled;
+        press(menu, 'ArrowDown');
+        expect(menu.matches(':popover-open')).toBe(true);
+        expect(menu.style.top).toBe('');
+        press(menu, 'Escape');
+        expect(menu.matches(':popover-open')).toBe(false);
+    });
+});

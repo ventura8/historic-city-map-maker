@@ -200,3 +200,55 @@ describe('LayerRejoin: the dialog', () => {
         expect(states.map((state) => state?.sending ?? null)).toEqual([false, true, null, false, true, null]);
     });
 });
+
+describe('LayerRejoin: reading current sources', () => {
+    it.each([
+        ['denied', 'apiError.notAdmin'],
+        ['unavailable', 'apiError.unavailable'],
+    ] as const)('badPath_a%sReadCannotQueueStaleFrames', async (kind, code) => {
+        const world = imageryWorld();
+        world.store.setOffline(true);
+        const changed = vi.fn();
+        const rejoin = new LayerRejoin(world.services, changed);
+        const opening = rejoin.open('plan', ['old-1', 'old-2'], 'current');
+        world.store.fail(`cities/${CITY}/layerVersions`, { kind, code: kind });
+        await opening;
+        expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ sending: false, framesText: '', refusal: { code } }));
+        expect(await rejoin.submit()).toBeNull();
+    });
+
+    it('happyPath_aNonJoinVersionKeepsEditableFrameIds', async () => {
+        const world = imageryWorld();
+        world.store.docs.set(VERSIONS('current'), versionDoc());
+        const changed = vi.fn();
+        const rejoin = new LayerRejoin(world.services, changed);
+        await rejoin.open('plan', ['frame-1', 'frame-2'], 'current');
+        rejoin.edit('frame-2 frame-3');
+        expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ sending: false, framesText: 'frame-2 frame-3' }));
+    });
+
+    it('badPath_aReadThatFinishesAfterClosingDoesNotReopenTheDialog', async () => {
+        const world = imageryWorld();
+        world.store.setOffline(true);
+        const changed = vi.fn();
+        const rejoin = new LayerRejoin(world.services, changed);
+        const opening = rejoin.open('plan', ['frame-1', 'frame-2'], 'current');
+        rejoin.close();
+        world.store.setOffline(false);
+        await opening;
+        expect(changed).toHaveBeenLastCalledWith(null);
+        expect(changed).toHaveBeenCalledTimes(2);
+    });
+
+    it('badPath_aThrownReadShowsItsRefusal', async () => {
+        const world = imageryWorld();
+        const changed = vi.fn();
+        vi.spyOn(world.store, 'watchQuery').mockImplementation(() => {
+            throw new CallableFailure('unavailable', { code: 'apiError.unavailable' });
+        });
+        const rejoin = new LayerRejoin(world.services, changed);
+        await rejoin.open('plan', ['frame-1', 'frame-2'], 'current');
+        expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ sending: false, refusal: { code: 'apiError.unavailable' } }));
+        expect(await rejoin.submit()).toBeNull();
+    });
+});
