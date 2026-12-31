@@ -41,7 +41,7 @@ def _window(side_m: float) -> tuple[MercatorBox, Grid]:
 
 
 def test_happy_path_a_part_over_its_own_ground_reads_as_an_exact_whole_window_warp(tmp_path: Path) -> None:
-    """Scenarios: S-P05-HAPPY-JOIN-FULLRES"""
+    """Scenarios: S-P05-HAPPY-JOIN-FOOTPRINT"""
     source = _sheet(tmp_path)
     box, grid = _window(5000.0)
 
@@ -67,7 +67,7 @@ def test_happy_path_a_part_over_its_own_ground_reads_as_an_exact_whole_window_wa
 
 
 def test_happy_path_a_cell_that_is_no_whole_number_of_pixels_keeps_the_averages_place(tmp_path: Path) -> None:
-    """Scenarios: S-P05-HAPPY-JOIN-ZOOM"""
+    """Scenarios: S-P05-HAPPY-JOIN-FOOTPRINT"""
     source = _sheet(tmp_path)
     box, _ = _window(5000.0)
     grid = Grid.over(box, 1.7)
@@ -80,7 +80,7 @@ def test_happy_path_a_cell_that_is_no_whole_number_of_pixels_keeps_the_averages_
 
 
 def test_bad_path_a_part_outside_the_window_keeps_the_whole_empty_grid(tmp_path: Path) -> None:
-    """Scenarios: S-P05-BAD-JOIN-ZOOM"""
+    """Scenarios: S-P05-BAD-JOIN-FOOTPRINT-OUTSIDE"""
     source = _sheet(tmp_path, left=LEFT + 90_000.0)
     _, grid = _window(5000.0)
 

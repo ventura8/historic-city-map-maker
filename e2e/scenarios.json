@@ -24015,6 +24015,28 @@
             "notes": "2026-11-24. Tests: pipeline/tests/unit/test_join_fullres.py."
         },
         {
+            "id": "S-P05-HAPPY-JOIN-FOOTPRINT",
+            "behaviour": "P05",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A join warps each sheet over its own ground only",
+            "asserts": "a small sheet in a large window is warped over under a quarter of it, with an exact whole-window warp's cover, pixels and tone averages",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-31, the 1990 plan took 25 minutes a sheet. Tests: pipeline/tests/integration/test_join_footprint.py."
+        },
+        {
+            "id": "S-P05-BAD-JOIN-FOOTPRINT-OUTSIDE",
+            "behaviour": "P05",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A sheet outside the join window leaves the window empty",
+            "asserts": "a sheet that reaches no pixel of the window keeps the whole grid, which warps to no data",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-31. Tests: pipeline/tests/integration/test_join_footprint.py."
+        },
+        {
             "id": "S-P20-HAPPY-REDRAW-ZOOM",
             "behaviour": "P20",
             "area": "pipeline",
