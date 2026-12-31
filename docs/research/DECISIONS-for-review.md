@@ -7556,3 +7556,26 @@ not asked about.
 ## 280. Direct npm tool runs get an 8 GiB Node heap ceiling (2026-12-13)
 
 The Sentinel-2 targeted check invokes `npx eslint` directly across workspaces. It exhausted Node's roughly 2 GiB default heap before reporting lint results. The project `.npmrc` sets the same 8192 MiB old-space ceiling used by `scripts/ci/lint-changed.sh` for npm-launched tools. Memory is allocated on demand.
+
+## 281. Dependency advisories refreshed, two fixes blocked (2026-12-31) — PARTIAL
+
+Regenerated the root and Functions deploy locks in the digest-pinned Node container from `docs/SETUP.md`, with exact overrides and no gate changes. Registry advisory metadata determined these minimum fixes; glob requires a major bump because all 14.x releases remain affected. Its dependency floor requires minimatch 11.0.26 (the advisory alone permits 11.0.25), which requires the matcher at 1.1.13 (the advisory alone permits 1.1.11).
+
+| Package | Previous | Applied |
+| --- | --- | --- |
+| glob | 14.0.7 | 15.0.14 |
+| @isaacs/nonrecursive-glob-match | 1.0.3 root; 1.1.0 deploy | 1.1.13 |
+| hono | 4.13.18 | 4.13.26 |
+| js-yaml | 4.3.2 | 4.3.3; unaffected 5.5.0 retained |
+| minimatch | 11.0.10 deploy; 11.0.3-callable.1 vendored | 11.0.26 under glob and in deploy; vendored copy still blocked |
+| parse5 | 8.0.1 | 8.1.1; unaffected 5.1.1 and 6.0.1 retained |
+| semver | 6.3.1 root; 7.8.5 deploy | 6.3.2 and 7.8.6; root 7.8.6 retained |
+| tar | 8.0.4 | 8.2.2 |
+| ws | 8.23.1 | 8.23.4 |
+| Pillow | 13.0.0 | Unchanged: no published fixed release |
+
+The resolver also updated required transitive dependencies: brace-expansion 5.1.2 to 5.1.6 in deploy (5.1.6 nested under glob in the root), path-scurry 3.0.0 to 4.1.8, and entities 9.0.0 nested under parse5 while preserving other consumers' versions. It removed minipass where no longer needed.
+
+The vendored minimatch source refresh requires the 11.0.26 archive; automatic approval review rejected that download under AGENTS.md's explicit-download-approval rule, and approval is pending. Preserve its callable CommonJS wrapper when refreshing it. [Pillow's advisory](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9) identifies every version through 13.0.0 as affected by CVE-2026-137940; PyPI still publishes 13.0.0 as latest and lists no fixed version. The Python manifest and lock remain unchanged rather than claiming an unavailable fix.
+
+Verified in the quality image afterwards: `npm audit --audit-level=low` finds 0 vulnerabilities in the root and in `functions/deploy-lock`. `pipeline-pip-audit` stays red until Pillow publishes a fixed release.

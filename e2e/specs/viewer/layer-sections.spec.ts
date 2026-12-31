@@ -1,4 +1,4 @@
-import type { ViewerLocale } from '@hcm/shared';
+import type { Locale } from '@hcm/shared';
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '../../support/test.js';
@@ -14,7 +14,7 @@ function header(page: Page, name: string) {
 }
 
 /** The open section's golden, on the phone and the desktop project that keep one. */
-async function matchAerialSection(page: Page, lang: ViewerLocale, project: string) {
+async function matchAerialSection(page: Page, lang: Locale, project: string) {
     if (!['fn-c360-ro', 'fn-l1440-ro'].includes(project)) {
         return;
     }

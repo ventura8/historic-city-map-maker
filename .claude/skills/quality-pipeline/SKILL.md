@@ -64,6 +64,8 @@ Never suppress: no inline directive of any tool, no `.skip`/`.only`/`xfail`, no 
 
 ## Hard-won rules
 
+- For first-fixed security updates, check dependency floors and refresh vendored source as well as locks. No published Python fix means a reported blocker, never an invented pin or an advisory exception (`docs/research/DECISIONS-for-review.md` §281).
+
 - Memory (the owner, 2026-11-12: lint on four workers took 12 GB of a 31 GB laptop): before a commit run `npm run lint:changed` (changed files, one worker). `npm run lint` runs one ESLint process per group of TypeScript projects (`scripts/ci/lint.sh`), at most 2.9 GB each, against 8.6 GB for the whole tree in one process. The pipeline picks its parallelism from the free memory too (`scripts/ci/parallel.py`); `HCM_LOW_MEM=1` is the low-memory mode (serial gates, one lint group at a time, two Vitest, two Playwright and four pipeline pytest workers; `HCM_PYTEST_WORKERS` sets the pytest-xdist count) and `HCM_MAX_PARALLEL=<n>` caps everything. Heavy stages go to the NUC.
 - Never edit `scripts/ci/run-all-checks.sh` while it runs (bash reads it by offset). When another run may be in flight, replace it atomically: write a temporary file next to it and `mv` it over (the running bash keeps the old inode).
 - The quality image sets `LD_PRELOAD=""`: the GDAL base preloads tcmalloc and Chromium aborts under it.
