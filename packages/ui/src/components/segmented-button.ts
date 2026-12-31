@@ -79,7 +79,7 @@ export class HcmSegmentedButton extends LitElement {
                 padding-block: 0;
                 text-align: center;
                 margin: 0;
-                border: 0;
+                border: 1px solid var(--md-sys-color-outline);
                 border-radius: var(--md-sys-shape-corner-small);
                 background: var(--md-sys-color-surface-container);
                 color: var(--md-sys-color-on-surface);

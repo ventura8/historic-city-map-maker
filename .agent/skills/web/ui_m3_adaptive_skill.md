@@ -6,6 +6,10 @@ Use the native button’s `aria-pressed` for toggle-specific colours. Wrap the a
 
 Disabled filled and tonal buttons use a 12% on-surface fill. Disabled outlined buttons use that colour for the border. Disabled text and outlined buttons have transparent backgrounds. Filter chips use 16 px inline padding, reduced to 8 px at the leading edge when an icon or checkmark is visible.
 
+Connected radio segments keep a 1 px `outline` border in both states: their container fills alone do not reach the 3:1 non-text contrast requirement. Keep border-box sizing, the 2 px gap and the connected corners. Hit-test scrolling content within its clipped area, not its full bounding box: the docked Layers body ends before the separate Reset footer, and a partial row's centre can lie outside that body without being painted there. See `packages/ui/test/viewer/layer-panel-scroll.test.ts` and lessons 923–924.
+
+The generated type styles include `body-large` (16 px, 0.5 px tracking at the default root size). Overlay labels that once inherited a card's `body-medium` now use that explicit role; review old aerial-section goldens against this intended typography before treating a small spacing or adjacent-control shift as a regression (lesson 926).
+
 ## Lit without decorators
 
 Decorators are banned by ESLint (their helpers show up as uncovered branches, and Vite 8's transform support is unclear). The pattern, as in `hcm-chip`:

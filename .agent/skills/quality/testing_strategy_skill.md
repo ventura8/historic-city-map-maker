@@ -20,6 +20,8 @@ How every file of **Historic City Map Maker** reaches 90 % or more per file (lin
 
 E2E does **not** count toward the per-file coverage gate; unit and browser tests carry every file, which keeps the gate deterministic.
 
+Fixtures inserted past Firestore rules must still satisfy the update rules when a scenario later saves them. In particular, a published layer needs rights even for an opacity-only update; an otherwise valid batch is denied without them (lesson 925). For scroll occlusion, intersect the row with the scroller before hit-testing and assert the scroller stays clear of fixed controls; a clipped bounding-box centre is not a painted overlap (lesson 924).
+
 `packages/shared/test/index.test.ts` lists every public export of `@hcm/shared` by module and sits at the test limit of 600 lines (ESLint's `max-lines` for tests); a new module's list goes into a fixture beside it, as M5's does (`packages/shared/test/fixtures/exports-m5.ts`, imported into the `EXPORTS` table), never into a second assertion of the whole API.
 
 ## Seams and fakes (mock only external boundaries)

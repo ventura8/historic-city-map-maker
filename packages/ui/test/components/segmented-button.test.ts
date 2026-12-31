@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import { defineHcmSegmentedButton, type HcmSegmentedButton, type SegmentOption } from '../../src/components/segmented-button.js';
-import { cleanup, fixture, part, press, recordEvents } from '../helpers.js';
+import { applyTheme, clearTheme } from '../../src/theme/apply.js';
+import { BASELINE_THEME } from '../../src/theme/baseline.js';
+import { contrastRatio } from '../../src/theme/dynamic-color.js';
+import { cleanup, fixture, hexOf, part, press, recordEvents, shadowPart } from '../helpers.js';
 
 defineHcmSegmentedButton();
 
@@ -24,6 +27,36 @@ function radios(element: HcmSegmentedButton): HTMLElement[] {
 
 describe('<hcm-segmented-button>', () => {
     afterEach(cleanup);
+
+    it.each([false, true])('happyPath_everySegmentHasAContrastingBoundary_highContrast=%s', async (highContrast) => {
+        const element = await group('light');
+        applyTheme(element, BASELINE_THEME, 'light', highContrast);
+        const tokens = highContrast ? BASELINE_THEME.highContrastLight : BASELINE_THEME.light;
+        try {
+            for (const radio of radios(element)) {
+                const style = getComputedStyle(radio);
+                expect(style.borderWidth).toBe('1px');
+                expect(style.borderStyle).toBe('solid');
+                expect(style.boxSizing).toBe('border-box');
+                expect(hexOf(style.borderTopColor)).toBe(tokens['--md-sys-color-outline']);
+                const theme = getComputedStyle(element);
+                const container = theme.getPropertyValue('--md-sys-color-surface-container').trim();
+                const surface = theme.getPropertyValue('--md-sys-color-surface').trim();
+                expect(contrastRatio(hexOf(style.borderTopColor), container)).toBeGreaterThanOrEqual(3);
+                expect(contrastRatio(hexOf(style.borderTopColor), surface)).toBeGreaterThanOrEqual(3);
+            }
+            const first = getComputedStyle(shadowPart(element, '[data-value="system"]'));
+            const selected = getComputedStyle(shadowPart(element, '[data-value="light"]'));
+            const last = getComputedStyle(shadowPart(element, '[data-value="dark"]'));
+            expect(first.borderStartStartRadius).toBe('9999px');
+            expect(first.borderStartEndRadius).toBe('8px');
+            expect(selected.borderRadius).toBe('9999px');
+            expect(last.borderStartEndRadius).toBe('9999px');
+            expect(getComputedStyle(shadowPart(element, '.group')).gap).toBe('2px');
+        } finally {
+            clearTheme(element);
+        }
+    });
 
     it('happyPath_aRadioGroupWithOneTabStopOnTheSelection', async () => {
         const element = await group('light');

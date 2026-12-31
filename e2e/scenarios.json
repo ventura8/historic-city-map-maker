@@ -4974,7 +4974,7 @@
             "area": "viewer",
             "path": "bad",
             "title": "Scrolled rows never slide under the pinned strip",
-            "asserts": "the pane scrolled half way -> at the centre of every visible row the top element belongs to that row (no strip or slider drawn over it)",
+            "asserts": "The scrolled pane clips before Reset's touch target; the painted part of every visible row hit-tests to that row, including a partial row whose centre lies below the scroller.",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Owner 2026-11-22. Tests: e2e/specs/viewer/year-reveal.spec.ts."

@@ -72,16 +72,23 @@ test('No row of the Layers pane is ever drawn under another part', { tag: '@S-V0
             return 0;
         });
     expect(scrolled, 'the pane scrolls').toBeGreaterThan(0);
-    // Every row in the viewport's middle band whose centre is covered by something else: none may be. A row whose centre
-    // is past the window's foot is not drawn under anything (elementFromPoint answers null there): with the rows newest
-    // first and the disappeared streets in Places, the 1966 row ends at the 720 px window's edge.
-    const covered = await pane.locator('li[data-overlay]').evaluateAll((rows) =>
-        rows.flatMap((element, index) => {
-            const box = element.getBoundingClientRect();
-            const inBand = box.height > 0 && box.y > 80 && box.y + box.height / 2 < Math.min(1000, window.innerHeight);
-            const hit = (element.getRootNode() as ShadowRoot).elementFromPoint(box.left + 8, box.top + box.height / 2);
-            return inBand && !(hit !== null && (hit === element || element.contains(hit))) ? [index] : [];
-        }),
+    // Bounding boxes include the part clipped by the scroller. Probe the painted part of a partial row, and separately
+    // require the scroller to end before Reset's touch target; a clipped centre below it is not an overlapping row.
+    const body = pane.locator('.docked > .body');
+    await expect(body).toHaveCSS('overflow-y', 'auto');
+    const frame = await body.evaluate((element) => element.getBoundingClientRect().toJSON() as DOMRect);
+    const resetTop = await pane.locator('.docked > [slot="actions"]').evaluate((element) => element.getBoundingClientRect().top);
+    expect(frame.bottom).toBeLessThanOrEqual(resetTop - 4);
+    const covered = await pane.locator('li[data-overlay]').evaluateAll(
+        (rows, bounds) =>
+            rows.flatMap((element, index) => {
+                const box = element.getBoundingClientRect();
+                const inBand = box.height > 0 && box.y > 80 && box.y < bounds.bottom;
+                const y = Math.min(box.top + box.height / 2, bounds.bottom - 1);
+                const hit = (element.getRootNode() as ShadowRoot).elementFromPoint(box.left + 8, y);
+                return inBand && !(hit !== null && (hit === element || element.contains(hit))) ? [index] : [];
+            }),
+        frame,
     );
     expect(covered, 'rows drawn under another part').toEqual([]);
 });

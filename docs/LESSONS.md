@@ -5546,3 +5546,35 @@ The merge of the 1:2000 plan (2026-12-31) worked on the city's whole window, 316
 `planul-municipiului-bucuresti-i-isipeanu` in one request: an item's id is the moment and the first 28 characters of the layer's
 name (`jobIdFor`, 40 characters in all), so both got the same id and the second create conflicted. Each item of one request now
 takes a millisecond of its own. The rule: an id cut to a length is unique only with something that differs inside the request.
+
+### 923. Connected segments need a contrasting boundary
+
+The Material 3 connected group removed the segment borders. The light fills alone gave the imagery Jobs radios only
+1.05:1 and 1.17:1 against their surroundings. The non-text checker reads visible borders at least 1 px wide, not label
+contrast, for radio controls. Every segment now has a 1 px outline-token border inside its border box; the 2 px gap and
+connected corners stay. The UI tests cover selected and unselected segments in light and high contrast.
+
+### 924. A clipped row's bounding box is not its painted area
+
+The Layers cards changed where rows met the docked scroll area's lower edge. The year-reveal check tested a row's full
+bounding-box centre even when it lay below the clipping edge, beside Reset. The pane already uses a separate scrolling
+body with `overflow: hidden auto` and a footer outside it. The check now asserts that the body ends before Reset's touch
+target and hit-tests the painted part of partial rows. Real-kit unit tests require every row to scroll fully into view
+and distinguish a clipped centre from a painted point. No pane CSS change is needed for this false positive.
+
+### 925. Saving opacity still validates the published layer's licence
+
+The settings map fixture seeded a published layer without rights. Firestore's layer update rule validates the complete
+resulting document, so the opacity batch was denied and the success snackbar never appeared. The fixture now supplies
+`rights: { licence: 'PD' }` for its USGS layer. Keep the existing success, persisted values and public-manifest assertions;
+extending the wait or changing the expected message would hide the invalid fixture.
+
+### 926. Layers goldens predate the complete Material type styles
+
+The aerial-section goldens were introduced with the cards in commit `92fad0d52`. Commit `1dedb83a6` subsequently generated
+every Material type role, including `body-large`, which the overlay labels already named but previously did not receive.
+Those labels now use 16 px type with 0.5 px tracking rather than inheriting the card's 14 px type with 0.25 px tracking.
+This intended typography change can move adjacent controls through grid sizing and pixel rounding. The compact switch's
+geometry itself did not change after the card commit. Keep the token styles; review the reported c360 and l1440 golden
+differences on the orchestrator. Neither golden was regenerated in this task, and the exact pixel diff remains unverified
+until that run supplies its artifacts.

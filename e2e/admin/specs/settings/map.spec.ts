@@ -161,7 +161,8 @@ test(
 /** The city with a historical layer, a category with a place and the photos overlay, every default at 100 %. */
 async function overlayCity(content: Parameters<typeof seedPublicCity>[0]): Promise<void> {
     await seedPublicCity(content, AT);
-    await seedLayer(content, 'corona-1968', AT, { attribution: 'USGS EarthExplorer (e2e)' });
+    // Opacity updates validate the whole published layer, including its required licence.
+    await seedLayer(content, 'corona-1968', AT, { attribution: 'USGS EarthExplorer (e2e)', rights: { licence: 'PD' } });
     await seedCategory(content, 'cladiri', AT);
     await seedPlace(content, 'ateneu', AT, { category: 'cladiri', lat: 44.441, lng: 26.097, title: 'Ateneul Român' });
 }

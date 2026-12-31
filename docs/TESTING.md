@@ -6,6 +6,8 @@ Every tier runs **inside the quality image** (`hcm-quality:local`), never on the
 
 The georeferencer’s OSM streets test serves a synthetic Mapbox Streets vector tile with a road, river, church and shop. Playwright checks which features render above a published layer and clears the overlay again.
 
+The Layers scroll regression checks use the real cards and overlay list in `packages/ui/test/viewer/layer-panel-scroll.test.ts`: every row can be scrolled fully above Reset, and a clipped row centre is distinguished from its painted area. The aerial-section goldens still require review after the complete Material type styles activated `body-large`; this task leaves the images unchanged (lessons 924 and 926).
+
 ## Tiers
 
 | Tier | Runner | What it proves | Status |
