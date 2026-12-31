@@ -15,6 +15,20 @@ function isReference(spec) {
     return typeof spec === 'string' && spec.startsWith('$');
 }
 
+/** An override without its `$name` references, scoped ones included (HTMLHint's glob); undefined when nothing is left of it. */
+function withoutReferences(spec) {
+    if (typeof spec !== 'object' || spec === null) {
+        return isReference(spec) ? undefined : spec;
+    }
+    const kept = Object.entries(withoutReferenceEntries(spec));
+    return kept.length === 0 ? undefined : Object.fromEntries(kept);
+}
+
+function withoutReferenceEntries(overrides) {
+    const entries = Object.entries(overrides).map(([name, spec]) => [name, withoutReferences(spec)]);
+    return Object.fromEntries(entries.filter(([, spec]) => spec !== undefined));
+}
+
 /** The artifact's package.json, from `functions/package.json` and the root `package.json`. */
 export function deployManifest(functionsManifest, rootManifest) {
     const external = externalDependencies(functionsManifest);
@@ -26,7 +40,7 @@ export function deployManifest(functionsManifest, rootManifest) {
         main: 'index.js',
         engines: functionsManifest.engines,
         dependencies: Object.fromEntries(external.map((name) => [name, functionsManifest.dependencies[name]])),
-        overrides: Object.fromEntries(Object.entries(rootManifest.overrides ?? {}).filter(([, spec]) => !isReference(spec))),
+        overrides: withoutReferenceEntries(rootManifest.overrides ?? {}),
     };
 }
 

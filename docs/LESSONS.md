@@ -5578,3 +5578,10 @@ This intended typography change can move adjacent controls through grid sizing a
 geometry itself did not change after the card commit. Keep the token styles; review the reported c360 and l1440 golden
 differences on the orchestrator. Neither golden was regenerated in this task, and the exact pixel diff remains unverified
 until that run supplies its artifacts.
+
+### 927. A scoped `$name` override reached the Functions package
+
+HTMLHint's scoped override (`"htmlhint": { "glob": "$glob-compat" }`) names a root-only package. `functions/deploy-manifest.mjs`
+dropped such references only at the top level, so the artifact's `package.json` changed and `functions/build.mjs` refused the stale
+deploy lock; the static and unit stages did not see it, only the build of the test site did. References are now left out at any
+depth. The rule: after a change to the root `overrides`, run `node functions/deploy-lock.mjs` and the `build` stage.
