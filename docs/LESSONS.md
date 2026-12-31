@@ -5634,3 +5634,11 @@ that its 128 MB block cache no longer holds, on one core, here through 289 nodes
 with every core (`join/ground_file.py`): 17 seconds instead of 572 on a synthetic sheet of the real size (31,943 by 10,200 px), the same
 picture. The 20 seconds of 931 were measured on a sheet with a simple fit. The rule: time a step on the slowest real transform, and count
 how many times a lazy raster is read before leaving it lazy.
+
+### 933. A whole city's 1:500 plan is wider than a version's scan may be
+
+The 1994 plan at 1:500 is 561,070 by 643,754 px (4,507 sheets), and `placing/embedded.py` recorded a georeferenced file's own size as the
+version's scan, whose schema stops at 200,000 a side: the version would have been written but not read. The georeferencer's copy is now shrunk
+to `MAX_SCAN_PIXELS` with its pairs in the same scale, and the layer is still warped from the file at full resolution, on every core and into a
+sparse file. Found before the import, by checking the file's size against each limit on its way. The rule: before queueing the largest file
+yet, compare its size with every bound it passes through.

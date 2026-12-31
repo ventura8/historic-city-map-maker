@@ -22497,6 +22497,28 @@
             "notes": "M20 paths (docs/research/M20-import-local.md §3, §15). Tests: pipeline/tests/unit/test_placing_embedded.py."
         },
         {
+            "id": "S-P20-HAPPY-EMBEDDED-WIDE",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A plan too wide for the georeferencer is shown smaller and published at full size",
+            "asserts": "a georeferenced file over the largest scan side -> its scan and pairs are shrunk to the limit, the layer is warped from the file itself at its own resolution",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-31, the 1:500 plan of the whole city. Tests: pipeline/tests/unit/test_placing_embedded.py."
+        },
+        {
+            "id": "S-P20-BAD-EMBEDDED-WIDE-LIMIT",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A file at the scan limit is not shrunk, one pixel over it is",
+            "asserts": "200,000 px a side keeps every pixel; 200,001 is shrunk to 200,000",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "2026-12-31, the 1:500 plan of the whole city. Tests: pipeline/tests/unit/test_placing_embedded.py."
+        },
+        {
             "id": "S-P20-HAPPY-EMBEDDED-GEOREFERENCER",
             "behaviour": "P20",
             "area": "pipeline",

@@ -15,7 +15,8 @@
 5. Shown in the georeferencer (finding of 2026-11-22, LESSONS 759: it opened with "Placed sheet by sheet, so no single picture"): the
    file's pixels are the version's `scan` at native resolution beside the city's OpenStreetMap lines, a plain full-size copy
    is the series' `stitched.tif`, and a lattice of `LATTICE` x `LATTICE` pairs from the file's own georeference are its suggestions,
-   so the owner's points refine or replace it (`placing/owner.py` warps by them instead).
+   so the owner's points refine or replace it (`placing/owner.py` warps by them instead). A file over `MAX_SCAN_PIXELS` a side (a
+   city's 1:500 plan is 561,000 px wide) is shown shrunk to it; its layer is still warped from the file itself, at full resolution.
 """
 
 import math
@@ -26,6 +27,7 @@ from typing import Final, NamedTuple
 
 import numpy
 
+from hcm_pipeline.contract import MAX_SCAN_PIXELS
 from hcm_pipeline.geo import Grid, MercatorBox
 from hcm_pipeline.jobs import JobContext, StepResult
 from hcm_pipeline.placing import linematch
@@ -38,7 +40,7 @@ from hcm_pipeline.placing.series import SeriesJob, series_of
 from hcm_pipeline.placing.stitched import STITCHED, for_georeferencer
 from hcm_pipeline.placing.streets import Network, street_network
 from hcm_pipeline.raster import gdal, osr
-from hcm_pipeline.rasters import GTIFF_OPTIONS, WEB_MERCATOR, WGS84, open_raster, srs_wkt
+from hcm_pipeline.rasters import GTIFF_OPTIONS, WEB_MERCATOR, WGS84, open_raster, srs_wkt, warp_memory_mb
 
 STEREO_70: Final = 3844
 UTM_NORTH: Final = 32600
@@ -166,7 +168,8 @@ def warp_embedded(path: Path, system: str, target: Path, resolution: float | Non
     """The file warped from its own system to EPSG:3857 (by its world file's corners when its tags have no placement)."""
     vrt, placed = _placed(path, system)
     try:
-        options = {"dstAlpha": True, "creationOptions": list(GTIFF_OPTIONS)}
+        sparse = [*GTIFF_OPTIONS, "SPARSE_OK=TRUE"]
+        options = {"dstAlpha": True, "creationOptions": sparse, "multithread": True, "warpMemoryLimit": warp_memory_mb()}
         if resolution is not None:
             options.update(xRes=resolution, yRes=resolution)
         resample = "near" if nearest_pixels else "bilinear"
@@ -204,11 +207,18 @@ def _pairs(pixels: list[tuple[float, float]], places: Sequence[Sequence[float]],
     return [Pair(px * scale, py * scale, place[0], place[1]) for (px, py), place, ok in found if ok]
 
 
-def _plain_copy(path: Path, target: Path) -> Path:
-    """The file as a plain 8-bit TIFF, its own georeference taken off (the owner's pairs place it)."""
+def scan_scale(width: int, height: int) -> float:
+    """The scan's pixels per file pixel: 1, or what brings a file over the largest scan side down to it."""
+    return min(1.0, MAX_SCAN_PIXELS / max(width, height))
+
+
+def _plain_copy(path: Path, target: Path, scale: float) -> Path:
+    """The file as a plain 8-bit TIFF at `scale`, its own georeference taken off (the owner's pairs place it)."""
+    width, height = _size(path)
     vrt = normalised(path)
+    options = {"width": round(width * scale), "height": round(height * scale), "resampleAlg": "average"} if scale < 1.0 else {}
     try:
-        gdal.Translate(str(target), vrt, format="GTiff", creationOptions=list(GTIFF_OPTIONS)).Close()
+        gdal.Translate(str(target), vrt, format="GTiff", creationOptions=list(GTIFF_OPTIONS), **options).Close()
     finally:
         gdal.Unlink(vrt)
     dataset = gdal.Open(str(target), gdal.GA_Update)
@@ -219,15 +229,16 @@ def _plain_copy(path: Path, target: Path) -> Path:
 
 
 def show_in_georeferencer(ctx: JobContext, path: Path, system: str | None) -> float:
-    """The file as the version's scan, its full-size copy as the series' picture and its own georeference as suggested pairs (none
+    """The file as the version's scan, its plain copy as the series' picture and its own georeference as suggested pairs (none
     while its coordinate system is unknown: the owner's points place it). Returns the scan's pixels per file pixel."""
-    plain = _plain_copy(path, ctx.local(STITCHED))
+    scale = scan_scale(*_size(path))
+    plain = _plain_copy(path, ctx.local(STITCHED), scale)
     ctx.publish(plain, ctx.work_file(STITCHED), "image/tiff")
     for_georeferencer(ctx, plain)
     if system is not None:
-        pairs = own_pairs(path, system, 1.0)
+        pairs = own_pairs(path, system, scale)
         ctx.update_version(suggestions(ctx, pairs, [1.0] * len(pairs), len(pairs)))
-    return 1.0
+    return scale
 
 
 def corrected_pairs(path: Path, system: str, scale: float, fix: linematch.Correction) -> list[Pair]:
