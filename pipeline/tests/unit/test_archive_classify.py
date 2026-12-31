@@ -254,16 +254,36 @@ def test_happy_path_the_rights_rules_prefill_each_case(year: int | None, author:
     assert (found.licence, found.state) == expected
 
 
-def test_happy_path_a_1_500_plan_at_300_dpi_gets_zoom_19_under_the_2_gb_budget() -> None:
+def test_happy_path_a_1_500_plan_at_300_dpi_gets_zoom_21_under_the_6_gb_budget() -> None:
     gsd = encoding.ground_m_per_px(300, 500)
     assert gsd is not None
 
     whole = encoding.estimate(284e6, encoding.resolution_zoom(gsd, 44.43), "lineart", 4545, 44.43)
 
     assert encoding.resolution_zoom(gsd, 44.43) == 22
-    assert whole.maxzoom == 19
-    assert 0.5e9 < whole.tiles_bytes < 2e9
+    assert whole.maxzoom == 21
+    assert 4e9 < whole.tiles_bytes < 6e9
     assert encoding.ground_m_per_px(None, 500) is None
+
+
+def test_happy_path_the_whole_1_2000_plan_keeps_its_scans_own_zoom() -> None:
+    """Scenarios: S-P20-HAPPY-REPORT"""
+    # 2026-12-31: 9 kB a line-art tile said 13 GB of the 1994 plan (about 1.5 GB) and lowered it from zoom 20 to 18.
+    gsd = encoding.ground_m_per_px(300, 2000)
+    assert gsd is not None
+
+    whole = encoding.estimate(837e6, encoding.resolution_zoom(gsd, 44.43), "lineart", 512, 44.43)
+
+    assert encoding.resolution_zoom(gsd, 44.43) == 20
+    assert whole.maxzoom == 20
+
+
+def test_bad_path_an_archive_past_the_budget_is_lowered_until_it_fits() -> None:
+    """Scenarios: S-P20-HAPPY-REPORT"""
+    wide = encoding.estimate(837e6, 21, "lineart", 512, 44.43)
+
+    assert wide.maxzoom == 20
+    assert wide.tiles_bytes <= encoding.ARCHIVE_SERIES_MAX_BYTES
 
 
 def test_happy_path_a_scan_of_unknown_scale_is_estimated_from_its_pixels() -> None:

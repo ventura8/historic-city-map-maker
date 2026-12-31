@@ -283,9 +283,9 @@ The rest of the rule for maps:
   - `gsd = 25.4 mm / dpi × scaleDenominator`.
   - `zRes = ceil(log2(156543.03 × cos φ / (1.25 × gsd)))`.
   - The tiles' `maxzoom = min(zRes, zBudget, 22)` (22 since 2026-12-09: building plans at about 0.03 m a pixel hold detail to z22). Mapbox overzooms to the city's `maxZoom` (M12).
-  - `zBudget` is the largest zoom whose estimated archive fits `ARCHIVE_SERIES_MAX_BYTES` (2 GB by default; the estimate comes from a sample of 50 tiles encoded at the scan). A scan of unknown dpi or scale is estimated from its pixels at zoom 17, about two scan pixels an output pixel (`report._unknown_gsd`; 2026-12-02: a 26,500 x 31,000 scan once counted a fixed 2 km square and said 2.5 MB, now about 90 MB); only a sheet of unknown size still counts 2 km square.
+  - `zBudget` is the largest zoom whose estimated archive fits `ARCHIVE_SERIES_MAX_BYTES` (6 GB since 2026-12-31, 2 GB before; line art counts 2.5 kB a tile, the measured mean of a whole pyramid is 1.7 kB). A scan of unknown dpi or scale is estimated from its pixels at zoom 17, about two scan pixels an output pixel (`report._unknown_gsd`; 2026-12-02: a 26,500 x 31,000 scan once counted a fixed 2 km square and said 2.5 MB, now about 90 MB); only a sheet of unknown size still counts 2 km square.
   - The report shows bytes against the bucket's 5 GB free allowance.
-  - Example: 1:500 at 300 dpi gives 4.2 cm, so zRes is 21. The 1:500 series covers about 284 km², so z19 (0.21 m) is about 95k tiles and about 1 GB lossless line art, while z20 is about 4 GB. Default z19, with z20 as a choice that shows its cost.
+  - Example: 1:500 at 300 dpi gives 4.2 cm, so zRes is 22. The 1:500 series covers about 284 km²: z20 is estimated at 1.3 GB of lossless line art, z21 (0.05 m) at 5.1 GB and z22 at 20 GB, so it gets z21. The whole 1994 1:2000 plan (837 km² with its empty corners) gets its scan's own z20 (3.8 GB estimated, about 1.5 GB measured).
 - **Duplicates** are never processed twice. The SHA-256 index of the archive is kept, and a re-import of the same files reports *already imported* per series.
 
 ## 7. Rights, provenance and credits
@@ -439,7 +439,7 @@ For Bucharest:
   - an RGB input keeps colour (channel means preserved within 2 %);
   - line art has no grey halos at maxzoom (a palette of at most 4 colours);
   - the paper-transparent alpha;
-  - `maxzoom` cases (1:500 at 300 dpi gives 19 under a 2 GB budget);
+  - `maxzoom` cases (1:500 at 300 dpi gives 21 under the 6 GB budget; a whole 1:2000 plan keeps its scan's 20);
   - a byte estimate within ±25 % of the real archive on a fixture;
   - the original's SHA-256 is unchanged after a run.
 

@@ -26,8 +26,8 @@ export { LAYER_LICENSES, LAYER_RIGHTS_LICENCES } from './manifest.js';
 export const ARCHIVE_MAX_SERIES = 200;
 /** At most this many skipped files' sample paths go up (`archives/{archive}/issues`); the counts cover the rest. */
 export const ARCHIVE_ISSUES_MAX = 500;
-/** One estimated series' tiles may not exceed this (2 GB): its maximum zoom is lowered until the estimate fits. */
-export const ARCHIVE_SERIES_MAX_BYTES = 2_000_000_000;
+/** One estimated series' tiles may not exceed this (6 GB): its maximum zoom is lowered until the estimate fits. */
+export const ARCHIVE_SERIES_MAX_BYTES = 6_000_000_000;
 /** A drawn map is true to about this much paper (classic graphical accuracy 0.2–0.3 mm, three times as tolerance). */
 export const MAP_PAPER_TOLERANCE_MM = 1;
 /** The oldest year an archive series may name (the scan report; a layer's own year stays `yearSchema`'s). */

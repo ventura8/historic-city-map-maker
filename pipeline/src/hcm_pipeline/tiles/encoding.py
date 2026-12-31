@@ -60,7 +60,8 @@ def _created(source: gdal.Dataset, target: Path) -> gdal.Dataset:
     driver = gdal.GetDriverByName("GTiff")
     if driver is None:
         raise RuntimeError("GDAL has no GTiff driver")
-    options = ["COMPRESS=DEFLATE", "TILED=YES", "ALPHA=YES"]
+    # IF_SAFER: a whole city at zoom 20 or 21 is over 100 GB before compression, and a plain TIFF ends at 4 GB.
+    options = ["COMPRESS=DEFLATE", "TILED=YES", "ALPHA=YES", "BIGTIFF=IF_SAFER"]
     out = driver.Create(str(target), source.RasterXSize, source.RasterYSize, RGBA, gdal.GDT_Byte, options)
     out.SetGeoTransform(source.GetGeoTransform())
     out.SetProjection(source.GetProjection())

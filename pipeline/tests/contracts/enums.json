@@ -295,7 +295,7 @@
     "SEAM_CELL_PX": 256,
     "ARCHIVE_MAX_SERIES": 200,
     "ARCHIVE_ISSUES_MAX": 500,
-    "ARCHIVE_SERIES_MAX_BYTES": 2000000000,
+    "ARCHIVE_SERIES_MAX_BYTES": 6000000000,
     "PIPELINE_ERROR_CODES": [
         "apiError.imagery.archiveCorrupt",
         "apiError.imagery.archiveMissing",

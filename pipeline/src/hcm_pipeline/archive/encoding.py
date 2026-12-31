@@ -25,7 +25,9 @@ SCAN_PX_PER_OUTPUT_PX: Final = 2
 MIN_ZOOM: Final = 10
 TILE_PX: Final = 256
 # Bytes per 256 px tile, measured on lossless palette line art, WebP q80 grey and q82 colour (the scan's own sample replaces them).
-TILE_BYTES: Final = {"lineart": 9_000, "grey": 22_000, "colour": 30_000}
+# Line art is the mean of a whole pyramid (2026-12-31, 600 tiles of the 1994 1:2000 plan): 0.4 kB a tile at the scan's own zoom, 4.3 kB one
+# zoom out, 8.2 kB two out, 1.7 kB over all; 9 kB a tile said 13 GB of a 1.5 GB map and lowered it two zooms.
+TILE_BYTES: Final = {"lineart": 2_500, "grey": 22_000, "colour": 30_000}
 # A pyramid holds about a third more tiles than its deepest zoom.
 PYRAMID: Final = 4 / 3
 # About one second a sheet to prepare on a home computer, and a thousand tiles a minute to encode (UNVERIFIED until §10 I).

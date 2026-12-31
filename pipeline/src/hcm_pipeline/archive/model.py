@@ -58,7 +58,7 @@ THUMB_SPRITE_COLS: Final = 32
 SEAM_CELL_PX: Final = 256
 ARCHIVE_MAX_SERIES: Final = 200
 ARCHIVE_ISSUES_MAX: Final = 500
-ARCHIVE_SERIES_MAX_BYTES: Final = 2_000_000_000
+ARCHIVE_SERIES_MAX_BYTES: Final = 6_000_000_000
 # A raster under this many pixels on its long side is too small to calibrate (it is still importable if the owner insists).
 MIN_LONG_SIDE_PX: Final = 600
 
