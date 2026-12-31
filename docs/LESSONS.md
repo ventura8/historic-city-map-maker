@@ -5616,3 +5616,12 @@ it, found five real faults on 2026-12-31:
 The rule: a crop, a guard or a window derived from one state is checked against the step that changes that state; a request whose work
 ends elsewhere needs a listener for its end, good and bad; a synthetic sheet for a detector needs its look-alikes (roads, a bed, a
 title), not only its target.
+
+### 931. A join warped the whole city for every sheet
+
+The join of the 1988–1995 plan (48 sheets) read its first sheet for 25 minutes on 2026-12-31: `Warper.rendered` opened each part as a
+warped VRT of the whole window, 91,246 px a side, and the tone and owner averages made GDAL warp all of it, though a sheet covers about a
+hundredth. The join would have met the 240 minute limit with most sheets unread; the tests' small windows never showed it. A part is now
+warped over its own ground (`footprint`) and placed in an empty frame of the window (`framed`): about 20 seconds a sheet at the real
+size, with the same cover as an exact warp (`test_join_footprint.py`). The rule: a lazy raster is only as cheap as the widest read made
+of it, so a step over many parts is timed once at the real window's size.

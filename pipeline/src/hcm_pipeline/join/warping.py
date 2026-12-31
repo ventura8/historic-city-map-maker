@@ -13,8 +13,12 @@ most `LARGEST_WORKING_PX` long) is warped from its original on the computer that
 the copy's pixels to the original's, as a single map's `regeoref` does (`steps/warp.py` `full_resolution`); GDAL's block cache is held
 to `fullres.CACHE_BYTES` and the warp reads window by window. An original that is gone or unreadable leaves the stored copy warped;
 the job's log names which one each part used. Align and its previews stay on the copy: they only measure the seams.
+
+The full-resolution warp covers the part's own ground only (`footprint`), placed in an empty frame of the whole window (`framed`): a
+sheet is about a hundredth of a city, and warping the empty rest took 25 minutes a sheet (the 1990 plan's 48 sheets, 2026-12-31).
 """
 
+import math
 import uuid
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
@@ -26,10 +30,22 @@ import numpy
 import numpy.typing
 
 from hcm_pipeline.documents import GeorefInfo
-from hcm_pipeline.geo import FloatArray, Grid, MercatorBox, to_mercator
+from hcm_pipeline.geo import FloatArray, Grid, MercatorBox, to_mercator, zoom_resolution
 from hcm_pipeline.images import as_uint8
 from hcm_pipeline.jobs import JobContext, StepFailedError
-from hcm_pipeline.join.canvas import COARSE_ZOOM, COLOUR_BANDS, FINE_ZOOM, RGB, DatasetSource, Raster, level_grid, luma, spilled
+from hcm_pipeline.join.canvas import (
+    COARSE_ZOOM,
+    COLOUR_BANDS,
+    FINE_ZOOM,
+    RGB,
+    TONE_ZOOM,
+    DatasetSource,
+    PixelBox,
+    Raster,
+    level_grid,
+    luma,
+    spilled,
+)
 from hcm_pipeline.join.correction import BaseTransform, Mapping, Node
 from hcm_pipeline.join.mosaic import mosaic_raster
 from hcm_pipeline.join.plan import Part
@@ -46,6 +62,42 @@ DST_SRS: Final = "DST_SRS=EPSG:3857"
 FORWARD: Final = 0
 REVERSE: Final = 1
 TPS_METHOD: Final = ("METHOD=GCP_TPS",)
+# A footprint comes from the forward transform and a warp reads through the reverse one (`join/correction.py`): on a panoramic frame
+# they differ by tens of metres.
+FOOTPRINT_MARGIN_M: Final = 200.0
+FOOTPRINT_MARGIN_SHARE: Final = 0.05
+
+
+def _snapped(low: float, high: float, cell: float, size: int) -> tuple[int, int]:
+    """`low` to `high` grown to whole cells and held to a side of `size` pixels."""
+    return max(0, round(math.floor(low / cell) * cell)), min(size, round(math.ceil(high / cell) * cell))
+
+
+def footprint(source: Path, grid: Grid, method: dict[str, object]) -> PixelBox:
+    """The pixels of `grid` the source can reach, with a margin, on whole cells of the coarsest level (so its averages keep the
+    window's cells); the whole grid when it reaches none, which then warps to nothing as before."""
+    dataset = gdal.Warp("", str(source), format="VRT", dstSRS="EPSG:3857", **method)
+    left, across, _, top, _, down = dataset.GetGeoTransform()
+    width, height = dataset.RasterXSize * across, -dataset.RasterYSize * down
+    dataset.Close()
+    margin = FOOTPRINT_MARGIN_M + FOOTPRINT_MARGIN_SHARE * max(width, height)
+    cell = zoom_resolution(TONE_ZOOM) / grid.resolution
+    west, north = left - margin - grid.left, grid.top - top - margin
+    east, south = west + width + 2 * margin, north + height + 2 * margin
+    x0, x1 = _snapped(west / grid.resolution, east / grid.resolution, cell, grid.width)
+    y0, y1 = _snapped(north / grid.resolution, south / grid.resolution, cell, grid.height)
+    return PixelBox(x0, y0, x1, y1) if x1 > x0 and y1 > y0 else PixelBox(0, 0, grid.width, grid.height)
+
+
+def _over(grid: Grid, box: PixelBox) -> Grid:
+    width, height = box.size
+    return Grid(grid.left + box.x0 * grid.resolution, grid.top - box.y0 * grid.resolution, grid.resolution, width, height)
+
+
+def framed(file: Path, box: PixelBox, grid: Grid, target: Path) -> Path:
+    """`file`, warped over `box`, as a VRT of the whole `grid`: no data outside the box, and nothing is read there."""
+    gdal.Translate(str(target), str(file), format="VRT", srcWin=[-box.x0, -box.y0, grid.width, grid.height]).Close()
+    return target
 
 
 def node_source(scan: Path, nodes: Sequence[Node], target: Path) -> Path:
@@ -279,15 +331,20 @@ class Warper:
         """Keep the original alive while GDAL reads windows of its warped VRT."""
         sharpest = self.full(part, nodes)
         previous = gdal.GetCacheMax()
-        target = self.ctx.local(f"{part.version.id}-warped.vrt")
+        target, own = self.ctx.local(f"{part.version.id}-warped.vrt"), self.ctx.local(f"{part.version.id}-own.vrt")
         try:
             gdal.SetCacheMax(CACHE_BYTES)
             source, method = self.attached(part, grid, sharpest.nodes, sharpest)
-            options = {**self._options(part, grid, method), "format": "VRT"}
-            gdal_step(self.ctx, lambda: gdal.Warp(str(target), str(source), **options).Close(), "warp a frame")
+            box = gdal_step(self.ctx, lambda: footprint(source, grid, method), "find a frame's ground")
+            ground = _over(grid, box).box()
+            bounds = (ground.left, ground.bottom, ground.right, ground.top)
+            options = {**self._options(part, grid, method), "outputBounds": bounds, "format": "VRT"}
+            gdal_step(self.ctx, lambda: gdal.Warp(str(own), str(source), **options).Close(), "warp a frame")
+            gdal_step(self.ctx, lambda: framed(own, box, grid, target), "place a frame in the window")
             yield target, sharpest.picture.stat().st_size
         finally:
             target.unlink(missing_ok=True)
+            own.unlink(missing_ok=True)
             gdal.SetCacheMax(previous)
             self.done_with(part, sharpest)
 
