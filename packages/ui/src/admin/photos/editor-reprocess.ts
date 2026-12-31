@@ -32,7 +32,7 @@ export function reprocessStatus(input: PlaceInput, chooseFile: () => void): Temp
         <p>${text}</p>
         ${
             missing
-                ? html`<hcm-button variant="text" ?disabled=${input.readOnly} @click=${chooseFile}
+                ? html`<hcm-button variant="tonal" ?disabled=${input.readOnly} @click=${chooseFile}
                       >${photoText(locale, 'adminContent.photos.editor.replace')}</hcm-button
                   >`
                 : nothing

@@ -8,7 +8,7 @@ const AT = new Date('2026-12-31T09:00:00.000Z');
 test(
     'A missing original explains why Process again cannot work and opens Replace image',
     { tag: ['@S-A37-BAD-REPROCESS-ORIGINAL'] },
-    async ({ page, lang, content }) => {
+    async ({ page, lang, content, consoleErrors }) => {
         await servePhotoImages(page);
         await seedPhotosCity(content, AT);
         await seedPhoto(
@@ -32,6 +32,7 @@ test(
         await page.getByRole('button', { name: photosText(lang, 'adminContent.photos.reprocess.action') }).click();
         const message = page.getByText(photosText(lang, 'adminContent.photos.reprocess.missing'));
         await expect(message).toBeVisible();
+        expect(consoleErrors.takeMatching(/status of 404.*photos-reprocess/).length).toBe(1);
         await expectStateSound(page, adminVisit('photos.reprocess-missing', lang));
         const chooser = page.waitForEvent('filechooser');
         await message
