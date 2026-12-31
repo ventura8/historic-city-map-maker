@@ -291,7 +291,7 @@ describe('a join of archive maps: its title and credit', () => {
 
 describe('imagery.join: onto a target layer', () => {
     async function recordedJoin() {
-        const ready = await world({ state: 'failed' });
+        const ready = await world({ state: 'failed', error: { code: 'apiError.imagery.cityNotFound' } });
         await seedVersion(ready, 'old-join', archiveMap('n', 'Both', { origin: 'join', source: OLD_JOIN }));
         await seedLayer(ready, 'n', { currentVersion: 'old-join' });
         return ready;

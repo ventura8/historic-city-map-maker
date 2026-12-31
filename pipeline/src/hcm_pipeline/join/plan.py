@@ -6,14 +6,19 @@ figures and each used part's nodes, so a retry never measures again; `join-owner
 
 import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Final
 
+import numpy
+import numpy.typing
+
 from hcm_pipeline.contract import Errors
 from hcm_pipeline.documents import GeorefInfo, JoinSeam, ScanInfo, Version
-from hcm_pipeline.geo import MercatorBox
+from hcm_pipeline.geo import MercatorBox, zoom_resolution
+from hcm_pipeline.images import UInt8Array
 from hcm_pipeline.jobs import JobContext, StepFailedError
+from hcm_pipeline.join.canvas import OWNER_ZOOM, TONE_ZOOM
 from hcm_pipeline.join.correction import Node
 from hcm_pipeline.model import DocumentError, JoinParams, Record, optional_record, record_of
 
@@ -204,3 +209,23 @@ def used_parts(parts: Sequence[Part], plan: JoinPlan) -> list[Part]:
     """The parts the plan uses, in its order."""
     by_version = {part.version.id: part for part in parts}
     return [by_version[planned.version_id] for planned in plan.parts]
+
+
+def trimmed(plan: JoinPlan, parts: Sequence[Part], owner: UInt8Array) -> tuple[JoinPlan, UInt8Array]:
+    """The plan and its owners cut to where the parts lie, one tone cell more on each side: `align` works on the city's whole window,
+    and warping every sheet over it read 99 billion pixels for a plan that fills a seventh of them (LESSONS 2026-12-31). A part over
+    terrain has its nodes on the window's own pixels (`warping.ground_grid`), so a join with one keeps the window."""
+    rows, columns = numpy.flatnonzero(owner.any(axis=1)), numpy.flatnonzero(owner.any(axis=0))
+    if not rows.size or any(part.georef.terrain is not None for part in parts):
+        return plan, owner
+    top, bottom = _tone_cells(rows, owner.shape[0])
+    left, right = _tone_cells(columns, owner.shape[1])
+    cell, box = zoom_resolution(OWNER_ZOOM), plan.box
+    cut = MercatorBox(box.left + left * cell, box.top - bottom * cell, box.left + right * cell, box.top - top * cell)
+    return replace(plan, box=cut), owner[top:bottom, left:right].copy()
+
+
+def _tone_cells(used: numpy.typing.NDArray[numpy.intp], size: int) -> tuple[int, int]:
+    """The owner cells from the first used to the last, grown by a tone cell and to whole ones, so every level stays aligned."""
+    step = 1 << (OWNER_ZOOM - TONE_ZOOM)
+    return max(0, (int(used[0]) // step - 1) * step), min(size, (int(used[-1]) // step + 2) * step)

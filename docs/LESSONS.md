@@ -5535,3 +5535,7 @@ Measuring only the work folder let a worker claim a job when its scratch mount l
 ### 920. Update the map stopped while building the pipeline image
 
 Setup's step d3 stopped at "Build the pipeline's image" with `install: invalid user: '10001'` (2026-12-31). The base image is Ubuntu 26.04, whose uutils `install -o` refuses a numeric user missing from `/etc/passwd`; `chown` accepts one. The runtime stage now uses `mkdir`, `chmod` and `chown`. Unit tests never build that stage, so build the `runtime` target whenever `pipeline/Dockerfile` changes.
+
+### 921. A join of 48 city sheets would have run for days
+
+The merge of the 1:2000 plan (2026-12-31) worked on the city's whole window, 316,000 by 314,000 pixels, while its sheets fill about a seventh of it: 26 minutes a sheet, twice. `join/plan.py` `trimmed` now cuts the plan's box and owners to the sheets before the merge (`test_happy_path_the_merge_works_only_where_the_sheets_lie`). A join with a part over terrain keeps the window, because its nodes are on the window's pixels. **Size a canvas from the data it holds, never from the area it may fall in.**

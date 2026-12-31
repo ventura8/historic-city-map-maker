@@ -73,6 +73,11 @@ function usgsSource(): Pick<LayerVersionDoc, 'source'> {
     return { source: { kind: 'usgs', entityId: PAID, dataset: 'corona2', sensor: 'KH-4A', acquisitionDate: '1968-12-11' } };
 }
 
+/** The job paths the order watch owns: without the tick's own Sentinel-2 import of the year (its own step, `sentinel.test.ts`). */
+function orderJobs(world: ImageryWorld): string[] {
+    return world.deps.documents.paths(FIRESTORE_PATHS.jobs(CITY)).filter((path) => !path.includes('/sentinel-2-'));
+}
+
 /** The tick at `iso`. */
 async function tickAt(world: ImageryWorld, iso: string): Promise<string[]> {
     world.deps.clock.set(iso);
@@ -102,7 +107,7 @@ describe('an import that ended for good', () => {
         expect(await tickAt(world, after(1))).toEqual([]);
 
         expect((await readScene(world, PAID))?.status).toBe('candidate');
-        expect(world.deps.documents.paths(`cities/${CITY}/jobs/`)).toEqual([`cities/${CITY}/jobs/im-1`]);
+        expect(orderJobs(world)).toEqual([`cities/${CITY}/jobs/im-1`]);
     });
 
     it('happyPath_aDismissedImportFreesItsOrder_withNoImportedAnnounced @S-A13-HAPPY-ORDER-FREED', async () => {
@@ -362,13 +367,13 @@ describe('the import of a delivery', () => {
 
         await tickAt(world, after(1));
         expect((await readScene(world, PAID))?.order?.state).toBe('delivered');
-        expect(world.deps.documents.paths(FIRESTORE_PATHS.jobs(CITY))).toEqual([]);
+        expect(orderJobs(world)).toEqual([]);
 
         await seedGuard(world, 'green');
         await tickAt(world, after(1, 1));
         await tickAt(world, after(1, 2));
 
-        expect(world.deps.documents.paths(FIRESTORE_PATHS.jobs(CITY))).toEqual([FIRESTORE_PATHS.job(CITY, JOB_ID(after(1, 1)))]);
+        expect(orderJobs(world)).toEqual([FIRESTORE_PATHS.job(CITY, JOB_ID(after(1, 1)))]);
         expect((await readScene(world, PAID))?.order).toMatchObject({ state: 'importing', importJobId: JOB_ID(after(1, 1)) });
     });
 
@@ -473,7 +478,7 @@ describe('races', () => {
         await runImageryTick(racing.deps);
 
         expect((await readScene(world, PAID))?.order).toBeUndefined();
-        expect(world.deps.documents.paths(FIRESTORE_PATHS.jobs(CITY))).toEqual([]);
+        expect(orderJobs(world)).toEqual([]);
         expect((await events(world)).size).toBe(0);
     });
 

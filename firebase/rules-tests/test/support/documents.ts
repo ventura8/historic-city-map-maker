@@ -193,6 +193,7 @@ export function layerDoc(): Data {
     return {
         year: 1966,
         date: '1966-08-20',
+        dateAsWritten: '20 august 1966',
         label: { ro: 'Corona 1966', en: 'Corona 1966' },
         description: { ro: 'Fotografie declasificată.', en: 'Declassified photograph.' },
         kind: 'satellite',

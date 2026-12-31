@@ -255,7 +255,9 @@ def test_happy_path_a_frames_crop_stays_cropped_in_the_layer(world: PipelineWorl
 
     left, resolution, _, top, _, _ = transform
     row = int((top - CENTRE_Y) / resolution)
-    assert alpha[row, int((CENTRE_X - 10000.0 - left) / resolution)] == 0
+    # The merge's canvas ends beside the crop, a tone cell or two out (`join/plan.py` `trimmed`): what was cropped away is not in it.
+    assert CENTRE_X - 8100.0 < left < CENTRE_X - 8015.0
+    assert alpha[row, int((CENTRE_X - 8015.0 - left) / resolution)] == 0
     assert alpha[row, int((CENTRE_X - 7000.0 - left) / resolution)] == 255
 
 

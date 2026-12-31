@@ -1,11 +1,13 @@
 """The frames of a join, the plan `align` hands `merge`, and the grids they share (docs/research/M8-join-interfaces.md §3)."""
 
+from dataclasses import replace
 from pathlib import Path
+from typing import cast
 
 import numpy
 import pytest
 from hcm_pipeline.contract import Errors
-from hcm_pipeline.documents import GeorefInfo, JoinSeam
+from hcm_pipeline.documents import GeorefInfo, JoinSeam, TerrainInfo
 from hcm_pipeline.geo import Grid, MercatorBox, to_mercator_arrays, zoom_resolution
 from hcm_pipeline.jobs import StepFailedError
 from hcm_pipeline.join.canvas import (
@@ -22,7 +24,7 @@ from hcm_pipeline.join.canvas import (
     padded,
     smoothstep,
 )
-from hcm_pipeline.join.plan import JoinPlan, PlannedPart, PlannedSeam, part_of, record_list, used_parts
+from hcm_pipeline.join.plan import JoinPlan, PlannedPart, PlannedSeam, part_of, record_list, trimmed, used_parts
 from hcm_pipeline.join.warping import base_transform, node_source
 from hcm_pipeline.model import DocumentError
 from hcm_pipeline.raster import gdal
@@ -125,6 +127,47 @@ def test_happy_path_only_the_used_parts_in_the_plans_order() -> None:
     plan = JoinPlan(MercatorBox(0.0, 0.0, 1.0, 1.0), (PlannedPart("v3", ()), PlannedPart("v1", ())), (), (), 0.0)
 
     assert used_parts([first, second, third], plan) == [third, first]
+
+
+CITY_CELLS = 64
+OWNER_CELL_M = zoom_resolution(OWNER_ZOOM)
+
+
+def city_plan() -> JoinPlan:
+    side = CITY_CELLS * OWNER_CELL_M
+    return JoinPlan(MercatorBox(0.0, 0.0, side, side), (PlannedPart("v1", ()),), (), (), 0.0)
+
+
+def test_happy_path_the_merge_works_only_where_the_sheets_lie() -> None:
+    """The 48 sheets of 1:2000 were each warped over the city's whole window, 26 minutes a sheet (LESSONS 2026-12-31)."""
+    owner = numpy.zeros((CITY_CELLS, CITY_CELLS), numpy.uint8)
+    owner[21:30, 40:47] = 1
+
+    plan, cut = trimmed(city_plan(), [part_of("v1", record())], owner)
+
+    # From the first used cell to the last, whole tone cells (two owner cells) and one more on each side.
+    box = plan.box
+    assert [box.left, box.bottom, box.right, box.top] == pytest.approx([cells * OWNER_CELL_M for cells in (38, 32, 50, 46)])
+    assert numpy.array_equal(cut, owner[18:32, 38:50])
+    assert level_grid(plan.box, OWNER_ZOOM) == Grid(box.left, box.top, OWNER_CELL_M, cut.shape[1], cut.shape[0])
+
+
+def test_happy_path_sheets_that_fill_the_window_keep_it() -> None:
+    owner = numpy.ones((CITY_CELLS, CITY_CELLS), numpy.uint8)
+
+    plan, cut = trimmed(city_plan(), [part_of("v1", record())], owner)
+
+    assert (plan, cut.shape) == (city_plan(), owner.shape)
+
+
+def test_bad_path_a_part_over_terrain_or_no_owner_keeps_the_window() -> None:
+    flat = part_of("v1", record())
+    hills = replace(flat, georef=replace(flat.georef, terrain=cast(TerrainInfo, object())))
+    owner = numpy.zeros((CITY_CELLS, CITY_CELLS), numpy.uint8)
+
+    assert trimmed(city_plan(), [flat], owner)[0] == city_plan()
+    owner[21:30, 40:47] = 1
+    assert trimmed(city_plan(), [flat, hills], owner)[0] == city_plan()
 
 
 def test_happy_path_the_worst_frames_own_figures_never_pooled() -> None:

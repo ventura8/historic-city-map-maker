@@ -24,7 +24,7 @@ from hcm_pipeline.jobs import JobContext, StepResult
 from hcm_pipeline.join.canvas import OWNER_ZOOM, TONE_ZOOM, DatasetSource, level_grid, spilled
 from hcm_pipeline.join.compose import Layer, Levels, closes, half_widths, weight_of
 from hcm_pipeline.join.deepest import finest_resolution
-from hcm_pipeline.join.plan import OWNER_FILE, PLAN_FILE, JoinPlan, Part, PlannedSeam, read_parts, used_parts
+from hcm_pipeline.join.plan import OWNER_FILE, PLAN_FILE, JoinPlan, Part, PlannedSeam, read_parts, trimmed, used_parts
 from hcm_pipeline.join.room import needed_to_merge, require_room, scan_sizes
 from hcm_pipeline.join.seams import pair_boundary
 from hcm_pipeline.join.streamed import Small, Streamed, Unread, measured, piece_peak, sweep
@@ -114,6 +114,7 @@ class MergeStep:
     def run(self, ctx: JobContext) -> StepResult:
         plan, owner = _read_plan(ctx)
         parts = used_parts(read_parts(ctx), plan)
+        plan, owner = trimmed(plan, parts, owner)
         sizes = scan_sizes(ctx, parts)
         require_room(ctx, max(sizes))
         warper = Warper(ctx, plan.box)

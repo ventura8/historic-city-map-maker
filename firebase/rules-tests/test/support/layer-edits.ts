@@ -8,6 +8,7 @@ export const LAYER_EDITS: Readonly<Data> = {
     rights: { licence: 'CC-BY-SA-4.0', author: 'Institutul Geografic', source: { label: 'Biblioteca Națională' } },
     year: 1967,
     date: '1967-05-31',
+    dateAsWritten: '31 mai 1967',
     order: 2,
     opacity: 0,
     defaultVisible: false,
