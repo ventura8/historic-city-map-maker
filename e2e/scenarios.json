@@ -22505,7 +22505,7 @@
             "asserts": "a georeferenced file over the largest scan side -> its scan and pairs are shrunk to the limit, the layer is warped from the file itself at its own resolution",
             "tier": "e2e-pipeline",
             "status": "exists",
-            "notes": "2026-12-31, the 1:500 plan of the whole city. Tests: pipeline/tests/unit/test_placing_embedded.py."
+            "notes": "2026-12-31, the 1:500 plan of the whole city. Tests: pipeline/tests/unit/test_placing_wide.py."
         },
         {
             "id": "S-P20-BAD-EMBEDDED-WIDE-LIMIT",
@@ -22516,7 +22516,7 @@
             "asserts": "200,000 px a side keeps every pixel; 200,001 is shrunk to 200,000",
             "tier": "e2e-pipeline",
             "status": "exists",
-            "notes": "2026-12-31, the 1:500 plan of the whole city. Tests: pipeline/tests/unit/test_placing_embedded.py."
+            "notes": "2026-12-31, the 1:500 plan of the whole city. Tests: pipeline/tests/unit/test_placing_wide.py."
         },
         {
             "id": "S-P20-HAPPY-EMBEDDED-GEOREFERENCER",
