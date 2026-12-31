@@ -25,5 +25,5 @@
             "project": ["**/*.ts"]
         }
     },
-    "ignoreDependencies": ["braces", "minimatch"]
+    "ignoreDependencies": ["braces", "glob-upstream", "minimatch"]
 }
