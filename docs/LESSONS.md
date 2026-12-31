@@ -5539,3 +5539,10 @@ Setup's step d3 stopped at "Build the pipeline's image" with `install: invalid u
 ### 921. A join of 48 city sheets would have run for days
 
 The merge of the 1:2000 plan (2026-12-31) worked on the city's whole window, 316,000 by 314,000 pixels, while its sheets fill about a seventh of it: 26 minutes a sheet, twice. `join/plan.py` `trimmed` now cuts the plan's box and owners to the sheets before the merge (`test_happy_path_the_merge_works_only_where_the_sheets_lie`). A join with a part over terrain keeps the window, because its nodes are on the window's pixels. **Size a canvas from the data it holds, never from the area it may fall in.**
+
+### 922. Two layers whose names start alike could not be queued together
+
+"Replace layers from files on a computer" answered "a fault on our side" for `planul-municipiului-bucuresti-1-15-000-2` and
+`planul-municipiului-bucuresti-i-isipeanu` in one request: an item's id is the moment and the first 28 characters of the layer's
+name (`jobIdFor`, 40 characters in all), so both got the same id and the second create conflicted. Each item of one request now
+takes a millisecond of its own. The rule: an id cut to a length is unique only with something that differs inside the request.

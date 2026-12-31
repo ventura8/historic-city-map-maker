@@ -190,10 +190,11 @@ async function archiveSourceOf(transaction: DocumentTransaction, cityId: string,
 async function writeItems(deps: QueueLocalDeps, request: Request, uid: string, now: Date): Promise<Queued[]> {
     return deps.documents.transaction(async (transaction) => {
         const queued: Queued[] = [];
-        for (const item of request.items) {
+        for (const [index, item] of request.items.entries()) {
             const layer = await requireFreeLayer(transaction, request.cityId, item.layerId);
             const originals = await originalsOf(transaction, request.cityId, layer, item);
-            queued.push({ id: jobIdFor('li', now, item.layerId), item, layer, originals });
+            // An id keeps the moment and only the start of the layer's name: layers named alike in one queue need moments of their own.
+            queued.push({ id: jobIdFor('li', new Date(now.getTime() + index), item.layerId), item, layer, originals });
         }
         for (const each of queued) {
             await transaction.create(FIRESTORE_PATHS.localImport(request.cityId, each.id), localImportDocSchema, itemDoc(each, uid, now));

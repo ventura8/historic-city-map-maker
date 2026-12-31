@@ -108,6 +108,22 @@ describe('imagery.queueLocalReplace', () => {
         expect(audit?.previous).toHaveProperty('label');
     });
 
+    it('happyPath_layersWhoseNamesStartAlikeQueueTogether @S-A236-HAPPY-QUEUE', async () => {
+        const world = await readyWorld();
+        const layers = ['planul-municipiului-bucuresti-1-15-000-2', 'planul-municipiului-bucuresti-i-isipeanu'];
+        for (const layer of layers) {
+            await seedLayer(world, layer);
+        }
+
+        const answer = await queue(
+            world,
+            layers.map((layerId) => ({ layerId, path: PATH })),
+        );
+
+        expect(new Set(answer.items.map((item) => item.id)).size).toBe(2);
+        expect(new Set((await items(world)).map((item) => item.layerId))).toEqual(new Set(layers));
+    });
+
     it('badPath_aMissingLayerOrOneWithAVersionWaitingQueuesNothing @S-A236-BAD-QUEUE-LAYER', async () => {
         const world = await readyWorld();
         await seedLayer(world, 'plan-1911');
