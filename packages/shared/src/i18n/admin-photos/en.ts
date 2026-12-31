@@ -6,6 +6,9 @@ import type { AdminPhotosKey } from './ro.js';
  */
 export const en: Readonly<Record<AdminPhotosKey, string>> = {
     // [section photos] owner: photos; keys adminContent.photos.*
+    'adminContent.photos.reprocess.action': 'Process again',
+    'adminContent.photos.reprocess.processing': 'The photo is being made again from its original. It stays visible on the map meanwhile.',
+    'adminContent.photos.reprocess.missing': 'The original is no longer kept. Replace the picture to make a new public copy.',
     'adminContent.photos.map.satellite': 'Current satellite imagery (Mapbox)',
     'adminContent.photos.map.background': 'Map background',
     'adminContent.photos.title': 'Photos',

@@ -186,6 +186,11 @@ export interface PhotoEditorPort {
     readonly checkPlace: boolean;
     readonly suggestions: readonly SuggestionPort[];
     readonly picking: boolean;
+    readonly hasOriginal: boolean;
+    readonly reprocess: {
+        readonly phase: 'requesting' | 'processing' | 'failed';
+        readonly error: ApiErrorCode | null;
+    } | null;
     readonly replace: ReplacePort | null;
     /** A140: each version's upload, as `replace` is the image's. */
     readonly versionUploads: Readonly<Record<PhotoVersionKindPort, ReplacePort | null>>;
@@ -267,6 +272,7 @@ export interface PhotosIntentsPort extends AssistActionsPort {
     /** M13 §5: gives a photo with no place a pin at the map's centre. */
     placeAtCentre(): void;
     replaceImage(file: PhotoFilePort): void;
+    reprocess(): Promise<void>;
     cancelReplace(): void;
     dismissReplace(): void;
     uploadVersion(kind: PhotoVersionKindPort, file: PhotoFilePort): void;

@@ -35,7 +35,7 @@ async function sourceOf(deps: ReprocessDeps, request: Request, photo: PhotoDoc):
     return uploads.find((path) => path.split('/')[4] === request.photoId);
 }
 
-async function markPending(deps: ReprocessDeps, caller: VerifiedCaller, path: string): Promise<void> {
+async function prepareReprocess(deps: ReprocessDeps, caller: VerifiedCaller, path: string): Promise<void> {
     await deps.documents.transaction(async (transaction) => {
         const current = await transaction.get(path, photoDocSchema);
         if (current === undefined) {
@@ -43,7 +43,7 @@ async function markPending(deps: ReprocessDeps, caller: VerifiedCaller, path: st
         }
         await transaction.set(path, photoDocSchema, {
             ...omit(current, ['processingError', 'duplicateOf']),
-            processing: 'pending',
+            processing: current.image === undefined ? 'pending' : 'done',
             updatedBy: caller.uid,
             updatedAt: timestampFromDate(deps.clock.now()),
         });
@@ -51,8 +51,8 @@ async function markPending(deps: ReprocessDeps, caller: VerifiedCaller, path: st
 }
 
 /**
- * `photos.reprocess` (admin; `docs/research/M2-interfaces.md` §3.6): puts the photo back to `pending` and copies its
- * original (or the upload a transient failure kept) into a new upload of the caller's folder, which runs
+ * `photos.reprocess` (admin; `docs/research/M2-interfaces.md` §3.6): keeps an existing image visible (otherwise marks
+ * `pending`) and copies its original (or the upload a transient failure kept) into a new upload of the caller's folder, which runs
  * `photos.onUpload` again. A photo with neither is `apiError.notFound`.
  */
 export async function reprocessPhoto(
@@ -67,7 +67,7 @@ export async function reprocessPhoto(
         throw new ApiError('apiError.notFound');
     }
     const fileName = `reprocess-${String(deps.clock.now().getTime())}.${extensionOf(source)}`;
-    await markPending(deps, caller, path);
+    await prepareReprocess(deps, caller, path);
     await deps.blobs.copy(
         { bucket: 'private', path: source },
         { bucket: 'private', path: STORAGE_PATHS.photoUpload(request.cityId, caller.uid, request.photoId, fileName) },

@@ -11,6 +11,7 @@ import { pendingSuggestions, suggestionPatch, type SuggestionField } from './aut
 import { PhotoDraft, type PhotoDraftState, type PhotoPatch, type PhotoValue } from './draft.js';
 import { publishBlock } from './model.js';
 import type { PhotosServices } from './ports.js';
+import { reprocessPhoto, type ReprocessState } from './reprocess.js';
 import { PhotoReplacement, type PhotoVersionKind } from './replace.js';
 import type { PhotoMemory } from './session.js';
 import type { PhotoEditorState } from './state.js';
@@ -19,7 +20,7 @@ import type { PhotoFile } from './upload-plan.js';
 export interface PhotoEditorDeps {
     readonly services: Pick<
         PhotosServices,
-        'cityId' | 'store' | 'uploads' | 'user' | 'clock' | 'denied' | 'people' | 'readOnly' | 'cityRole'
+        'cityId' | 'store' | 'uploads' | 'user' | 'clock' | 'denied' | 'people' | 'readOnly' | 'cityRole' | 'callables' | 'log'
     >;
     readonly memory: PhotoMemory;
     readonly bounds: () => BBox | null;
@@ -71,6 +72,7 @@ export class PhotoEditor {
     readonly #versions: Readonly<Record<PhotoVersionKind, PhotoReplacement>>;
     readonly #doc: LiveDoc<PhotoDoc>;
     #picking = false;
+    #reprocess: ReprocessState | null = null;
     #state: PhotoEditorState;
 
     constructor(id: string, deps: PhotoEditorDeps) {
@@ -199,6 +201,16 @@ export class PhotoEditor {
         }
     }
 
+    async reprocess(): Promise<void> {
+        if (this.stored?.data.original === undefined || this.#reprocess?.phase === 'requesting') {
+            return;
+        }
+        await reprocessPhoto(this.#deps.services, this.id, (state) => {
+            this.#reprocess = state;
+            this.#emit();
+        });
+    }
+
     cancelReplace(): void {
         this.#replace.cancel();
     }
@@ -263,6 +275,8 @@ export class PhotoEditor {
             suggestions: suggestionsOf(photo, this.#deps.bounds()),
             picking: this.#picking,
             replace: this.#replace.state,
+            hasOriginal: photo?.original !== undefined,
+            reprocess: this.#reprocess,
             versionUploads: { improved: this.#versions.improved.state, colorized: this.#versions.colorized.state },
         };
     }

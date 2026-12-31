@@ -8,7 +8,7 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 
 | Behaviours | Scenarios | Happy | Bad | Exists | Planned | Test files |
 | --- | --- | --- | --- | --- | --- | --- |
-| 227 | 2548 | 1120 | 1428 | 2482 | 66 | 673 |
+| 227 | 2550 | 1121 | 1429 | 2484 | 66 | 674 |
 
 ## Viewer
 
@@ -1523,10 +1523,12 @@ Every user-visible behaviour has at least one happy and one bad scenario. The re
 | `S-A36-BAD-LINK-STILL-WINS` | A36 | bad | A visitor's own opacity in the link still wins | a viewer address whose op= gives the layer 90 after its default became 40 % -> the layer shows at 90 % (V23) | e2e-admin | exists | `e2e/admin/specs/settings/publish.spec.ts` |
 | `S-A37-HAPPY` | A37 | happy | Replacing a published photo swaps the image at once and keeps it published | Replace image -> upload with progress -> while it is processed the viewer still shows the old image -> photos.onUpload -> image.sha256 changes in one write, the manifest names the new files and the viewer shows the new thumbnail; the old files are swept later | e2e-admin | exists | `e2e/admin/specs/photos/replace.spec.ts` |
 | `S-A37-HAPPY-DROP` | A37 | happy | A photo dropped on a published photo's editor replaces its image | a JPEG dropped on the open photo's form uploads as Replace image does: the banner says replaced, the image digest changes and the photo stays published | e2e-admin | exists | `e2e/admin/specs/photos/replace.spec.ts` |
+| `S-A37-HAPPY-REPROCESS` | A37 | happy | Process again uses a kept original and keeps the photo visible | An admin opens a published photo, clicks Process again, receives the processing message, and still sees the image; the callable succeeds and the photo stays published and done. | e2e-admin | exists | `e2e/admin/specs/photos/replace.spec.ts` |
 | `S-A37-BAD-CANCEL-UPLOAD` | A37 | bad | Cancelling a replacement mid-upload changes nothing | Cancel during the upload -> no new object; the photo and the viewer unchanged | e2e-admin | exists | `e2e/admin/specs/photos/replace.spec.ts` |
 | `S-A37-BAD-DROP-HEIC` | A37 | bad | A HEIC dropped on the editor is refused and the photo keeps its image | a HEIC dropped on the open photo's form -> the banner says refused and the photo keeps its published image | e2e-admin | exists | `e2e/admin/specs/photos/replace.spec.ts` |
 | `S-A37-BAD-REFUSED` | A37 | bad | A refused replacement keeps the current image | an HEIC file, or a duplicate of another photo, as the replacement -> the reason is shown and the photo stays published with its image | e2e-admin | exists | `e2e/admin/specs/photos/replace.spec.ts` |
 | `S-A37-BAD-REFUSED-KEEPS-IMAGE` | A37 | bad | The server keeps a photo's image when its replacement is refused | photos.onUpload refuses an upload for a photo that has an image -> processing stays done, the image is unchanged, replacement records the refusal | functions | exists | `functions/test/photos/replacement.test.ts` |
+| `S-A37-BAD-REPROCESS-ORIGINAL` | A37 | bad | An original no longer kept offers Replace image | The real callable returns not found for a missing original; the page explains why, offers the replacement chooser and keeps the existing image published. | e2e-admin | exists | `e2e/admin/specs/photos/reprocess.spec.ts` |
 | `S-A37-BAD-SAME-FILE` | A37 | bad | Replacing with the same file changes nothing | the photo's own file again -> the same derivatives, no new public file, and a note says it is the same image | e2e-admin | exists | `e2e/admin/specs/photos/replace.spec.ts` |
 | `S-A38-HAPPY` | A38 | happy | An edit previews live and one Save writes it with its history | a field changed -> the map and the list preview it with nothing written -> Save -> one stamped update (updatedBy, updatedAt) and a history entry with the previous version; the publish status shows updating, then up to date after the manifest build | e2e-admin | exists | `e2e/admin/specs/editing/drafts.spec.ts` |
 | `S-A38-HAPPY-NEW-UNTOUCHED` | A38 | happy | A new place nobody touched leaves without asking | Add place, a shape chosen, nothing typed or drawn, the category select filled in by default -> another page opens at once, no Discard your changes question | e2e-admin | exists | `e2e/admin/specs/editing/drafts.spec.ts` |

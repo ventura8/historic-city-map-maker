@@ -29,6 +29,7 @@ export interface EditingIntents {
     pointAtCentre(): void;
     placeAtCentre(): void;
     replaceImage(file: PhotoFile): void;
+    reprocess(): Promise<void>;
     cancelReplace(): void;
     dismissReplace(): void;
     /** A140: adds or replaces the improved or colorized version; Remove is an edit of `versions`, saved with the draft. */
@@ -261,6 +262,7 @@ export class PhotoEditing {
                 this.#placeAtCentre();
             },
             replaceImage: (file) => this.#editor?.replaceImage(file),
+            reprocess: async () => this.#editor?.reprocess(),
             cancelReplace: () => this.#editor?.cancelReplace(),
             dismissReplace: () => this.#editor?.dismissReplace(),
             uploadVersion: (kind, file) => this.#editor?.uploadVersion(kind, file),

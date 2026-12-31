@@ -9,6 +9,7 @@ import { DEFAULT_FOV, MAX_FOV, MIN_FOV, type UiLocale } from '@hcm/shared';
 import { html, nothing, type TemplateResult } from 'lit';
 
 import { EMPTY } from '../shell/empty.js';
+import { reprocessAction, reprocessStatus } from './editor-reprocess.js';
 import { areaFields } from './editor-area.js';
 import { numberField, numberOf } from './editor-fields.js';
 import { fieldIssue, localized, messageText, photoHref, photoText } from './photo-text.js';
@@ -79,7 +80,7 @@ export function imageSection(input: PlaceInput, chooseFile: () => void): Templat
     const replacing = editor.replace?.phase === 'uploading';
     return html`<fieldset>
         <legend>${photoText(locale, 'adminContent.photos.section.image')}</legend>
-        ${imageBody(locale, editor, title)}
+        ${imageBody(locale, editor, title)} ${reprocessStatus(input, chooseFile)}
         ${editor.duplicateOf === null ? nothing : html`<p>${duplicateLink(locale, editor.duplicateOf)}</p>`}
         ${
             editor.replace === null
@@ -90,6 +91,7 @@ export function imageSection(input: PlaceInput, chooseFile: () => void): Templat
                   })
         }
         <div class="actions">
+            ${reprocessAction(input)}
             <hcm-button variant="tonal" icon="image" ?disabled=${replacing || input.readOnly} @click=${chooseFile}
                 >${photoText(locale, 'adminContent.photos.editor.replace')}</hcm-button
             >

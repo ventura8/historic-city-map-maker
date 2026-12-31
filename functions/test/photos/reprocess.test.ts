@@ -50,10 +50,12 @@ describe('reprocessPhoto', () => {
         await deps.blobs.delete('public', full);
         await seedPhoto(deps, 'p1', {
             ...processed,
+            published: true,
             image: { sha256: hash, web: publicUrl(old), thumb: publicUrl(old), w: 2048, h: 1480 },
         });
 
         await reprocessPhoto(deps, ADMIN, { cityId: CITY, photoId: 'p1' });
+        expect(await photo(deps, 'p1')).toMatchObject({ processing: 'done', published: true });
         const copy = STORAGE_PATHS.photoUpload(CITY, 'u-admin', 'p1', `reprocess-${String(Date.parse(NOW))}.jpg`);
         await processPhotoUpload(deps, { name: copy, size: 100, metadata: {} });
 

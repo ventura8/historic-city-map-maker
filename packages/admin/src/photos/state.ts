@@ -14,6 +14,7 @@ import type { BulkReport } from './bulk.js';
 import type { DraftConflict, PhotoEditable, PhotoValue } from './draft.js';
 import type { MapStatus } from './map.js';
 import { NO_SEARCH, type PhotoFilter, type PhotoRow, type PhotoSearch, type PublishBlock } from './model.js';
+import type { ReprocessState } from './reprocess.js';
 import type { PhotoVersionKind, ReplaceState } from './replace.js';
 import type { StickyFields } from './session.js';
 import type { UploadItem } from './upload-queue.js';
@@ -61,6 +62,8 @@ export interface PhotoEditorState {
     readonly suggestions: readonly Suggestion[];
     /** Set direction: the next click on the map is what the camera looked at. */
     readonly picking: boolean;
+    readonly hasOriginal: boolean;
+    readonly reprocess: ReprocessState | null;
     readonly replace: ReplaceState | null;
     /** The improved and colorized versions' uploads (A140), as `replace` is the image's. */
     readonly versionUploads: Readonly<Record<PhotoVersionKind, ReplaceState | null>>;

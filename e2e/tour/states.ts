@@ -634,6 +634,14 @@ const ADMIN_STATES = {
     'photos.bulk': { title: 'Photos: four selected, the bulk actions', visit: PHOTOS_TOUR },
     'photos.bulk-more': { title: "Photos: the selection's other actions (an anchored menu)", visit: PHOTOS_TOUR },
     'photos.report': { title: 'Photos: the photos a bulk Publish skipped, each with its reason (a dialog)', visit: PHOTOS_TOUR },
+    'photos.reprocess': {
+        title: 'Photos: making new copies from the original while the photo stays visible',
+        visit: 'admin/specs/photos/replace.spec.ts',
+    },
+    'photos.reprocess-missing': {
+        title: 'Photos: the original is gone, with Replace image',
+        visit: 'admin/specs/photos/reprocess.spec.ts',
+    },
     'photos.editor': { title: "Photos: a photo's editor (beside the list from 840 px, full screen on a phone)", visit: PHOTOS_TOUR },
     'photos.set-fields': { title: 'Photos: author, source and licence for the selection (a dialog)', visit: PHOTOS_TOUR },
     'photos.editor-invalid': { title: 'Photos: the editor with a field to correct, Save off and its reason', visit: PHOTOS_TOUR },

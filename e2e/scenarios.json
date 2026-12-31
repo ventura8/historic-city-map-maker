@@ -29552,6 +29552,28 @@
             "asserts": "a restored photo whose own web.webp or full.webp still exists remains processed without uploading its original again",
             "tier": "functions",
             "status": "exists"
+        },
+        {
+            "id": "S-A37-HAPPY-REPROCESS",
+            "behaviour": "A37",
+            "area": "admin",
+            "path": "happy",
+            "title": "Process again uses a kept original and keeps the photo visible",
+            "asserts": "An admin opens a published photo, clicks Process again, receives the processing message, and still sees the image; the callable succeeds and the photo stays published and done.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Process again in the photo editor; docs/ADMIN_GUIDE.en.md."
+        },
+        {
+            "id": "S-A37-BAD-REPROCESS-ORIGINAL",
+            "behaviour": "A37",
+            "area": "admin",
+            "path": "bad",
+            "title": "An original no longer kept offers Replace image",
+            "asserts": "The real callable returns not found for a missing original; the page explains why, offers the replacement chooser and keeps the existing image published.",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Process again in the photo editor; docs/ADMIN_GUIDE.en.md."
         }
     ]
 }

@@ -1,6 +1,8 @@
 import { translate } from '@hcm/shared';
 import type { Page, Route } from '@playwright/test';
 
+import { expectStateSound } from '../../../support/state-check.js';
+import { adminVisit } from '../../../tour/states.js';
 import { expect, test } from '../../support/content-test.js';
 import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
 import type { ContentWorld } from '../../support/content.js';
@@ -281,5 +283,26 @@ test(
 
         await expect(banner(page, lang, 'adminContent.photos.replace.refused')).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
         expect(await content.document(`photos/${photo.id}`)).toMatchObject({ published: true, image: { sha256: photo.sha256 } });
+    },
+);
+
+test(
+    'Process again makes new copies of a published photo from its kept original',
+    { tag: ['@S-A37-HAPPY-REPROCESS'] },
+    async ({ page, lang, content }, testInfo) => {
+        test.setTimeout(180_000);
+        const photo = await publishedPhoto(
+            page,
+            content,
+            lang,
+            await photoFile(testInfo, 'Ateneul.jpg', await jpegBytes('#8b5e3c', ATENEU)),
+        );
+        const response = page.waitForResponse((reply) => reply.url().endsWith('/photos-reprocess'));
+        await page.getByRole('button', { name: photosText(lang, 'adminContent.photos.reprocess.action') }).click();
+        expect((await response).ok()).toBe(true);
+        await expect(page.getByText(photosText(lang, 'adminContent.photos.reprocess.processing'))).toBeVisible();
+        await expectStateSound(page, adminVisit('photos.reprocess', lang));
+        await expect(page.locator('hcm-admin-photo-editor img.image')).toBeVisible();
+        expect(await content.document(`photos/${photo.id}`)).toMatchObject({ published: true, processing: 'done' });
     },
 );
