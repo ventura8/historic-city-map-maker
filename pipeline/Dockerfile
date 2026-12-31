@@ -89,8 +89,10 @@ ENV PATH=/opt/venv/bin:$PATH \
 # write it with no preparation on the computer (no `mkdir -m 777`).
 # The local matcher's two volumes (M10, `hcm-ai-files` and `hcm-ai-box`) start from these empty folders, owner included, for the same
 # reason. Cloud Run mounts nothing here: its image carries them, and the matcher's few KB of Python, unused.
-RUN install -d -m 700 -o 10001 -g 10001 /var/lib/hcm-worker-session \
-    && mkdir -p /work /ai/files /ai/box && chown 10001:10001 /work /ai/files /ai/box
+# `chown`, not `install -o`: the base's uutils `install` refuses a numeric user missing from /etc/passwd.
+RUN mkdir -p /var/lib/hcm-worker-session /work /ai/files /ai/box \
+    && chmod 700 /var/lib/hcm-worker-session \
+    && chown 10001:10001 /var/lib/hcm-worker-session /work /ai/files /ai/box
 # The release this image is built from (the installer's `--build-arg HCM_RELEASE=${_RELEASE}`): `hcm_pipeline.__version__`, which
 # `worker.hello` reports. Last, so a new release reuses every layer above.
 ARG HCM_RELEASE=0.0.0

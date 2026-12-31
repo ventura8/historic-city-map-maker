@@ -5530,3 +5530,7 @@ A Windows drive mounted in WSL could refuse the worker's atomic session write. T
 ### 919. A worker can have a separate scratch filesystem
 
 Measuring only the work folder let a worker claim a job when its scratch mount lacked room. Measure both paths at claim time so the server can leave the job queued for another computer.
+
+### 920. Update the map stopped while building the pipeline image
+
+Setup's step d3 stopped at "Build the pipeline's image" with `install: invalid user: '10001'` (2026-12-31). The base image is Ubuntu 26.04, whose uutils `install -o` refuses a numeric user missing from `/etc/passwd`; `chown` accepts one. The runtime stage now uses `mkdir`, `chmod` and `chown`. Unit tests never build that stage, so build the `runtime` target whenever `pipeline/Dockerfile` changes.
