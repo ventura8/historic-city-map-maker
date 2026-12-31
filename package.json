@@ -67,6 +67,7 @@
         "eslint-plugin-sonarjs": "4.2.2",
         "eslint-plugin-wc": "3.1.0",
         "firebase-tools": "15.36.0",
+        "glob-compat": "file:vendor/npm/glob",
         "globals": "17.14.0",
         "html-validate": "11.21.1",
         "htmlhint": "1.9.2",
@@ -102,7 +103,13 @@
             ".": "15.0.14",
             "minimatch": "11.0.26"
         },
+        "glob-upstream": {
+            "minimatch": "11.0.26"
+        },
         "hono": "4.13.26",
+        "htmlhint": {
+            "glob": "$glob-compat"
+        },
         "js-yaml@^4": "4.3.3",
         "katex": "0.19.1",
         "minimatch": "$minimatch",

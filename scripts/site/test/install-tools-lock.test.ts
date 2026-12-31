@@ -94,6 +94,18 @@ describe('toolsFolder', () => {
         expect(packageJson.overrides).toEqual({ glob: '14.0.3', 'gaxios@6.7.1': { uuid: '11.1.1' } });
     });
 
+    it('happyPath_scopedReferencesKeepOnlyDependenciesPresentInTheTools', () => {
+        const root: RootManifest = {
+            overrides: { htmlhint: { glob: '$glob-compat' }, kept: { matcher: '$matcher', version: '1.0.0' }, inert: null },
+        };
+        const folder = toolsFolder(vendoredLock('vendor/npm/matcher'), root);
+
+        expect(JSON.parse(folder.packageJson)).toHaveProperty('overrides', {
+            kept: { matcher: '$matcher', version: '1.0.0' },
+            inert: null,
+        });
+    });
+
     it('happyPath_aVendoredCopyIsLinkedAndCarriedAsTheRootLinksIt', () => {
         const root: RootManifest = { overrides: { matcher: '$matcher', braces: '$braces' } };
 

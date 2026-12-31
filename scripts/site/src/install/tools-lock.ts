@@ -144,11 +144,28 @@ function vendoredLinks(lock: Lockfile, tree: readonly string[]): Record<string, 
     return Object.fromEntries(links.map((path) => [name(path), `file:${String(entryAt(lock, path).resolved)}`]));
 }
 
-/** The root's `overrides`, but a `$name` reference to a root dependency `tools/package.json` does not have. */
+/** A scoped override may refer only to a dependency carried by the tools bundle. */
+function availableReference(spec: string, dependencies: Readonly<Record<string, string>>): string | undefined {
+    return spec.startsWith('$') && !Object.hasOwn(dependencies, spec.slice(1)) ? undefined : spec;
+}
+
+/** Remove references to root-only vendored dependencies, including scoped overrides such as HTMLHint's glob. */
+function availableOverride(spec: unknown, dependencies: Readonly<Record<string, string>>): unknown {
+    if (typeof spec === 'string') {
+        return availableReference(spec, dependencies);
+    }
+    if (typeof spec !== 'object' || spec === null) {
+        return spec;
+    }
+    const entries = Object.entries(spec).map(([name, value]) => [name, availableOverride(value, dependencies)] as const);
+    const kept = entries.filter(([, value]) => value !== undefined);
+    return kept.length === 0 ? undefined : Object.fromEntries(kept);
+}
+
+/** The root's overrides whose dependency references also exist in the install tools. */
 function toolsOverrides(root: RootManifest, dependencies: Readonly<Record<string, string>>): Record<string, unknown> {
-    const kept = (spec: unknown): boolean =>
-        typeof spec !== 'string' || !spec.startsWith('$') || Object.hasOwn(dependencies, spec.slice(1));
-    return Object.fromEntries(Object.entries(root.overrides ?? {}).filter(([, spec]) => kept(spec)));
+    const entries = Object.entries(root.overrides ?? {}).map(([name, spec]) => [name, availableOverride(spec, dependencies)] as const);
+    return Object.fromEntries(entries.filter(([, spec]) => spec !== undefined));
 }
 
 /**
