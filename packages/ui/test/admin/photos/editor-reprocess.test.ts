@@ -71,8 +71,14 @@ describe('Process again in the photo editor', () => {
         expect(buttons(element, 'Process again')).toEqual([]);
     });
 
-    it('badPath_disabledWhileAReplacementUploads', async () => {
-        const replace = { phase: 'uploading' as const, percent: 5, error: null, params: null, duplicateOf: null };
+    it('happyPath_saysThatTheNewCopyIsReady', async () => {
+        const { element } = await open({ reprocess: { phase: 'done', error: null } });
+        expect(deepText(element)).toContain('The new public copy is ready, made from the original at its full size.');
+        expect((button(element, 'Process again') as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    it.each(['uploading', 'processing'] as const)('badPath_disabledWhileAReplacementIs_%s', async (phase) => {
+        const replace = { phase, percent: 5, error: null, params: null, duplicateOf: null };
         const { element } = await open({ replace });
         expect((button(element, 'Process again') as HTMLButtonElement).disabled).toBe(true);
     });

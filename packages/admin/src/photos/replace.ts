@@ -47,12 +47,12 @@ function timeOf(photo: PhotoDoc): string {
 }
 
 /** A write of `photos.onUpload` after the replacement started. */
-function isServerWrite(start: Stored<PhotoDoc>, stored: Stored<PhotoDoc> | null): stored is Stored<PhotoDoc> {
+export function isServerWrite(start: Stored<PhotoDoc>, stored: Stored<PhotoDoc> | null): stored is Stored<PhotoDoc> {
     return stored !== null && stored.version !== start.version && stored.data.updatedBy === PHOTOS_WRITER;
 }
 
 /** A refusal recorded after the replacement started (CR-M2c-4), or null. */
-function refusalOf(before: PhotoDoc, after: PhotoDoc): Result | null {
+export function refusalOf(before: PhotoDoc, after: PhotoDoc): Result | null {
     const refusal = after.replacement;
     if (refusal === undefined || timeOf(after) === timeOf(before)) {
         return null;

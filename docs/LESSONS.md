@@ -5589,8 +5589,8 @@ depth. The rule: after a change to the root `overrides`, run `node functions/dep
 ### 928. Atlas border continuation must use the working size and both corners
 
 At the 1024-pixel four-sheet working size, a thick tilted border misses a single-pixel continuation probe, and checking only one
-perpendicular side depends on the sheet's corner. Probe a narrow band at both endpoints, decide every opening from the original
-box, and keep two adjacent outer rules when reduction loses the thin grid. Open edges end at connected ink inside the
+perpendicular side depends on the sheet's corner. Probe a narrow band at both endpoints and decide every opening from the original
+box. Two adjacent rules alone are no border (lesson 930: two straight roads look the same). Open edges end at connected ink inside the
 perpendicular printed border, scanner marks outside it left out. `test_placing_atlas_edges.py` pins rotated and mirrored seams,
 closed frames and scanner dust (`S-P20-BAD-ATLAS-INNER-GRID`, `S-P20-HAPPY-ATLAS-PRINTED-SIDES`).
 
@@ -5601,3 +5601,18 @@ cut them again, because `framing.series_neatlines` found evenly spaced lines on 
 The first fix (lessons 906 and 928) worked on the wrong function and its synthetic tests passed. Running `read_parts` on the real
 sheets gave production's boxes to the pixel. The rule: before a fix, reproduce the production numbers through the production entry
 point, and measure the fix there too. A frame now also has to be where the drawing stops (`test_placing_framing_grid.py`).
+
+### 930. A review before the deploy found five faults the green tests did not show
+
+The commits for the plan of 1911 and *Process again* passed their tests; two review agents, each followed by one that tried to refute
+it, found five real faults on 2026-12-31:
+
+- `join/plan.py` `trimmed` cut the merge to the parts before the correction moves them, up to `max_shift_m` outward: a strip was lost.
+- `frame.content_box` took any two long lines that meet for an atlas border, so two straight roads cropped a sparse sheet.
+- `framing` counted a scanner's black bed and a paper's shadow as drawing, so a framed series could be read without frames.
+- *Process again* never left "being made again": nothing followed the server's write, and a failure was never shown.
+- *Process again* stayed enabled while a new file was processed, and would have put the old picture back over it.
+
+The rule: a crop, a guard or a window derived from one state is checked against the step that changes that state; a request whose work
+ends elsewhere needs a listener for its end, good and bad; a synthetic sheet for a detector needs its look-alikes (roads, a bed, a
+title), not only its target.

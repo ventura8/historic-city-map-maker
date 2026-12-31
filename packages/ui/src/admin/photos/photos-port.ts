@@ -188,7 +188,7 @@ export interface PhotoEditorPort {
     readonly picking: boolean;
     readonly hasOriginal: boolean;
     readonly reprocess: {
-        readonly phase: 'requesting' | 'processing' | 'failed';
+        readonly phase: 'requesting' | 'processing' | 'done' | 'failed';
         readonly error: ApiErrorCode | null;
     } | null;
     readonly replace: ReplacePort | null;

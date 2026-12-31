@@ -29559,7 +29559,7 @@
             "area": "admin",
             "path": "happy",
             "title": "Process again uses a kept original and keeps the photo visible",
-            "asserts": "An admin opens a published photo, clicks Process again, receives the processing message, and still sees the image; the callable succeeds and the photo stays published and done.",
+            "asserts": "An admin opens a published photo, clicks Process again, is told when the new copy is ready, and still sees the image; the callable succeeds and the photo stays published and done.",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Process again in the photo editor; docs/ADMIN_GUIDE.en.md."

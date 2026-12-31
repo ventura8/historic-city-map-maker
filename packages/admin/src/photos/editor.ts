@@ -11,8 +11,8 @@ import { pendingSuggestions, suggestionPatch, type SuggestionField } from './aut
 import { PhotoDraft, type PhotoDraftState, type PhotoPatch, type PhotoValue } from './draft.js';
 import { publishBlock } from './model.js';
 import type { PhotosServices } from './ports.js';
-import { reprocessPhoto, type ReprocessState } from './reprocess.js';
-import { PhotoReplacement, type PhotoVersionKind } from './replace.js';
+import { PhotoReprocess } from './reprocess.js';
+import { PhotoReplacement, type PhotoVersionKind, type ReplaceState } from './replace.js';
 import type { PhotoMemory } from './session.js';
 import type { PhotoEditorState } from './state.js';
 import type { PhotoFile } from './upload-plan.js';
@@ -64,15 +64,19 @@ function suggestionsOf(photo: PhotoDoc | null, bounds: BBox | null): PhotoEditor
     return photo === null || bounds === null ? [] : pendingSuggestions(photo, bounds);
 }
 
+function isReplacing(replace: ReplaceState | null): boolean {
+    return replace?.phase === 'uploading' || replace?.phase === 'processing';
+}
+
 export class PhotoEditor {
     readonly id: string;
     readonly #deps: PhotoEditorDeps;
     readonly #draft: PhotoDraft;
     readonly #replace: PhotoReplacement;
     readonly #versions: Readonly<Record<PhotoVersionKind, PhotoReplacement>>;
+    readonly #reprocess: PhotoReprocess;
     readonly #doc: LiveDoc<PhotoDoc>;
     #picking = false;
-    #reprocess: ReprocessState | null = null;
     #state: PhotoEditorState;
 
     constructor(id: string, deps: PhotoEditorDeps) {
@@ -108,6 +112,12 @@ export class PhotoEditor {
                     this.#emit();
                 },
             });
+        this.#reprocess = new PhotoReprocess({
+            services,
+            changed: () => {
+                this.#emit();
+            },
+        });
         this.#versions = { improved: version('improved'), colorized: version('colorized') };
         this.#doc = new LiveDoc({
             store: services.store,
@@ -148,6 +158,7 @@ export class PhotoEditor {
             for (const replacement of this.#all()) {
                 replacement.snapshot(doc.doc);
             }
+            this.#reprocess.snapshot(doc.doc);
         } else {
             this.#emit();
         }
@@ -202,13 +213,12 @@ export class PhotoEditor {
     }
 
     async reprocess(): Promise<void> {
-        if (this.stored?.data.original === undefined || this.#reprocess?.phase === 'requesting') {
+        const stored = this.stored;
+        // A replacement on its way becomes the original: the kept one processed now would come after it and undo it.
+        if (stored?.data.original === undefined || isReplacing(this.#replace.state)) {
             return;
         }
-        await reprocessPhoto(this.#deps.services, this.id, (state) => {
-            this.#reprocess = state;
-            this.#emit();
-        });
+        await this.#reprocess.start(stored);
     }
 
     cancelReplace(): void {
@@ -276,7 +286,7 @@ export class PhotoEditor {
             picking: this.#picking,
             replace: this.#replace.state,
             hasOriginal: photo?.original !== undefined,
-            reprocess: this.#reprocess,
+            reprocess: this.#reprocess.state,
             versionUploads: { improved: this.#versions.improved.state, colorized: this.#versions.colorized.state },
         };
     }

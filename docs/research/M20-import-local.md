@@ -1104,8 +1104,10 @@ owner's layout with it, so the next `place` laid the series out again by names.
   cell on both axes and at least half of it is framed confidently, every sheet, the cell learnt from all of them.
 - A neat line is where the drawing stops (2026-12-31, lesson 929). When the drawing of at least half of the sample's framed sheets
   runs on past its frame, the lines are an inner map grid's and the series is read without frames. Line edges beyond a side are
-  compared with those inside it (`BEYOND_DENSITY`, 0.5): 1.0 to 2.0 on the plan of 1911 in four sheets, at most 0.3 on the cadastral
-  of 1911-1914, whose 123 frames stay identical. Line edges, not dark area, so a scanner's black bed says nothing.
+  compared with those inside it (`BEYOND_DENSITY`, 0.5): 1.2 to 2.1 on the plan of 1911 in four sheets; on the cadastral of
+  1911-1914 the median is 0.05 and 3 of 123 sheets pass the limit, far from half, so its 123 frames stay identical. Edges count in
+  the direction that has fewer, so a scanner's black bed or a paper's shadow (edges one way only) says nothing, and the strip's
+  median piece speaks for it, so a title beside the frame does not either (lesson 930).
 - `sheetwork.read_parts` then cuts each framed sheet at its neat line (`Part.frame`, its four corners; the working copy straightened
   onto the frame), unless its content box already lies inside the frame (`framing.holds`: `frame.content_box` found the frame and
   trimmed its line, as on pages framed around an overlap; when every sheet's does, the series is read as before); a canvas tile, its full-resolution part (clipped to the frame) and the wizard's thumbnail read the frame the same

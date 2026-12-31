@@ -5,6 +5,7 @@ figures and each used part's nodes, so a retry never measures again; `join-owner
 """
 
 import json
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -15,7 +16,7 @@ import numpy.typing
 
 from hcm_pipeline.contract import Errors
 from hcm_pipeline.documents import GeorefInfo, JoinSeam, ScanInfo, Version
-from hcm_pipeline.geo import MercatorBox, zoom_resolution
+from hcm_pipeline.geo import MercatorBox, ground_scale, zoom_resolution
 from hcm_pipeline.images import UInt8Array
 from hcm_pipeline.jobs import JobContext, StepFailedError
 from hcm_pipeline.join.canvas import OWNER_ZOOM, TONE_ZOOM
@@ -218,14 +219,16 @@ def trimmed(plan: JoinPlan, parts: Sequence[Part], owner: UInt8Array) -> tuple[J
     rows, columns = numpy.flatnonzero(owner.any(axis=1)), numpy.flatnonzero(owner.any(axis=0))
     if not rows.size or any(part.georef.terrain is not None for part in parts):
         return plan, owner
-    top, bottom = _tone_cells(rows, owner.shape[0])
-    left, right = _tone_cells(columns, owner.shape[1])
     cell, box = zoom_resolution(OWNER_ZOOM), plan.box
+    # The owners are the parts' before the correction, which moves each by up to `max_shift_m` (ground metres), outward too.
+    moved = math.ceil(plan.max_shift_m / (ground_scale(box.bounds().middle_lat) * cell))
+    top, bottom = _tone_cells(rows, owner.shape[0], moved)
+    left, right = _tone_cells(columns, owner.shape[1], moved)
     cut = MercatorBox(box.left + left * cell, box.top - bottom * cell, box.left + right * cell, box.top - top * cell)
     return replace(plan, box=cut), owner[top:bottom, left:right].copy()
 
 
-def _tone_cells(used: numpy.typing.NDArray[numpy.intp], size: int) -> tuple[int, int]:
-    """The owner cells from the first used to the last, grown by a tone cell and to whole ones, so every level stays aligned."""
+def _tone_cells(used: numpy.typing.NDArray[numpy.intp], size: int, moved: int) -> tuple[int, int]:
+    """The owner cells from the first used to the last, grown by `moved` and a tone cell and to whole ones, so every level stays aligned."""
     step = 1 << (OWNER_ZOOM - TONE_ZOOM)
-    return max(0, (int(used[0]) // step - 1) * step), min(size, (int(used[-1]) // step + 2) * step)
+    return max(0, ((int(used[0]) - moved) // step - 1) * step), min(size, ((int(used[-1]) + moved) // step + 2) * step)

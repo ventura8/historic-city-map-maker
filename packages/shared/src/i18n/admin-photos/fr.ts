@@ -7,6 +7,7 @@ import type { AdminPhotosKey } from './ro.js';
 export const fr: Readonly<Partial<Record<AdminPhotosKey, string>>> = {
     'adminContent.photos.reprocess.action': 'Traiter à nouveau',
     'adminContent.photos.reprocess.processing': 'La photo est recréée depuis son original. Elle reste visible sur la carte.',
+    'adminContent.photos.reprocess.done': 'La nouvelle copie publique est prête, faite depuis l’original à sa taille complète.',
     'adminContent.photos.reprocess.missing': 'L’original n’est plus conservé. Remplacez l’image pour créer une nouvelle copie publique.',
     'adminContent.photos.title': 'Photos',
     'adminContent.photos.empty': 'Aucune photo pour le moment. Ajoutez les premières en cliquant sur Ajouter des photos.',

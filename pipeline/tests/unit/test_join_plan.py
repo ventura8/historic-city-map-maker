@@ -160,6 +160,18 @@ def test_happy_path_sheets_that_fill_the_window_keep_it() -> None:
     assert (plan, cut.shape) == (city_plan(), owner.shape)
 
 
+def test_bad_path_the_window_leaves_room_for_the_largest_move() -> None:
+    owner = numpy.zeros((CITY_CELLS, CITY_CELLS), numpy.uint8)
+    middle = CITY_CELLS // 2
+    owner[middle : middle + 2, middle : middle + 2] = 1
+
+    still = trimmed(replace(city_plan(), max_shift_m=0.0), [part_of("v1", record())], owner)[0].box
+    moved = trimmed(replace(city_plan(), max_shift_m=60.0), [part_of("v1", record())], owner)[0].box
+
+    # Mercator metres are longer than the ground's, so 60 m on the ground is at least 60 of them, on every side.
+    assert min(still.left - moved.left, moved.right - still.right, moved.top - still.top, still.bottom - moved.bottom) >= 60
+
+
 def test_bad_path_a_part_over_terrain_or_no_owner_keeps_the_window() -> None:
     flat = part_of("v1", record())
     hills = replace(flat, georef=replace(flat.georef, terrain=cast(TerrainInfo, object())))

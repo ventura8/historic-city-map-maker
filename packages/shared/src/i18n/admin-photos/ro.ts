@@ -10,6 +10,7 @@ export const ro = {
     // [section photos] owner: photos; keys adminContent.photos.*
     'adminContent.photos.reprocess.action': 'Procesează din nou',
     'adminContent.photos.reprocess.processing': 'Fotografia este refăcută din original. Rămâne vizibilă pe hartă între timp.',
+    'adminContent.photos.reprocess.done': 'Noua copie publică este gata, făcută din original la mărimea lui întreagă.',
     'adminContent.photos.reprocess.missing': 'Originalul nu mai este păstrat. Înlocuiește imaginea pentru a face o nouă copie publică.',
     'adminContent.photos.map.satellite': 'Imagini din satelit actuale (Mapbox)',
     'adminContent.photos.map.background': 'Fundalul hărții',

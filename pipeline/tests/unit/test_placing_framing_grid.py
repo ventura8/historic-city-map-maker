@@ -13,11 +13,11 @@ SIDE = 1200
 FRAME = (100, 1000)
 
 
-def _streets(grey: numpy.ndarray, box: tuple[int, int, int, int], seed: int) -> None:
+def _streets(grey: numpy.ndarray, box: tuple[int, int, int, int], seed: int, count: int = 1500) -> None:
     """Short street lines all over `box`, none long enough to be taken for a printed rule."""
     random = numpy.random.default_rng(seed)
     left, top, right, bottom = box
-    for x, y, dx, dy in random.integers((left, top, -40, -40), (right - 40, bottom - 40, 40, 40), (1500, 4)):
+    for x, y, dx, dy in random.integers((left, top, -40, -40), (right - 40, bottom - 40, 40, 40), (count, 4)):
         end = (int(numpy.clip(x + dx, left, right)), int(numpy.clip(y + dy, top, bottom)))
         cv2.line(grey, (int(x), int(y)), end, INK, 1)
 
@@ -32,14 +32,14 @@ def _grid_sheet(seed: int) -> numpy.ndarray:
     return grey
 
 
-def _framed_sheet(seed: int, bed: bool = False) -> numpy.ndarray:
-    """A sheet whose drawing stops at its neat line, a title in its margin and, with `bed`, the scanner's black bed at its right."""
+def _framed_sheet(seed: int, bed: int = 0, count: int = 1500) -> numpy.ndarray:
+    """A sheet whose drawing stops at its neat line, a title in its margin and, `bed` pixels wide, the scanner's black bed all round."""
     grey = numpy.full((SIDE, SIDE), PAPER, numpy.uint8)
-    _streets(grey, (100, 100, 1000, 1000), seed)
+    _streets(grey, (100, 100, 1000, 1000), seed, count)
     cv2.rectangle(grey, (100, 100), (1000, 1000), INK, 2)
     cv2.putText(grey, "Seria XI", (400, 1150), cv2.FONT_HERSHEY_SIMPLEX, 1.5, INK, 2)
     if bed:
-        grey[:, 1080:] = INK
+        cv2.rectangle(grey, (0, 0), (SIDE - 1, SIDE - 1), INK, bed)
     return grey
 
 
@@ -63,10 +63,11 @@ def test_bad_path_a_grid_the_map_runs_past_is_not_taken_for_a_neat_line(tmp_path
     assert all(min(part.box[2] - part.box[0], part.box[3] - part.box[1]) >= 1080 for part in parts)
 
 
-@pytest.mark.parametrize("bed", [False, True])
-def test_happy_path_a_frame_the_drawing_stops_at_still_cuts_its_margin(tmp_path: Path, bed: bool) -> None:
+@pytest.mark.parametrize("count", [100, 300, 1500])
+@pytest.mark.parametrize("bed", [0, 2, 30])
+def test_happy_path_a_frame_the_drawing_stops_at_still_cuts_its_margin(tmp_path: Path, bed: int, count: int) -> None:
     """Scenarios: S-P20-HAPPY-NEATLINE-ATLAS"""
-    frames = framing.series_neatlines(_write(tmp_path, [_framed_sheet(seed, bed) for seed in range(4)]), 1.0)
+    frames = framing.series_neatlines(_write(tmp_path, [_framed_sheet(seed, bed, count) for seed in range(4)]), 1.0)
 
     assert frames is not None
     assert all(frame is not None and frame.confident for frame in frames)

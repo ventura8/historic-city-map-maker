@@ -41,6 +41,7 @@ BEYOND_PX: Final = 1500
 # Beyond a frame, its border line and title (this share of its size) are passed over; a shallower rest is no evidence.
 BEYOND_SKIP: Final = 0.05
 BEYOND_MIN: Final = 0.02
+BEYOND_BINS: Final = 16
 # Line edges beyond a side, as a share of those inside: 1.0 to 2.1 where a map runs on, at most 0.3 on the cadastral of 1911-1914.
 BEYOND_DENSITY: Final = 0.5
 UNFRAMED: Final = (
@@ -72,8 +73,17 @@ def _frames(sheets: Sequence[neatline.SheetLines], aspect: float) -> list[NeatLi
 
 
 def _edges(ink: BoolArray) -> float:
-    """The share of pixels where ink starts or stops: drawn lines count, a scanner's black bed or a filled area does not."""
-    return float((ink[:, 1:] != ink[:, :-1]).mean() + (ink[1:] != ink[:-1]).mean()) if min(ink.shape) > 1 else 0.0
+    """How densely `ink` is drawn: the share of pixels where it starts or stops, the lesser of across and down. A scanner's bed, a
+    paper's edge or a ruled line runs one way only and counts for nothing; a map's lines run every way."""
+    if min(ink.shape) <= 1:
+        return 0.0
+    return float(min((ink[:, 1:] != ink[:, :-1]).mean(), (ink[1:] != ink[:-1]).mean()))
+
+
+def _along(strip: BoolArray) -> float:
+    """The drawing's density along a strip beside the frame: the median of its `BEYOND_BINS` pieces, so a title fills none of most."""
+    pieces = numpy.array_split(strip, BEYOND_BINS, axis=int(strip.shape[1] > strip.shape[0]))
+    return float(numpy.median([_edges(piece) for piece in pieces]))
 
 
 def _beyond(ink: BoolArray, box: Box, skip: int) -> list[BoolArray]:
@@ -87,10 +97,8 @@ def _beyond(ink: BoolArray, box: Box, skip: int) -> list[BoolArray]:
     ]
 
 
-def _runs_past(path: Path, frame: NeatLine | None) -> bool:
+def _runs_past(path: Path, frame: NeatLine) -> bool:
     """True when the sheet's drawing goes on beyond its frame on some side, about as dense as inside it."""
-    if frame is None or not frame.confident:
-        return False
     info = raster_info(path)
     block = max(1, max(info.width, info.height) // BEYOND_PX)
     size = (max(1, info.width // block), max(1, info.height // block))
@@ -99,9 +107,13 @@ def _runs_past(path: Path, frame: NeatLine | None) -> bool:
     left, top, right, bottom = (round(value / block) for value in bounds(frame.corners, (info.width, info.height)))
     side = max(right - left, bottom - top)
     inside = _edges(ink[top:bottom, left:right])
-    strips = _beyond(ink, (left, top, right, bottom), round(BEYOND_SKIP * side))
-    deep = [_edges(strip) for strip in strips if min(strip.shape) >= BEYOND_MIN * side]
-    return inside > 0 and max(deep, default=0.0) >= BEYOND_DENSITY * inside
+    beyond = _densest(_beyond(ink, (left, top, right, bottom), round(BEYOND_SKIP * side)), BEYOND_MIN * side)
+    return inside > 0 and beyond >= BEYOND_DENSITY * inside
+
+
+def _densest(strips: Sequence[BoolArray], thinnest: float) -> float:
+    """The density of the most drawn of the strips at least `thinnest` pixels wide; 0 when there is none."""
+    return max((_along(strip) for strip in strips if min(strip.shape) >= thinnest), default=0.0)
 
 
 def _grid_not_frame(paths: Sequence[Path], frames: Sequence[NeatLine | None]) -> bool:
@@ -116,10 +128,14 @@ def series_neatlines(paths: Sequence[Path], aspect: float) -> list[NeatLine | No
     if not paths:
         return None
     lines = {index: neatline.read_lines(paths[index]) for index in sample_of(len(paths))}
-    sampled = _frames(list(lines.values()), aspect)
-    if sampled is None or _grid_not_frame([paths[index] for index in lines], sampled):
+    if not _are_framed([paths[index] for index in lines], _frames(list(lines.values()), aspect)):
         return None
     return _frames(_all_lines(paths, lines), aspect)
+
+
+def _are_framed(paths: Sequence[Path], frames: Sequence[NeatLine | None] | None) -> bool:
+    """True when the sampled sheets' `frames` were found, and are the sheets' own and no inner grid."""
+    return frames is not None and not _grid_not_frame(paths, frames)
 
 
 def _all_lines(paths: Sequence[Path], read: dict[int, neatline.SheetLines]) -> list[neatline.SheetLines]:

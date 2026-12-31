@@ -300,7 +300,7 @@ test(
         const response = page.waitForResponse((reply) => reply.url().endsWith('/photos-reprocess'));
         await page.getByRole('button', { name: photosText(lang, 'adminContent.photos.reprocess.action') }).click();
         expect((await response).ok()).toBe(true);
-        await expect(page.getByText(photosText(lang, 'adminContent.photos.reprocess.processing'))).toBeVisible();
+        await expect(page.getByText(photosText(lang, 'adminContent.photos.reprocess.done'))).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
         await expectStateSound(page, adminVisit('photos.reprocess', lang));
         await expect(page.locator('hcm-admin-photo-editor img.image')).toBeVisible();
         expect(await content.document(`photos/${photo.id}`)).toMatchObject({ published: true, processing: 'done' });

@@ -4,8 +4,15 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { messageText, photoText } from './photo-text.js';
 import type { PlaceInput } from './photos-port.js';
 
+const BUSY: readonly (string | undefined)[] = ['requesting', 'uploading', 'processing'];
+
+/** A request or a new file on its way: a second one now would race it, and the last to end would win. */
+function isBusy(phase: string | undefined): boolean {
+    return BUSY.includes(phase);
+}
+
 function reprocessDisabled(input: PlaceInput): boolean {
-    return input.readOnly || input.editor.reprocess?.phase === 'requesting' || input.editor.replace?.phase === 'uploading';
+    return input.readOnly || isBusy(input.editor.reprocess?.phase) || isBusy(input.editor.replace?.phase);
 }
 
 /** Only city admins can request copies from a kept original. */
@@ -41,6 +48,10 @@ export function reprocessStatus(input: PlaceInput, chooseFile: () => void): Temp
 }
 
 function reprocessMessage(input: PlaceInput): string {
-    const error = input.editor.reprocess?.error ?? null;
-    return error === null ? photoText(input.locale, 'adminContent.photos.reprocess.processing') : messageText(input.locale, error);
+    const { reprocess } = input.editor;
+    if (reprocess?.error) {
+        return messageText(input.locale, reprocess.error);
+    }
+    const done = reprocess?.phase === 'done';
+    return photoText(input.locale, done ? 'adminContent.photos.reprocess.done' : 'adminContent.photos.reprocess.processing');
 }
