@@ -9,7 +9,7 @@ type Deps = Pick<Ports, 'blobs' | 'images' | 'config'>;
 async function fullImage(deps: Deps, cityId: string, photoId: string, original: NonNullable<PhotoDoc['original']>) {
     const { sha256, contentType } = original;
     const source = STORAGE_PATHS.photoOriginal(cityId, photoId, sha256, contentType);
-    const target = STORAGE_PATHS.photoDerivative(cityId, photoId, sha256, 'web').replace(/web\.webp$/u, 'map.jpg');
+    const target = STORAGE_PATHS.photoDerivative(cityId, photoId, sha256, 'web').replace(/full\.webp$/u, 'map.jpg');
     const web = publicObjectUrl(deps.config.buckets.public, target);
     const cached = await deps.blobs.stat('public', target);
     if (cached !== undefined) {

@@ -50,7 +50,7 @@ describe('processPhotoUpload: processed', () => {
         });
         expect((await photo(deps, 'p1'))?.processingError).toBeUndefined();
         expect(deps.blobs.paths('private')).toEqual([original]);
-        expect(deps.blobs.paths('public')).toEqual([thumb, web]);
+        expect(deps.blobs.paths('public')).toEqual([web, thumb]);
         expect(deps.blobs.object('public', web)?.options).toEqual({
             contentType: 'image/webp',
             cacheControl: 'public, max-age=31536000, immutable',
@@ -91,7 +91,7 @@ describe('processPhotoUpload: processed', () => {
         const web = deps.blobs.object('public', STORAGE_PATHS.photoDerivative(CITY, 'p1', sha(bytes), 'web'));
         const thumb = deps.blobs.object('public', STORAGE_PATHS.photoDerivative(CITY, 'p1', sha(bytes), 'thumb'));
         expect(inputs).toEqual([bytes, web?.bytes]);
-        expect(await sharp(web?.bytes).metadata()).toMatchObject({ width: 683, height: 2048 });
+        expect(await sharp(web?.bytes).metadata()).toMatchObject({ width: 1000, height: 3000 });
         expect(await sharp(thumb?.bytes).metadata()).toMatchObject({ width: 133, height: 400 });
     });
 
@@ -109,7 +109,7 @@ describe('processPhotoUpload: processed', () => {
 
         await processPhotoUpload({ ...deps, images }, uploaded(deps, 'p1', await jpeg(16, 16)));
 
-        expect(calls).toEqual([2048]);
+        expect(calls).toEqual([16]);
         expect(await photo(deps, 'p1')).toMatchObject({ processing: 'failed', processingError: 'apiError.photo.unreadable' });
         expect(deps.blobs.paths('public')).toEqual([]);
     });

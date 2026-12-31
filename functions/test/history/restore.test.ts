@@ -20,7 +20,7 @@ import { cancelLayerDeletes, requireLayerTiles, waitingLayerDeletes } from '../.
 import { revertFunction } from '../../src/history/revert.js';
 import { layerDeleteFunction } from '../../src/layers/delete.js';
 import { failureOf } from '../admin/world.js';
-import { adminCall, contentDeps, type ContentDeps } from '../publish/fakes.js';
+import { adminCall, contentDeps, publicUrl, type ContentDeps } from '../publish/fakes.js';
 import { CITY as LAYER_CITY, layer, seedJob, seedLayer } from '../layers/world.js';
 import { CITY as PHOTO_CITY, seedPhoto } from '../photos/world.js';
 
@@ -133,12 +133,12 @@ describe('history.revert of a deleted photo', () => {
     const ORIGINAL = STORAGE_PATHS.photoOriginal(PHOTO_CITY, 'p1', SHA, 'image/jpeg');
     const WEB = STORAGE_PATHS.photoDerivative(PHOTO_CITY, 'p1', SHA, 'web');
 
-    async function deletedPhoto(deps: ContentDeps, keepOriginal = true): Promise<void> {
+    async function deletedPhoto(deps: ContentDeps, keepOriginal = true, web = publicUrl(WEB)): Promise<void> {
         const processed = {
             processing: 'done' as const,
             image: {
-                web: `https://storage.googleapis.com/public-bucket/${WEB}`,
-                thumb: `https://storage.googleapis.com/public-bucket/${WEB}`,
+                web,
+                thumb: web,
                 sha256: SHA,
                 w: 2048,
                 h: 1365,
@@ -182,6 +182,28 @@ describe('history.revert of a deleted photo', () => {
         const deps = contentDeps(NOW);
         await deletedPhoto(deps);
         deps.blobs.put('public', WEB, new Uint8Array([4]), { contentType: 'image/webp' });
+
+        await revert(deps, audited);
+
+        expect((await deps.documents.get(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'), photoDocSchema))?.processing).toBe('done');
+        expect(deps.blobs.paths('private', 'uploads/')).toEqual([]);
+    });
+
+    it.each(['web.webp', 'full.webp'])('keeps an existing %s photo without reprocessing @S-A23-HAPPY-RESTORE-PHOTO-FILE', async (file) => {
+        const deps = contentDeps(NOW);
+        const web = WEB.replace(/full\.webp$/u, file);
+        await deletedPhoto(deps, true, publicUrl(web));
+        deps.blobs.put('public', web, new Uint8Array([4]), { contentType: 'image/webp' });
+
+        await revert(deps, audited);
+
+        expect((await deps.documents.get(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'), photoDocSchema))?.processing).toBe('done');
+        expect(deps.blobs.paths('private', 'uploads/')).toEqual([]);
+    });
+
+    it('leaves a photo hosted outside the public bucket unchanged', async () => {
+        const deps = contentDeps(NOW);
+        await deletedPhoto(deps, true, 'https://example.org/web.webp');
 
         await revert(deps, audited);
 

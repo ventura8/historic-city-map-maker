@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { VerifiedCaller } from '../../src/api/access.js';
 import { processPhotoUpload } from '../../src/photos/upload.js';
 import { reprocessFunction, reprocessPhoto } from '../../src/photos/reprocess.js';
-import { adminCall, contentDeps } from '../publish/fakes.js';
+import { adminCall, contentDeps, publicUrl } from '../publish/fakes.js';
 import { jpeg } from './images.js';
 import { CITY, photo, seedPhoto, uploaded } from './world.js';
 
@@ -35,6 +35,32 @@ describe('reprocessPhoto', () => {
         expect(await photo(deps, 'p1')).toMatchObject({ processing: 'pending', updatedBy: 'u-admin' });
         expect((await photo(deps, 'p1'))?.processingError).toBeUndefined();
         expect(deps.blobs.object('private', REPROCESS_UPLOAD)?.options.customMetadata).toEqual({ originalName: 'scan.tif' });
+    });
+
+    it('happyPath_reprocessingAnOldWebFileWritesFullWithoutOverwritingIt @S-A08-HAPPY-REPROCESS-FULL', async () => {
+        const deps = contentDeps(NOW);
+        await seedPhoto(deps, 'p1');
+        await processPhotoUpload(deps, uploaded(deps, 'p1', await jpeg(2882, 2082)));
+        const processed = await photo(deps, 'p1');
+        const hash = processed?.original?.sha256 ?? '';
+        const full = STORAGE_PATHS.photoDerivative(CITY, 'p1', hash, 'web');
+        const old = full.replace(/full\.webp$/u, 'web.webp');
+        const oldBytes = new Uint8Array([1, 2, 3]);
+        deps.blobs.put('public', old, oldBytes);
+        await deps.blobs.delete('public', full);
+        await seedPhoto(deps, 'p1', {
+            ...processed,
+            image: { sha256: hash, web: publicUrl(old), thumb: publicUrl(old), w: 2048, h: 1480 },
+        });
+
+        await reprocessPhoto(deps, ADMIN, { cityId: CITY, photoId: 'p1' });
+        const copy = STORAGE_PATHS.photoUpload(CITY, 'u-admin', 'p1', `reprocess-${String(Date.parse(NOW))}.jpg`);
+        await processPhotoUpload(deps, { name: copy, size: 100, metadata: {} });
+
+        expect(full).toBe(`photos/${CITY}/p1/${hash.slice(0, 8)}/full.webp`);
+        expect((await photo(deps, 'p1'))?.image).toMatchObject({ web: publicUrl(full), w: 2882, h: 2082 });
+        expect(deps.blobs.object('public', full)?.options.ifGenerationMatch).toBe(0);
+        expect(deps.blobs.object('public', old)?.bytes).toEqual(oldBytes);
     });
 
     it('happyPath_withoutAnOriginalTheKeptUploadIsUsedAndProcessedAgain @S-A08-BAD-STORAGE-DOWN', async () => {

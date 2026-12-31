@@ -92,7 +92,7 @@ describe('webp', () => {
 
     it('happyPath_aSmallImageIsNotEnlargedAndTheOrientationIsApplied', async () => {
         const output = await images.webp(await rotatedJpeg(60, 30), {
-            longEdge: PHOTO_LIMITS.webLongEdge,
+            longEdge: 400,
             quality: PHOTO_LIMITS.webQuality,
         });
 

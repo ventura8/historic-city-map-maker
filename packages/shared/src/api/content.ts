@@ -48,7 +48,6 @@ export const buildManifestTaskSchema = z.strictObject({
 export const PHOTO_LIMITS = {
     maxUploadBytes: 60 * 1024 * 1024,
     maxInputPixels: 200_000_000,
-    webLongEdge: 2048,
     thumbLongEdge: 400,
     webQuality: 82,
     thumbQuality: 72,

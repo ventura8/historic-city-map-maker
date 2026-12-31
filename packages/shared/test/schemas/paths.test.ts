@@ -163,11 +163,13 @@ describe('Storage paths', () => {
             STORAGE_PATHS.photoUpload('bucuresti', 'uid-1', 'p1', 'Xy7_aB9-q2.jpg'),
             STORAGE_PATHS.photoOriginal('bucuresti', 'p1', SHA, 'image/heic'),
             STORAGE_PATHS.photoDerivative('bucuresti', 'p1', SHA, 'thumb'),
+            STORAGE_PATHS.photoDerivative('bucuresti', 'p1', SHA, 'web'),
             STORAGE_PATHS.manifest('bucuresti'),
         ]).toEqual([
             'uploads/photos/bucuresti/uid-1/p1/Xy7_aB9-q2.jpg',
             `originals/photos/bucuresti/p1/${SHA}.heic`,
             'photos/bucuresti/p1/ab12cd34/thumb.webp',
+            'photos/bucuresti/p1/ab12cd34/full.webp',
             'cities/bucuresti/manifest.json',
         ]);
     });

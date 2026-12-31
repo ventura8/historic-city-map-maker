@@ -302,7 +302,7 @@ restore.
    apiError.photo.unsupportedType`; over `PHOTO_LIMITS.maxInputPixels` → `apiError.photo.tooLarge` (`{megapixels:
    '200'}`); unreadable → `apiError.photo.unreadable`; the SHA-256 of an existing photo's original →
    `apiError.photo.duplicate` with `duplicateOf`. Otherwise: the original is copied to `STORAGE_PATHS.photoOriginal`,
-   the WebP derivatives (2048 px and 400 px, metadata stripped, EXIF orientation applied) are written create-only to the
+   the WebP derivatives (original dimensions capped at 48 MP and 16383 px per edge, and 400 px thumbnails, metadata stripped, EXIF orientation applied) are written create-only to the
    public bucket, and the document gets `image`, `exif` (plain values), `suggested` (EXIF GPS and direction; year and
    title from `originalName` with the migration's `yearIn`; an EXIF date later than the file-name year is ignored),
    `original`, `processing: 'done'`, stamped `system:photos`; the upload is deleted.
@@ -654,3 +654,7 @@ it. Behaviours V54 (the public page), V55 (the default in the user's theme) and 
   a city without an icon, or whose default wears an old seed colour, gets the default drawn; an upload is left alone (and
   an upload made while the default was drawn wins). A failure is logged and never fails the manifest. A new city's first
   write requests a build, so every city has its icon before visitors can see it.
+
+## Public photo resolution (2026-12-31)
+
+Public photos keep the original dimensions up to 48 MP and WebP’s 16383 px edge limit. The shared functions helper in `functions/src/api/photo-derivative.ts` serves uploads and map pictures. New public web derivatives use `full.webp`; thumbnails remain `thumb.webp` and are encoded from the web bytes. Immutable create-only writes require the new filename when reprocessing an existing `web.webp` photo. Restore and sweep checks follow each saved image URL, including legacy names; map pictures retain their existing `map.jpg` paths.

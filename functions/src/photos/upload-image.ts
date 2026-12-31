@@ -12,7 +12,7 @@ import {
     type PhotoVariant,
 } from '@hcm/shared';
 
-import { store } from '../api/photo-derivative.js';
+import { store, webLongEdge } from '../api/photo-derivative.js';
 import type { ExifSummary, ImageInspection } from '../ports/image-processor.js';
 import { UpstreamError } from '../ports/errors.js';
 import type { Ports } from '../ports/index.js';
@@ -33,10 +33,6 @@ interface ImageUpload {
 
 const HEIC_ERROR: ApiErrorCode = 'apiError.photo.heicUnsupported';
 const UNDECODABLE: ReadonlySet<PhotoContentType> = new Set(['image/heic', 'image/heif']);
-const DERIVATIVES: Readonly<Record<PhotoVariant, { readonly longEdge: number; readonly quality: number }>> = {
-    web: { longEdge: PHOTO_LIMITS.webLongEdge, quality: PHOTO_LIMITS.webQuality },
-    thumb: { longEdge: PHOTO_LIMITS.thumbLongEdge, quality: PHOTO_LIMITS.thumbQuality },
-};
 
 export interface Refusal {
     readonly code: ApiErrorCode;
@@ -125,10 +121,14 @@ async function refuseDuplicate(deps: ImageDeps, upload: PhotoUpload, sha256: str
     }
 }
 
-export async function render(deps: ImageDeps, bytes: Uint8Array): Promise<readonly [Derivative, Derivative]> {
+export async function render(deps: ImageDeps, bytes: Uint8Array, size: ImageInspection): Promise<readonly [Derivative, Derivative]> {
+    const derivatives = {
+        web: { longEdge: webLongEdge(size.width, size.height), quality: PHOTO_LIMITS.webQuality },
+        thumb: { longEdge: PHOTO_LIMITS.thumbLongEdge, quality: PHOTO_LIMITS.thumbQuality },
+    };
     const encode = async (variant: PhotoVariant, from: Uint8Array): Promise<Derivative> => ({
         variant,
-        ...(await deps.images.webp(from, DERIVATIVES[variant]).catch(refuseUnreadable)),
+        ...(await deps.images.webp(from, derivatives[variant]).catch(refuseUnreadable)),
     });
     const web = await encode('web', bytes);
     return [web, await encode('thumb', web.bytes)];
@@ -156,10 +156,11 @@ async function stored(deps: ImageDeps, upload: PhotoUpload, held: boolean, rende
 
 export async function processPhotoBytes(deps: ImageDeps, imageUpload: ImageUpload): Promise<Processed> {
     const { upload, object, held, bytes } = imageUpload;
-    const accepted = accept(await deps.images.inspect(bytes).catch(refuseUnreadable));
+    const inspection = await deps.images.inspect(bytes).catch(refuseUnreadable);
+    const accepted = accept(inspection);
     const sha256 = createHash('sha256').update(bytes).digest('hex');
     await refuseDuplicate(deps, upload, sha256);
-    const [web, thumb] = await render(deps, bytes);
+    const [web, thumb] = await render(deps, bytes, inspection);
     const originalPath = STORAGE_PATHS.photoOriginal(upload.cityId, upload.photoId, sha256, accepted.contentType);
     await deps.blobs.copy({ bucket: 'private', path: object.name }, { bucket: 'private', path: originalPath });
     return compact<Processed>({

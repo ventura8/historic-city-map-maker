@@ -117,7 +117,11 @@ async function sweptPhoto(deps: RestoreDeps, audited: AuditedDocument): Promise<
     if (image === undefined) {
         return undefined;
     }
-    const web = STORAGE_PATHS.photoDerivative(audited.cityId, audited.entityId, image.sha256, 'web');
+    const prefix = publicObjectUrl(deps.config.buckets.public, '');
+    if (!image.web.startsWith(prefix)) {
+        return undefined;
+    }
+    const web = image.web.slice(prefix.length);
     return (await deps.blobs.stat('public', web)) === undefined ? photo : undefined;
 }
 

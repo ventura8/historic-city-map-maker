@@ -37,7 +37,7 @@ project are marked **UNVERIFIED**; each names how the first real run proves it.
 6. **The city document** is created by a new callable `setup.createCity` right after the claim (CR-M2b-1): the rules
    never let a client create a city, and `setup.saveMapbox` needs the city.
 7. **The legacy import uploads the originals** (`seed/bucharest/photos/`), not the 1600 px seed derivatives, through
-   the normal photo pipeline (§3.3 h): `photos.onUpload` makes the 2048 px and 400 px WebP files, and the originals the
+   the normal photo pipeline (§3.3 h): `photos.onUpload` makes the full-size WebP (capped at 48 MP and 16383 px per edge) and 400 px thumbnail files, and the originals the
    rights review may need stay private. A deviation from the brief, which said "derivatives"; recorded in
    `DECISIONS-for-review.md` §23d.
 8. **The admin's texts** are two catalogues in `@hcm/shared` (**done**), `admin-shell` and `admin-setup`, kept out of
@@ -863,3 +863,7 @@ CR-M2b-6 and CR-M2b-7 (ask first), CR-M2b-21 a, CR-M2b-25, CR-M2b-29, CR-M2b-30,
 - **Step (e) takes one input**: a pasted secret token is saved at once (no Save click), like the USGS paste; a public or
   malformed paste is explained and counted, nothing sent; a typed token goes with Enter or Save. `SETUP_STEP_SPECS`
   mapbox `inputs: 1`, so §3.5's `setupInputBudget()` is 9 inputs and 4 consents (was 10). `DECISIONS-for-review.md` §38a.
+
+## Public photo resolution (2026-12-31)
+
+Public photos keep the original dimensions up to 48 MP and WebP’s 16383 px edge limit. The shared functions helper in `functions/src/api/photo-derivative.ts` serves uploads and map pictures. New public web derivatives use `full.webp`; thumbnails remain `thumb.webp` and are encoded from the web bytes. Immutable create-only writes require the new filename when reprocessing an existing `web.webp` photo. Restore and sweep checks follow each saved image URL, including legacy names; map pictures retain their existing `map.jpg` paths.

@@ -249,9 +249,10 @@ export function versionOf(metadata: Readonly<Record<string, string>>): PhotoVers
  * and its publication stay as they are.
  */
 async function processVersion(deps: PhotoDeps, { upload, object, claim, bytes }: Received, kind: PhotoVersionKind): Promise<void> {
-    const accepted = accept(await deps.images.inspect(bytes).catch(refuseUnreadable));
+    const inspection = await deps.images.inspect(bytes).catch(refuseUnreadable);
+    const accepted = accept(inspection);
     const sha256 = createHash('sha256').update(bytes).digest('hex');
-    const [web, thumb] = await render(deps, bytes);
+    const [web, thumb] = await render(deps, bytes, inspection);
     const originalPath = STORAGE_PATHS.photoOriginal(upload.cityId, upload.photoId, sha256, accepted.contentType);
     await deps.blobs.copy({ bucket: 'private', path: object.name }, { bucket: 'private', path: originalPath });
     const image = {

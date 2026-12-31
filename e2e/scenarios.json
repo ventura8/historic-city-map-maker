@@ -6358,7 +6358,7 @@
             "area": "admin",
             "path": "happy",
             "title": "The original is decoded once; the thumbnail comes upright from the web derivative",
-            "asserts": "a 3000 x 1000 JPEG with EXIF orientation 6 -> the processor is given the original once (web, 683 x 2048) and the web WebP for the thumbnail (133 x 400, upright); photos.onUpload deploys at 1 GiB",
+            "asserts": "a 3000 x 1000 JPEG with EXIF orientation 6 -> the processor is given the original once (web, 1000 x 3000) and the web WebP for the thumbnail (133 x 400, upright); photos.onUpload deploys at 1 GiB",
             "tier": "functions",
             "status": "exists",
             "notes": "Resource audit item 10 (docs/research/M7-local-worker.md §4.6; 200 MP measured at 321 MB peak; track/optcloud, 2026-11-12). Tests: functions/test/photos/upload.test.ts, on-upload.test.ts."
@@ -6369,7 +6369,7 @@
             "area": "admin",
             "path": "bad",
             "title": "An original that does not decode makes no thumbnail attempt",
-            "asserts": "the web derivative's decode fails (unreadable) -> one decode only (2048), the photo fails with apiError.photo.unreadable, nothing public is written",
+            "asserts": "the web derivative's decode fails (unreadable) -> one decode only (16 px), the photo fails with apiError.photo.unreadable, nothing public is written",
             "tier": "functions",
             "status": "exists",
             "notes": "Resource audit item 10 (track/optcloud, 2026-11-12). Test: functions/test/photos/upload.test.ts."
@@ -29512,6 +29512,46 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "M30. Tests: e2e/admin/specs/imagery/sentinel.spec.ts."
+        },
+        {
+            "id": "S-A08-HAPPY-FULL-SIZE",
+            "behaviour": "A08",
+            "area": "admin",
+            "path": "happy",
+            "title": "Public photos retain their original dimensions",
+            "asserts": "a 2882 x 2082 original becomes a 2882 x 2082 full.webp",
+            "tier": "functions",
+            "status": "exists"
+        },
+        {
+            "id": "S-A08-BAD-PIXEL-BUDGET",
+            "behaviour": "A08",
+            "area": "admin",
+            "path": "bad",
+            "title": "Large public photos fit the pixel budget",
+            "asserts": "an 8000 x 6400 original is scaled to 7745 x 6196, within 48 MP",
+            "tier": "functions",
+            "status": "exists"
+        },
+        {
+            "id": "S-A08-HAPPY-REPROCESS-FULL",
+            "behaviour": "A08",
+            "area": "admin",
+            "path": "happy",
+            "title": "Reprocessing upgrades an immutable legacy photo",
+            "asserts": "reprocessing an old web.webp photo writes full.webp create-only at 2882 x 2082 and leaves the old bytes unchanged",
+            "tier": "functions",
+            "status": "exists"
+        },
+        {
+            "id": "S-A23-HAPPY-RESTORE-PHOTO-FILE",
+            "behaviour": "A23",
+            "area": "admin",
+            "path": "happy",
+            "title": "Restore checks the saved photo filename",
+            "asserts": "a restored photo whose own web.webp or full.webp still exists remains processed without uploading its original again",
+            "tier": "functions",
+            "status": "exists"
         }
     ]
 }

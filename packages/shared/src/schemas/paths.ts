@@ -255,7 +255,13 @@ export const STORAGE_PATHS = {
         ['originals/photos', citySegment(cityId), idSegment(photoId), `${shaSegment(sha256)}.${PHOTO_EXTENSIONS[contentType]}`].join('/'),
     /** public, immutable: content-hashed by the first 8 hex digits of the original's SHA-256. */
     photoDerivative: (cityId: string, photoId: string, sha256: string, variant: PhotoVariant) =>
-        ['photos', citySegment(cityId), idSegment(photoId), shaSegment(sha256).slice(0, 8), `${variant}.webp`].join('/'),
+        [
+            'photos',
+            citySegment(cityId),
+            idSegment(photoId),
+            shaSegment(sha256).slice(0, 8),
+            variant === 'web' ? 'full.webp' : 'thumb.webp',
+        ].join('/'),
     /** M12: public, immutable: the tiles of one published layer version. */
     layerTiles: (cityId: string, layerId: string, versionId: string) =>
         ['tiles', citySegment(cityId), idSegment(layerId), `${idSegment(versionId)}.pmtiles`].join('/'),

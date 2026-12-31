@@ -40,6 +40,7 @@ describe('withFullPictures', () => {
         const again = await withFullPictures(deps, manifestWith(['plan']), docs);
 
         expect(first.unplaced?.[0]?.image).toMatchObject({ w: 2600, h: 120 });
+        expect(deps.blobs.paths('public')).toEqual([`photos/${CITY_ID}/plan/${sha256.slice(0, 8)}/map.jpg`]);
         expect(again.unplaced?.[0]?.image).toEqual(first.unplaced?.[0]?.image);
         expect([readBefore, reads()]).toEqual([1, 1]);
     });

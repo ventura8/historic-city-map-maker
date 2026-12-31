@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import { FIRESTORE_PATHS, RASTER_PATHS, photoDocSchema, type LayerVersionDoc } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
-import { MAP_PICTURE_MAX_PIXELS, keepMapPictureFunction, webLongEdge } from '../../src/imagery/map-picture.js';
+import { MAP_PICTURE_MAX_PIXELS, webLongEdge } from '../../src/api/photo-derivative.js';
+import { keepMapPictureFunction } from '../../src/imagery/map-picture.js';
 import { failureOf } from '../admin/world.js';
 import { encoded, jpeg } from '../photos/images.js';
 import { adminCall } from '../publish/fakes.js';
@@ -43,6 +44,11 @@ describe('webLongEdge', () => {
     it('keeps a scan within the pixel budget at its own size', () => {
         expect(webLongEdge(2400, 100)).toBe(2400);
         expect(webLongEdge(8000, MAP_PICTURE_MAX_PIXELS / 8000)).toBe(8000);
+    });
+
+    it('caps a narrow scan at the WebP edge limit', () => {
+        expect(webLongEdge(20_000, 100)).toBe(16_383);
+        expect(webLongEdge(100, 20_000)).toBe(16_383);
     });
 
     it('shrinks a scan over the pixel budget until its web copy fits the budget', () => {

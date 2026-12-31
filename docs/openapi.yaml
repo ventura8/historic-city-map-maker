@@ -5319,7 +5319,7 @@ paths:
                                 $ref: '#/components/schemas/WikipediaFile'
                 '404':
                     description: Wikipedia overlay file not found for the requested city.
-    /photos/{cityId}/{photoId}/{hash}/web.webp:
+    /photos/{cityId}/{photoId}/{hash}/full.webp:
         servers:
             - url: https://storage.googleapis.com/{publicBucket}
               description: Public Cloud Storage bucket for static viewer assets and manifest.json
@@ -5332,8 +5332,8 @@ paths:
                 - Viewer
             summary: viewer.photoWeb
             operationId: viewer_photoWeb
-            description: Static photo WebP web derivative (max 2048px long edge, quality
-                82).
+            description: Static photo WebP web derivative (original dimensions capped at 48 MP
+                and 16383px per edge, quality 82).
             security: []
             parameters:
                 - name: cityId

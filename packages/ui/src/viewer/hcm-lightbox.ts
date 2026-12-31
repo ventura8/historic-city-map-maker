@@ -1,5 +1,6 @@
 /**
- * `<hcm-lightbox>`: the full photo (scenario V08). A modal dialog over the whole viewer with the 2048 px WebP, its
+ * `<hcm-lightbox>`: the full photo (scenario V08). A modal dialog over the whole viewer with the full-size WebP
+ * (capped at 48 MP and 16383 px per edge), its
  * position in the photo list, previous and next buttons, pinch, wheel and key zoom (`+`, `-`, `0`), drag to pan while
  * zoomed, arrow keys and Esc. It takes focus when it opens and keeps Tab inside it (it is modal); `<hcm-map-viewer>`
  * returns focus to the opener when it closes. Stepping to the first or last photo disables the arrow that leads further:

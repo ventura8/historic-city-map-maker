@@ -509,7 +509,7 @@ The manifest publisher adds the `rights unclear` credit marker for a layer saved
 | `location` | `{lat, lng}` | within the city bounds plus 0.5° |
 | `bearing?`, `fov?` | number | 0 to 360 and 1 to 180; a photo with a bearing gets a view cone (default field of view 60°) |
 | `viewedArea?` | four `{lat, lng}` | an aerial photo's ground footprint, corners in order: a convex rectangle or trapezoid (`validation.viewedArea` otherwise); drawn while the photo is selected or hovered (the owner, 2026-11-22) |
-| `image` | `{web, thumb, w, h}` | WebP derivatives (2048 px and 400 px on the long edge), metadata stripped; `w`, `h` of `web` |
+| `image` | `{web, thumb, w, h}` | WebP derivatives (original dimensions capped at 48 MP and 16383 px per edge; thumbnail 400 px on the long edge), metadata stripped; `w`, `h` of `web` |
 | `versions?` | `{improved?, colorized?}` | each `{web, thumb, w, h, credit?}`: the improved and the colorized version beside the original `image`, made as `image` is; `credit` at most 200 characters ([Photo versions](#photo-versions)) |
 
 ### `photosOverlay` (optional)
