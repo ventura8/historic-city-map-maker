@@ -96,7 +96,7 @@ export class HcmGeorefMenu extends LitElement {
                 margin: 0;
                 padding: 8px 0;
                 border: none;
-                border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+                border-radius: var(--md-sys-shape-corner-large, 16px);
                 background: var(--md-sys-color-surface-container, Canvas);
                 color: var(--md-sys-color-on-surface, CanvasText);
                 box-shadow: var(--md-sys-elevation-level2);

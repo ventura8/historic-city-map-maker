@@ -69,7 +69,7 @@ export class HcmLayerChoice extends LitElement {
                 min-block-size: 48px;
                 padding-inline: 16px;
                 border: 1px solid var(--md-sys-color-outline, CanvasText);
-                border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+                border-radius: var(--md-sys-shape-corner-medium, 12px);
                 background: transparent;
                 color: inherit;
                 font: inherit;
@@ -94,7 +94,7 @@ export class HcmLayerChoice extends LitElement {
                 padding: 0;
                 overflow-y: auto;
                 border: 1px solid var(--md-sys-color-outline-variant, CanvasText);
-                border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+                border-radius: var(--md-sys-shape-corner-medium, 12px);
                 list-style: none;
             }
 

@@ -71,7 +71,7 @@ export class HcmWorkerHousehold extends LitElement {
                 min-block-size: 48px;
                 padding-inline: 12px;
                 border: 1px solid var(--md-sys-color-outline);
-                border-radius: var(--md-sys-shape-corner-extra-small);
+                border-radius: var(--md-sys-shape-corner-medium);
                 background: var(--md-sys-color-surface);
                 color: var(--md-sys-color-on-surface);
                 font: inherit;

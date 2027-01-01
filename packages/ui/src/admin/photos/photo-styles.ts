@@ -91,6 +91,12 @@ export const photoStyles = [
             contain-intrinsic-size: auto 88px;
         }
 
+        /* The whole list side is one padded pane here: the rows and their count start at its edge, not a second one. */
+        .list-count,
+        .rows {
+            padding-inline: 0;
+        }
+
         .select {
             display: grid;
             place-items: center;

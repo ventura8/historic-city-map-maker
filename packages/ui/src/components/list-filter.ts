@@ -86,10 +86,10 @@ export class HcmListFilter extends LitElement {
                 display: block;
                 box-sizing: border-box;
                 inline-size: 100%;
-                min-block-size: 48px;
+                min-block-size: 56px;
                 padding-inline: 12px 48px;
                 border: 1px solid var(--md-sys-color-outline);
-                border-radius: var(--md-sys-shape-corner-extra-small);
+                border-radius: var(--md-sys-shape-corner-medium);
                 background: transparent;
                 color: inherit;
                 font: inherit;
