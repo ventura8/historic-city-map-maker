@@ -64,56 +64,6 @@ export const poiStyles = [
             flex: none;
         }
 
-        /*
-         * M3's check box: an 18 px box with its own 2 px border (3:1 against the surface, non-text contrast; a native check
-         * box's own drawing does not reach it), the check mark drawn inside, and a 48 px target around it.
-         */
-        .check input,
-        .picker input {
-            position: relative;
-            display: grid;
-            place-content: center;
-            box-sizing: border-box;
-            inline-size: 18px;
-            block-size: 18px;
-            margin: 0;
-            border: 2px solid var(--md-sys-color-on-surface-variant, CanvasText);
-            border-radius: calc(var(--md-sys-shape-corner-extra-small) / 2);
-            appearance: none;
-            cursor: pointer;
-        }
-
-        .check input::after,
-        .picker input::after {
-            position: absolute;
-            inset: 50% auto auto 50%;
-            inline-size: 48px;
-            block-size: 48px;
-            content: '';
-            transform: translate(-50%, -50%);
-        }
-
-        .check input:checked,
-        .picker input:checked {
-            border-color: var(--md-sys-color-primary, Highlight);
-            background: var(--md-sys-color-primary, Highlight);
-        }
-
-        .check input:checked::before,
-        .picker input:checked::before {
-            inline-size: 4px;
-            block-size: 9px;
-            border: solid var(--md-sys-color-on-primary, Canvas);
-            border-width: 0 2px 2px 0;
-            content: '';
-            transform: translateY(-1px) rotate(45deg);
-        }
-
-        .check input:focus-visible {
-            outline: var(--md-sys-state-focus-indicator-thickness, 3px) solid var(--md-sys-color-secondary, Highlight);
-            outline-offset: 2px;
-        }
-
         /* A place stored without a year (Save asks for one): a small tag under its row's detail. */
         .year-missing {
             align-self: flex-start;

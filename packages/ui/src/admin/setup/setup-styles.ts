@@ -30,7 +30,7 @@ export const setupTextStyles = css`
 
     .alert {
         padding: 8px 12px;
-        border-radius: var(--md-sys-shape-corner-small);
+        border-radius: var(--md-sys-shape-corner-large);
         background: var(--md-sys-color-error-container);
         color: var(--md-sys-color-on-error-container);
     }
@@ -87,7 +87,7 @@ export const fieldStyles = css`
         min-block-size: 48px;
         padding-inline: 12px;
         border: 1px solid var(--md-sys-color-outline);
-        border-radius: var(--md-sys-shape-corner-extra-small);
+        border-radius: var(--md-sys-shape-corner-medium);
         background: var(--md-sys-color-surface);
         color: var(--md-sys-color-on-surface);
         font: inherit;

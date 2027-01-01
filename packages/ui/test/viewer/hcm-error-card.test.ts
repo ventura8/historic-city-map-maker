@@ -47,18 +47,18 @@ describe('<hcm-error-card>', () => {
         expect(events).toHaveLength(1);
     });
 
-    it('happyPath_anM3ErrorContainerWithAFilledTonalRetry', async () => {
+    it('happyPath_aSurfaceCardWithTheIconInTheErrorColourAndATonalRetry', async () => {
         const element = await mountElement<HcmErrorCard>(HCM_ERROR_CARD_TAG, {
             error: { code: 'error.manifest.network', retryable: true },
         });
-        element.style.setProperty('--md-sys-color-error-container', 'rgb(255, 218, 214)');
-        element.style.setProperty('--md-sys-color-on-error-container', 'rgb(65, 0, 2)');
+        element.style.setProperty('--md-sys-color-surface-container-high', 'rgb(240, 230, 220)');
+        element.style.setProperty('--md-sys-color-error', 'rgb(180, 0, 2)');
 
         const card = getComputedStyle(shadowQuery(element, '.card'));
         const retry = shadowQuery(element, 'hcm-button') as HTMLElement & { variant: string; icon: string };
 
-        expect([card.backgroundColor, card.color]).toEqual(['rgb(255, 218, 214)', 'rgb(65, 0, 2)']);
-        expect(getComputedStyle(shadowQuery(element, 'hcm-icon')).color).toBe('rgb(65, 0, 2)');
+        expect(card.backgroundColor).toBe('rgb(240, 230, 220)');
+        expect(getComputedStyle(shadowQuery(element, 'hcm-icon')).color).toBe('rgb(180, 0, 2)');
         expect([retry.variant, retry.icon]).toEqual(['tonal', 'refresh']);
     });
 

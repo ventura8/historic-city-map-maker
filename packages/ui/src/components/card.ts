@@ -27,7 +27,7 @@ export class HcmCard extends LitElement {
                 gap: 8px;
                 box-sizing: border-box;
                 padding: 16px;
-                border-radius: var(--md-sys-shape-corner-medium);
+                border-radius: var(--md-sys-shape-corner-large);
                 background: var(--md-sys-color-surface-container-low);
                 color: var(--md-sys-color-on-surface);
                 box-shadow: var(--md-sys-elevation-level1);
@@ -68,7 +68,7 @@ export class HcmCard extends LitElement {
 
     override render(): TemplateResult {
         return html`<div class="card" part="card">
-            <div class="title-medium"><slot name="headline"></slot></div>
+            <div class="emphasized-title-medium"><slot name="headline"></slot></div>
             <div class="body-medium"><slot></slot></div>
             <div class="actions"><slot name="actions"></slot></div>
         </div>`;

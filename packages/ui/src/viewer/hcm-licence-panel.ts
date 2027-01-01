@@ -63,7 +63,7 @@ export class HcmLicencePanel extends LitElement {
                 min-block-size: 6lh;
                 padding: 16px;
                 border: 1px solid var(--md-sys-color-outline);
-                border-radius: var(--md-sys-shape-corner-large);
+                border-radius: var(--md-sys-shape-corner-medium);
                 background: var(--md-sys-color-surface-container-highest);
                 color: var(--md-sys-color-on-surface);
                 font: inherit;

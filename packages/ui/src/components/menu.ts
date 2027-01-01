@@ -10,6 +10,7 @@ export class HcmMenu extends LitElement {
         :host {
             position: fixed;
             inset: auto;
+            position-anchor: auto;
             top: anchor(bottom);
             right: anchor(right);
             position-try-fallbacks:

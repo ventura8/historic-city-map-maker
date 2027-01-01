@@ -69,13 +69,6 @@ export const settingsStyles = css`
         gap: 4px;
     }
 
-    .choice {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-block-size: 48px;
-    }
-
     .credits {
         display: flex;
         flex-direction: column;

@@ -209,65 +209,6 @@ export const georefStyles = [
             min-block-size: 48px;
         }
 
-        /* The fit checkbox shares the radio's 48 px target and uses a square tick. */
-        .use input {
-            position: relative;
-            display: grid;
-            flex: none;
-            place-content: center;
-            box-sizing: border-box;
-            inline-size: 18px;
-            block-size: 18px;
-            margin: 0;
-            border: 2px solid var(--md-sys-color-on-surface-variant, CanvasText);
-            border-radius: calc(var(--md-sys-shape-corner-extra-small) / 2);
-            appearance: none;
-            cursor: pointer;
-        }
-
-        .use input::after {
-            position: absolute;
-            inset: 50% auto auto 50%;
-            inline-size: 48px;
-            block-size: 48px;
-            content: '';
-            transform: translate(-50%, -50%);
-        }
-
-        .use input:checked {
-            border-color: var(--md-sys-color-primary, Highlight);
-            background: var(--md-sys-color-primary, Highlight);
-        }
-
-        .use input:checked::before {
-            inline-size: 12px;
-            block-size: 12px;
-            background: var(--md-sys-color-on-primary, Canvas);
-            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
-            content: '';
-        }
-
-        .use input:disabled {
-            border-color: color-mix(in srgb, var(--md-sys-color-on-surface, CanvasText) 38%, transparent);
-            cursor: default;
-        }
-
-        .use input:focus-visible {
-            outline: var(--md-sys-state-focus-indicator-thickness, 3px) solid var(--md-sys-color-secondary, Highlight);
-            outline-offset: 2px;
-        }
-
-        @media (forced-colors: active) {
-            .use input:checked {
-                border-color: Highlight;
-            }
-
-            .use input:checked::before {
-                background: Highlight;
-                forced-color-adjust: none;
-            }
-        }
-
         .transforms [data-missing] {
             color: var(--md-sys-color-on-surface-variant, GrayText);
         }

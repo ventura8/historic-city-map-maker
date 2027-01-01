@@ -84,7 +84,7 @@ export const dateMenuStyles = css`
         gap: 12px;
         align-items: center;
         min-block-size: 48px;
-        padding-inline: 4px 12px;
+        padding-inline: 8px 12px;
         border: 0;
         border-radius: var(--md-sys-shape-corner-medium);
         background: none;

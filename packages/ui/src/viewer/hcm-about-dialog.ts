@@ -121,18 +121,20 @@ export class HcmAboutDialog extends LitElement {
 
             .preferences {
                 display: grid;
+                grid-template-columns: minmax(0, 1fr);
                 gap: 24px;
             }
 
+            /* The groups of buttons measure this width to know when to stack: never wider than the dialog. */
             .preferences > div {
                 display: grid;
-                justify-items: start;
+                grid-template-columns: minmax(0, 1fr);
                 gap: 12px;
             }
 
             .details hcm-button,
             .preferences hcm-button {
-                align-self: flex-start;
+                place-self: flex-start;
             }
 
             .switch-line {
@@ -144,13 +146,13 @@ export class HcmAboutDialog extends LitElement {
 
             .shortcut {
                 gap: 16px;
-                justify-content: space-between;
             }
 
             .keys {
                 display: inline-flex;
                 flex: none;
                 gap: 4px;
+                min-inline-size: 68px;
             }
 
             /* Its colour is detailStyles' .supporting. */

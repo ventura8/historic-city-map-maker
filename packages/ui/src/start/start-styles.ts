@@ -107,7 +107,7 @@ export const startStyles = css`
         min-inline-size: 48px;
         padding-inline: 24px;
         border: 0;
-        border-radius: 24px;
+        border-radius: var(--md-sys-shape-corner-full, 9999px);
         font: inherit;
         font-weight: 600;
         cursor: pointer;
@@ -129,7 +129,7 @@ export const startStyles = css`
     .panel {
         margin-block: 24px;
         padding: 16px;
-        border-radius: 12px;
+        border-radius: var(--md-sys-shape-corner-large, 16px);
         background: var(--panel);
     }
 
@@ -149,7 +149,7 @@ export const startStyles = css`
         margin: 0;
         padding: 12px;
         border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: var(--md-sys-shape-corner-large, 16px);
     }
 
     legend {
@@ -170,7 +170,7 @@ export const startStyles = css`
         min-block-size: 48px;
         padding-inline: 12px;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: var(--md-sys-shape-corner-medium, 12px);
         background: var(--surface);
         color: var(--on-surface);
         font: inherit;
@@ -215,7 +215,7 @@ export const startStyles = css`
         justify-content: space-between;
         gap: 8px;
         padding: 12px;
-        border-radius: 8px;
+        border-radius: var(--md-sys-shape-corner-medium, 12px);
         background: var(--panel);
     }
 

@@ -98,52 +98,6 @@ export const photoStyles = [
             block-size: 48px;
         }
 
-        /*
-         * M3's check box: an 18 px box with its own 2 px border (3:1 against the surface, non-text contrast), the check mark
-         * drawn inside, and a 48 px target around it (the kit's touch-target ring, here on the input itself).
-         */
-        .select input {
-            position: relative;
-            display: grid;
-            place-content: center;
-            box-sizing: border-box;
-            inline-size: 18px;
-            block-size: 18px;
-            margin: 0;
-            border: 2px solid var(--md-sys-color-on-surface-variant, CanvasText);
-            border-radius: calc(var(--md-sys-shape-corner-extra-small) / 2);
-            appearance: none;
-            cursor: pointer;
-        }
-
-        .select input::after {
-            position: absolute;
-            inset: 50% auto auto 50%;
-            inline-size: 48px;
-            block-size: 48px;
-            content: '';
-            transform: translate(-50%, -50%);
-        }
-
-        .select input:checked {
-            border-color: var(--md-sys-color-primary, Highlight);
-            background: var(--md-sys-color-primary, Highlight);
-        }
-
-        .select input:checked::before {
-            inline-size: 4px;
-            block-size: 9px;
-            border: solid var(--md-sys-color-on-primary, Canvas);
-            border-width: 0 2px 2px 0;
-            content: '';
-            transform: translateY(-1px) rotate(45deg);
-        }
-
-        .select input:focus-visible {
-            outline: var(--md-sys-state-focus-indicator-thickness, 3px) solid var(--md-sys-color-secondary, Highlight);
-            outline-offset: 2px;
-        }
-
         a.photo {
             display: grid;
             grid-template-columns: 56px minmax(0, 1fr);
@@ -152,7 +106,7 @@ export const photoStyles = [
             box-sizing: border-box;
             min-block-size: 72px;
             padding: 8px;
-            border-radius: var(--md-sys-shape-corner-large, 16px);
+            border-radius: inherit;
             color: inherit;
             text-decoration: none;
         }
@@ -162,6 +116,7 @@ export const photoStyles = [
         }
 
         a.photo[aria-current='page'] {
+            border-radius: var(--md-sys-shape-corner-large, 16px);
             background: var(--md-sys-color-secondary-container, Highlight);
             color: var(--md-sys-color-on-secondary-container, HighlightText);
         }
@@ -175,8 +130,8 @@ export const photoStyles = [
             place-items: center;
             inline-size: 56px;
             block-size: 56px;
-            border-radius: var(--md-sys-shape-corner-small, 8px);
-            background: var(--md-sys-color-surface-container-high, Canvas);
+            border-radius: var(--md-sys-shape-corner-medium, 12px);
+            background: var(--md-sys-color-surface-container-highest, Canvas);
             object-fit: cover;
             color: var(--md-sys-color-on-surface-variant, CanvasText);
         }
@@ -248,8 +203,8 @@ export const photoStyles = [
         .background-picker {
             box-sizing: border-box;
             max-inline-size: 100%;
-            padding: 4px 8px;
-            border-radius: var(--md-sys-shape-corner-small, 8px);
+            padding: 8px 16px;
+            border-radius: var(--md-sys-shape-corner-large, 16px);
             background: var(--md-sys-color-surface-container, Canvas);
             color: var(--md-sys-color-on-surface, CanvasText);
         }
@@ -282,7 +237,7 @@ export const photoStyles = [
             padding: 0;
             margin-block-end: 4px;
             font-size: var(--md-sys-typescale-title-medium-size, 1rem);
-            font-weight: var(--md-sys-typescale-title-medium-weight, 500);
+            font-weight: var(--md-sys-typescale-emphasized-title-medium-weight, 700);
         }
 
         .pair {

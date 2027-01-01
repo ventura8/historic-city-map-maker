@@ -13,7 +13,7 @@ export const selectStyles = css`
         max-inline-size: 100%;
         padding-inline: 16px;
         border: 1px solid var(--md-sys-color-outline);
-        border-radius: var(--md-sys-shape-corner-large);
+        border-radius: var(--md-sys-shape-corner-medium);
         background: transparent;
         color: var(--md-sys-color-on-surface);
         font-family: inherit;

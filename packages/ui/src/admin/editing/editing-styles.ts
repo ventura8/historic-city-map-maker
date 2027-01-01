@@ -7,6 +7,8 @@
  */
 import { css } from 'lit';
 
+import { checkboxStyles } from '../../components/checkbox-styles.js';
+import { selectStyles } from '../../components/select-styles.js';
 import { visuallyHidden } from '../../components/styles.js';
 import { adminBase } from '../shell/admin-styles.js';
 import { bulkBarStyles } from './bulk-bar.js';
@@ -14,6 +16,8 @@ import { bulkBarStyles } from './bulk-bar.js';
 export const editingStyles = [
     adminBase,
     visuallyHidden,
+    checkboxStyles,
+    selectStyles,
     css`
         :host {
             display: block;
@@ -38,13 +42,13 @@ export const editingStyles = [
         h2 {
             font-size: var(--md-sys-typescale-headline-small-size, 1.5rem);
             line-height: var(--md-sys-typescale-headline-small-line-height, 2rem);
-            font-weight: var(--md-sys-typescale-headline-small-weight, 400);
+            font-weight: var(--md-sys-typescale-emphasized-headline-small-weight, 500);
         }
 
         h3 {
             font-size: var(--md-sys-typescale-title-medium-size, 1rem);
             line-height: var(--md-sys-typescale-title-medium-line-height, 1.5rem);
-            font-weight: var(--md-sys-typescale-title-medium-weight, 500);
+            font-weight: var(--md-sys-typescale-emphasized-title-medium-weight, 700);
         }
 
         h2:focus,
@@ -74,7 +78,7 @@ export const editingStyles = [
             align-items: flex-start;
             gap: 8px;
             padding: 12px 16px;
-            border-radius: var(--md-sys-shape-corner-medium, 12px);
+            border-radius: var(--md-sys-shape-corner-large, 16px);
             background: var(--md-sys-color-error-container, Canvas);
             color: var(--md-sys-color-on-error-container, CanvasText);
 
@@ -157,10 +161,29 @@ export const editingStyles = [
         .rows {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 2px;
             margin: 0;
-            padding: 8px;
+            padding: 8px 16px;
             list-style: none;
+        }
+
+        /*
+         * M3 Expressive's segmented list (the public map's rowStyles): rows 2 px apart on their own surface, large corners outside
+         * and extra-small ones between; the chosen row is a large-cornered one in the secondary container.
+         */
+        .rows:not(.log) > li {
+            border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+            background: var(--md-sys-color-surface-container, Canvas);
+        }
+
+        .rows:not(.log) > li:first-child {
+            border-start-start-radius: var(--md-sys-shape-corner-large, 16px);
+            border-start-end-radius: var(--md-sys-shape-corner-large, 16px);
+        }
+
+        .rows:not(.log) > li:last-child {
+            border-end-start-radius: var(--md-sys-shape-corner-large, 16px);
+            border-end-end-radius: var(--md-sys-shape-corner-large, 16px);
         }
 
         .row {
@@ -171,9 +194,14 @@ export const editingStyles = [
             box-sizing: border-box;
             min-block-size: 56px;
             padding: 8px 16px;
-            border-radius: var(--md-sys-shape-corner-large, 16px);
+            border-radius: inherit;
             color: inherit;
             text-decoration: none;
+        }
+
+        /* Inside the row: the next one, 2 px away, would be drawn over a ring outside it. */
+        .row:focus-visible {
+            outline-offset: calc(-1 * var(--md-sys-state-focus-indicator-thickness, 3px));
         }
 
         a.row:hover {
@@ -181,6 +209,7 @@ export const editingStyles = [
         }
 
         a.row[aria-current='page'] {
+            border-radius: var(--md-sys-shape-corner-large, 16px);
             background: var(--md-sys-color-secondary-container, Highlight);
             color: var(--md-sys-color-on-secondary-container, HighlightText);
         }
@@ -238,15 +267,15 @@ export const editingStyles = [
             font-size: var(--md-sys-typescale-body-medium-size, 0.875rem);
         }
 
-        .field input,
+        .field input:where(:not([type='checkbox'], [type='radio'])),
         .field select,
         .field textarea {
             box-sizing: border-box;
-            min-block-size: 48px;
+            min-block-size: 56px;
             min-inline-size: 0;
             padding-inline: 16px;
             border: 1px solid var(--md-sys-color-outline, CanvasText);
-            border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+            border-radius: var(--md-sys-shape-corner-medium, 12px);
             background: transparent;
             color: inherit;
             font: inherit;
@@ -269,6 +298,14 @@ export const editingStyles = [
             font-size: var(--md-sys-typescale-body-small-size, 0.75rem);
         }
 
+        /* A check box or radio with its words: one 48 px row, so its target never meets the line above. */
+        .choice {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-block-size: 48px;
+        }
+
         a.external {
             display: inline-flex;
             align-items: center;
@@ -280,8 +317,8 @@ export const editingStyles = [
 
         pre.text {
             margin: 0;
-            padding: 12px;
-            border-radius: var(--md-sys-shape-corner-small, 8px);
+            padding: 16px;
+            border-radius: var(--md-sys-shape-corner-large, 16px);
             background: var(--md-sys-color-surface-container, Canvas);
             font-family: ui-monospace, monospace;
             font-size: var(--md-sys-typescale-body-small-size, 0.75rem);

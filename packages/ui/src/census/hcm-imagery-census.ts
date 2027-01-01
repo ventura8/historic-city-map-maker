@@ -50,7 +50,7 @@ export class HcmImageryCensus extends LitElement {
             display: block;
             margin-block: 16px;
             padding: 16px;
-            border-radius: 16px;
+            border-radius: var(--md-sys-shape-corner-large, 16px);
             background: var(--md-sys-color-surface-container);
             color: var(--md-sys-color-on-surface);
         }
@@ -95,7 +95,7 @@ export class HcmImageryCensus extends LitElement {
             inline-size: 100%;
             aspect-ratio: 1;
             object-fit: cover;
-            border-radius: 8px;
+            border-radius: var(--md-sys-shape-corner-medium, 12px);
             background: var(--md-sys-color-surface-container-highest);
         }
 
@@ -112,7 +112,7 @@ export class HcmImageryCensus extends LitElement {
         button {
             padding-inline: 16px;
             border: 1px solid var(--md-sys-color-outline);
-            border-radius: 20px;
+            border-radius: var(--md-sys-shape-corner-full, 9999px);
             background: transparent;
             color: var(--md-sys-color-primary);
             font: inherit;

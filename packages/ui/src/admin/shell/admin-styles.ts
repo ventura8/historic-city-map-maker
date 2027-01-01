@@ -86,7 +86,7 @@ export const panelStyles = css`
     h1 {
         font-size: var(--md-sys-typescale-headline-small-size, 1.5rem);
         line-height: var(--md-sys-typescale-headline-small-line-height, 2rem);
-        font-weight: var(--md-sys-typescale-headline-small-weight, 400);
+        font-weight: var(--md-sys-typescale-emphasized-headline-small-weight, 500);
     }
 
     p {
@@ -99,7 +99,7 @@ export const panelStyles = css`
         align-items: flex-start;
         gap: 8px;
         padding: 12px 16px;
-        border-radius: var(--md-sys-shape-corner-medium, 12px);
+        border-radius: var(--md-sys-shape-corner-large, 16px);
         background: var(--md-sys-color-error-container, Canvas);
         color: var(--md-sys-color-on-error-container, CanvasText);
     }

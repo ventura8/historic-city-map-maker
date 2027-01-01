@@ -71,7 +71,7 @@ export const shellStyles = [
             flex: 1 1 auto;
             min-inline-size: 0;
             font-size: var(--md-sys-typescale-title-large-size, 1.375rem);
-            font-weight: var(--md-sys-typescale-title-large-weight, 400);
+            font-weight: var(--md-sys-typescale-emphasized-title-large-weight, 500);
             line-height: var(--md-sys-typescale-title-large-line-height, 1.75rem);
             overflow-wrap: anywhere;
         }
@@ -79,7 +79,7 @@ export const shellStyles = [
         .banner {
             margin: 8px 16px 0;
             padding: 12px 16px;
-            border-radius: var(--md-sys-shape-corner-medium, 12px);
+            border-radius: var(--md-sys-shape-corner-large, 16px);
             background: var(--md-sys-color-tertiary-container, Canvas);
             color: var(--md-sys-color-on-tertiary-container, CanvasText);
         }

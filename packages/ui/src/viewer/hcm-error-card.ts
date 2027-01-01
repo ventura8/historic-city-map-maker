@@ -53,12 +53,9 @@ export class HcmErrorCard extends LitElement {
                 gap: 16px;
                 padding: 24px;
                 border-radius: var(--md-sys-shape-corner-extra-large);
-                background: var(--md-sys-color-error-container);
-                color: var(--md-sys-color-on-error-container);
+                background: var(--md-sys-color-surface-container-high);
+                color: var(--md-sys-color-on-surface);
                 overflow-wrap: anywhere;
-
-                /* Secondary on the error container measured 2.38:1 (the tour): Retry's ring takes the container's text colour. */
-                --hcm-focus-ring-color: var(--md-sys-color-on-error-container);
             }
 
             .card p {
@@ -67,16 +64,11 @@ export class HcmErrorCard extends LitElement {
                 line-height: var(--md-sys-typescale-body-large-line-height);
             }
 
+            /* The icon alone carries the error colour: the whole card in it shouted over a page that holds nothing else. */
             .card > hcm-icon {
                 --hcm-icon-size: 40px;
 
-                color: var(--md-sys-color-on-error-container);
-            }
-
-            /* The card's one action, in the container's own pair: the theme's secondary tone clashed with it. */
-            .card hcm-button {
-                --md-sys-color-secondary-container: var(--md-sys-color-on-error-container);
-                --md-sys-color-on-secondary-container: var(--md-sys-color-error-container);
+                color: var(--md-sys-color-error);
             }
 
             .card .issue {
