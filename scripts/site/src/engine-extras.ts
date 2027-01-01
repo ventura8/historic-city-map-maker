@@ -95,20 +95,26 @@ export function hostKeyOf(version: string): string {
     return `v${version.replaceAll(/\W/g, '_')}`;
 }
 
+/** The characters a JSON text may hold that are not safe in a script's source: a tag's ends and JavaScript's line ends. */
+const UNSAFE_IN_CODE = /[<>\u2028\u2029]/g;
+
+/** `value` as a JavaScript literal: JSON with the characters that could end a script or a line written as `\uXXXX`. */
+function codeLiteral(value: unknown): string {
+    return JSON.stringify(value).replaceAll(UNSAFE_IN_CODE, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
+}
+
 /** The extra's last statement: marks it ready on the host once everything before it ran (the IIFE threw nothing). */
 export function readyFooter(ready: string, global: string): string {
-    return `(function(r){r[${JSON.stringify(global)}]=!0})(this.${ready}=this.${ready}||{});`;
+    return `(function(r){r[${codeLiteral(global)}]=!0})(this.${ready}=this.${ready}||{});`;
 }
 
 /** The generated `imports.ts`: one loader call per extra with its file and integrity. */
 export function importsModuleCode(runtimeModule: string, hostKey: string, built: readonly BuiltExtra[]): string {
     const entries = built.map((item) => {
         const file = { host: hostKey, global: item.extra.global, file: item.fileName, integrity: item.integrity };
-        return `    ${JSON.stringify(item.extra.global)}: () => loadExtra(${JSON.stringify(file)}),`;
+        return `    ${codeLiteral(item.extra.global)}: () => loadExtra(${codeLiteral(file)}),`;
     });
-    return [`import { loadExtra } from ${JSON.stringify(runtimeModule)};`, 'export const extraImports = {', ...entries, '};', ''].join(
-        '\n',
-    );
+    return [`import { loadExtra } from ${codeLiteral(runtimeModule)};`, 'export const extraImports = {', ...entries, '};', ''].join('\n');
 }
 
 interface Named {

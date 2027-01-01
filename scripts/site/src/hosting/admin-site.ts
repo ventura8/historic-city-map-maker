@@ -17,7 +17,19 @@
  * its sign-in in the tab (`DECISIONS-for-review.md` §73a). Used by the site build's `hosting` step
  * (`../install/steps/deploy-hosting.ts`) and, for a deploy from a checkout, by `split-admin-site.ts`.
  */
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+    closeSync,
+    cpSync,
+    existsSync,
+    ftruncateSync,
+    mkdirSync,
+    openSync,
+    readFileSync,
+    renameSync,
+    rmSync,
+    writeFileSync,
+    writeSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { siteOrigins } from '@hcm/shared';
@@ -151,14 +163,32 @@ function adminEntry(entry: Json, siteId: string, adminPublic: string, publicOrig
     };
 }
 
+/** An existing file open for reading and writing, or null when there is none. */
+function openExisting(path: string): number | null {
+    try {
+        return openSync(path, 'r+');
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            return null;
+        }
+        throw error;
+    }
+}
+
 /** `runtime.json` of the admin's tree with the site's origin (`adminOrigin`), or nothing for a tree without one. */
 function markRuntime(adminTree: string, adminOrigin: string): void {
-    const path = join(adminTree, ADMIN_FOLDER, 'runtime.json');
-    if (!existsSync(path)) {
+    // One open file for the read and the write: what is written back is what was read, whatever happens to the name.
+    const file = openExisting(join(adminTree, ADMIN_FOLDER, 'runtime.json'));
+    if (file === null) {
         return;
     }
-    const runtime = JSON.parse(readFileSync(path, 'utf8')) as Json;
-    writeFileSync(path, `${JSON.stringify({ ...runtime, adminOrigin }, null, 4)}\n`);
+    try {
+        const runtime = JSON.parse(readFileSync(file, 'utf8')) as Json;
+        ftruncateSync(file);
+        writeSync(file, `${JSON.stringify({ ...runtime, adminOrigin }, null, 4)}\n`, 0);
+    } finally {
+        closeSync(file);
+    }
 }
 
 /** Moves the admin's folder into its own tree, with the site's `release.json`. */

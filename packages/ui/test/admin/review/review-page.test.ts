@@ -145,7 +145,7 @@ describe('<hcm-review-page>', () => {
         (deep(host, '#note-photo-p1') as HTMLInputElement).value = 'Bună.';
         press(host, 'Picture', 'Approve');
         expect(area.calls.at(-1)).toContain('decideItem');
-        expect(area.calls.at(-1)).toContain('"approve" "Bună."'.replace(' ', ' '));
+        expect(area.calls.at(-1)).toContain('"approve" "Bună."');
         press(host, 'Loc', 'Refuse');
         expect(area.calls.at(-1)).toContain('"refuse"');
     });

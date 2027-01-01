@@ -13,6 +13,7 @@ import secrets
 import shutil
 from collections.abc import Mapping
 from pathlib import Path
+from typing import BinaryIO
 
 
 def fsync_folder(folder: Path) -> None:
@@ -49,14 +50,20 @@ def replace_durably(temp: Path, target: Path) -> None:
     fsync_folder(target.parent)
 
 
+def _open_new(temp: Path, mode: int | None) -> BinaryIO:
+    """`temp` open for writing: created with `mode` when one is asked for, else with the process's own default (its umask)."""
+    if mode is None:
+        return temp.open("wb")
+    return os.fdopen(os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode), "wb")
+
+
 def write_atomic(target: Path, data: bytes | str, mode: int | None = None) -> None:
     """`data` at `target`, all or nothing across a power cut; `mode` (e.g. 0o600) is set before the first byte."""
     raw = data.encode("utf-8") if isinstance(data, str) else data
     target.parent.mkdir(parents=True, exist_ok=True)
     temp = temp_beside(target)
     try:
-        descriptor = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o666 if mode is None else mode)
-        with os.fdopen(descriptor, "wb") as stream:
+        with _open_new(temp, mode) as stream:
             stream.write(raw)
             stream.flush()
             os.fsync(stream.fileno())

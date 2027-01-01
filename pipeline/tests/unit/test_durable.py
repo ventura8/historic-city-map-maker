@@ -47,6 +47,18 @@ def test_happy_path_a_write_syncs_its_bytes_and_its_folder_and_keeps_its_mode(tm
     assert sorted(path.name for path in tmp_path.iterdir()) == ["deep", "governor.json"]
 
 
+def test_happy_path_a_write_without_a_mode_follows_the_umask(tmp_path: Path) -> None:
+    """Scenarios: S-P04-HAPPY-DURABLE-WRITE"""
+    before = os.umask(0o027)
+    try:
+        write_atomic(tmp_path / "state.json", b"{}")
+    finally:
+        os.umask(before)
+
+    assert (tmp_path / "state.json").read_bytes() == b"{}"
+    assert stat.S_IMODE((tmp_path / "state.json").stat().st_mode) == 0o640
+
+
 def test_bad_path_a_power_cut_mid_write_leaves_the_old_file_and_no_leftover(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenarios: S-P04-BAD-DURABLE-WRITE-CUT"""
     target = tmp_path / "frame.json"

@@ -17,7 +17,8 @@ const sri = (letter: string): string => `sha384-${letter.repeat(64)}`;
 
 /** A release whose Mapbox GL JS pins are the template's own (read back from it). */
 function releaseFor(template: string, version = '1.4.0'): EngineRelease {
-    const attribute = (url: string): string => new RegExp(`"${url}"\\s+integrity="([^"]+)"`).exec(template)?.[1] ?? '';
+    const pinned = new Map(Array.from(template.matchAll(/"([^"]+)"\s+integrity="([^"]+)"/g), ([, url = '', hash = '']) => [url, hash]));
+    const attribute = (url: string): string => pinned.get(url) ?? '';
     const css = 'https://api.mapbox.com/mapbox-gl-js/v3.34.1/mapbox-gl.css';
     const js = 'https://api.mapbox.com/mapbox-gl-js/v3.34.1/mapbox-gl.js';
     return {

@@ -188,10 +188,10 @@ describe('httpsPinnedGet over a loopback server', () => {
                 },
             };
             const handler = new Map(Object.entries(answers)).get(request.url ?? '');
-            if (handler === undefined) {
-                response.writeHead(404).end();
-            } else {
+            if (typeof handler === 'function') {
                 handler();
+            } else {
+                response.writeHead(404).end();
             }
         });
         await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));

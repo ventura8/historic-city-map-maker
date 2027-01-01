@@ -102,6 +102,16 @@ def test_happy_path_whole_words_and_case_sensitive_terms_spare_lookalikes(tmp_pa
     assert copy.check(tmp_path, config())[0] == []
 
 
+def test_happy_path_every_end_tag_a_browser_accepts_hides_the_script(tmp_path: Path) -> None:
+    catalogues(tmp_path)
+    page = "<script>'M5'</script >\n<SCRIPT>'M6'</SCRIPT\n x>\n<style>/* M7 */</style\t>\n<!-- M8 --!>\n<p>The M9 map</p>"
+    write(tmp_path, "kit/index.html", page)
+
+    problems, _ = copy.check(tmp_path, config(source("kit/index.html", "html")))
+
+    assert problems == ["kit/index.html: line 5: 'M9' (a milestone): <p>The M9 map</p>"]
+
+
 def test_bad_path_each_source_kind_reads_only_what_a_user_sees(tmp_path: Path) -> None:
     catalogues(tmp_path)
     write(tmp_path, "kit/index.html", "<!-- the M5 kit -->\n<script>const m = 'M5';</script>\n<p>The M5 map</p>")

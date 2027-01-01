@@ -49,6 +49,28 @@ function forwardRule(config: string): RegExp {
     return new RegExp(String(map?.redirects[1]?.['regex']).replace('(?P<', '(?<'));
 }
 
+describe("the admin's runtime.json", () => {
+    it('happyPath_itNamesTheAdminsOriginAndATreeWithoutOneStaysWithoutOne', () => {
+        splitAdminSite({ config: tree(), siteId: SITE });
+        const runtime = join(dir, 'public-admin/admin/runtime.json');
+        expect(readFileSync(runtime, 'utf8')).toBe(`${JSON.stringify({ release: '1.0.0+abc1234', adminOrigin: ORIGIN }, null, 4)}\n`);
+
+        rmSync(join(dir, 'public'), { recursive: true });
+        const config = tree();
+        rmSync(join(dir, 'public/admin/runtime.json'));
+        splitAdminSite({ config, siteId: SITE });
+        expect(existsSync(runtime)).toBe(false);
+    });
+
+    it('badPath_oneThatCannotBeOpenedStopsTheSplitWithItsReason', () => {
+        const config = tree();
+        rmSync(join(dir, 'public/admin/runtime.json'));
+        mkdirSync(join(dir, 'public/admin/runtime.json'));
+
+        expect(() => splitAdminSite({ config, siteId: SITE })).toThrow('EISDIR');
+    });
+});
+
 describe("the forward of the admin's old addresses", () => {
     it('happyPath_everyAdminAddressButTheStarterListGoesWithItsPath_badPath_theStarterListStays', () => {
         const config = tree();

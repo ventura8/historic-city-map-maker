@@ -86,6 +86,14 @@ describe('the extras: names, code and the generated module', () => {
         );
     });
 
+    it('badPath_aNameWithATagOrALineSeparatorStaysInsideItsString', () => {
+        const name = '</script>\u2028"x';
+        const footer = readyFooter('ready', name);
+
+        expect(footer).toContain(String.raw`r["\u003c/script\u003e\u2028\"x"]=!0`);
+        expect(JSON.parse(/\[(".*")\]/.exec(footer)?.[1] ?? '')).toBe(name);
+    });
+
     it('happyPath_importsAndExportsAreReadFromTheCode', () => {
         const bindings = importedBindings(
             'import{a as b,c}from"lit";import*as n from"x";import"y";import{d,"e-f"as g}from"lit";import h from"z";b(c,n,d,g,h);',

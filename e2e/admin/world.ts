@@ -1,9 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-
 import { FIXTURE_VALUES } from '@hcm/test-support/api-fixtures';
 import { E2E_PROJECT_CONFIG } from '@hcm/test-support/fakes';
 
+import firebaseJson from '../../firebase.json' with { type: 'json' };
 import { E2E_TILE_HOST, MOCK_API_ORIGIN } from '../fixtures/world.js';
 
 /**
@@ -61,14 +59,7 @@ interface EmulatorAddress {
 }
 
 /** `firebase.json` → `emulators`, the single place the ports are written. */
-function emulatorAddresses(): Readonly<Record<EmulatorName, EmulatorAddress>> {
-    const firebaseJson = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../firebase.json'), 'utf8')) as {
-        emulators: Record<EmulatorName, EmulatorAddress>;
-    };
-    return firebaseJson.emulators;
-}
-
-const ADDRESSES = emulatorAddresses();
+const ADDRESSES: Readonly<Record<EmulatorName, EmulatorAddress>> = firebaseJson.emulators;
 
 /** `http://127.0.0.1:<port>` of an emulator. */
 export function emulatorOrigin(name: EmulatorName): string {

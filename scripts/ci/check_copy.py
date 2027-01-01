@@ -30,7 +30,8 @@ from cirepo import ROOT
 LOG = get_logger("copy")
 
 CONFIG = Path(__file__).with_name("check_copy.toml")
-_HIDDEN_HTML = re.compile(r"<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>", re.DOTALL | re.IGNORECASE)
+# An end tag as a browser reads it: `</script >` and `</script\n x>` close the element too, and `--!>` closes a comment.
+_HIDDEN_HTML = re.compile(r"<!--.*?--!?>|<script\b.*?</script\b[^>]*>|<style\b.*?</style\b[^>]*>", re.DOTALL | re.IGNORECASE)
 _SAY = re.compile(r"^\s*(?:say|Write-Host)\s+(?P<text>.+)$")
 _STRING = re.compile(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"|`[^`]*`")
 _COMMENT = re.compile(r"^\s*(//|/\*|\*)")
