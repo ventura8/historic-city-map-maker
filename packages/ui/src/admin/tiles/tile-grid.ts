@@ -103,6 +103,14 @@ class HcmTileGrid extends LitElement {
                 gap: 12px;
             }
 
+            /* A link on its own line (Add sheets) is a whole target. */
+            a {
+                display: inline-flex;
+                align-items: center;
+                min-block-size: 48px;
+                color: var(--md-sys-color-primary);
+            }
+
             .frame {
                 max-inline-size: 100%;
                 max-block-size: 70dvh;

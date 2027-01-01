@@ -45,7 +45,7 @@ export function lowResolutionBlock(locale: UiLocale, version: VersionViewPort, d
         <p class="note">${contentText(locale, 'adminContent.resolution.lowFix')}</p>
         <a href=${replace} data-action="replace-image">${contentText(locale, 'adminContent.resolution.fix')}</a>
         <label class="choice"
-            ><input type="checkbox" id=${id} required ?disabled=${disabled} data-low-resolution-ok />
+            ><input class="touch-target" type="checkbox" id=${id} required ?disabled=${disabled} data-low-resolution-ok />
             ${contentText(locale, 'adminContent.resolution.lowConfirm')}</label
         >
     </div>`;

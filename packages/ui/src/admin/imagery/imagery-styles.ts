@@ -30,6 +30,7 @@ export const imageryStyles = [
         }
 
         .sources-off a,
+        [data-resolution-check] a,
         [data-resolution] a {
             display: inline-flex;
             align-items: center;
