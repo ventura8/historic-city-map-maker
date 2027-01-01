@@ -52,7 +52,7 @@ export class HcmErrorCard extends LitElement {
                 align-items: flex-start;
                 gap: 16px;
                 padding: 24px;
-                border-radius: var(--md-sys-shape-corner-large);
+                border-radius: var(--md-sys-shape-corner-extra-large);
                 background: var(--md-sys-color-error-container);
                 color: var(--md-sys-color-on-error-container);
                 overflow-wrap: anywhere;
@@ -67,8 +67,16 @@ export class HcmErrorCard extends LitElement {
                 line-height: var(--md-sys-typescale-body-large-line-height);
             }
 
-            .card hcm-icon {
+            .card > hcm-icon {
+                --hcm-icon-size: 40px;
+
                 color: var(--md-sys-color-on-error-container);
+            }
+
+            /* The card's one action, in the container's own pair: the theme's secondary tone clashed with it. */
+            .card hcm-button {
+                --md-sys-color-secondary-container: var(--md-sys-color-on-error-container);
+                --md-sys-color-on-secondary-container: var(--md-sys-color-error-container);
             }
 
             .card .issue {

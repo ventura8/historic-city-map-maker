@@ -24,7 +24,7 @@ import { photoSelectEvent } from './hcm-poi-detail.js';
 import { renderParagraph } from './markdown.js';
 import { creditLine } from './photo-rights.js';
 import { resolveAssetUrl } from './services.js';
-import { baseStyles, detailStyles } from './shared-styles.js';
+import { baseStyles, detailStyles, rowStyles } from './shared-styles.js';
 import { localizedText, poiYearsText } from './text.js';
 
 export const HCM_STORIES_TAG = 'hcm-stories';
@@ -49,18 +49,18 @@ export function relatedStories(stories: readonly Story[], key: 'photoIds' | 'poi
     }
     return html`<section>
         <h3>${translate(locale, 'stories.title')}</h3>
-        <ul>
+        <ul class="rows">
             ${related.map(
                 (story) =>
                     html`<li>
                         <button
                             type="button"
-                            class="link"
+                            class="row"
                             @click=${(event: Event) => {
                                 event.currentTarget?.dispatchEvent(storySelectEvent(story.id));
                             }}
                         >
-                            ${localizedText(story.title, locale)}
+                            <hcm-icon name="museum"></hcm-icon><span>${localizedText(story.title, locale)}</span>
                         </button>
                     </li>`,
             )}
@@ -81,40 +81,10 @@ export class HcmStories extends LitElement {
     static override readonly styles = [
         baseStyles,
         detailStyles,
+        rowStyles,
         css`
             :host {
                 display: block;
-            }
-
-            ul.stories {
-                display: grid;
-                gap: 8px;
-            }
-
-            .row {
-                display: grid;
-                grid-template-columns: 64px 1fr;
-                gap: 4px 12px;
-                align-items: center;
-                inline-size: 100%;
-                min-block-size: 48px;
-                padding: 4px;
-                border: 0;
-                border-radius: var(--md-sys-shape-corner-medium);
-                background: none;
-                color: inherit;
-                font: inherit;
-                text-align: start;
-                cursor: pointer;
-            }
-
-            img {
-                display: block;
-                inline-size: 100%;
-                aspect-ratio: 1;
-                border-radius: var(--md-sys-shape-corner-medium);
-                object-fit: cover;
-                background: var(--md-sys-color-surface-container-highest);
             }
 
             figure {
@@ -122,11 +92,10 @@ export class HcmStories extends LitElement {
             }
 
             figure img {
-                aspect-ratio: auto;
-            }
-
-            .row img {
-                grid-row: span 2;
+                display: block;
+                inline-size: 100%;
+                border-radius: var(--md-sys-shape-corner-large);
+                background: var(--md-sys-color-surface-container-highest);
             }
 
             .text {
@@ -134,9 +103,11 @@ export class HcmStories extends LitElement {
                 overflow-wrap: anywhere;
             }
 
-            .years,
             figcaption {
+                margin-block-start: 4px;
                 color: var(--md-sys-color-on-surface-variant);
+                font-size: var(--md-sys-typescale-body-medium-size);
+                line-height: var(--md-sys-typescale-body-medium-line-height);
             }
 
             .link {
@@ -200,7 +171,9 @@ export class HcmStories extends LitElement {
 
     #thumb(photo: AnyPhoto | undefined, alt: string): TemplateResult {
         const src = photo === undefined ? null : resolveAssetUrl(photo.image.thumb, this.manifestUrl, document.baseURI);
-        return src === null ? html`<span></span>` : html`<img src=${src} alt=${alt} loading="lazy" decoding="async" />`;
+        return src === null
+            ? html`<span class="picture-slot"><hcm-icon name="museum"></hcm-icon></span>`
+            : html`<img src=${src} alt=${alt} loading="lazy" decoding="async" />`;
     }
 
     #select(event: Event): void {
@@ -210,7 +183,7 @@ export class HcmStories extends LitElement {
     /** Oldest first; a story without a year after every dated one. */
     #list(): TemplateResult {
         const sorted = this.stories.toSorted(compareNewestFirst);
-        return html`<ul class="stories" aria-label=${translate(this.locale, 'stories.title')}>
+        return html`<ul class="stories rows" aria-label=${translate(this.locale, 'stories.title')}>
             ${sorted.map((story) => this.#item(story))}
         </ul>`;
     }
@@ -225,8 +198,10 @@ export class HcmStories extends LitElement {
                 }}
             >
                 ${this.#thumb(this.#photo(coverId(story)), '')}
-                <span>${localizedText(story.title, this.locale)}</span>
-                <span class="years">${poiYearsText(story, this.locale)}</span>
+                <span class="row-text">
+                    <span class="row-title">${localizedText(story.title, this.locale)}</span>
+                    <span class="row-note">${poiYearsText(story, this.locale)}</span>
+                </span>
             </button>
         </li>`;
     }
@@ -234,8 +209,10 @@ export class HcmStories extends LitElement {
     #story(story: Story): TemplateResult {
         const years = poiYearsText(story, this.locale);
         return html`<article class="details" tabindex="-1">
-            <hcm-favorite-star row kind="story" item-id=${story.id} .locale=${this.locale}></hcm-favorite-star>
-            ${years === null ? EMPTY : html`<p class="years">${years}</p>`}
+            <div class="lead-line">
+                ${years === null ? EMPTY : html`<p class="years">${years}</p>`}
+                <hcm-favorite-star kind="story" item-id=${story.id} .locale=${this.locale}></hcm-favorite-star>
+            </div>
             <div class="text">${parseStory(localizedText(story.body, this.locale)).map((block) => this.#block(block))}</div>
             ${creditLine(story.credit, this.locale)} ${this.#places(story)} ${this.#photos(story)}
             <p>
@@ -268,13 +245,13 @@ export class HcmStories extends LitElement {
     }
 
     /** A placed photo opens on the map; one with no place yet is only shown. */
-    #opener(photo: AnyPhoto, content: TemplateResult): TemplateResult {
+    #opener(photo: AnyPhoto, content: TemplateResult, look: 'link' | 'row' = 'link'): TemplateResult {
         if (!('location' in photo)) {
-            return content;
+            return look === 'row' ? html`<div class="row still">${content}</div>` : content;
         }
         return html`<button
             type="button"
-            class="link"
+            class=${look}
             @click=${() => {
                 this.#select(photoSelectEvent(photo.id));
             }}
@@ -291,19 +268,21 @@ export class HcmStories extends LitElement {
             (poi) =>
                 html`<button
                     type="button"
-                    class="link"
+                    class="row"
                     @click=${() => {
                         this.#select(poiSelectEvent(poi.id));
                     }}
                 >
-                    ${localizedText(poi.title, this.locale)}
+                    <hcm-icon name="place"></hcm-icon><span>${localizedText(poi.title, this.locale)}</span>
                 </button>`,
         );
     }
 
     #photos(story: Story): TemplateResult {
         const photos = (story.photoIds ?? []).flatMap((id) => this.#photo(id) ?? []);
-        return this.#section('story.photos', photos, (photo) => this.#opener(photo, html`${localizedText(photo.title, this.locale)}`));
+        return this.#section('story.photos', photos, (photo) =>
+            this.#opener(photo, html`${this.#thumb(photo, '')}<span>${localizedText(photo.title, this.locale)}</span>`, 'row'),
+        );
     }
 
     #section<Item>(
@@ -316,7 +295,7 @@ export class HcmStories extends LitElement {
         }
         return html`<section>
             <h3>${translate(this.locale, heading)}</h3>
-            <ul>
+            <ul class="rows">
                 ${items.map((value) => html`<li>${item(value)}</li>`)}
             </ul>
         </section>`;

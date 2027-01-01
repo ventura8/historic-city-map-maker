@@ -128,18 +128,23 @@ export class HcmSegmentedButton extends LitElement {
             }
 
             :host([stacked]) button:first-child {
-                border-start-start-radius: var(--md-sys-shape-corner-full);
-                border-start-end-radius: var(--md-sys-shape-corner-full);
+                border-start-start-radius: var(--md-sys-shape-corner-large);
+                border-start-end-radius: var(--md-sys-shape-corner-large);
             }
 
             :host([stacked]) button:last-child {
-                border-end-start-radius: var(--md-sys-shape-corner-full);
-                border-end-end-radius: var(--md-sys-shape-corner-full);
+                border-end-start-radius: var(--md-sys-shape-corner-large);
+                border-end-end-radius: var(--md-sys-shape-corner-large);
             }
 
+            /* M3 Expressive's connected group: the chosen segment filled in secondary; every one keeps its edge of 3:1. */
             button[aria-checked='true'] {
-                background: var(--md-sys-color-secondary-container);
-                color: var(--md-sys-color-on-secondary-container);
+                background: var(--md-sys-color-secondary);
+                color: var(--md-sys-color-on-secondary);
+            }
+
+            :host([stacked]) button[aria-checked='true'] {
+                border-radius: var(--md-sys-shape-corner-full);
             }
 
             @media (forced-colors: active) {

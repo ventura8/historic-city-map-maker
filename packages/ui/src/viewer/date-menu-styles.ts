@@ -35,9 +35,9 @@ export const dateMenuStyles = css`
         min-inline-size: 112px;
         max-inline-size: 280px;
         max-block-size: inherit;
-        padding-block: 8px;
+        padding: 4px;
         overflow: auto;
-        border-radius: var(--md-sys-shape-corner-extra-small);
+        border-radius: var(--md-sys-shape-corner-large);
         background: var(--md-sys-color-surface-container);
         color: var(--md-sys-color-on-surface);
         box-shadow: var(--md-sys-elevation-level2);
@@ -84,8 +84,9 @@ export const dateMenuStyles = css`
         gap: 12px;
         align-items: center;
         min-block-size: 48px;
-        padding-inline: 0 8px;
+        padding-inline: 4px 12px;
         border: 0;
+        border-radius: var(--md-sys-shape-corner-medium);
         background: none;
         color: inherit;
         font: inherit;
@@ -109,7 +110,7 @@ export const dateMenuStyles = css`
 
     .date {
         font-size: var(--md-sys-typescale-label-large-size);
-        font-weight: 600;
+        font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
     }
 
     .label {
@@ -119,7 +120,7 @@ export const dateMenuStyles = css`
 
     /* The layer drawn on top among the ticked ones (the owner, 2026-11-22: a tick for every plan that is on). */
     .item[data-front] .label {
-        font-weight: 700;
+        font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
     }
 
     /* Forced colours drop the menu's fill and shadow: an edge keeps it apart from the map. */

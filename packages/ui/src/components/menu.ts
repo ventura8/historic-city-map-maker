@@ -21,10 +21,10 @@ export class HcmMenu extends LitElement {
             max-width: min(280px, 100vw);
             max-height: 100dvh;
             margin: 0;
-            padding: 8px 0;
+            padding: 4px;
             overflow: auto;
             border: 0;
-            border-radius: var(--md-sys-shape-corner-medium);
+            border-radius: var(--md-sys-shape-corner-large);
             background: var(--md-sys-color-surface-container);
             color: var(--md-sys-color-on-surface);
             box-shadow: var(--md-sys-elevation-level2);
@@ -36,8 +36,9 @@ export class HcmMenu extends LitElement {
             gap: 12px;
             width: 100%;
             min-height: 48px;
-            padding: 0 16px;
+            padding: 0 12px;
             border: 0;
+            border-radius: var(--md-sys-shape-corner-medium);
             background: transparent;
             color: inherit;
             font: inherit;

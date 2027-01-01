@@ -15,6 +15,7 @@ import { LitElement, html, type TemplateResult } from 'lit';
 import { defineOnce } from '../../components/internal.js';
 import type { SegmentOption } from '../../components/segmented-button.js';
 import { EMPTY } from '../empty.js';
+import { selectStyles } from '../../components/select-styles.js';
 import { baseStyles, focusRing } from '../../components/styles.js';
 import type { CompareUiEvents, CompareUiProps } from './compare-types.js';
 import { compareStyles } from './compare-styles.js';
@@ -42,7 +43,7 @@ export class HcmCompare extends LitElement {
         live: { state: true },
     };
 
-    static override readonly styles = [baseStyles, focusRing, compareStyles];
+    static override readonly styles = [baseStyles, focusRing, selectStyles, compareStyles];
 
     /** What to show; nothing renders before the session sets it. */
     declare props: CompareUiProps | null;

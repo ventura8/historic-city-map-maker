@@ -32,7 +32,7 @@ export { fallbackNote } from './fallback-note.js';
 export { photoSelectEvent } from './hcm-poi-detail.js';
 export { hasVersions, shownView, versionSwitch, viewCredit, viewImage } from './photo-version.js';
 export { resolveAssetUrl } from './services.js';
-export { baseStyles, detailStyles } from './shared-styles.js';
+export { baseStyles, detailStyles, rowStyles } from './shared-styles.js';
 export { externalLink, renderMarkdown } from './markdown.js';
 export { SHORTCUT_ROWS } from './viewer-keyboard.js';
 export { closeEvent } from './sheet-frame.js';

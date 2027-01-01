@@ -5665,3 +5665,17 @@ With Hotelul Dunărea's ground floor on the map, choosing "Etajul 1" changed onl
 its own button was pressed too, and the slider went away, so the buttons moved under the finger. The owner read it as a broken switch. The
 unit test checked the list, never the map. Choosing a floor now shows its plan, and the map stays where it is. The rule: a picker whose
 choices are things on the map changes the map, and its test looks at the map.
+
+### 937. The search bar's border was there, and the check measured the text inside it
+
+The tour failed 62 screens with "the search field's border reaches 1.00:1". The border a visitor sees is the pill's, around the icon, the text
+and the clear button; the check measured the bare `<input>` inside, which has none. The focus ring had the real fault of the same kind: it was
+drawn around the text, a rectangle inside the pill. The check now measures the box that draws a field's edge (`fieldFrameOf`, and
+`ringHolderOf` for the ring, `e2e/support/a11y-probe.ts`), and the ring goes around the pill. The rule: a field built of parts has one edge and
+one ring, both on its outer box, and the check follows the box that draws them.
+
+### 938. The Favorites sheet ended halfway down its pane
+
+At 1440 px the sheet's surface stopped under its last row and the page showed below it. Its wrapper in the viewer drew a box of its own, the
+fault the photo list and the stories had had before (their wrappers are `display: contents`), and the new one was not added to that rule. The
+rule: a sheet's wrapper in `viewer-render.ts` joins the `display: contents` list in `viewer-styles.ts` in the same change.

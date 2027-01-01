@@ -64,6 +64,13 @@ export class HcmSearch extends LitElement {
                 box-shadow: var(--md-sys-elevation-level2);
             }
 
+            /* The ring goes around the whole pill, not around the text inside it. */
+            .field:has(> input:focus-visible) {
+                outline: var(--hcm-focus-ring-width, var(--md-sys-state-focus-indicator-thickness)) solid
+                    var(--hcm-focus-ring-color, var(--md-sys-color-secondary));
+                outline-offset: var(--md-sys-state-focus-indicator-outer-offset);
+            }
+
             .field > label {
                 display: flex;
                 flex: none;
@@ -91,6 +98,10 @@ export class HcmSearch extends LitElement {
                 line-height: var(--md-sys-typescale-body-large-line-height, 24px);
             }
 
+            input:placeholder-shown {
+                text-overflow: ellipsis;
+            }
+
             input::-webkit-search-cancel-button {
                 appearance: none;
             }
@@ -99,16 +110,20 @@ export class HcmSearch extends LitElement {
                 color: var(--md-sys-color-on-surface-variant);
             }
 
+            input:focus-visible {
+                outline: none;
+            }
+
             .results {
                 position: absolute;
                 inset-inline: 0;
-                inset-block-start: calc(100% + 6px);
-                max-block-size: min(320px, 50vh);
+                inset-block-start: calc(100% + 8px);
+                max-block-size: min(400px, 50vh);
                 overflow-y: auto;
                 margin: 0;
-                padding: 6px;
+                padding: 8px;
                 list-style: none;
-                border-radius: var(--md-sys-shape-corner-large, 16px);
+                border-radius: var(--md-sys-shape-corner-extra-large, 28px);
                 background: var(--md-sys-color-surface-container-high);
                 color: var(--md-sys-color-on-surface);
                 box-shadow: var(--md-sys-elevation-level3, var(--md-sys-elevation-level2));
@@ -118,12 +133,12 @@ export class HcmSearch extends LitElement {
                 display: flex;
                 box-sizing: border-box;
                 align-items: center;
-                gap: 10px;
+                gap: 16px;
                 inline-size: 100%;
-                min-block-size: 48px;
-                padding: 8px 10px;
+                min-block-size: 56px;
+                padding: 8px 12px;
                 border: none;
-                border-radius: var(--md-sys-shape-corner-medium, 12px);
+                border-radius: var(--md-sys-shape-corner-large-increased, 20px);
                 background: transparent;
                 color: inherit;
                 font: inherit;
@@ -136,6 +151,23 @@ export class HcmSearch extends LitElement {
                 background: var(--md-sys-color-surface-container-highest);
             }
 
+            .result > hcm-icon {
+                flex: none;
+                color: var(--md-sys-color-on-surface-variant);
+            }
+
+            .subheader {
+                padding: 12px 12px 4px;
+                color: var(--md-sys-color-primary);
+                font-size: var(--md-sys-typescale-title-small-size, 14px);
+                font-weight: var(--md-sys-typescale-emphasized-title-small-weight, 700);
+                line-height: var(--md-sys-typescale-title-small-line-height, 20px);
+            }
+
+            .results > [role='status'] {
+                padding: 12px;
+            }
+
             .meta {
                 display: flex;
                 flex: 1 1 auto;
@@ -145,18 +177,20 @@ export class HcmSearch extends LitElement {
 
             .title {
                 overflow-wrap: anywhere;
-                font-size: var(--md-sys-typescale-body-medium-size, 14px);
+                font-size: var(--md-sys-typescale-body-large-size, 16px);
+                line-height: var(--md-sys-typescale-body-large-line-height, 24px);
             }
 
             .subtitle {
                 overflow-wrap: anywhere;
-                font-size: var(--md-sys-typescale-body-small-size, 12px);
+                font-size: var(--md-sys-typescale-body-medium-size, 14px);
+                line-height: var(--md-sys-typescale-body-medium-line-height, 20px);
                 color: var(--md-sys-color-on-surface-variant);
             }
 
             .empty {
                 margin: 0;
-                padding: 12px 10px;
+                padding: 12px;
                 font-size: var(--md-sys-typescale-body-medium-size, 14px);
                 color: var(--md-sys-color-on-surface-variant);
             }
@@ -318,7 +352,7 @@ export class HcmSearch extends LitElement {
         }
         const title = translate(this.locale, 'search.today');
         return html`<div role="group" aria-label=${title}>
-            <div aria-hidden="true">${title}</div>
+            <div class="subheader" aria-hidden="true">${title}</div>
             ${this.#places.map((place, index) => this.#renderResult(place, offset + index))}
         </div>`;
     }

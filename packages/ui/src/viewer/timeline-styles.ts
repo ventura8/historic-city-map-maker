@@ -369,7 +369,7 @@ export const timelineStyles = [
             color: var(--md-sys-color-on-surface, CanvasText);
             box-shadow: var(--md-sys-elevation-level2, none);
             font-size: var(--md-sys-typescale-title-medium-size, 1rem);
-            font-weight: 600;
+            font-weight: var(--md-sys-typescale-emphasized-title-medium-weight, 700);
             line-height: 24px;
             white-space: nowrap;
             pointer-events: none;

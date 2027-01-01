@@ -191,6 +191,7 @@ export class HcmPhotosControl extends LitElement {
     #choice(group: string, label: string, checked: boolean, near: number | null): TemplateResult {
         return html`<label>
             <input
+                class="touch-target"
                 type="radio"
                 name=${group}
                 .checked=${checked}

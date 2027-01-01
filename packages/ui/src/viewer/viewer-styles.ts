@@ -249,7 +249,8 @@ export const viewerStyles = [
          */
         .photos-sheet,
         .unplaced-sheet,
-        .stories-sheet {
+        .stories-sheet,
+        .favorites-sheet {
             display: contents;
         }
 

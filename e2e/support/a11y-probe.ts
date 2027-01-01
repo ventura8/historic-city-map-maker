@@ -103,6 +103,38 @@ export function ringColourOf(element: Element): Rgba | null {
     return shadow === null ? null : parseColour(shadow[0]);
 }
 
+/** Whether an element draws a border of its own, at least 1 px wide on some side. */
+export function drawsBorder(element: Element): boolean {
+    const style = getComputedStyle(element);
+    return ['top', 'right', 'bottom', 'left'].some(
+        (side) =>
+            !['none', 'hidden'].includes(style.getPropertyValue(`border-${side}-style`)) &&
+            Number.parseFloat(style.getPropertyValue(`border-${side}-width`)) >= 1,
+    );
+}
+
+/**
+ * The element that draws a text field's boundary: the field, or for a field with no border of its own the nearest box
+ * around it that has one and holds no other field (the search bar's pill, whose input is bare text inside it).
+ */
+export function fieldFrameOf(element: Element): Element {
+    const fields = 'input, textarea, select';
+    if (!element.matches(fields) || drawsBorder(element)) {
+        return element;
+    }
+    for (let node = element.parentElement; node !== null && node.querySelectorAll(fields).length === 1; node = node.parentElement) {
+        if (drawsBorder(node)) {
+            return node;
+        }
+    }
+    return element;
+}
+
+/** The element that draws the focus ring of `element`: itself, or its field's frame when only that one has a ring. */
+export function ringHolderOf(element: Element): Element {
+    return ringColourOf(element) === null ? fieldFrameOf(element) : element;
+}
+
 /** The box the element's focus outline covers: its border box grown by the outline's offset and width; else null. */
 export function ringBoxOf(element: Element): Rect | null {
     const style = getComputedStyle(element);
@@ -120,8 +152,9 @@ export function ringBoxOf(element: Element): Rect | null {
  * that hides its overflow is partly not drawn (the bottom sheet's drag handle at the sheet's top edge).
  */
 export function ringCutterOf(element: Element): string | null {
-    const ring = element.matches(':focus-visible') ? ringBoxOf(element) : null;
-    const cutter = ring === null ? null : cutterOf(element, ring);
+    const holder = ringHolderOf(element);
+    const ring = element.matches(':focus-visible') ? ringBoxOf(holder) : null;
+    const cutter = ring === null ? null : cutterOf(holder, ring);
     return cutter === null ? null : selectorOf(cutter);
 }
 
@@ -151,8 +184,9 @@ export function contentPlace(element: Element): { top: number; bottom: number } 
 
 /** The stop the walk records for `element`, which has the focus now. */
 export function focusStopOf(element: Element): FocusStop {
-    const ringColour = element.matches(':focus-visible') ? ringColourOf(element) : null;
-    const back = backgroundBehind(element);
+    const holder = ringHolderOf(element);
+    const ringColour = element.matches(':focus-visible') ? ringColourOf(holder) : null;
+    const back = backgroundBehind(holder);
     const root = element.getRootNode();
     return {
         id: focusIdOf(element),
@@ -335,12 +369,13 @@ export function controlContrasts(): ControlContrast[] {
         .filter((element) => element.closest('.mapboxgl-ctrl') === null && visibleBoxOf(element) !== null)
         .flatMap((element): ControlContrast[] => {
             const kind = contrastKind(element);
-            const back = backgroundBehind(element);
+            const frame = fieldFrameOf(element);
+            const back = backgroundBehind(frame);
             if (kind === null || back === null) {
                 return [];
             }
             const glyphs = kind === 'icon' ? [parseColour(getComputedStyle(element).color)].filter((colour) => colour !== null) : [];
-            const colours = [...partColours(element), ...glyphs];
+            const colours = [...partColours(frame), ...glyphs];
             const ratio = Math.max(1, ...colours.map((colour) => contrastRatio(composite(colour, back), back)));
             return [{ kind, ratio, name: accessibleName(element), selector: selectorOf(element), box: visibleBoxOf(element) }];
         });
@@ -390,6 +425,9 @@ export const A11Y_PROBE = [
     focusIdOf,
     backgroundBehind,
     ringColourOf,
+    drawsBorder,
+    fieldFrameOf,
+    ringHolderOf,
     ringBoxOf,
     ringCutterOf,
     focusView,

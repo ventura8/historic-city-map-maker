@@ -10,7 +10,7 @@ import { repeat } from 'lit/directives/repeat.js';
 
 import { visuallyHidden } from '../components/styles.js';
 import { resolveAssetUrl } from './services.js';
-import { baseStyles } from './shared-styles.js';
+import { baseStyles, rowStyles } from './shared-styles.js';
 import { localizedText, photoCountText, photoDateText } from './text.js';
 
 export const HCM_PHOTO_LIST_TAG = 'hcm-photo-list';
@@ -40,6 +40,7 @@ export class HcmPhotoList extends LitElement {
 
     static override readonly styles = [
         baseStyles,
+        rowStyles,
         visuallyHidden,
         css`
             :host {
@@ -53,51 +54,6 @@ export class HcmPhotoList extends LitElement {
             .count {
                 margin-block-end: 8px;
                 color: var(--md-sys-color-on-surface-variant);
-            }
-
-            button {
-                display: grid;
-                grid-template-columns: 56px 1fr;
-                align-items: center;
-                column-gap: 16px;
-                inline-size: 100%;
-                min-block-size: 72px;
-                padding-block: 8px;
-                padding-inline: 8px 16px;
-                border: 0;
-                border-radius: var(--md-sys-shape-corner-medium);
-                background: transparent;
-                color: inherit;
-                font: inherit;
-                text-align: start;
-                cursor: pointer;
-            }
-
-            button:hover {
-                background: var(--md-sys-color-surface-container-high);
-            }
-
-            img {
-                grid-row: span 2;
-                inline-size: 56px;
-                block-size: 56px;
-                border-radius: var(--md-sys-shape-corner-small);
-                object-fit: cover;
-                background: var(--md-sys-color-surface-container-highest);
-            }
-
-            .title {
-                overflow-wrap: anywhere;
-                font-size: var(--md-sys-typescale-body-large-size);
-                line-height: var(--md-sys-typescale-body-large-line-height);
-            }
-
-            .date {
-                font-size: var(--md-sys-typescale-body-medium-size);
-                line-height: var(--md-sys-typescale-body-medium-line-height);
-                letter-spacing: var(--md-sys-typescale-body-medium-tracking);
-                color: var(--md-sys-color-on-surface-variant);
-                overflow-wrap: anywhere;
             }
         `,
     ];
@@ -135,7 +91,7 @@ export class HcmPhotoList extends LitElement {
         const shown = photosOfKind(this.photos, this.kindFilter);
         return html`${this.#kinds()}
             <p class="count" role="status">${photoCountText(shown.length, this.locale)}</p>
-            <ul aria-label=${translate(this.locale, 'photos.list')}>
+            <ul class="rows" aria-label=${translate(this.locale, 'photos.list')}>
                 ${repeat(
                     shown,
                     (photo) => photo.id,
@@ -181,10 +137,12 @@ export class HcmPhotoList extends LitElement {
         };
         const src = resolveAssetUrl(photo.image.thumb, this.manifestUrl, document.baseURI) ?? '';
         return html`<li>
-            <button type="button" @click=${select}>
+            <button type="button" class="row" @click=${select}>
                 <img src=${src} alt="" loading=${index < EAGER_ROWS ? 'eager' : 'lazy'} decoding="async" />
-                <span class="title">${localizedText(photo.title, this.locale)}</span>
-                <span class="date">${dateLine(photo, this.locale)}</span>
+                <span class="row-text">
+                    <span class="title row-title">${localizedText(photo.title, this.locale)}</span>
+                    <span class="date row-note">${dateLine(photo, this.locale)}</span>
+                </span>
             </button>
         </li>`;
     }

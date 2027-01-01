@@ -114,8 +114,8 @@ export class HcmMapMenu extends LitElement {
                 flex-direction: column;
                 min-inline-size: 112px;
                 max-inline-size: calc(100% - 16px);
-                padding-block: 8px;
-                border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+                padding: 4px;
+                border-radius: var(--md-sys-shape-corner-large, 16px);
                 background: var(--md-sys-color-surface-container);
                 color: var(--md-sys-color-on-surface);
                 box-shadow: var(--md-sys-elevation-level2, 0 2px 6px rgb(0 0 0 / 30%));
@@ -128,6 +128,7 @@ export class HcmMapMenu extends LitElement {
                 min-block-size: 48px;
                 padding-inline: 12px;
                 border: 0;
+                border-radius: var(--md-sys-shape-corner-medium, 12px);
                 background: none;
                 color: inherit;
                 font: inherit;
@@ -137,8 +138,12 @@ export class HcmMapMenu extends LitElement {
             }
 
             small {
-                max-inline-size: 28ch;
-                padding-inline: 16px;
+                max-inline-size: 32ch;
+                padding-block-end: 8px;
+                padding-inline: 48px 12px;
+                color: var(--md-sys-color-on-surface-variant);
+                font-size: var(--md-sys-typescale-body-small-size);
+                line-height: var(--md-sys-typescale-body-small-line-height);
             }
 
             .item:hover,

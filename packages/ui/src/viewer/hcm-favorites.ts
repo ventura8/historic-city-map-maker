@@ -9,7 +9,7 @@ import { LitElement, css, html, type TemplateResult } from 'lit';
 
 import { EMPTY } from './empty.js';
 import { favoriteEntries, favorites, type FavoriteEntry, type FavoriteKind } from './favorites.js';
-import { baseStyles, detailStyles } from './shared-styles.js';
+import { baseStyles, detailStyles, rowStyles } from './shared-styles.js';
 
 export const HCM_FAVORITES_TAG = 'hcm-favorites';
 
@@ -35,46 +35,14 @@ export class HcmFavorites extends LitElement {
     static override readonly styles = [
         baseStyles,
         detailStyles,
+        rowStyles,
         css`
             :host {
                 display: block;
             }
 
-            ul.favorites {
-                display: grid;
-                gap: 4px;
-            }
-
             li {
-                display: flex;
-                align-items: center;
-                gap: 4px;
-            }
-
-            .open {
-                display: flex;
-                flex: 1;
-                align-items: center;
-                gap: 12px;
-                min-inline-size: 0;
-                min-block-size: 48px;
-                padding: 4px 8px;
-                border: 0;
-                border-radius: var(--md-sys-shape-corner-medium);
-                background: none;
-                color: inherit;
-                font: inherit;
-                text-align: start;
-                cursor: pointer;
-                overflow-wrap: anywhere;
-            }
-
-            .open:hover {
-                background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
-            }
-
-            .open hcm-icon {
-                color: var(--md-sys-color-on-surface-variant);
+                padding-inline-end: 8px;
             }
         `,
     ];
@@ -115,7 +83,7 @@ export class HcmFavorites extends LitElement {
                 <p class="supporting" data-favorites="empty">${translate(this.locale, 'favorites.empty')}</p>`;
         }
         return html`${note}
-            <ul class="favorites">
+            <ul class="favorites rows">
                 ${entries.map((entry) => this.#row(entry))}
             </ul>`;
     }
@@ -125,7 +93,7 @@ export class HcmFavorites extends LitElement {
             event.currentTarget?.dispatchEvent(favoriteOpenEvent(entry));
         };
         return html`<li>
-            <button type="button" class="open" data-open=${`${entry.kind}:${entry.id}`} @click=${open}>
+            <button type="button" class="open row" data-open=${`${entry.kind}:${entry.id}`} @click=${open}>
                 <hcm-icon name=${entry.icon}></hcm-icon><span>${entry.title}</span>
             </button>
             <hcm-favorite-star .kind=${entry.kind} .itemId=${entry.id} .locale=${this.locale}></hcm-favorite-star>

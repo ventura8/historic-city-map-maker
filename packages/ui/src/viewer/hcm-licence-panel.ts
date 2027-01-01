@@ -46,26 +46,39 @@ export class HcmLicencePanel extends LitElement {
         detailStyles,
         css`
             :host {
-                display: block;
+                display: grid;
+                gap: 24px;
                 max-inline-size: 60ch;
+            }
+
+            section,
+            .layers > li {
+                display: grid;
+                gap: 8px;
             }
 
             textarea {
                 box-sizing: border-box;
                 inline-size: 100%;
                 min-block-size: 6lh;
-                padding: 8px;
+                padding: 16px;
                 border: 1px solid var(--md-sys-color-outline);
-                border-radius: var(--md-sys-shape-corner-small);
+                border-radius: var(--md-sys-shape-corner-large);
                 background: var(--md-sys-color-surface-container-highest);
                 color: var(--md-sys-color-on-surface);
                 font: inherit;
                 resize: vertical;
             }
 
+            ul.layers {
+                display: grid;
+                gap: 8px;
+            }
+
             ul.layers > li {
-                padding-block: 8px;
-                border-block-end: 1px solid var(--md-sys-color-outline-variant);
+                padding: 16px;
+                border-radius: var(--md-sys-shape-corner-large);
+                background: var(--md-sys-color-surface);
             }
 
             .actions {

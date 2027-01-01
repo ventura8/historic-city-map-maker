@@ -25,7 +25,7 @@ import {
     type UnplacedPhoto,
     type PoiCategory,
 } from '@hcm/shared';
-import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
+import { LitElement, html, nothing, type TemplateResult } from 'lit';
 
 import { EMPTY } from './empty.js';
 import { externalLink, renderMarkdown } from './markdown.js';
@@ -36,6 +36,7 @@ import { placeFacts } from './poi-facts.js';
 import { planItems } from './place-plans.js';
 import { resolveAssetUrl } from './services.js';
 import { fallbackNote } from './fallback-note.js';
+import { poiDetailStyles } from './poi-detail-styles.js';
 import { baseStyles, detailStyles } from './shared-styles.js';
 import { localizedText, placeYearsText } from './text.js';
 
@@ -73,111 +74,7 @@ export class HcmPoiDetail extends LitElement {
         planLevel: { state: true },
     };
 
-    static override readonly styles = [
-        baseStyles,
-        detailStyles,
-        css`
-            :host {
-                display: block;
-            }
-
-            .category {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-            }
-
-            .extra-categories {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 8px;
-                margin: 0;
-                padding: 0;
-                list-style: none;
-            }
-
-            .details .extra-categories li + li {
-                margin-block-start: 0;
-            }
-
-            .swatch {
-                display: inline-grid;
-                place-items: center;
-                inline-size: 32px;
-                block-size: 32px;
-                border-radius: var(--md-sys-shape-corner-full);
-                background: var(--hcm-poi-color, var(--md-sys-color-primary));
-                color: var(--md-sys-color-on-primary);
-            }
-
-            .thumbs {
-                display: grid;
-                grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-                gap: 8px;
-            }
-
-            /* The grid's gap spaces the thumbnails: the detail lists' 4 px between items would push every later one down. */
-            .details .thumbs li + li {
-                margin-block-start: 0;
-            }
-
-            .thumbs button {
-                display: block;
-                inline-size: 100%;
-                min-block-size: 48px;
-                padding: 0;
-                border: 0;
-                border-radius: var(--md-sys-shape-corner-medium);
-                overflow: hidden;
-                background: var(--md-sys-color-surface-container-highest);
-                cursor: pointer;
-            }
-
-            .picture {
-                display: block;
-                inline-size: 100%;
-                max-block-size: 240px;
-                object-fit: cover;
-                border-radius: var(--md-sys-shape-corner-medium);
-            }
-
-            .kinds {
-                margin: 0 0 8px;
-            }
-
-            .maps button {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                inline-size: 100%;
-                min-block-size: 48px;
-                padding-inline: 12px;
-                border: 1px solid var(--md-sys-color-outline-variant);
-                border-radius: var(--md-sys-shape-corner-medium);
-                background: var(--md-sys-color-surface-container-high);
-                color: var(--md-sys-color-on-surface);
-                font: inherit;
-                text-align: start;
-                cursor: pointer;
-            }
-
-            .maps img {
-                flex: none;
-                inline-size: 40px;
-                block-size: 40px;
-                margin-block: 4px;
-                object-fit: cover;
-                border-radius: var(--md-sys-shape-corner-small);
-            }
-
-            .thumbs img {
-                display: block;
-                inline-size: 100%;
-                aspect-ratio: 1;
-                object-fit: cover;
-            }
-        `,
-    ];
+    static override readonly styles = [baseStyles, detailStyles, poiDetailStyles];
 
     declare poi: Poi | null;
     declare category: PoiCategory | null;
@@ -241,9 +138,12 @@ export class HcmPoiDetail extends LitElement {
         }
         const years = placeYearsText(poi, this.locale);
         return html`<div class="details" ?data-featured=${isFeaturedPoi(poi)}>
-            <hcm-favorite-star row kind="poi" item-id=${poi.id} .locale=${this.locale}></hcm-favorite-star>
-            ${renderCategory(this.category, this.locale)} ${renderExtraCategories(this.extraCategories, this.locale)} ${this.#thumbnail()}
-            ${this.#currentName(poi)} ${years === null ? nothing : html`<p class="years">${years}</p>`}
+            <div class="lead-line">
+                ${renderCategory(this.category, this.locale)}
+                <hcm-favorite-star kind="poi" item-id=${poi.id} .locale=${this.locale}></hcm-favorite-star>
+            </div>
+            ${renderExtraCategories(this.extraCategories, this.locale)} ${this.#thumbnail()} ${this.#currentName(poi)}
+            ${years === null ? nothing : html`<p class="years">${years}</p>`}
             ${
                 poi.description === undefined
                     ? nothing

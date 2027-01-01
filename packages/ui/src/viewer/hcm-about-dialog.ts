@@ -27,7 +27,7 @@ import {
     type Manifest,
     type ViewerLocale,
 } from '@hcm/shared';
-import { LitElement, css, html, type PropertyValues, type TemplateResult } from 'lit';
+import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
 
 import { installApp, installGivesAccent, watchInstall } from '../app-install.js';
@@ -36,7 +36,7 @@ import { deviceAccentState } from '../theme/device-accent.js';
 import { EMPTY } from './empty.js';
 import { fallbackNote } from './fallback-note.js';
 import { externalLink, renderMarkdown } from './markdown.js';
-import { baseStyles, detailStyles } from './shared-styles.js';
+import { baseStyles, detailStyles, rowStyles } from './shared-styles.js';
 import { renderShortcutsHelp } from './shortcuts-help.js';
 import type { AccentChoice, ConsentState, ThemeMode } from './store-port.js';
 
@@ -106,13 +106,51 @@ export class HcmAboutDialog extends LitElement {
     static override readonly styles = [
         baseStyles,
         detailStyles,
+        rowStyles,
         css`
             :host {
                 display: contents;
+
+                --hcm-row-color: var(--md-sys-color-surface);
             }
 
             .details {
                 max-inline-size: 60ch;
+                gap: 24px;
+            }
+
+            .preferences {
+                display: grid;
+                gap: 24px;
+            }
+
+            .preferences > div {
+                display: grid;
+                justify-items: start;
+                gap: 12px;
+            }
+
+            .details hcm-button,
+            .preferences hcm-button {
+                align-self: flex-start;
+            }
+
+            .switch-line {
+                display: flex;
+                gap: 16px;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .shortcut {
+                gap: 16px;
+                justify-content: space-between;
+            }
+
+            .keys {
+                display: inline-flex;
+                flex: none;
+                gap: 4px;
             }
 
             /* Its colour is detailStyles' .supporting. */
@@ -126,7 +164,19 @@ export class HcmAboutDialog extends LitElement {
             }
 
             kbd {
-                border: 1px solid;
+                display: inline-grid;
+                place-items: center;
+                box-sizing: border-box;
+                min-inline-size: 32px;
+                block-size: 32px;
+                padding-inline: 8px;
+                border: 1px solid var(--md-sys-color-outline-variant);
+                border-radius: var(--md-sys-shape-corner-small);
+                background: var(--md-sys-color-surface-container-highest);
+                color: var(--md-sys-color-on-surface);
+                font-family: inherit;
+                font-size: var(--md-sys-typescale-label-large-size);
+                font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
             }
         `,
     ];
@@ -273,8 +323,8 @@ export class HcmAboutDialog extends LitElement {
         const locale = this.locale;
         return html`<section>
             <h3>${translate(locale, 'about.credits')}</h3>
-            <ul>
-                ${credits.map((credit) => html`<li>${creditText(credit, locale)}</li>`)}
+            <ul class="rows">
+                ${credits.map((credit) => html`<li class=${credit.url === undefined ? 'words' : nothing}>${creditText(credit, locale)}</li>`)}
             </ul>
         </section>`;
     }
@@ -303,21 +353,26 @@ export class HcmAboutDialog extends LitElement {
             }
         };
         return html`<section class="preferences">
-            <h3>${translate(locale, 'language.label')}</h3>
-            <hcm-language-select
-                .options=${LANGUAGE_OPTIONS}
-                .value=${live(locale)}
-                .label=${translate(locale, 'language.label')}
-                @hcm-change=${onLanguage}
-            ></hcm-language-select>
-            <h3>${translate(locale, 'theme.label')}</h3>
-            <hcm-segmented-button
-                .options=${themes}
-                .value=${this.theme}
-                .label=${translate(locale, 'theme.label')}
-                @hcm-change=${onTheme}
-            ></hcm-segmented-button>
-            ${this.#accent(icons)} ${this.#app()}
+            <div>
+                <h3>${translate(locale, 'language.label')}</h3>
+                <hcm-language-select
+                    .options=${LANGUAGE_OPTIONS}
+                    .value=${live(locale)}
+                    .label=${translate(locale, 'language.label')}
+                    @hcm-change=${onLanguage}
+                ></hcm-language-select>
+            </div>
+            <div>
+                <h3>${translate(locale, 'theme.label')}</h3>
+                <hcm-segmented-button
+                    .options=${themes}
+                    .value=${this.theme}
+                    .label=${translate(locale, 'theme.label')}
+                    @hcm-change=${onTheme}
+                ></hcm-segmented-button>
+            </div>
+            <div>${this.#accent(icons)}</div>
+            ${this.#app()}
         </section>`;
     }
 
@@ -326,9 +381,11 @@ export class HcmAboutDialog extends LitElement {
         if (!this.installable) {
             return EMPTY;
         }
-        return html`<h3>${translate(this.locale, 'app.title')}</h3>
+        return html`<div>
+            <h3>${translate(this.locale, 'app.title')}</h3>
             <p class="supporting">${translate(this.locale, 'app.installHint')}</p>
-            ${this.#installButton()}`;
+            ${this.#installButton()}
+        </div>`;
     }
 
     #installButton(): TemplateResult {

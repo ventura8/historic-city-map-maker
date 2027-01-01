@@ -196,6 +196,25 @@ Findings are ranked from **P0 (Critical)** to **P3 (Low)** by user impact (acces
 
 ---
 
+## Status, 2027-01-01: the public map
+
+The owner asked for the whole app on M3 Expressive, the public map first, then the admin. What the public map has now, beside the
+findings fixed earlier (M3E-02, 03, 05 to 10, and the springs and weights of M3E-11):
+
+- **Lists** are M3 Expressive's segmented lists (`rowStyles`, `packages/ui/src/viewer/shared-styles.ts`): rows 2 px apart, large corners outside,
+  extra-small ones between, a row's corners growing while it is pressed. Stories, Favorites, the photo list, a story's places and
+  photos, About's credits and the keys use it.
+- **Type:** sheet titles and section titles take the emphasized weight of title large and title medium; text is body large, its notes body medium.
+- **Place, photo and story pages:** the favourite star shares the first line (`.lead-line`) instead of a row of its own; the years are a title; a
+  place's facts are a table on their own surface; a plan that is on the map is the filled one of its list.
+- **Menus** (the map's, a year's dates, `hcm-menu`): large corners, rows with medium corners 4 px inside them.
+- **M3E-04:** `selectStyles` (`packages/ui/src/components/select-styles.ts`) keeps the browser's `<select>` and, where `appearance: base-select` exists,
+  draws its list as an M3 menu. No page-drawn replacement: the keyboard, type-ahead and a phone's own picker stay. The language
+  field and swipe compare use it.
+- **Search bar:** the focus ring goes around the whole pill; the results are an extra-large surface with 56 px rows.
+- **Connected button group:** the chosen segment is filled in `secondary`; every segment keeps its edge of 3:1.
+
+
 ## 3. Sources
 
 1. [Material Design 3 — Expressive Overview & Motion Physics (`m3.material.io`)](https://m3.material.io/styles/motion/overview/how-it-works)

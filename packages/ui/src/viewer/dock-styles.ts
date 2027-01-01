@@ -17,7 +17,7 @@ export const dockStyles = css`
         z-index: 20;
         inset-block-start: calc(var(--hcm-gutter) + env(safe-area-inset-top, 0px));
         inset-inline-start: var(--hcm-top-start, var(--hcm-gutter));
-        inline-size: min(320px, calc(100% - var(--hcm-top-start, var(--hcm-gutter)) - var(--hcm-gutter)));
+        inline-size: min(360px, calc(100% - var(--hcm-top-start, var(--hcm-gutter)) - var(--hcm-gutter)));
     }
 
     /*

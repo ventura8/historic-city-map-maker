@@ -22,15 +22,6 @@ export class HcmFavoriteStar extends LitElement {
             display: inline-flex;
             flex: none;
         }
-
-        /* At the top of a sheet's details: the star sits at the line's end, under the sheet's close button. */
-        :host([row]) {
-            display: flex;
-            justify-content: flex-end;
-
-            /* The 40 px button's 48 px touch target reaches 4 px past it: the line below must not cover that ring. */
-            padding-block: 4px;
-        }
     `;
 
     declare kind: FavoriteKind;

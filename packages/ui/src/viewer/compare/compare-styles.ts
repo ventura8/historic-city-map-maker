@@ -139,14 +139,8 @@ export const compareStyles = css`
         flex: 1 1 auto;
         min-inline-size: 0;
         min-block-size: 48px;
-        max-inline-size: 100%;
         padding-inline: 12px;
-        border: 1px solid var(--md-sys-color-outline);
-        border-radius: var(--md-sys-shape-corner-small);
         background: var(--md-sys-color-surface-container-highest);
-        color: var(--md-sys-color-on-surface);
-        font: inherit;
-        font-size: var(--md-sys-typescale-body-large-size);
     }
 
     .credit {

@@ -40,7 +40,7 @@ import { externalLink } from './markdown.js';
 import { resolveAssetUrl } from './services.js';
 import { closeEvent, renderSheetFrame } from './sheet-frame.js';
 import { fallbackNote } from './fallback-note.js';
-import { baseStyles, detailStyles, sheetStyles } from './shared-styles.js';
+import { baseStyles, detailStyles, rowStyles, sheetStyles } from './shared-styles.js';
 import { photoRights } from './photo-rights.js';
 import { hasVersions, shownView, versionSwitch, viewCredit, viewImage } from './photo-version.js';
 import { localizedText, photoDateText } from './text.js';
@@ -115,6 +115,7 @@ export class HcmPhotoSheet extends LitElement {
         baseStyles,
         sheetStyles,
         detailStyles,
+        rowStyles,
         css`
             :host {
                 display: contents;
@@ -125,7 +126,7 @@ export class HcmPhotoSheet extends LitElement {
                 inline-size: 100%;
                 padding: 0;
                 border: 0;
-                border-radius: var(--md-sys-shape-corner-large);
+                border-radius: var(--md-sys-shape-corner-extra-large);
                 overflow: hidden;
                 background: var(--md-sys-color-surface-container-highest);
                 cursor: zoom-in;
@@ -135,6 +136,12 @@ export class HcmPhotoSheet extends LitElement {
                 display: block;
                 inline-size: 100%;
                 block-size: auto;
+            }
+
+            /* The near years' buttons side by side, each 48 px row its own touch target. */
+            .details .near-years {
+                flex-flow: row wrap;
+                gap: 8px;
             }
 
             /* V75: Back is the sheet's first control: a full 48 px target, nothing above it to borrow from. */
@@ -149,7 +156,7 @@ export class HcmPhotoSheet extends LitElement {
                 justify-content: center;
                 gap: 8px;
                 min-block-size: 160px;
-                border-radius: var(--md-sys-shape-corner-large);
+                border-radius: var(--md-sys-shape-corner-extra-large);
                 background: var(--md-sys-color-surface-container-highest);
                 color: var(--md-sys-color-on-surface-variant);
             }
@@ -263,8 +270,11 @@ export class HcmPhotoSheet extends LitElement {
     #photoDetails(photo: Photo): TemplateResult {
         const locale = this.locale;
         return html`<div class="details">
-            <hcm-favorite-star row kind="photo" item-id=${photo.id} .locale=${locale}></hcm-favorite-star>
-            ${this.#back()} ${this.#image(photo)} ${this.#locate(photo)}
+            ${this.#back()} ${this.#image(photo)}
+            <div class="lead-line">
+                ${this.#locate(photo)}
+                <hcm-favorite-star kind="photo" item-id=${photo.id} .locale=${locale}></hcm-favorite-star>
+            </div>
             <p class="link">${openStreetView(streetViewUrl(photo.location, photo.bearing), locale)}</p>
             ${this.#date(photo)} ${photoRights(photo, locale)} ${photoSource(photo, locale)}
             ${
@@ -320,7 +330,9 @@ export class HcmPhotoSheet extends LitElement {
 
     /** Up to three chips of the layer years near the photo's, newest first, one under another (48 px targets); none: nothing. */
     #nearYears(near: readonly number[]): TemplateResult | typeof nothing {
-        return near.length === 0 ? nothing : html`<section>${near.map((year) => this.#mapYear(year, this.#mapOf(year)))}</section>`;
+        return near.length === 0
+            ? nothing
+            : html`<section class="near-years">${near.map((year) => this.#mapYear(year, this.#mapOf(year)))}</section>`;
     }
 
     #mapOf(year: number): string {

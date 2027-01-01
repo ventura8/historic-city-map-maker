@@ -166,7 +166,7 @@ describe('<hcm-about-dialog>', () => {
         const element = await about({ mode: 'settings' });
         const events = recordEvents(element, 'hcm-theme-change');
 
-        fireKitEvent(shadowQuery(element, 'hcm-segmented-button:nth-of-type(2)'), 'hcm-change', { value: 'sepia' });
+        fireKitEvent(shadowQuery(element, 'div + div > hcm-segmented-button'), 'hcm-change', { value: 'sepia' });
 
         expect(events).toEqual([]);
     });

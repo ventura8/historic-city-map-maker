@@ -4,6 +4,7 @@ import { live } from 'lit/directives/live.js';
 
 import { defineOnce, emit } from './internal.js';
 import type { SegmentOption } from './segmented-button.js';
+import { selectStyles } from './select-styles.js';
 import { baseStyles, focusRing } from './styles.js';
 
 export const HCM_LANGUAGE_SELECT_TAG = 'hcm-language-select';
@@ -25,31 +26,11 @@ export class HcmLanguageSelect extends LitElement {
     static override readonly styles = [
         baseStyles,
         focusRing,
+        selectStyles,
         css`
             :host {
                 display: inline-flex;
                 max-inline-size: 100%;
-            }
-
-            select {
-                box-sizing: border-box;
-                min-block-size: 48px;
-                min-inline-size: 12rem;
-                max-inline-size: 100%;
-                padding-inline: 16px;
-                border: 1px solid var(--md-sys-color-outline);
-                border-radius: var(--md-sys-shape-corner-small);
-                background: var(--md-sys-color-surface-container-highest);
-                color: var(--md-sys-color-on-surface);
-                font-family: inherit;
-                font-size: var(--md-sys-typescale-body-large-size);
-                line-height: var(--md-sys-typescale-body-large-line-height);
-                cursor: pointer;
-            }
-
-            option {
-                background: var(--md-sys-color-surface-container-highest);
-                color: var(--md-sys-color-on-surface);
             }
         `,
     ];

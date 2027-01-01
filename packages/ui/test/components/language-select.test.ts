@@ -50,7 +50,9 @@ describe('<hcm-language-select>', () => {
         expect(element.value).toBe('en');
 
         select(element).focus();
+        // The styled list opens first (`appearance: base-select`), then the arrows move in it and Enter chooses.
         await userEvent.keyboard('{ArrowUp}');
+        await userEvent.keyboard('{ArrowUp}{Enter}');
         expect(events).toEqual([{ value: 'en' }, { value: 'de' }]);
     });
 

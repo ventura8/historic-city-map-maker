@@ -9,6 +9,7 @@ import {
     controlContrasts,
     deepActive,
     expectedStops,
+    fieldFrameOf,
     focusIdOf,
     focusStopOf,
     ringBoxOf,
@@ -24,6 +25,7 @@ import {
     rememberFocus,
     restoreFocus,
     ringColourOf,
+    ringHolderOf,
     type FocusStop,
 } from '../support/a11y-probe.js';
 import { at, clearStage, h, host, stage } from './fixtures.js';
@@ -235,6 +237,41 @@ describe('non-text contrast', () => {
             ['icon', true],
         ]);
         expect(partColours(h('div'))).toHaveLength(0);
+    });
+
+    test('happyPath_aBareInputIsMeasuredByThePillAroundIt_badPath_aFaintPill', () => {
+        const pill = (colour: string): HTMLElement =>
+            h(
+                'div',
+                { style: 'background: rgb(255, 255, 255); padding: 20px;' },
+                h(
+                    'div',
+                    { class: 'pill', style: `border: 1px solid ${colour}; background: rgb(250, 250, 250); padding: 8px;` },
+                    h('input', { type: 'text', 'aria-label': 'Search', style: 'border: 0; background: transparent;' }),
+                ),
+            );
+        stage(pill('rgb(90, 90, 90)'));
+        expect(controlContrasts().map((control) => [control.kind, control.ratio >= 3])).toEqual([['field', true]]);
+        clearStage();
+        stage(pill('rgb(240, 240, 240)'));
+        expect(controlContrasts().map((control) => [control.kind, control.ratio >= 3])).toEqual([['field', false]]);
+    });
+
+    test('badPath_aBareInputBesideAnotherHasNoFrame_norOneWithNoBorderAround', () => {
+        const bare = (): HTMLElement => h('input', { type: 'text', style: 'border: 0;' });
+        const [first, alone] = [bare(), bare()];
+        stage(h('div', { style: 'border: 1px solid rgb(0, 0, 0);' }, first, bare()), h('div', {}, alone));
+        expect(fieldFrameOf(first)).toBe(first);
+        expect(fieldFrameOf(h('div', {}, alone))).not.toBe(alone);
+        expect(fieldFrameOf(alone)).toBe(alone);
+    });
+
+    test('happyPath_theRingOfABareInputIsItsPills', () => {
+        const input = h('input', { type: 'text', style: 'border: 0; outline: none;' });
+        const frame = h('div', { style: 'border: 1px solid rgb(0, 0, 0); outline: 3px solid rgb(0, 0, 255);' }, input);
+        stage(frame);
+        expect(ringHolderOf(input)).toBe(frame);
+        expect(ringHolderOf(frame)).toBe(frame);
     });
 
     test('happyPath_theShadowPartsOfAControl_andNothingToMeasureOverTheMap', () => {
