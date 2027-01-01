@@ -6,7 +6,7 @@ from typing import cast
 
 import numpy
 import pytest
-from hcm_pipeline.contract import SENSOR_SPECS, Errors
+from hcm_pipeline.contract import LANDSAT_DATASETS, SENSOR_SPECS, Errors
 from hcm_pipeline.geo import FloatArray, Grid, MercatorBox
 from hcm_pipeline.jobs import Done, JobContext, Skipped, StepFailedError
 from hcm_pipeline.landsat import compose as compose_module
@@ -55,6 +55,29 @@ def test_happy_path_a_landsat_job_takes_the_landsat_step_under_the_other_steps_n
     skipped = AlreadyGeoreferenced("locate").run(cast("JobContext", Context(job("landsat_tm_c2_l1"))))
     assert isinstance(skipped, Skipped)
     assert "no locate" in skipped.reason
+
+
+@pytest.mark.parametrize("dataset", LANDSAT_DATASETS)
+def test_happy_path_every_landsat_dataset_is_routed_as_landsat(dataset: str) -> None:
+    """Scenarios: S-P30-HAPPY"""
+    assert is_landsat(job(dataset))
+
+
+def test_bad_path_another_job_type_or_a_job_without_a_dataset_keeps_the_other_step() -> None:
+    other, landsat = Named("extract"), Named("bands")
+    step = ForLandsat(other, landsat)
+
+    step.run(cast("JobContext", Context(job("landsat_tm_c2_l1", "regeoref"))))
+
+    assert (landsat.ran, other.ran) == ([], ["landsat_tm_c2_l1"])
+    assert not is_landsat(Job("job-1", "usgs-import", "running", {"entityId": "DZB1216-500370L006001"}, None, None))
+
+
+def test_bad_path_a_skipped_step_without_a_running_step_names_itself() -> None:
+    skipped = AlreadyGeoreferenced("stitch").run(cast("JobContext", Context(job("landsat_tm_c2_l1"))))
+
+    assert isinstance(skipped, Skipped)
+    assert skipped.reason == "a Landsat scene is already georeferenced: no stitch"
 
 
 def test_happy_path_the_bands_are_known_by_their_usgs_names() -> None:
