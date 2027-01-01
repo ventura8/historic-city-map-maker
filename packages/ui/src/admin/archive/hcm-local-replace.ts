@@ -306,7 +306,7 @@ export class HcmLocalReplace extends LitElement {
     #state(row: ReplaceRowPort): TemplateResult {
         if (row.state === 'waiting' && row.versionId !== null) {
             const href = '#/imagery/version/' + encodeURIComponent(row.versionId);
-            return html`<a href=${href}>${this.#t('adminArchive.replace.state.waiting')}</a>`;
+            return html`<a class="external" href=${href}>${this.#t('adminArchive.replace.state.waiting')}</a>`;
         }
         return html`${this.#stateText(row)}`;
     }

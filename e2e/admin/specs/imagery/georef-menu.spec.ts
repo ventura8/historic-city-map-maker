@@ -55,15 +55,17 @@ test(
         await page.mouse.click(onScan.x, onScan.y, { button: 'right' });
         await expect(item(page, lang, 'add')).toBeFocused();
         await expectStateSound(page, adminVisit('georef.context-menu', lang));
-        // The state's Tab round closes it (Tab leaves a menu, as WAI-ARIA's menu button does). Opened again, Esc closes it and
-        // the focus goes back to the scan; once more, Add a point here.
+        // The state's Tab round closes it (Tab leaves a menu, as WAI-ARIA's menu button does) and can leave a phone's page
+        // scrolled, so the landmark is aimed at again. Opened again, Esc closes it and the focus goes back to the scan; once
+        // more, Add a point here.
         await expect(menu(page, lang)).toHaveCount(0);
-        await page.mouse.click(onScan.x, onScan.y, { button: 'right' });
+        const afterRound = await scanPointOf(page, lang, scanPixelOf(place));
+        await page.mouse.click(afterRound.x, afterRound.y, { button: 'right' });
         await expect(item(page, lang, 'add')).toBeFocused();
         await page.keyboard.press('Escape');
         await expect(menu(page, lang)).toHaveCount(0);
         await expect(scanPane(page, lang)).toBeFocused();
-        await page.mouse.click(onScan.x, onScan.y, { button: 'right' });
+        await page.mouse.click(afterRound.x, afterRound.y, { button: 'right' });
         await item(page, lang, 'add').click();
         await expect(menu(page, lang)).toHaveCount(0);
         await expect(halfOnScanHint(page, lang)).toBeVisible();

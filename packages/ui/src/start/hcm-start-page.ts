@@ -244,6 +244,7 @@ export class HcmStartPage extends LitElement {
         const radio = (create: boolean, label: StartKey): TemplateResult =>
             html`<label class="choice">
                 <input
+                    class="touch-target"
                     type="radio"
                     name="kind"
                     .checked=${view.form.create === create}

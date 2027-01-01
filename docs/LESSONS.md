@@ -5729,3 +5729,21 @@ Pin: `S-A89-HAPPY-REFINE`, `functions/test/imagery/recalibrate.test.ts`.
 The "too few points" rule counted the pairs of every fit, and an `embedded` one has none, so the card hid "not measured: check the layer on the map"
 behind an instruction nobody could follow. `fitPairsShort` answers 0 for it. The admin tier runs before a card rule ships, not weeks after.
 Pin: `S-A14-HAPPY`.
+
+### 945. A test clicked where a phone's page had been before its accessibility walk
+
+The generic state check's Tab round scrolls a compact window's page, so a point measured before `expectStateSound` was 34 px off after it: the pair went
+to the wrong place and the menu on it was the empty spot's. The rule: measure a canvas point again after every state check.
+Pin: `S-A16-HAPPY-GEOREF-MENU` at `admin-c360-ro`.
+
+### 946. The link to a replacement waiting for approval was 16 px tall on a phone
+
+`hcm-local-replace` drew a bare `<a>` in its row, under the 48 px a finger needs. A link that stands alone in the admin uses `a.external`
+(`editing-styles.ts`), which carries the target size.
+Pin: `S-A236-HAPPY-QUEUE` at `admin-c360-ro`.
+
+### 947. The start page's radios lacked the class that says they have a 48 px target
+
+`radioStyles` gives every radio a 48 px `::after`; the layout probe counts it on the class `touch-target` alone. A radio drawn with `radioStyles`
+carries the class, as the base map's choice in Settings does.
+Pin: `S-A76-HAPPY`, `S-A189-HAPPY` and `S-A189-BAD-CENSUS` at `admin-c360-ro`.
