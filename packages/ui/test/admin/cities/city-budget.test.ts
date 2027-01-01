@@ -34,7 +34,7 @@ function sectionOf(overrides: Partial<BudgetSectionPort> = {}): BudgetSectionPor
 
 function draw(
     view: BudgetSectionPort,
-    options: { readonly locale?: Locale; readonly readOnly?: boolean } = {},
+    options: { readonly locale?: Locale; readonly readOnly?: boolean; readonly connected?: boolean } = {},
 ): { root: HTMLElement; calls: string[] } {
     const calls: string[] = [];
     const intents: BudgetIntentsPort = {
@@ -48,7 +48,8 @@ function draw(
     };
     const root = document.createElement('div');
     document.body.append(root);
-    render(budgetCard({ locale: options.locale ?? 'en', view, intents, readOnly: options.readOnly === true }), root);
+    const connected = options.connected === false ? null : intents;
+    render(budgetCard({ locale: options.locale ?? 'en', view, intents: connected, readOnly: options.readOnly === true }), root);
     return { root, calls };
 }
 
@@ -120,6 +121,29 @@ describe('the city budget card', () => {
         await click(deep(root, 'hcm-button'));
 
         expect(calls).toEqual(['retryBudget']);
+    });
+
+    it('happyPath_whileTheLimitsAreSavedBothButtonsAreOff', () => {
+        const { root } = draw(sectionOf({ draft: { rasterJobsPerDay: '5' }, saving: true }));
+
+        expect(deepAll(root, 'hcm-button').map((button) => button.hasAttribute('disabled'))).toEqual([true, true]);
+    });
+
+    it('badPath_beforeTheAreaIsConnectedTypingAndEveryButtonDoNothing', async () => {
+        const { root, calls } = draw(sectionOf({ draft: { rasterJobsPerDay: '5' } }), { connected: false });
+        const field = deep(root, '#limit-exportsPerDay') as HTMLInputElement;
+        field.value = '4';
+        field.dispatchEvent(new Event('input'));
+        const buttons = deepAll(root, 'hcm-button');
+        expect(buttons).toHaveLength(2);
+        for (const button of buttons) {
+            await click(button);
+        }
+        const failed = draw(sectionOf({ status: 'error', failure: { kind: 'denied', code: 'permission-denied' } }), { connected: false });
+        await click(deep(failed.root, 'hcm-button'));
+
+        expect([...calls, ...failed.calls]).toEqual([]);
+        expect(field.value).toBe('4');
     });
 });
 
