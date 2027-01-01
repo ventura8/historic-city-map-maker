@@ -137,7 +137,14 @@ HEARTBEAT_SECONDS: Final = 60
 # Each step's running-time limit (live 2026-11-12: an hour in `locate` on a KH-5 frame held the computer's whole queue). Generous: a step
 # past it fails at its next checkpoint (`StepTimeLimitError`); `RunSettings.step_limits` overrides them (tests, a slow computer).
 DEFAULT_STEP_LIMIT_SECONDS: Final = 3 * 3600
-STEP_LIMIT_SECONDS: Final[Mapping[str, int]] = {"locate": 45 * 60, "place": 4 * 3600, "align": 4 * 3600, "merge": 4 * 3600}
+# `pyramid` the longest: the city's 1:500 plan (2 million tiles to zoom 21) took 2 h 56 min of the 3 h it then had (2027-01-01).
+STEP_LIMIT_SECONDS: Final[Mapping[str, int]] = {
+    "locate": 45 * 60,
+    "place": 4 * 3600,
+    "align": 4 * 3600,
+    "merge": 4 * 3600,
+    "pyramid": 6 * 3600,
+}
 USGS_BACKOFF_MINUTES: Final = (30, 60, 120, 240, 480, 720)
 SCAN_PREVIEW_MAX_PX: Final = 4096
 # The georeferencer's sharper scan (`scan-tiles.bin`): its long side at most this, written when the scan is longer than its preview.

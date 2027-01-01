@@ -57,6 +57,7 @@ def test_happy_path_every_step_has_a_limit_and_locate_the_shortest_of_the_long_o
 
     assert settings.limit_of("locate") == 45 * 60
     assert settings.limit_of("export") == 3 * 3600
+    assert settings.limit_of("pyramid") == 6 * 3600
     assert RunSettings(step_limits={"locate": 5}).limit_of("locate") == 5
     assert SENSOR_SPECS["KH-5"].search_seconds < settings.limit_of("locate")
 

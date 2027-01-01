@@ -83,7 +83,7 @@ docker run --rm -p 127.0.0.1:8765:8765 -v "$HOME/hcm-worker:/work" \
    `lastSeenAt`). A claimed job runs at once; one job at a time. While it runs, each heartbeat (`lease.until` through
    `worker.step`) refreshes `lastSeenAt` too (2026-11-12: a long `locate` or `place` showed "No computer connected" and sent new
    jobs to the cloud), and each step has a running-time limit (`STEP_LIMIT_SECONDS`: `locate` 45 min, `place`, `align`, `merge`
-   4 h, others 3 h): past it the step fails at its next checkpoint with `apiError.imagery.stepDurationLimit {step, running, paused}`.
+   4 h, `pyramid` 6 h, others 3 h): past it the step fails at its next checkpoint with `apiError.imagery.stepDurationLimit {step, running, paused}`.
    A refused write names its fields: `apiError.invalidRequest` carries the issues' paths and codes (never a value), and the
    worker's error repeats them. Jobs shows the pipeline version reported by each computer on its latest idle poll or job heartbeat. Older workers keep their last reported version.
 4. A claimed job runs as `run` does on Cloud Run (`runner.py`: the lease is taken by the owner

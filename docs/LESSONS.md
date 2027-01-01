@@ -5642,3 +5642,10 @@ version's scan, whose schema stops at 200,000 a side: the version would have bee
 to `MAX_SCAN_PIXELS` with its pairs in the same scale, and the layer is still warped from the file at full resolution, on every core and into a
 sparse file. Found before the import, by checking the file's size against each limit on its way. The rule: before queueing the largest file
 yet, compare its size with every bound it passes through.
+
+### 934. The largest plan's tiles finished four minutes before their limit
+
+The 1:500 plan's `pyramid` step (2,048,860 tiles, 7.0 GB, zoom 21) ran 2 h 56 min of its 3 h on 2027-01-01: the step takes its number of processes once,
+when it starts, and the governor's share is small while the computer is busy. A few minutes more would have thrown the whole night away, and the
+time check comes only after the upload. The step now has 6 h. The rule: when a step ends close to its limit, raise the limit before the next,
+larger run.
