@@ -30,9 +30,10 @@ const JARGON = /manifest|webgl|json|schema|engine|motor|basemap|tile/i;
 interface ErrorCardFacts {
     readonly background: string;
     readonly text: string;
+    readonly icon: string;
     readonly retryVariant: string;
     readonly retryBackground: string;
-    readonly tokens: Readonly<Record<'errorContainer' | 'onErrorContainer' | 'secondaryContainer', string>>;
+    readonly tokens: Readonly<Record<'surface' | 'onSurface' | 'error' | 'secondaryContainer', string>>;
 }
 
 /** Runs in the page: the error card's painted colours, Retry's variant and colour, and the theme tokens, as `#rrggbb`. */
@@ -49,6 +50,7 @@ function errorCardFacts(): ErrorCardFacts {
     const host = document.querySelector('hcm-map-viewer');
     const card = host?.shadowRoot?.querySelector('hcm-error-card')?.shadowRoot ?? null;
     const box = card?.querySelector('.card') ?? null;
+    const icon = card?.querySelector('.card > hcm-icon') ?? null;
     const retry = card?.querySelector('hcm-button') ?? null;
     const button = retry?.shadowRoot?.querySelector('button') ?? null;
     const tokens = host === null ? null : getComputedStyle(host);
@@ -56,11 +58,13 @@ function errorCardFacts(): ErrorCardFacts {
     return {
         background: box === null ? '' : hex(getComputedStyle(box).backgroundColor),
         text: box === null ? '' : hex(getComputedStyle(box).color),
+        icon: icon === null ? '' : hex(getComputedStyle(icon).color),
         retryVariant: retry?.getAttribute('variant') ?? '',
         retryBackground: button === null ? '' : hex(getComputedStyle(button).backgroundColor),
         tokens: {
-            errorContainer: token('error-container'),
-            onErrorContainer: token('on-error-container'),
+            surface: token('surface-container-high'),
+            onSurface: token('on-surface'),
+            error: token('error'),
             secondaryContainer: token('secondary-container'),
         },
     };
@@ -187,8 +191,9 @@ test(
         expect(consoleErrors.take()).toEqual([expect.stringContaining('404')]);
 
         const facts = await page.evaluate(errorCardFacts);
-        expect(facts.tokens.errorContainer, 'the city theme has an error container').toMatch(/^#[\da-f]{6}$/);
-        expect([facts.background, facts.text]).toEqual([facts.tokens.errorContainer, facts.tokens.onErrorContainer]);
+        expect(facts.tokens.error, 'the city theme has an error colour').toMatch(/^#[\da-f]{6}$/);
+        expect([facts.background, facts.text]).toEqual([facts.tokens.surface, facts.tokens.onSurface]);
+        expect(facts.icon, 'the icon alone carries the error colour').toBe(facts.tokens.error);
         expect([facts.retryVariant, facts.retryBackground]).toEqual(['tonal', facts.tokens.secondaryContainer]);
         expect(await axe.violations(), 'readable (WCAG 2.2 AA)').toEqual([]);
     },

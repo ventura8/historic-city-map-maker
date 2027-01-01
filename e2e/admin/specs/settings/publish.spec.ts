@@ -114,7 +114,7 @@ test(
     async ({ page, lang, content }) => {
         test.setTimeout(150_000);
         await publicCity(content);
-        await seedLayer(content, 'corona-1968', AT, { attribution: 'USGS EarthExplorer (e2e)' });
+        await seedLayer(content, 'corona-1968', AT, { attribution: 'USGS EarthExplorer (e2e)', rights: { licence: 'PD' } });
         await page.goto(content.address(lang, 'settings/overlays', { map: false }));
         const layer = page.getByRole('slider', { name: text(lang, 'adminContent.settings.overlayOpacity', { name: 'Corona 1968' }) });
         await layer.focus();
@@ -281,7 +281,7 @@ test(
     async ({ page, lang, content }) => {
         test.setTimeout(180_000);
         await publicCity(content);
-        await seedLayer(content, 'corona-1968', AT, { attribution: 'USGS EarthExplorer (e2e)' });
+        await seedLayer(content, 'corona-1968', AT, { attribution: 'USGS EarthExplorer (e2e)', rights: { licence: 'PD' } });
         await page.goto(content.address(lang, 'settings/categories', { map: false }));
 
         await addCategory(page, lang, 'Photos');

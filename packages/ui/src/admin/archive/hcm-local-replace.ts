@@ -190,7 +190,8 @@ export class HcmLocalReplace extends LitElement {
     }
 
     #computer(view: ReplaceViewPort, disconnected: boolean): TemplateResult {
-        return html`<label class="field" for="computer">${this.#t('adminArchive.replace.computer')}</label>
+        return html`<div class="field">
+            <label for="computer">${this.#t('adminArchive.replace.computer')}</label>
             <select
                 id="computer"
                 @change=${(event: Event) => {
@@ -206,22 +207,26 @@ export class HcmLocalReplace extends LitElement {
                         : EMPTY
                 }
                 ${view.computers.map((host) => html`<option value=${host} .selected=${host === this.computer}>${host}</option>`)}
-            </select>`;
+            </select>
+        </div>`;
     }
 
     #path(): TemplateResult {
-        return html`<label class="field" for="path">${contentText(this.locale, 'adminContent.missingSheets.zipPath')}</label>
+        return html`<div class="field">
+            <label for="path">${contentText(this.locale, 'adminContent.missingSheets.zipPath')}</label>
             <input
                 id="path"
                 .value=${this.text}
                 @input=${(event: Event) => {
                     this.text = (event.currentTarget as HTMLInputElement).value;
                 }}
-            />`;
+            />
+        </div>`;
     }
 
     #batch(): TemplateResult {
-        return html`<label class="field" for="rows">${this.#t('adminArchive.replace.label')}</label>
+        return html`<div class="field">
+            <label for="rows">${this.#t('adminArchive.replace.label')}</label>
             <textarea
                 id="rows"
                 rows="5"
@@ -231,7 +236,8 @@ export class HcmLocalReplace extends LitElement {
                 @input=${(event: Event) => {
                     this.text = (event.currentTarget as HTMLTextAreaElement).value;
                 }}
-            ></textarea>`;
+            ></textarea>
+        </div>`;
     }
 
     #refusal(view: ReplaceViewPort): TemplateResult {

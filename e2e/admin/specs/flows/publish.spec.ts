@@ -179,6 +179,7 @@ test(
             label,
             kind: 'aerial',
             attribution: 'Arhivă (e2e)',
+            rights: { licence: 'PD' },
             source: { type: 'xyz', tiles: [E2E_XYZ_LAYER.tiles], tileSize: 256 },
             minzoom: 0,
             maxzoom: 22,

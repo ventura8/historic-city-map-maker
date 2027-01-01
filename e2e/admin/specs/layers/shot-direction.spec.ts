@@ -48,7 +48,7 @@ function degrees(page: Page, lang: 'ro' | 'en') {
 
 async function openLayer(page: Page, lang: 'ro' | 'en', content: ContentWorld, extra: Record<string, unknown> = {}): Promise<void> {
     await seedPublicCity(content, AT);
-    await seedLayer(content, LAYER, AT, { attribution: 'USGS EarthExplorer (e2e)', ...extra });
+    await seedLayer(content, LAYER, AT, { attribution: 'USGS EarthExplorer (e2e)', rights: { licence: 'PD' }, ...extra });
     await page.goto(content.address(lang, `layers/${LAYER}`));
     await expect(page.getByRole('heading', { level: 2, name: 'Corona 1968' })).toBeVisible();
 }

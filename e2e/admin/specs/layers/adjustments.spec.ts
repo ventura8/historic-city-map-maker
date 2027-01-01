@@ -45,7 +45,7 @@ async function openLayer(
 ): Promise<void> {
     await seedPublicCity(content, AT);
     // A published layer needs its attribution: the manifest build skips one without it.
-    await seedLayer(content, LAYER, AT, { attribution: 'USGS EarthExplorer (e2e)', ...extra });
+    await seedLayer(content, LAYER, AT, { attribution: 'USGS EarthExplorer (e2e)', rights: { licence: 'PD' }, ...extra });
     await page.goto(content.address(lang, `layers/${LAYER}`));
     await expect(page.getByRole('heading', { level: 2, name: 'Corona 1968' })).toBeVisible();
     await adminMapReady(page);

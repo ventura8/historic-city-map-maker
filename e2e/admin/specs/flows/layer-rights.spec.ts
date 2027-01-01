@@ -81,8 +81,10 @@ test('An author over 200 characters is refused at its field', { tag: '@S-A197-BA
 
 test('A legacy published layer shows its missing licence', { tag: '@S-A197-BAD-MISSING-LICENCE' }, async ({ page, lang, content }) => {
     await seedDrawnMap(content, false);
-    await page.goto(content.address(lang, PATH, { map: false }));
+    // The tag is on the list's row: a phone shows the list and the editor one at a time.
+    await page.goto(content.address(lang, 'layers', { map: false }));
     await expect(page.getByText(flowText(lang, 'adminContent.layers.licenceMissing'), { exact: true })).toBeVisible();
+    await page.goto(content.address(lang, PATH, { map: false }));
     const licence = page.getByLabel(flowText(lang, 'adminContent.layers.licence'), { exact: true });
     await page.getByRole('button', { name: flowText(lang, 'adminContent.layers.licence'), exact: true }).click();
     await expect(licence).toBeFocused();
