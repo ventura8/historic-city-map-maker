@@ -56,6 +56,25 @@ export class HcmPhotosControl extends LitElement {
                 user-select: none;
             }
 
+            /*
+             * Under the Layers panel's sticky heading each line goes on its own, as the panel's rows do
+             * (layer-panel-styles.ts): as one block, taller than the sheet's list when open, the control kept its first
+             * line half under the heading.
+             */
+            .row,
+            .popover > * {
+                animation: hcm-under-header linear both;
+                animation-timeline: view(block var(--hcm-sticky-inset, 0) 0);
+                animation-range: exit 0% exit 1%;
+            }
+
+            @keyframes hcm-under-header {
+                to {
+                    opacity: 0;
+                    pointer-events: none;
+                }
+            }
+
             .name {
                 flex: 1;
                 min-inline-size: 0;

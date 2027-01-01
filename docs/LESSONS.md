@@ -5705,4 +5705,14 @@ Hotelul Dunărea is a featured place filed under "1977 earthquake", a category t
 at it: a featured pin was drawn by its category's overlay and went with it (and into its clusters). The featured places are now one overlay of their own
 (`featured-sites`, one pin, unclustered), ruled by the Featured sites switch alone. The rule: what a visitor switches as one thing is drawn as
 one overlay, never as a flag on several.
+Its first version listed a place twice: the built-in Place media category copies a place once per kind of media, and the copies kept the featured mark
+(and gave the search the same place four times). A copy of a place carries only what it is there to show (`place-media.ts`).
 Pin: `S-V24-HAPPY-FEATURED-OFF-CATEGORY`.
+
+### 942. The open Photos control stayed half under the panel's heading
+
+Each row of the Layers panel fades when its top reaches the sticky heading (lesson 913), but the Photos control was one row to that rule: open, it is
+taller than a phone's list, and a subject taller than the view only starts to leave once its foot is in, so its first line lay half under the heading.
+One more row above it moved the sweep's position and showed it. The control now fades its own lines. The rule: what can grow taller than
+the list fades by line, not as a block.
+Pin: the tour's `layers-photos-scope`.

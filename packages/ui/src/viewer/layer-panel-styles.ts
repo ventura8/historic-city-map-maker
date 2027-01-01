@@ -77,7 +77,7 @@ export const panelStyles = css`
      * (the scrollers' 60 px scroll padding), where it shows again. Where no header sticks the inset is 0 and nothing fades
      * before it leaves the scroller.
      */
-    .section-body > :not(hcm-overlay-list, .labels, .featured-list),
+    .section-body > :not(hcm-overlay-list, hcm-photos-control, .labels, .featured-list),
     .featured-list > li,
     .labels > :not(ul),
     .labels li > * {

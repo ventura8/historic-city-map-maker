@@ -5,6 +5,7 @@
  */
 import {
     DEFAULT_POI_ICON,
+    PLACE_MEDIA_CATEGORY,
     geometryPositions,
     isFeaturedPoi,
     localized,
@@ -142,7 +143,9 @@ function storyResult(story: Story, manifest: Manifest, locale: ViewerLocale): Se
 function collectPois(manifest: Manifest, needle: string, locale: ViewerLocale): ScoredResult[] {
     const categories = new Map((manifest.poiCategories ?? []).map((cat) => [cat.id, cat]));
     const out: ScoredResult[] = [];
-    for (const poi of manifest.pois ?? []) {
+    // The Place media category repeats a place once per kind of its media: the place itself is the result.
+    const places = (manifest.pois ?? []).filter((poi) => poi.category !== PLACE_MEDIA_CATEGORY);
+    for (const poi of places) {
         const score = matchScore(poi.title, needle);
         if (score > 0) {
             out.push({ score, result: poiResult(poi, categories, locale) });

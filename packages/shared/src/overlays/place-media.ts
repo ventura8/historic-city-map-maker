@@ -139,10 +139,13 @@ function mapsOf(media: PlaceMedia, kind: PlaceMediaKind): readonly Layer[] {
     return kind === 'maps' ? media.maps : [];
 }
 
-/** The entries of one place in the category: its maps' footprints, else the place itself, once per kind it has. */
+/**
+ * The entries of one place in the category: its maps' footprints, else the place itself, once per kind it has. None is a
+ * featured place: the place itself is, once (its list in Layers and its pin).
+ */
 function mediaEntries(poi: Poi, media: PlaceMedia): Poi[] {
     return placeMediaKinds(media).flatMap((kind) => {
-        const entry = { ...poi, category: PLACE_MEDIA_CATEGORY, group: placeMediaGroup(kind) };
+        const entry = { ...poi, featured: false, category: PLACE_MEDIA_CATEGORY, group: placeMediaGroup(kind) };
         const shapes = mapsOf(media, kind).flatMap((layer) => footprint(layer) ?? []);
         return shapes.length === 0 ? [entry] : shapes.map((geometry) => ({ ...entry, geometry }));
     });

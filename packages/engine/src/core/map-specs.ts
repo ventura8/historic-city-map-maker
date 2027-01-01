@@ -165,7 +165,7 @@ function poiSpec(category: PoiCategory, pois: readonly Poi[], overlay: Overlay |
 }
 
 /** The featured places' own overlay, and its pin: one look for all, whatever their category's icon and colour. */
-export const FEATURED_OVERLAY_ID = 'featured-sites';
+const FEATURED_OVERLAY_ID = 'featured-sites';
 const FEATURED_PIN = { icon: 'account_balance', color: '#8b5e3c', clustered: false } as const;
 
 /**

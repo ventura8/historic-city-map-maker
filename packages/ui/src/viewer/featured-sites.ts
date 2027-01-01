@@ -8,7 +8,7 @@ import { css, html, type TemplateResult } from 'lit';
 
 import { localizedText } from './text.js';
 
-export const FEATURED_LIST_ID = 'featured-list';
+const FEATURED_LIST_ID = 'featured-list';
 
 interface FeaturedSitesView {
     /** The pins are shown; null: no map to show them on, and nothing is offered. */

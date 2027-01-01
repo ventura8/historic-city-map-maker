@@ -156,9 +156,9 @@ test(
         const options = listbox.getByRole('option');
 
         await input.fill('demolished');
-        // The building's place media shares its title, so it is found beside the place itself.
-        await expect(options).toHaveCount(3);
-        await expect(options.filter({ hasText: BUILDING_TITLE[lang] })).toHaveCount(2);
+        // The building has media, which the Place media category repeats it for: it is found once.
+        await expect(options).toHaveCount(2);
+        await expect(options.filter({ hasText: BUILDING_TITLE[lang] })).toHaveCount(1);
         await expect(options.filter({ hasText: BLOCK_TITLE[lang] })).toHaveCount(1);
 
         await input.fill('national');

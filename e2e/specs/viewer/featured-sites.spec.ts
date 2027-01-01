@@ -46,6 +46,7 @@ test(
         await expect(list).toHaveCount(0);
         await toggle.press('Enter');
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        // One row, though the place has photos (the Place media category repeats it).
         await expect(list.getByRole('button')).toHaveCount(1);
         await list.getByRole('button').click();
         await expect(viewer(page).locator('hcm-poi-detail')).toBeVisible();

@@ -115,7 +115,8 @@ describe('withPlaceMedia (M17 §15)', () => {
         const raw = validManifest() as { layers: Record<string, unknown>[]; photos: Record<string, unknown>[] };
         raw.layers[0] = { ...raw.layers[0], placeIds: ['casa-uranus'] };
         raw.photos[0] = { ...raw.photos[0], kind: 'interior', placeIds: ['casa-uranus'] };
-        const manifest = manifestSchema.parse(raw);
+        const parsed = manifestSchema.parse(raw);
+        const manifest = { ...parsed, pois: parsed.pois?.map((poi) => ({ ...poi, featured: true })) };
         const shown = withPlaceMedia(manifest);
 
         expect(shown.poiCategories?.at(-1)).toMatchObject({ id: PLACE_MEDIA_CATEGORY, defaultVisible: false });
@@ -124,6 +125,8 @@ describe('withPlaceMedia (M17 §15)', () => {
             ['casa-uranus', 'media:maps', 'Polygon'],
             ['casa-uranus', 'media:interior', 'Point'],
         ]);
+        // The place is featured once: its copies are not.
+        expect((shown.pois ?? []).filter((poi) => poi.id === 'casa-uranus').map((poi) => poi.featured)).toEqual([true, false, false]);
         expect(withPlaceMedia(shown)).toBe(shown);
     });
 

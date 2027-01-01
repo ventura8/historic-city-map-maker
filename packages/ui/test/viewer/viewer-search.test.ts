@@ -161,6 +161,14 @@ describe('viewer-search', () => {
         expect(unplaced[0]?.center).toBeNull();
     });
 
+    it('happyPath_aPlaceWithMediaIsFoundOnce', () => {
+        const manifest = manifestWithSearchData();
+        const [place] = manifest.pois ?? [];
+        const title = place?.title.ro ?? '';
+        const pois = [...(manifest.pois ?? []), ...(place === undefined ? [] : [{ ...place, category: 'place-media' }])];
+        expect(searchManifest({ ...manifest, pois }, title, 'ro').filter((result) => result.id === place?.id)).toHaveLength(1);
+    });
+
     it('badPath_emptyOrUnmatchedQueryReturnsEmptyList', () => {
         const manifest = manifestWithSearchData();
         expect(searchManifest(manifest, '   ', 'ro')).toEqual([]);
