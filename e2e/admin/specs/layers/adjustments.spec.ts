@@ -265,7 +265,8 @@ test('A linked XYZ layer is previewed on the admin map and saved', { tag: ['@S-A
     await adminMapReady(page);
     await expectColourAt(page, await centre(page), E2E_XYZ_LAYER.colour, 'the linked tiles on the admin map');
 
-    // Published on, Save.
+    // Its licence, without which nothing is published; then Published on, Save.
+    await page.getByLabel(text(lang, 'adminContent.layers.licence'), { exact: true }).selectOption('PD');
     await page.getByRole('switch', { name: text(lang, 'adminContent.layers.publishedSwitch') }).click();
     await saveButton(page, lang).click();
     await expect.poll(async () => (await content.document(`layers/${id}`))?.['published']).toBe(true);

@@ -178,6 +178,8 @@ test(
 
         // A landmark paired 800 m off its place: the checks disagree by far more than the city's 15 m.
         await addPair(page, lang, landmark(0), 800);
+        // Five pairs are one short of an error to be believed: that is asked for first, in place of the limit's line.
+        await addPair(page, lang, landmark(1));
         const warning = page
             .getByRole('alert')
             .filter({ hasText: pattern(georefText(lang, 'adminContent.georef.rmseOver', { threshold: '15' })) });

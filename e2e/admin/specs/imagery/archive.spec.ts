@@ -292,6 +292,10 @@ test(
         const imagery = await readyImagery({ emulators: adminWorld.emulators, api: mockApiRequest, upstream }, owner);
         const layerPath = `cities/${imagery.city}/layers/plan-1911`;
         await seedLayer(imagery.cityWorld, 'plan-1911', NOW, { year: 1911, label: { ro: 'Planul 1911' }, pendingVersion: 'job-waiting' });
+        // The version it waits for exists: a pending id alone, left by a deleted version, does not make a layer busy.
+        const waiting = { layerId: 'plan-1911', origin: 'archive', state: 'processing', year: 1911, label: { ro: 'Planul 1911' } };
+        const source = { kind: 'archive', archiveId: ARCHIVE, seriesId: SID(0), sheetCount: 124 };
+        await imagery.seedVersion('job-waiting', { ...waiting, source }, NOW);
         await seedArchive(imagery, owner);
 
         await page.goto(adminPath(lang, `imagery/archive/${ARCHIVE}`));

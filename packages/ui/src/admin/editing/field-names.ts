@@ -75,8 +75,12 @@ function isNamed(field: string): field is NamedField {
     return NAMED.has(field);
 }
 
+/** Stored names that differ from their catalogue key only in spelling. */
+const SAME_AS: Readonly<Record<string, NamedField>> = { minzoom: 'minZoom', maxzoom: 'maxZoom' };
+
 /** The field's name in `locale` ("Title" for `title`), or the stored name for a field the catalogue does not know. */
-export function fieldName(locale: UiLocale, field: string): string {
+export function fieldName(locale: UiLocale, stored: string): string {
+    const field = SAME_AS[stored] ?? stored;
     if (field === 'dateAsWritten') {
         return contentText(locale, 'adminContent.field.dateText');
     }
