@@ -72,6 +72,13 @@ export class HcmMenu extends LitElement {
         this.style.left = `${String(Math.max(0, Math.min(rect.right - this.offsetWidth, window.innerWidth - this.offsetWidth)))}px`;
     };
 
+    /** Closes the menu once its button is scrolled out of view: the browser hides it there, and an open menu nobody sees would stay. */
+    readonly #watch = new IntersectionObserver((entries) => {
+        if (entries.at(-1)?.isIntersecting === false && this.matches(':popover-open')) {
+            this.hidePopover();
+        }
+    });
+
     override connectedCallback(): void {
         super.connectedCallback();
         this.addEventListener('keydown', this.#navigate);
@@ -90,6 +97,9 @@ export class HcmMenu extends LitElement {
         if (!this.matches(':popover-open')) {
             return;
         }
+        if (this.previousElementSibling) {
+            this.#watch.observe(this.previousElementSibling);
+        }
         if (!CSS.supports('top: anchor(bottom)')) {
             this.#position();
             window.addEventListener('resize', this.#position);
@@ -99,6 +109,7 @@ export class HcmMenu extends LitElement {
     };
 
     #stopPositioning(): void {
+        this.#watch.disconnect();
         window.removeEventListener('resize', this.#position);
         window.removeEventListener('scroll', this.#position, true);
     }

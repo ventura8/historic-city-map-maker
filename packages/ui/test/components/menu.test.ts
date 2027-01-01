@@ -98,4 +98,16 @@ describe('native action menu positioning', () => {
         press(menu, 'Escape');
         expect(menu.matches(':popover-open')).toBe(false);
     });
+
+    it('badPath_itsButtonScrolledOutOfViewClosesIt', async () => {
+        const { box, menu } = await openMenu();
+        box.style.cssText = 'height: 60px; overflow: auto;';
+        box.append(Object.assign(document.createElement('p'), { style: 'height: 900px' }));
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        expect(menu.matches(':popover-open')).toBe(true);
+        box.scrollTop = 500;
+        await vi.waitFor(() => {
+            expect(menu.matches(':popover-open')).toBe(false);
+        });
+    });
 });

@@ -5687,3 +5687,5 @@ popover being its anchor by default; the browser no longer gives a popover that 
 anchored popover always names its anchor, and the tour opens each menu with its checks on (`photos.bulk-more`, `pois.more-actions`).
 With the menu in its place two checks were wrong about it: the Tab round closes a menu, as ARIA's pattern asks, and Esc then had nothing to close
 (the round now opens it again, `restoreMenu`); and a button half under the open menu read as a small target (`underPopup`).
+On a phone the sweep found one more real fault: with the page scrolled, the browser hides a popover whose anchor left the view, and the menu stayed
+open unseen, holding Esc and the first press. `hcm-menu` now closes when its button leaves the view.

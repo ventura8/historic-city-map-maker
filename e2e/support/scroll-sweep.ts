@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { axeRecords, axeViolations, contrastChecks } from './a11y.js';
+import { A11Y_PROBE, rememberFocus, restoreFocus } from './a11y-probe.js';
 import { targetSizeViolations } from './a11y-rules.js';
 import { COLOUR } from './colour.js';
 import { DOM_WALK } from './dom-walk.js';
@@ -27,7 +28,7 @@ import { violationLines, violationShape, type Violation } from './violations.js'
  */
 
 /** The in-page helpers of the sweep: the probes it repeats need the layout probe's (`modalSurfaces`). */
-const SWEEP_HELPERS: readonly PageFunction[] = [...DOM_WALK, ...COLOUR, ...LAYOUT_PROBE, ...SCROLL_PROBE];
+const SWEEP_HELPERS: readonly PageFunction[] = [...DOM_WALK, ...COLOUR, ...LAYOUT_PROBE, ...SCROLL_PROBE, ...A11Y_PROBE];
 
 /** The axe rules that depend on what is in view (an element scrolled away is only "incomplete" for axe). */
 const POSITION_RULES: readonly string[] = ['color-contrast'];
@@ -88,6 +89,8 @@ export async function assertScrolledSound(
 ): Promise<Violation[]> {
     const context: SweepContext = { seen: new Set(known.map(violationShape)), skipRules: options.skipRules ?? [] };
     const found: Violation[] = [];
+    // A menu closes when its button is scrolled out of view: it is opened again once everything is back in place.
+    await callInPage(page, SWEEP_HELPERS, rememberFocus);
     try {
         const swept = await callInPage<ScrollerInfo[]>(page, SWEEP_HELPERS, scrollers);
         // What was swept, in the report (an annotation of the test): a sweep that found nothing still says where it looked.
@@ -101,6 +104,7 @@ export async function assertScrolledSound(
         }
     } finally {
         await callInPage(page, SWEEP_HELPERS, restoreScrollers);
+        await callInPage(page, SWEEP_HELPERS, restoreFocus);
         await settleAnimations(page);
     }
     expect.soft(violationLines(`${state} scrolled through`, found), `${state}: sound wherever it is scrolled`).toEqual([]);
