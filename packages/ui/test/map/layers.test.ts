@@ -272,7 +272,7 @@ describe('photo layers', () => {
 });
 
 describe('POI layers', () => {
-    it('happyPath_nineLayersInTheCategoryColourWithAWhiteCasingUnderLinesAndOutlinesAndClusteredPoints', () => {
+    it('happyPath_elevenLayersInTheCategoryColourWithAWhiteCasingUnderLinesAndOutlinesAndClusteredPoints', () => {
         const layers = poiLayers(POI, 'top');
 
         expect(layers.map((layer) => [layer['id'], layer['type']])).toEqual([
@@ -281,6 +281,8 @@ describe('POI layers', () => {
             ['hcm-poi-cladiri-line', 'line'],
             ['hcm-poi-cladiri-circle', 'circle'],
             ['hcm-poi-cladiri-symbol', 'symbol'],
+            ['hcm-poi-cladiri-circle-featured', 'circle'],
+            ['hcm-poi-cladiri-symbol-featured', 'symbol'],
             ['hcm-poi-cladiri-cluster', 'circle'],
             ['hcm-poi-cladiri-cluster-count', 'symbol'],
             ['hcm-poi-cladiri-label-line', 'symbol'],
@@ -307,15 +309,15 @@ describe('POI layers', () => {
         });
         expect(layers[3]?.['paint']).toMatchObject({ 'circle-color': '#8B5E3C', 'circle-opacity': 0.5, 'circle-stroke-opacity': 0.5 });
         expect(layers[4]?.['layout']).toMatchObject({ 'icon-image': 'hcm-poi-icon-domain_disabled', visibility: 'none' });
-        expect(layers[5]).toMatchObject({ filter: ['has', 'point_count'], paint: { 'circle-color': '#8B5E3C' } });
-        expect(layers[6]?.['layout']).toMatchObject({ 'text-field': ['get', 'point_count_abbreviated'] });
-        expect(layers[7]?.['layout']).toMatchObject({
+        expect(layers[7]).toMatchObject({ filter: ['has', 'point_count'], paint: { 'circle-color': '#8B5E3C' } });
+        expect(layers[8]?.['layout']).toMatchObject({ 'text-field': ['get', 'point_count_abbreviated'] });
+        expect(layers[9]?.['layout']).toMatchObject({
             'symbol-placement': 'line-center',
             'text-field': ['step', ['zoom'], '', POI_LABEL_MIN_ZOOM, ['get', 'title']],
         });
         expect(layers.map((layer) => layer['source'])).toEqual([
             ...Array<string>(3).fill('hcm-source-cladiri'),
-            ...Array<string>(4).fill('hcm-source-cladiri-points'),
+            ...Array<string>(6).fill('hcm-source-cladiri-points'),
             ...Array<string>(2).fill('hcm-source-cladiri'),
         ]);
         expect(layers.every((layer) => layer['slot'] === 'top')).toBe(true);
@@ -402,7 +404,7 @@ describe('OverlayRegistry', () => {
         expect(map.paint.get('hcm-poi-cladiri-fill')?.['fill-opacity']).toBeCloseTo(0.315);
         expect(map.paint.get('hcm-poi-cladiri-casing')?.['line-opacity']).toBeCloseTo(0.81);
         expect(map.paint.get('hcm-poi-cladiri-symbol')).toMatchObject({ 'icon-opacity': 0.9, 'text-opacity': 0.9 });
-        expect(map.callsOf('setPaintProperty')).toHaveLength(before + 15);
+        expect(map.callsOf('setPaintProperty')).toHaveLength(before + 19);
         expect(registry.get('cladiri')?.opacity).toBeCloseTo(0.9);
     });
 
@@ -427,7 +429,7 @@ describe('OverlayRegistry', () => {
         expect(registry.setVisibility('cladiri', true)).toBe(true);
         expect(registry.setVisibility('cladiri', true)).toBe(false);
 
-        expect(map.callsOf('setLayoutProperty')).toHaveLength(9);
+        expect(map.callsOf('setLayoutProperty')).toHaveLength(11);
         expect(map.layout.get('hcm-poi-cladiri-label-area')).toMatchObject({ visibility: 'visible' });
         expect(visibilityValue(false)).toBe('none');
     });
@@ -444,6 +446,8 @@ describe('OverlayRegistry', () => {
             'hcm-poi-cladiri-label-line',
             'hcm-poi-cladiri-cluster-count',
             'hcm-poi-cladiri-cluster',
+            'hcm-poi-cladiri-symbol-featured',
+            'hcm-poi-cladiri-circle-featured',
             'hcm-poi-cladiri-symbol',
             'hcm-poi-cladiri-circle',
             'hcm-poi-cladiri-line',

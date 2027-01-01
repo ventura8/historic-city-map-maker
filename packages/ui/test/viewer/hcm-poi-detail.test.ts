@@ -257,6 +257,30 @@ describe('<hcm-poi-detail> media (M17 §12)', () => {
         expect(shadowQueryAll(element, '.thumbs button')).toHaveLength(1);
     });
 
+    it('happyPath_aMapPictureIsListedUnderMapsWithItsYearsAndOpensFullSize @S-V80-HAPPY-PLACE-PICTURE', async () => {
+        const place = poi('casa-uranus');
+        const [first] = MANIFEST.photos;
+        if (first === undefined) {
+            throw new Error('fixture');
+        }
+        const scan = { ...first, kind: 'map' as const, placeIds: [place.id], title: { ro: 'Plan' } };
+        const element = await detail({
+            poi: { ...place, photoIds: [] },
+            photos: [
+                { ...scan, id: 'plan-1844', year: 1844, yearEnd: 1846 },
+                { ...scan, id: 'plan-undated', year: undefined, yearEnd: undefined },
+            ],
+            locale: 'en',
+        });
+
+        expect(segmentLabels(element, '.kinds')).toEqual(['Maps']);
+        const buttons = shadowQueryAll(element, '.maps button');
+        expect(buttons.map((button) => button.textContent.trim())).toEqual(['Plan · 1844–1846', 'Plan']);
+        const events = recordEvents(element, 'hcm-photo-select');
+        (buttons[0] as HTMLButtonElement).click();
+        expect(events).toEqual([{ type: 'hcm-photo-select', detail: { photoId: 'plan-1844' } }]);
+    });
+
     it('opens the linked plan tab and floor with the saved opacity', async () => {
         const place = poi('casa-uranus');
         const [area, floor] = MANIFEST.layers;

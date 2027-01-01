@@ -26,6 +26,7 @@ import {
     type Poi,
     type PoiCategory,
     type Story,
+    type UnplacedPhoto,
 } from '@hcm/shared';
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 
@@ -168,7 +169,7 @@ export class HcmPhotoSheet extends LitElement {
     /** M27: the manifest's layers (a place's `sourceLayer` is named from them). */
     declare layers: readonly Layer[];
     /** Every manifest photo (a POI's linked thumbnails are looked up here). */
-    declare photos: readonly Photo[];
+    declare photos: readonly (Photo | UnplacedPhoto)[];
     /** M17 §13: the places a place's facts name. */
     declare pois: readonly Poi[];
     declare locale: ViewerLocale;

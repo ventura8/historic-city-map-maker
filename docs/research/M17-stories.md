@@ -201,6 +201,9 @@ Parcul Carol), **aerial** photos, **exterior** (street) photos and **interior** 
   Exterior / Interior; `poi.media.*` in the 16 catalogues). A photo opens the photo sheet; a map fires `hcm-layer-show`, which
   shows the plan over the current year and fits its bounds. The card controls its opacity. Closing the card hides the plan. The photo list gets an
   Interior filter when a photo is interior.
+- **Map pictures** (the owner, 2027-01-01): a scan of kind `map` naming the place that is not on the map as a layer (`PlaceMedia.pictures`)
+  is listed under Maps with its small picture, title and years, city-map crops included. It fires `hcm-photo-select`, opens full size, and
+  closing it returns to the place. One whose `layerId` is a map already listed is left out.
 - **The admin**: the photo editor's kind (Street, Aerial, Interior) and **Places** (`placeLinksField`,
   `packages/ui/src/admin/editing/place-links.ts`; the places read once, `readPlacePicks`); the layer editor's **Belongs to place** under
   Display; the place editor's photos move up and down. The legacy bundle importer copies `kind` and `placeIds`; the GeoJSON place

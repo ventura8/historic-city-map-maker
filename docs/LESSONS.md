@@ -5649,3 +5649,12 @@ The 1:500 plan's `pyramid` step (2,048,860 tiles, 7.0 GB, zoom 21) ran 2 h 56 mi
 when it starts, and the governor's share is small while the computer is busy. A few minutes more would have thrown the whole night away, and the
 time check comes only after the upload. The step now has 6 h. The rule: when a step ends close to its limit, raise the limit before the next,
 larger run.
+
+### 935. Ten scanned maps named a place, and no page listed them
+
+A map picture of a featured place leaves the timeline's date menu, because the place shows it. But `placeMedia` listed only layers under Maps
+and sorted photos by kind without `map`, and the sheet was given the placed photos alone, so Cișmigiu, Parcul Carol, Hala Matache and Hotelul
+Dunărea had ten pictures that only a direct link opened. `ENGINE_API.md` said they "stay in the gallery", which filters them out too. Hala
+Matache also looked like no featured place: six photos lie at its coordinates, and the photo markers, drawn over every pin, hid it and took
+its clicks. Map pictures are now listed under Maps, and a featured place's pin is drawn over the photos. The rule: when one list leaves an item
+out because another shows it, a test opens the other list and finds the item there.

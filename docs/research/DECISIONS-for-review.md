@@ -7599,3 +7599,10 @@ The owner wants every map at its scan's full resolution, and size limits raised 
 - `TILE_BYTES["lineart"]`: 9,000 to 2,500 (above the measured mean, for denser plans).
 - `ARCHIVE_SERIES_MAX_BYTES`: 2 GB to 6 GB, the least that lets the 1:500 plans (about 5.1 GB estimated at zoom 21) keep their detail. Grey and colour estimates are unchanged; they gain up to one or two zooms where the scan has them.
 - Cost: storage only, about 0.02 USD a GB a month past the bucket's free 5 GB; the viewer still reads single tiles by range. A static export stays under its own 2 GB (`EXPORT_LIMITS.maxBytes`): a city with larger maps is told that its export is too large, as before.
+
+## 282. A place's map pictures on its page, a featured pin over the photos (the owner, 2027-01-01) — APPLIED
+
+"All of them. Including Dunărea. Also hala Matache should be a featured place." All ten map pictures naming a featured place are listed on its
+page under Maps, the crops of city maps (Cișmigiu, Hala Matache) and the two Hotelul Dunărea plans included; for these pictures this replaces the earlier
+rule that city maps are never a place's media. Hala Matache was featured already by its facts; its pin was under the photos taken at it, so a featured pin is now
+drawn over the photo markers. The photos it covers stay one click away on the place's page when they name the place.

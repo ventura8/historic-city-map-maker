@@ -4331,6 +4331,28 @@
             "notes": "Test: e2e/specs/viewer/featured-sites.spec.ts."
         },
         {
+            "id": "S-V24-HAPPY-FEATURED-OVER-PHOTO",
+            "behaviour": "V24",
+            "area": "viewer",
+            "path": "happy",
+            "title": "A featured place opens from its pin under a photo taken at it",
+            "asserts": "a photo at a featured place's coordinates -> a click on the point opens the place",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "2027-01-01, the owner's request. Tests: e2e/specs/viewer/place-pictures.spec.ts; packages/ui/test/map/mapbox-adapter.test.ts."
+        },
+        {
+            "id": "S-V24-BAD-ORDINARY-UNDER-PHOTO",
+            "behaviour": "V24",
+            "area": "viewer",
+            "path": "bad",
+            "title": "An ordinary place stays under a photo at its coordinates",
+            "asserts": "the same place not featured -> the click opens the photo, no place opens",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "2027-01-01, the owner's request. Tests: e2e/specs/viewer/place-pictures.spec.ts."
+        },
+        {
             "id": "S-V24-BAD-NO-FEATURED",
             "behaviour": "V24",
             "area": "viewer",
@@ -27885,6 +27907,28 @@
             "tier": "functions",
             "status": "exists",
             "notes": "Tests: packages/ui/test/viewer/hcm-poi-detail.test.ts, packages/ui/test/viewer/hcm-map-viewer.test.ts, packages/ui/test/viewer/hcm-photo-list.test.ts, packages/shared/test/overlays/place-media.test.ts, functions/test/publish/assemble.test.ts. docs/research/M17-stories.md §12."
+        },
+        {
+            "id": "S-V80-HAPPY-PLACE-PICTURE",
+            "behaviour": "V80",
+            "area": "viewer",
+            "path": "happy",
+            "title": "A place's page lists its scanned maps and opens one full size",
+            "asserts": "a map picture naming the place -> listed under Maps with its year; pressing it opens the full-size view and the link's photo=; closing it returns to the place's page",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "2027-01-01, the owner's request. Tests: e2e/specs/viewer/place-pictures.spec.ts; packages/shared/test/overlays/place-media.test.ts, packages/ui/test/viewer/hcm-poi-detail.test.ts, packages/engine/test/core/store-linked-picture.test.ts."
+        },
+        {
+            "id": "S-V80-BAD-PICTURE-ELSEWHERE",
+            "behaviour": "V80",
+            "area": "viewer",
+            "path": "bad",
+            "title": "Another place's scanned map is not listed, and one opened from elsewhere closes to the map",
+            "asserts": "a map picture naming another place is not under Maps; opened from outside its place's page, closing it shows no place",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "2027-01-01, the owner's request. Tests: e2e/specs/viewer/place-pictures.spec.ts; packages/engine/test/core/store-linked-picture.test.ts."
         },
         {
             "id": "S-V80-BAD-NO-MEDIA",

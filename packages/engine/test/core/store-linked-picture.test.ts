@@ -9,6 +9,37 @@ function withPicture(layerId: string): unknown {
     return { ...manifest(), unplaced: [{ ...picture, layerId }] };
 }
 
+function withPlacePicture(): { readonly data: unknown; readonly placeId: string } {
+    const base = manifest() as { pois?: { id: string }[] };
+    const placeId = base.pois?.[0]?.id ?? '';
+    const picture = { ...omit(photo(), 'location', 'bearing', 'fov'), id: 'plan', kind: 'map', year: 1906, credit: 'Arhiva' };
+    return { data: { ...base, unplaced: [{ ...picture, placeIds: [placeId] }] }, placeId };
+}
+
+describe("a map picture of a place, opened from the place's page", () => {
+    it('happyPath_closingItReturnsToThePlace @S-V80-HAPPY-PLACE-PICTURE', async () => {
+        const { data, placeId } = withPlacePicture();
+        const { store } = await loaded({ manifest: data });
+        store.openPoi(placeId);
+
+        store.openPhoto('plan');
+        expect(store.getState()).toMatchObject({ selectedPhotoId: 'plan', selectedPoiId: placeId, sheet: 'poi', lightbox: true });
+
+        store.setLightbox(false);
+        expect(store.getState()).toMatchObject({ selectedPhotoId: null, selectedPoiId: placeId, sheet: 'poi', lightbox: false });
+    });
+
+    it('badPath_openedFromElsewhereItClosesToTheMap @S-V80-BAD-PICTURE-ELSEWHERE', async () => {
+        const { store } = await loaded({ manifest: withPlacePicture().data });
+
+        store.openPhoto('plan');
+        expect(store.getState()).toMatchObject({ selectedPhotoId: 'plan', selectedPoiId: null, sheet: 'none', lightbox: true });
+
+        store.setLightbox(false);
+        expect(store.getState()).toMatchObject({ selectedPhotoId: null, sheet: 'none', lightbox: false });
+    });
+});
+
 describe('a map picture shown on the map as a layer', () => {
     it('happyPath_openingTheLinkedPictureOpensItsLayer @S-A241-HAPPY-PICTURE-LAYER', async () => {
         const { store } = await loaded({ manifest: withPicture('kh9-1980') });

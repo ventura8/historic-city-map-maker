@@ -5,7 +5,7 @@
  * `boot.ts`. Every action ignores what it cannot apply (an unknown id, a call before the manifest) instead of throwing.
  */
 import { clamp, encodeHash, linkedPictureLayer, mapPictures } from '@hcm/shared';
-import type { DecodedHash, LngLat, MapView, MessageKey, PhotoView, ViewerLocale } from '@hcm/shared';
+import type { DecodedHash, LngLat, MapView, MessageKey, PhotoView, UnplacedPhoto, ViewerLocale } from '@hcm/shared';
 import { Listeners, type CameraOffset, type Unsubscribe } from '@hcm/ui/map';
 
 import type { Measurement } from '../telemetry/telemetry-port.js';
@@ -43,9 +43,20 @@ export type { ViewerDeps, ViewerLocation } from './deps.js';
 export type { SheetName, ThemeMode, ViewerError, ViewerState, ViewerStatus } from './state.js';
 export { PHOTO_YEAR_WINDOW } from './timeline.js';
 
-/** Closing a lightbox that has no sheet behind it: a map picture's, which closes the picture. */
+function mapPicture(state: ViewerState, photoId: string | null): UnplacedPhoto | undefined {
+    return mapPictures(state.manifest).find((photo) => photo.id === photoId);
+}
+
+/** Closing a lightbox with no photo sheet behind it: a map picture's, which closes the picture. */
 function closesMapPicture(state: ViewerState, open: boolean): boolean {
-    return !open && state.sheet === 'none' && state.lightbox;
+    return !open && state.lightbox && (state.sheet === 'none' || mapPicture(state, state.selectedPhotoId) !== undefined);
+}
+
+/** A map picture in the lightbox; opened from its place's sheet, the sheet stays under it and closing it returns there. */
+function withMapPicture(state: ViewerState, picture: UnplacedPhoto): ViewerState {
+    const place = state.sheet === 'poi' && picture.placeIds?.includes(state.selectedPoiId ?? '') === true;
+    const behind = place ? {} : { selectedPoiId: null, sheet: 'none' as const };
+    return { ...state, ...behind, selectedPhotoId: picture.id, photoVersion: null, lightbox: true };
 }
 
 function lightboxed(state: ViewerState, open: boolean): ViewerState {
@@ -151,10 +162,11 @@ class Store extends LayerActions implements ViewerStore, BootHost, CompareDriver
         }
         this.#unmark();
         const state = this.#state;
+        const picture = mapPicture(state, photoId);
         if (photoId === null) {
             this.set({ ...state, selectedPhotoId: null, lightbox: false, sheet: sheetAfterClosing(state.sheet, 'photo') });
-        } else if (mapPictures(state.manifest).some((photo) => photo.id === photoId)) {
-            this.set({ ...state, selectedPhotoId: photoId, selectedPoiId: null, photoVersion: null, lightbox: true, sheet: 'none' });
+        } else if (picture !== undefined) {
+            this.set(withMapPicture(state, picture));
         } else if (!this.#openPlacedPhoto(photoId)) {
             return;
         }

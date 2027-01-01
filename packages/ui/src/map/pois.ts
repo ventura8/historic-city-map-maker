@@ -1,7 +1,7 @@
 /**
- * A POI category on the Mapbox map (PLAN Addendum 3): two GeoJSON sources and nine layers, bottom first: polygon fills,
+ * A POI category on the Mapbox map (PLAN Addendum 3): two GeoJSON sources and eleven layers, bottom first: polygon fills,
  * a white casing under every line and area outline, the line and outline strokes in the category colour, point discs,
- * point icons (labelled from zoom 16), cluster discs and their counts, and the labels of lines and areas from zoom 16. The casing keeps a line legible on
+ * point icons (labelled from zoom 16), the same two for featured places (drawn over the photo markers, `isFeaturedPoiLayer`), cluster discs and their counts, and the labels of lines and areas from zoom 16. The casing keeps a line legible on
  * a satellite photo, where a thin stroke in the category colour almost disappeared (the live manual test of 2026-11-01,
  * finding 36): the category colour is dark by rule (the white glyph reads on it at 3:1), so the stroke stands on the white
  * band on any basemap. Every layer's opacity scales with the overlay's (`layerOpacityPaint`): at 0 the casing goes too.
@@ -23,7 +23,9 @@ export const POI_LABEL_MIN_ZOOM = 16;
 const POI_CLUSTER_MAX_ZOOM = 15;
 const POI_CLUSTER_RADIUS = 40;
 const CLUSTERED = ['has', 'point_count'];
-const SINGLE = ['!', CLUSTERED];
+const IS_FEATURED = ['==', ['get', 'featured'], true];
+const SINGLE = ['all', ['!', CLUSTERED], ['!', IS_FEATURED]];
+const SINGLE_FEATURED = ['all', ['!', CLUSTERED], IS_FEATURED];
 
 const POI_LAYER_PREFIX = 'hcm-poi-';
 
@@ -67,6 +69,38 @@ export const POI_CASING_WIDTH = byZoom([12, 6], [16, 10], [20, 14]);
 
 const LINE_LAYOUT: Style = { 'line-cap': 'round', 'line-join': 'round' };
 
+/** The disc of a single point. */
+function discStyle(spec: VectorOverlaySpec, filter: unknown): PoiStyle {
+    return {
+        filter,
+        layout: {},
+        paint: {
+            'circle-color': spec.color,
+            'circle-radius': 13,
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 2,
+            'circle-emissive-strength': 1,
+        },
+    };
+}
+
+/** The icon and label of a single point. */
+function iconStyle(spec: VectorOverlaySpec, filter: unknown): PoiStyle {
+    return {
+        filter,
+        layout: {
+            ...LABEL_LAYOUT,
+            'icon-image': poiIconId(spec.icon),
+            'icon-allow-overlap': true,
+            'text-offset': [0, 1.6],
+            'text-anchor': 'top',
+        },
+        paint: LABEL_PAINT,
+    };
+}
+
+const FEATURED_SUFFIX = '-featured';
+
 const POI_LAYER_KINDS: readonly PoiLayerKind[] = [
     {
         suffix: 'fill',
@@ -94,40 +128,10 @@ const POI_LAYER_KINDS: readonly PoiLayerKind[] = [
             paint: { 'line-color': spec.color, 'line-width': POI_LINE_WIDTH, 'line-emissive-strength': 1 },
         }),
     },
-    {
-        suffix: 'circle',
-        type: 'circle',
-        points: true,
-        base: {},
-        style: (spec) => ({
-            filter: SINGLE,
-            layout: {},
-            paint: {
-                'circle-color': spec.color,
-                'circle-radius': 13,
-                'circle-stroke-color': '#ffffff',
-                'circle-stroke-width': 2,
-                'circle-emissive-strength': 1,
-            },
-        }),
-    },
-    {
-        suffix: 'symbol',
-        type: 'symbol',
-        points: true,
-        base: {},
-        style: (spec) => ({
-            filter: SINGLE,
-            layout: {
-                ...LABEL_LAYOUT,
-                'icon-image': poiIconId(spec.icon),
-                'icon-allow-overlap': true,
-                'text-offset': [0, 1.6],
-                'text-anchor': 'top',
-            },
-            paint: LABEL_PAINT,
-        }),
-    },
+    { suffix: 'circle', type: 'circle', points: true, base: {}, style: (spec) => discStyle(spec, SINGLE) },
+    { suffix: 'symbol', type: 'symbol', points: true, base: {}, style: (spec) => iconStyle(spec, SINGLE) },
+    { suffix: `circle${FEATURED_SUFFIX}`, type: 'circle', points: true, base: {}, style: (spec) => discStyle(spec, SINGLE_FEATURED) },
+    { suffix: `symbol${FEATURED_SUFFIX}`, type: 'symbol', points: true, base: {}, style: (spec) => iconStyle(spec, SINGLE_FEATURED) },
     {
         suffix: 'cluster',
         type: 'circle',
@@ -187,6 +191,14 @@ export function isPoiLayer(id: string): boolean {
     return id.startsWith(POI_LAYER_PREFIX);
 }
 
+/**
+ * True for the layers of a category's featured places. They go over the photo markers: a photo taken at the place has
+ * its coordinates, hid its pin and took its clicks (Hala Matache, 2027-01-01). The photo stays on the place's page.
+ */
+export function isFeaturedPoiLayer(id: string): boolean {
+    return isPoiLayer(id) && id.endsWith(FEATURED_SUFFIX);
+}
+
 /** The clustered points' source of a category. */
 export function poiPointsSourceId(id: string): string {
     return `${overlaySourceId(id)}-points`;
@@ -233,7 +245,7 @@ export function poiSources(spec: VectorOverlaySpec): readonly (readonly [string,
     ];
 }
 
-/** The nine Mapbox layers of a category, bottom first, at its visibility and opacity. */
+/** The eleven Mapbox layers of a category, bottom first, at its visibility and opacity. */
 export function poiLayers(spec: VectorOverlaySpec, slot: MapSlot): readonly Style[] {
     return POI_LAYER_KINDS.map((kind) => {
         const style = kind.style(spec);

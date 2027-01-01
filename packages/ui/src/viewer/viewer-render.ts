@@ -302,7 +302,7 @@ function photoSheet(view: ViewerView, ready: Ready, placement: Placement, handle
         @hcm-overlay-visibility=${handlers.onOverlayVisibility}
         @hcm-overlay-opacity=${handlers.onOverlayOpacity}
         .layers=${ready.manifest.layers}
-        .photos=${ready.manifest.photos}
+        .photos=${[...ready.manifest.photos, ...mapPictures(ready.manifest)]}
         .locale=${view.locale}
         .mode=${placement.mode}
         .open=${placement.open}

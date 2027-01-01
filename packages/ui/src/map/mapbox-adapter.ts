@@ -43,7 +43,7 @@ import {
     splitPhotoData,
 } from './photos.js';
 import { attachPointer, type Selection } from './pointer.js';
-import { poiData, poiEntry, poiLayers, poiPointData, poiPointsSourceId, poiSources } from './pois.js';
+import { isFeaturedPoiLayer, poiData, poiEntry, poiLayers, poiPointData, poiPointsSourceId, poiSources } from './pois.js';
 import { overlaySourceId, rasterBeforeId, rasterEntry, rasterLayer, rasterLayerId, rasterSource } from './rasters.js';
 
 /** The slot of the photo markers and cones: above the POI labels of the basemap. */
@@ -309,10 +309,11 @@ class MapboxPort implements MapPort {
         for (const [id, source] of poiSources(spec)) {
             session.map.addSource(id, source);
         }
-        // In the photos' slot the POIs go below the photo markers and cones, which stay the topmost thing to click.
+        // In the photos' slot the POIs go below the photo markers and cones, which stay the topmost
+        // thing to click, but for the featured places' pins.
         const beforeId = slot === PHOTO_SLOT ? PHOTO_AREA_FILL_LAYER : undefined;
         for (const layer of poiLayers(spec, slot)) {
-            session.map.addLayer(layer, beforeId);
+            session.map.addLayer(layer, isFeaturedPoiLayer(String(layer['id'])) ? undefined : beforeId);
         }
         session.registry.set(spec.id, poiEntry(spec));
     }

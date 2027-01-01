@@ -31,6 +31,19 @@ describe('placeMedia', () => {
         expect(placeMediaKinds(media)).toEqual(['maps', 'aerial', 'ground', 'interior']);
     });
 
+    it('happyPath_mapPicturesOfAPlaceAreListedWithItsMapsNewestFirst @S-V80-HAPPY-PLACE-PICTURE', () => {
+        const linked = { ...photo('linked', 'map', 1850, ['p']), layerId: 'plan' } as Photo;
+        const pictures = [photo('old', 'map', 1844, ['p']), photo('new', 'map', 1911, ['p']), photo('other', 'map', 1900, ['q']), linked];
+        const media = placeMedia({ id: 'p' }, { layers: [], photos: pictures });
+        expect(media.pictures.map((item) => item.id)).toEqual(['new', 'linked', 'old']);
+        expect(placeMediaKinds(media)).toEqual(['maps']);
+
+        // A picture whose own layer the page lists already is not listed twice.
+        const both = placeMedia({ id: 'p' }, { layers: [layer('plan', 1850, ['p'])], photos: pictures });
+        expect(both.maps.map((item) => item.id)).toEqual(['plan']);
+        expect(both.pictures.map((item) => item.id)).toEqual(['new', 'old']);
+    });
+
     it('badPath_unknownIdsAndUndatedItemsDoNotBreakTheList', () => {
         const undated = { ...photo('undated', undefined, 1900, ['p']), year: undefined } as Photo;
         const media = placeMedia(

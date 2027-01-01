@@ -287,6 +287,18 @@ describe('Mapbox adapter: overlays', () => {
         expect(map.images.has('hcm-poi-icon-church')).toBe(true);
     });
 
+    it('happyPath_featuredPinsGoOverThePhotoMarkersAndOrdinaryOnesUnder @S-V24-HAPPY-FEATURED-OVER-PHOTO', async () => {
+        const { port, map } = await mounted();
+
+        port.addVectorOverlay(POI, 'top');
+
+        const at = (id: string): number => map.layerOrder.indexOf(id);
+        expect(at('hcm-poi-cladiri-circle-featured')).toBeGreaterThan(at('hcm-photos-marker'));
+        expect(at('hcm-poi-cladiri-symbol-featured')).toBeGreaterThan(at('hcm-poi-cladiri-circle-featured'));
+        expect(at('hcm-poi-cladiri-symbol')).toBeLessThan(at('hcm-photos-area-fill'));
+        expect(at('hcm-poi-cladiri-cluster')).toBeLessThan(at('hcm-photos-area-fill'));
+    });
+
     it('happyPath_aNewColourRedrawsTheCategory', async () => {
         const { port, map } = await mounted();
         port.addVectorOverlay(POI, 'top');

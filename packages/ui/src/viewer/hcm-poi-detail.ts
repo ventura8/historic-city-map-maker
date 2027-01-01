@@ -5,7 +5,8 @@
  * (`docs/research/M27-lost-streets.md`): its sources, as text: the historical layer it was traced on (`sourceLayer`, looked
  * up in `layers`; an unknown id says nothing) and the credit of its category's data (`attribution`). M17 §12
  * (`docs/research/M17-stories.md`): its Media, one chip per kind that has any (Maps, Aerial, Exterior, Interior, from
- * `placeMedia`); a photo's thumbnail fires `hcm-photo-select`, a map's button `hcm-layer-show` (switch it on and fit it).
+ * `placeMedia`); a photo's thumbnail fires `hcm-photo-select`, a map's button `hcm-layer-show` (switch it on and fit it),
+ * and a map picture's button (a scan that is not on the map) `hcm-photo-select`, which opens it full size.
  */
 import {
     DEFAULT_LOCALE,
@@ -160,6 +161,15 @@ export class HcmPoiDetail extends LitElement {
                 cursor: pointer;
             }
 
+            .maps img {
+                flex: none;
+                inline-size: 40px;
+                block-size: 40px;
+                margin-block: 4px;
+                object-fit: cover;
+                border-radius: var(--md-sys-shape-corner-small);
+            }
+
             .thumbs img {
                 display: block;
                 inline-size: 100%;
@@ -180,8 +190,8 @@ export class HcmPoiDetail extends LitElement {
     declare planOpacity: number;
     /** M27: the manifest's layers, where `sourceLayer` is looked up. */
     declare layers: readonly Layer[];
-    /** The manifest's photos; the POI's `photoIds` are looked up here (unknown ids are skipped). */
-    declare photos: readonly Photo[];
+    /** The manifest's photos and map pictures; the POI's `photoIds` are looked up here (unknown ids are skipped). */
+    declare photos: readonly (Photo | UnplacedPhoto)[];
     /** M17 §13: the manifest's places, where the facts' related places are looked up. */
     declare pois: readonly Poi[];
     declare locale: ViewerLocale;
@@ -345,7 +355,7 @@ export class HcmPoiDetail extends LitElement {
         }
         if (kind === 'maps') {
             return html`<ul class="maps">
-                ${media.maps.map((layer) => this.#map(layer))}
+                ${media.maps.map((layer) => this.#map(layer))} ${media.pictures.map((photo) => this.#picture(photo))}
             </ul>`;
         }
         return html`<ul class="thumbs">
@@ -369,7 +379,18 @@ export class HcmPoiDetail extends LitElement {
         </li>`;
     }
 
+    /** A scanned map of the place that is not on the map: its small picture, title and years. */
+    #picture(photo: Photo | UnplacedPhoto): TemplateResult {
+        const years = [photo.year, photo.yearEnd].filter((year) => year !== undefined).join('–');
+        const title = localizedText(photo.title, this.locale);
+        return this.#photoButton(photo, html`<span>${[title, years].filter((part) => part !== '').join(' · ')}</span>`);
+    }
+
     #thumb(photo: Photo | UnplacedPhoto): TemplateResult {
+        return this.#photoButton(photo, EMPTY);
+    }
+
+    #photoButton(photo: Photo | UnplacedPhoto, text: TemplateResult): TemplateResult {
         const title = localizedText(photo.title, this.locale);
         const src = resolveAssetUrl(photo.image.thumb, this.manifestUrl, document.baseURI) ?? '';
         const select = (): void => {
@@ -377,7 +398,7 @@ export class HcmPoiDetail extends LitElement {
         };
         return html`<li>
             <button type="button" aria-label=${translate(this.locale, 'poi.openPhoto', { title })} @click=${select}>
-                <img src=${src} alt="" loading="lazy" decoding="async" />
+                <img src=${src} alt="" loading="lazy" decoding="async" />${text}
             </button>
         </li>`;
     }

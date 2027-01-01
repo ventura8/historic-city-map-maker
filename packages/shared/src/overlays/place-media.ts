@@ -1,7 +1,8 @@
 /**
  * A place's media (`docs/research/M17-stories.md` §12, the owner 2026-11-22): what the place's sheet lists under Media,
  * sorted by kind. `maps` are the small-area map layers that name the place in `placeIds` (the 1906 exhibition plan of
- * Parcul Carol); `aerial`, `ground` and `interior` are photos of that kind. A photo is the place's when the place lists it
+ * Parcul Carol); `pictures` are the map pictures naming it, scans that are not on the map and open full size (the owner,
+ * 2027-01-01), listed with the maps; `aerial`, `ground` and `interior` are photos of that kind. A photo is the place's when the place lists it
  * in `photoIds` (in that order, which the place editor sets) or when the photo names the place in `placeIds` (after them,
  * by year, then id). Unknown ids are skipped; nothing here reads more than the manifest.
  */
@@ -26,6 +27,8 @@ export interface PlanLevel {
 export interface PlaceMedia {
     /** Maps of the place without a level (plans of the area, the 1906 exhibition plan). */
     readonly maps: readonly Layer[];
+    /** Map pictures of the place (`kind: 'map'`), shown with the maps; not one whose own layer is already in `maps`. */
+    readonly pictures: readonly (Photo | UnplacedPhoto)[];
     /** M17 §14: the building's plans by level, lowest first. */
     readonly plans: readonly PlanLevel[];
     readonly aerial: readonly (Photo | UnplacedPhoto)[];
@@ -70,6 +73,12 @@ function planLevels(layers: readonly Layer[], interior: readonly (Photo | Unplac
         .toSorted((a, b) => a.order - b.order);
 }
 
+/** The map pictures among a place's `photos` that are not one of its `layers` already. */
+function placePictures(photos: readonly (Photo | UnplacedPhoto)[], layers: readonly Layer[]): (Photo | UnplacedPhoto)[] {
+    const shown = new Set(layers.map((layer) => layer.id));
+    return photos.filter((photo) => photo.kind === 'map' && !('layerId' in photo && shown.has(photo.layerId ?? '')));
+}
+
 /** The media of `poi` in `source`, by kind; every list may be empty. */
 export function placeMedia(poi: Pick<Poi, 'id' | 'photoIds'>, source: MediaSource): PlaceMedia {
     const photos = placePhotos(poi, source.photos);
@@ -77,6 +86,7 @@ export function placeMedia(poi: Pick<Poi, 'id' | 'photoIds'>, source: MediaSourc
     const layers = source.layers.filter((layer) => names(layer, poi.id)).toSorted(compareNewestFirst);
     return {
         maps: layers.filter((layer) => layer.level === undefined),
+        pictures: placePictures(photos, layers),
         plans: planLevels(layers, ofKind('interior')),
         aerial: ofKind('aerial'),
         ground: ofKind('ground'),
@@ -86,7 +96,7 @@ export function placeMedia(poi: Pick<Poi, 'id' | 'photoIds'>, source: MediaSourc
 
 /** The kinds that have at least one item, in the sheet's order. */
 export function placeMediaKinds(media: PlaceMedia): PlaceMediaKind[] {
-    return PLACE_MEDIA_KINDS.filter((kind) => media[kind].length > 0);
+    return PLACE_MEDIA_KINDS.filter((kind) => media[kind].length > 0 || (kind === 'maps' && media.pictures.length > 0));
 }
 
 /** M17 §15: the Layers panel's "Place media" category, off at first, one sub-group per kind of media. */
