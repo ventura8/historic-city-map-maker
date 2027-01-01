@@ -6,6 +6,7 @@
 import {
     DEFAULT_POI_ICON,
     geometryPositions,
+    isFeaturedPoi,
     localized,
     translate,
     type Geometry,
@@ -199,11 +200,29 @@ function flyToResult(store: ViewerStorePort, center: LngLat): void {
     store.flyTo({ ...state.view, center, zoom });
 }
 
-function openPoiResult(store: ViewerStorePort, result: SearchResult): void {
-    if (result.categoryId !== undefined) {
-        store.toggleOverlay(result.categoryId, true);
+/** Shows the pin of a place: with the featured places when it is one (they have their own pins), else with its category. */
+function showPin(store: ViewerStorePort, poi: Pick<Poi, 'featured' | 'facts'>, categoryId: string | undefined): void {
+    if (isFeaturedPoi(poi)) {
+        store.setFeaturedSites(true);
+    } else if (categoryId !== undefined) {
+        store.toggleOverlay(categoryId, true);
     }
+}
+
+function openPoiResult(store: ViewerStorePort, result: SearchResult): void {
+    const poi = store.getState().manifest?.pois?.find((candidate) => candidate.id === result.id);
+    showPin(store, poi ?? {}, result.categoryId);
     store.openPoi(result.id);
+}
+
+/** Flies the map to the place `poiId`, shows its pin and opens its page; nothing when the city has no such place. */
+export function showPlace(store: ViewerStorePort, poiId: string): void {
+    const poi = store.getState().manifest?.pois?.find((candidate) => candidate.id === poiId);
+    if (poi !== undefined) {
+        flyToResult(store, geometryCenter(poi.geometry));
+        showPin(store, poi, poi.category);
+        store.openPoi(poiId);
+    }
 }
 
 /** Flies the map to `result` (when it has coordinates) and opens its detail sheet. */

@@ -55,6 +55,30 @@ describe('the viewer handlers', () => {
         expect(store.callsOf('toggleOverlayGroup')).toEqual([['pois-evenimente', 'concerts', false]]);
     });
 
+    it('happyPath_aFeaturedPlaceOfTheListIsFlownToShownAndOpened', () => {
+        const manifest = testManifest();
+        const pois = (manifest.pois ?? []).map((poi, index) => ({ ...poi, featured: index === 0 }));
+        const [featured, ordinary] = pois;
+        const store = new FakeStore(readyState({ ...manifest, pois }));
+        const handlers = createHandlers(host(store));
+
+        handlers.onFeaturedSites(detail({ checked: false }));
+        handlers.onFeaturedOpen(detail({ poiId: featured?.id ?? '' }));
+        expect(store.callsOf('flyTo')).toHaveLength(1);
+        expect(store.getState().featuredSites).toBe(true);
+        expect(store.callsOf('toggleOverlay')).toEqual([]);
+
+        handlers.onFeaturedOpen(detail({ poiId: ordinary?.id ?? '' }));
+        expect(store.callsOf('toggleOverlay')).toEqual([[ordinary?.category, true]]);
+        expect(store.callsOf('openPoi')).toEqual([[featured?.id], [ordinary?.id]]);
+    });
+
+    it('badPath_aPlaceTheCityNoLongerHasOpensNothing', () => {
+        const store = new FakeStore(readyState());
+        createHandlers(host(store)).onFeaturedOpen(detail({ poiId: 'gone' }));
+        expect(store.calls).toEqual([]);
+    });
+
     it('happyPath_aPlaceOfTodayPickedFromTheSearchIsMarkedOnTheMap', () => {
         const store = new FakeStore(readyState());
         const markPlace = vi.fn();

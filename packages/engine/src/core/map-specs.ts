@@ -164,8 +164,22 @@ function poiSpec(category: PoiCategory, pois: readonly Poi[], overlay: Overlay |
     };
 }
 
+/** The featured places' own overlay, and its pin: one look for all, whatever their category's icon and colour. */
+export const FEATURED_OVERLAY_ID = 'featured-sites';
+const FEATURED_PIN = { icon: 'account_balance', color: '#8b5e3c', clustered: false } as const;
+
 /**
- * One vector overlay per POI category with every POI of it, whatever the timeline year (the owner, 2026-11-22: a category
+ * The featured places, drawn while Featured sites is on whatever their category's own switch says: Hotel Dunărea is of
+ * "1977 earthquake", off when the map opens, and had no pin (the owner, 2027-01-01). None for a city without any.
+ */
+function featuredSpecs(pois: readonly Poi[], locale: ViewerLocale, shown: boolean): readonly VectorOverlaySpec[] {
+    const featured = pois.filter(isFeaturedPoi);
+    const features = shown ? featured.map((poi) => poiFeature(poi, locale)) : [];
+    return featured.length === 0 ? [] : [{ id: FEATURED_OVERLAY_ID, kind: 'poi', features, ...FEATURED_PIN, visible: true, opacity: 1 }];
+}
+
+/**
+ * The featured places' overlay last, over one vector overlay per POI category with every other POI of it, whatever the timeline year (the owner, 2026-11-22: a category
  * filtered by the stop's year looked incomplete, as the photos did before 2026-11-15); a POI's years stay in its details.
  */
 export function poiSpecs(
@@ -175,8 +189,11 @@ export function poiSpecs(
     featuredSites = true,
 ): readonly VectorOverlaySpec[] {
     const all = manifest.pois ?? [];
-    const pois = featuredSites ? all : all.filter((poi) => !isFeaturedPoi(poi));
-    return (manifest.poiCategories ?? []).map((category) => poiSpec(category, pois, findOverlay(overlays, category.id), locale));
+    const ordinary = all.filter((poi) => !isFeaturedPoi(poi));
+    return [
+        ...(manifest.poiCategories ?? []).map((category) => poiSpec(category, ordinary, findOverlay(overlays, category.id), locale)),
+        ...featuredSpecs(all, locale, featuredSites),
+    ];
 }
 
 /**

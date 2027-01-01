@@ -102,6 +102,8 @@ export interface VectorOverlaySpec {
     readonly opacity: number;
     /** False: clicks pass through to the map (`onMapClick`), as the admin's drawing needs; true by default. */
     readonly clickable?: boolean;
+    /** False: every point stands alone at every zoom (the featured places); true by default. */
+    readonly clustered?: boolean;
 }
 
 export interface MapOptions {

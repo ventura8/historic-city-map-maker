@@ -45,6 +45,14 @@ export const MAP_LABEL_STATES = {
             await expect(toggle).toHaveAttribute('aria-checked', 'false');
         },
     },
+    'layers-featured-list': {
+        title: 'The featured places listed under their switch in Layers',
+        enter: async ({ page, lang }) => {
+            const toggle = page.getByRole('button', { name: translate(lang, 'layers.featuredSites'), exact: true });
+            await toggle.press('Enter');
+            await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        },
+    },
     'layers-photos-scope': {
         title: "The Photos switch's popover under Map labels (design B), Selected year chosen from the keyboard",
         enter: async ({ page, lang }) => {
@@ -80,5 +88,11 @@ export const MAP_LABEL_JOURNEY = {
         await serveManifest(page, manifest);
         await openViewer(page, { lang, hash: '15/44.42700/26.08530' });
     },
-    states: ['layers-no-map-labels', 'layers-today-streets', 'layers-featured-hidden', 'layers-photos-scope'] as const,
+    states: [
+        'layers-no-map-labels',
+        'layers-today-streets',
+        'layers-featured-hidden',
+        'layers-featured-list',
+        'layers-photos-scope',
+    ] as const,
 };

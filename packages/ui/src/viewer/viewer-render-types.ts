@@ -82,6 +82,8 @@ export interface ViewerHandlers extends LightboxHandlers, MapMenuHandlers, Place
     readonly onCompareToggle: (event: Event) => void;
     /** The Layers panel's Map labels switches (V31). */
     readonly onFeaturedSites: (event: CustomEvent<{ readonly checked: boolean }>) => void;
+    /** A place of the Featured sites' list: the map goes to it and its page opens. */
+    readonly onFeaturedOpen: (event: CustomEvent<{ readonly poiId: string }>) => void;
     readonly onTodayStreets: (event: CustomEvent<{ readonly checked: boolean }>) => void;
     readonly onMapLabel: (event: CustomEvent<MapLabelDetail>) => void;
     readonly onLayersReset: (event: Event) => void;

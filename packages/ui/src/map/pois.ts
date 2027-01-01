@@ -237,7 +237,7 @@ export function poiSources(spec: VectorOverlaySpec): readonly (readonly [string,
             {
                 type: 'geojson',
                 data: poiPointData(spec),
-                cluster: true,
+                cluster: spec.clustered !== false,
                 clusterMaxZoom: POI_CLUSTER_MAX_ZOOM,
                 clusterRadius: POI_CLUSTER_RADIUS,
             },

@@ -5698,3 +5698,11 @@ Fix and pin: one property, `--hcm-sheet-peek-height`, sets the height and a hidd
 unit tests with a 232 px sheet, and `responsive.spec.ts` drags to it. Four more viewer tests had gone stale beside it unseen,
 because only the changed specs run before a work-branch push: run the whole `fn` tier after a change to a shared sheet or list.
 A position compared before and after a scroll is read only once the sheet has slid in.
+
+### 941. A featured place had no pin while its category was off
+
+Hotelul Dunărea is a featured place filed under "1977 earthquake", a category that is off when the map opens, so the map showed only a photo marker
+at it: a featured pin was drawn by its category's overlay and went with it (and into its clusters). The featured places are now one overlay of their own
+(`featured-sites`, one pin, unclustered), ruled by the Featured sites switch alone. The rule: what a visitor switches as one thing is drawn as
+one overlay, never as a flag on several.
+Pin: `S-V24-HAPPY-FEATURED-OFF-CATEGORY`.

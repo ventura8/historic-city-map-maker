@@ -150,6 +150,6 @@ Each output row gives the layer, version, published zoom and supported zoom.
 
 Place cards can show georeferenced plans over the current map. Choose **Belongs to place** in the layer editor to make a plan available from its place card and remove it from the city timeline.
 
-In the viewer’s Layers panel, **Featured sites** shows or hides featured places across categories. Shared links remember this choice.
+In the viewer’s Layers panel, **Featured sites** shows or hides featured places across categories, also of a category that is off. Press its name to list them; a place in the list opens on the map. Shared links remember this choice.
 
 After you merge duplicate places, the place card shows their additional categories. You can remove an additional category in the place editor.

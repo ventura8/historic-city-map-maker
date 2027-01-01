@@ -267,15 +267,30 @@ describe('map specs: featured places', () => {
             poi({ id: 'plain' }),
         ];
         const city = manifest({ categories: [category()], pois });
-        const hidden = poiSpecs(city, [], 'ro', false);
-        expect(hidden[0]?.features.map((feature) => feature.properties.id)).toEqual(['explicit-off', 'plain']);
-        const specs = poiSpecs(city, [], 'ro');
-        expect(specs[0]?.features.map((feature) => [feature.properties.id, feature.properties.featured])).toEqual([
-            ['explicit-on', true],
+        const drawn = (featuredSites: boolean) =>
+            poiSpecs(city, [], 'ro', featuredSites).map((spec) =>
+                spec.features.map((feature) => [feature.properties.id, feature.properties.featured]),
+            );
+        const ordinary = [
             ['explicit-off', false],
-            ['legacy-facts', true],
             ['plain', false],
+        ];
+        expect(drawn(false)).toEqual([ordinary, []]);
+        expect(drawn(true)).toEqual([
+            ordinary,
+            [
+                ['explicit-on', true],
+                ['legacy-facts', true],
+            ],
         ]);
+    });
+
+    it('happyPath_aFeaturedPlaceOfACategoryThatIsOffIsDrawnAloneWithTheFeaturedPin @S-V24-HAPPY-FEATURED-OFF-CATEGORY', () => {
+        const city = manifest({ categories: [{ ...category(), defaultVisible: false }], pois: [poi({ featured: true })] });
+        const [own, featured] = poiSpecs(city, overlaysFromManifest(city), 'ro');
+        expect(own).toMatchObject({ visible: false, features: [] });
+        expect(featured).toMatchObject({ id: 'featured-sites', visible: true, clustered: false, icon: 'account_balance' });
+        expect(featured?.features).toHaveLength(1);
     });
 });
 

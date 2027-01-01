@@ -20,14 +20,15 @@
  * re-created when the window comes back to extra-large is still minimized. The switches and sliders are the store's, so
  * minimizing loses none of them. The focus follows: to the rail's button, then back to the panel's close button.
  */
-import { isFeaturedPoi, timelineLayers, DEFAULT_LOCALE, translate, type ViewerLocale, type Manifest, type Overlay } from '@hcm/shared';
+import { timelineLayers, DEFAULT_LOCALE, translate, type ViewerLocale, type Manifest, type Overlay } from '@hcm/shared';
 import { translateMapLabels, type MapLabelKind, type MapLabels, type MapLabelsKey } from '@hcm/shared/map-labels';
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 
 import { tabbableElements } from '../components/focus.js';
 import { stateLayer } from '../components/styles.js';
 import { panelStyles } from './layer-panel-styles.js';
-import { featuredSitesControl, todayStreetsControl } from './today-streets.js';
+import { featuredSites, featuredStyles } from './featured-sites.js';
+import { todayStreetsControl } from './today-streets.js';
 import { EMPTY } from './empty.js';
 import type { OverlayListGroup } from '../components/overlay-list.js';
 import { labelsNote, listedOverlays, overlayItems, attributionLines } from './layer-panel-model.js';
@@ -35,7 +36,7 @@ import type { SheetMode } from './layout.js';
 import { revealLayers, syncPinnedOffset } from './pinned-offset.js';
 import { loadSections, renderSection, saveSections, sectionStyles, type PanelSection, type SectionState } from './layer-panel-sections.js';
 import { closeEvent, renderSheetFrame } from './sheet-frame.js';
-import { baseStyles, sheetStyles } from './shared-styles.js';
+import { baseStyles, rowStyles, sheetStyles } from './shared-styles.js';
 
 export const HCM_LAYER_PANEL_TAG = 'hcm-layer-panel';
 
@@ -73,7 +74,7 @@ export class HcmLayerPanel extends LitElement {
         photosNear: { attribute: false },
     };
 
-    static override readonly styles = [baseStyles, sheetStyles, stateLayer, sectionStyles, panelStyles];
+    static override readonly styles = [baseStyles, sheetStyles, stateLayer, sectionStyles, rowStyles, panelStyles, featuredStyles];
 
     declare overlays: readonly Overlay[];
     declare manifest: Manifest | null;
@@ -222,9 +223,13 @@ export class HcmLayerPanel extends LitElement {
 
     #pinnedBody(manifest: Manifest, locale: ViewerLocale): TemplateResult {
         return html`${this.#compareButton(locale)}
-        ${manifest.pois?.some(isFeaturedPoi) ? featuredSitesControl(this, this.featuredSites, locale) : nothing}
+        ${featuredSites(this, manifest, { shown: this.featuredSites, expanded: this.#sections.featured, onToggle: this.#toggleFeatured, locale })}
         ${todayStreetsControl(this, this.todayStreets, locale)}${this.#mapLabels(manifest, locale)}${this.#photos(manifest, locale)}`;
     }
+
+    readonly #toggleFeatured = (): void => {
+        this.#setSection('featured', !this.#sections.featured);
+    };
 
     /** Places, then the maps, then (a layer whose kind is not `map`) the aerial and satellite photos; empty ones are left out. */
     #overlaySections(manifest: Manifest): TemplateResult {

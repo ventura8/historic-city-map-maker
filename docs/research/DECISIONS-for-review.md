@@ -7613,3 +7613,9 @@ drawn over the photo markers. The photos it covers stay one click away on the pl
 about an open menu now follow the menu pattern the app already had: Tab closes a menu, so its rows are no Tab stops and the check opens it again before it
 presses Esc; what an open menu covers keeps its target size and its text is not "run over" (the exemption check (a) gives the same popup). No new
 stacking is allowed: the selection's menu opened over the navigation, and its button moved to the row's end instead (lesson 939).
+
+## 284. Featured places have their own pins and a list in Layers (the owner, 2027-01-01) — APPLIED
+
+"Hotel Dunărea does not show correct on the map as a featured place. Also featured places must expand to show them in a list. Default collapsed." Every featured
+place has the same pin (a landmark, brown) and shows while Featured sites is on, also when its category is off; before, only the category's switch decided. Its category
+still names it on its page. In Layers the row's name opens the list, collapsed on a first visit and remembered after that, as the other sections are.

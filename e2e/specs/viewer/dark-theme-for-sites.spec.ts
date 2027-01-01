@@ -80,12 +80,11 @@ test(
         const timeline = viewer(page).locator('hcm-timeline');
         await expect(timeline).toHaveAttribute('collapsed');
 
-        for (const [selector, fill, text] of [
-            ['.thumb', 'primary-container', 'on-primary-container'],
-            ['.thumb .badge', 'error-container', 'on-error-container'],
-        ] as const) {
-            expect(isDark((await chipColours(timeline.locator(selector), { fill, text })).fill), `${selector}: a dark fill`).toBe(true);
-        }
+        const pill = await chipColours(timeline.locator('.thumb'), { fill: 'primary-container', text: 'on-primary-container' });
+        expect(isDark(pill.fill), 'the pill: a dark fill').toBe(true);
+        // The badge is M3's, `error`: pale in the dark theme on purpose, in the theme's own colour and not one Chrome repainted.
+        const badge = await chipColours(timeline.locator('.thumb .badge'), { fill: 'error', text: 'on-error' });
+        expect([badge.fill, badge.text]).toEqual([badge.fillRole, badge.textRole]);
         expect(await renderedContrastViolations(page, 'the pill under a dark system', 'hcm-timeline .thumb')).toEqual([]);
 
         // Every year has its label since 96c150dc, so a mouse shows no chip: a finger scrubbing from the pill does

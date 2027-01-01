@@ -8,11 +8,12 @@
  */
 import { css, html, type TemplateResult } from 'lit';
 
-export type PanelSection = 'pinned' | 'places' | 'layers' | 'aerial';
+/** `featured`: the list of the featured places, inside the pinned section. */
+export type PanelSection = 'pinned' | 'featured' | 'places' | 'layers' | 'aerial';
 
 export type SectionState = Readonly<Record<PanelSection, boolean>>;
 
-export const DEFAULT_SECTIONS: SectionState = { pinned: false, places: false, layers: false, aerial: false };
+export const DEFAULT_SECTIONS: SectionState = { pinned: false, featured: false, places: false, layers: false, aerial: false };
 
 export const SECTIONS_STORAGE_KEY = 'hcm.layerPanel.sections';
 
@@ -45,6 +46,7 @@ export function loadSections(): SectionState {
         const stored = parsed as Partial<Record<PanelSection, unknown>>;
         return {
             pinned: flag(stored, 'pinned'),
+            featured: flag(stored, 'featured'),
             places: flag(stored, 'places'),
             layers: flag(stored, 'layers'),
             aerial: flag(stored, 'aerial'),

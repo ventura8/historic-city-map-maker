@@ -69,7 +69,8 @@ export abstract class LayerActions {
     }
 
     setFeaturedSites(visible: boolean): void {
-        this.setHashed({ ...this.getState(), featuredSites: visible });
+        const state = this.getState();
+        this.setHashed(visible === state.featuredSites ? state : { ...state, featuredSites: visible });
     }
 
     setTodayStreets(visible: boolean): void {

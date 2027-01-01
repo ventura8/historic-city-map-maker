@@ -269,6 +269,7 @@ function layerPanel(view: ViewerView, ready: Ready, placement: Placement, handle
         .year=${ready.state.year}
         .featuredSites=${ready.state.webgl ? ready.state.featuredSites : null}
         @hcm-featured-sites=${handlers.onFeaturedSites}
+        @hcm-featured-open=${handlers.onFeaturedOpen}
         .todayStreets=${ready.state.webgl ? ready.state.todayStreets : null}
         @hcm-today-streets=${handlers.onTodayStreets}
         .photosNear=${ready.state.photosNear}

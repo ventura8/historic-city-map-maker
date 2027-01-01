@@ -4331,6 +4331,28 @@
             "notes": "Test: e2e/specs/viewer/featured-sites.spec.ts."
         },
         {
+            "id": "S-V24-HAPPY-FEATURED-OFF-CATEGORY",
+            "behaviour": "V24",
+            "area": "viewer",
+            "path": "happy",
+            "title": "A featured place shows its pin while its category is off",
+            "asserts": "a featured place of a category off by default -> its pin is drawn by the featured places' own overlay, and nothing by the category's",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/featured-sites.spec.ts."
+        },
+        {
+            "id": "S-V24-HAPPY-FEATURED-LIST",
+            "behaviour": "V24",
+            "area": "viewer",
+            "path": "happy",
+            "title": "The featured places are listed in Layers, collapsed until opened",
+            "asserts": "Featured sites' name is a button, collapsed -> Enter lists the places; one opens its page",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/featured-sites.spec.ts."
+        },
+        {
             "id": "S-V24-HAPPY-FEATURED-OVER-PHOTO",
             "behaviour": "V24",
             "area": "viewer",
@@ -4358,7 +4380,7 @@
             "area": "viewer",
             "path": "bad",
             "title": "City without featured sites",
-            "asserts": "Layers omits the switch when no place is featured.",
+            "asserts": "Layers omits the switch and its list when no place is featured.",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Test: e2e/specs/viewer/featured-sites.spec.ts."

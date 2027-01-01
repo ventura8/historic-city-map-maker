@@ -81,7 +81,7 @@ describe('layer panel sections', () => {
         toggle(element, 'places').click();
         await element.updateComplete;
         expect(body(element, 'places').hidden).toBe(true);
-        expect(loadSections()).toEqual({ pinned: false, places: false, layers: true, aerial: false });
+        expect(loadSections()).toEqual({ ...DEFAULT_SECTIONS, layers: true });
         document.body.replaceChildren();
         const again = await panel();
         expect(toggle(again, 'layers').getAttribute('aria-expanded')).toBe('true');
@@ -133,7 +133,7 @@ describe('layer panel sections', () => {
         localStorage.setItem(SECTIONS_STORAGE_KEY, '42');
         expect(loadSections()).toEqual(DEFAULT_SECTIONS);
         localStorage.setItem(SECTIONS_STORAGE_KEY, '{"layers":"yes","places":true}');
-        expect(loadSections()).toEqual({ pinned: false, places: true, layers: false, aerial: false });
+        expect(loadSections()).toEqual({ ...DEFAULT_SECTIONS, places: true });
         vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
             throw new Error('blocked');
         });
