@@ -1058,13 +1058,16 @@ last remote or terminal session closed, WSL stopped the whole Linux (a new PID 1
 `systemd[425]`), and its Docker and the running job with it, though `loginctl` said `Linger=yes`. `instanceIdleTimeout=-1` written
 under `[wsl2]` in `.wslconfig` is ignored (WSL reads it under `[general]`). The fix is the starter's, so every owner gets it: under
 WSL (`/proc/version` says microsoft) the supervisor starts `run_keepalive` beside the governor, which keeps
-`waitfor.exe /t 600 HcmWorkerKeepAlive` waiting (a signal name of letters only: waitfor.exe refuses `hcm-worker-keepalive` at once) through the first interop socket that runs it (`$WSL_INTEROP`, then
+`waitfor.exe /t 600 HcmWorkerKeepAlive<time>x<pid>` waiting (letters and digits only: waitfor.exe refuses `hcm-worker-keepalive` at once) through the first interop socket that runs it (`$WSL_INTEROP`, then
 `/run/WSL/*_interop`; a systemd service has no `WSL_INTEROP`, and `/run/WSL/1_interop` does start a plain Windows program), pass
 after pass; a Windows program started through interop is one that uses the Linux. With no socket that works it says so in the
 journal and tries again every 60 seconds. It logs once per failure reason and reports recovery after a successful wait.
 If `/etc/wsl.conf` sets `enabled=false` under `[interop]`, set it to `true`. Save work in all WSL distributions,
 run `wsl --shutdown` from Windows, then reopen the distribution. Verified on the PC: the Linux's PID 1 and the container's uptime kept growing through
-closed sessions. Tests: `functions/test/worker/starter-keepalive.test.ts`.
+closed sessions. Each wait has its own signal name (the owner's PC, 2027-01-02): Windows refuses a second `waitfor.exe` on a name at once
+("Cannot wait for the specified signal"), and a wait outlives the Linux that started it by up to 600 seconds, so with the fixed name
+a second keep-alive, or the first after a WSL restart, said that no Windows program could start although interop worked.
+Tests: `functions/test/worker/starter-keepalive.test.ts`.
 
 ### §10, the security review of household computers (added)
 

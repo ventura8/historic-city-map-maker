@@ -14,6 +14,8 @@ import { starterFile as file } from '../support/starter-file.js';
 
 interface KeepaliveWorld {
     readonly exerciseTransitions?: boolean;
+    /** Signal names another waitfor.exe on this Windows already waits for: Windows refuses a second wait on one. */
+    readonly heldNames?: readonly string[];
     /** Whether /proc/version says WSL. */
     readonly wsl: boolean;
     /** The interop sockets in /run/WSL, each with whether Windows runs a program through it. */
@@ -42,6 +44,8 @@ async function keepalive(world: KeepaliveWorld): Promise<{ readonly calls: reado
     for (const [socket, live] of Object.entries(world.sockets)) {
         writeFileSync(join(root, socket), live ? 'live' : '');
     }
+    const held = join(folder, 'held');
+    writeFileSync(held, (world.heldNames ?? []).map((name) => `${name}\n`).join(''));
     const proc = join(folder, 'version');
     writeFileSync(proc, world.wsl ? 'Linux version 6.6.87.2-microsoft-standard-WSL2\n' : 'Linux version 6.8.0-generic\n');
     const waitfor = join(folder, 'waitfor.exe');
@@ -59,6 +63,8 @@ async function keepalive(world: KeepaliveWorld): Promise<{ readonly calls: reado
             '#!/bin/sh',
             `echo "waitfor $(basename "$WSL_INTEROP") $*" >>"${log}"`,
             '[ -s "$WSL_INTEROP" ] || exit 1',
+            `grep -qx "$3" "${held}" && exit 1`,
+            `echo "$3" >>"${held}"`,
             `echo $(($(cat "${clock}") + 600)) >"${clock}"`,
             world.exerciseTransitions
                 ? ': >"$WSL_INTEROP"'
@@ -85,17 +91,28 @@ async function keepalive(world: KeepaliveWorld): Promise<{ readonly calls: reado
         },
         timeout: 20_000,
     });
-    return { calls: existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : [], output: run.stdout };
+    const calls = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : [];
+    // The supervisor's pid ends each wait's own name.
+    return { calls: calls.map((call) => call.replace(/x\d+$/, 'x<pid>')), output: run.stdout };
 }
 
 describe("the starter's keep-alive under WSL", () => {
     it('happyPath_underWslAWindowsWaitHoldsTheLinuxThroughTheFirstSocketThatRunsIt @S-A143-HAPPY-WSL-KEEPALIVE', async () => {
         const { calls, output } = await keepalive({ wsl: true, sockets: { '1_interop': false, '2_interop': true } });
 
-        const wait = (socket: string): string => `waitfor ${socket} /t 600 HcmWorkerKeepAlive`;
+        const wait = (socket: string, second: number): string => `waitfor ${socket} /t 600 HcmWorkerKeepAlive${String(second)}x<pid>`;
 
         // A wait that lasted starts the next pass: the refused socket is tried again first, the live one holds again.
-        expect(calls).toEqual([wait('1_interop'), wait('2_interop'), wait('1_interop'), wait('2_interop')]);
+        expect(calls).toEqual([wait('1_interop', 1000), wait('2_interop', 1000), wait('1_interop', 1600), wait('2_interop', 1600)]);
+        expect(output).not.toContain('keep-alive:');
+    });
+
+    it('happyPath_aWaitLeftByAnEarlierLinuxOrASecondKeepAliveNeverBlocksThisOne @S-A143-HAPPY-WSL-KEEPALIVE-SHARED', async () => {
+        // The name every starter before this one waited for, still held on the Windows side.
+        const { calls, output } = await keepalive({ wsl: true, sockets: { '1_interop': true }, heldNames: ['HcmWorkerKeepAlive'] });
+
+        expect(calls).toHaveLength(2);
+        expect(calls.every((call) => call.startsWith('waitfor '))).toBe(true);
         expect(output).not.toContain('keep-alive:');
     });
 
@@ -114,7 +131,7 @@ describe("the starter's keep-alive under WSL", () => {
     it('badPath_withoutInteropItSaysWslMayStopTheWorkerAndOffWslItDoesNothing @S-A143-BAD-WSL-KEEPALIVE', async () => {
         const refused = await keepalive({ wsl: true, sockets: { '1_interop': false } });
 
-        expect(refused.calls).toEqual(['waitfor 1_interop /t 600 HcmWorkerKeepAlive', 'sleep 60']);
+        expect(refused.calls).toEqual(['waitfor 1_interop /t 600 HcmWorkerKeepAlive1000x<pid>', 'sleep 60']);
         expect(refused.output).toContain('keep-alive: no Windows program could start through WSL');
 
         const linux = await keepalive({ wsl: false, sockets: { '2_interop': true } });

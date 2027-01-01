@@ -34,7 +34,7 @@ set -u
 
 # This file's version: the first 12 hex digits of the SHA-256 of both starter templates with this line emptied
 # (scripts/site/src/admin/starter.ts; a test fails when the files change and it does not). The worker gets it as HCM_STARTER.
-STARTER_VERSION=d3e4bc78cfcf
+STARTER_VERSION=2e531f79bd41
 
 HCM_PROJECT='__HCM_PROJECT__'
 HCM_CITY='__HCM_CITY__'
@@ -845,12 +845,16 @@ keepalive_report() {
 	esac
 }
 
-# One wait through the first socket that lasts; fails at once when no socket runs Windows programs.
+# One wait through the first socket that lasts; fails at once when no socket runs Windows programs. Windows lets one waitfor.exe wait
+# for a signal name and refuses a second at once, and a wait outlives the Linux that started it (up to KEEPALIVE_SECONDS): a fixed name
+# made a second keep-alive, or the first after a restart, report that Windows programs do not start (the owner's PC, 2027-01-02). So
+# each wait has its own name: letters and digits only, the time because pids repeat after a restart.
 keepalive_pass() {
+	signal=HcmWorkerKeepAlive$(date +%s)x$supervisor
 	for socket in "${WSL_INTEROP:-}" "$WSL_INTEROP_ROOT"/*_interop; do
 		[ -e "$socket" ] || continue
 		began=$(date +%s)
-		WSL_INTEROP=$socket "$WINDOWS_WAITFOR" /t "$KEEPALIVE_SECONDS" HcmWorkerKeepAlive >/dev/null 2>&1
+		WSL_INTEROP=$socket "$WINDOWS_WAITFOR" /t "$KEEPALIVE_SECONDS" "$signal" >/dev/null 2>&1
 		if [ $(($(date +%s) - began)) -ge 5 ]; then
 			return 0
 		fi

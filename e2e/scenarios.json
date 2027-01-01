@@ -26424,6 +26424,17 @@
             "notes": "docs/research/M7-local-worker.md, The keep-alive. Tests: functions/test/worker/starter-keepalive.test.ts."
         },
         {
+            "id": "S-A143-HAPPY-WSL-KEEPALIVE-SHARED",
+            "behaviour": "A143",
+            "area": "admin",
+            "path": "happy",
+            "title": "A worker in WSL keeps its Linux running right after a restart, or beside a second keep-alive",
+            "asserts": "with the old fixed signal name still held on Windows the starter waits under a name of its own, pass after pass, and never says that no Windows program could start",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "docs/research/M7-local-worker.md, The keep-alive. Tests: functions/test/worker/starter-keepalive.test.ts."
+        },
+        {
             "id": "S-A143-BAD-WSL-KEEPALIVE",
             "behaviour": "A143",
             "area": "admin",
