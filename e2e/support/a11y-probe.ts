@@ -235,13 +235,27 @@ export async function recordFocus(): Promise<FocusEntry> {
     return stop;
 }
 
-/** Remembers the element that has the focus now, for `restoreFocus` after a walk. */
+/** Remembers the element that has the focus now, and the menu open then, for `restoreFocus` after a walk. */
 export function rememberFocus(): void {
-    (window as unknown as { hcmFocusBefore?: Element | null }).hcmFocusBefore = deepActive();
+    const noted = window as unknown as { hcmFocusBefore?: Element | null; hcmMenuBefore?: Element | undefined };
+    noted.hcmFocusBefore = deepActive();
+    noted.hcmMenuBefore = deepQuery('[popover="auto"]:popover-open').at(-1);
+}
+
+/** Opens the menu `rememberFocus` noted again, from its own button: Tab closes a menu, as it should (ARIA's menu pattern). */
+export function restoreMenu(): void {
+    const menu = (window as unknown as { hcmMenuBefore?: Element | undefined }).hcmMenuBefore;
+    if (!(menu instanceof HTMLElement) || !menu.isConnected || menu.matches(':popover-open')) {
+        return;
+    }
+    const root = menu.getRootNode() as Document | ShadowRoot;
+    const source = root.querySelector<HTMLElement>(`[popovertarget="${CSS.escape(menu.id)}"]`);
+    menu.showPopover(source === null ? undefined : { source });
 }
 
 /** Gives the focus back to the element `rememberFocus` noted, if it is still in the page (else to nothing). */
 export function restoreFocus(): void {
+    restoreMenu();
     const before = (window as unknown as { hcmFocusBefore?: Element | null }).hcmFocusBefore ?? null;
     if (before instanceof HTMLElement && before.isConnected) {
         before.focus({ preventScroll: true });
@@ -438,6 +452,7 @@ export const A11Y_PROBE = [
     rememberFocus,
     restoreFocus,
     deepActive,
+    restoreMenu,
     openPopups,
     activeName,
     isGroupStop,

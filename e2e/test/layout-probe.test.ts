@@ -20,6 +20,7 @@ import {
     sidewaysCulprits,
     pointReaches,
     ringReach,
+    underPopup,
     scrolledAway,
     targetSizeOf,
     textLines,
@@ -179,6 +180,30 @@ describe('interactive elements', () => {
         const control = snapshot.interactives.find((entry) => entry.node === nodeNamed(snapshot, 'Cut'));
         expect(control?.cutBy).not.toBeNull();
         expect(checksOf(snapshot)).toContain('edge');
+    });
+});
+
+describe('a target under an open menu', () => {
+    test('happyPath_aMenuOverATargetDoesNotMakeItSmaller', () => {
+        const under = h('button', { class: 'under' }, 'Under');
+        const row = h('button', {}, 'Row');
+        const menu = h('div', { popover: 'auto' }, row);
+        stage(under, menu);
+        menu.showPopover();
+        expect([underPopup(under, row), underPopup(row, row), underPopup(under, under), underPopup(under, null)]).toEqual([
+            true,
+            false,
+            false,
+            false,
+        ]);
+    });
+
+    test('badPath_aNoticeThatStaysDoesCoverIt', () => {
+        const under = h('button', {}, 'Under');
+        const notice = h('div', { popover: 'manual' }, 'Saved');
+        stage(under, notice);
+        notice.showPopover();
+        expect(underPopup(under, notice)).toBe(false);
     });
 });
 

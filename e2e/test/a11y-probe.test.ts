@@ -159,6 +159,24 @@ describe('the Tab walk', () => {
         expect(deepActive()).toBeNull();
     });
 
+    test('happyPath_aMenuTabClosedOpensAgainFromItsButton', () => {
+        const row = h('button', { role: 'menuitem' }, 'History');
+        const menu = h('div', { id: 'more', popover: 'auto', role: 'menu' }, row);
+        stage(h('button', { popovertarget: 'more' }, 'More'), menu);
+        menu.showPopover();
+        row.focus();
+        rememberFocus();
+        menu.hidePopover();
+        restoreFocus();
+        expect(menu.matches(':popover-open')).toBe(true);
+        expect(deepActive()).toBe(row);
+        restoreFocus();
+        expect(menu.matches(':popover-open')).toBe(true);
+        menu.remove();
+        restoreFocus();
+        expect(deepActive()).toBeNull();
+    });
+
     test('happyPath_theShadowRootsActiveElement', () => {
         const inner = h('button', {}, 'Inner');
         stage(host('t-card', {}, [inner]));

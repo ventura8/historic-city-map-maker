@@ -292,6 +292,16 @@ export function scrolledAway(element: Element, x: number, y: number): boolean {
 }
 
 /**
+ * Whether `hit` is in an open light-dismiss popup (a menu, `popover="auto"`) that `element` is not part of: the menu lies on the
+ * page for as long as it is open, so what it covers is no smaller a target for it.
+ */
+export function underPopup(element: Element, hit: Element | null): boolean {
+    const popupOf = (node: Element): Element | undefined => flatChain(node).find((part) => part.matches('[popover="auto"]:popover-open'));
+    const popup = hit === null ? undefined : popupOf(hit);
+    return popup !== undefined && popup !== popupOf(element);
+}
+
+/**
  * Whether a pointer at (x, y) reaches `element`. A point off screen or scrolled away cannot be tried and counts as
  * reached: the viewport's edge and a scroller's are the edge checks' business, not the target's size. Both are decided
  * at the pixel the hit test rounds the point to: a point in the viewport's last half pixel is tested at the row past it,
@@ -301,7 +311,11 @@ export function scrolledAway(element: Element, x: number, y: number): boolean {
 export function pointReaches(element: Element, x: number, y: number): boolean {
     const [px, py] = [Math.round(x), Math.round(y)];
     const onScreen = px >= 0 && py >= 0 && px < innerWidth && py < innerHeight;
-    return !onScreen || scrolledAway(element, px, py) || reaches(element, deepHit(x, y));
+    if (!onScreen || scrolledAway(element, px, py)) {
+        return true;
+    }
+    const hit = deepHit(x, y);
+    return reaches(element, hit) || underPopup(element, hit);
 }
 
 /**
@@ -739,6 +753,7 @@ export const LAYOUT_PROBE = [
     ownMapControl,
     outside,
     scrolledAway,
+    underPopup,
     pointReaches,
     ringReach,
     targetSizeOf,
