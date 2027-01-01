@@ -43,6 +43,12 @@ for (const size of WIDTHS) {
         { tag: '@S-V03-HAPPY-LAYER-DATE' },
         async ({ page, lang }) => {
             await page.setViewportSize(size);
+            // Names that fit one line: a longer one wraps and its row grows for the name, not for the date (the test below).
+            const manifest = siteManifestData();
+            for (const layer of manifest['layers'] as Json[]) {
+                layer['label'] = { ro: `Aeriană ${String(layer['year'])}`, en: `Aerial ${String(layer['year'])}` };
+            }
+            await serveManifest(page, manifest);
             await openViewer(page, { lang, hash: '15/44.42700/26.08530' });
             await openLayers(page, lang);
             const dated = row(page, 'e2e-1980');

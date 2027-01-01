@@ -8,8 +8,9 @@ import { callController, openTimelineCard, openViewer, serveManifest, t, viewer 
 
 /**
  * The timeline's chips follow the theme (behaviour V12; the owner's Android in dark, 2026-11-13: the year chips were light)
- * at the project's own window, a phone's or a desktop's: the pill of the year, its dates' badge, the year chip and the date
- * menu are light in the light theme and dark in the dark one, each painted with its theme roles at 4.5:1 or more.
+ * at the project's own window, a phone's or a desktop's: the pill of the year, the year chip and the date menu are light in
+ * the light theme and dark in the dark one, each painted with its theme roles at 4.5:1 or more. The 16 px badge of its dates is
+ * M3's badge, `error` on `on-error`, which stands out from the pill: a strong red in the light theme, a pale one in the dark.
  */
 
 const OBOR_VIEW = '16/44.44763/26.13822';
@@ -17,7 +18,7 @@ const OBOR_VIEW = '16/44.44763/26.13822';
 const YEARS = Array.from({ length: 21 }, (_, at) => 1964 + at);
 
 const PILL: ChipRoles = { fill: 'primary-container', text: 'on-primary-container' };
-const BADGE: ChipRoles = { fill: 'error-container', text: 'on-error-container' };
+const BADGE: ChipRoles = { fill: 'error', text: 'on-error' };
 const YEAR_CHIP: ChipRoles = { fill: 'surface-container-highest', text: 'on-surface' };
 const MENU: ChipRoles = { fill: 'surface-container', text: 'on-surface' };
 
@@ -33,14 +34,19 @@ async function openOn1964(page: Page, lang: Locale, scheme: 'light' | 'dark'): P
     await expect(viewer(page).locator('hcm-timeline .thumb .badge')).toHaveText('2');
 }
 
-/** The chip takes its roles' colours, dark in the dark theme and light in the light one, its text at 4.5:1 or more. */
-async function expectThemed(chip: Locator, roles: ChipRoles, name: string, scheme: 'light' | 'dark'): Promise<void> {
+/** The chip takes its roles' colours, its text at 4.5:1 or more; returns whether its fill is dark. */
+async function expectPainted(chip: Locator, roles: ChipRoles, name: string, scheme: 'light' | 'dark'): Promise<boolean> {
     await expect(chip, name).toBeVisible();
     const colours = await chipColours(chip, roles);
     expect(colours.fill, `${name}: --md-sys-color-${roles.fill} in ${scheme}`).toEqual(colours.fillRole);
     expect(colours.text, `${name}: --md-sys-color-${roles.text} in ${scheme}`).toEqual(colours.textRole);
-    expect(isDark(colours.fill), `${name}: a ${scheme} fill`).toBe(scheme === 'dark');
     expect(chipContrast(colours), `${name}: its text at 4.5:1`).toBeGreaterThanOrEqual(4.5);
+    return isDark(colours.fill);
+}
+
+/** A chip painted with its roles, dark in the dark theme and light in the light one. */
+async function expectThemed(chip: Locator, roles: ChipRoles, name: string, scheme: 'light' | 'dark'): Promise<void> {
+    expect(await expectPainted(chip, roles, name, scheme), `${name}: a ${scheme} fill`).toBe(scheme === 'dark');
 }
 
 /** The pill, its badge, the date menu and the year chip, in `scheme`. */
@@ -48,7 +54,8 @@ async function expectEveryChip(page: Page, lang: Locale, scheme: 'light' | 'dark
     await openOn1964(page, lang, scheme);
     const timeline = viewer(page).locator('hcm-timeline');
     await expectThemed(timeline.locator('.thumb'), PILL, 'the pill of the year', scheme);
-    await expectThemed(timeline.locator('.thumb .badge'), BADGE, 'the badge of its dates', scheme);
+    const darkBadge = await expectPainted(timeline.locator('.thumb .badge'), BADGE, 'the badge of its dates', scheme);
+    expect(darkBadge, 'the badge stands out from its pill').toBe(scheme === 'light');
 
     await slider(page, lang).focus();
     await page.keyboard.press('Enter');

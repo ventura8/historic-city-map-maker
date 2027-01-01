@@ -97,6 +97,9 @@ test(
         await expect(compare).toBeVisible();
         const reset = panel.getByRole('button', { name: t(lang, 'layers.reset'), exact: true });
         await expect(reset).toBeInViewport();
+        // Measured once the sheet has slid in: read on its way, Reset seemed to move with the list.
+        const box = panel.locator('hcm-sheet section.sheet');
+        await expect.poll(() => box.evaluate((element) => element.getAnimations().length), 'the sheet has settled').toBe(0);
         const resetBox = await reset.boundingBox();
         const before = await compare.boundingBox();
 

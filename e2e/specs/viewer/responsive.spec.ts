@@ -113,7 +113,8 @@ test(
         await settled(box);
         await handle.click();
         await expect(sheet).toHaveAttribute('detent', 'peek');
-        await expect.poll(() => sheetHeight(box)).toBeCloseTo(Math.min(160, pane * 0.3), -1);
+        // The Layers sheet's lowest height: its handle, title, one control row and Reset (14.5rem).
+        await expect.poll(() => sheetHeight(box)).toBeCloseTo(Math.min(232, pane * 0.5), -1);
         await handle.press('ArrowUp');
         await expect(sheet).toHaveAttribute('detent', 'half');
         await handle.press('ArrowUp');
@@ -124,6 +125,11 @@ test(
         // A drag that ends near the full height snaps to it.
         await dragHandle(page, handle, box, -pane * 0.4);
         await expect(sheet).toHaveAttribute('detent', 'full');
+
+        // One that ends nearer the sheet's own lowest height than half the pane settles there, not back at half.
+        await settled(box);
+        await dragHandle(page, handle, box, (await sheetHeight(box)) - 300);
+        await expect(sheet).toHaveAttribute('detent', 'peek');
     },
 );
 

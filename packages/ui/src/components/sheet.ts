@@ -28,18 +28,23 @@ const HANDLE_KEYS: Readonly<Record<string, DetentMap>> = {
     ArrowDown: { peek: 'peek', half: 'peek', full: 'half' },
 };
 
+/** The lowest height of a sheet that sets none of its own (`--hcm-sheet-peek-height`). */
+function defaultPeek(containerHeight: number): number {
+    return Math.min(PEEK_MAX_PX, containerHeight * 0.3);
+}
+
 /** The pixel height of each detent in a container `containerHeight` px tall (the CSS of the sheet, in numbers). */
-export function detentHeights(containerHeight: number): Readonly<Record<SheetDetent, number>> {
+export function detentHeights(containerHeight: number, peek = defaultPeek(containerHeight)): Readonly<Record<SheetDetent, number>> {
     return {
-        peek: Math.min(PEEK_MAX_PX, containerHeight * 0.3),
+        peek,
         half: containerHeight * 0.5,
         full: Math.max(0, containerHeight - FULL_TOP_MARGIN_PX),
     };
 }
 
 /** Where a released drag settles: the nearest detent, or null (close) below half the peek height. */
-export function settleDetent(height: number, containerHeight: number): SheetDetent | null {
-    const heights = detentHeights(containerHeight);
+export function settleDetent(height: number, containerHeight: number, peek?: number): SheetDetent | null {
+    const heights = detentHeights(containerHeight, peek);
     if (height < heights.peek / 2) {
         return null;
     }
@@ -88,11 +93,20 @@ export class HcmSheet extends LitElement {
             }
 
             :host([detent='peek']) {
-                --hcm-sheet-height: min(10rem, 30%);
+                --hcm-sheet-height: var(--hcm-sheet-peek-height, min(10rem, 30%));
             }
 
             :host([detent='full']) {
                 --hcm-sheet-height: calc(100% - 72px);
+            }
+
+            /* The lowest height as the browser resolves it (rem and %), read when a drag ends; never seen. */
+            .peek-height {
+                position: absolute;
+                inset-block-end: 0;
+                width: 0;
+                height: var(--hcm-sheet-peek-height, min(10rem, 30%));
+                visibility: hidden;
             }
 
             .scrim {
@@ -303,6 +317,7 @@ export class HcmSheet extends LitElement {
 
     override render(): TemplateResult {
         return html`${this.renderScrim()}
+            <div class="peek-height"></div>
             <section
                 class="sheet"
                 part="sheet"
@@ -437,7 +452,9 @@ export class HcmSheet extends LitElement {
         setTimeout(() => {
             this.suppressClick = false;
         }, 0);
-        const detent = settleDetent(height, this.getBoundingClientRect().height);
+        // The sheet's own lowest height (the Layers panel's is taller): with the default one a drag away from it did not close.
+        const peek = this.renderRoot.querySelector('.peek-height')?.getBoundingClientRect().height;
+        const detent = settleDetent(height, this.getBoundingClientRect().height, peek);
         if (detent === null) {
             this.close();
         } else {

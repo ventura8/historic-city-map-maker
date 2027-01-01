@@ -5689,3 +5689,12 @@ With the menu in its place two checks were wrong about it: the Tab round closes 
 (the round now opens it again, `restoreMenu`); and a button half under the open menu read as a small target (`underPopup`).
 On a phone the sweep found one more real fault: with the page scrolled, the browser hides a popover whose anchor left the view, and the menu stayed
 open unseen, holding Esc and the first press. `hcm-menu` now closes when its button leaves the view.
+
+### 940. A swipe down on the Layers sheet did not always close it
+
+The Layers sheet's lowest height grew from 160 to 232 px in CSS alone, while the sheet's drag still settled by the 160 px in its
+script: a drag away from the lowest height had to go 20 px further to close, and a drag that ended near it sprang back to half.
+Fix and pin: one property, `--hcm-sheet-peek-height`, sets the height and a hidden box measures it when a drag ends (`sheet.ts`);
+unit tests with a 232 px sheet, and `responsive.spec.ts` drags to it. Four more viewer tests had gone stale beside it unseen,
+because only the changed specs run before a work-branch push: run the whole `fn` tier after a change to a shared sheet or list.
+A position compared before and after a scroll is read only once the sheet has slid in.

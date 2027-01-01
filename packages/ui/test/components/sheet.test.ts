@@ -57,6 +57,13 @@ describe('detents', () => {
         expect(settleDetent(79, 600)).toBeNull();
         expect(settleDetent(0, 0)).toBe('peek');
     });
+
+    it('badPath_aTallerPeekHeightClosesFromHalfOfItsOwn', () => {
+        expect(detentHeights(800, 232).peek).toBe(232);
+        expect(settleDetent(115, 800, 232)).toBeNull();
+        expect(settleDetent(300, 800, 232)).toBe('peek');
+        expect(settleDetent(300, 800)).toBe('half');
+    });
 });
 
 describe('<hcm-sheet>', () => {
@@ -270,6 +277,22 @@ describe('the drag handle', () => {
         expect([handle.width, handle.height, handle.top]).toEqual([48, 48, top]);
         expect(sheet.shadowRoot?.elementFromPoint(centre, top + 1)).toBe(shadowPart(sheet, '.handle'));
         expect(sheet.shadowRoot?.elementFromPoint(centre, handle.bottom - 1)).toBe(shadowPart(sheet, '.handle'));
+    });
+
+    it('badPath_aSheetWithATallerLowestHeightClosesWhenDraggedBelowHalfOfIt', async () => {
+        const { sheet, opener } = await sheetIn(false);
+        sheet.style.setProperty('--hcm-sheet-peek-height', '232px');
+        sheet.detent = 'peek';
+        const closes = recordEvents(sheet, 'hcm-close');
+        await open(sheet, opener);
+        await settledSheet(sheet);
+        expect(shadowPart(sheet, '.sheet').getBoundingClientRect().height).toBe(232);
+
+        pointer(shadowPart(sheet, '.handle'), 'pointerdown', 300);
+        pointer(document, 'pointermove', 430);
+        pointer(document, 'pointerup', 430);
+
+        expect(closes, '102 px is under half of 232, and over half of the default 160').toHaveLength(1);
     });
 });
 

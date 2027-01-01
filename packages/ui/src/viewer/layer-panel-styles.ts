@@ -47,6 +47,9 @@ export const panelStyles = css`
 
     hcm-sheet {
         --hcm-sheet-scroll-inset: 60px;
+
+        /* Its lowest height fits the handle, title, a control row and the fixed Reset footer. */
+        --hcm-sheet-peek-height: min(14.5rem, 50%);
     }
 
     .docked > .body,
@@ -60,8 +63,6 @@ export const panelStyles = css`
      * cut by the sheet's edge only (LESSONS 913).
      */
     hcm-sheet[detent='peek'] {
-        /* Fit the handle, title, a control row and the fixed Reset footer. */
-        --hcm-sheet-height: min(14.5rem, 50%);
         --hcm-sheet-scroll-inset: 0px;
         --hcm-sticky-inset: 0px;
         --hcm-section-heading-position: static;

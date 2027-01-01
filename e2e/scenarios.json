@@ -2994,7 +2994,7 @@
             "area": "viewer",
             "path": "happy",
             "title": "The timeline's chips follow the theme: light in the light theme and dark in the dark one, painted with its roles",
-            "asserts": "at the project's window (a phone's pill or a desktop's card), light then dark: the year's pill takes primary-container and on-primary-container, its dates' badge error-container and on-error-container, the date menu surface-container and on-surface, the year chip over an unlabelled year surface-container-highest and on-surface; each fill dark only in the dark theme, its text at 4.5:1 or more",
+            "asserts": "at the project's window (a phone's pill or a desktop's card), light then dark: the year's pill takes primary-container and on-primary-container, its dates' badge M3's error and on-error (so it stands out from the pill in both), the date menu surface-container and on-surface, the year chip over an unlabelled year surface-container-highest and on-surface; each fill but the badge's dark only in the dark theme, every text at 4.5:1 or more",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "The owner's Android in dark, 2026-11-13: the year chips were light (M3's inverse surface, primary and error are light tones in the dark theme). Tests: e2e/specs/viewer/timeline-chip-theme.spec.ts (fn-c360-ro, fn-c360-dark, fn-l1440-ro and the other functional projects); packages/ui/test/viewer/hcm-timeline-theme.test.ts."
@@ -3676,7 +3676,7 @@
             "area": "viewer",
             "path": "happy",
             "title": "The compact bottom sheet's handle changes its height by tap, drag and keys",
-            "asserts": "tap cycles peek -> half -> full; ArrowUp and ArrowDown step one height; a drag snaps to the nearest height; the map stays visible above it",
+            "asserts": "tap cycles peek -> half -> full; ArrowUp and ArrowDown step one height; a drag snaps to the nearest height, the sheet's own lowest one included; the map stays visible above it",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Milestone M1. ui-kit: hcm-sheet detents (packages/ui/src/components/sheet.ts; unit tests in packages/ui/test/components/sheet.test.ts)."
