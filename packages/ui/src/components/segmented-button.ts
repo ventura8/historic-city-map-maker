@@ -29,7 +29,7 @@ function segmentsOf(options: readonly SegmentOption[] | undefined): string {
 /**
  * An M3 Expressive single-select connected button group, with radio-group semantics: one Tab stop on the selected segment, arrow keys
  * (wrapping), Home and End move and select, a click selects. Every selection fires `hcm-change` with `{value}`; the
- * selected segment shows a check mark. `label` names the group. When the segments do not fit side by side even with
+ * selected segment shows a check mark. A press on the segment already selected fires `hcm-reselect` with `{value}` instead. `label` names the group. When the segments do not fit side by side even with
  * their labels wrapped (single words, a narrow dialog, WCAG 1.4.12's text spacing), the group stacks them one per row
  * (`stacked`, set on the next frame after a resize) until its host is again as wide as they need: a row that ran past a
  * dialog's edge made the dialog scroll sideways (the visual audit of 2026-10-17, 360 px).
@@ -245,6 +245,8 @@ export class HcmSegmentedButton extends LitElement {
         if (value !== this.value) {
             this.value = value;
             emit(this, 'hcm-change', { value });
+        } else {
+            emit(this, 'hcm-reselect', { value });
         }
     }
 

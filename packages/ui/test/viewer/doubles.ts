@@ -221,7 +221,7 @@ export function segmentLabels(host: Element, selector: string): string[] {
     return [...(segmented?.shadowRoot?.querySelectorAll('[role="radio"]') ?? [])].map((radio) => radio.textContent.trim());
 }
 
-/** The kit segmented button: a radio per option firing `hcm-change` with `{value}`. */
+/** The kit segmented button: a radio per option firing `hcm-change` with `{value}`, `hcm-reselect` for the chosen one. */
 class SegmentedButtonDouble extends LitElement {
     static override readonly properties = { options: {}, value: {}, label: {} };
     declare options: readonly { readonly value: string; readonly label: string }[];
@@ -243,7 +243,7 @@ class SegmentedButtonDouble extends LitElement {
                         role="radio"
                         aria-checked=${String(option.value === this.value)}
                         @click=${() => {
-                            fire(this, 'hcm-change', { value: option.value });
+                            fire(this, option.value === this.value ? 'hcm-reselect' : 'hcm-change', { value: option.value });
                         }}
                     >
                         ${option.label}

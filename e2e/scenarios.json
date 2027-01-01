@@ -28162,6 +28162,28 @@
             "notes": "Tests: functions/test/publish/assemble.test.ts, packages/shared/test/overlays/place-media.test.ts, packages/ui/test/viewer/hcm-poi-detail.test.ts. docs/research/M17-stories.md §14."
         },
         {
+            "id": "S-V82-HAPPY-FLOOR-SWITCH",
+            "behaviour": "V82",
+            "area": "viewer",
+            "path": "happy",
+            "title": "Choosing a floor shows its plan on the map, there and back",
+            "asserts": "the ground floor shown, First floor chosen -> its plan replaces the ground floor on the map and in the link, its slider shows; Ground floor chosen -> back; the map does not move",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "The owner, 2027-01-01 (lesson 936). Tests: e2e/specs/viewer/place-plan.spec.ts; packages/ui/test/viewer/hcm-poi-detail.test.ts."
+        },
+        {
+            "id": "S-V82-BAD-FLOOR-HIDDEN",
+            "behaviour": "V82",
+            "area": "viewer",
+            "path": "bad",
+            "title": "With no floor on the map, choosing one shows it",
+            "asserts": "the plan hidden from the card (or only the area map shown), then a floor chosen, also the one already marked -> that floor is drawn and the map moves to it",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "The owner, 2027-01-01 (lesson 936). Tests: e2e/specs/viewer/place-plan.spec.ts; packages/ui/test/viewer/hcm-poi-detail.test.ts."
+        },
+        {
             "id": "S-V82-BAD-LEVELS",
             "behaviour": "V82",
             "area": "viewer",

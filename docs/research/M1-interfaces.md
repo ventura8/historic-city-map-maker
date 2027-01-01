@@ -269,7 +269,7 @@ kit has no catalogue of its own). Every event is a bubbling, composed `CustomEve
 | `hcm-switch` | `checked`, `label`, `disabled` | `hcm-change` (`{checked}`) | none |
 | `hcm-slider` | `min`, `max`, `step`, `value`, `label`, `valueText` (`aria-valuetext`) | `hcm-input` (`{value}`, per animation frame while dragging), `hcm-change` (`{value}`) | none |
 | `hcm-chip` | `label`, `icon`, `selected` (filter chip) | `hcm-change` (`{selected}`) | none |
-| `hcm-segmented-button` | `options` (`{value, label, icon?}[]`), `value`, `label` | `hcm-change` (`{value}`) | none |
+| `hcm-segmented-button` | `options` (`{value, label, icon?}[]`), `value`, `label` | `hcm-change` (`{value}`), `hcm-reselect` (`{value}`: a press on the segment already selected) | none |
 | `hcm-card` | `variant` (`elevated`, `filled`, `outlined`) | none | `headline`, default, `actions` |
 | `hcm-list`, `hcm-list-item` | item: `headline`, `supportingText`, `interactive` | native `click` on interactive items | item: `leading`, `trailing` |
 | `hcm-sheet` | `open`, `label`, `variant` (`bottom` on compact, `side` from medium), `closeLabel` | `hcm-close` | `header`, default, `actions` |

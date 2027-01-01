@@ -38,6 +38,7 @@ export function planItems(input: PlansInput): TemplateResult {
             .value=${String(chosen.order)}
             .label=${translate(input.locale, 'poi.media.level')}
             @hcm-change=${choose}
+            @hcm-reselect=${choose}
         ></hcm-segmented-button>
         <ul class="maps">
             ${chosen.layers.map(input.plan)}

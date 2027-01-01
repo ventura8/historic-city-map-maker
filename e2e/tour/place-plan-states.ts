@@ -27,6 +27,24 @@ export function planManifest(): Json {
     return manifest;
 }
 
+export const GROUND_FLOOR = 'ground-floor-plan';
+export const UPPER_FLOOR = 'first-floor-plan';
+
+/** The place with one plan per floor (V82). */
+export function floorManifest(): Json {
+    const manifest = planManifest();
+    const layers = manifest['layers'] as Json[];
+    const plan = layers.find((layer) => layer['id'] === PLAN);
+    const floor = (id: string, order: number, ro: string, en: string): Json => ({
+        ...plan,
+        id,
+        label: { ro: `Plan ${ro}`, en: `${en} plan` },
+        level: { order, label: { ro, en } },
+    });
+    layers.push(floor(GROUND_FLOOR, 0, 'Parter', 'Ground floor'), floor(UPPER_FLOOR, 1, 'Etajul 1', 'First floor'));
+    return manifest;
+}
+
 export const PLACE_PLAN_STATES = {
     'place-plan': {
         title: 'The place card with its plan shown on the map and its opacity slider',

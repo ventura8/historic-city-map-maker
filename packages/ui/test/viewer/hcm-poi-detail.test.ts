@@ -388,6 +388,79 @@ describe('<hcm-poi-detail> the plan button (2026-12-09)', () => {
     });
 });
 
+describe('<hcm-poi-detail> a floor chosen is a floor shown (2027-01-01)', () => {
+    beforeAll(() => {
+        defineKitDoubles();
+        defineHcmPoiDetail();
+    });
+
+    afterEach(() => {
+        document.body.replaceChildren();
+    });
+
+    /** A place with a ground floor, a first floor and a map of its area; `shown`: which of them is on the map. */
+    async function floors(shown?: 'ground' | 'first' | 'area'): Promise<HcmPoiDetail> {
+        const place = poi('casa-uranus');
+        const [layer] = MANIFEST.layers;
+        if (layer === undefined) {
+            throw new Error('fixture');
+        }
+        const element = await detail({
+            poi: place,
+            layers: [
+                { ...layer, id: 'ground', placeIds: [place.id], level: { order: 0, label: { ro: 'Parter', en: 'Ground floor' } } },
+                { ...layer, id: 'first', placeIds: [place.id], level: { order: 1, label: { ro: 'Etaj 1', en: 'First floor' } } },
+                { ...layer, id: 'area', placeIds: [place.id] },
+            ],
+            ...(shown === undefined ? {} : { planId: shown }),
+            locale: 'en',
+        });
+        await page.getByRole('radio', { name: 'Plans' }).click();
+        await element.updateComplete;
+        return element;
+    }
+
+    it('happyPath_anotherFloorReplacesTheShownOneAndBackWithoutMovingTheMap @S-V82-HAPPY-FLOOR-SWITCH', async () => {
+        const element = await floors('ground');
+        const shown = recordEvents(element, 'hcm-overlay-visibility');
+        const moved = recordEvents(element, 'hcm-layer-show');
+        await page.getByRole('radio', { name: 'First floor' }).click();
+        element.planId = 'first';
+        await element.updateComplete;
+        expect(element.planLevel).toBe(1);
+        await page.getByRole('radio', { name: 'Ground floor' }).click();
+        expect(element.planLevel).toBe(0);
+        expect(shown.map((event) => event.detail)).toEqual([
+            { id: 'first', visible: true },
+            { id: 'ground', visible: true },
+        ]);
+        expect(moved).toEqual([]);
+    });
+
+    it.each([undefined, 'area'] as const)(
+        'badPath_withNoFloorOnTheMap(%s)_theChosenFloorIsShownAndTheMapMovesToIt @S-V82-BAD-FLOOR-HIDDEN',
+        async (onMap) => {
+            const element = await floors(onMap);
+            const moved = recordEvents(element, 'hcm-layer-show');
+            await page.getByRole('radio', { name: 'First floor' }).click();
+            expect(moved).toEqual([{ type: 'hcm-layer-show', detail: { layerId: 'first' } }]);
+        },
+    );
+
+    it('badPath_theFloorAlreadyMarkedIsShownWhenPressedAndLeftAloneWhenItIsOnTheMap @S-V82-BAD-FLOOR-HIDDEN', async () => {
+        const element = await floors();
+        const moved = recordEvents(element, 'hcm-layer-show');
+        const shown = recordEvents(element, 'hcm-overlay-visibility');
+        await page.getByRole('radio', { name: 'Ground floor' }).click();
+        expect(moved).toEqual([{ type: 'hcm-layer-show', detail: { layerId: 'ground' } }]);
+        element.planId = 'ground';
+        await element.updateComplete;
+        await page.getByRole('radio', { name: 'Ground floor' }).click();
+        expect(moved).toHaveLength(1);
+        expect(shown).toEqual([]);
+    });
+});
+
 describe('<hcm-poi-detail> extraCategories', () => {
     beforeAll(() => {
         defineKitDoubles();

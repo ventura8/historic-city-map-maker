@@ -256,7 +256,8 @@ floor). An interior photo says where it was taken with `level`, the order of tha
   (`plans: [{order, label, layers, photos}]`, lowest first; the first label of an order names it), each level with the
   interior photos of that order. An interior photo is also listed under Interior.
 - **The viewer**: the Plans chip shows a level picker (`place-plans.ts`, one radio per level), then the chosen level's plans
-  (fitted over the current map) and its photos.
+  (fitted over the current map) and its photos. Choosing a level shows its first plan on the map (the owner, 2027-01-01): from
+  one floor to another the map does not move, so they can be compared; with no floor shown yet, it moves to the plan.
 - **The admin**: the layer editor's level (order and Romanian name, `level-row.ts`; both empty: an ordinary map), the photo
   editor's Level for an interior photo. The rules keep the shapes (`validLevel`, a number for a photo).
 - **Next**: placing interior photos on the plan itself and the plan importer (trim, deskew, split floors) that waits for the

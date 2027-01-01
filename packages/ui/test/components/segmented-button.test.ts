@@ -72,11 +72,13 @@ describe('<hcm-segmented-button>', () => {
     it('happyPath_aClickSelectsAndReports', async () => {
         const element = await group('system');
         const changes = recordEvents(element, 'hcm-change');
+        const again = recordEvents(element, 'hcm-reselect');
 
         await userEvent.click(page.getByRole('radio', { name: 'Întunecat' }));
         await userEvent.click(page.getByRole('radio', { name: 'Întunecat' }));
 
         expect(changes).toEqual([{ value: 'dark' }]);
+        expect(again).toEqual([{ value: 'dark' }]);
     });
 
     it('happyPath_arrowsWrapAndHomeEndJump', async () => {

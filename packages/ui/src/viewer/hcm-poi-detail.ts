@@ -43,8 +43,8 @@ export const HCM_POI_DETAIL_TAG = 'hcm-poi-detail';
 
 /** M17 §12: the viewer-internal event asking to show a place's map (switched on, at its year, fitted). */
 /** Takes the place's plan off the map (the store's `toggleOverlay` of the plan, off). */
-function planHideEvent(id: string): CustomEvent<{ readonly id: string; readonly visible: boolean }> {
-    return new CustomEvent('hcm-overlay-visibility', { bubbles: true, composed: true, detail: { id, visible: false } });
+function planVisibilityEvent(id: string, visible: boolean): CustomEvent<{ readonly id: string; readonly visible: boolean }> {
+    return new CustomEvent('hcm-overlay-visibility', { bubbles: true, composed: true, detail: { id, visible } });
 }
 
 function layerShowEvent(layerId: string): CustomEvent<{ readonly layerId: string }> {
@@ -347,7 +347,7 @@ export class HcmPoiDetail extends LitElement {
                 chosen: this.planLevel,
                 locale: this.locale,
                 choose: (order) => {
-                    this.planLevel = order;
+                    this.#chooseLevel(media.plans, order);
                 },
                 plan: (layer) => this.#map(layer),
                 photo: (photo) => this.#thumb(photo),
@@ -363,13 +363,27 @@ export class HcmPoiDetail extends LitElement {
         </ul>`;
     }
 
+    /**
+     * A level chosen is a level shown (the owner, 2027-01-01): its first plan goes on the map. From one floor to another the
+     * view stays where it is, so the two can be compared; with no floor on the map, also the level already marked shows its plan
+     * and the map moves to it.
+     */
+    #chooseLevel(levels: PlaceMedia['plans'], order: number): void {
+        this.planLevel = order;
+        const shown = levels.find((level) => level.layers.some((layer) => layer.id === this.planId));
+        const plans = shown?.order === order ? [] : levels.filter((level) => level.order === order).flatMap((level) => level.layers);
+        for (const { id } of plans.slice(0, 1)) {
+            this.dispatchEvent(shown === undefined ? layerShowEvent(id) : planVisibilityEvent(id, true));
+        }
+    }
+
     #map(layer: Layer): TemplateResult {
         const title = localized(layer.label, this.locale);
         const shown = this.planId === layer.id;
         const action = translate(this.locale, shown ? 'poi.hideMap' : 'poi.openMap', { title });
         // A toggle (the owner, 2026-12-09): pressed while the plan is on the map, and a second press hides it.
         const toggle = (): void => {
-            this.dispatchEvent(shown ? planHideEvent(layer.id) : layerShowEvent(layer.id));
+            this.dispatchEvent(shown ? planVisibilityEvent(layer.id, false) : layerShowEvent(layer.id));
         };
         return html`<li>
             <button type="button" aria-label=${action} aria-pressed=${shown ? 'true' : 'false'} @click=${toggle}>

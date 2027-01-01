@@ -5658,3 +5658,10 @@ Dunărea had ten pictures that only a direct link opened. `ENGINE_API.md` said t
 Matache also looked like no featured place: six photos lie at its coordinates, and the photo markers, drawn over every pin, hid it and took
 its clicks. Map pictures are now listed under Maps, and a featured place's pin is drawn over the photos. The rule: when one list leaves an item
 out because another shows it, a test opens the other list and finds the item there.
+
+### 936. The floor picker changed the list and left the old floor on the map
+
+With Hotelul Dunărea's ground floor on the map, choosing "Etajul 1" changed only the list in the card: the map kept the ground floor until
+its own button was pressed too, and the slider went away, so the buttons moved under the finger. The owner read it as a broken switch. The
+unit test checked the list, never the map. Choosing a floor now shows its plan, and the map stays where it is. The rule: a picker whose
+choices are things on the map changes the map, and its test looks at the map.
