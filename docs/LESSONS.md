@@ -5716,3 +5716,16 @@ taller than a phone's list, and a subject taller than the view only starts to le
 One more row above it moved the sweep's position and showed it. The control now fades its own lines. The rule: what can grow taller than
 the list fades by line, not as a block.
 Pin: the tour's `layers-photos-scope`.
+
+### 943. A refined image asked for a licence its original already had
+
+Refine, new points and a crop start a new version of the same scan (`regeoref.ts`), which copied its source, date and scan, not its `rights` or
+`approvedLicence`: a USGS image (public domain) asked the owner for a licence again, and a right still to confirm was forgotten. The rule: a
+version made from another keeps what is known of its rights.
+Pin: `S-A89-HAPPY-REFINE`, `functions/test/imagery/recalibrate.test.ts`.
+
+### 944. A file with its own georeference was told to add six points
+
+The "too few points" rule counted the pairs of every fit, and an `embedded` one has none, so the card hid "not measured: check the layer on the map"
+behind an instruction nobody could follow. `fitPairsShort` answers 0 for it. The admin tier runs before a card rule ships, not weeks after.
+Pin: `S-A14-HAPPY`.

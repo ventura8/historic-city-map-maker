@@ -387,6 +387,7 @@ const EXPORTS = {
         'MAX_SCAN_PIXELS',
         'MIN_GCPS',
         'ENOUGH_GCPS',
+        'fitPairsShort',
         'pairsShort',
         'cropRingSchema',
         'enabledGcps',

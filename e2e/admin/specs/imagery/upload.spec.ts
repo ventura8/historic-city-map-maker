@@ -64,8 +64,8 @@ test(
         );
         const file = await writeUpload(testInfo.outputPath('Planul Bucurestilor 1966.tif'), georeferencedTiff(E2E_CITY_BOUNDS));
 
-        // Upload, choose the file (its name says 1966: the upload starts at once), Approve.
-        const uploading = inputBudget.flow('uploadGeotiff', 3);
+        // Upload, choose the file (its name says 1966: the upload starts at once), its licence, Approve.
+        const uploading = inputBudget.flow('uploadGeotiff', 4);
         await openUpload(page, lang, (target) => uploading.click(target));
         await uploading.setInputFiles(fileInput(page), file);
         await expect(page).toHaveURL(/#\/imagery\/version\//, { timeout: FUNCTIONS_TIMEOUT_MS });
@@ -82,7 +82,10 @@ test(
         expect((await imagery.version(versionId))?.['approval']).toBeUndefined();
         await expectStateSound(page, adminVisit('imagery.upload-approval', lang));
 
-        await uploading.click(detail(page).getByRole('button', { name: imageryText(lang, 'adminContent.imagery.approve') }));
+        const approve = detail(page).getByRole('button', { name: imageryText(lang, 'adminContent.imagery.approve') });
+        await expect(approve).toBeDisabled();
+        await uploading.selectOption(detail(page).locator('#approval-licence'), 'PD');
+        await uploading.click(approve);
         await expect
             .poll(async () => (await imagery.version(versionId))?.['approval'], { timeout: FUNCTIONS_TIMEOUT_MS })
             .toMatchObject({ auto: false });

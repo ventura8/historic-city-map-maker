@@ -39,6 +39,13 @@ export function pairsShort(kind: GeorefTransform, enabled: number): number {
     return Math.max(0, ENOUGH_GCPS[kind] - enabled);
 }
 
+/** The pairs a version's fit lacks. A file that carries its own georeference (`embedded`) was fitted through none, so it lacks none. */
+export function fitPairsShort(
+    fit: { readonly method: string; readonly transform: GeorefTransform; readonly pairs: number } | null,
+): number {
+    return fit === null || fit.method === 'embedded' ? 0 : pairsShort(fit.transform, fit.pairs);
+}
+
 /** Where a pair came from: the scene's corner coordinates, the automatic matcher, or the admin. */
 export const GCP_ORIGINS = ['corner', 'auto', 'manual'] as const;
 

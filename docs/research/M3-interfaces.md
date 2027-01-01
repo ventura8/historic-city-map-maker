@@ -75,7 +75,7 @@ Imagery (opens) ── harvest when older than 30 days ──► ranked scenes, 
 | --- | --- |
 | `importScene`: a free scene under the threshold | 1 (Import; the search runs when the page opens and the harvest is stale, or 1 more for Search) |
 | `approveVersion` | 1 (Approve) |
-| `uploadGeotiff` (georeferenced) | 3 (Upload, choose the file, Approve) |
+| `uploadGeotiff` (georeferenced) | 4 (Upload, choose the file, its licence, Approve: a file says nothing of its rights) |
 | `chooseStudio` (over budget) | 3 (Free: Studio, Download, I uploaded it) plus the upload in Mapbox Studio |
 | `georeferencePair` | 2 per pair (a click on the scan, a click on the map) |
 | `cropLayer` | the polygon's clicks plus Save |

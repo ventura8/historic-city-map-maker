@@ -675,6 +675,19 @@ describe('<hcm-imagery-page>: a fit with too few pairs', () => {
     beforeAll(defineImagery);
     afterEach(cleanup);
 
+    it('happyPath_aFileWithItsOwnGeoreferenceIsNotAskedForPoints', async () => {
+        const own = versionView({
+            georef: {
+                ...{ method: 'embedded', transform: 'affine', pairs: 0 },
+                ...{ fitRmseM: null, checkpointRmseM: null, checkpointCount: null, checkpointKind: null },
+            },
+        });
+        const { element } = await imageryPage(imageryState({ detail: VERSION, version: versionPage({}, own) }));
+
+        expect(deep(element, '[data-rmse="unmeasured"]').textContent).toContain('was not measured');
+        expect(deepAll(element, '[data-rmse="short"]')).toHaveLength(0);
+    });
+
     it('badPath_aSecondOrderFitThroughTwelvePairsIsNotShownAsWithinTheLimit', async () => {
         const thin = versionView({
             georef: {

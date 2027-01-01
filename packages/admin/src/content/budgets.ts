@@ -43,7 +43,7 @@ export const CONTENT_INPUT_BUDGETS = {
     // [section imagery] owner: admin-imagery (docs/research/M3-interfaces.md §1)
     importScene: { inputs: 1, how: 'Import on a free scene (the search ran when the page opened; Search adds one)' },
     approveVersion: { inputs: 1, how: 'Approve on the approval card' },
-    uploadGeotiff: { inputs: 3, how: 'Upload, choose the georeferenced file, Approve' },
+    uploadGeotiff: { inputs: 4, how: 'Upload, choose the georeferenced file, its licence, Approve' },
     chooseStudio: { inputs: 3, how: 'Free: Studio, Download, I uploaded it (plus the upload in Mapbox Studio)' },
     georeferencePair: { inputs: 2, how: 'a click on the scan, a click on the same place on the map (per pair)' },
     joinFrames: {

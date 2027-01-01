@@ -161,9 +161,10 @@ test(
             .getByRole('button', { name: imageryText(lang, 'adminContent.imagery.approve') })
             .click();
         const dialog = page.locator('hcm-dialog[open]');
-        await expect(dialog).toBeVisible();
+        const confirm = dialog.getByRole('button', { name: imageryText(lang, 'adminContent.imagery.confirm.approveOutsideConfirm') });
+        await expect(confirm).toBeVisible();
         expect((await imagery.version(id))?.['state']).toBe('awaiting_approval');
-        await dialog.getByRole('button', { name: imageryText(lang, 'adminContent.imagery.confirm.approveOutsideConfirm') }).click();
+        await confirm.click();
         await expect.poll(async () => (await imagery.version(id))?.['state'], { timeout: PUBLISH_TIMEOUT_MS }).toBe('published');
     },
 );

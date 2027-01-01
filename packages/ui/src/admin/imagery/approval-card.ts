@@ -11,7 +11,7 @@
  * plainly, and Approve asks first (`approveOutside`): a low checkpoint error only says the pairs agree, not that they are in the city.
  * M20 §30: an archive version whose pixels look coarser than its originals says why, and Approve waits for its box (`low-resolution.ts`).
  */
-import { LAYER_RIGHTS_LICENCES, outsideDistanceKm, pairsShort, recalibrationVerdict, type UiLocale } from '@hcm/shared';
+import { fitPairsShort, LAYER_RIGHTS_LICENCES, outsideDistanceKm, recalibrationVerdict, type UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { EMPTY } from '../shell/empty.js';
@@ -104,8 +104,7 @@ function namesReport(context: ImageryContext, version: VersionViewPort): Templat
  * read 0.9 m with 10-50 m on the map); it says how many pairs to add and opens the georeferencer.
  */
 function shortText(context: ImageryContext, version: VersionViewPort): TemplateResult | null {
-    const georef = version.georef;
-    const missing = georef === null ? 0 : pairsShort(georef.transform, georef.pairs);
+    const missing = fitPairsShort(version.georef);
     return missing === 0
         ? null
         : html`<p class="alert" data-rmse="short">

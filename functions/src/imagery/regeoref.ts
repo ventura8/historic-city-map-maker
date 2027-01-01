@@ -70,7 +70,8 @@ function fieldsOf(regeoref: Regeoref): Fields {
         label: base.label,
         year: base.year,
         // `partOf`: a frame a join named stays out of the approval policy with its new points (`approval.ts`).
-        ...pickDefined(base, ['source', 'date', 'sensor', 'scan', 'reference', 'partOf']),
+        // `rights`, `approvedLicence`: the same scan keeps what is known of its rights, a confirmation still due included.
+        ...pickDefined(base, ['source', 'date', 'sensor', 'scan', 'reference', 'partOf', 'rights', 'approvedLicence']),
         georef: regeoref.georef,
         marginMode: regeoref.marginMode ?? base.marginMode,
         ...(crop === undefined ? {} : { crop }),

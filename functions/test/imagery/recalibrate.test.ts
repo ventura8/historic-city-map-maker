@@ -44,6 +44,23 @@ describe('imagery.recalibrate', () => {
         expect(await readLayer(found, LAYER)).toMatchObject({ currentVersion: CURRENT, pendingVersion: response.jobId });
     });
 
+    it('happyPath_theNewVersionKeepsTheLicenceOfTheImageItCameFrom', async () => {
+        const found = await world('awaiting_approval', { approvedLicence: 'PD' });
+
+        const response = await recalibrate(found, {});
+
+        expect((await readVersion(found, response.jobId))?.approvedLicence).toBe('PD');
+    });
+
+    it('badPath_rightsStillToConfirmStayToConfirmOnTheNewVersion', async () => {
+        const rights = { year: '1977', state: 'needs-confirmation', licence: 'unknown' } as const;
+        const found = await world('awaiting_approval', { rights });
+
+        const response = await recalibrate(found, {});
+
+        expect((await readVersion(found, response.jobId))?.rights).toEqual(rights);
+    });
+
     it('badPath_aSecondRecalibrationWhileOneRunsIsBusy @S-A89-BAD-BUSY', async () => {
         const found = await world();
         await recalibrate(found, {});

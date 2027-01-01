@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import { distanceFromFit, fitTransform, type FitResult } from '../../src/georef/fit.js';
 import { geoToMercator, groundMetres, mercatorToGeo, type GeoPoint } from '../../src/georef/mercator.js';
-import { gcpSchema, pairsShort, type Gcp, type GeorefTransform } from '../../src/schemas/georef.js';
+import { fitPairsShort, gcpSchema, pairsShort, type Gcp, type GeorefTransform } from '../../src/schemas/georef.js';
 
 const CASES = resolve(import.meta.dirname, '../../../../pipeline/tests/contracts/georef-cases.json');
 
@@ -271,6 +271,15 @@ function spreadPairs(count: number): Gcp[] {
 }
 
 describe('the pairs a fit needs before its error can be believed', () => {
+    it('happyPath_aFileWithItsOwnGeoreferenceLacksNone', () => {
+        expect(fitPairsShort({ method: 'embedded', transform: 'affine', pairs: 0 })).toBe(0);
+        expect(fitPairsShort(null)).toBe(0);
+    });
+
+    it('badPath_aFitThroughTooFewPairsSaysHowManyItLacks', () => {
+        expect(fitPairsShort({ method: 'gcps', transform: 'poly2', pairs: 12 })).toBe(3);
+    });
+
     it.each(ENOUGH_ROWS)('happyPath_the shared table row $transform with $enabled pairs', (row) => {
         const pairs = spreadPairs(row.enabled);
         const result = fitTransform(row.transform, pairs);

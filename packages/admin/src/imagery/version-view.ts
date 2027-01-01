@@ -34,7 +34,7 @@ import {
     type Sensor,
     type UsageCounters,
     type VersionTiles,
-    pairsShort,
+    fitPairsShort,
 } from '@hcm/shared';
 
 import { isoOf } from '../content/list.js';
@@ -374,7 +374,7 @@ function georefOrJoinCheckpoint(version: VersionView): number | null {
 export function approvalFigures(version: VersionView, usage: UsageCounters | undefined, thresholdM: number): ApprovalFigures {
     const available = availableComputeUnits(usage, version.id);
     const rmse = checkpointOf(version);
-    const short = version.georef === null ? 0 : pairsShort(version.georef.transform, version.georef.pairs);
+    const short = fitPairsShort(version.georef);
     return {
         ...{ estimate: version.estimate, available, fits: (version.estimate ?? 0) <= available },
         ...{ checkpointRmseM: rmse, thresholdM, short, overThreshold: short > 0 || rmse === null || rmse > thresholdM },
