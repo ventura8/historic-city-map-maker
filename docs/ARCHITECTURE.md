@@ -367,3 +367,15 @@ Older versions may have no measurement. To audit an offline city snapshot with N
 `node scripts/dev/resolution-shortfalls.mjs < city-snapshot.json`. Supply a `layers` array
 with each layer's id, currentVersion and maxzoom, and a `versions` object keyed by version id.
 Each output row gives the layer, version, published zoom and supported zoom.
+
+## Other milestone documents
+
+The sections above link the milestone documents they rest on. These are the rest of the designs in `docs/research/`:
+
+- M10 (`docs/research/M10-local-ai.md`): the local matcher (ALIKED + LightGlue), a sidecar of the worker on the admin's computer, GPU first and the processor as the fallback, never a cloud service.
+- M11 (`docs/research/M11-mapbox-automatic.md`): publishing to Mapbox without the owner. Not chosen; it stays as the record of why M12's own tiles were.
+- M15 (`docs/research/M15-calibration-accuracy.md`): the error budget of a calibrated frame, measured film against film, the camera model of the KH-9 panoramic frames, the joint solve and terrain.
+- M18 (`docs/research/M18-improvements.md`): nine improvements from the owner's use, among them an admin tab that reloads by itself after a deploy.
+- M22 (`docs/research/M22-help-calibrate.md`): Help calibrate, the one queue and guided flow for the photos, drawings and maps that need a person.
+- M30 (`docs/research/M30-historic-overlays.md`): historic overlays rebuilt from open data or our own plans, each one a place category.
+- M30 (`docs/research/M30-sentinel.md`): a Sentinel-2 summer layer per year from 2015, imported without a USGS account.
