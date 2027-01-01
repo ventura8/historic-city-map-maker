@@ -213,6 +213,17 @@ findings fixed earlier (M3E-02, 03, 05 to 10, and the springs and weights of M3E
   field and swipe compare use it.
 - **Search bar:** the focus ring goes around the whole pill; the results are an extra-large surface with 56 px rows.
 - **Connected button group:** the chosen segment is filled in `secondary`; every segment keeps its edge of 3:1.
+- **Error card:** a neutral surface with the icon in the error colour.
+
+## Status, 2027-01-01: the admin
+
+- **Lists** (`.rows` in `editingStyles`, `packages/ui/src/admin/editing/editing-styles.ts`): the same segmented list; the whole chosen row, its check
+  box and buttons included, is one large-cornered shape in the secondary container.
+- **Panes** (`hcm-list-detail`): the detail is a rounded surface beside the list, with no line between them.
+- **Fields:** inputs and selects share one 56 px shape with medium corners; every native `<select>` in the editors takes `selectStyles`.
+- **Check boxes:** one drawing for every native one, `checkboxStyles` (`packages/ui/src/components/checkbox-styles.ts`), instead of three copies.
+- **Type:** page, pane and section titles take the emphasized weights. **Surfaces:** cards, alerts, banners and the snackbar have large corners.
+- **Menus:** `hcm-menu` names its implicit anchor (`position-anchor: auto`), so the overflow menus open at their button (lesson 939).
 
 
 ## 3. Sources

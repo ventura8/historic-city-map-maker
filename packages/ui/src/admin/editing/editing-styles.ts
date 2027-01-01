@@ -106,6 +106,11 @@ export const editingStyles = [
             color: var(--md-sys-color-on-error-container, CanvasText);
         }
 
+        /* The count starts where the list's head does. */
+        .list-count {
+            padding: 12px 16px 0;
+        }
+
         .status:empty,
         .alert-region:empty {
             display: none;
@@ -206,6 +211,14 @@ export const editingStyles = [
 
         a.row:hover {
             background: color-mix(in srgb, var(--md-sys-color-on-surface, CanvasText) 8%, transparent);
+        }
+
+        /* The whole chosen row is one shape: its check box, handle and arrows in the container's own colour too. */
+        .rows:not(.log) > li:has(> [aria-current='page']) {
+            border-radius: var(--md-sys-shape-corner-large, 16px);
+            background: var(--md-sys-color-secondary-container, Highlight);
+
+            --md-sys-color-on-surface-variant: var(--md-sys-color-on-secondary-container, HighlightText);
         }
 
         a.row[aria-current='page'] {

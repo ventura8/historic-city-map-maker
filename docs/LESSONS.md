@@ -5679,3 +5679,9 @@ one ring, both on its outer box, and the check follows the box that draws them.
 At 1440 px the sheet's surface stopped under its last row and the page showed below it. Its wrapper in the viewer drew a box of its own, the
 fault the photo list and the stories had had before (their wrappers are `display: contents`), and the new one was not added to that rule. The
 rule: a sheet's wrapper in `viewer-render.ts` joins the `display: contents` list in `viewer-styles.ts` in the same change.
+
+### 939. The selection's menu opened in the corner of the page
+
+"More actions" opened its menu at 0,0, over the navigation. `hcm-menu` places itself with `anchor(bottom)` and relied on the button that opened the
+popover being its anchor by default; the browser no longer gives a popover that anchor unless `position-anchor: auto` asks for it. The rule: an
+anchored popover always names its anchor, and the tour opens each menu with its checks on (`photos.bulk-more`, `pois.more-actions`).

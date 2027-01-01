@@ -83,8 +83,17 @@ export class HcmListDetail extends LitElement {
                 overflow-y: auto;
             }
 
-            :host([split]) .list {
-                border-inline-end: 1px solid var(--md-sys-color-outline-variant, CanvasText);
+            /* M3 Expressive's panes: the detail is a rounded surface of its own beside the list, instead of a line between them. */
+            :host([split]) .detail {
+                margin: 0 16px 16px 0;
+                border-radius: var(--md-sys-shape-corner-extra-large, 28px);
+                background: var(--md-sys-color-surface-container-low, Canvas);
+            }
+
+            @media (forced-colors: active) {
+                :host([split]) .detail {
+                    border: 1px solid CanvasText;
+                }
             }
 
             /* 4 px under the 40 px button keep its 48 px target clear of a detail that starts at once (the Imagery

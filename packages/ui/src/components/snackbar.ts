@@ -60,7 +60,7 @@ export class HcmSnackbar extends LitElement {
                 width: min(100%, 560px);
                 min-height: 48px;
                 padding-inline: 16px 4px;
-                border-radius: var(--md-sys-shape-corner-extra-small);
+                border-radius: var(--md-sys-shape-corner-large);
                 background: var(--md-sys-color-inverse-surface);
                 color: var(--md-sys-color-inverse-on-surface);
                 box-shadow: var(--md-sys-elevation-level3);
