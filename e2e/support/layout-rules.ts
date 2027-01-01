@@ -370,12 +370,13 @@ export function clippedTextViolations(snapshot: LayoutSnapshot): Violation[] {
         });
 }
 
-/** (e) No visible text runs over another text. */
-export function textOverlapViolations(snapshot: LayoutSnapshot): Violation[] {
+/** (e) No visible text runs over another text; the opaque popup that may cover content covers its text too, as in check (a). */
+export function textOverlapViolations(snapshot: LayoutSnapshot, sanctioned: readonly Sanctioned[] = []): Violation[] {
+    const onPopup = (node: number): boolean => inSanctionedPopup(snapshot, sanctioned, node);
     const shown = snapshot.texts.filter((text) => text.shown);
     return pairs(snapshot, shown).flatMap(([first, second]): Violation[] => {
         const overlap = first.lines.flatMap((line) => second.lines.map((other) => overlapOf(line, other))).find((box) => box !== null);
-        if (overlap === undefined) {
+        if (overlap === undefined || onPopup(first.node) !== onPopup(second.node)) {
             return [];
         }
         const a = refOf(nodeAt(snapshot, first.node));
@@ -429,7 +430,7 @@ export function layoutViolations(snapshot: LayoutSnapshot, context: LayoutContex
         ...sidewaysScrollViolations(snapshot),
         ...legalViolations(snapshot),
         ...clippedTextViolations(snapshot),
-        ...textOverlapViolations(snapshot),
+        ...textOverlapViolations(snapshot, context.sanctioned),
         ...graphicOverlapViolations(snapshot),
     ];
 }

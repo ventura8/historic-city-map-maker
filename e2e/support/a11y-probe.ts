@@ -104,7 +104,7 @@ export function ringColourOf(element: Element): Rgba | null {
 }
 
 /** Whether an element draws a border of its own, at least 1 px wide on some side. */
-export function drawsBorder(element: Element): boolean {
+function drawsBorder(element: Element): boolean {
     const style = getComputedStyle(element);
     return ['top', 'right', 'bottom', 'left'].some(
         (side) =>
@@ -243,7 +243,7 @@ export function rememberFocus(): void {
 }
 
 /** Opens the menu `rememberFocus` noted again, from its own button: Tab closes a menu, as it should (ARIA's menu pattern). */
-export function restoreMenu(): void {
+function restoreMenu(): void {
     const menu = (window as unknown as { hcmMenuBefore?: Element | undefined }).hcmMenuBefore;
     if (!(menu instanceof HTMLElement) || !menu.isConnected || menu.matches(':popover-open')) {
         return;
@@ -306,12 +306,14 @@ export interface ExpectedStop extends Named {
 
 /**
  * What the Tab key should reach now: drawn (a list item scrolled away included: Tab scrolls it into view), in the Tab
- * order, enabled, not inert, inside the open modal if there is one.
+ * order, enabled, not inert, inside the open modal if there is one. A menu's rows are the arrow keys' (ARIA's menu pattern: Tab
+ * closes the menu), so an open menu adds no stop.
  */
 export function expectedStops(): ExpectedStop[] {
     const modals = modalSurfaces();
     return interactiveElements()
         .filter((element) => (element as HTMLElement).tabIndex >= 0 && !element.matches(':disabled') && !flatHasAttribute(element, 'inert'))
+        .filter((element) => !flatChain(element).some((part) => part.matches('[role="menu"]:popover-open')))
         .filter((element) => isGroupStop(element) && !flatHasAttribute(element, 'aria-hidden', 'true'))
         .filter((element) => ['none', 'inside'].includes(modalPlace(element, modals, [])))
         .map((element) => ({

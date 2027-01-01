@@ -7606,3 +7606,10 @@ The owner wants every map at its scan's full resolution, and size limits raised 
 page under Maps, the crops of city maps (Cișmigiu, Hala Matache) and the two Hotelul Dunărea plans included; for these pictures this replaces the earlier
 rule that city maps are never a place's media. Hala Matache was featured already by its facts; its pin was under the photos taken at it, so a featured pin is now
 drawn over the photo markers. The photos it covers stay one click away on the place's page when they name the place.
+
+## 283. Material 3 Expressive across the map and the admin, and three checks about open menus (the owner, 2027-01-01) — APPLIED
+
+"Continue it. First do the guest app. Then admin." What changed: `docs/research/M3-expressive-audit.md` → the two *Status, 2027-01-01* sections. The tour's checks
+about an open menu now follow the menu pattern the app already had: Tab closes a menu, so its rows are no Tab stops and the check opens it again before it
+presses Esc; what an open menu covers keeps its target size and its text is not "run over" (the exemption check (a) gives the same popup). No new
+stacking is allowed: the selection's menu opened over the navigation, and its button moved to the row's end instead (lesson 939).

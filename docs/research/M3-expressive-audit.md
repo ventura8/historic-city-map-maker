@@ -225,7 +225,6 @@ findings fixed earlier (M3E-02, 03, 05 to 10, and the springs and weights of M3E
 - **Type:** page, pane and section titles take the emphasized weights. **Surfaces:** cards, alerts, banners and the snackbar have large corners.
 - **Menus:** `hcm-menu` names its implicit anchor (`position-anchor: auto`), so the overflow menus open at their button (lesson 939).
 
-
 ## 3. Sources
 
 1. [Material Design 3 — Expressive Overview & Motion Physics (`m3.material.io`)](https://m3.material.io/styles/motion/overview/how-it-works)

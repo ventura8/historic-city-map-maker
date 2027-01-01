@@ -478,6 +478,15 @@ describe('text rules', () => {
         const hidden = texts.map((entry) => (entry.node === 1 ? { ...entry, shown: false } : entry));
         expect(textOverlapViolations(snapshot({ nodes, texts: hidden }))).toEqual([]);
     });
+
+    test('happyPath_anOpenMenuOverALineOfText_badPath_aBarOverIt', () => {
+        const nodes = [node(0, box(0, 0, 100, 60)), node(1, box(0, 0, 100, 20), { ancestors: [0] }), node(2, box(50, 5, 100, 20))];
+        const texts = [text(1, [box(0, 0, 100, 20)]), text(2, [box(50, 5, 100, 20)])];
+        const over = (kind: string): number =>
+            textOverlapViolations(snapshot({ nodes, texts, chrome: [chrome(0, kind)] }), [{ over: 'menu', under: 'content', why: '' }])
+                .length;
+        expect([over('menu'), over('banner')]).toEqual([0, 1]);
+    });
 });
 
 describe('graphicOverlapViolations (M6, finding 6)', () => {

@@ -83,6 +83,11 @@ export const bulkBarStyles = css`
         color: var(--md-sys-color-on-secondary-container, CanvasText);
     }
 
+    /* At the row's end, on whichever line it lands: its menu opens inside the list, never over the navigation beside it. */
+    .bulk-more {
+        margin-inline-start: auto;
+    }
+
     /* The bar's icon buttons (Clear, and the overflow menu's through its exported part) draw in the bar's own colour: the
        surface-variant tone reached 1.99:1 on the secondary container in high contrast (the tour's checkers). Its menu
        keeps the kit's colours. */
