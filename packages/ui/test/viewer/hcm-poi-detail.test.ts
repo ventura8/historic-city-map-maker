@@ -249,7 +249,7 @@ describe('<hcm-poi-detail> media (M17 §12)', () => {
         const chips = segmentLabels(element, '.kinds');
         expect(chips).toEqual(['Maps', 'Exterior', 'Interior']);
         const events = recordEvents(element, 'hcm-layer-show');
-        await page.getByRole('button', { name: `Show the plan on the map: ${layer.label.en}` }).click();
+        await page.getByRole('button', { name: `Show the plan on the map: ${layer.label.en} · ${String(layer.year)}` }).click();
         expect(events).toEqual([{ type: 'hcm-layer-show', detail: { layerId: layer.id } }]);
 
         await page.getByRole('radio', { name: 'Interior' }).click();
@@ -369,7 +369,7 @@ describe('<hcm-poi-detail> the plan button (2026-12-09)', () => {
             throw new Error('fixture');
         }
         const element = await detail({ poi: place, layers: [{ ...layer, placeIds: [place.id] }], planId: layer.id, locale: 'en' });
-        const button = page.getByRole('button', { name: `Hide the plan from the map: ${layer.label.en}` });
+        const button = page.getByRole('button', { name: `Hide the plan from the map: ${layer.label.en} · ${String(layer.year)}` });
         await expect.element(button).toHaveAttribute('aria-pressed', 'true');
         const events = recordEvents(element, 'hcm-overlay-visibility');
         await button.click();
@@ -383,7 +383,7 @@ describe('<hcm-poi-detail> the plan button (2026-12-09)', () => {
             throw new Error('fixture');
         }
         await detail({ poi: place, layers: [{ ...layer, placeIds: [place.id] }], locale: 'en' });
-        const button = page.getByRole('button', { name: `Show the plan on the map: ${layer.label.en}` });
+        const button = page.getByRole('button', { name: `Show the plan on the map: ${layer.label.en} · ${String(layer.year)}` });
         await expect.element(button).toHaveAttribute('aria-pressed', 'false');
     });
 });
