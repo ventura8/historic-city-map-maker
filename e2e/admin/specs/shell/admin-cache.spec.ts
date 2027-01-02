@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { matchesGlob } from 'node:path';
 
-import type { Browser, Page } from '@playwright/test';
+import type { Browser } from '@playwright/test';
 
 import { expect, test } from '../../../support/test.js';
 import { splitHosting, type HostingHeaderRule } from '../../support/split-hosting.js';
@@ -77,7 +77,7 @@ async function serveSite(rules: readonly HostingHeaderRule[]): Promise<Site> {
 async function afterReload(browser: Browser, site: Site): Promise<string> {
     const context = await browser.newContext();
     try {
-        const page: Page = await context.newPage();
+        const page = await context.newPage();
         await page.goto(`${site.origin}${PAGE}`);
         await expect(page).toHaveTitle('first');
         site.deploy('second');
