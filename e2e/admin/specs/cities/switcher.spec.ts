@@ -8,6 +8,7 @@ import {
     AT,
     addressWithoutCity,
     cityChoice,
+    cityButton,
     cityMenuButton,
     cityText,
     openCityMenu,
@@ -50,8 +51,8 @@ test('An admin of two cities switches between them', { tag: '@S-A49-HAPPY' }, as
         const flow = inputBudget.flow('switchCity', contentFlowBudget('switchCity'));
         const menu = await openCityMenu(page, flow);
         // docs/LESSONS.md 249: the open city's state reaches the focused inner button, where assistive technology reads it.
-        await expect(cityChoice(menu, content.city).getByRole('button')).toHaveAttribute('aria-current', 'true');
-        await expect(cityChoice(menu, second).getByRole('button')).not.toHaveAttribute('aria-current', /.*/);
+        await expect(cityButton(menu, content.city)).toHaveAttribute('aria-current', 'true');
+        await expect(cityButton(menu, second)).not.toHaveAttribute('aria-current', /.*/);
         await expect(cityChoice(menu, second)).toContainText(`${SECOND} · ${shellText(lang, 'adminShell.city.role.editor')}`);
         await expectStateSound(page, adminVisit('cities.switcher-menu', lang));
         await flow.click(cityChoice(menu, second));

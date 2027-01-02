@@ -117,16 +117,6 @@ export const photoStyles = [
             text-decoration: none;
         }
 
-        a.photo:hover {
-            background: color-mix(in srgb, var(--md-sys-color-on-surface, CanvasText) 8%, transparent);
-        }
-
-        a.photo[aria-current='page'] {
-            border-radius: var(--md-sys-shape-corner-large, 16px);
-            background: var(--md-sys-color-secondary-container, Highlight);
-            color: var(--md-sys-color-on-secondary-container, HighlightText);
-        }
-
         a.photo:focus-visible {
             outline-offset: -3px;
         }
@@ -155,6 +145,7 @@ export const photoStyles = [
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
+            padding-inline-end: 8px;
         }
 
         .uploads {
@@ -250,12 +241,6 @@ export const photoStyles = [
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
             gap: 12px;
-        }
-
-        .field textarea {
-            min-block-size: 96px;
-            padding-block: 12px;
-            resize: vertical;
         }
 
         .field textarea:focus-within,

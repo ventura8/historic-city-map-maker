@@ -22,7 +22,7 @@ import { defineHcmButton } from '../../components/button.js';
 import { defineHcmIcon } from '../../components/icon.js';
 import { defineOnce } from '../../components/internal.js';
 import { defineHcmLoadingIndicator } from '../../components/loading-indicator.js';
-import { baseStyles, focusRing, stateLayer, typeStyles, visuallyHidden } from '../../components/styles.js';
+import { baseStyles, cornerMorph, focusRing, stateLayer, typeStyles, visuallyHidden } from '../../components/styles.js';
 import { defineHcmConsentNote } from '../auth/hcm-consent-note.js';
 import { EMPTY } from '../shell/empty.js';
 import type { SetupIntentsPort, SetupLinkId, SetupMessage, SetupStepId, SetupStepView } from './setup-port.js';
@@ -83,13 +83,28 @@ const cardStyles = css`
         color: var(--md-sys-color-on-surface);
     }
 
+    /* A row of the segmented list, its ring inside: the page says the outer corners; the chosen and the pressed row's are large. */
     :host([mode='summary']) .card {
-        background: none;
+        border-radius: var(--hcm-step-corners, var(--md-sys-shape-corner-extra-small));
+        background: var(--md-sys-color-surface-container);
+
+        ${cornerMorph}
     }
 
     :host([mode='summary'][open]) .card {
         background: var(--md-sys-color-secondary-container);
         color: var(--md-sys-color-on-secondary-container);
+
+        --md-sys-color-on-surface-variant: var(--md-sys-color-on-secondary-container);
+    }
+
+    :host([mode='summary'][open]) .card,
+    :host([mode='summary']) .card:has(.header:active) {
+        border-radius: var(--md-sys-shape-corner-large);
+    }
+
+    :host([mode='summary']) .header:focus-visible {
+        outline-offset: calc(-1 * var(--md-sys-state-focus-indicator-thickness));
     }
 
     .body {
@@ -126,6 +141,7 @@ const cardStyles = css`
 const headerStyles = css`
     .heading {
         margin: 0;
+        border-radius: inherit;
         font: inherit;
     }
 
@@ -289,7 +305,7 @@ export class HcmSetupStep extends LitElement {
 
     private renderHeader(step: SetupStepView): TemplateResult {
         const inner = html`<span class="letter" aria-hidden="true">${step.letter}</span>
-            <span class="title title-medium">${this.t(titleKey(step.id))}</span>
+            <span class="title emphasized-title-medium">${this.t(titleKey(step.id))}</span>
             ${step.optional ? html`<span class="optional label-large">${this.t('adminSetup.optional')}</span>` : nothing}
             ${this.renderChip(step)}`;
         if (this.mode === 'detail') {
@@ -425,7 +441,6 @@ export class HcmSetupStep extends LitElement {
         return html`${this.renderConsentNote(step)}
             <div class="actions">
                 <hcm-button
-                    variant="filled"
                     @click=${() => {
                         this.intents?.continueGoogle(step.id);
                     }}

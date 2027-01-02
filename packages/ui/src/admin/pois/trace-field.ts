@@ -2,7 +2,7 @@
  * M27 "Disappeared streets": the place editor's "Traced on map" field. A select of "None" and the city's old maps by year
  * sets the place's `sourceLayer`; the store shows the chosen map under the drawing, and the opacity slider fades it to compare
  * with today's streets. A place naming a map that no longer exists (deleted, or replaced by its date's join) says so in plain
- * words and lets the admin choose another map or None. Native controls, styled by the editing kit.
+ * words and lets the admin choose another map or None. A native select and the kit's slider.
  */
 import type { UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
@@ -20,7 +20,7 @@ export interface TraceChoice {
 }
 
 function valueOf(event: Event): string {
-    return (event.target as HTMLInputElement | HTMLSelectElement).value;
+    return (event.target as HTMLSelectElement).value;
 }
 
 function layerOption(locale: UiLocale, layer: TraceLayerPort, chosen: string | undefined): TemplateResult {
@@ -38,22 +38,22 @@ function goneOption(locale: UiLocale, chosen: string): TemplateResult {
 
 function opacityField(locale: UiLocale, choice: TraceChoice, readOnly: boolean): TemplateResult {
     return html`<div class="field">
-        <label for="trace-opacity">${poiText(locale, 'adminContent.pois.field.traceOpacity')}</label>
-        <input
+        <span class="label" aria-hidden="true">${poiText(locale, 'adminContent.pois.field.traceOpacity')}</span>
+        <hcm-slider
             id="trace-opacity"
-            type="range"
             min="0"
             max="100"
             step="1"
             ?disabled=${readOnly}
-            .value=${String(choice.opacity)}
-            aria-valuetext=${`${String(choice.opacity)} %`}
-            aria-describedby="trace-opacity-hint"
-            @input=${(event: Event) => {
-                choice.setOpacity(Number(valueOf(event)));
+            .value=${choice.opacity}
+            label=${poiText(locale, 'adminContent.pois.field.traceOpacity')}
+            value-text=${`${String(choice.opacity)} %`}
+            description=${poiText(locale, 'adminContent.pois.trace.opacityHint')}
+            @hcm-input=${(event: CustomEvent<{ readonly value: number }>) => {
+                choice.setOpacity(event.detail.value);
             }}
-        />
-        <p class="note" id="trace-opacity-hint">${poiText(locale, 'adminContent.pois.trace.opacityHint')}</p>
+        ></hcm-slider>
+        <p class="note">${poiText(locale, 'adminContent.pois.trace.opacityHint')}</p>
     </div>`;
 }
 

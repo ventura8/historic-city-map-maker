@@ -108,10 +108,23 @@ const homeStyles = css`
         background: var(--md-sys-color-surface-container-low, Canvas);
         color: inherit;
         text-decoration: none;
+        transition: background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing);
     }
 
     a.tile:hover {
-        background: var(--md-sys-color-surface-container, Canvas);
+        background: color-mix(
+            in srgb,
+            currentcolor calc(var(--md-sys-state-hover-state-layer-opacity, 0.08) * 100%),
+            var(--md-sys-color-surface-container-low, Canvas)
+        );
+    }
+
+    a.tile:active {
+        background: color-mix(
+            in srgb,
+            currentcolor calc(var(--md-sys-state-pressed-state-layer-opacity, 0.1) * 100%),
+            var(--md-sys-color-surface-container-low, Canvas)
+        );
     }
 
     .value {

@@ -72,18 +72,15 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
                 max-block-size: 50%;
                 overflow-y: auto;
                 margin: 16px 16px 8px;
-                border-radius: var(--md-sys-shape-corner-medium);
+                border-radius: var(--md-sys-shape-corner-large);
                 background: var(--md-sys-color-surface-container-low);
             }
 
+            /* The card's whole first row, edge to edge. */
             summary {
-                display: flex;
-                align-items: center;
-                min-block-size: 48px;
+                margin-inline: 0;
                 padding-inline: 16px;
-                cursor: pointer;
-                font-size: var(--md-sys-typescale-title-small-size);
-                font-weight: var(--md-sys-typescale-title-small-weight);
+                border-radius: inherit;
             }
 
             /* Pause all and Resume all keep the filter chips' 48 px reach (M3's target size on a phone). */
@@ -361,11 +358,13 @@ export class HcmJobsPage extends AreaPage<JobsViewState, JobsIntentsPort> {
         const fix = freesSpace(job.error)
             ? this.#toComputer(locale, 'delete', 'adminContent.jobs.freeSpace')
             : arrangeTiles(locale, job.error);
-        return html`<p class="alert">
-            <hcm-icon name="error"></hcm-icon
-            ><span>${contentText(locale, 'adminContent.jobs.error', { message: jobErrorText(locale, job.error) })}</span>
-            ${fix}
-        </p>`;
+        return html`<div class="alert">
+            <hcm-icon name="error"></hcm-icon>
+            <div class="alert-body">
+                <p>${contentText(locale, 'adminContent.jobs.error', { message: jobErrorText(locale, job.error) })}</p>
+                ${fix === EMPTY ? EMPTY : html`<div class="actions">${fix}</div>`}
+            </div>
+        </div>`;
     }
 
     /** 2026-12-03: a heavy job every computer on Quiet leaves: a button to the Computers card, where Quiet is switched to Automatic. */

@@ -41,8 +41,8 @@ const styles = css`
         display: flex;
         flex-direction: column;
         gap: 8px;
-        padding: 12px;
-        border-radius: var(--md-sys-shape-corner-medium, 12px);
+        padding: 16px;
+        border-radius: var(--md-sys-shape-corner-large, 16px);
         background: var(--md-sys-color-surface-container, Canvas);
         overflow-wrap: anywhere;
     }
@@ -68,6 +68,7 @@ const styles = css`
         display: flex;
         flex-direction: column;
         gap: 12px;
+        margin: 0;
         padding: 0;
         list-style: none;
     }

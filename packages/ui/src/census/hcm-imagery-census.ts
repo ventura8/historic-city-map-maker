@@ -8,7 +8,9 @@ import type { CensusBox, CensusFailure, CensusFetch, CensusKey, CountRange, Imag
 import { createLogger, intlTag, type UiLocale } from '@hcm/shared';
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 
+import { buttonStyles } from '../components/button-styles.js';
 import { defineOnce } from '../components/internal.js';
+import { baseStyles, focusRing } from '../components/styles.js';
 
 export const HCM_IMAGERY_CENSUS_TAG = 'hcm-imagery-census';
 /** The pause after the last change of the rectangle before searching. */
@@ -45,85 +47,84 @@ export class HcmImageryCensus extends LitElement {
         state: { state: true },
     };
 
-    static override readonly styles = css`
-        :host {
-            display: block;
-            margin-block: 16px;
-            padding: 16px;
-            border-radius: var(--md-sys-shape-corner-large, 16px);
-            background: var(--md-sys-color-surface-container);
-            color: var(--md-sys-color-on-surface);
-        }
+    static override readonly styles = [
+        baseStyles,
+        focusRing,
+        buttonStyles,
+        css`
+            :host {
+                display: block;
+                box-sizing: border-box;
+                inline-size: 100%;
+                margin-block: 16px;
+                padding: 16px;
+                border-radius: var(--md-sys-shape-corner-large, 16px);
+                background: var(--md-sys-color-surface-container);
+                color: var(--md-sys-color-on-surface);
+            }
 
-        h2 {
-            font-size: 1.125rem;
-            margin-block: 0 8px;
-        }
+            h2 {
+                font-size: var(--md-sys-typescale-title-medium-size);
+                font-weight: var(--md-sys-typescale-emphasized-title-medium-weight);
+                line-height: var(--md-sys-typescale-title-medium-line-height);
+                margin-block: 0 8px;
+            }
 
-        p,
-        ul {
-            margin-block: 4px;
-        }
+            p,
+            ul {
+                margin-block: 4px;
+            }
 
-        .note {
-            color: var(--md-sys-color-on-surface-variant);
-            font-size: 0.875rem;
-        }
+            .note {
+                color: var(--md-sys-color-on-surface-variant);
+                font-size: var(--md-sys-typescale-body-medium-size);
+                font-weight: var(--md-sys-typescale-body-medium-weight);
+                line-height: var(--md-sys-typescale-body-medium-line-height);
+            }
 
-        .alert {
-            color: var(--md-sys-color-error);
-        }
+            .alert {
+                color: var(--md-sys-color-error);
+            }
 
-        .counts {
-            font-weight: 600;
-        }
+            .counts {
+                font-weight: var(--md-sys-typescale-emphasized-body-large-weight);
+            }
 
-        ol.previews {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-            gap: 8px;
-            padding: 0;
-            list-style: none;
-        }
+            ol.previews {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+                gap: 8px;
+                padding: 0;
+                list-style: none;
+            }
 
-        figure {
-            margin: 0;
-        }
+            figure {
+                margin: 0;
+            }
 
-        img {
-            display: block;
-            inline-size: 100%;
-            aspect-ratio: 1;
-            object-fit: cover;
-            border-radius: var(--md-sys-shape-corner-medium, 12px);
-            background: var(--md-sys-color-surface-container-highest);
-        }
+            img {
+                display: block;
+                inline-size: 100%;
+                aspect-ratio: 1;
+                object-fit: cover;
+                border-radius: var(--md-sys-shape-corner-medium, 12px);
+                background: var(--md-sys-color-surface-container-highest);
+            }
 
-        figcaption {
-            font-size: 0.75rem;
-        }
+            figcaption {
+                font-size: var(--md-sys-typescale-body-small-size);
+                line-height: var(--md-sys-typescale-body-small-line-height);
+            }
 
-        button,
-        a {
-            min-block-size: 48px;
-            min-inline-size: 48px;
-        }
-
-        button {
-            padding-inline: 16px;
-            border: 1px solid var(--md-sys-color-outline);
-            border-radius: var(--md-sys-shape-corner-full, 9999px);
-            background: transparent;
-            color: var(--md-sys-color-primary);
-            font: inherit;
-        }
-
-        a {
-            display: inline-flex;
-            align-items: center;
-            color: var(--md-sys-color-primary);
-        }
-    `;
+            a {
+                display: inline-flex;
+                align-items: center;
+                min-block-size: 48px;
+                min-inline-size: 48px;
+                color: var(--md-sys-color-primary);
+            }
+        `,
+    ];
 
     declare box: CensusBox | null;
     declare locale: UiLocale;
@@ -231,6 +232,7 @@ export class HcmImageryCensus extends LitElement {
             <p>${this.#t('census.failed.help')}</p>
             <button
                 type="button"
+                class="button tonal interactive touch-target"
                 @click=${() => {
                     if (this.box !== null) {
                         void this.#search(this.box);

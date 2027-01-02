@@ -136,7 +136,7 @@ function addSheetsView(context: ImageryContext, target: { readonly layerId: stri
 class HcmImageryPage extends AreaPage<ImageryViewState, ImageryIntentsPort> {
     static override readonly properties = { ...AreaPage.properties, question: { state: true }, mapCss: { attribute: false } };
 
-    static override readonly styles = [...imageryStyles, orderStyles];
+    static override readonly styles = [...imageryStyles, ...orderStyles];
 
     protected readonly route: AdminRouteIdPort = 'imagery';
     /** The open question (Reject, Pay, Cancel), or null. */
@@ -297,7 +297,6 @@ class HcmImageryPage extends AreaPage<ImageryViewState, ImageryIntentsPort> {
         const archive = !view.sources.archives
             ? sourcesOff(context, 'archives')
             : html`<hcm-archive-panel
-                  class="pane"
                   .app=${context.app}
                   .locale=${context.locale}
                   @hcm-archive-arrived=${(event: Event) => {

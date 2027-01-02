@@ -105,11 +105,24 @@ export class HcmAdminNav extends LitElement {
                 cursor: pointer;
             }
 
+            .item:hover {
+                --hcm-nav-state-layer: var(--md-sys-state-hover-state-layer-opacity, 0.08);
+            }
+
+            .item:focus-visible {
+                --hcm-nav-state-layer: var(--md-sys-state-focus-state-layer-opacity, 0.1);
+            }
+
+            .item:active {
+                --hcm-nav-state-layer: var(--md-sys-state-pressed-state-layer-opacity, 0.1);
+            }
+
             .more-list .item {
                 flex-direction: row;
                 justify-content: flex-start;
                 gap: 12px;
                 padding-inline: 16px;
+                border-radius: var(--md-sys-shape-corner-full, 28px);
             }
 
             /* The whole fifth of the bar for the label: "Configurare" broke after its tenth letter at 360 px with 4 px padding. */
@@ -140,7 +153,14 @@ export class HcmAdminNav extends LitElement {
                 );
             }
 
+            /* The selected destination's label takes the emphasized weight (M3 Expressive), not its colour alone. */
+            .item[aria-current='page'] .label,
+            .item[data-active] .label {
+                font-weight: var(--md-sys-typescale-emphasized-label-medium-weight, 700);
+            }
+
             .indicator {
+                position: relative;
                 flex: none;
                 display: grid;
                 place-items: center;
@@ -157,6 +177,27 @@ export class HcmAdminNav extends LitElement {
 
             :host([variant='expanded']) .indicator {
                 inline-size: auto;
+            }
+
+            /*
+             * M3's state layer: the active indicator's own 56 px pill in the bar and the collapsed rail, whether it is filled or
+             * not; the whole item where the label is beside the icon (the expanded rail, the More list).
+             */
+            .more-list .item::before,
+            :host([variant='expanded']) .item::before,
+            :host(:not([variant='expanded'])) nav .indicator::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: var(--md-sys-shape-corner-full, 28px);
+                background: currentcolor;
+                opacity: var(--hcm-nav-state-layer, 0);
+                pointer-events: none;
+                transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing);
+            }
+
+            :host(:not([variant='expanded'])) nav .indicator::before {
+                inset-inline: calc(50% - 28px);
             }
 
             .item[aria-current='page'] {
@@ -262,7 +303,7 @@ export class HcmAdminNav extends LitElement {
             title=${label}
             @click=${() => this.dispatchEvent(new Event('hcm-toggle-rail'))}
         >
-            <hcm-icon name=${expanded ? 'chevron_left' : 'menu'}></hcm-icon>
+            <span class="indicator"><hcm-icon name=${expanded ? 'chevron_left' : 'menu'}></hcm-icon></span>
         </button>`;
     }
 

@@ -193,14 +193,6 @@ export const installStatusStyles = css`
         color: var(--md-sys-color-primary);
     }
 
-    /* A disclosure keeps its marker (display: list-item): 14 px above and below its 20 px line make 48 px. */
-    details.github > summary {
-        box-sizing: border-box;
-        min-block-size: 48px;
-        padding-block: 14px;
-        cursor: pointer;
-    }
-
     .blocker {
         display: flex;
         flex-wrap: wrap;

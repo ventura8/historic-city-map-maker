@@ -16,10 +16,10 @@ import { PIPELINE_REPOSITORY, WORKER_CONTAINER, WORKER_PORT, DEFAULT_LOCALE, typ
 import { translateAdminWorkerLocal, type AdminWorkerLocalKey } from '@hcm/shared/admin-worker-local';
 import { css, html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit';
 
+import { buttonStyles } from '../../components/button-styles.js';
 import { defineOnce } from '../../components/internal.js';
 import { copyToClipboard } from '../setup/setup-body.js';
 import { workerStyles } from './worker-element.js';
-import { linkButtonStyles } from '../setup/setup-styles.js';
 import { defineWorkerMachine } from './hcm-worker-machine.js';
 import type { LocalPort, LocalViewPort, StarterLinkPort, WorkerOsPort } from './worker-port.js';
 
@@ -85,7 +85,7 @@ export class HcmWorkerLocal extends LitElement {
 
     static override readonly styles = [
         ...workerStyles,
-        linkButtonStyles,
+        ...buttonStyles,
         css`
             /* The panel's own rhythm (its section's gap), so no touch target reaches the next line. */
             :host {
@@ -100,39 +100,10 @@ export class HcmWorkerLocal extends LitElement {
                 gap: 12px;
             }
 
-            .link-text {
-                display: inline-flex;
-                gap: 8px;
-                align-items: center;
-                box-sizing: border-box;
-                min-block-size: 48px;
-                padding-inline: 12px;
-                border-radius: var(--md-sys-shape-corner-full);
-                color: var(--md-sys-color-primary);
-                font-family: var(--md-sys-typescale-label-large-font);
-                font-size: var(--md-sys-typescale-label-large-size);
-                font-weight: var(--md-sys-typescale-label-large-weight);
-                text-decoration: none;
-
-                --hcm-icon-size: 18px;
-            }
-
-            .link-text:focus-visible {
-                outline: 3px solid var(--md-sys-color-secondary);
-                outline-offset: 2px;
-            }
-
             .open {
                 display: flex;
                 flex-direction: column;
                 gap: 12px;
-            }
-
-            details > summary {
-                box-sizing: border-box;
-                min-block-size: 48px;
-                padding-block: 14px;
-                cursor: pointer;
             }
         `,
     ];
@@ -245,7 +216,7 @@ export class HcmWorkerLocal extends LitElement {
         if (view.starter === false) {
             return html`<p class="note" role="alert" data-starter-missing>${this.#t('adminWorkerLocal.failed')}</p>`;
         }
-        return this.#file(view.files.install, ['link-button', 'download', 'adminWorkerLocal.use'], () => {
+        return this.#file(view.files.install, ['button interactive touch-target', 'download', 'adminWorkerLocal.use'], () => {
             this.local?.intents.use();
         });
     }
@@ -255,7 +226,11 @@ export class HcmWorkerLocal extends LitElement {
         if (view.starter === false) {
             return html``;
         }
-        return this.#file(view.files.uninstall, ['link-text', 'delete', 'adminWorkerLocal.stop'], () => void this.local?.intents.stop());
+        return this.#file(
+            view.files.uninstall,
+            ['button text interactive touch-target', 'delete', 'adminWorkerLocal.stop'],
+            () => void this.local?.intents.stop(),
+        );
     }
 
     /** A starter file's link. */

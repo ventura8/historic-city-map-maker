@@ -103,18 +103,16 @@ describe('<hcm-button>', () => {
         const button = await fixture<HcmButton>(html`<hcm-button>Go</hcm-button>`);
 
         const inner = shadowPart(button, 'button');
-        expect(['aria-pressed', 'aria-haspopup', 'aria-current', 'aria-label'].filter((name) => inner.hasAttribute(name))).toEqual([]);
+        expect(['aria-pressed', 'aria-current', 'aria-label'].filter((name) => inner.hasAttribute(name))).toEqual([]);
     });
 
-    it('happyPath_itsPopupItsCurrentStateAndItsNameReachTheFocusedButton', async () => {
+    it('happyPath_itsCurrentStateAndItsNameReachTheFocusedButton', async () => {
         // docs/LESSONS.md 249: ARIA on the host names nothing, since the host is not the focused element.
-        const button = await fixture<HcmButton>(
-            html`<hcm-button .popup=${'dialog'} .current=${true} .label=${'City: Cluj'}>Cluj</hcm-button>`,
-        );
+        const button = await fixture<HcmButton>(html`<hcm-button .current=${true} .label=${'City: Cluj'}>Cluj</hcm-button>`);
 
         await expect.element(page.getByRole('button', { name: 'City: Cluj' })).toBeVisible();
         const inner = shadowPart(button, 'button');
-        expect([inner.getAttribute('aria-haspopup'), inner.getAttribute('aria-current')]).toEqual(['dialog', 'true']);
+        expect(inner.getAttribute('aria-current')).toBe('true');
         button.current = false;
         await button.updateComplete;
         expect(inner.hasAttribute('aria-current')).toBe(false);

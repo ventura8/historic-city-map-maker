@@ -66,7 +66,7 @@ export class HcmLayerChoice extends LitElement {
                 align-items: center;
                 justify-content: space-between;
                 box-sizing: border-box;
-                min-block-size: 48px;
+                min-block-size: 56px;
                 padding-inline: 16px;
                 border: 1px solid var(--md-sys-color-outline, CanvasText);
                 border-radius: var(--md-sys-shape-corner-medium, 12px);
@@ -93,12 +93,13 @@ export class HcmLayerChoice extends LitElement {
                 margin: 0;
                 padding: 0;
                 overflow-y: auto;
-                border: 1px solid var(--md-sys-color-outline-variant, CanvasText);
-                border-radius: var(--md-sys-shape-corner-medium, 12px);
+                border-radius: var(--md-sys-shape-corner-large, 16px);
+                background: var(--md-sys-color-surface-container, Canvas);
                 list-style: none;
             }
 
             li {
+                position: relative;
                 display: flex;
                 align-items: center;
                 box-sizing: border-box;
@@ -107,18 +108,29 @@ export class HcmLayerChoice extends LitElement {
                 cursor: pointer;
             }
 
-            li[data-active],
-            li:hover {
-                background: var(--md-sys-color-surface-container-highest, Highlight);
-            }
-
             li[aria-selected='true'] {
-                font-weight: 700;
+                background: var(--md-sys-color-secondary-container, Highlight);
+                color: var(--md-sys-color-on-secondary-container, HighlightText);
             }
 
             .note {
                 color: var(--md-sys-color-on-surface-variant, CanvasText);
                 font-size: var(--md-sys-typescale-body-small-size, 0.75rem);
+            }
+
+            /* The option the keys are on, or the pointer's: the kit's state layer over the option's own fill. */
+            li[data-active]::before,
+            li:hover::before {
+                position: absolute;
+                inset: 0;
+                background: currentcolor;
+                content: '';
+                opacity: var(--md-sys-state-focus-state-layer-opacity, 0.1);
+                pointer-events: none;
+            }
+
+            button:focus-visible {
+                outline-offset: 0;
             }
         `,
     ];

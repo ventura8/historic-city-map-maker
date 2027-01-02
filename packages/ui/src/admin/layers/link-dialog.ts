@@ -145,7 +145,7 @@ export function linkDialog(
         .closeLabel=${contentText(locale, 'adminContent.common.cancel')}
         @hcm-close=${closed}
     >
-        <div class="pane dialog-body">
+        <div class="dialog-body">
             <p>${contentText(locale, 'adminContent.layers.linkIntro')}</p>
             ${notes(locale, current)}
             ${textField(locale, current, intents, { name: 'address', path: 'address', key: 'adminContent.layers.address', help: contentText(locale, 'adminContent.layers.addressHelp'), required: true })}

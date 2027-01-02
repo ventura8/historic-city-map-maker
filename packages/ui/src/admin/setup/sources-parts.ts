@@ -184,8 +184,7 @@ export const sourcesStyles = css`
     }
 
     .action,
-    .links a,
-    summary {
+    .links a {
         display: inline-flex;
         align-items: center;
         min-block-size: 48px;

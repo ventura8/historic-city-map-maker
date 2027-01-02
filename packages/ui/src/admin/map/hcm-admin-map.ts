@@ -141,6 +141,12 @@ export class HcmAdminMap extends LitElement {
                 gap: 8px;
             }
 
+            /* Neutral, as the scan's in the georeferencer: a map's page has its own main action, and it is not the zoom. */
+            .controls hcm-icon-button {
+                border-radius: 50%;
+                background: var(--md-sys-color-surface-container-highest, Canvas);
+            }
+
             .tools {
                 position: absolute;
                 inset-block-start: 8px;
@@ -277,14 +283,8 @@ export class HcmAdminMap extends LitElement {
             emit(this, 'hcm-zoom', { delta });
         };
         return html`<div class="controls" data-layout-check>
+            <hcm-icon-button icon="add" .label=${contentText(this.locale, 'adminContent.map.zoomIn')} @click=${zoom(1)}></hcm-icon-button>
             <hcm-icon-button
-                variant="filled"
-                icon="add"
-                .label=${contentText(this.locale, 'adminContent.map.zoomIn')}
-                @click=${zoom(1)}
-            ></hcm-icon-button>
-            <hcm-icon-button
-                variant="filled"
                 icon="remove"
                 .label=${contentText(this.locale, 'adminContent.map.zoomOut')}
                 @click=${zoom(-1)}

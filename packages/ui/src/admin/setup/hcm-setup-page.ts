@@ -174,7 +174,7 @@ export class HcmSetupPage extends SetupPortHost {
         return html`<header class="header">
             ${this.renderRing(view, loading, loading ? status : progress)}
             <div class="heading-text">
-                <h1 id="setup-title" class="headline-small">${setupLabel(this.language, 'adminSetup.title')}</h1>
+                <h1 id="setup-title" class="emphasized-headline-small">${setupLabel(this.language, 'adminSetup.title')}</h1>
                 <p class="note" role="status" ?data-loading=${loading}>${status}</p>
                 ${this.renderReady(view)}
             </div>
@@ -287,6 +287,25 @@ export class HcmSetupPage extends SetupPortHost {
     }
 }
 
+function listStyles(): ReturnType<typeof css> {
+    return css`
+        /* Beside the open step the list is M3 Expressive's segmented one: rows 2 px apart, large corners outside (hcm-setup-step). */
+        .list {
+            gap: 2px;
+        }
+
+        .list > li:first-child {
+            --hcm-step-corners: var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-extra-small)
+                var(--md-sys-shape-corner-extra-small);
+        }
+
+        .list > li:last-child {
+            --hcm-step-corners: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small)
+                var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large);
+        }
+    `;
+}
+
 function pageStyles(): ReturnType<typeof css> {
     return css`
         :host {
@@ -348,9 +367,7 @@ function pageStyles(): ReturnType<typeof css> {
             align-items: start;
         }
 
-        .list {
-            gap: 4px;
-        }
+        ${listStyles()}
     `;
 }
 

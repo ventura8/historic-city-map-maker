@@ -55,10 +55,6 @@ const styles = css`
         max-inline-size: 240px;
         border-radius: var(--md-sys-shape-corner-medium, 12px);
     }
-
-    textarea {
-        min-block-size: 96px;
-    }
 `;
 
 /** The value of a form's field. */

@@ -69,7 +69,7 @@ const inboxStyles = css`
     }
 
     a.row[data-unread] .row-title {
-        font-weight: 700;
+        font-weight: var(--md-sys-typescale-emphasized-body-large-weight, 700);
     }
 
     ul.kinds {

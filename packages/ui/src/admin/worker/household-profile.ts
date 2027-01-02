@@ -4,6 +4,7 @@
  * its next check-in. Until it does, the line says so ("Applies within a minute", or that it applies when the computer is back on).
  */
 import { html, type TemplateResult } from 'lit';
+import { live } from 'lit/directives/live.js';
 
 import type { PartContext } from './household-parts.js';
 import type { ComputerViewPort, HouseholdViewPort } from './worker-port.js';
@@ -31,31 +32,21 @@ function pendingWords({ t }: PartContext, computer: ComputerViewPort): string {
     return t(key, { profile: t(`adminWorkerHousehold.profile.${wanted}`) });
 }
 
-/** One choice: the one in force tonal and pressed, the others text. */
-function choiceButton(context: PartContext, view: HouseholdViewPort, computer: ComputerViewPort, value: Choice): TemplateResult {
-    const pressed = value === chosenOf(computer);
-    return html`<hcm-button
-        variant=${pressed ? 'tonal' : 'text'}
-        .pressed=${pressed}
-        data-profile-choice=${value}
-        ?disabled=${view.acting !== null}
-        @click=${() => void context.household.intents.profile(computer.id, value)}
-        >${context.t(`adminWorkerHousehold.profile.${value}`)}</hcm-button
-    >`;
-}
-
-/** The choices (the one in force pressed) and, while the worker has not applied the last one, when it will. */
+/** The choices (the one in force chosen) and, while the worker has not applied the last one, when it will. */
 export function profilePart(context: PartContext, view: HouseholdViewPort, computer: ComputerViewPort): TemplateResult {
     if (computer.revoked || computer.removal !== null) {
         return html``;
     }
-    return html`<div
-            class="actions"
-            role="group"
-            aria-label=${context.t('adminWorkerHousehold.profile')}
-            data-profile=${chosenOf(computer)}
-        >
-            ${CHOICES.map((value) => choiceButton(context, view, computer, value))}
-        </div>
+    const chosen = chosenOf(computer);
+    return html`<hcm-segmented-button
+            .label=${context.t('adminWorkerHousehold.profile')}
+            .options=${CHOICES.map((value) => ({ value, label: context.t(`adminWorkerHousehold.profile.${value}`) }))}
+            .value=${live(chosen)}
+            ?disabled=${view.acting !== null}
+            data-profile=${chosen}
+            @hcm-change=${(event: CustomEvent<{ readonly value: Choice }>) => {
+                void context.household.intents.profile(computer.id, event.detail.value);
+            }}
+        ></hcm-segmented-button>
         <p class="note" role="status" data-profile-pending=${computer.wantedProfile ?? 'none'}>${pendingWords(context, computer)}</p>`;
 }

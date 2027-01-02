@@ -36,30 +36,6 @@ export function sizeText(locale: UiLocale, bytes: number): string {
 export const archiveStyles = [
     ...editingStyles,
     css`
-        /* Choose a folder or zip: a link drawn as a filled button (the worker's page opens in a new tab). */
-        .link-button {
-            display: inline-flex;
-            gap: 8px;
-            align-items: center;
-            box-sizing: border-box;
-            min-block-size: 48px;
-            padding-inline: 24px;
-            border-radius: var(--md-sys-shape-corner-full);
-            background: var(--md-sys-color-primary);
-            color: var(--md-sys-color-on-primary);
-            font-family: var(--md-sys-typescale-label-large-font);
-            font-size: var(--md-sys-typescale-label-large-size);
-            font-weight: var(--md-sys-typescale-label-large-weight);
-            text-decoration: none;
-
-            --hcm-icon-size: 18px;
-        }
-
-        .link-button:focus-visible {
-            outline: 3px solid var(--md-sys-color-secondary);
-            outline-offset: 2px;
-        }
-
         section {
             display: flex;
             flex-direction: column;

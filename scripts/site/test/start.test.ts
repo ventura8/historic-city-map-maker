@@ -91,6 +91,8 @@ describe('the start site', () => {
         expect(files.readText('dist/start/start.mjs')).toBe('export {};');
         // The languages fetched when chosen sit beside the module (docs/I18N.md → Loading).
         expect(files.readText('dist/start/i18n/fr.json')).toBe('{"locale":"fr","messages":{}}');
+        // The kit's typeface, self-hosted beside the page and allowed by its policy (M3).
+        expect(files.isFile('dist/start/fonts/roboto-flex-latin-wght.woff2')).toBe(true);
         // What a site build adopts is the public tree's own marks, the city page's policy included when it names the project.
         const site = files.readBytes(`dist/start/release/${config.release}/tree/admin/install/${config.release}/hosting.tgz`);
         const listed = execFileSync('/usr/bin/tar', ['-xzO', 'templates.json'], { input: site }).toString('utf8');
@@ -113,6 +115,7 @@ describe('the start site', () => {
         const policy = startPagePolicy();
         expect(policy).toContain('https://upload-firebasehosting.googleapis.com');
         expect(policy).not.toContain('accounts.google.com');
+        expect(policy).toContain("font-src 'self'");
         expect(renderStartPage()).toContain('<hcm-start-page>');
     });
 

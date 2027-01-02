@@ -51,7 +51,7 @@ function failureAction(t: StartText, failure: RunFailure, tryAgain: () => void):
     if (failure.action === 'form') {
         return html``;
     }
-    return html`<button type="button" class="filled" @click=${tryAgain}>
+    return html`<button type="button" class="button interactive touch-target" @click=${tryAgain}>
         ${t(failure.action === 'consent' ? 'start.continue' : 'start.tryAgain')}
     </button>`;
 }
@@ -100,9 +100,9 @@ export function providerScreen(t: StartText, view: RunView, check: () => void): 
         <p>${t('start.provider.how')}</p>
         ${external(t, `https://console.firebase.google.com/project/${projectId}/authentication/providers`, 'start.provider.link')}
         ${providerAnswer(t, view)}
-        <button type="button" class="filled" @click=${check}>${t('start.provider.check')}</button>
+        <button type="button" class="button interactive touch-target" @click=${check}>${t('start.provider.check')}</button>
         <p>${t('start.provider.address', { address })}</p>
-        <p><a href=${address} data-open-admin>${t('start.provider.open')}</a></p>`;
+        <p><a class="button text interactive touch-target" href=${address} data-open-admin>${t('start.provider.open')}</a></p>`;
 }
 
 export function doneScreen(t: StartText, view: RunView): TemplateResult {
@@ -110,5 +110,5 @@ export function doneScreen(t: StartText, view: RunView): TemplateResult {
     return html`<h1 tabindex="-1">${t('start.done.title')}</h1>
         <p>${t('start.done.body', { address })}</p>
         <p>${t('start.done.next', { city: view.plan?.city.name.ro ?? '' })}</p>
-        <p><a class="filled" href=${address} data-open-admin>${t('start.done.open')}</a></p>`;
+        <p><a class="button interactive touch-target" href=${address} data-open-admin>${t('start.done.open')}</a></p>`;
 }

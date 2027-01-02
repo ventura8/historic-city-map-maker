@@ -26,6 +26,12 @@ describe('iconNamesIn', () => {
         expect(iconNamesIn(source)).toEqual(['error', 'system_update', 'play_arrow', 'cloud', 'info', 'done_all']);
     });
 
+    it('happyPath_theIconAPagesButtonHelperTakes', () => {
+        const source = "this.#button(contentText(locale, 'adminContent.review.block'), 'block', ask) this.#button(label, icon, act)";
+
+        expect(iconNamesIn(source)).toEqual(['block']);
+    });
+
     it('badPath_noTextThatOnlyLooksLikeOne', () => {
         const source = [
             // Any other element's name, a hole with no literal outcome, an operand, and a word in a text.

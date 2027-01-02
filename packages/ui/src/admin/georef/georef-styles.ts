@@ -183,17 +183,6 @@ export const georefStyles = [
             order: 1;
         }
 
-        /* A 48 px touch target on a compact window (the context menu's tour state found it 19 px tall). */
-        .guide summary {
-            box-sizing: border-box;
-            min-block-size: 48px;
-            padding-block: 12px;
-            cursor: pointer;
-            font-size: var(--md-sys-typescale-title-small-size, 0.875rem);
-            font-weight: var(--md-sys-typescale-title-small-weight, 500);
-            line-height: var(--md-sys-typescale-title-small-line-height, 1.25rem);
-        }
-
         .transforms {
             display: flex;
             flex-wrap: wrap;

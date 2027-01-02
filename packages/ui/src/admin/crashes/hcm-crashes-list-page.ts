@@ -72,24 +72,6 @@ const crashStyles = css`
         font-size: 0.875em;
         overflow-wrap: anywhere;
     }
-
-    button.row {
-        inline-size: 100%;
-        border: none;
-        background: none;
-        font: inherit;
-        text-align: start;
-        cursor: pointer;
-    }
-
-    button.row:hover {
-        background: color-mix(in srgb, var(--md-sys-color-on-surface, CanvasText) 8%, transparent);
-    }
-
-    button.row[aria-current='true'] {
-        background: var(--md-sys-color-secondary-container, Highlight);
-        color: var(--md-sys-color-on-secondary-container, HighlightText);
-    }
 `;
 
 export class HcmCrashesListPage extends AreaPage<CrashesViewState, CrashesIntentsPort> {
@@ -200,8 +182,8 @@ export class HcmCrashesListPage extends AreaPage<CrashesViewState, CrashesIntent
                 void this.intents?.more();
             }
         };
-        return html`${this.#query.box(locale, view.groups)}
-        ${listWindow(locale, this.#query.keep(view.groups), view.nextPageToken !== null, { more, items: rows })}`;
+        return html`<div class="list-head">${this.#query.box(locale, view.groups)}</div>
+            ${listWindow(locale, this.#query.keep(view.groups), view.nextPageToken !== null, { more, items: rows })}`;
     }
 
     #failure(locale: UiLocale, view: CrashesViewState): TemplateResult {

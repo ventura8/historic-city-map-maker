@@ -34,7 +34,7 @@ function oneComputer(changes: Parameters<typeof computer>[0]): FakeHousehold {
 }
 
 function choice(element: Element, value: string): HTMLButtonElement {
-    return deep(deep(element, `[data-profile-choice=${value}]`), 'button') as HTMLButtonElement;
+    return deep(deep(element, '[data-profile]'), `button[data-value=${value}]`) as HTMLButtonElement;
 }
 
 describe('<hcm-worker-household>: the profile of a computer', () => {
@@ -45,10 +45,11 @@ describe('<hcm-worker-household>: the profile of a computer', () => {
         const element = await list(household);
 
         expect(deep(element, '[data-profile]').getAttribute('data-profile')).toBe('quiet');
-        expect(deepAll(element, '[data-profile-choice]').map((button) => button.textContent.trim())).toEqual(
+        expect(deepAll(deep(element, '[data-profile]'), 'button').map((button) => button.textContent.trim())).toEqual(
             (['auto', 'quiet', 'full'] as const).map((value) => t(`adminWorkerHousehold.profile.${value}`)),
         );
         expect(deep(element, '[data-profile-pending]').textContent.trim()).toBe('');
+        expect(choice(element, 'quiet').getAttribute('aria-checked')).toBe('true');
         choice(element, 'full').click();
         expect(household.calls).toEqual(['profile w-0123456789abcdef full']);
         expect(await axeViolations(element)).toEqual([]);
@@ -76,6 +77,6 @@ describe('<hcm-worker-household>: the profile of a computer', () => {
         expect(deep(paused, '[data-profile]').getAttribute('data-profile')).toBe('auto');
         cleanup();
         const gone = await list(oneComputer({ revoked: true }));
-        expect(deepAll(gone, '[data-profile-choice]')).toHaveLength(0);
+        expect(deepAll(gone, '[data-profile]')).toHaveLength(0);
     });
 });

@@ -39,6 +39,7 @@ export class HcmSegmentedButton extends LitElement {
         options: { attribute: false },
         value: { type: String },
         label: { type: String },
+        disabled: { type: Boolean, reflect: true },
         stacked: { type: Boolean, reflect: true },
     };
 
@@ -153,6 +154,10 @@ export class HcmSegmentedButton extends LitElement {
                 border-radius: var(--segment-pill);
             }
 
+            :host([disabled]) {
+                opacity: 0.38;
+            }
+
             @media (forced-colors: active) {
                 button[aria-checked='true'] {
                     outline: 2px solid Highlight;
@@ -165,6 +170,8 @@ export class HcmSegmentedButton extends LitElement {
     declare options: readonly SegmentOption[];
     declare value: string;
     declare label: string;
+    /** No segment answers: what the choice changes is busy. */
+    declare disabled: boolean;
     declare stacked: boolean;
 
     /** The width the segments need side by side, measured when they last overflowed. */
@@ -179,6 +186,7 @@ export class HcmSegmentedButton extends LitElement {
         this.options = [];
         this.value = '';
         this.label = '';
+        this.disabled = false;
         this.stacked = false;
     }
 
@@ -243,6 +251,7 @@ export class HcmSegmentedButton extends LitElement {
             aria-checked=${String(checked)}
             tabindex=${tabStop ? '0' : '-1'}
             data-value=${option.value}
+            ?disabled=${this.disabled}
             lang=${ifDefined(option.lang)}
             @click=${() => {
                 this.select(option.value);

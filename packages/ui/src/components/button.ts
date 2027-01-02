@@ -3,7 +3,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 
 import { defineHcmIcon } from './icon.js';
 import { defineOnce } from './internal.js';
-import { baseStyles, cornerMorph, focusRing, stateLayer, touchTarget, typeStyles } from './styles.js';
+import { baseStyles, buttonBox, focusRing, stateLayer, touchTarget, typeStyles } from './styles.js';
 
 export const HCM_BUTTON_TAG = 'hcm-button';
 
@@ -14,8 +14,8 @@ export type ButtonVariant = 'filled' | 'tonal' | 'outlined' | 'text';
  * pressed). The label is the default slot, so it is the accessible name. Fires the native `click`. A toggle button sets
  * `pressed` (true or false), which its inner button states as `aria-pressed`: ARIA on the host would name nothing, since
  * the host is not the focused element (Draw the area, `DECISIONS-for-review.md` §42a); undefined is no toggle. For the
- * same reason `popup` (`aria-haspopup`), `current` (`aria-current`) and `label` (`aria-label`, a name that holds the
- * visible text) reach the inner button (the city menu: `docs/LESSONS.md` 249).
+ * same reason `current` (`aria-current`) and `label` (`aria-label`, a name that holds the visible text) reach the inner
+ * button (the city menu: `docs/LESSONS.md` 249).
  */
 export class HcmButton extends LitElement {
     static override readonly shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
@@ -25,7 +25,6 @@ export class HcmButton extends LitElement {
         icon: { type: String },
         disabled: { type: Boolean, reflect: true },
         pressed: { attribute: false },
-        popup: { attribute: false },
         current: { attribute: false },
         label: { attribute: false },
     };
@@ -43,28 +42,7 @@ export class HcmButton extends LitElement {
             }
 
             button {
-                display: inline-flex;
-                gap: 8px;
-                align-items: center;
-                align-self: flex-start;
-                justify-content: center;
-                box-sizing: border-box;
-                min-width: 48px;
-
-                /* A label that wraps grows the button (a 360 px phone's long Romanian label filled a fixed 40 px edge to edge). */
-                min-height: var(--hcm-control-size, 40px);
-                padding-block: 6px;
-                padding-inline: 16px;
-                margin: 0;
-                border: none;
-                border-radius: calc(var(--hcm-control-size, 40px) / 2);
-                background: var(--md-sys-color-primary);
-                color: var(--md-sys-color-on-primary);
-                overflow: visible;
-
-                ${cornerMorph}
-
-                --hcm-icon-size: 20px;
+                ${buttonBox}
             }
 
             button:active {
@@ -130,7 +108,6 @@ export class HcmButton extends LitElement {
     declare icon: string;
     declare disabled: boolean;
     declare pressed: boolean | undefined;
-    declare popup: 'dialog' | undefined;
     declare current: boolean | undefined;
     declare label: string | undefined;
 
@@ -147,7 +124,6 @@ export class HcmButton extends LitElement {
             part="button"
             ?disabled=${this.disabled}
             aria-pressed=${this.pressed === undefined ? nothing : String(this.pressed)}
-            aria-haspopup=${ifDefined(this.popup)}
             aria-current=${ifDefined(this.current === true ? 'true' : undefined)}
             aria-label=${ifDefined(this.label)}
         >

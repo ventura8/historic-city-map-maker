@@ -126,7 +126,7 @@ describe('hcm-start-page', () => {
         expect(root.textContent).toContain(t('start.cost.budget'));
         expect(root.textContent).toContain(t('start.consent.warning'));
         expect(root.textContent).toContain(VIEW.command);
-        root.querySelector<HTMLButtonElement>('button.filled')?.click();
+        root.querySelector<HTMLButtonElement>('main button.button[type=button]')?.click();
         expect(calls).toEqual([['signIn']]);
     });
 
@@ -168,7 +168,7 @@ describe('hcm-start-page', () => {
     it('badPath_theClosedScreenHasNoButton', async () => {
         const { root } = await rendered({ screen: 'closed' });
         expect(root.querySelector('[data-state="closed"]')?.textContent).toContain(VIEW.command);
-        expect(root.querySelector('button.filled')).toBeNull();
+        expect(root.querySelector('main button.button[type=button]')).toBeNull();
     });
 
     it('happyPath_theFormsFieldsCallTheirIntents', async () => {
@@ -258,7 +258,7 @@ describe('hcm-start-page, the run', () => {
             'https://console.firebase.google.com/project/fostul-bacau/authentication/providers',
         );
         expect(root.querySelector('[data-provider-waiting]')).toBeNull();
-        root.querySelector<HTMLButtonElement>('button.filled')?.click();
+        root.querySelector<HTMLButtonElement>('main button.button[type=button]')?.click();
         expect(calls).toEqual([['checkProvider']]);
         await change({ providerWaiting: true });
         expect(root.querySelector('[data-provider-waiting]')?.textContent).toBe(t('start.provider.waiting'));

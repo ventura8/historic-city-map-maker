@@ -68,7 +68,7 @@ describe('<hcm-imagery-page>: buying a scan', () => {
             'On the order page keep On-Demand, choose 7 Micron, then click Submit Product Selections.',
             "Fill in USGS's form and pay 35 USD on pay.gov; keep the confirmation number.",
         ]);
-        const link = deep(card, 'a.ee-link');
+        const link = deep(card, 'a[data-earth-explorer]');
         expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')]).toEqual([
             EE_PAGE,
             '_blank',
@@ -88,7 +88,7 @@ describe('<hcm-imagery-page>: buying a scan', () => {
 
         expect(deep(element, '[data-state="no-link"]').textContent).toContain(PAID);
         expect(deep(element, '.order-card a.external').getAttribute('href')).toBe(EARTH_EXPLORER_HOME);
-        expect(deepAll(element, '.order-card a.ee-link')).toEqual([]);
+        expect(deepAll(element, '.order-card a[data-earth-explorer]')).toEqual([]);
         expect(await axeViolations(element)).toEqual([]);
     });
 
@@ -151,7 +151,7 @@ describe('<hcm-imagery-page>: buying a scan', () => {
         const { element } = await scenePage(paid(), {}, 'ro');
 
         expect(deep(element, '.order-card h3').textContent).toBe('Cumpără această scanare');
-        expect(deep(element, 'a.ee-link').textContent).toContain('Comandă în EarthExplorer');
+        expect(deep(element, 'a[data-earth-explorer]').textContent).toContain('Comandă în EarthExplorer');
         expect(deepText(element)).toContain('Cost: 35 USD');
     });
 });

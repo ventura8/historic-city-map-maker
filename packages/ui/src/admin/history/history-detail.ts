@@ -33,22 +33,9 @@ export const historyStyles = css`
         min-inline-size: 0;
     }
 
-    button.row {
-        inline-size: 100%;
-        border: none;
-        background: none;
-        font: inherit;
-        text-align: start;
-        cursor: pointer;
-    }
-
-    button.row:hover {
-        background: color-mix(in srgb, var(--md-sys-color-on-surface, CanvasText) 8%, transparent);
-    }
-
-    button.row[aria-current='true'] {
-        background: var(--md-sys-color-secondary-container, Highlight);
-        color: var(--md-sys-color-on-secondary-container, HighlightText);
+    /* The button sits inside its row's corners, on the row's own 16 px line when it wraps below the words. */
+    .with-action > hcm-button {
+        margin: 4px 16px 8px;
     }
 
     .changes {
@@ -63,8 +50,8 @@ export const historyStyles = css`
         flex-direction: column;
         gap: 4px;
         padding: 12px 16px;
-        border-radius: var(--md-sys-shape-corner-medium, 12px);
-        background: var(--md-sys-color-surface-container-low, Canvas);
+        border-radius: var(--md-sys-shape-corner-large, 16px);
+        background: var(--md-sys-color-surface-container, Canvas);
     }
 
     .change dt {

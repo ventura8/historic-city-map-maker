@@ -14,13 +14,14 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { defineHcmButton } from '../../components/button.js';
 import { defineOnce } from '../../components/internal.js';
 import { defineHcmProgress } from '../../components/progress.js';
+import { buttonStyles } from '../../components/button-styles.js';
 import { visuallyHidden } from '../../components/styles.js';
 import { formatDateInput, parseDateInput } from '../editing/date-text.js';
 import { EMPTY } from '../shell/empty.js';
 import { contentText } from '../shell/text.js';
 import { SetupBody, defineSetupBodyParts } from './setup-body.js';
 import type { SetupViewState } from './setup-port.js';
-import { copyStyles, fieldStyles, linkButtonStyles, setupTextStyles } from './setup-styles.js';
+import { copyStyles, fieldStyles, setupTextStyles } from './setup-styles.js';
 import { formatDate, formatDateTime } from './setup-text.js';
 
 const HCM_SETUP_USGS_TAG = 'hcm-setup-usgs';
@@ -41,7 +42,7 @@ export class HcmSetupUsgs extends SetupBody {
         fieldStyles,
         copyStyles,
         visuallyHidden,
-        linkButtonStyles,
+        ...buttonStyles,
         css`
             .countdown {
                 font-family: var(--md-sys-typescale-title-medium-font);
@@ -78,7 +79,7 @@ export class HcmSetupUsgs extends SetupBody {
             ${this.renderExpiryField(state)}
             <div class="actions">
                 <a
-                    class="link-button"
+                    class="button interactive touch-target"
                     href=${state.usgs.tokenPageUrl}
                     target="_blank"
                     rel="noopener noreferrer"

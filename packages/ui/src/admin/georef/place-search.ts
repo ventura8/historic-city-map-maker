@@ -39,7 +39,7 @@ export class HcmPlaceSearch extends LitElement {
                 display: flex;
                 flex-wrap: wrap;
                 gap: 8px;
-                align-items: end;
+                align-items: center;
             }
 
             label {
@@ -49,13 +49,17 @@ export class HcmPlaceSearch extends LitElement {
 
             input {
                 box-sizing: border-box;
-                min-block-size: 48px;
-                padding-inline: 12px;
+                min-block-size: 56px;
+                padding-inline: 16px;
                 border: 1px solid var(--md-sys-color-outline);
                 border-radius: var(--md-sys-shape-corner-medium);
                 background: transparent;
                 color: inherit;
                 font: inherit;
+            }
+
+            input:focus-visible {
+                outline-offset: 0;
             }
 
             input::placeholder {
