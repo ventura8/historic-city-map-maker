@@ -7694,3 +7694,9 @@ Off by default, searched without an account, never imported on its own or joined
 Update the map) and is sent only to the portal's own host, with TLS verification on. An import runs only in Google Cloud: one grey band through the existing
 steps. A scene on tape or a silent site is retried every 30 minutes, 48 times, without using up attempts (SPOT only: USGS waits have no limit of their own).
 No preview is shown. Licence Etalab 2.0, credit in CNES's own words. Never tried against the real portal: the card says so until the first real import works.
+
+## 297. A scene's preview keeps its room (2027-01-02) — APPLIED
+
+A 4:3 room, 100 % wide and at most 480 px, while the preview loads, with the picture and after a failure, in place of the limit of 360 px in height; a picture
+of another shape is centred, not cropped. The e2e world and the local stack hand a waiting call to the first free worker, instead of a longer wait in the
+spec.

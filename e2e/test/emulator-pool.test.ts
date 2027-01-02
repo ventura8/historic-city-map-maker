@@ -9,6 +9,7 @@ import {
     DEFAULT_MAX_WORKERS,
     FINISHED,
     FINISHING,
+    handIdleWorkersOn,
     IDLE,
     isEventTrigger,
     leastRecentlyUsedIdle,
@@ -16,6 +17,7 @@ import {
     trim,
     type PoolPrototype,
     type PoolWorker,
+    type WaitedWorker,
 } from '../support/emulator-pool.js';
 
 interface StandInWorker extends PoolWorker {
@@ -166,5 +168,152 @@ describe("the Functions emulator's worker cap", () => {
             false,
             false,
         ]);
+    });
+});
+
+/** A worker as the emulator starts one: `started()` is its health check answered, `failed()` its start given up. */
+class StartingWorker implements WaitedWorker {
+    readonly #listeners: (() => void)[] = [];
+    readonly stateEvents = { on: (_idle: string, listener: () => void) => this.#listeners.push(listener) };
+    readonly runtime = { process: { kill: () => true } };
+    readonly triggerKey: string;
+    hcmFresh = true;
+    state = 'CREATED';
+    started: () => void = () => undefined;
+    failed: (reason: unknown) => void = () => undefined;
+    readonly #ready = new Promise<void>((resolve, reject) => {
+        this.started = () => {
+            this.idle();
+            resolve();
+        };
+        this.failed = reject;
+    });
+
+    constructor(triggerKey: string) {
+        this.triggerKey = triggerKey;
+    }
+
+    waitForSocketReady: () => Promise<void> = () => this.#ready;
+
+    idle(): void {
+        this.state = IDLE;
+        for (const listener of this.#listeners) {
+            listener();
+        }
+    }
+}
+
+/** The emulator's own handling of a call: an idle worker at once, else a new one waited for, then whichever is idle. */
+function callsOver() {
+    class Pool {
+        readonly workers = new Map<string, StartingWorker[]>();
+
+        addWorker(...args: unknown[]): WaitedWorker {
+            const worker = new StartingWorker(String(args[0]));
+            this.workers.set(worker.triggerKey, [...this.of(worker.triggerKey), worker]);
+            return worker;
+        }
+
+        of(name: string): StartingWorker[] {
+            return this.workers.get(name) ?? [];
+        }
+    }
+    handIdleWorkersOn(Pool.prototype);
+    const pool = new Pool();
+    const call = async (name: string): Promise<StartingWorker> => {
+        const idle = (): StartingWorker | undefined => pool.of(name).find((worker) => worker.state === IDLE);
+        if (idle() === undefined) {
+            await pool.addWorker(name).waitForSocketReady();
+        }
+        const worker = idle();
+        if (worker === undefined) {
+            throw new Error('no idle worker');
+        }
+        worker.state = 'BUSY';
+        return worker;
+    };
+    return { pool, call };
+}
+
+describe('a call that finds every worker of its function busy', () => {
+    it('happyPath_goesToTheFirstWorkerThatGetsFreeInsteadOfWaitingForItsOwnColdStart', async () => {
+        const { pool, call } = callsOver();
+        const first = call('history-revert');
+        pool.of('history-revert')[0]?.started();
+        const warm = await first;
+        const second = call('history-revert');
+        // The warm worker ends its call while the second one's own worker still starts.
+        warm.idle();
+
+        expect(await second).toBe(warm);
+        // The worker it did not need stays for a later call, and the cap may stop it.
+        const spare = pool.of('history-revert')[1];
+        spare?.started();
+        expect(spare?.hcmFresh).toBe(false);
+        expect(await call('history-revert')).toBe(spare);
+    });
+
+    it('happyPath_aFreeWorkerTakesOneWaitingCallTheOldestAndOnlyOfItsOwnFunction', async () => {
+        const { pool, call } = callsOver();
+        const served: string[] = [];
+        const waiting = ['a', 'b'].map(async (name) => {
+            const worker = await call('history-revert');
+            served.push(name);
+            return worker;
+        });
+        const other = call('admin-session');
+        pool.of('history-revert')[1]?.started();
+        const worker = await waiting[0];
+
+        expect(served).toEqual(['a']);
+        worker?.idle();
+        expect(await waiting[1]).toBe(worker);
+        expect(served).toEqual(['a', 'b']);
+        pool.of('admin-session')[0]?.started();
+        expect((await other).triggerKey).toBe('admin-session');
+    });
+
+    it('badPath_aWorkerThatFailsToStartFailsItsCallAndLeavesTheLine', async () => {
+        const { pool, call } = callsOver();
+        const broken = call('history-revert');
+        const next = call('history-revert');
+        pool.of('history-revert')[0]?.failed(new Error('Failed to load function.'));
+
+        await expect(broken).rejects.toThrow('Failed to load function.');
+        pool.of('history-revert')[1]?.started();
+        expect(await next).toBe(pool.of('history-revert')[1]);
+        const refused = call('admin-session');
+        pool.of('admin-session')[0]?.failed('killed');
+        await expect(refused).rejects.toThrow('killed');
+    });
+
+    it('badPath_aFailedStartEndsTheWaitOfTheCallWhoseOwnWorkerServedAnother', async () => {
+        const { pool, call } = callsOver();
+        const first = call('history-onPoiWrite');
+        const second = call('history-onPoiWrite');
+        const outcome = second.catch((error: unknown) => (error as Error).message);
+        // The second call's worker is ready first and serves the first call; an event trigger's worker never gets idle again.
+        pool.of('history-onPoiWrite')[1]?.started();
+        expect(await first).toBe(pool.of('history-onPoiWrite')[1]);
+        pool.of('history-onPoiWrite')[0]?.failed(new Error('Failed to load function.'));
+        const stillWaiting = new Promise((resolve) => setTimeout(resolve, 0, 'still waiting'));
+
+        expect(await Promise.race([outcome, stillWaiting])).toBe('Failed to load function.');
+    });
+
+    it('happyPath_aFailedStartFailsNoCallWhileTheWorkersStillStartingCoverTheLine', async () => {
+        const { pool, call } = callsOver();
+        const first = call('history-revert');
+        pool.of('history-revert')[0]?.started();
+        const warm = await first;
+        const second = call('history-revert');
+        const third = call('history-revert');
+        // The warm worker serves the second call, so its own worker is a spare: the third call needs only one of the two.
+        warm.idle();
+        expect(await second).toBe(warm);
+        pool.of('history-revert')[2]?.failed(new Error('Failed to load function.'));
+        pool.of('history-revert')[1]?.started();
+
+        expect(await third).toBe(pool.of('history-revert')[1]);
     });
 });

@@ -95,7 +95,8 @@ function sceneBody(context: ImageryContext, scene: SceneItemPort): TemplateResul
     return html`<div class="pane" data-scene=${scene.id}>
         <h2 tabindex="-1" data-detail-heading>${scene.sensorName} · ${dayText(locale, scene.date)}</h2>
         <p>${contentText(locale, 'adminContent.imagery.score', { score: String(scene.score) })}</p>
-        ${sceneUse(context, (chunk) => chunk.browseImage(context, scene))} ${lazyOrderCard(context, scene)}
+        <div class="browse-frame">${sceneUse(context, (chunk) => chunk.browseImage(context, scene))}</div>
+        ${lazyOrderCard(context, scene)}
         ${when(importShown(scene), () => sceneUse(context, (chunk) => chunk.noImport(context, scene) ?? importButton(context, scene)))}
         ${importRefusal(context, scene)} ${lazyJoin(context, null, (chunk) => chunk.sceneOffer(context, scene))}
         ${sceneUse(context, (chunk) => html`${chunk.cloudyWarning(locale, scene)} ${chunk.unusableSection(context, scene)}`)}

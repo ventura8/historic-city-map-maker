@@ -5939,3 +5939,16 @@ SPOT).
 ### 982. An e2e test read the key an earlier test left
 
 Secrets are cached per functions instance by `setup/status.secretsRev`: a test that needs a missing key seeds its own `secretsRev`.
+
+### 983. A picture that arrives late moved the focused button off the screen
+
+A scene's preview had no reserved room, so at 360 px its arrival pushed the order card's focused button away (S-A13-BAD-WAITS-FOR-APPROVAL failed now and
+then). Keep the room of anything that loads late, and prove it by holding the file back with `page.route`, focusing the control, letting the file go and
+comparing its box (S-A13-BAD-LATE-PREVIEW: 20 of 20 failed before, 20 of 20 passed after).
+
+### 984. The Functions emulator ties a waiting call to a cold start
+
+A call that finds every worker busy waits for the worker it adds, even when a busy one frees first: about 1.2 s alone, over 10 s on a loaded machine, the
+likely (not proven) cause of S-A33-HAPPY-BULK passing its 15 s. `handIdleWorkersOn` in `e2e/support/emulator-pool.ts` gives the oldest waiting call the first
+free worker. Measure such a fault with one warm worker and eight calls at once; and print `/sys/fs/cgroup/cpu.max` during a load run, because the NUC's heat
+guard cuts a container to one CPU part way.

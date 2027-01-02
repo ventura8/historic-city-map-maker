@@ -287,6 +287,44 @@ test(
 );
 
 test(
+    'A preview that arrives late leaves the button under the keyboard where it was',
+    { tag: '@S-A13-BAD-LATE-PREVIEW' },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const imagery = await readyImagery(
+            { emulators: adminWorld.emulators, api: mockApiRequest, upstream },
+            adminWorld.accounts.owner.uid,
+        );
+        await seedScenes(imagery);
+        await seedOrder(imagery, PAID, {});
+        // The preview's file waits until the test lets it go: a slow connection, or a busy computer.
+        let letGo = (): void => undefined;
+        const held = new Promise<void>((resolve) => {
+            letGo = resolve;
+        });
+        await page.route(/\/o\/[^?]*\?(?:.*&)?alt=media/, async (route) => {
+            await held;
+            await route.fallback();
+        });
+
+        await page.goto(adminPath(lang, `imagery/scene/${PAID}`));
+        const checkNow = orderButton(page, lang, 'adminContent.orders.checkNow');
+        await expect(detail(page).getByText(imageryText(lang, 'adminContent.imagery.browseLoading'))).toBeVisible({
+            timeout: FUNCTIONS_TIMEOUT_MS,
+        });
+        await checkNow.focus();
+        const before = await checkNow.boundingBox();
+        letGo();
+
+        // The whole picture is in (wider than high), past the row's square crop.
+        const preview = detail(page).locator('img.browse');
+        await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth > image.naturalHeight)).toBe(true);
+        await expect(checkNow).toBeFocused();
+        await expect(checkNow).toBeInViewport();
+        expect(await checkNow.boundingBox()).toEqual(before);
+    },
+);
+
+test(
     'An order not delivered after a week reminds the admin to pay, and one never delivered is ordered again',
     { tag: '@S-A13-BAD-NEVER-DELIVERED' },
     async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
