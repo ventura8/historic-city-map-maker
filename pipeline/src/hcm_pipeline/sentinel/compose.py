@@ -72,7 +72,7 @@ def _score(day: str, tiles: list[Tile], bounds: Bounds) -> Mosaic | None:
 def _channel(asset: Asset, bounds: Bounds) -> NDArray[np.uint8]:
     with _window(asset.href, bounds) as dataset:
         reflectance = dataset.ReadAsArray() * asset.scale + asset.offset
-    return np.clip(np.rint(reflectance * 255 / WHITE_REFLECTANCE), 0, 255).astype(np.uint8)
+    return np.asarray(np.clip(np.rint(reflectance * 255 / WHITE_REFLECTANCE), 0, 255), np.uint8)
 
 
 def _write(mosaic: Mosaic, bounds: Bounds, output: Path) -> None:

@@ -86,10 +86,10 @@ def stretch(band: FloatArray, clear: BoolArray, valid: BoolArray) -> UInt8Array:
     sample = band[clear] if clear.any() else band[valid]
     if sample.size == 0:
         return numpy.zeros(band.shape, numpy.uint8)
-    low, high = numpy.percentile(sample, [LOW_PCT, HIGH_PCT])
+    low, high = numpy.percentile(sample, [LOW_PCT, HIGH_PCT]).tolist()
     if high - low < MIN_RANGE:
         low, high = 0.0, max(float(sample.max()), MIN_RANGE)
-    scaled = 1.0 + (band - low) / max(float(high - low), 1e-9) * (OPAQUE - 1)
+    scaled = 1.0 + (band - low) / max(high - low, 1e-9) * (OPAQUE - 1)
     return numpy.asarray(numpy.where(valid, numpy.clip(scaled, 1, OPAQUE), 0), numpy.uint8)
 
 

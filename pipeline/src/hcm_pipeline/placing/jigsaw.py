@@ -75,7 +75,7 @@ def crossings(band: UInt8Array) -> FloatArray | None:
     _count, labels, stats, _centres = cv2.connectedComponentsWithStats(ink, connectivity=8)
     long = (stats[:, cv2.CC_STAT_WIDTH] >= LONG_PX) & (stats[:, cv2.CC_STAT_LEFT] <= SKIP_PX)
     long[0] = False
-    hits = long[labels[:, SKIP_PX]]
+    hits = long[numpy.asarray(labels[:, SKIP_PX], numpy.intp)]
     if int(numpy.count_nonzero(numpy.diff(hits.astype(numpy.int8)) == 1)) < MIN_CROSSINGS:
         return None
     lines = _normalised(_smoothed(hits.astype(numpy.float64)))

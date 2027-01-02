@@ -29,10 +29,10 @@ Mask = numpy.typing.NDArray[numpy.bool_]
 def _outside_joined(black: Mask, outside: Mask) -> Mask:
     """The black cells in a region of black and no data that holds some no data."""
     count, labels = cv2.connectedComponents(as_uint8(black | outside), connectivity=4)
-    touching = numpy.zeros(count, numpy.bool_)
+    touching: Mask = numpy.zeros(count, numpy.bool_)
     touching[numpy.unique(labels[outside])] = True
     touching[0] = False
-    found: Mask = touching[labels] & black
+    found: Mask = touching[numpy.asarray(labels, numpy.intp)] & black
     return found
 
 
@@ -50,9 +50,9 @@ def rim_mask(grey: UInt8Array, alpha: UInt8Array, cell_m: float) -> Mask:
 def _islands(scene: Mask, most: int) -> Mask:
     """The regions of `scene` of at most `most` cells: a sprocket hole or a label the rim rings, never the scene itself."""
     _count, labels, stats, _centres = cv2.connectedComponentsWithStats(as_uint8(scene), connectivity=4)
-    small = stats[:, cv2.CC_STAT_AREA] <= most
+    small: Mask = numpy.asarray(stats[:, cv2.CC_STAT_AREA] <= most, numpy.bool_)
     small[0] = False
-    found: Mask = small[labels] & scene
+    found: Mask = small[numpy.asarray(labels, numpy.intp)] & scene
     return found
 
 

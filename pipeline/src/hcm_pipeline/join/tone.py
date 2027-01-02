@@ -103,7 +103,8 @@ def _log_ratio(a: FloatArray, b: FloatArray, both: BoolArray) -> FloatArray:
     ratio = numpy.log((b + 1.0) / (a + 1.0))
     filled = numpy.where(both, ratio, float(numpy.median(ratio[both])))
     coded = as_uint8(numpy.clip((filled + LOG_RANGE) / (2.0 * LOG_RANGE) * 255.0, 0.0, 255.0))
-    return numpy.asarray(cv2.medianBlur(coded, MEDIAN_CELLS), numpy.float64) / 255.0 * 2.0 * LOG_RANGE - LOG_RANGE
+    smooth: FloatArray = numpy.asarray(cv2.medianBlur(coded, MEDIAN_CELLS), numpy.float64)
+    return smooth / 255.0 * 2.0 * LOG_RANGE - LOG_RANGE
 
 
 def low_frequency(a: FloatArray, b: FloatArray, both: BoolArray, away_m: FloatArray, cell_m: float) -> FloatArray:

@@ -27,7 +27,8 @@ def as_points(values: object) -> FloatArray:
 
 def apply(matrix: FloatArray, points: FloatArray) -> FloatArray:
     """`points` through the 2x3 `matrix`."""
-    return points @ matrix[:, :2].T + matrix[:, 2]
+    moved: FloatArray = points @ matrix[:, :2].T + matrix[:, 2]
+    return moved
 
 
 FLIP: Final = numpy.array([[1.0, 0.0, 0.0], [0.0, -1.0, 0.0]])

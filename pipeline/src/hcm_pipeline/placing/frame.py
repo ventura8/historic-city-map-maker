@@ -140,7 +140,7 @@ def _span(profile: numpy.ndarray, size: int) -> tuple[int, int] | None:
     width = max(1, round(CONTENT_SMOOTH * size))
     dense = numpy.convolve(profile, numpy.ones(width) / width, mode="same") >= CONTENT_DENSITY
     edges = numpy.flatnonzero(numpy.diff(numpy.concatenate(([0], dense.astype(numpy.int8), [0]))))
-    runs = list(zip(edges[::2], edges[1::2], strict=True))
+    runs = list(zip(edges[::2].tolist(), edges[1::2].tolist(), strict=True))
     return max(runs, key=lambda run: run[1] - run[0], default=None)
 
 
