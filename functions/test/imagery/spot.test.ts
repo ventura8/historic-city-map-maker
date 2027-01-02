@@ -77,7 +77,7 @@ async function importWorld(key: string | null = KEY): Promise<ImageryWorld> {
 
 /** The job as the pipeline, or a run that died, left it. */
 async function put(world: ImageryWorld, jobId: string, changes: Partial<JobDoc>): Promise<void> {
-    await seedJob(world, jobId, { ...((await readJob(world, jobId)) as JobDoc), ...changes });
+    await seedJob(world, jobId, { ...(await readJob(world, jobId))!, ...changes });
 }
 
 function importScene(world: ImageryWorld) {

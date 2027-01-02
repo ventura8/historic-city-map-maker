@@ -8,18 +8,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { datasetText } from '../../../src/admin/imagery/imagery-text.js';
 import { SCENE_USE_CHUNK } from '../../../src/admin/imagery/scene-detail.js';
 import { cleanup, deep, deepAll } from '../shell/fake-app.js';
-import {
-    click,
-    defineImagery,
-    imageryPage,
-    imageryState,
-    jobView,
-    nth,
-    ready,
-    scene,
-    versionPage,
-    versionView,
-} from './fixtures.js';
+import { click, defineImagery, imageryPage, imageryState, jobView, nth, ready, scene, versionPage, versionView } from './fixtures.js';
 
 const ON = { usgs: false, landsat: false, spot: true, archives: true };
 const SPOT_CHIP = 6;

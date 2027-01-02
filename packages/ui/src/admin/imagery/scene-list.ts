@@ -5,7 +5,6 @@
  * camera and frame: finding 53 of 2026-11-01), its score and first reasons in plain words.
  */
 import { SPOT_DATASETS, USGS_DATASETS, isSpotDataset, type UiLocale, type UsgsDataset } from '@hcm/shared';
-import { needsUsgsAccount } from '@hcm/shared/sources';
 import { html, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 
@@ -416,8 +415,9 @@ function replacesNote(context: ImageryContext): TemplateResult {
 
 /** M32: USGS's sources are on but its account is not connected: SPOT alone is searched, and the list says what is missing. */
 function usgsLeftOut(context: ImageryContext, missing: boolean): TemplateResult {
+    const { usgs, landsat } = context.view.sources;
     return when(
-        missing && needsUsgsAccount(context.view.sources),
+        missing && (usgs || landsat),
         () =>
             html`<div class="note" data-state="usgs-left-out">
                 <p>${contentText(context.locale, 'adminContent.spot.usgsMissing')}</p>
