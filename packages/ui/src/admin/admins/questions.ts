@@ -22,7 +22,14 @@ export interface Question {
     readonly destructive: boolean;
 }
 
-/** What the question before a role change says (M5). */
+/**
+ * Constructs the question object for a role change request.
+ * @param locale The current UI locale.
+ * @param name The admin's name.
+ * @param role The new role being assigned.
+ * @param city The city context.
+ * @returns A `Question` object tailored for role changes.
+ */
 function roleQuestion(locale: UiLocale, name: string, role: CityRole, city: string): Question {
     return {
         headline: shellText(locale, 'adminShell.admins.roleConfirm', { name, role: roleText(locale, role).toLowerCase(), city }),
@@ -33,7 +40,13 @@ function roleQuestion(locale: UiLocale, name: string, role: CityRole, city: stri
     };
 }
 
-/** What the question before a removal, a cancellation or a role change says. */
+/**
+ * Constructs the question object for admin actions (removal, cancellation, invite).
+ * @param locale The current UI locale.
+ * @param pending The pending action details or null if no action is pending.
+ * @param city The city context.
+ * @returns A `Question` object tailored for removals, cancellations, or invites.
+ */
 export function questionOf(locale: UiLocale, pending: Pending | null, city: string): Question {
     if (pending?.request.kind === 'role') {
         return roleQuestion(locale, pending.name, pending.request.role, city);
@@ -47,6 +60,7 @@ export function questionOf(locale: UiLocale, pending: Pending | null, city: stri
             destructive: true,
         };
     }
+    // Default case handles cancellation of invitations or other non-role/non-admin-revoke actions.
     return {
         headline: contentText(locale, 'adminContent.admins.cancelConfirm'),
         body: contentText(locale, 'adminContent.admins.cancelBody'),
