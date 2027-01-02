@@ -6,7 +6,9 @@ import { SITE_ORIGIN } from '../../fixtures/world.js';
 import { mockedHostKind } from '../../mock-apis/hosts.js';
 import { exportSite, serveExports } from '../../support/export-site.js';
 import { expect, test } from '../../support/test.js';
-import { engineEvents, t, viewer, waitForEngineEvent } from '../../support/viewer.js';
+import { mapIdle } from '../../support/map.js';
+import { engineEvents, openLayers, t, viewer, visibilitySwitch, waitForEngineEvent } from '../../support/viewer.js';
+import { WIKIPEDIA_LABEL, openArticle } from '../../tour/wikipedia-states.js';
 
 /**
  * The viewer boots from a static export (behaviour V28, `docs/research/M5-interfaces.md` §5.7): the export of the
@@ -72,6 +74,52 @@ test(
         await expect(page.getByRole('button', { name: t(lang, 'consent.accept'), exact: true })).toHaveCount(0);
         expect((await mockApis.calls()).filter((call) => mockedHostKind(call.host) === 'analytics')).toEqual([]);
         expect((await mockApis.calls()).filter((call) => call.host.startsWith('telemetry.'))).toEqual([]);
+    },
+);
+
+test(
+    'An export carries the Wikipedia articles, their pictures, links and credit',
+    { tag: '@S-V28-HAPPY-WIKIPEDIA' },
+    async ({ page, lang }, testInfo) => {
+        const site = await exportSite(nameOf(testInfo), { wikipedia: 'read' });
+        await serveExports(page);
+        const asked: string[] = [];
+        page.on('request', (request) => asked.push(request.url()));
+        await page.goto(`${SITE_ORIGIN}${site.path}?lang=${lang}#16/44.44130/26.09730`);
+        await waitForEngineEvent(page, 'hcm-ready');
+        await mapIdle(page);
+
+        await openLayers(page, lang);
+        const wikipedia = visibilitySwitch(page, lang, WIKIPEDIA_LABEL);
+        await expect(wikipedia).toHaveAttribute('aria-checked', 'false');
+        await wikipedia.click();
+        await expect(wikipedia).toHaveAttribute('aria-checked', 'true');
+        await openArticle(page, lang);
+
+        const sheet = viewer(page).locator('hcm-poi-detail');
+        await expect(sheet.getByRole('link', { name: t(lang, 'wikipedia.read') })).toHaveAttribute('href', /wikipedia\.org\/wiki\//);
+        await expect(sheet).toContainText(t(lang, 'layers.attribution', { attribution: 'Wikipedia (CC BY-SA 4.0)' }));
+        // Both come from the copy itself; the firewall fails the test on any request to Wikipedia.
+        const own = `${SITE_ORIGIN}${site.path}`;
+        expect(asked).toContain(`${own}wikipedia.json`);
+        expect(asked).toContain(`${own}wikipedia/ro-1.png`);
+    },
+);
+
+test(
+    'An export made without the Wikipedia articles shows no switch for them',
+    { tag: '@S-V28-BAD-WIKIPEDIA-LOST' },
+    async ({ page, lang }, testInfo) => {
+        const site = await exportSite(nameOf(testInfo), { wikipedia: 'lost' });
+        await serveExports(page);
+        await page.goto(`${SITE_ORIGIN}${site.path}?lang=${lang}`);
+        await waitForEngineEvent(page, 'hcm-ready');
+
+        await openLayers(page, lang);
+
+        await expect(viewer(page).getByRole('switch').first()).toBeVisible();
+        await expect(visibilitySwitch(page, lang, WIKIPEDIA_LABEL)).toHaveCount(0);
+        expect(site.files.filter((file) => file.startsWith('wikipedia'))).toEqual([]);
     },
 );
 

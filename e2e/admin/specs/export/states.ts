@@ -17,6 +17,10 @@ export const EXPORT_STATES = {
         title: 'Export the city: ready, with its size, counts, SHA-256, expiry, the restricted photos and Download',
         visit: 'specs/export/export.spec.ts',
     },
+    'export.no-wikipedia': {
+        title: 'Export the city: ready, without the Wikipedia articles, with why and the link to their settings',
+        visit: 'specs/export/export.spec.ts',
+    },
     'export.failed': {
         title: 'Export the city: the export failed as too large, with Export again',
         visit: 'specs/export/export.spec.ts',

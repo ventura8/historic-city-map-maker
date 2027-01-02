@@ -4584,6 +4584,28 @@
             "notes": "Milestone M5 (docs/research/M5-interfaces.md §5.1, §5.7; owner: export). Test: e2e/specs/starter-kit/export.spec.ts."
         },
         {
+            "id": "S-V28-HAPPY-WIKIPEDIA",
+            "behaviour": "V28",
+            "area": "starter-kit",
+            "path": "happy",
+            "title": "An export carries the Wikipedia articles",
+            "asserts": "the published map has the Wikipedia overlay: in the unzipped copy its switch is in Layers, off; switched on, a click on an article opens its picture, the link to Wikipedia and the credit CC BY-SA 4.0; wikipedia.json and the picture come from the copy, nothing is asked of Wikipedia",
+            "tier": "e2e-starter-kit",
+            "status": "exists",
+            "notes": "Milestone M31 (docs/research/M31-wikipedia.md §6). Test: e2e/specs/starter-kit/export.spec.ts."
+        },
+        {
+            "id": "S-V28-BAD-WIKIPEDIA-LOST",
+            "behaviour": "V28",
+            "area": "starter-kit",
+            "path": "bad",
+            "title": "An export made without the Wikipedia articles shows no switch for them",
+            "asserts": "the articles' file could not be read when the export was made: the copy opens, Layers has no Wikipedia switch that could only fail, and the archive holds no Wikipedia file",
+            "tier": "e2e-starter-kit",
+            "status": "exists",
+            "notes": "Milestone M31 (docs/research/M31-wikipedia.md §6). Test: e2e/specs/starter-kit/export.spec.ts."
+        },
+        {
             "id": "S-V28-BAD-FILE-URL",
             "behaviour": "V28",
             "area": "starter-kit",
@@ -12727,6 +12749,28 @@
             "tier": "functions",
             "status": "exists",
             "notes": "Milestone M5 (docs/research/M5-interfaces.md §5.1, §5.2; owner: export). Test: functions/test/export/build.test.ts."
+        },
+        {
+            "id": "S-A53-HAPPY-WIKIPEDIA",
+            "behaviour": "A53",
+            "area": "admin",
+            "path": "happy",
+            "title": "The Wikipedia articles travel with their pictures, credit and links",
+            "asserts": "a published map with the Wikipedia overlay -> the zip holds wikipedia.json and the pictures still in the bucket (an article whose picture is gone travels without it), RIGHTS.md names CC BY-SA 4.0 with a link to each article, README.md says what they are, counts.wikipedia is their number",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Milestone M31 (docs/research/M31-wikipedia.md §6). Test: functions/test/export/wikipedia.test.ts; the card: packages/ui/test/admin/export/export-card.test.ts."
+        },
+        {
+            "id": "S-A53-BAD-WIKIPEDIA-UNREAD",
+            "behaviour": "A53",
+            "area": "admin",
+            "path": "bad",
+            "title": "Wikipedia articles that cannot be read are left out, and the owner is told",
+            "asserts": "wikipedia.json missing, invalid or the bucket not answering -> the export is still ready, without the overlay's files, category and reference; README.md and the card say the articles are missing, why and what to do, with a link to Settings, Wikipedia; counts.wikipedia 0; the log carries the reason",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Milestone M31 (docs/research/M31-wikipedia.md §6). Test: e2e/admin/specs/export/export.spec.ts, functions/test/export/wikipedia.test.ts, packages/ui/test/admin/export/export-card.test.ts."
         },
         {
             "id": "S-A53-BAD-BUSY",

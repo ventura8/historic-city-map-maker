@@ -29,6 +29,7 @@ import type { BucketRole } from '../ports/blob-store.js';
 import { UpstreamError } from '../ports/errors.js';
 import type { Ports } from '../ports/index.js';
 import { planExport, type ExportPlan, type ExportRaster, type PlannedEntry, type PlannedSource } from './plan.js';
+import { exportedWikipedia } from './wikipedia.js';
 import { ZipLimitError, zipMethodFor, zipStream, type ZipEntry } from './zip.js';
 
 export type ExportBuildDeps = Pick<Ports, 'documents' | 'blobs' | 'reader' | 'writer' | 'kit' | 'clock' | 'log' | 'config'>;
@@ -131,11 +132,12 @@ async function cityIcon(deps: ExportBuildDeps, cityId: string): Promise<string |
 
 async function prepare(deps: ExportBuildDeps, task: ExportTask, record: CityExportDoc): Promise<ExportPlan> {
     const manifest = await publishedManifest(deps, task.cityId);
-    const [travelling, texts, engine, icon] = await Promise.all([
+    const [travelling, texts, engine, icon, wikipedia] = await Promise.all([
         travellingOf(deps, task.cityId, manifest, record.rasters),
         deps.kit.texts(),
         deps.kit.engineFiles(),
         cityIcon(deps, task.cityId),
+        exportedWikipedia(deps, task.cityId, manifest),
     ]);
     return planExport({
         manifest,
@@ -146,6 +148,7 @@ async function prepare(deps: ExportBuildDeps, task: ExportTask, record: CityExpo
         engine,
         madeAt: deps.clock.now(),
         ...(icon === undefined ? {} : { icon }),
+        ...(wikipedia === undefined ? {} : { wikipedia }),
     });
 }
 

@@ -19,6 +19,8 @@ export interface ExportRecordPort {
         readonly layers: number;
         readonly rasters: number;
         readonly pois: number;
+        /** M31: the Wikipedia articles carried; 0 when they could not be read; absent on a map without them. */
+        readonly wikipedia?: number | undefined;
     } | null;
     readonly expiresAt: string | null;
     readonly error: { readonly code: ApiErrorCode; readonly params: Readonly<Record<string, string>> } | null;
