@@ -77,20 +77,22 @@ async function expectOnTopWithFocus(page: Page, lang: 'ro' | 'en'): Promise<void
     const dialog = discardDialog(page, lang);
     await expect(dialog).toBeVisible();
     await expect(dialog).toBeInViewport({ ratio: 1 });
-    const onTop = await dialog.evaluate((element) => {
-        const box = element.getBoundingClientRect();
-        let hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-        while (hit?.shadowRoot) {
-            const inner = hit.shadowRoot.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-            if (inner === null || inner === hit) {
-                break;
+    const onTop = (): Promise<boolean> =>
+        dialog.evaluate((element) => {
+            const box = element.getBoundingClientRect();
+            let hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+            while (hit?.shadowRoot) {
+                const inner = hit.shadowRoot.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+                if (inner === null || inner === hit) {
+                    break;
+                }
+                hit = inner;
             }
-            hit = inner;
-        }
-        return hit !== null && (element === hit || element.contains(hit));
-    });
-    expect(onTop, 'the dialog is above the panes').toBe(true);
-    expect(await page.locator('hcm-dialog[open] :focus').count(), 'the focus is in the dialog').toBeGreaterThan(0);
+            return hit !== null && (element === hit || element.contains(hit));
+        });
+    // The dialog opens while the browser is still leaving full screen: both settle, they are not there at once.
+    await expect.poll(onTop, { message: 'the dialog is above the panes' }).toBe(true);
+    await expect.poll(() => page.locator('hcm-dialog[open] :focus').count(), { message: 'the focus is in the dialog' }).toBeGreaterThan(0);
 }
 
 test(
