@@ -87,7 +87,10 @@ export const featuredStyles = css`
         align-items: center;
         min-inline-size: 0;
         min-block-size: 48px;
-        padding: 0;
+
+        /* The ring's room, taken from the row's own padding: the name starts where the other rows' do. */
+        padding: 0 8px;
+        margin-inline-start: -8px;
         border: 0;
         border-radius: var(--md-sys-shape-corner-small);
         background: transparent;
@@ -96,6 +99,11 @@ export const featuredStyles = css`
         text-align: start;
         overflow-wrap: anywhere;
         cursor: pointer;
+    }
+
+    /* Its ring is drawn inside the row: the group clips what reaches past its corners. */
+    .featured-toggle:focus-visible {
+        outline-offset: var(--md-sys-state-focus-indicator-inner-offset);
     }
 
     .featured-toggle > hcm-icon {

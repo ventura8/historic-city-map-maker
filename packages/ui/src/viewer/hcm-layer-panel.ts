@@ -222,9 +222,19 @@ export class HcmLayerPanel extends LitElement {
     }
 
     #pinnedBody(manifest: Manifest, locale: ViewerLocale): TemplateResult {
-        return html`${this.#compareButton(locale)}
-        ${featuredSites(this, manifest, { shown: this.featuredSites, expanded: this.#sections.featured, onToggle: this.#toggleFeatured, locale })}
-        ${todayStreetsControl(this, this.todayStreets, locale)}${this.#mapLabels(manifest, locale)}${this.#photos(manifest, locale)}`;
+        return html`${this.#compareButton(locale)} ${this.#switchRows(manifest, locale)}
+        ${this.#mapLabels(manifest, locale)}${this.#photos(manifest, locale)}`;
+    }
+
+    /** The featured places and today's streets, one group of rows; nothing on a page without a map. */
+    #switchRows(manifest: Manifest, locale: ViewerLocale): TemplateResult {
+        if (this.featuredSites === null && this.todayStreets === null) {
+            return EMPTY;
+        }
+        return html`<div class="switch-rows">
+            ${featuredSites(this, manifest, { shown: this.featuredSites, expanded: this.#sections.featured, onToggle: this.#toggleFeatured, locale })}
+            ${todayStreetsControl(this, this.todayStreets, locale)}
+        </div>`;
     }
 
     readonly #toggleFeatured = (): void => {
@@ -308,7 +318,7 @@ export class HcmLayerPanel extends LitElement {
         }
         return html`<div class="labels" role="group" aria-labelledby="map-labels">
             <h3 id="map-labels">${translateMapLabels(locale, 'mapLabels.group')}</h3>
-            <ul>
+            <ul class="rows">
                 ${kinds.map((kind) => this.#mapLabel(kind, locale))}
             </ul>
             <p>${labelsNote(manifest, locale)}</p>

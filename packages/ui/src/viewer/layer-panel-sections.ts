@@ -91,9 +91,7 @@ export function renderSection(view: SectionView, body: TemplateResult): Template
                 <hcm-icon name=${view.expanded ? 'expand_less' : 'expand_more'}></hcm-icon>
             </button>
         </h3>
-        <hcm-card variant="outlined" id=${bodyId} ?hidden=${!view.expanded}>
-            <div class="section-body">${body}</div>
-        </hcm-card>
+        <div class="section-body" id=${bodyId} ?hidden=${!view.expanded}>${body}</div>
     </section>`;
 }
 
@@ -138,21 +136,43 @@ export const sectionStyles = css`
         cursor: pointer;
     }
 
-    hcm-card::part(card) {
-        gap: 0;
-    }
-
     .section-body {
         display: flex;
         flex-direction: column;
         gap: 4px;
     }
 
-    hcm-overlay-list {
-        text-align: start;
+    /*
+     * The strip's switches are rows of the same segmented list as the overlays below (rowStyles, hcm-overlay-list): each on its own
+     * surface, 2 px apart, the group's outer corners large. The list of the featured places opens inside its group.
+     */
+    .switch-rows {
+        display: grid;
+        gap: 2px;
+        overflow: clip;
+        border-radius: var(--md-sys-shape-corner-large);
     }
 
-    hcm-card[hidden] {
-        display: none;
+    .featured-row,
+    .labels li {
+        padding-inline: 16px;
+        background: var(--md-sys-color-surface-container-high);
+    }
+
+    /* The heading and the note of the map's labels stand off the groups of rows around them. */
+    .labels > :not(ul) {
+        padding-block: 8px;
+    }
+
+    .featured-row {
+        border-radius: var(--md-sys-shape-corner-extra-small);
+    }
+
+    .switch-rows .rows > li {
+        border-radius: var(--md-sys-shape-corner-extra-small);
+    }
+
+    hcm-overlay-list {
+        text-align: start;
     }
 `;

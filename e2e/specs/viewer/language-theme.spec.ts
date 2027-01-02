@@ -173,7 +173,7 @@ test('The city theme follows the system, and the visitor choice persists', { tag
     const light = page.getByRole('radio', { name: t(lang, 'theme.light'), exact: true });
     await expect(light).toHaveCSS('border-radius', '8px');
     await light.click();
-    await expect(light).toHaveCSS('border-radius', '9999px');
+    await expect(light).toHaveCSS('border-radius', '20px');
     await expect.poll(() => hostToken(page, PRIMARY)).toBe(TOKENS['light']?.[PRIMARY]?.toLowerCase());
     const axe = await new AxeBuilder({ page }).withTags(['wcag2aa']).withRules(['color-contrast']).include('hcm-map-viewer').analyze();
     expect(axe.violations.map((violation) => violation.id)).toEqual([]);

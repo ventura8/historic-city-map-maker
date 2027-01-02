@@ -56,6 +56,7 @@ describe('<hcm-poi-detail>', () => {
         await expect.element(page.getByRole('link', { name: 'Fișa locului' })).toHaveAttribute('href', 'https://example.org/poi/casa');
         const swatch = shadowQuery(element, '.swatch');
         expect(swatch.style.getPropertyValue('--hcm-poi-color')).toBe('#8B5E3C');
+        expect(swatch.style.getPropertyValue('--hcm-poi-ink'), 'the icon reads on the colour in both themes').toBe('#ffffff');
         expect((shadowQuery(element, '.swatch hcm-icon') as HTMLElement & { name: string }).name).toBe('domain_disabled');
         expect(shadowQueryAll(element, '.thumbs button')).toHaveLength(2);
     });

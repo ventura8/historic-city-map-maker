@@ -28,7 +28,10 @@ async function openMenu(box: Box): Promise<{ element: HcmMapViewer; items: HTMLE
     await page.getByRole('button', { name: 'Meniu' }).click();
     await expect.element(page.getByRole('menu', { name: 'Meniu' })).toBeVisible();
     const menu = element.shadowRoot?.querySelector('hcm-fab-menu')?.shadowRoot;
-    return { element, items: [...(menu?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])] };
+    const items = [...(menu?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])];
+    // Measured once they have fanned out.
+    await Promise.all(items.flatMap((item) => item.getAnimations()).map((entering) => entering.finished));
+    return { element, items };
 }
 
 function inside(item: Element, frame: DOMRect): boolean {

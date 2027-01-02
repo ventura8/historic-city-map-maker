@@ -5,13 +5,14 @@ import { categoryLabel, poiIcon, translate, type PoiCategory, type ViewerLocale 
 import { html, type TemplateResult } from 'lit';
 
 import { cssProperties } from '../components/css-properties.js';
+import { inkOn } from '../theme/contrast.js';
 import { EMPTY } from './empty.js';
 
 /** Category colours come from the manifest (`#rrggbb`, schema-checked); anything else is ignored. */
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 function swatchColor(category: PoiCategory): Readonly<Record<string, string>> {
-    return HEX_COLOR.test(category.color) ? { '--hcm-poi-color': category.color } : {};
+    return HEX_COLOR.test(category.color) ? { '--hcm-poi-color': category.color, '--hcm-poi-ink': inkOn(category.color) } : {};
 }
 
 function renderSwatch(category: PoiCategory): TemplateResult {

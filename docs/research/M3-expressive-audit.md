@@ -225,6 +225,28 @@ findings fixed earlier (M3E-02, 03, 05 to 10, and the springs and weights of M3E
 - **Type:** page, pane and section titles take the emphasized weights. **Surfaces:** cards, alerts, banners and the snackbar have large corners.
 - **Menus:** `hcm-menu` names its implicit anchor (`position-anchor: auto`), so the overflow menus open at their button (lesson 939).
 
+## Status, 2027-01-02: the kit's second pass
+
+A second look at rendered pictures of every kit element, light and dark. Fixed at the shared level, so the map and the admin both have it:
+
+- **Corner morph:** buttons, icon buttons and connected segments rest on half their height, not on `corner-full`, and change with
+  `cornerMorph` (`packages/ui/src/components/styles.ts`), which never overshoots. From 9999 px a button stayed a pill, flashed square corners and
+  only then rounded; the 8 px inner corners of the end segments, and the slider's track ends, were drawn square.
+- **Disabled:** checked boxes and radios, filled and tonal icon buttons and chips take the 12 % container and 38 % content. The icon
+  button's container is opaque, so a zoom button at its limit and the lightbox's arrows stay visible on a map and on the black scrim.
+- **State layers:** the switch, the check box and the radio have a 40 px disc for hover and press; `hcm-menu` and the map's menu have a pressed
+  layer, and the map's menu draws its ring for the keyboard only.
+- **Motion:** the dialog with its scrim and `hcm-menu` enter and leave, the snackbar enters, the FAB menu's items fan out nearest first. The
+  slider's handle narrows while it is dragged. Reduced motion keeps only the short fades.
+- **Layers:** its sections are segmented lists like the map's other lists, with no outlined card; every row's text starts at the same edge, with
+  or without sub-groups.
+- **Category icons** are white or black by contrast with the category's own colour (`inkOn`, `packages/ui/src/theme/contrast.ts`).
+- **Labels:** a long label grows its button; the list filter's label, padding and focus ring are the fields'.
+- **Right to left:** the headers of the sheet and the dialog mirror.
+- **Not added (M3E-11, part 2):** a standard button group and a split button. No screen has a control that needs one: the editors' toolbars
+  wrap independent buttons, and a second action sits in the overflow menu. An element nobody uses would only cost the bundle; add one with the
+  first toolbar that needs it.
+
 ## 3. Sources
 
 1. [Material Design 3 — Expressive Overview & Motion Physics (`m3.material.io`)](https://m3.material.io/styles/motion/overview/how-it-works)

@@ -12,7 +12,7 @@ export function todayStreetsControl(host: HTMLElement, checked: boolean | null, 
         host.dispatchEvent(new CustomEvent('hcm-today-streets', { bubbles: true, composed: true, detail: event.detail }));
     };
     return html`<div class="labels">
-        <ul>
+        <ul class="rows">
             <li>
                 <span>${label}</span>
                 <hcm-switch compact .checked=${checked} .label=${label} @hcm-change=${change}></hcm-switch>
