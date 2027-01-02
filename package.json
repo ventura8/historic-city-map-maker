@@ -57,6 +57,7 @@
         "@vitest/browser-playwright": "5.1.2",
         "@vitest/coverage-v8": "5.1.2",
         "@vitest/eslint-plugin": "1.6.30",
+        "ast-v8-to-istanbul": "1.1.0",
         "braces": "file:vendor/npm/braces",
         "dependency-cruiser": "18.9.1",
         "eslint": "10.17.0",
@@ -95,6 +96,7 @@
         }
     },
     "overrides": {
+        "ast-v8-to-istanbul": "$ast-v8-to-istanbul",
         "braces": "$braces",
         "glob": {
             ".": "15.0.21",

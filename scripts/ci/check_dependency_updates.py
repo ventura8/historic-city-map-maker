@@ -104,6 +104,11 @@ HELD: dict[str, Held] = {
         "the released engine (cdn/engine/release.json) and the starter kit pin Mapbox GL JS 3.34.1 with its SRI, which "
         "the kit tests read from this package; it moves with the next engine release",
     ),
+    "npm:ast-v8-to-istanbul": Held(
+        "1.1.0",
+        "1.1.1 ends a branch one column later in Vitest's node transform than in its browser transform, so a file both load "
+        "counts the branch twice, once as never hit",
+    ),
     "docker:node": Held("24-bookworm-slim", "Node 24 is the runtime line (engines >=24.12.0); it moves together with engines"),
     "pypi:mando": Held("0.7.1", "radon 6.0.1 (the latest radon) requires mando >=0.6,<0.8"),
     "pypi:CacheControl": Held("0.14.4", "poetry 2.5.4 (the latest Poetry) requires cachecontrol >=0.14.0,<0.15.0"),

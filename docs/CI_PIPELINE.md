@@ -132,6 +132,7 @@ Every dependency stays on its latest stable release; a deliberate hold is a `HEL
 | `findpython` (PyPI, `pipeline/requirements-poetry.txt`) | 0.8.0 | 0.9.0 | Poetry 2.5.4, the latest Poetry, requires `findpython >=0.6.2,<0.9.0` |
 | `CacheControl` (PyPI, `pipeline/requirements-poetry.txt`) | 0.14.4 | 0.15.0 | Poetry 2.5.4, the latest Poetry, requires `cachecontrol >=0.14.0,<0.15.0`; `scripts/ci/requirements.txt` has 0.15.0 (a hold covers only the pin at its version) |
 | `RapidFuzz` (PyPI, `pipeline/requirements-poetry.txt`) | 3.14.7 | 4.0.1 | `cleo` 2.1.0, the latest cleo, under Poetry, requires `rapidfuzz >=3.0.0,<4.0.0` |
+| `ast-v8-to-istanbul` (npm, a root dev dependency the override for `@vitest/coverage-v8` names) | 1.1.0 | 1.1.1 | 1.1.1 ends a branch one column later in Vitest's node transform than in its browser transform; a file both load then counts the branch twice, once as never hit, and 21 covered files fell under 90 % |
 
 `terra-draw` was held at 1.37.0 until the user approved 1.38.0 (2026-10-23, [research/DECISIONS-for-review.md](research/DECISIONS-for-review.md) §52c); its hold went in the change that installed 1.38.0 (§53a). `terra-draw-mapbox-gl-adapter` 1.5.0 is its latest release and accepts `terra-draw` `^1.0.0`. 1.39.0 came with the dependency update of 2026-10-31 (§74). `@axe-core/playwright` was held at 4.13.0 until 4.14.1, whose element grid starts from the flattened tree again ([LESSONS.md](LESSONS.md) 294), and `pkginfo` until Poetry 2.5.4 accepted 2.0; both holds went on 2027-01-02.
 

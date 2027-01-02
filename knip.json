@@ -25,5 +25,5 @@
             "project": ["**/*.ts"]
         }
     },
-    "ignoreDependencies": ["braces", "glob-upstream", "minimatch"]
+    "ignoreDependencies": ["ast-v8-to-istanbul", "braces", "glob-upstream", "minimatch"]
 }
