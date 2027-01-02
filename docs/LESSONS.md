@@ -5859,3 +5859,10 @@ GDAL reads a 1-bit PNG or TIFF as 0 and 1, not 0 and 255. Write such pages as 8-
 
 `pipeline-pip-audit` reads the lock file: it misses wheels pinned elsewhere (`matcher/pins-cpu.json` still names Pillow) and libraries compiled into a wheel
 (PDFium in pypdfium2). Check both by hand when an advisory appears.
+
+### 969. A PDF page kept in pieces came out with white holes
+
+Some programs cut a page into a background and pieces, each in a form of its own, so the page's own drawing names no image. "Draws no image" was read as "is one
+scan", and only the background was written. Generated test files never had this shape; an owner's own file did. Try a new reader on real files, and compare a page
+with a pypdfium2 render: one file for every page says nothing about whether the page is whole.
+Pin: `S-P20-HAPPY-PDF-PIECES`.

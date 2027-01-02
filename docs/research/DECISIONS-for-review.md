@@ -7661,3 +7661,10 @@ permissive licences, no known advisory on this date), and undoes the simple stre
 PyMuPDF (AGPL), pdfplumber (needs Pillow), pdfminer.six (weak repair). Pages that cannot be taken out as stored are TIFF, black and white as 8-bit 0 and 255. Of
 several images as large on a page the one the page draws is taken. `/CropBox` stays unused, so placed pages keep their size. The optional matcher for computers
 without a graphics card still pins Pillow in its own runtime (torchvision and LightGlue need it) until a fixed release exists.
+
+## 292. PDF pages in pieces are drawn whole (2027-01-02) — APPLIED
+
+Images drawn through forms are part of the page. A form's image under 0.1 % of the page is a mark and does not stop a scan from being taken out as stored; form
+images under 2 % do not set the page's resolution. A page that is one scan gives the scan it draws, not the largest one listed. Images a page draws itself keep
+their old placement (up to half a source pixel off), so pages already taken out stay identical. Open: clips that are not one rectangle (the cover of Miorini 1923
+has black areas because of one).

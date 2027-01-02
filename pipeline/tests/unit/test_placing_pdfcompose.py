@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy
 from hcm_pipeline.placing import pdfcompose
+from hcm_pipeline.placing.pdfdrawing import Placement, placements
 from hcm_pipeline.placing.pdfpages import extract_pages
 from pypdf import PdfReader
 
@@ -64,7 +65,7 @@ def test_happy_path_a_page_without_a_box_is_a_letter_page(tmp_path: Path) -> Non
     with PdfReader(source) as document:
         page = document.pages[0]
         del page["/MediaBox"]
-        drawn = pdfcompose.compose(page, pdfcompose.placements(page))
+        drawn = pdfcompose.compose(page, placements(page))
 
     assert drawn is not None
     assert drawn.values.shape == (153, 198, 3)
@@ -83,8 +84,8 @@ def test_bad_path_a_page_whose_images_cannot_be_drawn_gives_a_blank_page_or_none
     assert read(pages.files[0]).min() == 255
     with PdfReader(source) as document:
         page = document.pages[0]
-        drawn = pdfcompose.placements(page)
+        drawn = placements(page)
         assert len(drawn) == 1
-        flat = [pdfcompose.Placement(drawn[0].image, (0.0, 0.0, 0.0, 0.0, 0.0, 0.0))]
+        flat = [Placement(drawn[0].image, (0.0, 0.0, 0.0, 0.0, 0.0, 0.0))]
         assert pdfcompose.compose(page, flat) is None
-        assert not pdfcompose.is_as_stored(page, [pdfcompose.Placement(drawn[0].image, (100.0, 1.0, 0.0, 50.0, 0.0, 0.0))])
+        assert not pdfcompose.is_as_stored(page, [Placement(drawn[0].image, (100.0, 1.0, 0.0, 50.0, 0.0, 0.0))])

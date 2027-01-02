@@ -1,112 +1,92 @@
 """A PDF page drawn from its images as it is shown (docs/research/M20-import-local.md §3, *PDFs*; finding of 2026-11-22, LESSONS 759).
 
 The page's largest image as stored is not always the page: a scan stored upright on a turned page (`/Rotate`), placed stretched, or cut
-into strips. Taken out as stored, the plan-ghid 1923 reduced to one page came out 1029 x 1934 px against a landscape page: squeezed and
-coarse. Here the content stream's images are placed by their matrices (`cm`, `q`, `Q`, `Do`) on a canvas of the page's box at the finest
-image's own density, then turned by `/Rotate`: full resolution, the true aspect. A page whose one image already is the page (upright, no
-turn, its pixels' aspect the placement's) is still taken out byte for byte (`pdfpages.py`). The canvas is held to `CANVAS_MAX_PX`.
+into strips or pieces. Taken out as stored, the plan-ghid 1923 reduced to one page came out 1029 x 1934 px against a landscape page:
+squeezed and coarse; the 1929 Teodorescu guide, whose pages are pieces in forms, came out with white holes. Here the images the page draws
+(`pdfdrawing.py`) are placed by their matrices on a canvas of the page's box at the finest image's own density, then turned by `/Rotate`:
+full resolution, the true aspect. A page whose one image already is the page (upright, no turn, its pixels' aspect the placement's) is still
+taken out byte for byte (`pdfpages.py`), also when a form adds something nobody sees or a tiny mark. The canvas is held to `CANVAS_MAX_PX`.
 """
 
 import math
-from dataclasses import dataclass
-from typing import Final
+from typing import Any, Final
 
 import cv2
 import numpy
+from numpy.typing import NDArray
 from pypdf import PageObject
-from pypdf.generic import ArrayObject, StreamObject
 
-from hcm_pipeline.placing.pdfcontent import Operand, operators
-from hcm_pipeline.placing.pdfimage import PdfImage
-from hcm_pipeline.placing.pdfpixels import RGB, Pixels
-from hcm_pipeline.placing.pdfvalues import inside, name_in, number_in, numbers_of, value_in
+from hcm_pipeline.placing.pdfdrawing import UNREADABLE, Placement, page_box
+from hcm_pipeline.placing.pdfium import UInt8Array
+from hcm_pipeline.placing.pdfpixels import RGB, ROWS, TOP, Pixels
+from hcm_pipeline.placing.pdfshapes import Affine, Polygon, area
+from hcm_pipeline.placing.pdfvalues import number_in
 
 # The canvas's pixels at most (a 16,000 x 12,500 page): finer images are drawn at the density that fits.
 CANVAS_MAX_PX: Final = 200_000_000
 # How far a placement's aspect may differ from its pixels' before the page is drawn rather than taken out as stored.
 ASPECT_TOLERANCE: Final = 0.01
+# An image in a form that covers less of the page than this is a mark: on its own no reason to draw the page (the 1929 guide's smallest
+# piece covers 0.17 %). One that covers less than the second is drawn, but the page is not made as fine as it is.
+MARK_SHARE: Final = 0.001
+SHARP_SHARE: Final = 0.02
+# How much of a shape counts as all of it.
+WHOLE: Final = 0.999
+# A polygon's corners are given to OpenCV in sixteenths of a pixel.
+SIXTEENTHS: Final = 4
 
-# The page a PDF without a page box means to most readers: US letter, in points.
-LETTER: Final = (0.0, 0.0, 612.0, 792.0)
-# A `cm` operator's six numbers.
-MATRIX_VALUES: Final = 6
-
-Affine = tuple[float, float, float, float, float, float]
-IDENTITY: Final[Affine] = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
-
-
-@dataclass(frozen=True)
-class Placement:
-    """An image drawn on the page and its matrix from the unit square to the page's user space."""
-
-    image: PdfImage
-    matrix: Affine
-
-
-def _times(first: Affine, second: Affine) -> Affine:
-    """`first` then `second`, as PDF's row-vector matrices (`cm` makes the new CTM `M x CTM`)."""
-    a, b, c, d, e, f = first
-    p, q, r, s, t, u = second
-    return (a * p + b * r, a * q + b * s, c * p + d * r, c * q + d * s, e * p + f * r + t, e * q + f * s + u)
-
-
-def _image(page: PageObject, name: object) -> PdfImage | None:
-    found = value_in(inside(inside(page, "/Resources"), "/XObject"), str(name))
-    if not isinstance(found, StreamObject) or name_in(found, "/Subtype") != "/Image":
-        return None
-    return PdfImage(found)
-
-
-class _Reader:
-    """The graphics state a content stream walks through: the CTM, its saved copies and the images drawn."""
-
-    def __init__(self, page: PageObject) -> None:
-        self.page = page
-        self.ctm: Affine = IDENTITY
-        self.saved: list[Affine] = []
-        self.found: list[Placement] = []
-
-    def step(self, verb: str, operands: list[Operand]) -> None:
-        verbs = {"q": self.save, "Q": self.restore, "cm": self.concat, "Do": self.draw}
-        action = verbs.get(verb)
-        if action is not None:
-            action(operands)
-
-    def save(self, _operands: list[Operand]) -> None:
-        self.saved.append(self.ctm)
-
-    def restore(self, _operands: list[Operand]) -> None:
-        self.ctm = self.saved.pop() if self.saved else IDENTITY
-
-    def concat(self, operands: list[Operand]) -> None:
-        values = [float(value) for value in operands if isinstance(value, float)]
-        if len(values) == MATRIX_VALUES:
-            self.ctm = _times((values[0], values[1], values[2], values[3], values[4], values[5]), self.ctm)
-
-    def draw(self, operands: list[Operand]) -> None:
-        image = _image(self.page, operands[0]) if operands else None
-        if image is not None:
-            self.found.append(Placement(image, self.ctm))
-
-
-def placements(page: PageObject) -> list[Placement]:
-    """Every image the page's own content stream draws, with its matrix (images inside forms are not followed)."""
-    reader = _Reader(page)
-    content = page.get_contents()
-    for verb, operands in operators(content.get_data() if content is not None else b""):
-        reader.step(verb, operands)
-    return reader.found
+Matrix = NDArray[Any]
 
 
 def _rotation(page: PageObject) -> int:
     return number_in(page, "/Rotate") % 360
 
 
+def _page_area(page: PageObject) -> float:
+    left, bottom, right, top = page_box(page)
+    return (right - left) * (top - bottom)
+
+
+def _share(placement: Placement, whole: float) -> float:
+    """How much of the page an image covers; all of it when the page itself draws it: only what forms draw is weighed."""
+    if not placement.in_form:
+        return 1.0
+    return area(placement.region) / whole if whole > 0 and placement.opacity > 0 else 0.0
+
+
+def _hides_all(placement: Placement, whole: float) -> bool:
+    """Opaque over the whole page: nothing drawn before it is seen."""
+    opaque = placement.opacity >= 1 and not placement.image.has_mask and not placement.image.stencil
+    return opaque and area(placement.region) >= WHOLE * whole
+
+
+def _uncovered(drawn: list[Placement], whole: float) -> int:
+    """Where in the order of drawing the last image that hides the whole page stands; the first without one."""
+    return max((at for at, placement in enumerate(drawn) if _hides_all(placement, whole)), default=0)
+
+
+def shown(page: PageObject, drawn: list[Placement]) -> list[Placement]:
+    """The images drawn, without those of forms that nobody sees: off the page, clipped away, clear, or under a later one that hides the
+    whole page."""
+    whole = _page_area(page)
+    last = _uncovered(drawn, whole)
+    # Of what lies under it a form's images show nothing; the page's own are kept, as ever.
+    return [placement for at, placement in enumerate(drawn) if _share(placement, whole if at >= last else 0.0) > 0]
+
+
+def main_images(page: PageObject, drawn: list[Placement]) -> list[Placement]:
+    """The images drawn, tiny marks in forms aside."""
+    whole = _page_area(page)
+    return [placement for placement in drawn if _share(placement, whole) >= MARK_SHARE]
+
+
 def is_as_stored(page: PageObject, drawn: list[Placement]) -> bool:
-    """The page is its one image upright: taken out as stored. A page that draws none is too (its largest image is all there is)."""
-    if not drawn:
+    """The page is its one image upright, tiny marks in forms aside: taken out as stored. A page that draws none is too (its largest image
+    is all there is)."""
+    main = main_images(page, drawn)
+    if not main:
         return True
-    return len(drawn) == 1 and _rotation(page) == 0 and _upright(drawn[0])
+    return len(main) == 1 and _rotation(page) == 0 and _upright(main[0])
 
 
 def _upright(placement: Placement) -> bool:
@@ -118,61 +98,152 @@ def _upright(placement: Placement) -> bool:
 
 
 def _density(drawn: list[Placement]) -> float:
-    """Pixels a point of the finest image drawn (its long side over the length it is drawn at)."""
+    """Pixels a point of the finest image drawn, or of its mask (its long side over the length it is drawn at)."""
     best = 0.0
     for placement in drawn:
         a, b, c, d, _e, _f = placement.matrix
         across, down = math.hypot(a, b), math.hypot(c, d)
         if across > 0 and down > 0:
-            best = max(best, placement.image.width / across, placement.image.height / down)
+            width, height = placement.image.finest
+            best = max(best, width / across, height / down)
     return best
 
 
-def _box(page: PageObject) -> tuple[float, float, float, float]:
-    """The page's `/MediaBox`; a letter page when it has none."""
-    given = value_in(page, "/MediaBox")
-    left, bottom, right, top = numbers_of(given) if isinstance(given, ArrayObject) else LETTER
-    return min(left, right), min(bottom, top), max(left, right), max(bottom, top)
-
-
-def _pixels(image: PdfImage) -> numpy.ndarray | None:
-    """The image's pixels; None when it cannot be decoded: the others are still drawn."""
+def _pixels(placement: Placement) -> tuple[UInt8Array, UInt8Array | None] | None:
+    """The image's pixels and how opaque each is; the pixels alone when only the mask is damaged; None when the image cannot be decoded:
+    the others are still drawn."""
     try:
-        return image.rgb()
-    except ValueError, RuntimeError:
+        return placement.image.drawn()
+    except UNREADABLE:
+        pass
+    try:
+        return placement.image.rgb(), None
+    except UNREADABLE:
         return None
 
 
-def _paste(canvas: numpy.ndarray, placement: Placement, origin: tuple[float, float], scale: float) -> None:
-    """One image warped onto the canvas: its pixel (u, v) is the unit square's (u / W, 1 - v / H), then the CTM, then the canvas's
-    flipped y."""
-    pixels = _pixels(placement.image)
-    if pixels is None:
+class _Canvas:
+    """The page's pixels while its images are put on it, white at first."""
+
+    def __init__(self, box: tuple[float, float, float, float], scale: float) -> None:
+        self.left, bottom, right, self.top = box
+        self.scale = scale
+        self.values = numpy.full((round((self.top - bottom) * scale), round((right - self.left) * scale), 3), TOP, numpy.uint8)
+
+    def onto(self, matrix: Affine, size: tuple[int, int]) -> Matrix:
+        """From the pixels of a picture of `size` to the canvas's: pixel (u, v) is the unit square's (u / W, 1 - v / H), then the CTM, then
+        the canvas's flipped y."""
+        a, b, c, d, e, f = matrix
+        width, height = size
+        scale = self.scale
+        return numpy.array(
+            [
+                [scale * a / width, -scale * c / height, scale * (c + e - self.left)],
+                [-scale * b / width, scale * d / height, scale * (self.top - d - f)],
+            ]
+        )
+
+    def corners(self, shape: Polygon) -> Matrix:
+        """A shape of the page in the canvas's pixels, counted from the middle of the first."""
+        points: Matrix = numpy.array([((x - self.left) * self.scale, (self.top - y) * self.scale) for x, y in shape]) - 0.5
+        return points
+
+    def window(self, placement: Placement) -> tuple[slice, slice] | None:
+        """The rows and columns an image touches: nothing else is worked on. None when it lies off the page."""
+        corners = self.corners(placement.quad)
+        high, wide = self.values.shape[:2]
+        first = numpy.clip(numpy.floor(corners.min(axis=0)) - 1, 0, (wide, high)).astype(int)
+        last = numpy.clip(numpy.ceil(corners.max(axis=0)) + 2, 0, (wide, high)).astype(int)
+        return None if (first >= last).any() else (slice(first[1], last[1]), slice(first[0], last[0]))
+
+    def put(self, placement: Placement) -> None:
+        """One image, warped onto the part of the canvas it touches."""
+        window = self.window(placement)
+        found = None if window is None else _pixels(placement)
+        if window is None or found is None:
+            return
+        _lay(self.values[window], _Warp(self, placement, window), *found)
+
+
+class _Warp:
+    """One image's pictures (its colours, its mask) drawn onto its window of the canvas.
+
+    A piece that a form draws meets its neighbours without a gap or a dark line: its pixels are counted from their middles, and go on past
+    its edge. The images a page draws itself keep the older way, up to half a pixel of theirs off: their pages come out as they always did.
+    """
+
+    def __init__(self, canvas: _Canvas, placement: Placement, window: tuple[slice, slice]) -> None:
+        rows, columns = window
+        self.canvas, self.placement = canvas, placement
+        self.start = numpy.array([columns.start, rows.start], float)
+        self.size = (columns.stop - columns.start, rows.stop - rows.start)
+
+    def _drawn(self, pixels: UInt8Array, flags: int, border: int) -> UInt8Array:
+        onto = self.canvas.onto(self.placement.matrix, (pixels.shape[1], pixels.shape[0]))
+        if self.placement.in_form:
+            onto[:, 2] += onto[:, :2].sum(axis=1) / 2 - 0.5
+        onto[:, 2] -= self.start
+        return numpy.asarray(cv2.warpAffine(pixels, onto, self.size, flags=flags, borderMode=border), numpy.uint8)
+
+    def smooth(self, pixels: UInt8Array) -> UInt8Array:
+        return self._drawn(pixels, cv2.INTER_LINEAR, cv2.BORDER_REPLICATE if self.placement.in_form else cv2.BORDER_CONSTANT)
+
+    def cover(self, size: tuple[int, int]) -> UInt8Array:
+        """Where an image of `size` is, inside its clip: 255, else 0."""
+        cover = self._drawn(numpy.full(size[::-1], TOP, numpy.uint8), cv2.INTER_NEAREST, cv2.BORDER_CONSTANT)
+        region = self.placement.region
+        if area(region) >= WHOLE * area(self.placement.quad):
+            return cover
+        inside = numpy.zeros_like(cover)
+        if region:
+            corners = (self.canvas.corners(region) - self.start) * (1 << SIXTEENTHS)
+            cv2.fillConvexPoly(inside, numpy.rint(corners).astype(numpy.int32), TOP, shift=SIXTEENTHS)
+        return numpy.asarray(numpy.minimum(cover, inside), numpy.uint8)
+
+
+def _lay(under: UInt8Array, warp: _Warp, pixels: UInt8Array, alpha: UInt8Array | None) -> None:
+    """An image's pixels put on the part of the canvas under it, as opaque as its mask `alpha` and the page's drawing say."""
+    cover = warp.cover((pixels.shape[1], pixels.shape[0]))
+    warped = warp.smooth(pixels)
+    if alpha is None and warp.placement.opacity >= 1:
+        under[cover > 0] = warped[cover > 0]
         return
-    height, width = pixels.shape[:2]
-    a, b, c, d, e, f = placement.matrix
-    left, top = origin
-    forward = numpy.array(
-        [
-            [scale * a / width, -scale * c / height, scale * (c + e - left)],
-            [-scale * b / width, scale * d / height, scale * (top - d - f)],
-        ]
-    )
-    size = (canvas.shape[1], canvas.shape[0])
-    warped = cv2.warpAffine(pixels, forward, size, flags=cv2.INTER_LINEAR)
-    mask = cv2.warpAffine(numpy.full((height, width), 255, numpy.uint8), forward, size, flags=cv2.INTER_NEAREST)
-    canvas[mask > 0] = warped[mask > 0]
+    if alpha is not None:
+        cover = numpy.minimum(cover, warp.smooth(alpha))
+    _blend(under, warped, cover, warp.placement.opacity)
+
+
+def _blend(under: UInt8Array, over: UInt8Array, cover: UInt8Array, opacity: float) -> None:
+    """`over` laid on `under`, each pixel as opaque as `cover` says times `opacity`, a few rows at a time."""
+    for start in range(0, len(under), ROWS):
+        rows = slice(start, start + ROWS)
+        share = cover[rows][:, :, None].astype(numpy.float32) * (opacity / TOP)
+        under[rows] = numpy.rint(under[rows] * (1 - share) + over[rows] * share).astype(numpy.uint8)
+
+
+def _scale(page: PageObject, drawn: list[Placement]) -> float:
+    """The canvas's pixels a point: the finest image's that is no small one, or what `CANVAS_MAX_PX` leaves; 0 when nothing can be drawn."""
+    whole = _page_area(page)
+    if whole <= 0:
+        return 0.0
+    large = [placement for placement in drawn if _share(placement, whole) >= SHARP_SHARE]
+    return min(_finest(large or drawn, whole), math.sqrt(CANVAS_MAX_PX / whole))
+
+
+def _finest(drawn: list[Placement], whole: float) -> float:
+    """The finest image's density; the largest piece's own when that is as good as the same: its pixels then stay where they are."""
+    finest = _density(drawn)
+    largest = max(drawn, key=lambda placement: _share(placement, whole))
+    own = _density([largest])
+    return own if largest.in_form and own >= finest * (1 - ASPECT_TOLERANCE) else finest
 
 
 def compose(page: PageObject, drawn: list[Placement]) -> Pixels | None:
     """The page drawn from its images at the finest one's density, turned by `/Rotate`; None when nothing can be drawn."""
-    left, bottom, right, top = _box(page)
-    area = (right - left) * (top - bottom)
-    density = _density(drawn)
-    if area <= 0 or density <= 0:
+    scale = _scale(page, drawn)
+    if scale <= 0:
         return None
-    scale = min(density, math.sqrt(CANVAS_MAX_PX / area))
-    canvas = numpy.full((round((top - bottom) * scale), round((right - left) * scale), 3), 255, numpy.uint8)
+    canvas = _Canvas(page_box(page), scale)
     for placement in drawn:
-        _paste(canvas, placement, (left, top), scale)
-    return Pixels(RGB, numpy.ascontiguousarray(numpy.rot90(canvas, k=-_rotation(page) // 90)))
+        canvas.put(placement)
+    return Pixels(RGB, numpy.ascontiguousarray(numpy.rot90(canvas.values, k=-_rotation(page) // 90)))
