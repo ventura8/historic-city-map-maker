@@ -84,6 +84,19 @@ describe('native action menu positioning', () => {
         expect(menu.style.top).toBe(previous);
     });
 
+    it.each([
+        ['left', 'left'],
+        ['right', 'right'],
+    ] as const)('happyPath_aButtonNearTheWindowsEdge_%s_openTheMenuAwayFromIt', async (edge, side) => {
+        const { box, menu } = await openMenu();
+        menu.hidePopover();
+        part(box, 'button').style.cssText = `position: fixed; top: 20px; width: 40px; ${edge}: 60px`;
+        menu.showPopover({ source: part(box, 'button') });
+        await Promise.all(menu.getAnimations().map((animation) => animation.finished));
+
+        expect(menu.getBoundingClientRect()[side]).toBeCloseTo(part(box, 'button').getBoundingClientRect()[side], 0);
+    });
+
     it('badPath_aMenuLongerThanTheWindowScrollsToItsLastRow_andAWrappedRowKeepsItsPadding', async () => {
         const rows = Array.from(
             { length: 60 },

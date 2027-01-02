@@ -6030,3 +6030,8 @@ until the pairs or the transformation change; a new attempt clears it first. A t
 `run_remote` runs the stages in a loop that goes on after a failure: stopping its container only started the next stage. Two runs then filled the 23 GB of
 w5090, the Firestore emulator died and every later test failed within 100 ms. After stopping a split run, end the remote `bash -s -- <dir>` script first,
 then the containers whose working directory is `<dir>`, and look at `docker ps` again before the next run.
+
+### 998. A menu aligned to its button's end covered the navigation beside it
+
+`hcm-menu` always ended at its button's right edge: at 768 px the Places editor's More actions button is near the left of the page, so the menu lay over
+the navigation rail (`tour-m768`, S-A32). The menu now opens towards the side with more room (`data-opens`, `packages/ui/src/components/menu.ts`).

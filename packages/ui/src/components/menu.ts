@@ -4,6 +4,11 @@ import { defineOnce } from './internal.js';
 
 export const HCM_MENU_TAG = 'hcm-menu';
 
+/** More room right of the button's left edge than left of its right edge. */
+function opensRight(button: DOMRect): boolean {
+    return window.innerWidth - button.left > button.right;
+}
+
 /** Native auto popover. The owner supplies named button[role=menuitem] rows and the invoking button. */
 export class HcmMenu extends LitElement {
     static override readonly styles = css`
@@ -35,6 +40,12 @@ export class HcmMenu extends LitElement {
                 opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing),
                 overlay var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing) allow-discrete,
                 display var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing) allow-discrete;
+        }
+
+        /* The button nearer the window's left edge: the menu starts at its left edge, clear of the navigation beside it. */
+        :host([data-opens='right']) {
+            right: auto;
+            left: anchor(left);
         }
 
         :host(:popover-open) {
@@ -92,12 +103,13 @@ export class HcmMenu extends LitElement {
 
     /**
      * The menu is never taller than the larger space above or below its button, less 8 px to the window's edge: one of the two
-     * always holds it, and its last row can be scrolled into the window.
+     * always holds it, and its last row can be scrolled into the window. It opens towards the side with more room.
      */
     readonly #fit = (): void => {
         const rect = this.previousElementSibling?.getBoundingClientRect();
         if (rect) {
             this.style.setProperty('--hcm-menu-room', `${String(Math.floor(Math.max(window.innerHeight - rect.bottom, rect.top)) - 8)}px`);
+            this.dataset['opens'] = opensRight(rect) ? 'right' : 'left';
         }
     };
 
@@ -109,7 +121,8 @@ export class HcmMenu extends LitElement {
         const rect = anchor.getBoundingClientRect();
         const top = rect.bottom + this.offsetHeight <= window.innerHeight ? rect.bottom : rect.top - this.offsetHeight;
         this.style.top = `${String(Math.max(0, top))}px`;
-        this.style.left = `${String(Math.max(0, Math.min(rect.right - this.offsetWidth, window.innerWidth - this.offsetWidth)))}px`;
+        const left = opensRight(rect) ? rect.left : rect.right - this.offsetWidth;
+        this.style.left = `${String(Math.max(0, Math.min(left, window.innerWidth - this.offsetWidth)))}px`;
     };
 
     /** Closes the menu once its button is scrolled out of view: the browser hides it there, and an open menu nobody sees would stay. */
