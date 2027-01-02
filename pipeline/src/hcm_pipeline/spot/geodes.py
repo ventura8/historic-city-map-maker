@@ -77,21 +77,24 @@ def _file_of(asset: Mapping[str, object], portal: str) -> SpotFile:
     return SpotFile(url, int(size.group(1)) if size else 0, md5.group(1).lower() if md5 else None)
 
 
-def check_status(response: httpx.Response) -> None:
-    """The portal's refusals, each as its own error; a 2xx passes."""
-    status = response.status_code
+def _refusal(status: int) -> GeodesError:
+    """What an answer that is not a 2xx means."""
     if status in _REFUSED:
-        raise KeyRefusedError(f"CNES refused the key (HTTP {status})")
+        return KeyRefusedError(f"CNES refused the key (HTTP {status})")
     if status == HTTPStatus.TOO_MANY_REQUESTS:
-        raise QuotaError("CNES limits the requests of this key")
-    if status in _LATER or status >= _SERVER_ERRORS:
-        raise NotReadyError(f"CNES answered HTTP {status}")
-    if not response.is_success:
-        raise NoFileError(f"CNES answered HTTP {status}")
+        return QuotaError("CNES limits the requests of this key")
+    later = status in _LATER or status >= _SERVER_ERRORS
+    return NotReadyError(f"CNES answered HTTP {status}") if later else NoFileError(f"CNES answered HTTP {status}")
 
 
-def find_file(http: httpx.Client, portal: str, dataset: str, scene_id: str) -> SpotFile:
-    """The data file of the scene `scene_id` of `dataset`, asked of the catalogue again (an address is never stored)."""
+def check_status(response: httpx.Response) -> None:
+    """The portal's refusals, each as its own error; a 2xx that holds an answer passes (202: not ready yet)."""
+    if not response.is_success or response.status_code in _LATER:
+        raise _refusal(response.status_code)
+
+
+def _search(http: httpx.Client, portal: str, dataset: str, scene_id: str) -> list[Mapping[str, object]]:
+    """The catalogue's items for the scene."""
     query = {"dataset": {"in": [dataset]}, "scene_id": {"eq": scene_id}}
     try:
         response = http.post(portal + SEARCH_PATH, json={"page": 1, "limit": 1, "query": query}, follow_redirects=False)
@@ -99,12 +102,19 @@ def find_file(http: httpx.Client, portal: str, dataset: str, scene_id: str) -> S
         raise NotReadyError(f"CNES's catalogue is unreachable ({type(error).__name__})") from error
     check_status(response)
     try:
-        features = _items(_record(response.json()).get("features"))
+        return [_record(feature) for feature in _items(_record(response.json()).get("features"))]
     except ValueError as error:
         raise NotReadyError("CNES's catalogue answered no JSON") from error
-    found = [_record(feature) for feature in features]
-    assets = [_record(asset) for item in found if _names(item, scene_id) for asset in _record(item.get("assets")).values()]
-    archive = next((asset for asset in assets if _is_archive(asset)), None)
+
+
+def _assets(item: Mapping[str, object]) -> list[Mapping[str, object]]:
+    return [_record(asset) for asset in _record(item.get("assets")).values()]
+
+
+def find_file(http: httpx.Client, portal: str, dataset: str, scene_id: str) -> SpotFile:
+    """The data file of the scene `scene_id` of `dataset`, asked of the catalogue again (an address is never stored)."""
+    items = [item for item in _search(http, portal, dataset, scene_id) if _names(item, scene_id)]
+    archive = next((asset for item in items for asset in _assets(item) if _is_archive(asset)), None)
     if archive is None:
         raise NoFileError("the scene has no .zip file at CNES")
     return _file_of(archive, portal)
