@@ -116,6 +116,31 @@ def write_pdf(path: Path, pages: list[Page], lock: Lock | None = None) -> Path:
     return path
 
 
+def raw_pdf(path: Path, objects: list[bytes]) -> Path:
+    """A PDF of these objects as they are, numbered from 1, the first one its catalog: what pypdf would not write (a wrong length, a value
+    in an object of its own, a list of names that several share)."""
+    out, starts = bytearray(b"%PDF-1.7\n"), []
+    for number, body in enumerate(objects, start=1):
+        starts.append(b"%010d 00000 n \n" % len(out))
+        out += b"%d 0 obj\n%b\nendobj\n" % (number, body)
+    table = b"xref\n0 %d\n0000000000 65535 f \n%b" % (len(objects) + 1, b"".join(starts))
+    end = b"trailer\n<</Size %d/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, len(out))
+    path.write_bytes(bytes(out) + table + end)
+    return path
+
+
+def raw_stream(facts: bytes, data: bytes, length: bytes | None = None) -> bytes:
+    """A stream object; `length` is what it says of itself when that is not the truth."""
+    return b"<<%b/Length %b>>\nstream\n%b\nendstream" % (facts, b"%d" % len(data) if length is None else length, data)
+
+
+def raw_page(image_object: bytes, more: list[bytes], turned: int = 0) -> list[bytes]:
+    """The objects of a PDF of one page that draws the image `/I` (object 5) over all of its 37 x 53 points; `more` come from 6 on."""
+    page = b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 37 53]/Rotate %d/Contents 4 0 R/Resources<</XObject<</I 5 0 R>>>>>>" % turned
+    drawing = raw_stream(b"", b"q 37 0 0 53 0 0 cm /I Do Q")
+    return [b"<</Type/Catalog/Pages 2 0 R>>", b"<</Type/Pages/Count 1/Kids[3 0 R]>>", page, drawing, image_object, *more]
+
+
 def pdf_of(path: Path, pages: list[numpy.ndarray | None], lock: Lock | None = None) -> Path:
     """A PDF whose pages each hold one JPEG (or nothing)."""
     return write_pdf(path, [Page({} if pixels is None else {"Im0": grey_jpeg(pixels)}) for pixels in pages], lock)

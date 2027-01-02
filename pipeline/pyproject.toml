@@ -19,7 +19,7 @@ dependencies = [
     "google-cloud-storage==3.18.2",
     # M20 (docs/research/M20-import-local.md §3, PDFs): page images out of an archive's PDFs without re-encoding, an owner-only
     # encrypted file (an empty user password) read, a password one skipped. pypdf reads the file's structure, cryptography opens an
-    # encrypted one (RC4 and AES), pypdfium2 (PDFium in its wheel) undoes the stream filters and JBIG2. None of them needs Pillow:
+    # encrypted one (RC4 and AES), pypdfium2 (PDFium in its wheel) undoes PNG predictors and JBIG2. None of them needs Pillow:
     # pypdf's own image code does, and we do not call it (`placing/pdfimage.py`).
     "pypdf==7.4.2",
     "cryptography==51.0.1",

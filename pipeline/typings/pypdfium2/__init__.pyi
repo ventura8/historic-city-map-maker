@@ -1,4 +1,4 @@
-"""Stubs for the part of pypdfium2 5.16 the repository calls (`placing/pdfstream.py`): it ships no type information."""
+"""Stubs for the part of pypdfium2 5.16 the repository calls (`placing/pdfium.py`): it ships no type information."""
 
 from collections.abc import Iterator, Sequence
 

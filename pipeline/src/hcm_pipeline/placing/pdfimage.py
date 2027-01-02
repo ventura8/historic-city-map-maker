@@ -1,8 +1,8 @@
 """One image of a PDF page (docs/research/M20-import-local.md §3, *PDFs*): written as the file stores it where a picture file can say the
 same (JPEG, JPEG 2000, and a fax picture behind a TIFF header), else decoded.
 
-pypdf reads the image's dictionary; its own image code is not used (it needs Pillow). The samples come from PDFium (packed samples, JBIG2)
-or GDAL (JPEG, JPEG 2000) and become pixels in `pdfpixels.py`.
+pypdf reads the image's dictionary; its own image code is not used (it needs Pillow). The samples come from `pdffilters.py` (packed
+ones), PDFium (JBIG2) or GDAL (JPEG, JPEG 2000) and become pixels in `pdfpixels.py`.
 """
 
 import struct
@@ -15,19 +15,30 @@ import cv2
 import numpy
 from pypdf.generic import ArrayObject, PdfObject, StreamObject
 
-from hcm_pipeline.placing import pdfpixels, pdfstream
-from hcm_pipeline.placing.pdfpixels import BYTE, GREY, RGB, Pixels, Samples, Space
-from hcm_pipeline.placing.pdfstream import Encoded, PdfImageError, UInt8Array
+from hcm_pipeline.placing import pdfium, pdfpixels, pdfstream
+from hcm_pipeline.placing.pdffilters import BYTE, WORD
+from hcm_pipeline.placing.pdfium import UInt8Array
+from hcm_pipeline.placing.pdfpixels import GREY, RGB, Pixels, Samples, Space
+from hcm_pipeline.placing.pdfstream import Encoded
+from hcm_pipeline.placing.pdfvalues import PdfImageError, flag_in, number_in, numbers_of, value_in
 from hcm_pipeline.raster import gdal
 
 # An image larger than this (31,000 x 31,000 px) is refused before a byte of it is decoded.
 IMAGE_MAX_PX: Final = 1_000_000_000
+# What a picture in an encoding of its own may take at most: its pixels in four channels of 16 bits, and what comes with a small one.
+CODED_PX_BYTES: Final = 8
+CODED_MORE: Final = 1 << 26
 # A JPEG says itself how its colours are coded; for a PDF whose `/ColorTransform` says otherwise than these the file alone is wrong.
-TRANSFORMS: Final = {GREY: (None, 0, 1), RGB: (None, 1), pdfpixels.CMYK: (None, 0)}
+UNTOLD: Final = -1
+TRANSFORMS: Final = {GREY: (UNTOLD, 0, 1), RGB: (UNTOLD, 1), pdfpixels.CMYK: (UNTOLD, 0)}
 # What GDAL calls a JPEG of four inks, plain or coded as brightness and colour, and the setting that keeps it from making RGB of them.
 YCCK: Final = "YCbCrK"
 INKS: Final = ("CMYK", YCCK)
 AS_RGB: Final = "GDAL_JPEG_TO_RGB"
+# GDAL refuses a progressive JPEG that libjpeg needs more than 500 MB for (about 9,400 x 9,400 px in full colour) unless libjpeg is given
+# more: two bytes for each of four inks of `IMAGE_MAX_PX`, rounded up.
+JPEG_MEMORY: Final = "JPEGMEM"
+JPEG_MOST: Final = "9000M"
 INVERTED: Final = [1.0, 0.0]
 # The two entries of a fax picture's palette that only swap black and white, and the ones that change nothing.
 WHITE_BLACK: Final = [[255, 255, 255], [0, 0, 0]]
@@ -45,11 +56,6 @@ class Stored:
 
     suffix: str
     parts: tuple[bytes | UInt8Array, ...]
-
-
-def _numbers(value: PdfObject | None) -> list[float]:
-    found = None if value is None else value.get_object()
-    return [float(item.get_object()) for item in found] if isinstance(found, ArrayObject) else []
 
 
 def _fax_header(size: tuple[int, int], length: int, way: int, black_is_one: bool) -> bytes:
@@ -84,14 +90,23 @@ def _coding(name: str) -> str:
         return dataset.GetMetadataItem("SOURCE_COLOR_SPACE", "IMAGE_STRUCTURE") or ""
 
 
+def _entries(table: gdal.ColorTable, size: int) -> UInt8Array:
+    """A JPEG 2000's own palette as `size` colours, black past its end."""
+    colours = [table.GetColorEntry(index)[:3] for index in range(min(table.GetCount(), size))]
+    return numpy.array(colours + [(0, 0, 0)] * (size - len(colours)), numpy.uint8)
+
+
 def _read(name: str) -> tuple[Samples, int]:
-    """GDAL's samples of a picture file, (height, width, channels), and how many bits each has."""
+    """GDAL's samples of a picture file, (height, width, channels), and how many bits each has; the colours of one with a palette."""
     with gdal.Open(name) as dataset:
         if dataset.RasterXSize * dataset.RasterYSize > IMAGE_MAX_PX:
             raise PdfImageError(f"an image of {dataset.RasterXSize} x {dataset.RasterYSize} px")
         band = dataset.GetRasterBand(1)
-        bits = band.GetMetadataItem("NBITS", "IMAGE_STRUCTURE") or (BYTE if band.DataType == gdal.GDT_Byte else pdfpixels.WORD)
+        bits = band.GetMetadataItem("NBITS", "IMAGE_STRUCTURE") or (BYTE if band.DataType == gdal.GDT_Byte else WORD)
         samples = dataset.ReadAsArray(interleave="pixel")
+        table = band.GetColorTable()
+        if table is not None:
+            return _entries(table, numpy.iinfo(samples.dtype).max + 1)[samples], BYTE
     return samples.reshape(*samples.shape[:2], -1), int(bits)
 
 
@@ -103,9 +118,11 @@ def _by_gdal(data: UInt8Array) -> tuple[Samples, int]:
     try:
         coding = _coding(name)
         gdal.SetThreadLocalConfigOption(AS_RGB, "NO" if coding in INKS else None)
+        gdal.SetThreadLocalConfigOption(JPEG_MEMORY, JPEG_MOST)
         samples, bits = _read(name)
     finally:
         gdal.SetThreadLocalConfigOption(AS_RGB, None)
+        gdal.SetThreadLocalConfigOption(JPEG_MEMORY, None)
         gdal.Unlink(name)
     return _inks(samples) if coding == YCCK else samples, bits
 
@@ -115,10 +132,10 @@ class PdfImage:
 
     def __init__(self, stream: StreamObject) -> None:
         self.stream = stream
-        self.width, self.height = (int(float(str(stream.get(key, 0)))) for key in ("/Width", "/Height"))
-        self.stencil = str(stream.get("/ImageMask", False)) == "True"
-        self.bits = 1 if self.stencil else int(stream.get("/BitsPerComponent", BYTE))
-        self.decode = _numbers(stream.get("/Decode"))
+        self.width, self.height = (number_in(stream, key) for key in ("/Width", "/Height"))
+        self.stencil = flag_in(stream, "/ImageMask")
+        self.bits = 1 if self.stencil else number_in(stream, "/BitsPerComponent", BYTE)
+        self.decode = numbers_of(stream.get("/Decode"))
 
     @cached_property
     def space(self) -> Space:
@@ -130,13 +147,19 @@ class PdfImage:
 
     def _mask(self) -> PdfObject | None:
         """What says how opaque the image is: a soft mask first, a stencil or a range of colours second."""
-        found = [self.stream[key].get_object() for key in ("/SMask", "/Mask") if key in self.stream]
+        found = [value_in(self.stream, key) for key in ("/SMask", "/Mask")]
         return next((item for item in found if isinstance(item, StreamObject | ArrayObject)), None)
+
+    def _most(self, codec: str) -> int:
+        """The bytes this image can have once unpacked: exactly those of its samples, or what a picture file of its size stays under."""
+        if codec:
+            return CODED_PX_BYTES * self.pixels_in_all + CODED_MORE
+        return pdfpixels.row_bytes(self.width, self.space.channels, self.bits) * self.height
 
     def _encoded(self) -> Encoded:
         if not 0 < self.pixels_in_all <= IMAGE_MAX_PX:
             raise PdfImageError(f"an image of {self.width} x {self.height} px")
-        found = pdfstream.encoded(self.stream)
+        found = pdfstream.encoded(self.stream, self._most)
         if found.codec == pdfstream.FAX and not found.parms:
             raise PdfImageError("a fax picture without its parameters")
         return found
@@ -152,7 +175,7 @@ class PdfImage:
         """Not when its colours are coded another way than a JPEG file says, nor when `/Decode` changes them: a CMYK one is kept all the
         same, since programs expect its samples reversed, which is what such a `/Decode` says."""
         kind = self.space.kind
-        if found.parms.get("/ColorTransform") not in TRANSFORMS.get(kind, ()):
+        if number_in(found.parms, "/ColorTransform", UNTOLD) not in TRANSFORMS.get(kind, ()):
             return None
         return Stored(".jpg", (found.data,)) if kind == pdfpixels.CMYK or self._unchanged() else None
 
@@ -166,10 +189,10 @@ class PdfImage:
     def _fax(self, found: Encoded) -> Stored | None:
         """Black and white either way round, which the TIFF header says; not rows that start on a byte, nor a palette of other colours."""
         swapped = self._swapped()
-        if swapped is None or str(found.parms.get("/EncodedByteAlign", False)) == "True":
+        if swapped is None or flag_in(found.parms, "/EncodedByteAlign"):
             return None
-        black_is_one = (str(found.parms.get("/BlackIs1", False)) == "True") != swapped
-        way = int(found.parms.get("/K", 0))
+        black_is_one = flag_in(found.parms, "/BlackIs1") != swapped
+        way = number_in(found.parms, "/K")
         return Stored(".tif", (_fax_header((self.width, self.height), len(found.data), way, black_is_one), found.data))
 
     def _swapped(self) -> bool | None:
@@ -200,36 +223,43 @@ class PdfImage:
             return self._coded(*_by_gdal(found.data))
         size = (self.width, self.height)
         if found.codec:
-            return pdfstream.bilevel(found, size)[:, :, None], 1, self._bilevel_space()
+            return pdfium.bilevel((found.codec, found.parms), found.data, size)[:, :, None], 1, self._bilevel_space()
         samples = pdfpixels.unpacked(found.data, size, self.space.channels, self.bits)
-        if found.differences:
-            samples = numpy.cumsum(samples, axis=1, dtype=numpy.uint8) & numpy.uint8((1 << self.bits) - 1)
         return samples, self.bits, self.space
 
     def _coded(self, samples: Samples, bits: int) -> tuple[Samples, int, Space]:
-        """A JPEG's or JPEG 2000's own samples as bytes, an opacity channel left out."""
+        """A JPEG's or JPEG 2000's own samples of at most 8 bits, an opacity channel left out."""
         if bits > BYTE:
             samples = (samples >> (bits - BYTE)).astype(numpy.uint8)
         space = self._told(samples.shape[2])
-        return numpy.ascontiguousarray(samples[:, :, : space.channels]), BYTE, space
+        return numpy.ascontiguousarray(samples[:, :, : space.channels]), min(bits, BYTE), space
 
     def _told(self, count: int) -> Space:
         """What a picture file's `count` channels are: the PDF's colour space when they are enough for it, else what their number says."""
-        if "/ColorSpace" in self.stream and self.space.channels <= count:
+        if value_in(self.stream, "/ColorSpace") is not None and self.space.channels <= count:
             return self.space
         return pdfpixels.plain(RGB if count >= pdfpixels.CHANNELS[RGB] else GREY)
 
     def _decoded(self, found: Encoded) -> Pixels:
         samples, bits, space = self._samples(found)
+        # Before the colours: they may take the samples' place.
         alpha = self._alpha(samples, space)
-        pixels = pdfpixels.coloured(samples, bits, space, [] if found.codec == pdfstream.JPEG2000 else self.decode)
+        pixels = self._coloured(found, samples, bits, space)
         return pixels if alpha is None else pdfpixels.masked(pixels, alpha)
+
+    def _coloured(self, found: Encoded, samples: Samples, bits: int, space: Space) -> Pixels:
+        return pdfpixels.coloured(samples, bits, space, [] if found.codec == pdfstream.JPEG2000 else self.decode)
+
+    def _unmasked(self) -> Pixels:
+        """The image's pixels, its own mask not looked at: a mask has none, and one that names itself would be followed for ever."""
+        found = self._encoded()
+        return self._coloured(found, *self._samples(found))
 
     def _alpha(self, samples: Samples, space: Space) -> UInt8Array | None:
         mask = self._mask()
         if isinstance(mask, StreamObject):
             return PdfImage(mask).opacity()
-        return self._keyed(samples, space, _numbers(mask)) if mask is not None else None
+        return self._keyed(samples, space, numbers_of(mask)) if mask is not None else None
 
     def _keyed(self, samples: Samples, space: Space, ranges: list[float]) -> UInt8Array | None:
         """Clear where every channel is within its range of `ranges`; only for bytes that are colours, as before."""
@@ -242,10 +272,10 @@ class PdfImage:
 
     def opacity(self) -> UInt8Array:
         """This image as another's mask: a stencil paints where it is 0, a soft mask's grey is how opaque."""
-        pixels = self._decoded(self._encoded())
+        pixels = self._unmasked()
         grey = numpy.asarray(pdfpixels.high_byte(pixels.values)[:, :, 0], numpy.uint8)
         return ~grey if self.stencil else grey
 
     def rgb(self) -> UInt8Array:
         """(height, width, 3) pixels; a mask hides nothing."""
-        return pdfpixels.as_rgb(self._decoded(self._encoded()))
+        return pdfpixels.as_rgb(self._unmasked())

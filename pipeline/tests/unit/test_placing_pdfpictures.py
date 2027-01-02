@@ -10,10 +10,10 @@ import numpy
 import pytest
 from hcm_pipeline.placing import pdfimage, pdfpixels
 from hcm_pipeline.placing.pdfimage import PdfImage, Stored
-from hcm_pipeline.placing.pdfstream import PdfImageError
+from hcm_pipeline.placing.pdfvalues import PdfImageError
 from hcm_pipeline.raster import gdal
 
-from tests.unit.pdf_support import HEIGHT, SIZE, WIDTH, Value, decoded, image, read, samples, stored, stream, tiff_strip
+from tests.unit.pdf_support import HEIGHT, RNG, SIZE, WIDTH, Value, decoded, image, read, samples, stored, stream, tiff_strip
 
 
 def saved(picture: Stored, folder: Path) -> Path:
@@ -175,6 +175,78 @@ def test_happy_path_a_jpeg_2000_is_taken_out_as_it_is_and_drawn_at_8_bits() -> N
     assert bytes(stored(image(deep, SIZE, facts)).parts[0]) == deep
     assert numpy.abs(PdfImage(image(deep, SIZE, facts)).rgb().astype(int) - (values >> 8)).max() <= 1
     assert numpy.abs(PdfImage(image(colour, SIZE, facts)).rgb()[9, 9].astype(int) - [200, 120, 30]).max() <= 3
+
+
+def gdal_jpeg_2000(pixels: numpy.ndarray, options: list[str], colours: numpy.ndarray | None = None) -> bytes:
+    """A lossless JPEG 2000 of one channel, with a palette when `colours` are given."""
+    memory, driver = gdal.GetDriverByName("MEM"), gdal.GetDriverByName("JP2OpenJPEG")
+    assert memory is not None
+    assert driver is not None
+    source = memory.Create("", pixels.shape[1], pixels.shape[0], 1, gdal.GDT_Byte)
+    source.GetRasterBand(1).WriteArray(pixels)
+    if colours is not None:
+        table = gdal.ColorTable()
+        for index, (red, green, blue) in enumerate(colours.tolist()):
+            table.SetColorEntry(index, (red, green, blue, 255))
+        source.GetRasterBand(1).SetColorTable(table)
+    name = "/vsimem/picture.jp2"
+    driver.CreateCopy(name, source, 1, ["QUALITY=100", "REVERSIBLE=YES", *options]).Close()
+    with gdal.VSIFile(name, "rb") as handle:
+        data = handle.read()
+    gdal.Unlink(name)
+    return data
+
+
+@pytest.mark.parametrize("bits", [1, 4])
+def test_happy_path_a_jpeg_2000_of_few_bits_is_drawn_from_black_to_white(bits: int) -> None:
+    # The library asks for 32 pixels a side at least.
+    values = numpy.resize(samples(1, bits), (64, 64)).astype(numpy.uint8)
+    data = gdal_jpeg_2000(values, [f"NBITS={bits}"])
+    entries = RNG.integers(0, 256, (1 << bits, 3), numpy.uint8)
+    facts: dict[str, Value] = {"/Filter": "/JPXDecode"}
+    palette: Value = ["/Indexed", "/DeviceRGB", (1 << bits) - 1, entries.tobytes()]
+
+    drawn = PdfImage(image(data, (64, 64), facts)).rgb()
+    coloured = PdfImage(image(data, (64, 64), {**facts, "/ColorSpace": palette})).rgb()
+
+    assert (drawn[:, :, 0] == values.astype(int) * 255 // ((1 << bits) - 1)).all()
+    assert (coloured == entries[values]).all()
+
+
+def test_happy_path_a_jpeg_2000_with_a_palette_of_its_own_is_drawn_in_its_colours() -> None:
+    values = numpy.resize(samples(1, 8), (64, 64)).astype(numpy.uint8) % 200
+    colours = RNG.integers(0, 256, (200, 3), numpy.uint8)
+    data = gdal_jpeg_2000(values, [], colours)
+
+    for space in ({}, {"/ColorSpace": "/DeviceRGB"}):
+        assert (PdfImage(image(data, (64, 64), {"/Filter": "/JPXDecode", **space})).rgb() == colours[values]).all()
+
+
+def test_happy_path_a_progressive_jpeg_gdal_finds_too_large_is_decoded() -> None:
+    """Scenarios: S-P20-HAPPY-PDF-LARGE"""
+    # Just over GDAL's own limit: libjpeg needs 540 MB for it.
+    small = RNG.integers(0, 256, (19, 19, 3), numpy.uint8)
+    pixels = cv2.resize(small, (9500, 9500), interpolation=cv2.INTER_NEAREST)
+    ways = [cv2.IMWRITE_JPEG_PROGRESSIVE, 1, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]
+    data = cv2.imencode(".jpg", pixels, ways)[1].tobytes()
+    with gdal.VSIFile("/vsimem/large.jpg", "wb") as handle:
+        handle.write(data)
+
+    with pytest.raises(RuntimeError, match="libjpeg"), gdal.Open("/vsimem/large.jpg") as refused:
+        refused.ReadAsArray()
+    gdal.Unlink("/vsimem/large.jpg")
+    shown = PdfImage(image(data, (9500, 9500), {"/Filter": "/DCTDecode", "/ColorSpace": "/DeviceRGB"})).rgb()
+
+    assert numpy.abs(shown[250::500, 250::500, ::-1].astype(int) - small).max() <= 4
+
+
+def test_bad_path_a_picture_that_unpacks_to_far_more_than_its_size_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Scenarios: S-P20-BAD-PDF-BOMB"""
+    monkeypatch.setattr(pdfimage, "CODED_MORE", 1000)
+    data = zlib.compress(jpeg((90,)) + bytes(20_000))
+
+    with pytest.raises(PdfImageError, match="more than"):
+        PdfImage(image(data, (5, 5), {"/Filter": ["/FlateDecode", "/DCTDecode"], "/ColorSpace": "/DeviceGray"})).picture()
 
 
 def test_bad_path_a_picture_far_larger_than_it_says_is_not_decoded(monkeypatch: pytest.MonkeyPatch) -> None:

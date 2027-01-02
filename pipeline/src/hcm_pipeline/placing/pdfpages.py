@@ -14,25 +14,27 @@ resolution with its true aspect instead (`pdfcompose.py`, LESSONS 759).
 pypdf reads the file's structure. It is pure Python and needs no Pillow as long as its image code is not called, which it is not here.
 """
 
+import io
 import re
+import sys
 from collections.abc import Iterator
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from io import BytesIO
-from itertools import filterfalse
 from pathlib import Path
-from typing import BinaryIO, Final
+from typing import BinaryIO, Final, override
 
 import cv2
 from pypdf import Configuration, PageObject, PasswordType, PdfReader, apply_configuration
 from pypdf.errors import DeprecationError, PdfReadError, PyPdfError
-from pypdf.generic import DictionaryObject, StreamObject
+from pypdf.generic import DictionaryObject, IndirectObject, PdfObject, StreamObject
 
 from hcm_pipeline.contract import Errors
 from hcm_pipeline.jobs import StepFailedError
-from hcm_pipeline.placing.pdfcompose import compose, is_as_stored, placements
+from hcm_pipeline.placing.pdfcompose import Placement, compose, is_as_stored, placements
 from hcm_pipeline.placing.pdfimage import PdfImage, Stored
 from hcm_pipeline.placing.pdfpixels import Pixels, write_tiff
+from hcm_pipeline.placing.pdfvalues import inside, name_in, value_in
 
 LOCKED_REASON: Final = "pdf-password"
 # What reading a damaged or hostile file raises, in pypdf, PDFium, GDAL (RuntimeError) and OpenCV. Writing a page is outside it: a full
@@ -49,16 +51,14 @@ UNREADABLE: Final = (
     ValueError,
     cv2.error,
 )
-# pypdf refuses a stream of more than 75 MB, which a large scan passes: here one is as long as the file at most.
-STREAM_BYTES: Final = 75_000_000
+# A read of more than this is cut to what the file holds before room is made for it.
+LONG_READ: Final = 1 << 20
 # The text of one page's drawing at most, unpacked: a map drawn in lines over its scan passes the same 75 MB.
 DRAWING_BYTES: Final = 300_000_000
 # What a file cut short lacks at its end: pypdf then looks for its objects itself, and for the first page list among this many.
 LOST_END: Final = b"\ntrailer\n<</Size 10000>>\nstartxref\n0\n%%EOF\n"
 # The object that says how a file is encrypted: with the trailer that names it lost, the images would be read as noise.
 ENCRYPTED: Final = re.compile(rb"/Filter\s*/Standard\b")
-# Forms drawn inside forms are looked into this deep.
-FORMS_DEEP: Final = 10
 
 
 @dataclass(frozen=True)
@@ -69,26 +69,36 @@ class Pages:
     without_image: int
 
 
-def _inside(holder: DictionaryObject, key: str) -> DictionaryObject:
-    """The dictionary `holder` keeps under `key`; an empty one when it keeps none."""
-    found = holder.get(key, DictionaryObject()).get_object()
-    return found if isinstance(found, DictionaryObject) else DictionaryObject()
+def _of_kind(names: DictionaryObject, kind: str) -> dict[str, StreamObject]:
+    """The images or the forms in a list of names."""
+    found = {name: value_in(names, name) for name in names}
+    return {name: item for name, item in found.items() if isinstance(item, StreamObject) and name_in(item, "/Subtype") == kind}
 
 
-def _streams(holder: DictionaryObject, kind: str) -> Iterator[StreamObject]:
-    """The images or the forms a page's or a form's resources name."""
-    for value in _inside(_inside(holder, "/Resources"), "/XObject").values():
-        item = value.get_object()
-        if isinstance(item, StreamObject) and item.get("/Subtype") == kind:
-            yield item
+def _named(page: PageObject) -> Iterator[tuple[str, StreamObject]]:
+    """The images a page and the forms in it can draw, by name. Each list of names is read once: forms often share the page's own, and
+    a form may even name itself."""
+    waiting: list[DictionaryObject] = [page]
+    read: dict[int, DictionaryObject] = {}
+    while waiting:
+        names = inside(inside(waiting.pop(), "/Resources"), "/XObject")
+        if id(names) in read:
+            continue
+        read[id(names)] = names
+        waiting.extend(_of_kind(names, "/Form").values())
+        yield from _of_kind(names, "/Image").items()
 
 
-def _images(holder: DictionaryObject, deep: int = FORMS_DEEP) -> Iterator[PdfImage]:
-    """Every image a page or a form can draw, forms looked into; stencils are ink, not pictures."""
-    yield from filterfalse(lambda image: image.stencil, map(PdfImage, _streams(holder, "/Image")))
-    if deep:
-        for form in _streams(holder, "/Form"):
-            yield from _images(form, deep - 1)
+def _images(page: PageObject) -> list[PdfImage]:
+    """Every image a page can draw, in the order of their names; stencils are ink, not pictures."""
+    images = (PdfImage(item) for _, item in sorted(_named(page), key=lambda named: named[0]))
+    return [image for image in images if not image.stencil]
+
+
+def _largest(page: PageObject, drawn: list[Placement]) -> PdfImage | None:
+    """The page's largest image. Of several as large, the one the page itself draws: pages often share one list of all their scans."""
+    shown = [placement.image.stream for placement in drawn]
+    return max(_images(page), key=lambda image: (image.pixels_in_all, any(image.stream is item for item in shown)), default=None)
 
 
 def _picture(page: PageObject) -> Stored | Pixels | None:
@@ -97,7 +107,7 @@ def _picture(page: PageObject) -> Stored | Pixels | None:
         drawn = placements(page)
         if not is_as_stored(page, drawn):
             return compose(page, drawn)
-        image = max(_images(page), key=lambda found: found.pixels_in_all, default=None)
+        image = _largest(page, drawn)
         return None if image is None else image.picture()
     except UNREADABLE:
         return None
@@ -115,14 +125,45 @@ def _page_file(page: PageObject, prefix: Path) -> Path | None:
     return target
 
 
+class _File(io.BufferedReader):
+    """The PDF's file. A damaged one may say that a stream is longer than the whole file: no room is made for more than there is."""
+
+    def __init__(self, source: Path) -> None:
+        super().__init__(io.FileIO(source))
+        self.size = source.stat().st_size
+
+    @override
+    def read(self, size: int | None = -1, /) -> bytes:
+        return super().read(size if size is None or size < LONG_READ else min(size, self.size))
+
+
+class _Reader(PdfReader):
+    """pypdf's reader; of an object whose own length is said to be in itself it then finds the end, as for one that says no length."""
+
+    def __init__(self, stream: BinaryIO) -> None:
+        self._being_read: set[int] = set()
+        super().__init__(stream)
+
+    @override
+    def get_object(self, indirect_reference: int | IndirectObject) -> PdfObject | None:
+        number = indirect_reference if isinstance(indirect_reference, int) else indirect_reference.idnum
+        if number in self._being_read:
+            return None
+        self._being_read.add(number)
+        try:
+            return super().get_object(indirect_reference)
+        finally:
+            self._being_read.discard(number)
+
+
 def _reader(handle: BinaryIO) -> PdfReader:
     """The file's structure; of one that lost its end, what its objects still tell."""
     try:
-        return PdfReader(handle)
+        return _Reader(handle)
     except PyPdfError:
         handle.seek(0)
         whole = handle.read()
-        reader = PdfReader(BytesIO(whole + LOST_END))
+        reader = _Reader(BytesIO(whole + LOST_END))
         if ENCRYPTED.search(whole) and not reader.is_encrypted:
             raise PdfReadError("it is encrypted, and the end that says how is lost") from None
         return reader
@@ -139,10 +180,11 @@ def _opened(handle: BinaryIO, name: str) -> tuple[PdfReader, list[PageObject]] |
         raise StepFailedError(Errors.ARCHIVE_CORRUPT, f"{name} is not a readable PDF: {str(error)[:160]}") from error
 
 
-def _limits(size: int) -> AbstractContextManager[Configuration]:
-    """pypdf's limits for a file of `size` bytes."""
+def _limits() -> AbstractContextManager[Configuration]:
+    """pypdf's limits. It refuses a stream that says it is longer than 75 MB, which a large scan is and a damaged small one may say: here
+    the file's own size bounds it (`_File`)."""
     return apply_configuration(
-        maximum_declared_stream_length=max(STREAM_BYTES, size + len(LOST_END)),
+        maximum_declared_stream_length=sys.maxsize,
         zlib_maximum_output_length=DRAWING_BYTES,
         array_based_stream_maximum_output_length=DRAWING_BYTES,
     )
@@ -164,7 +206,7 @@ def extract_pages(source: Path, target: Path) -> Pages | None:
     """Every page's largest image under `target` (`page-0001.jpg`, ...); None when the PDF needs a password; `StepFailedError` when
     the file is no readable PDF."""
     target.mkdir(parents=True, exist_ok=True)
-    with source.open("rb") as handle, _limits(source.stat().st_size):
+    with _File(source) as handle, _limits():
         opened = _opened(handle, source.name)
         if opened is None:
             return None

@@ -232,7 +232,9 @@ pikepdf requires Pillow, and every Pillow release has CVE-2026-137940, so the re
 | --- | --- | --- |
 | The file, its repair, its encryption (RC4, AES), the page tree | `placing/pdfpages.py` | pypdf, cryptography |
 | The page's drawing (`q`, `Q`, `cm`, `Do`) | `placing/pdfcontent.py`, `pdfcompose.py` | our own tolerant reader |
-| The simple filters (Flate, LZW, RunLength, ASCII, predictors), JBIG2, fax rows that start on a byte | `placing/pdfstream.py` | PDFium (pypdfium2), asked through a one-image PDF |
+| What a dictionary says, also through a reference | `placing/pdfvalues.py` | pypdf |
+| The simple filters (Flate, LZW, RunLength, ASCII) and TIFF's predictor | `placing/pdffilters.py`, chained by `pdfstream.py` | zlib, numpy |
+| The rows of a PNG predictor, JBIG2, fax rows that start on a byte | `placing/pdfium.py` | PDFium (pypdfium2), asked through a one-image PDF |
 | JPEG and JPEG 2000 samples | `placing/pdfimage.py` | GDAL |
 | Bit depths, palettes, `/Decode`, CMYK, Lab, masks, the TIFF | `placing/pdfpixels.py` | numpy, OpenCV, GDAL |
 
@@ -242,9 +244,24 @@ pikepdf requires Pillow, and every Pillow release has CVE-2026-137940, so the re
 - 16-bit grey stays 16-bit; drawn on a composed page it is shown by its high byte. ICC profiles are not applied and not copied.
 - Printing inks (`/Separation`, `/DeviceN`) other than a fax or JBIG2 picture's are not read: the page is counted without an image.
 - `/CropBox` is not used, as before: a page is its `/MediaBox`.
-- PDFium ends the whole process when the buffer for a decoded stream is too short: `pdfstream` asks for the length first, always.
-- pypdf keeps every object it has read, scans included: `extract_pages` forgets them after each page. Its 75 MB limit for a stream is raised
-  to the file's own size; the limits for a page's drawing stay (`DRAWING_BYTES`).
+- PDFium ends the whole process when the buffer for a decoded stream is too short: `pdfium.py` asks for the length first, always. Past a
+  size of its own it hands back wrong bytes without an error (run lengths over 20 MB still packed, a Flate stream over 1 GB cut), so only a
+  PNG predictor's rows go to it, 16 MB at a time, and their number is checked.
+- No filter gives more bytes than the image can use (`/Width`, `/Height`, its channels and bits; for a JPEG and the like 8 bytes a pixel and
+  64 MB): a 10 KB file that unpacks to 6 GB is read in 146 MB.
+- A dictionary's value may be a reference to another object, and pypdf's `get` gives the reference, which equals nothing: every value is
+  asked for through `pdfvalues.py`.
+- A progressive JPEG that libjpeg needs more than 500 MB for (9,400 x 9,400 px in full colour) is decoded for a drawn page: `JPEGMEM` is
+  raised for that one read. Taken out as stored, it stays a file that GDAL refuses without the same setting, as before.
+- Read although the file is wrong about it: a stream length too large, too small or kept in the stream itself, and a predictor's last row cut
+  short (filled with zeros before the predictor, as qpdf did).
+- Images and forms are looked up in each list of names once, whoever shares it. Of several images as large, the one the page draws is taken,
+  else the first by name.
+- JPEG 2000 on a drawn page: a palette of the file's own gives its colours, and samples under 8 bits reach from black to white (4 bits: 0 to
+  255; pikepdf gave 0 to 240).
+- `/Crypt` is read in a file that is not encrypted. In an encrypted one such an image is counted as missing: pypdf decrypts it all the same.
+- pypdf keeps every object it has read, scans included: `extract_pages` forgets them after each page. Its 75 MB limit for a stream is off:
+  the file's own size bounds every read; the limits for a page's drawing stay (`DRAWING_BYTES`).
 - A file that lost its end is read from the objects it still has. It is refused as cut short when no page's image is left, or when it is
   encrypted and how went with the end.
 

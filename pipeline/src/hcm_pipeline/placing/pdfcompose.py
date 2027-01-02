@@ -14,11 +14,12 @@ from typing import Final
 import cv2
 import numpy
 from pypdf import PageObject
-from pypdf.generic import ArrayObject, DictionaryObject, NullObject, StreamObject
+from pypdf.generic import ArrayObject, StreamObject
 
 from hcm_pipeline.placing.pdfcontent import Operand, operators
 from hcm_pipeline.placing.pdfimage import PdfImage
 from hcm_pipeline.placing.pdfpixels import RGB, Pixels
+from hcm_pipeline.placing.pdfvalues import inside, name_in, number_in, numbers_of, value_in
 
 # The canvas's pixels at most (a 16,000 x 12,500 page): finer images are drawn at the density that fits.
 CANVAS_MAX_PX: Final = 200_000_000
@@ -50,9 +51,8 @@ def _times(first: Affine, second: Affine) -> Affine:
 
 
 def _image(page: PageObject, name: object) -> PdfImage | None:
-    objects = page.get("/Resources", DictionaryObject()).get_object().get("/XObject", DictionaryObject()).get_object()
-    found = objects.get(str(name), NullObject()).get_object()
-    if not isinstance(found, StreamObject) or found.get("/Subtype") != "/Image":
+    found = value_in(inside(inside(page, "/Resources"), "/XObject"), str(name))
+    if not isinstance(found, StreamObject) or name_in(found, "/Subtype") != "/Image":
         return None
     return PdfImage(found)
 
@@ -99,7 +99,7 @@ def placements(page: PageObject) -> list[Placement]:
 
 
 def _rotation(page: PageObject) -> int:
-    return int(page.get("/Rotate", 0)) % 360
+    return number_in(page, "/Rotate") % 360
 
 
 def is_as_stored(page: PageObject, drawn: list[Placement]) -> bool:
@@ -130,8 +130,8 @@ def _density(drawn: list[Placement]) -> float:
 
 def _box(page: PageObject) -> tuple[float, float, float, float]:
     """The page's `/MediaBox`; a letter page when it has none."""
-    given = page.get("/MediaBox", NullObject()).get_object()
-    left, bottom, right, top = (float(str(value.get_object())) for value in given) if isinstance(given, ArrayObject) else LETTER
+    given = value_in(page, "/MediaBox")
+    left, bottom, right, top = numbers_of(given) if isinstance(given, ArrayObject) else LETTER
     return min(left, right), min(bottom, top), max(left, right), max(bottom, top)
 
 

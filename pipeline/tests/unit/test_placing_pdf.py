@@ -15,7 +15,22 @@ from hcm_pipeline.steps.place import PlaceStep
 
 from tests.fakes.world import PipelineWorld
 from tests.synthetic.town import write_map
-from tests.unit.pdf_support import Lock, Page, Value, grey_jpeg, image, pdf_of, read, stream, write_pdf
+from tests.unit.pdf_support import (
+    RNG,
+    SIZE,
+    Lock,
+    Page,
+    Value,
+    grey_jpeg,
+    image,
+    pdf_of,
+    raw_page,
+    raw_pdf,
+    raw_stream,
+    read,
+    stream,
+    write_pdf,
+)
 from tests.unit.placing_support import originals, series_context
 from tests.unit.test_placing_assemble import cut_pages, town_map
 
@@ -79,6 +94,93 @@ def test_happy_path_the_largest_image_is_taken_from_forms_too_and_never_a_stenci
 
     assert pages is not None
     assert read(pages.files[0]).shape == (40, 30)
+
+
+GREY = b"/Type/XObject/Subtype/Image/Width 37/Height 53/BitsPerComponent 8/ColorSpace/DeviceGray"
+
+
+def scan_of_size() -> numpy.ndarray:
+    return RNG.integers(0, 256, (SIZE[1], SIZE[0]), numpy.uint8)
+
+
+def test_happy_path_forms_that_share_the_pages_own_names_are_read_once_each(tmp_path: Path) -> None:
+    """Scenarios: S-P20-HAPPY-PDF-SHARED"""
+    # Twenty forms, each of which can draw all twenty again: followed each time, that is 20 to the power of how deep one looks.
+    scan, forms = scan_of_size(), range(20)
+    names = b"<</XObject<</I 5 0 R%b>>>>" % b"".join(b"/F%d %d 0 R" % (number, 7 + number) for number in forms)
+    form = raw_stream(b"/Type/XObject/Subtype/Form/BBox[0 0 9 9]/Resources 6 0 R", b"0 0 1 1 re S")
+    objects = raw_page(raw_stream(GREY, scan.tobytes()), [names, *[form for _ in forms]])
+    objects[2] = b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 37 53]/Contents 4 0 R/Resources 6 0 R>>"
+
+    pages = extract_pages(raw_pdf(tmp_path / "shared.pdf", objects), tmp_path / "pages")
+
+    assert pages is not None
+    assert (read(pages.files[0]) == scan).all()
+
+
+def test_happy_path_of_images_as_large_the_one_the_page_draws_is_taken(tmp_path: Path) -> None:
+    """Scenarios: S-P20-HAPPY-PDF-SHARED"""
+    shades = {"Im3": 30, "Im2": 120, "Im1": 210}
+    images = {name: grey_jpeg(numpy.full((40, 30), shade, numpy.uint8)) for name, shade in shades.items()}
+    drawings = [*(f"q 30 0 0 40 0 0 cm /{name} Do Q".encode() for name in ("Im1", "Im2", "Im3")), b""]
+    source = write_pdf(tmp_path / "shared.pdf", [Page(images, drawing, (30, 40)) for drawing in drawings])
+
+    pages = extract_pages(source, tmp_path / "pages")
+
+    assert pages is not None
+    # A page that draws none of them gives the first by name.
+    assert [read(path)[9, 9] for path in pages.files] == [210, 120, 30, 210]
+
+
+@pytest.mark.parametrize("length", [b"1000000000", b"999999999999999999", b"40", b"5 0 R", b"-1"])
+def test_happy_path_an_image_that_says_a_wrong_length_is_still_read(tmp_path: Path, length: bytes) -> None:
+    """Scenarios: S-P20-HAPPY-PDF-DAMAGED"""
+    scan = scan_of_size()
+    packed = raw_stream(GREY + b"/Filter/FlateDecode", zlib.compress(scan.tobytes()), length)
+
+    pages = extract_pages(raw_pdf(tmp_path / "length.pdf", raw_page(packed, [])), tmp_path / "pages")
+
+    assert pages is not None
+    assert (read(pages.files[0]) == scan).all()
+
+
+@pytest.mark.parametrize("turned", [0, 90])
+def test_happy_path_values_kept_in_objects_of_their_own_are_looked_up(tmp_path: Path, turned: int) -> None:
+    # Differences between samples of 4 bits: with any of these values missed the pixels come out wrong, or not at all.
+    values = RNG.integers(0, 16, (SIZE[1], SIZE[0] + 1), numpy.uint8)
+    steps = numpy.diff(values, axis=1, prepend=numpy.uint8(0)) & 15
+    facts = (
+        b"/Type/XObject/Subtype 6 0 R/Width 7 0 R/Height 8 0 R/BitsPerComponent 9 0 R/ColorSpace 10 0 R/Filter 11 0 R/ImageMask 14 0 R"
+        b"/DecodeParms<</Predictor 12 0 R/Colors 13 0 R/BitsPerComponent 9 0 R/Columns 7 0 R>>"
+    )
+    kept = [b"/Image", b"38", b"53", b"4", b"/DeviceGray", b"[/FlateDecode]", b"2", b"1", b"false"]
+    packed = raw_stream(facts, zlib.compress((steps[:, ::2] << 4 | steps[:, 1::2]).tobytes()))
+    objects = raw_page(packed, kept, turned)
+    objects[2] = objects[2].replace(b"/MediaBox[0 0 37 53]", b"/MediaBox[0 0 38 53]")
+    objects[3] = raw_stream(b"", b"q 38 0 0 53 0 0 cm /I Do Q")
+
+    pages = extract_pages(raw_pdf(tmp_path / "kept.pdf", objects), tmp_path / "pages")
+
+    assert pages is not None
+    assert (read(pages.files[0]) == numpy.rot90(values * 17, k=-turned // 90)).all()
+
+
+def test_happy_path_a_stream_that_says_it_is_not_encrypted_is_read_in_a_file_that_is_not(tmp_path: Path) -> None:
+    scan = scan_of_size()
+    facts: dict[str, Value] = {
+        "/ColorSpace": "/DeviceGray",
+        "/Filter": ["/Crypt", "/FlateDecode"],
+        "/DecodeParms": [{"/Name": "/Identity"}, {}],
+    }
+    page = Page({"Im0": image(zlib.compress(scan.tobytes()), SIZE, facts)})
+
+    plain = extract_pages(write_pdf(tmp_path / "plain.pdf", [page]), tmp_path / "plain")
+    # In an encrypted file pypdf takes such a stream for an encrypted one, and would give noise.
+    locked = extract_pages(write_pdf(tmp_path / "locked.pdf", [page], Lock("")), tmp_path / "locked")
+
+    assert plain is not None
+    assert (read(plain.files[0]) == scan).all()
+    assert locked == pdfpages.Pages((), 1)
 
 
 @pytest.mark.parametrize("algorithm", ["RC4-40", "RC4-128", "AES-128", "AES-256-R5", "AES-256"])

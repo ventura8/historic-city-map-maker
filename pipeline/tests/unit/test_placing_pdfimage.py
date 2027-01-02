@@ -9,9 +9,9 @@ import numpy
 import pytest
 from hcm_pipeline.placing import pdfpixels
 from hcm_pipeline.placing.pdfimage import PdfImage
-from hcm_pipeline.placing.pdfstream import PdfImageError
+from hcm_pipeline.placing.pdfvalues import PdfImageError
 from hcm_pipeline.raster import gdal
-from pypdf.generic import StreamObject
+from pypdf.generic import NameObject, StreamObject
 
 from tests.unit.pdf_support import RNG, SIZE, WIDTH, Value, decoded, image, samples, stream, tiff_strip
 
@@ -43,21 +43,22 @@ def test_happy_path_samples_of_every_depth_keep_their_values(channels: int, bits
     assert (pixels.values == exact).all()
 
 
-@pytest.mark.parametrize("bits", [2, 4, 8, 16])
+@pytest.mark.parametrize("channels", [1, 3, 4])
+@pytest.mark.parametrize("bits", [1, 2, 4, 8, 16])
 @pytest.mark.parametrize("predictor", [2, 15])
-def test_happy_path_differences_between_samples_are_undone(bits: int, predictor: int) -> None:
-    values = samples(3, bits)
+def test_happy_path_differences_between_samples_are_undone(channels: int, bits: int, predictor: int) -> None:
+    values = samples(channels, bits)
     if predictor == 2:
         rows = packed(numpy.diff(values, axis=1, prepend=0) % (1 << bits), bits)
     else:
         rows = numpy.diff(packed(values, bits), axis=0, prepend=numpy.uint8(0))
         rows = numpy.insert(rows, 0, 2, axis=1)
-    parms: dict[str, Value] = {"/Predictor": predictor, "/Colors": 3, "/BitsPerComponent": bits, "/Columns": WIDTH}
-    facts: dict[str, Value] = {"/ColorSpace": "/DeviceRGB", "/BitsPerComponent": bits, **FLATE, "/DecodeParms": parms}
+    parms: dict[str, Value] = {"/Predictor": predictor, "/Colors": channels, "/BitsPerComponent": bits, "/Columns": WIDTH}
+    facts: dict[str, Value] = {"/ColorSpace": SPACES[channels], "/BitsPerComponent": bits, **FLATE, "/DecodeParms": parms}
 
     pixels = decoded(image(zlib.compress(rows.tobytes()), SIZE, facts))
 
-    assert (pixels.values == (values >> 8 if bits == 16 else values * 255 // ((1 << bits) - 1))).all()
+    assert (pdfpixels.high_byte(pixels.values) == (values >> 8 if bits == 16 else values * 255 // ((1 << bits) - 1))).all()
 
 
 def test_happy_path_every_packing_is_undone_alone_or_one_in_another(tmp_path: Path) -> None:
@@ -181,6 +182,18 @@ def test_happy_path_a_mask_of_another_size_a_stencil_and_a_range_of_colours_are_
     assert keyed.alpha is not None
     assert ((keyed.alpha == 0) == ((bytes_of_it[:, :, 0] >= 10) & (bytes_of_it[:, :, 0] <= 90))).all()
     assert decoded(flat_image(bytes_of_it, 8, "/DeviceGray", {"/Mask": [10]})).alpha is None
+
+
+def test_happy_path_a_mask_that_names_itself_is_read_once() -> None:
+    values = samples(1, 8)
+    found = flat_image(values, 8, "/DeviceGray")
+    found[NameObject("/SMask")] = found
+
+    pixels = decoded(found)
+
+    assert pixels.alpha is not None
+    assert (pixels.alpha == values[:, :, 0]).all()
+    assert (PdfImage(found).rgb() == values).all()
 
 
 def test_happy_path_16_bit_grey_is_drawn_by_its_high_byte_and_cmyk_by_what_its_inks_leave() -> None:

@@ -15,7 +15,8 @@ import numpy
 from numpy.typing import NDArray
 from pypdf.generic import ArrayObject, ByteStringObject, DictionaryObject, PdfObject, StreamObject, TextStringObject
 
-from hcm_pipeline.placing.pdfstream import PdfImageError
+from hcm_pipeline.placing.pdffilters import BYTE, DEPTHS, WORD, split
+from hcm_pipeline.placing.pdfvalues import PdfImageError, number_in, numbers_of, value_in
 from hcm_pipeline.raster import gdal
 from hcm_pipeline.rasters import GTIFF_OPTIONS, driver_of
 
@@ -45,9 +46,6 @@ PROFILE_SPACE: Final = slice(16, 20)
 INDEXED_PARTS: Final = 4
 LAB_RANGE: Final = (-100.0, 100.0, -100.0, 100.0)
 LAB_ZERO: Final = 128.0
-BYTE: Final = 8
-WORD: Final = 16
-DEPTHS: Final = (1, 2, 4, BYTE, WORD)
 TOP: Final = 255
 LEVELS: Final = TOP + 1
 ROWS: Final = 256
@@ -91,8 +89,8 @@ def _lab_ranges(values: Sequence[float]) -> Ranges:
 
 def _lab(parts: list[PdfObject | None]) -> Space:
     facts = parts[1]
-    given = facts.get("/Range") if isinstance(facts, DictionaryObject) else None
-    return Space(LAB, _lab_ranges((0.0, 100.0, *(float(value) for value in given or LAB_RANGE))))
+    given = numbers_of(value_in(facts, "/Range")) if isinstance(facts, DictionaryObject) else []
+    return Space(LAB, _lab_ranges((0.0, 100.0, *(given or LAB_RANGE))))
 
 
 def _profiled(parts: list[PdfObject | None]) -> Space:
@@ -101,7 +99,7 @@ def _profiled(parts: list[PdfObject | None]) -> Space:
     if not isinstance(profile, StreamObject):
         raise PdfImageError("an ICC colour space without its profile")
     told = bytes(profile.get_data()[PROFILE_SPACE])
-    kind = PROFILES.get(told) or BY_CHANNELS.get(int(profile.get("/N", 0)))
+    kind = PROFILES.get(told) or BY_CHANNELS.get(number_in(profile, "/N"))
     if kind is None or told == PROFILE_LAB:
         raise PdfImageError(f"an ICC colour space we do not read: {told!r}")
     return plain(kind)
@@ -144,26 +142,25 @@ def space_of(value: PdfObject | None) -> Space:
     return plain(DEVICE[name])
 
 
+def row_bytes(width: int, channels: int, bits: int) -> int:
+    """The bytes of a row, which ends on a whole one."""
+    return (width * channels * bits + BYTE - 1) // BYTE
+
+
 def unpacked(data: UInt8Array, size: tuple[int, int], channels: int, bits: int) -> Samples:
     """(height, width, channels) samples out of rows that each start on a byte; a picture cut short is refused, never filled up."""
     width, height = size
     if bits not in DEPTHS:
         raise PdfImageError(f"samples of {bits} bits")
-    row = (width * channels * bits + BYTE - 1) // BYTE
+    row = row_bytes(width, channels, bits)
     if data.size < row * height:
         raise PdfImageError(f"{data.size} bytes of an image that takes {row * height}")
     rows = data[: row * height].reshape(height, row)
     if bits == WORD:
         return rows.view(">u2").astype(numpy.uint16).reshape(height, width, channels)
     if bits < BYTE:
-        rows = _split(rows, bits)[:, : width * channels]
+        rows = split(rows, bits)[:, : width * channels]
     return rows.reshape(height, width, channels)
-
-
-def _split(rows: UInt8Array, bits: int) -> UInt8Array:
-    """Each byte's samples of 1, 2 or 4 bits, the high ones first."""
-    shifts = numpy.arange(BYTE - bits, -1, -bits, dtype=numpy.uint8)
-    return ((rows[:, :, None] >> shifts) & numpy.uint8((1 << bits) - 1)).reshape(rows.shape[0], -1)
 
 
 def _by_rows(values: Samples, into: Samples, change: Callable[[Samples], Samples]) -> Samples:
