@@ -32,7 +32,7 @@ Firestore and Storage security rules, their tests, and the Firebase emulators ev
 
 ## Emulators
 
-- firebase-tools 15.36.0 (root dev dependency) on JDK 21 (firebase-tools 15 refuses older Java). The Firestore, Storage and Pub/Sub emulator JARs are baked into the quality image at `/opt/hcm/firebase-emulators` (`FIREBASE_EMULATORS_PATH`), so tests need no download. Ports (`firebase.json`): hub 4400, logging 4500, auth 9099, Firestore 8080 (WebSocket 9150), Storage 9199, Functions 5001, Hosting 5000, Pub/Sub 8085, Cloud Tasks 9499; no UI.
+- firebase-tools 16.0.1 (root dev dependency) on JDK 25 (firebase-tools 16 refuses older Java). The Firestore, Storage and Pub/Sub emulator JARs are baked into the quality image at `/opt/hcm/firebase-emulators` (`FIREBASE_EMULATORS_PATH`), so tests need no download. Ports (`firebase.json`): hub 4400, logging 4500, auth 9099, Firestore 8080 (WebSocket 9150), Storage 9199, Functions 5001, Hosting 5000, Pub/Sub 8085, Cloud Tasks 9499; no UI.
 - Always inside the quality image (Docker-only rule): `firebase emulators:exec --project demo-hcm --only <list> "<command>"`. The unit tiers use `auth,firestore,storage`; the Functions emulator with `functions,firestore,auth,storage,pubsub,tasks` loads every function from `functions/dist/` (`ops.tick` and `ops.onBudget` need Pub/Sub, `publish.buildManifest` its Cloud Tasks queue).
 - The Firestore emulator refuses descending scans on the document id (`FAILED_PRECONDITION: Firestore does not support descending key scans`); the Storage emulator ignores `ifGenerationMatch` (the conflict mapping is unit-tested instead).
 - e2e topology (M2b, `docs/research/M2b-interfaces.md` §6.2): emulators for auth, firestore, storage, functions, pubsub and tasks; functions run from `functions/dist/` with `HCM_UPSTREAM_BASE` pointing at the mock APIs, whose fake upstreams answer Google, Mapbox and USGS (`docs/TESTING.md` → *Emulators*). The admin's `e2e` build is served under `/admin/` of the e2e Hosting server (`e2e/mock-apis/admin-server.ts`, the e2e build's Hosting tree as `firebase.json`'s rules resolve it, M6), not by the Hosting emulator, whose `firebase.json` CSP carries `upgrade-insecure-requests` and would upgrade the http emulator calls. `setup/owner`, `setup/status` and `admins/*` are per project, so the admin tier runs in one worker from emptied emulators. Secrets live in the fake Secret Manager of the mock APIs (each function runs in its own worker process, so memory is not shared); nothing secret is configured for it. The emulator cannot run a v2 scheduled function from its Pub/Sub topic (its signature is `http`): the e2e world posts to `ops.tick`'s trigger route instead (`EmulatorWorld.runOpsTick`). Restart the emulators after rebuilding `functions/dist`.
@@ -48,7 +48,7 @@ Firestore and Storage security rules, their tests, and the Firebase emulators ev
 
 ## Agent rules
 
-- The user logs in to Firebase themselves (`npx -y firebase-tools@15.36.0 login` in their own terminal). Agents never run `login:ci`, create tokens or keys, or type credentials.
+- The user logs in to Firebase themselves (`npx -y firebase-tools@16.0.1 login` in their own terminal). Agents never run `login:ci`, create tokens or keys, or type credentials.
 - `firebase deploy` and any `firebase` / MCP action that changes a project are **ask first**, per action.
 - Firebase logs (`firebase-debug.log`, `firestore-debug.log`, `pubsub-debug.log`, `ui-debug.log`, `.firebase/`) are git-ignored.
 

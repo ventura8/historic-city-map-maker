@@ -20,7 +20,7 @@ The command asks only what no option answered: the city's Romanian name (the id 
 ## What self-hosting needs
 
 - Node 24.12 or newer;
-- the Firebase CLI: `npm install -g firebase-tools@15.36.0` (without it the command stops before running anything and shows this line);
+- the Firebase CLI: `npm install -g firebase-tools@16.0.1` (without it the command stops before running anything and shows this line);
 - optionally the Google Cloud CLI (`gcloud`): with it the command checks the billing link itself; without it, it asks you;
 - a Google account and, for the server, a card for the Blaze plan, entered in Google's pages only; the Mapbox and USGS accounts come later, from the Setup Assistant.
 

@@ -29,20 +29,20 @@ All npm versions were checked with `npm view` on 2026-10-11 and are pinned exact
 
 | Area | Pin |
 | --- | --- |
-| Node / npm | Node 24.22.3, npm 11.19.1 (from `node:24-bookworm-slim`) |
-| TypeScript | `typescript@6.0.3` **HELD**: `typescript-eslint@8.72.2` peers `typescript <6.1.0` (latest is 7.0.2) |
-| Build / test | `vite@8.3.8`, `vitest@5.1.0`, `@vitest/coverage-v8@5.1.0`, `@vitest/browser-playwright@5.1.0`, `playwright@1.65.1`, `@playwright/test@1.65.1` (`@hcm/e2e`) |
-| Lint | `eslint@10.15.0`, `@eslint/js@10.0.1`, `typescript-eslint@8.72.2`, `eslint-plugin-sonarjs@4.2.2`, `eslint-plugin-no-unsanitized@4.1.5`, `eslint-plugin-lit@2.3.1`, `eslint-plugin-wc@3.1.0`, `@vitest/eslint-plugin@1.6.28`, `eslint-config-prettier@10.1.8`, `globals@17.14.0` |
-| Format / style | `prettier@3.10.1`, `stylelint@18.0.0`, `stylelint-config-standard@41.0.0`, `postcss-lit@1.4.1` |
-| HTML / Markdown | `htmlhint@1.9.2`, `html-validate@11.21.1`, `markdownlint-cli2@0.24.1` |
-| Architecture | `knip@6.45.1`, `dependency-cruiser@18.7.2` |
-| Runtime | `lit@3.3.3` (in `@hcm/ui`); `zod@4.6.7` (`@hcm/shared`), `@material/material-color-utilities@0.4.0` (`@hcm/ui`), both added by the M1 contracts (§10g); `firebase@13.3.0` (`@hcm/engine`, the lazy analytics chunk, M1); `web-vitals@6.2.3` (`@hcm/engine`, `@hcm/admin`: the lazy field chunks after consent, `DECISIONS-for-review.md` §76) |
-| UI kit build (M1) | devDependencies of `@hcm/ui`: `harfbuzzjs@1.6.4`, `wawoff2@2.0.1`, `material-symbols@0.49.0`, `@fontsource-variable/roboto-flex@5.3.0` (`npm run fonts:build`/`fonts:check`); `axe-core@4.14.0` (`@hcm/test-support`, entry `@hcm/test-support/axe`) |
-| E2E (M1) | devDependencies of `@hcm/e2e`: `@axe-core/playwright@4.13.0` (held, lesson 294), `mapbox-gl@3.34.1` (served by the mock APIs, never bundled), `sharp@0.35.5` |
-| Seed tooling | `sharp@0.35.5` (root devDependency, the legacy migration CLI; prebuilt `@img/sharp-linux-x64`) |
-| Firebase CLI | `firebase-tools@15.36.0` (root devDependency; emulator JARs baked into the image) |
-| Types | `@types/node@24.19.2` (Node 24 line, not the 26.x latest) |
-| Python CI tools | `scripts/ci/requirements.txt`: ruff 0.17.5, mypy 2.4.1, pytest 9.2.0, pytest-cov 7.1.0, pytest-xdist 3.8.0 (2026-10-17), coverage 7.17.3, yamllint 1.38.0, check-jsonschema 0.39.0, bandit 1.9.4, pip-audit 2.10.1, radon 6.0.1, defusedxml 0.7.1, editorconfig 0.17.1, requests-mock 1.12.1, taplo 0.9.3, plus every transitive dependency pinned; pip 26.2.1 |
+| Node / npm | Node 24.24.0, npm 11.21.3 (from `node:24-bookworm-slim`) |
+| TypeScript | `typescript@6.0.3` **HELD**: `typescript-eslint@8.79.0` peers `typescript <6.1.0` (latest is 7.1.2) |
+| Build / test | `vite@8.4.6`, `vitest@5.1.2`, `@vitest/coverage-v8@5.1.2`, `@vitest/browser-playwright@5.1.2`, `playwright@1.66.1`, `@playwright/test@1.66.1` (`@hcm/e2e`) |
+| Lint | `eslint@10.17.0`, `@eslint/js@10.0.1`, `typescript-eslint@8.79.0`, `eslint-plugin-sonarjs@4.2.3`, `eslint-plugin-no-unsanitized@4.1.5`, `eslint-plugin-lit@2.4.0`, `eslint-plugin-wc@3.1.1`, `@vitest/eslint-plugin@1.6.30`, `eslint-config-prettier@10.3.0`, `globals@17.15.1` |
+| Format / style | `prettier@3.10.3`, `stylelint@18.3.0`, `stylelint-config-standard@41.1.0`, `postcss-lit@1.4.2` |
+| HTML / Markdown | `htmlhint@1.9.2`, `html-validate@11.30.0`, `markdownlint-cli2@0.25.0` |
+| Architecture | `knip@6.59.0`, `dependency-cruiser@18.9.1` |
+| Runtime | `lit@3.3.3` (in `@hcm/ui`); `zod@4.6.7` (`@hcm/shared`), `@material/material-color-utilities@0.4.0` (`@hcm/ui`), both added by the M1 contracts (§10g); `firebase@13.5.1` (`@hcm/engine`, the lazy analytics chunk, M1); `web-vitals@6.2.3` (`@hcm/engine`, `@hcm/admin`: the lazy field chunks after consent, `DECISIONS-for-review.md` §76) |
+| UI kit build (M1) | devDependencies of `@hcm/ui`: `harfbuzzjs@1.6.4`, `wawoff2@2.0.1`, `material-symbols@0.51.0`, `@fontsource-variable/roboto-flex@6.0.2` (`npm run fonts:build`/`fonts:check`); `axe-core@4.14.1` (`@hcm/test-support`, entry `@hcm/test-support/axe`) |
+| E2E (M1) | devDependencies of `@hcm/e2e`: `@axe-core/playwright@4.14.1`, `mapbox-gl@3.34.1` (served by the mock APIs, never bundled), `sharp@0.35.6` |
+| Seed tooling | `sharp@0.35.6` (root devDependency, the legacy migration CLI; prebuilt `@img/sharp-linux-x64`) |
+| Firebase CLI | `firebase-tools@16.0.1` (root devDependency; emulator JARs baked into the image) |
+| Types | `@types/node@24.19.5` (Node 24 line, not the 26.x latest) |
+| Python CI tools | `scripts/ci/requirements.txt`: ruff 0.17.8, mypy 2.5.0, pytest 9.2.0, pytest-cov 7.1.0, pytest-xdist 3.9.0 (2026-10-17), coverage 7.18.1, yamllint 1.38.0, check-jsonschema 0.40.0, bandit 1.9.4, pip-audit 2.10.1, radon 6.0.1, defusedxml 0.7.1, editorconfig 0.17.1, requests-mock 1.12.1, taplo 0.9.3, plus every transitive dependency pinned; pip 26.3.1 |
 | Python | 3.14.4 (the GDAL image's interpreter). The raster pipeline uses `requires-python = ">=3.14,<3.15"` (§10c) |
 
 Not added yet (add with the milestone that first imports them, so knip stays clean): `msw`, `jsdom`; `mapbox-gl` as
@@ -58,18 +58,10 @@ adopted (`packages/ui/README.md` → *Decisions*). (`firebase`,
 
 | Override | Why |
 | --- | --- |
-| `@opentelemetry/core` → 2.12.0 | GHSA-8988-4f7v-96qf; pulled by `@google-cloud/pubsub@5` in firebase-tools (pubsub 6 itself moved to 2.x; only `W3CTraceContextPropagator` is used) |
-| `@firebase/firestore@4.20.0` → `@grpc/grpc-js` 1.14.7 | GHSA-m9gg-hp2v-232j, GHSA-f596-whhp-79r4; firestore still pins `~1.9.0` (the key follows `firebase` 13.3.0's firestore since 2026-11-14) |
-| `basic-ftp` → 6.2.4 | GHSA-c475-qrg2-pj4r; firebase-tools → proxy-agent → get-uri (only `Client` is used) |
-| `gaxios@6.7.1` → `uuid` 11.1.1 | GHSA-w5hq-g745-h8pq; gaxios only calls `v4()`; uuid 11 is the last CJS-compatible line |
-| `glob` → 14.0.7 | GHSA-3g3m-2fjr-6pw4 (9.0.0–14.0.1), GHSA-qxr8-q827-836c (13.0.5–14.0.5): `rimraf` 5 and `gaxios` 7 (also in `functions/deploy-lock`), `archiver-utils`, `exegesis`, `firebase-tools`, `htmlhint`; every one calls `glob`, `sync` or `globSync`, which 14 keeps (§74) |
-| `cross-spawn` → 7.1.2 | GHSA-ghv9-86vm-4v8m (7.0.0–7.0.6, batch files on Windows): `execa`, `foreground-child` and the dev tools that spawn; 7.1 keeps the `spawn` and `sync` API |
-| `fast-xml-parser` → 5.12.1 | GHSA-7cfw-w2rf-f3jc (up to 5.12.0, a quadratic attribute scan in `XMLValidator`): `@google-cloud/storage` and the Firebase tools (also in `functions/deploy-lock`); a patch release, the same API |
-| `katex` → 0.19.1 | GHSA-238p-pmpm-9mq7 (markdownlint math extension) |
-| `tar` → 8.0.4 | GHSA-25mm-r35j-6hgm (7.5.22 up to 8.0.0, high): `node-gyp` 13 under `re2` and `firebase-tools` (also in `functions/deploy-lock`); both `require("tar")` and call `create` and `extract`, which 8 keeps for CommonJS |
-| `re2js` → 2.9.1 | GHSA-gg6h-894w-4m9c (2.2.0–2.8.6): `markdownlint@0.42.0` pins 2.8.6, `@firebase/firestore` takes `^2.8.3` (§72c, §74) |
-| `smol-toml` → 1.9.1 | GHSA-r4xh-jqrq-34v2 (markdownlint-cli2, knip) |
-| `minimatch` → `$minimatch` = `file:vendor/npm/minimatch` | GHSA-g3hv-75wg-m249 (below 11.0.1); 11 is a rewrite whose CommonJS entry is not callable, and `firebase-tools` (`fsAsync`) and `superstatic` call `require('minimatch')(...)`, so `vendor/npm/minimatch` is 11.0.3 unchanged plus a callable `index.cjs` (see its README; §74f). The install bundle's `tools/` carries it. Delete it when those dependants move to 11 |
+| `glob` → 15.0.21, with its own `minimatch` 11.0.33 | GHSA-3g3m-2fjr-6pw4, GHSA-ph72-6qx5-m2gq, GHSA-w4g8-mp59-hhc3 (9.0.0–15.0.13): `archiver-utils`, `exegesis` and `firebase-tools` (also in `functions/deploy-lock`); every one calls `glob`, `sync` or `globSync`, which 15 keeps |
+| `htmlhint` → `glob` = `$glob-compat` = `file:vendor/npm/glob` | HTMLHint 1.9.2 calls `globStream`, which 15 removed (`vendor/npm/glob/README.md`); `glob-upstream` → `minimatch` 11.0.33 is that adapter's own glob |
+| `katex` → 0.19.8 | GHSA-238p-pmpm-9mq7 (up to 0.18.1): `micromark-extension-math` under `markdownlint` |
+| `minimatch` → `$minimatch` = `file:vendor/npm/minimatch` | GHSA-g3hv-75wg-m249 (below 11.0.1); 11 is a rewrite whose CommonJS entry is not callable, and `firebase-tools` (`fsAsync`) and `superstatic` call `require('minimatch')(...)`, so `vendor/npm/minimatch` is 11.0.33 unchanged plus a callable `index.cjs` (see its README; §74f). The install bundle's `tools/` carries it. Delete it when those dependants move to 11 |
 | `braces` → `$braces` = `file:vendor/npm/braces` | GHSA-vfj7-8cjw-p6xm has **no** fixed release; `vendor/npm/braces` is 3.0.3 with the depth-limit patch the sibling Whisper-Pro-ASR repo carries (see its README). Delete it when upstream ships a fix |
 
 `vendor/` is third-party code: it is excluded from ESLint, Prettier, markdownlint, yamllint,
@@ -80,15 +72,15 @@ taplo, ruff and the suppression scan, and knip ignores the `braces` and `minimat
 | Image | Pin |
 | --- | --- |
 | Dockerfile frontend | `docker/dockerfile:1.29.0@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183` |
-| Base | `ghcr.io/osgeo/gdal:ubuntu-small-3.13.3@sha256:64250faf833c06d4b21afce4c27190039ba7ab58d70f0eebc87cf77d929c0b40` (Ubuntu 26.04, Python 3.14.4, GDAL 3.13.3, `osgeo` in `/usr/lib/python3/dist-packages`) |
-| Node | `node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54` (same digest as `node:24-slim`) |
+| Base | `ghcr.io/osgeo/gdal:ubuntu-small-3.13.4@sha256:8e046b5a136714258d371e3b6b56a231832654ed05bf101a116d92db1effa1bf` (Ubuntu 26.04, Python 3.14.4, GDAL 3.13.4, `osgeo` in `/usr/lib/python3/dist-packages`) |
+| Node | `node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202` |
 | actionlint | `rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667` |
-| hadolint | `hadolint/hadolint:v2.15.1-debian@sha256:9a3944b7fddcb947d1ffd90829ac1a6e5c30479223358f249d8b96c7d0019e27` |
-| shellcheck | `koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d` |
-| shfmt | `mvdan/shfmt:v3.14.1@sha256:8c06884a35683d8763fba6c0d9484d11a61a96da65f8d497d6f625825a6043f2` (newer than the 3.13.1 in the conventions doc) |
+| hadolint | `hadolint/hadolint:v2.20.0-debian@sha256:e80362ee79847a065ac8055b4142aaaf6cc49e1105bef45ffc0347c69fc2bacb` |
+| shellcheck | `koalaman/shellcheck:v0.12.0@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149` |
+| shfmt | `mvdan/shfmt:v3.15.0@sha256:4c931dbe323812524e4ca7bd8d845eca0733067ad89123d518d2a4aa5c886a25` (newer than the 3.13.1 in the conventions doc) |
 | gitleaks | `zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f` |
 
-apt pins (Ubuntu 26.04): `openjdk-21-jre-headless=21.0.13*`, `git=1:2.53.0*`, `curl=8.18.0*`,
+apt pins (Ubuntu 26.04): `openjdk-25-jre-headless=25.0.5*`, `git=1:2.53.0*`, `curl=8.18.0*`,
 `python3.14-venv=3.14.4*`. Playwright's `install --with-deps chromium firefox webkit` works on
 26.04 as is.
 
@@ -96,12 +88,12 @@ What the image contains, and where:
 
 - `/opt/hcm/venv`: Python CI tools (first on `PATH`). It is a plain venv without system site
   packages; the GDAL pipeline has its own venv (next bullets).
-- `/opt/hcm/poetry`: Poetry 2.5.1 in its own venv (`pipeline/requirements-poetry.txt`), and
+- `/opt/hcm/poetry`: Poetry 2.5.4 in its own venv (`pipeline/requirements-poetry.txt`), and
   `/opt/hcm/pipeline-venv`: the pipeline's locked runtime and dev dependencies, created with
   `--system-site-packages` (so `osgeo` is importable) and `--without-pip` (§10c).
 - `/opt/hcm/npm-cache` (`npm_config_cache`): the npm cache filled by a build-time `npm ci`. The
   build-time `node_modules` is deleted; the runtime installs from this cache.
-- `/ms-playwright` (`PLAYWRIGHT_BROWSERS_PATH`): Chromium, Firefox, WebKit for Playwright 1.65.1.
+- `/ms-playwright` (`PLAYWRIGHT_BROWSERS_PATH`): Chromium, Firefox, WebKit for Playwright 1.66.1.
 - `/opt/hcm/firebase-emulators` (`FIREBASE_EMULATORS_PATH`): Firestore, Storage and Pub/Sub
   emulator JARs (`npm run emulators:setup`). World-writable so any uid can use them.
 - `ENV HCM_TEST_IMAGE=1`, `USER 10001:10001`, `git config --system safe.directory '*'`.
@@ -141,7 +133,7 @@ Ad-hoc npm commands (install a dependency, regenerate the lockfile), always in a
 ```bash
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp/h -e npm_config_cache=/tmp/h/.npm \
   -v "$PWD:$PWD" -w "$PWD" \
-  node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 \
+  node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 \
   npm install --save-exact <pkg>@<version> --workspace @hcm/<name>
 ```
 
@@ -515,11 +507,11 @@ the shipped image; its `test` target runs the same suite on the same base digest
   filenames are `pipeline/src/...` with an empty `<source>`) and `reports/junit/pipeline.xml`, next
   to `scripts.xml`; `sonar-project.properties` lists both, so `check_coverage.py` merges them (no
   `coverage combine`). Data file `reports/.coverage-pipeline`, mypy cache `reports/.cache/mypy-pipeline`.
-- **Pins** (latest stable, checked on PyPI 2026-10-11): numpy 2.5.4, opencv-python-headless
-  5.0.0.93 (abi3 wheel), httpx 0.28.1, google-cloud-firestore 2.34.1, google-cloud-storage 3.17.1, pikepdf 10.18.0 (M20's
-  PDF pages, 2026-11-09; with Pillow 13.0.0 and lxml 6.1.3);
-  dev: pytest 9.2.0, pytest-cov 7.1.0, coverage 7.17.3, respx 0.23.1, hypothesis 6.170.15 (bumped 2026-11-14); build
-  backend poetry-core 2.5.0; Poetry 2.5.1. The venv's numpy shadows the image's numpy 2.3.5;
+- **Pins** (latest stable, checked on PyPI 2027-01-02): numpy 2.6.0, opencv-python-headless
+  5.1.0.95 (abi3 wheel), httpx 0.29.0, google-cloud-firestore 2.34.3, google-cloud-storage 3.18.2, pikepdf 10.21.0 (M20's
+  PDF pages, 2026-11-09; with Pillow 13.0.0 and lxml 6.2.1);
+  dev: pytest 9.2.0, pytest-cov 7.1.0, coverage 7.18.1, respx 0.23.1, hypothesis 6.179.0; build
+  backend poetry-core 2.5.0; Poetry 2.5.4. The venv's numpy shadows the image's numpy 2.3.5;
   `osgeo.gdal_array` works with it (same 2.x ABI line).
 - **No pip in the pipeline venvs.** `python3 -m venv` seeds pip 25.1.1, which has 12 advisories
   (`pipeline-pip-audit` found them): both the quality image and `pipeline/Dockerfile` create the
@@ -690,10 +682,10 @@ Verdicts: `static`, `tests`, `e2e`, `build`, `sonar` (skipped: no token on this 
 
 ### What landed
 
-- **`sonar` stage.** `docker/Dockerfile.quality` copies the SonarScanner CLI 8.4.0.16527 (`bin`, `lib`, `conf`)
-  from `sonarsource/sonar-scanner-cli:12.4.0.4321_8.4.0`, pinned by the same digest `scripts/ci/sonar_scan.sh`
+- **`sonar` stage.** `docker/Dockerfile.quality` copies the SonarScanner CLI 8.5.0.16571 (`bin`, `lib`, `conf`)
+  from `sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0`, pinned by the same digest `scripts/ci/sonar_scan.sh`
   uses on the host, as a late layer (a scanner bump does not rebuild the npm, Playwright and emulator layers), and
-  links it into `/usr/local/bin`; it runs on the image's JDK 21. Gate `sonar` = `bash scripts/ci/sonar_scan.sh`,
+  links it into `/usr/local/bin`; it runs on the image's JDK 25. Gate `sonar` = `bash scripts/ci/sonar_scan.sh`,
   which already skipped with a notice without a token and runs `sonar_report.py` after the scan. New in the script:
   with a token it first runs `sonar_report.py --check-reports` (every coverage and test report named in
   `sonar-project.properties` exists and is not empty; no token, no network), so an analysis without coverage is
@@ -706,8 +698,9 @@ Verdicts: `static`, `tests`, `e2e`, `build`, `sonar` (skipped: no token on this 
   `pipeline/pyproject.toml`), Docker (images pinned by tag and digest, against tags of the same shape on Docker Hub
   or ghcr.io; best effort, an unreadable registry is a warning) and GitHub Actions (newest `vX.Y.Z` tag through
   `git/matching-refs`, because `github/codeql-action`'s "latest release" is a CodeQL bundle). `HELD` holds
-  `typescript` 6.0.3, `@types/node` 24.19.2, the `node:24-bookworm-slim` image and `mando` 0.7.1 (`radon` 6.0.1
-  requires `mando <0.8`; found by the first real run). A stale hold fails. The HTTPS transport of
+  `typescript`, `@types/node`, `mapbox-gl`, the `node:24-bookworm-slim` image, `mando` and three of Poetry's own
+  dependencies (versions and reasons: `docs/CI_PIPELINE.md` → *Held dependencies*). A hold covers its package at the
+  version it names; a stale hold fails. The HTTPS transport of
   `check_contracts.py` moved to `scripts/ci/cihttp.py`, shared by both network gates. Offline tests with fake
   registries; one test reads the real repository's pins and requires every `HELD` entry to match its pin.
 - **Conventional Commits.** `scripts/ci/check_commits.py` holds the rule (`type(scope): summary`, types `feat fix
@@ -808,8 +801,8 @@ Nothing committed or pushed; no ask-first file edited (proposals: `DECISIONS-for
 - **Scenarios** now `exists`: `S-V00-HAPPY-MOCK-MAP`, `S-V00-BAD-UNMOCKED-PATH` (new harness rows),
   `S-V01-BAD-NO-JAVASCRIPT`, `S-V16-BAD-INLINE-SCRIPT` (new rows) and `S-V16-HAPPY` (the viewer smoke on c360 and
   l1440, which passes once the engine auto-boots from `engine.mjs`: change request CR-6 in `M1-interfaces.md`).
-- **Dependencies** (`@hcm/e2e`): `@axe-core/playwright@4.13.0`, `mapbox-gl@3.34.1` (served by the mock, never bundled),
-  `sharp@0.35.5`, `@hcm/shared`. The quality image's npm layer rebuilds for them.
+- **Dependencies** (`@hcm/e2e`): `@axe-core/playwright@4.14.1`, `mapbox-gl@3.34.1` (served by the mock, never bundled),
+  `sharp@0.35.6`, `@hcm/shared`. The quality image's npm layer rebuilds for them.
 - **Found on the way**: Mapbox GL 3.32 also requests `<sprite>/iconset.pbf` for a `mapbox://sprites/…` sprite; at zoom
   14 a 256 px raster source loads zoom-15 tiles; Playwright's text locators skip `<noscript>` content; a glob with
   `**/` inside a JSDoc comment ends the comment.
@@ -954,7 +947,7 @@ deployed; no *Ask first* file edited.
   account of every function (`RUNTIME_ACCOUNTS`, `runAs`); `functions/src/deps.ts` builds `RuntimeConfig` and every
   adapter, and keeps the Functions emulator off real hosts (`functions/src/adapters/emulator-fetch.ts`). The M0
   `triggers/`, `handlers/` and `secret-store-rest.ts` are gone with their tests.
-- **Deploy artifact**: `sharp` 0.35.5 joined `functions/package.json` (and the lockfile's `functions` entry; sharp and
+- **Deploy artifact**: `sharp` 0.35.6 joined `functions/package.json` (and the lockfile's `functions` entry; sharp and
   its `@img/*` packages are no longer dev-only); `functions/build.mjs` now bundles every non-pinned dependency (it had
   left `zod` external), checks the bundle's imports and loads it. The Functions emulator loads all 32 functions from
   `functions/dist/` once `firebase.json` has the Pub/Sub (8085) and Cloud Tasks (9499) emulators.
@@ -1163,7 +1156,7 @@ stage*. Every gate, test file and threshold of `tests` runs as before.
   re-optimisation in any run, cold or warm. The rules world seeds through one rules-disabled context held open per
   file (`holdOwner` in `firebase/rules-tests/test/support/world.ts`, closed by `world.close()`) instead of a new
   Firebase app per seed.
-- **pytest**: pytest-xdist 3.8.0 (`scripts/ci/requirements.txt`), at most four workers (`pytest.ini`); the pipeline's
+- **pytest**: pytest-xdist 3.9.0 (`scripts/ci/requirements.txt`), at most four workers (`pytest.ini`); the pipeline's
   tests stay in one process (GDAL per worker made them slower).
 - **Robustness**: the functions tests that timed out under load now have the emulator timeouts (`docs/LESSONS.md` #51);
   the stand-in emulator of the rule-coverage tests no longer waits half a second to shut down.
