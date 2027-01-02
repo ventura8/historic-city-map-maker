@@ -215,7 +215,13 @@ export interface SetupViewState {
         readonly credits?: boolean;
     };
     /** M28: the Sources step's switches and what the city holds (null: not chosen yet). */
-    readonly sources: { readonly choices: SourceChoices; readonly saved: SourceChoices | null; readonly finder: CountryFinderView };
+    readonly sources: {
+        readonly choices: SourceChoices;
+        readonly saved: SourceChoices | null;
+        readonly finder: CountryFinderView;
+        /** M32: CNES's key for the SPOT images: when it was saved (never its value), being saved, or why it was not. */
+        readonly geodes: { readonly savedAt: string | null; readonly busy: boolean; readonly error: SetupMessage | null };
+    };
     /** The last self-test's checks (Check again in normal mode), each with its state and a failure's reason. */
     readonly selfTest: {
         readonly checks: readonly {
@@ -322,6 +328,8 @@ export interface SetupIntentsPort {
     chooseSource(id: SourceToggle, on: boolean): void;
     /** M28: Save my choice. */
     saveSources(): void;
+    /** M32: the CNES key, pasted under SPOT. */
+    saveGeodes(apiKey: string): void;
     // [section install] owner: installer (M6)
     /** Install the server (d): it also starts the imagery pipeline. */
     installServer(): void;

@@ -60,6 +60,7 @@ export const ro = {
     'adminContent.layers.licence.CC0': 'CC0 (fără drepturi rezervate)',
     'adminContent.layers.licence.CC-BY-4.0': 'CC BY 4.0 (cu numele autorului)',
     'adminContent.layers.licence.CC-BY-SA-4.0': 'CC BY-SA 4.0 (cu numele autorului, aceeași licență)',
+    'adminContent.layers.licence.etalab-2.0': 'Licența deschisă Etalab 2.0 (cu sursa și data)',
     'adminContent.layers.licence.permission': 'Permisiunea deținătorului drepturilor',
     'adminContent.layers.licence.unclear': 'Drepturi neclare — afișat cu atribuire',
     'adminContent.layers.licenceHelp': 'Schimbă și licența din atribuire; harta publică o arată după Actualizează harta.',

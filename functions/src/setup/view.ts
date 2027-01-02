@@ -20,6 +20,7 @@ type Fields = Readonly<Record<string, Schema<unknown>>>;
 type StoredRecord = Readonly<Record<string, unknown>>;
 
 const VIEW = setupStatusViewSchema.shape;
+const GEODES = VIEW.geodes.unwrap().shape;
 const ITEM = VIEW.provision.shape.items.element;
 
 function isRecord(value: unknown): value is StoredRecord {
@@ -73,6 +74,12 @@ function installView(stored: unknown): { install?: Record<string, unknown> } {
 }
 // [end install]
 
+/** M32: when the GEODES key was saved, or nothing (also for a record that no longer validates). */
+function geodesView(stored: unknown): { geodes?: unknown } {
+    const geodes = validFields(GEODES, stored);
+    return geodes['savedAt'] === undefined ? {} : { geodes };
+}
+
 function revision(value: unknown): number {
     return VIEW.secretsRev.safeParse(value).success ? Number(value) : 0;
 }
@@ -89,6 +96,7 @@ export function toSetupStatusView(record: StoredRecord, now: Date): SetupStatusV
         secretsRev: revision(record['secretsRev']),
         ready: false,
         generatedAt: now.toISOString(),
+        ...geodesView(record['geodes']),
         ...installView(record['install']),
     });
     return { ...view, ready: setupReady(view) };

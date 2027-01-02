@@ -98,6 +98,8 @@ PIPELINE_STAGE=build bash scripts/ci/run-all-checks.sh    # engine and admin bun
 
 The [Sentinel-2 historical layer pipeline](docs/research/M30-sentinel.md) imports a summer scene for a selected year from 2015 and publishes the latest summer automatically in autumn.
 
+[CNES's SPOT scenes](docs/research/M32-spot.md) (1986–2015) are an optional source with a free CNES key; the import follows CNES's documentation and is not yet tried on the real archive.
+
 A published archive join opens with its current sheets selected. Keep, add or remove sheets to prepare the next version of the same layer.
 
 Local archive imports keep native scan detail for calibration and map tiles, arrange quadrant folders as a 2×2 super-grid with true-size seams, stitch dense mosaics past 100,000 px (using a coverage check instead of a fixed pixel cap), hold sheets with no frame or no grid name in the tile wizard (**Put back** or **Go on without**), and validate computer names and allow removing waiting local replacements; in the georeferencer **Save points** keeps the pairs without starting a run, and **Put back this version** undoes a bad republish. See [local archive import](docs/research/M20-import-local.md#native-scan-pixels-on-import).

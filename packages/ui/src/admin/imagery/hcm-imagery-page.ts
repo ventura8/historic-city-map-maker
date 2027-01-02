@@ -50,10 +50,10 @@ function sourcesOff(context: ImageryContext, part: 'find' | 'archives'): Templat
     </div>`;
 }
 
-/** M28: Find, while the USGS frames or Landsat are among the sources. */
+/** M28: Find, while the USGS frames, Landsat or SPOT are among the sources. */
 function findOrOff(context: ImageryContext): TemplateResult {
-    const { sources } = context.view;
-    return html`${sentinelYears(context)} ${sources.usgs || sources.landsat ? findView(context) : sourcesOff(context, 'find')}`;
+    const { usgs, landsat, spot } = context.view.sources;
+    return html`${sentinelYears(context)} ${usgs || landsat || spot ? findView(context) : sourcesOff(context, 'find')}`;
 }
 
 /** The Upload view as a chunk of its own, fetched when its tab first opens (M8: room in the area's chunk for the join's plan). */

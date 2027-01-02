@@ -17,8 +17,8 @@
 import {
     EE_DATASET_ID_PATTERN,
     FIRESTORE_PATHS,
-    USGS_DATASETS,
     imagerySettingsOf,
+    isSpotDataset,
     usgsSceneDocSchema,
     type ApiErrorCode,
     type CityDoc,
@@ -39,12 +39,13 @@ import { prefetchBrowse, rerankUnseen, StoreTally, storeDataset, type RankWorld 
 import { SEARCH_BUDGET_MS, inBatches } from './harvest-target.js';
 import { rewriteDatePlan } from './join-plan.js';
 import { requireCity } from './records.js';
+import { searchableDatasets } from './spot.js';
 import { requireUsgs, withUsgs } from './usgs-session.js';
 import { shownYears } from './versions.js';
 
 export type HarvestDeps = Pick<
     Ports,
-    'documents' | 'clock' | 'log' | 'secrets' | 'usgs' | 'scenes' | 'setup' | 'remote' | 'blobs' | 'images'
+    'documents' | 'clock' | 'log' | 'secrets' | 'usgs' | 'scenes' | 'spot' | 'setup' | 'remote' | 'blobs' | 'images'
 >;
 
 /** Every page's request is over by then (the rest of the run stores what was found). */
@@ -68,7 +69,11 @@ interface Plan {
 }
 
 /** The codes a search that no dataset answered keeps as they are (each says what to do). */
-const NO_ANSWER_CODES: ReadonlySet<ApiErrorCode> = new Set<ApiErrorCode>(['apiError.usgs.maintenance', 'apiError.rateLimited']);
+const NO_ANSWER_CODES: ReadonlySet<ApiErrorCode> = new Set<ApiErrorCode>([
+    'apiError.usgs.maintenance',
+    'apiError.rateLimited',
+    'apiError.geodes.unavailable',
+]);
 
 /** The code a whole search fails with when no dataset answered: their shared code, else USGS not answering. */
 function noAnswer(codes: readonly ApiErrorCode[]): ApiError {
@@ -99,12 +104,19 @@ function resumableParts(
 /**
  * What this run searches: after an unfinished run, only its datasets not finished, each from where it stopped; else every requested
  * dataset from the start.
+ * `allowed`: the datasets this city may search (`searchableDatasets`), whatever was asked or left unfinished.
  */
-function planOf(request: ImagerySearchRequest, previous: HarvestStateDoc | undefined, killed: boolean): Plan {
-    const parts = resumableParts(request, previous, killed);
+function planOf(
+    request: ImagerySearchRequest,
+    previous: HarvestStateDoc | undefined,
+    killed: boolean,
+    allowed: readonly UsgsDataset[],
+): Plan {
+    const parts = resumableParts(request, previous, killed).filter(([dataset]) => allowed.includes(dataset));
     const unfinished = parts.filter(([, part]) => part.state !== 'done');
     if (unfinished.length === 0) {
-        return { datasets: (request.datasets ?? USGS_DATASETS).map((dataset): Planned => [dataset, 1]), carried: {} };
+        const wanted = allowed.filter((dataset) => request.datasets?.includes(dataset) ?? true);
+        return { datasets: wanted.map((dataset): Planned => [dataset, 1]), carried: {} };
     }
     return {
         datasets: unfinished.map(([dataset, part]): Planned => [dataset, part.next ?? 1]),
@@ -233,10 +245,17 @@ async function runOf(deps: HarvestDeps, request: ImagerySearchRequest, city: Cit
     };
 }
 
+/** The run's USGS session, or none for a plan of CNES's datasets alone (M32: a map with no USGS account still searches SPOT). */
+function inSession<T>(deps: HarvestDeps, plan: Plan, work: (session: Session) => Promise<T>): Promise<T> {
+    if (plan.datasets.every(([dataset]) => isSpotDataset(dataset))) {
+        return work({ apiKey: '', eeIds: Promise.resolve(new Map()) });
+    }
+    return withUsgs(deps, async (apiKey) => work({ apiKey, eeIds: Promise.resolve(await earthExplorerIds(deps, apiKey)) }));
+}
+
 async function harvestIn(deps: HarvestDeps, request: ImagerySearchRequest, run: Run, plan: Plan): Promise<ImagerySearchResponse> {
     const searchedAt = deps.clock.now();
-    const { parts, eeIds } = await withUsgs(deps, async (apiKey) => {
-        const session: Session = { apiKey, eeIds: Promise.resolve(await earthExplorerIds(deps, apiKey)) };
+    const { parts, eeIds } = await inSession(deps, plan, async (session) => {
         const searched: HarvestDataset[] = [];
         await inBatches(plan.datasets, DATASET_CONCURRENCY, async (planned) => {
             searched[plan.datasets.indexOf(planned)] = await harvestDataset(deps, session, planned, run);
@@ -289,9 +308,12 @@ export async function harvestCity(deps: HarvestDeps, request: ImagerySearchReque
     const at = deps.clock.now();
     await failStaleHarvest(deps, request.cityId, at);
     const city = await requireCity(deps.documents, request.cityId);
-    await requireUsgs(deps.setup);
+    const allowed = await searchableDatasets(deps.setup, city);
+    if (allowed.length === 0) {
+        await requireUsgs(deps.setup);
+    }
     const { previous, killed } = await previousOf(deps, request.cityId, at);
-    const plan = planOf(request, previous, killed);
+    const plan = planOf(request, previous, killed, allowed);
     const progress = new HarvestProgress(deps, request.cityId, { at, previous });
     await progress.running(startingParts(plan));
     try {

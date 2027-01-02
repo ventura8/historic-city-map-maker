@@ -1,13 +1,14 @@
 // M28 (docs/research/M28-sources.md §4): the Sources step's flow, the USGS step it leaves out and the platform card's state.
 import { COUNTRY_SEEDS } from '@hcm/shared/country-seeds';
 import { DEFAULT_SOURCES } from '@hcm/shared/sources';
+import { GEODES_KEYS } from '@hcm/test-support/fakes';
 import { describe, expect, it } from 'vitest';
 
 import { createSetupController } from '../../src/setup/controller.js';
 import { withChoice } from '../../src/setup/sources.js';
 import { NO_FINDER } from '../../src/setup/sources-state.js';
 import { initialSetupState, refreshDerived, withStep, type SetupState } from '../../src/setup/state.js';
-import { createHarness, provisionedItems, statusView } from './harness.js';
+import { createHarness, functionsError, provisionedItems, statusView } from './harness.js';
 
 const STEPS_AT = '2026-10-12T09:00:00.000Z';
 const OK = { state: 'ok' as const, checkedAt: STEPS_AT };
@@ -91,6 +92,32 @@ describe('the Sources step', () => {
         expect(controller.getState().steps.sources).toMatchObject({ busy: false, error: { key: 'adminSetup.sources.saveFailed' } });
         expect(controller.getState().sources).toMatchObject({ saved: null, choices: { cloudAi: true } });
         expect(harness.logs.records.some((record) => record.message === 'setup.sources.saveFailed')).toBe(true);
+    });
+
+    it('happyPath_aPastedCnesKeyIsSavedAndOnlyItsDayIsKept @S-A244-HAPPY-KEY', async () => {
+        const { harness, controller } = started((h) => {
+            h.backend.saveGeodes.mockResolvedValue({ status: statusView({ ...PLATFORM_DONE, geodes: { savedAt: STEPS_AT } }) });
+        });
+        await controller.start('normal', null);
+
+        await controller.intents.saveGeodes(GEODES_KEYS.approved);
+
+        expect(harness.backend.saveGeodes).toHaveBeenCalledWith({ apiKey: GEODES_KEYS.approved });
+        expect(controller.getState().sources.geodes).toEqual({ savedAt: STEPS_AT, busy: false, error: null });
+        expect(JSON.stringify(controller.getState())).not.toContain(GEODES_KEYS.approved);
+    });
+
+    it('badPath_aCnesKeyThatCouldNotBeSavedSaysWhy @S-A244-BAD-KEY-SAVE', async () => {
+        const { harness, controller } = started((h) => {
+            h.backend.saveGeodes.mockRejectedValue(functionsError('apiError.secrets.unavailable'));
+        });
+        await controller.start('normal', null);
+
+        await controller.intents.saveGeodes(GEODES_KEYS.approved);
+
+        expect(controller.getState().sources.geodes).toMatchObject({ savedAt: null, busy: false });
+        expect(controller.getState().sources.geodes.error?.key).toBe('apiError.secrets.unavailable');
+        expect(harness.logs.records.some((record) => record.message === 'setup.sources.geodesNotSaved')).toBe(true);
     });
 
     it('badPath_aChoiceThatCannotBeReadSaysCheckAgain', async () => {

@@ -247,6 +247,14 @@ describe("the local worker feed: a version's job and the failures", () => {
         expect(feedOf(world, 'series').feed.state.job).toMatchObject({ id: 'series', runOn: 'local', waitReason: 'daily' });
     });
 
+    it('happyPath_aSpotSceneIsTiedToGoogleCloudWhereItsKeyIs @S-A244-HAPPY-IMPORT', () => {
+        const world = contentWorld();
+        const params = { entityId: '20942599107140921302P', dataset: 'SWH_SPOT123_L1' };
+        world.store.docs.set(FIRESTORE_PATHS.job(CITY, 'spot'), jobDoc({ type: 'usgs-import', params, runOn: 'cloud' }));
+
+        expect(feedOf(world, 'spot').feed.state.job).toMatchObject({ id: 'spot', runOn: 'cloud', cloudOnly: true });
+    });
+
     it('badPath_aJobThePipelineDoesNotRunOrNoJobAtAllHasNoPlace', async () => {
         const world = contentWorld();
         world.store.docs.set(FIRESTORE_PATHS.job(CITY, 'del'), jobDoc({ type: 'layer-delete', params: {} }));

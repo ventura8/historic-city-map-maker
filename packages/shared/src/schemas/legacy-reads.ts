@@ -75,6 +75,7 @@ export const setupStatusReadSchema: Schema<SetupStatusDoc> = z.object({
     usgs: AREAS.usgs.catch(undefined),
     analytics: AREAS.analytics.catch(undefined),
     crash: AREAS.crash.catch(undefined),
+    geodes: AREAS.geodes.catch(undefined),
     secretsRev: AREAS.secretsRev.catch(undefined),
     install: AREAS.install.catch(undefined),
     updatedBy: AREAS.updatedBy,

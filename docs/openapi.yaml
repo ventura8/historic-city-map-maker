@@ -824,6 +824,64 @@ paths:
                     $ref: '#/components/responses/PermissionDeniedError'
                 '500':
                     $ref: '#/components/responses/InternalError'
+    /setup-saveGeodes:
+        post:
+            tags:
+                - Setup
+            summary: setup.saveGeodes
+            operationId: setup_saveGeodes
+            description: 'Store the CNES GEODES API key in Secret Manager. The first
+                SPOT download checks it.
+
+
+                - **Callable Name**: `setup.saveGeodes`
+
+                - **Access Role**: `projectOwner`
+
+                - **App Check**: `consume`
+
+                - **Max Instances**: `3`
+
+                - **Workstream Owner**: `fn-setup`'
+            x-function-name: setup.saveGeodes
+            x-access-role: projectOwner
+            x-app-check: consume
+            x-max-instances: 3
+            x-owner: fn-setup
+            security:
+                - FirebaseAuth: []
+                  AppCheck: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required:
+                                - data
+                            properties:
+                                data:
+                                    $ref: '#/components/schemas/SaveGeodesRequest'
+            responses:
+                '200':
+                    description: Successful callable response.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - result
+                                properties:
+                                    result:
+                                        $ref: '#/components/schemas/SaveGeodesResponse'
+                '400':
+                    $ref: '#/components/responses/InvalidArgumentError'
+                '401':
+                    $ref: '#/components/responses/UnauthenticatedError'
+                '403':
+                    $ref: '#/components/responses/PermissionDeniedError'
+                '500':
+                    $ref: '#/components/responses/InternalError'
     /setup-rotatePublicToken:
         post:
             tags:
@@ -6372,6 +6430,22 @@ components:
                 - usgs
             properties:
                 usgs:
+                    type: object
+        SaveGeodesRequest:
+            type: object
+            required:
+                - apiKey
+            properties:
+                apiKey:
+                    type: string
+                    minLength: 8
+                    maxLength: 512
+        SaveGeodesResponse:
+            type: object
+            required:
+                - status
+            properties:
+                status:
                     type: object
         RotatePublicTokenRequest:
             type: object

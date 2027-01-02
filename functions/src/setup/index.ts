@@ -6,6 +6,7 @@ import { createCity, type CreateCityDeps } from './create-city.js';
 import { recordCloud, type RecordCloudDeps } from './record-cloud.js';
 import { rotatePublicToken, type RotatePublicTokenDeps } from './rotate-public-token.js';
 import { saveMapbox, type SaveMapboxDeps } from './save-mapbox.js';
+import { saveGeodes, type SaveGeodesDeps } from './save-geodes.js';
 import { saveUsgs, type SaveUsgsDeps } from './save-usgs.js';
 import { selfTest } from './self-test.js';
 import type { SelfTestDeps } from './self-test-checks.js';
@@ -19,6 +20,7 @@ export type SetupDeps = CallableDeps &
     CreateCityDeps &
     SaveMapboxDeps &
     SaveUsgsDeps &
+    SaveGeodesDeps &
     RotatePublicTokenDeps &
     AnalyticsConfigDeps;
 
@@ -36,6 +38,7 @@ export function defineSetupFunctions(getDeps: () => SetupDeps) {
         createCity: defineCallable('setup.createCity', createCity, getDeps),
         saveMapbox: defineCallable('setup.saveMapbox', saveMapbox, getDeps),
         saveUsgs: defineCallable('setup.saveUsgs', saveUsgs, getDeps),
+        saveGeodes: defineCallable('setup.saveGeodes', saveGeodes, getDeps),
         rotatePublicToken: defineCallable('setup.rotatePublicToken', rotatePublicToken, getDeps),
         analyticsConfig: defineCallable('setup.analyticsConfig', analyticsConfig, getDeps),
     };

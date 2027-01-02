@@ -54,16 +54,16 @@ export const REQUIRED_APIS: readonly string[] = [
     'firestore',
 ].map((name) => `${name}.googleapis.com`);
 
-/** The Secret Manager shells; the values arrive through `setup.saveUsgs` and `setup.saveMapbox`. */
-export const SECRET_IDS = ['usgs-username', 'usgs-app-token', 'mapbox-sk-bootstrap', 'mapbox-sk-tiles'] as const;
+/** The Secret Manager shells; the values arrive through `setup.saveUsgs`, `setup.saveGeodes` and `setup.saveMapbox`. */
+export const SECRET_IDS = ['usgs-username', 'usgs-app-token', 'mapbox-sk-bootstrap', 'mapbox-sk-tiles', 'geodes-api-key'] as const;
 
 type SecretId = (typeof SECRET_IDS)[number];
 
 /** The secrets the event functions read (the dispatcher, the publisher, the tick, the upload trigger). */
 const EVENTS_SECRETS: readonly SecretId[] = ['usgs-username', 'usgs-app-token', 'mapbox-sk-tiles'];
 
-/** The secrets the raster job reads: USGS only, never a Mapbox secret (M3 §9.4). */
-const RASTER_SECRETS: readonly SecretId[] = ['usgs-username', 'usgs-app-token'];
+/** The secrets the raster job reads: USGS's and (M32) CNES's key, never a Mapbox secret (M3 §9.4). */
+const RASTER_SECRETS: readonly SecretId[] = ['usgs-username', 'usgs-app-token', 'geodes-api-key'];
 
 /** One IAM policy and the bindings it must hold. */
 export interface PolicyBindings {
@@ -298,7 +298,7 @@ function bucketBindings(project: ProjectConfig): PolicyBindings[] {
     ];
 }
 
-/** Who reads `secret` besides the admin functions: the event functions, the raster job (USGS only). */
+/** Who reads `secret` besides the admin functions: the event functions, the raster job (the keys it downloads with). */
 function secretReaders(project: ProjectConfig, secret: SecretId): WantedBinding[] {
     const names = projectNames(project);
     const readers = [

@@ -27,6 +27,7 @@ import type { TaskQueue } from './task-queue.js';
 import type { Translator } from './translator.js';
 import type { UsgsApi } from './usgs-api.js';
 import type { UrlSigner } from './url-signer.js';
+import type { SpotScenes } from './spot-scenes.js';
 import type { UsgsScenes } from './usgs-scenes.js';
 import type { WikipediaApi } from './wikipedia-api.js';
 
@@ -57,6 +58,8 @@ export interface Ports {
     /** M3 (docs/research/M3-interfaces.md §9): MTS publishing, USGS scenes, outside addresses from data, large reads. */
     readonly tilesets: MapboxTilesets;
     readonly scenes: UsgsScenes;
+    /** M32 (docs/research/M32-spot.md §2): SPOT scenes of CNES's GEODES portal. */
+    readonly spot: SpotScenes;
     readonly remote: RemoteFiles;
     readonly reader: BlobReader;
     /** M4 (docs/research/M4-interfaces.md §4, §5): Nominatim, Vertex AI Gemini, FCM web push. */

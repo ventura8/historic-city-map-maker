@@ -296,10 +296,11 @@ service cloud.firestore {
         // boolean; saved on their own, as the imagery settings are. A source added to `SOURCE_TOGGLES` is added here too.
         function validSources(sources) {
             return sources is map
-                && sources.keys().hasOnly(['usgs', 'usgsOrders', 'landsat', 'archives', 'contributors', 'openData', 'localAi', 'cloudAi'])
+                && sources.keys().hasOnly(['usgs', 'usgsOrders', 'landsat', 'spot', 'archives', 'contributors', 'openData', 'localAi', 'cloudAi'])
                 && sources.get('usgs', true) is bool
                 && sources.get('usgsOrders', false) is bool
                 && sources.get('landsat', true) is bool
+                && sources.get('spot', false) is bool
                 && sources.get('archives', true) is bool
                 && sources.get('contributors', true) is bool
                 && sources.get('openData', true) is bool
@@ -487,7 +488,7 @@ service cloud.firestore {
         function validLayerRights(rights) {
             return rights is map
                 && rights.keys().hasOnly(['licence', 'author', 'source'])
-                && rights.licence in ['PD', 'CC0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'permission', 'unclear']
+                && rights.licence in ['PD', 'CC0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'etalab-2.0', 'permission', 'unclear']
                 && rights.get('author', 'x').matches('[\\s\\S]{1,200}')
                 && validRightsSource(rights.get('source', {'label': 'x'}));
         }

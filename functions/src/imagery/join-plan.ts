@@ -11,6 +11,7 @@ import {
     datePlanDocSchema,
     imagerySettingsOf,
     isLandsatDataset,
+    isSpotDataset,
     layerVersionDocSchema,
     planDates,
     sceneExclusion,
@@ -81,16 +82,21 @@ function versionsByLayer(versions: Versions): ReadonlyMap<string, Versions> {
     return byLayer;
 }
 
+/** A dataset whose one scene holds a whole city: nothing to join. */
+function wholeCity(dataset: UsgsSceneDoc['dataset']): boolean {
+    return isLandsatDataset(dataset) || isSpotDataset(dataset);
+}
+
 /**
  * The frames the plan chooses from: scenes the admin did not reject, on dates no published join shows yet (a scene the owner marked not
- * useful is `rejected` with its reason, so it leaves the plan the same way). M25: never a Landsat scene,
+ * useful is `rejected` with its reason, so it leaves the plan the same way). M25, M32: never a Landsat or a SPOT scene,
  * which holds the whole city on its own.
  */
 function framesOf(scenes: readonly UsgsSceneDoc[], versions: Versions): DatePlanFrame[] {
     const byLayer = versionsByLayer(versions);
     const standing = scenes
         .filter((scene) => sceneExclusion(scene, scene.entityId) === null)
-        .filter((scene) => scene.status !== 'rejected' && !isLandsatDataset(scene.dataset))
+        .filter((scene) => scene.status !== 'rejected' && !wholeCity(scene.dataset))
         .map((scene) => [scene, versionOfScene(scene, byLayer)] as const);
     const joined = new Set(standing.filter(([, version]) => isJoin(version)).map(([scene]) => scene.acquisitionDate));
     return standing.filter(([scene]) => !joined.has(scene.acquisitionDate)).map(([scene, version]) => frameOf(scene, version));

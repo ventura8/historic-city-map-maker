@@ -100,6 +100,12 @@ export const API_ERRORS: Readonly<Record<ApiErrorCode, ApiErrorSpec>> = {
     'apiError.usgs.accessPending': spec('failed-precondition'),
     'apiError.usgs.alreadyAvailable': spec('failed-precondition'),
     'apiError.usgs.orderState': spec('failed-precondition'),
+    // M32 (docs/research/M32-spot.md): CNES's GEODES portal, where the SPOT images come from.
+    'apiError.geodes.notConfigured': spec('failed-precondition'),
+    'apiError.geodes.keyRefused': spec('permission-denied'),
+    'apiError.geodes.unavailable': spec('unavailable'),
+    'apiError.geodes.badFile': spec('failed-precondition'),
+    'apiError.geodes.cloudOnly': spec('failed-precondition'),
     'apiError.analytics.notEnabled': spec('failed-precondition'),
     'apiError.analytics.noWebApp': spec('failed-precondition'),
     'apiError.cloud.permission': spec('failed-precondition'),

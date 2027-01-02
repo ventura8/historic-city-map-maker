@@ -154,7 +154,7 @@ A KH-9 panoramic frame often holds only part of a city, so M8 joins one date's f
 | `type`, `params` (`JOB_PARAMS_SCHEMAS[type]`), `createdBy`, `createdAt`, `layerId`, `versionId`, `status: 'queued'` | the callable or trigger that creates the job (one transaction with its version) |
 | `status` `queued` → `starting`, `dispatchAt`, `executionName`, `machine`, `attempt` + 1, `waitReason` `capacity` / `guard` | the dispatcher (`imagery.onJobWrite`, `imagery.tick`) |
 | `status` `starting` → `running`, `lease`, `step`, `progress`, `steps.<pipeline step>`, `startedAt` | the pipeline |
-| `status` `waiting_usgs` + `retryAt` + `waitReason` `usgs-preparing` / `usgs-maintenance` / `rate-limited` | the pipeline |
+| `status` `waiting_usgs` + `retryAt` + `waitReason` `usgs-preparing` / `geodes-preparing` (M32) / `usgs-maintenance` / `rate-limited` | the pipeline |
 | `status` `awaiting_gcps` (`waitReason: 'gcps'`), `awaiting_approval` (`waitReason: 'approval'`) | the pipeline |
 | `waitReason` `compute-units` / `deferred`, `status` `mts_processing`, `mapboxJobId`, `steps.<publish step>` | the publisher |
 | `waitReason` `parts`, `status` `queued` | `imagery.join`, then the dispatcher while a frame of a `layer-join` is unfinished (`partsReady`); `run-on.ts` keeps it, and `worker.claim` refuses it (M8) |

@@ -4,7 +4,7 @@
  * (fn-imagery extends fn-setup's adapter); failures as `UsgsApi`'s (`maintenance` for the HTML 503, `rateLimited`,
  * `unauthorized`, `invalid`, `unavailable`). The browser never calls USGS (no CORS outside `*.usgs.gov`).
  */
-interface SceneSearchRequest {
+export interface SceneSearchRequest {
     /** `corona2`, `declassii`, `declassiii` or (M25) `landsat_tm_c2_l1`, `landsat_etm_c2_l1`, `landsat_ot_c2_l1`. */
     readonly dataset: string;
     /** The city's bounds: the M2M `spatialFilter` (`mbr`). */
@@ -26,7 +26,7 @@ interface SceneSearchRequest {
 }
 
 /** One `scene-search` result as the harvest needs it (`metadataType: 'full'`). */
-interface SceneRecord {
+export interface SceneRecord {
     readonly entityId: string;
     readonly displayId: string;
     /** `temporalCoverage.startDate`'s date. */
@@ -41,9 +41,11 @@ interface SceneRecord {
     readonly browseUrl?: string;
     /** The full metadata's fields by name (the camera, the corner coordinates when listed). UNVERIFIED names. */
     readonly metadata: Readonly<Record<string, string>>;
+    /** M32: the scene's own pixel size in metres, when its record says it (a SPOT scene's depends on its mode). */
+    readonly resolutionM?: number;
 }
 
-interface SceneSearchPage {
+export interface SceneSearchPage {
     readonly records: readonly SceneRecord[];
     readonly totalHits: number;
     /** `nextRecord` when more pages exist. */

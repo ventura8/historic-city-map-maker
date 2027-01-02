@@ -5,7 +5,7 @@
  * details)`.
  */
 import { CALLABLES, apiErrorDetailsSchema } from '@hcm/shared';
-import { MAPBOX_TOKENS, USGS_CREDENTIALS } from '@hcm/test-support/fakes';
+import { GEODES_KEYS, MAPBOX_TOKENS, USGS_CREDENTIALS } from '@hcm/test-support/fakes';
 import { HttpsError } from 'firebase-functions/https';
 import { describe, expect, it } from 'vitest';
 
@@ -72,11 +72,14 @@ describe('setup callables', () => {
                 usgs: { state: 'ok', role: 'download' },
             },
         );
+        await expect(setup.saveGeodes.run(callableRequest({ apiKey: GEODES_KEYS.approved }))).resolves.toMatchObject({
+            status: { geodes: { savedAt: expect.any(String) as string } },
+        });
         await expect(setup.rotatePublicToken.run(callableRequest({ cityId: CITY, audience: 'viewer' }))).resolves.toMatchObject({
             manifestQueued: true,
         });
         await expect(setup.analyticsConfig.run(callableRequest({ cityId: CITY }))).resolves.toMatchObject({ analytics: { state: 'ok' } });
-        await expect(setup.selfTest.run(callableRequest({}))).resolves.toMatchObject({ status: { secretsRev: 2 } });
+        await expect(setup.selfTest.run(callableRequest({}))).resolves.toMatchObject({ status: { secretsRev: 3 } });
         await expect(setup.status.run(callableRequest({}))).resolves.toMatchObject({
             mapbox: { state: 'ok' },
             usgs: { state: 'ok' },

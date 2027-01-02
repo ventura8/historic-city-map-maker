@@ -13,6 +13,7 @@ document id is validated here, so a malformed id cannot escape its prefix.
 | `USGS_M2M_BASE_URL` | optional; the M2M API root (https, or http on loopback for the test server) |
 | `HCM_STAC_URL`, `HCM_OVERPASS_URL` | optional; the Sentinel-2 STAC API and the Overpass API (never a Mapbox host) |
 | `HCM_DEM_URL` | optional; the Copernicus DEM GLO-30 tiles' root (`surface.py`); under the emulators only a loopback one is read |
+| `HCM_GEODES_URL` | optional; CNES's GEODES portal (SPOT scenes, M32); under the emulators only a loopback one is read |
 | `FIRESTORE_EMULATOR_HOST`, `STORAGE_EMULATOR_HOST` | the e2e tier only: the emulators on loopback; then every service root too |
 | `HCM_E2E_USGS_TOKEN` | with the emulators only: the scenario's USGS test token (`e2e-ok` by default) |
 | `CLOUD_RUN_EXECUTION`, `CLOUD_RUN_TASK_ATTEMPT` | set by Cloud Run; together they name the job lease owner |
@@ -33,6 +34,7 @@ ENV_M2M_BASE_URL: Final = "USGS_M2M_BASE_URL"
 ENV_STAC_URL: Final = "HCM_STAC_URL"
 ENV_OVERPASS_URL: Final = "HCM_OVERPASS_URL"
 ENV_DEM_URL: Final = "HCM_DEM_URL"
+ENV_GEODES_URL: Final = "HCM_GEODES_URL"
 ENV_FIRESTORE_EMULATOR: Final = "FIRESTORE_EMULATOR_HOST"
 ENV_STORAGE_EMULATOR: Final = "STORAGE_EMULATOR_HOST"
 ENV_E2E_USGS_SCENARIO: Final = "HCM_E2E_USGS_TOKEN"
@@ -47,6 +49,8 @@ DEFAULT_OVERPASS_URL: Final = "https://overpass-api.de/api/interpreter"
 # Copernicus DEM GLO-30 on AWS open data (anonymous https; M15, *Terrain*). Not sealed under the emulators: a real address is refused
 # there by the address guard and the frame is fitted flat.
 DEFAULT_DEM_URL: Final = "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com"
+# CNES's GEODES portal (M32). Not sealed either: the delivery client refuses a real address under the emulators.
+DEFAULT_GEODES_URL: Final = "https://geodes-portal.cnes.fr"
 LOCAL_EXECUTION: Final = "local"
 LOOPBACK_HOSTS: Final = frozenset({"127.0.0.1", "localhost", "::1"})
 # The scenario test values the emulated USGS token may take (docs/research/design-review-testability.md §3.1).
@@ -95,6 +99,7 @@ class Config:
     stac_url: str = DEFAULT_STAC_URL
     overpass_url: str = DEFAULT_OVERPASS_URL
     dem_url: str = DEFAULT_DEM_URL
+    geodes_url: str = DEFAULT_GEODES_URL
     firestore_emulator: str | None = None
     storage_emulator: str | None = None
     e2e_usgs_scenario: str = DEFAULT_E2E_USGS_SCENARIO
@@ -182,8 +187,14 @@ def _dem_url(env: Mapping[str, str]) -> str:
     return (env.get(ENV_DEM_URL) or DEFAULT_DEM_URL).rstrip("/")
 
 
+def _geodes_url(env: Mapping[str, str]) -> str:
+    return (env.get(ENV_GEODES_URL) or DEFAULT_GEODES_URL).rstrip("/")
+
+
 def _url_problems(env: Mapping[str, str]) -> list[str | None]:
-    return [url_problem(name, url) for name, url in {**_service_urls(env), ENV_DEM_URL: _dem_url(env)}.items()]
+    return [
+        url_problem(name, url) for name, url in {**_service_urls(env), ENV_DEM_URL: _dem_url(env), ENV_GEODES_URL: _geodes_url(env)}.items()
+    ]
 
 
 def _emulator_problems(env: Mapping[str, str]) -> list[str | None]:
@@ -225,6 +236,7 @@ def load_config(env: Mapping[str, str]) -> Config:
         stac_url=urls[ENV_STAC_URL],
         overpass_url=urls[ENV_OVERPASS_URL],
         dem_url=_dem_url(env),
+        geodes_url=_geodes_url(env),
         firestore_emulator=env.get(ENV_FIRESTORE_EMULATOR),
         storage_emulator=env.get(ENV_STORAGE_EMULATOR),
         e2e_usgs_scenario=env.get(ENV_E2E_USGS_SCENARIO, DEFAULT_E2E_USGS_SCENARIO),

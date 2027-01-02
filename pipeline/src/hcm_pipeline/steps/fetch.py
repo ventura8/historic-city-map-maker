@@ -25,6 +25,7 @@ import hashlib
 import json
 import re
 from collections.abc import Iterator
+from contextlib import AbstractContextManager
 from dataclasses import asdict, dataclass
 from http import HTTPStatus
 from typing import Final, NoReturn
@@ -125,8 +126,11 @@ def _skipping(chunks: Iterator[bytes], skip: int) -> Iterator[bytes]:
             yield piece[dropped:]
 
 
-class _Download:
-    """One delivery streamed into its resumable session."""
+class Download:
+    """One delivery streamed into its resumable session (M32: `spot/fetch.py` opens and names CNES's own way)."""
+
+    # Who sends the delivery, in the logs.
+    sender = "USGS"
 
     def __init__(self, ctx: JobContext, option: DownloadOption, checkpoint: Checkpoint, chunk_bytes: int) -> None:
         self.ctx = ctx
@@ -134,6 +138,12 @@ class _Download:
         self.checkpoint = checkpoint
         self.chunk_bytes = chunk_bytes
         self.size = checkpoint.size or option.size
+
+    def _open(self, url: str, headers: dict[str, str]) -> AbstractContextManager[httpx.Response]:
+        return self.ctx.services.downloads.stream("GET", url, headers=headers)
+
+    def _name(self, response: httpx.Response, entity_id: str) -> str:
+        return delivery_name(response, entity_id)
 
     def _offset(self) -> int | ObjectInfo:
         if self.checkpoint.session is None:
@@ -149,7 +159,7 @@ class _Download:
         self.size = max(self.size, transfer_size(self.option.size, response))
         if self.checkpoint.session is not None and self.checkpoint.path is not None:
             return
-        path = paths.usgs_raw(entity.dataset, entity.entity_id, delivery_name(response, entity.entity_id))
+        path = paths.usgs_raw(entity.dataset, entity.entity_id, self._name(response, entity.entity_id))
         self.checkpoint.path = path
         self.checkpoint.size = self.size
         self.checkpoint.session = self.ctx.services.objects.start_resumable(path, self.size, DELIVERY_TYPE)
@@ -161,7 +171,7 @@ class _Download:
         if isinstance(offset, ObjectInfo):
             return offset
         headers = {"Range": f"bytes={offset}-"} if offset else {}
-        with self.ctx.services.downloads.stream("GET", url, headers=headers) as response:
+        with self._open(url, headers) as response:
             if response.status_code in _EXPIRED:
                 return None
             _check_delivery(response)
@@ -172,7 +182,7 @@ class _Download:
     def _write(self, data: bytes, offset: int) -> int | ObjectInfo:
         session = self.checkpoint.session or ""
         if offset + len(data) > self.size:
-            self._discard("the delivery is larger than USGS announced")
+            self._discard(f"the delivery is larger than {self.sender} announced")
         result = self.ctx.services.objects.write_chunk(session, offset, data, self.size)
         self.ctx.checkpoint()
         return result
@@ -195,7 +205,7 @@ class _Download:
             return result
         if isinstance(result, ObjectInfo):
             self.ctx.services.objects.delete(result.path)
-        self._discard("the delivery does not have the size USGS announced")
+        self._discard(f"the delivery does not have the size {self.sender} announced")
 
     def _discard(self, why: str) -> NoReturn:
         self.checkpoint.clear(self.ctx)
@@ -219,7 +229,7 @@ def object_sha256(ctx: JobContext, path: str) -> str:
     return digest.hexdigest()
 
 
-def _delivered(ctx: JobContext, entity: UsgsImportParams, size: int) -> ObjectInfo | None:
+def delivered(ctx: JobContext, entity: UsgsImportParams, size: int) -> ObjectInfo | None:
     """A delivery of the scene already in the bucket at least the announced size (another city fetched it).
 
     Landsat may announce a band-scale `filesize` while the stored object is the full tar; any object that large enough
@@ -245,7 +255,7 @@ def _harvested_coverage(record: dict[str, object], entity: UsgsImportParams) -> 
     return float(coverage)
 
 
-def _require_city_frame(ctx: JobContext, entity: UsgsImportParams) -> None:
+def require_city_frame(ctx: JobContext, entity: UsgsImportParams) -> None:
     record = ctx.read(f"cities/{ctx.city}/usgsScenes/{entity.entity_id}") or {}
     resolution = _frame_resolution(record, entity)
     coverage = _harvested_coverage(record, entity)
@@ -264,7 +274,7 @@ class FetchStep:
 
     def run(self, ctx: JobContext) -> StepResult:
         entity = UsgsImportParams.of(ctx.job.params)
-        _require_city_frame(ctx, entity)
+        require_city_frame(ctx, entity)
         checkpoint = Checkpoint.load(ctx)
         try:
             with ctx.services.m2m() as m2m:
@@ -278,14 +288,14 @@ class FetchStep:
         option = download_option(m2m, entity.dataset, entity.entity_id)
         if option is None:
             # A DDS order-page delivery staged under usgs-raw/ is enough when M2M has not listed the scene yet.
-            staged = _delivered(ctx, entity, 1)
+            staged = delivered(ctx, entity, 1)
             if staged is None:
                 raise StepFailedError(
                     Errors.NOT_SCANNED, f"USGS offers no download of {entity.entity_id} yet", {"entityId": entity.entity_id}
                 )
             checkpoint.clear(ctx)
             return Done(staged, object_sha256(ctx, staged.path))
-        info = _delivered(ctx, entity, option.size) or self._download(ctx, m2m, entity, option, checkpoint)
+        info = delivered(ctx, entity, option.size) or self._download(ctx, m2m, entity, option, checkpoint)
         if info is None:
             retry_at = ctx.now().plus(USGS_PREPARING_MINUTES * 60)
             return Waiting("waiting_usgs", "usgs-preparing", "USGS is preparing the download", retry_at)
@@ -298,28 +308,30 @@ class FetchStep:
     ) -> ObjectInfo | None:
         label = label_for(ctx.job.id)
         url = request_download(m2m, entity.entity_id, option.product_id, label) or retrieve_download(m2m, label)
-        download = _Download(ctx, option, checkpoint, self._chunk_bytes)
+        download = Download(ctx, option, checkpoint, self._chunk_bytes)
         for _ in range(URL_ATTEMPTS):
             if url is None:
                 return None
-            finished = _resuming(download, url, entity)
+            finished = resuming(download, url, entity)
             if finished is not None:
                 return finished
             url = retrieve_download(m2m, label)
         raise StepFailedError(Errors.DOWNLOAD_INCOMPLETE, "the signed download address kept expiring", {"bytes": option.size})
 
 
-def _resuming(download: _Download, url: str, entity: UsgsImportParams) -> ObjectInfo | None:
+def resuming(download: Download, url: str, entity: UsgsImportParams) -> ObjectInfo | None:
     """`download.stream`, resumed from the bytes its session holds after a dropped connection (`DROP_ATTEMPTS` at most)."""
     for attempt in range(1, DROP_ATTEMPTS + 1):
         try:
             return download.stream(url, entity)
         except httpx.TransportError as error:
             # The kind only: the error's text may carry the signed address.
-            LOG.warning("the USGS download dropped (%s, attempt %d of %d); resuming", type(error).__name__, attempt, DROP_ATTEMPTS)
+            LOG.warning(
+                "the %s download dropped (%s, attempt %d of %d); resuming", download.sender, type(error).__name__, attempt, DROP_ATTEMPTS
+            )
     raise StepFailedError(
         Errors.DOWNLOAD_INCOMPLETE,
-        f"the connection to USGS dropped {DROP_ATTEMPTS} times; the bytes received are kept and a retry continues from them",
+        f"the connection to {download.sender} dropped {DROP_ATTEMPTS} times; the bytes received are kept and a retry continues from them",
         {"bytes": download.size},
     )
 

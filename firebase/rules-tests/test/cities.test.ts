@@ -183,6 +183,7 @@ describe('the sources (M28)', () => {
                     usgs: true,
                     usgsOrders: true,
                     landsat: true,
+                    spot: true,
                     archives: true,
                     contributors: true,
                     openData: true,
@@ -191,6 +192,7 @@ describe('the sources (M28)', () => {
                 },
             },
         ],
+        ['SPOT alone @S-A244-HAPPY-RULES', { sources: { usgs: false, landsat: false, spot: true } }],
         ['USGS and Landsat off', { sources: { usgs: false, landsat: false } }],
     ])('happyPath_adminSavesTheSources_%s', async (_label, changes) => {
         expect(await edit(changes)).toBe('allow');
@@ -199,6 +201,7 @@ describe('the sources (M28)', () => {
     it.each([
         ['sources that are not a map (M28) @S-A180-BAD-RULES-SHAPE', { sources: 'all' }],
         ['a source the schema does not know (M28)', { sources: { usgs: true, scraped: true } }],
+        ['a SPOT choice that is not a boolean @S-A244-BAD-RULES', { sources: { spot: 'yes' } }],
         ['a source choice that is not a boolean (M28)', { sources: { cloudAi: 'yes' } }],
         ['the sources with a city setting (M28)', { sources: { usgs: false }, zoom: 13 }],
     ])('badPath_theSourcesAreRefused_%s', async (_label, changes) => {

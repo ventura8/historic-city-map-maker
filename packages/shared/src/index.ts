@@ -214,6 +214,9 @@ export { LANDSAT_MAX_CITY_CLOUD_PCT, LANDSAT_MAX_OFFSET_PX, landsatClear } from 
 export { LANDSAT_MONTHS, LANDSAT_SEARCH_MAX_CLOUD, LEAF_ON_MONTHS, USGS_DATASETS } from './schemas/landsat.js';
 export { isLandsatDataset, landsatReportSchema, landsatYearsOf } from './schemas/landsat.js';
 export type * from './schemas/landsat.js';
+// M32 (docs/research/M32-spot.md): CNES's SPOT World Heritage scenes.
+export { SCENE_DATASETS, SPOT_ATTRIBUTION, SPOT_DATASETS, SPOT_RIGHTS, SPOT_SEARCH_MAX_CLOUD } from './schemas/spot.js';
+export { isSpotDataset, spotResolutionM } from './schemas/spot.js';
 export { DRAWN_MAP_THRESHOLD_M, JOIN_MAX_FRAMES, type CityImagery, type ImagerySettings } from './schemas/imagery-settings.js';
 export {
     CHECKPOINT_KINDS,

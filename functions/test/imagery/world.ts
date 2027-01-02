@@ -62,6 +62,8 @@ export interface ImageryWorld {
     readonly secrets: ReturnType<typeof createFakeSecretStore>;
     readonly usgs: ReturnType<typeof createFakeUsgsApi>;
     readonly scenes: ReturnType<typeof createFakeUsgsScenes>;
+    /** M32: CNES's SPOT scenes (`scenes.records` of the SPOT datasets), asked without a key. */
+    readonly spot: ReturnType<typeof createFakeUsgsScenes>;
     readonly remote: ReturnType<typeof createFakeRemoteFiles>;
     readonly tilesets: ReturnType<typeof createFakeMapboxTilesets>;
     /** M7: Mapbox's Uploads API (the tiles token lacks its scopes until `uploads.grantScopes()`). */
@@ -80,6 +82,7 @@ export function imageryWorld(now = NOW, records: Readonly<Record<string, readonl
     });
     const usgs = createFakeUsgsApi();
     const scenes = createFakeUsgsScenes(records);
+    const spot = createFakeUsgsScenes(records);
     const remote = createFakeRemoteFiles();
     const tilesets = createFakeMapboxTilesets(MAPBOX_USER, TILES_TOKEN);
     const uploads = createFakeMapboxUploads(tilesets.recipes, MAPBOX_USER, TILES_TOKEN);
@@ -93,6 +96,7 @@ export function imageryWorld(now = NOW, records: Readonly<Record<string, readonl
         secrets: secrets.secrets,
         usgs: usgs.usgs,
         scenes: scenes.scenes,
+        spot: { search: (request) => spot.scenes.search('', request) },
         remote: remote.remote,
         tilesets: tilesets.tilesets,
         uploads: uploads.uploads,
@@ -109,7 +113,7 @@ export function imageryWorld(now = NOW, records: Readonly<Record<string, readonl
                 }),
         },
     };
-    return { deps, secrets, usgs, scenes, remote, tilesets, uploads, reader, jobs };
+    return { deps, secrets, usgs, scenes, spot, remote, tilesets, uploads, reader, jobs };
 }
 
 export function at(iso: string) {

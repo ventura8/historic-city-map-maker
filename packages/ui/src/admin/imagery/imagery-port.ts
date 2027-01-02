@@ -361,7 +361,7 @@ export interface ImageryViewState {
         readonly publishThroughMapbox: boolean;
     };
     /** M28: the city's sources: Find needs the USGS frames or Landsat, the local import the scanned maps. */
-    readonly sources: { readonly usgs: boolean; readonly landsat: boolean; readonly archives: boolean };
+    readonly sources: { readonly usgs: boolean; readonly landsat: boolean; readonly spot: boolean; readonly archives: boolean };
     readonly search: SearchStatePort;
     readonly filters: SceneFiltersPort;
     readonly scenes: ListStatePort<SceneItemPort>;

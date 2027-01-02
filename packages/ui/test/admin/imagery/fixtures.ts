@@ -190,7 +190,7 @@ export function imageryState(overrides: Partial<ImageryViewState> = {}): Imagery
             usgs: 'ok',
             city: null,
             settings: { autoPublish: true, rmseThresholdM: 15, targetYears: [1966], publishThroughMapbox: true },
-            sources: { usgs: true, landsat: true, archives: true },
+            sources: { usgs: true, landsat: true, spot: false, archives: true },
         },
         search: { phase: 'idle', found: null, added: null, failedDatasets: [], error: null },
         filters: { freeOnly: true, datasets: [], fromYear: null, toYear: null, hideRejected: true },

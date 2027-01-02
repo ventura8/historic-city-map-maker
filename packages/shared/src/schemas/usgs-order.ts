@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 import { apiErrorCodeSchema } from '../api/errors.js';
 import { timestampSchema, timestampToDate, uidSchema } from './firestore-common.js';
-import type { USGS_DATASETS } from './firestore.js';
+import type { SCENE_DATASETS } from './firestore.js';
 import { coded, idSchema, isId } from './primitives.js';
 
 /**
@@ -55,7 +55,7 @@ export const ORDER_CHECK_NOW_MIN_SECONDS = 60;
  * from M2M `dataset-search` and its scene page opened on 2026-10-11 (`docs/research/design-review-onboarding.md` §0.6);
  * the other two are read at run time and stored on each scene (`eeDatasetId`).
  */
-export const EARTH_EXPLORER_DATASET_IDS: Readonly<Partial<Record<(typeof USGS_DATASETS)[number], string>>> = {
+export const EARTH_EXPLORER_DATASET_IDS: Readonly<Partial<Record<(typeof SCENE_DATASETS)[number], string>>> = {
     corona2: '5e839febdccb64b3',
 };
 
@@ -123,7 +123,7 @@ export function orderEstimateUsd(frames: number): number {
  * EarthExplorer id is not known yet or either id is malformed (the screen then names the entity id to search for).
  */
 export function earthExplorerSceneUrl(scene: {
-    readonly dataset: (typeof USGS_DATASETS)[number];
+    readonly dataset: (typeof SCENE_DATASETS)[number];
     readonly entityId: string;
     readonly eeDatasetId?: string | undefined;
 }): string | undefined {

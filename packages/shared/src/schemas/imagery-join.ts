@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 
-import { USGS_DATASETS } from './firestore.js';
+import { SCENE_DATASETS } from './firestore.js';
 import { JOIN_MAX_FRAMES, JOIN_MAX_PARTS } from './imagery-settings.js';
 import { idSchema, isoDateSchema } from './primitives.js';
 import { SENSORS } from './usgs-scene.js';
@@ -18,7 +18,7 @@ export const joinPartSchema = z.strictObject({
     versionId: idSchema,
     layerId: idSchema,
     entityId: idSchema,
-    dataset: z.enum(USGS_DATASETS).optional(),
+    dataset: z.enum(SCENE_DATASETS).optional(),
     sensor: z.enum(SENSORS).optional(),
     acquisitionDate: isoDateSchema.optional(),
 });

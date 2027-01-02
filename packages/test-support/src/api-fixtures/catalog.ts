@@ -53,6 +53,10 @@ import firebaseManagementWebAppsNone from './firebase-management/web-apps.none.j
 import firebaseManagementWebAppsOneActive from './firebase-management/web-apps.one-active.json' with { type: 'json' };
 import firebaseStorageDefaultBucketBillingRequired from './firebase-storage/default-bucket.billing-required.json' with { type: 'json' };
 import firebaseStorageDefaultBucketGet from './firebase-storage/default-bucket.get.json' with { type: 'json' };
+import geodesErrorRateLimited from './geodes/error.rate-limited.json' with { type: 'json' };
+import geodesErrorUnavailable from './geodes/error.unavailable.json' with { type: 'json' };
+import geodesSearchNone from './geodes/search.none.json' with { type: 'json' };
+import geodesSearchSpot from './geodes/search.spot.json' with { type: 'json' };
 import googleOauthTokeninfoExpired from './google-oauth/tokeninfo.expired.json' with { type: 'json' };
 import googleOauthTokeninfoMissingScope from './google-oauth/tokeninfo.missing-scope.json' with { type: 'json' };
 import googleOauthTokeninfoOtherAccount from './google-oauth/tokeninfo.other-account.json' with { type: 'json' };
@@ -258,6 +262,10 @@ export const RAW_FIXTURES = catalogue({
     'firebase-management/web-apps.one-active': firebaseManagementWebAppsOneActive,
     'firebase-storage/default-bucket.billing-required': firebaseStorageDefaultBucketBillingRequired,
     'firebase-storage/default-bucket.get': firebaseStorageDefaultBucketGet,
+    'geodes/error.rate-limited': geodesErrorRateLimited,
+    'geodes/error.unavailable': geodesErrorUnavailable,
+    'geodes/search.none': geodesSearchNone,
+    'geodes/search.spot': geodesSearchSpot,
     'google-oauth/tokeninfo.expired': googleOauthTokeninfoExpired,
     'google-oauth/tokeninfo.missing-scope': googleOauthTokeninfoMissingScope,
     'google-oauth/tokeninfo.other-account': googleOauthTokeninfoOtherAccount,

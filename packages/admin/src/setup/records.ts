@@ -128,6 +128,11 @@ function withProvisionDue(state: SetupState): SetupState {
     return { ...state, install: { ...state.install, provisionDue: updateItems(state.provision) } };
 }
 
+/** M32: when the CNES key was saved, as the server's record says. */
+function geodesFromView(geodes: SetupState['sources']['geodes'], view: SetupStatusView): SetupState['sources']['geodes'] {
+    return { ...geodes, savedAt: view.geodes?.savedAt ?? null };
+}
+
 /** Normal mode: the server's record. The bootstrap steps and the claim are done (the server answers an admin). */
 export function applyStatusView(state: SetupState, view: SetupStatusView, now: number): SetupState {
     const done: StepPatch = { state: 'ok', checkedAt: view.generatedAt, detail: null };
@@ -149,6 +154,7 @@ export function applyStatusView(state: SetupState, view: SetupStatusView, now: n
         mapbox: { ...next.mapbox, user: view.mapbox.user ?? null },
         usgs: usgsFromView(next.usgs, view.usgs, now),
         analytics: { ...next.analytics, measurementId: view.analytics.measurementId ?? next.analytics.measurementId },
+        sources: { ...next.sources, geodes: geodesFromView(next.sources.geodes, view) },
         crashes: { ...next.crashes, lastReportAt: view.crash.lastReportAt ?? null },
     };
     // [section install] owner: installer (M6): the install targets `setup.recordCloud` recorded.

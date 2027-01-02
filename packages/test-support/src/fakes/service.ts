@@ -37,6 +37,8 @@ export const UPSTREAM_SERVICES = [
     'stac',
     'overpass',
     'nominatim',
+    /** M32: CNES's GEODES portal (`docs/research/M32-spot.md`). */
+    'geodes',
     'google-apis',
     /** M4: the AI drafts and web push (`docs/research/M4-interfaces.md` §8). */
     'vertex-ai',

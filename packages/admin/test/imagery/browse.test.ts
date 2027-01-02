@@ -43,6 +43,18 @@ describe('the browse images', () => {
         expect(shown()['b']).toEqual({ status: 'ready', url: `blob:${COPY('b')}`, preview: `blob:preview:${COPY('b')}` });
     });
 
+    it('happyPath_aSpotSceneIsNeverAskedForAPreview @S-A244-HAPPY-SEARCH', async () => {
+        const { browse, shown, callables } = images();
+        const spot = { ...scene('20942599107140921302P', 'failed'), dataset: 'SWH_SPOT123_L1' as const };
+
+        browse.thumbnails([spot]);
+        await browse.open(spot);
+        await settle();
+
+        expect(callsOf(callables, 'imagery.browse')).toEqual([]);
+        expect(shown()).toEqual({});
+    });
+
     it('badPath_aCopyThatFailsOrCannotBeReadIsUnavailableAndTryAgainAsksAgain', async () => {
         const { browse, files, shown, callables } = images();
         callables.fail('imagery.browse', failure('unavailable', 'apiError.imagery.browseUnavailable'));

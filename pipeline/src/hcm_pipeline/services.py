@@ -25,6 +25,9 @@ from hcm_pipeline.objects import GCS_BASE_URL, GcsObjectStore
 from hcm_pipeline.osm import OverpassClient
 from hcm_pipeline.runner import JobStep
 from hcm_pipeline.secrets import EmulatorSecrets, SecretManager, SecretSource, usgs_credentials
+from hcm_pipeline.spot.extract import SpotExtractStep
+from hcm_pipeline.spot.fetch import SpotFetchStep
+from hcm_pipeline.spot.route import ForSpot
 from hcm_pipeline.stac import StacClient
 from hcm_pipeline.steps.align import AlignStep
 from hcm_pipeline.steps.export import ExportStep
@@ -53,9 +56,10 @@ def default_steps() -> Mapping[str, JobStep]:
     """Every pipeline step by name (`PIPELINE_STEPS`)."""
     steps: tuple[JobStep, ...] = (
         GatherStep(),
-        FetchStep(),
+        ForSpot(FetchStep(), SpotFetchStep()),
+        # M32 (docs/research/M32-spot.md §5): a SPOT scene is fetched from CNES and one grey band kept; the rest is a declassified frame's.
         # M25 (docs/research/M25-landsat.md §3): a Landsat scene keeps its bands, skips what georeferences, and composes in `warp`.
-        ForLandsat(ExtractStep(), LandsatBandsStep()),
+        ForLandsat(ForSpot(ExtractStep(), SpotExtractStep()), LandsatBandsStep()),
         ForLandsat(StitchStep(), AlreadyGeoreferenced("stitch")),
         InspectStep(),
         ForLandsat(LocateStep(), AlreadyGeoreferenced("locate")),

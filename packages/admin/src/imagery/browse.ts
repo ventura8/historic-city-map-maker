@@ -10,6 +10,8 @@
  * preview that could not be made says so on the page, with Try again (S-A11-BAD-PREVIEW-UNAVAILABLE); the row keeps its thumbnail.
  * Every address is released when the area closes.
  */
+import { isSpotDataset } from '@hcm/shared';
+
 import type { ContentServices } from '../content/services.js';
 import type { NoticeInput } from '../state/state.js';
 import { callImagery, refusalOf } from './api.js';
@@ -43,6 +45,11 @@ function copiedPath(scene: SceneItem): string | null {
     return scene.browse.state === 'copied' ? scene.browse.path : null;
 }
 
+/** M32: a SPOT scene has no preview to ask for (`docs/research/M32-spot.md` §4): its page says so, and USGS is not blamed for it. */
+function hasPicture(scene: SceneItem): boolean {
+    return !isSpotDataset(scene.dataset);
+}
+
 function awaitsPreview(image: BrowseImage | undefined): image is Extract<BrowseImage, { status: 'ready' }> {
     return image?.status === 'ready' && image.preview === undefined;
 }
@@ -72,7 +79,8 @@ export class BrowseImages {
     }
 
     /** The list's thumbnails, for the first scenes shown: the copies, a copy asked for, or unavailable. */
-    thumbnails(scenes: readonly SceneItem[]): void {
+    thumbnails(listed: readonly SceneItem[]): void {
+        const scenes = listed.filter(hasPicture);
         this.#listed = scenes;
         for (const scene of scenes.slice(0, LIST_THUMBNAILS).filter((shown) => !this.#images.has(shown.id))) {
             this.#thumbnail(scene);
@@ -89,6 +97,12 @@ export class BrowseImages {
 
     /** The detail's image: copied first when the harvest made no copy (the copy the list asked for, if any), then its larger picture. */
     async open(scene: SceneItem): Promise<void> {
+        if (hasPicture(scene)) {
+            await this.#open(scene);
+        }
+    }
+
+    async #open(scene: SceneItem): Promise<void> {
         const generation = this.#generation;
         // A copy made before the cloud estimate (2026-11-13) is measured once its page opens: `imagery.browse` measures what it serves.
         if (copiedPath(scene) !== null && scene.cloudCity === null) {

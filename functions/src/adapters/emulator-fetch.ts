@@ -21,6 +21,8 @@ const UPSTREAM_HOSTS: readonly RegExp[] = [
     // M25: LandsatLook's browse of a Landsat scene.
     /^landsatlook\.usgs\.gov$/,
     /^tiles\.e2e\.test$/,
+    // M32: CNES's GEODES portal (SPOT scenes).
+    /^geodes-portal\.cnes\.fr$/,
     /^nominatim\.openstreetmap\.org$/,
 ];
 

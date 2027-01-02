@@ -74,6 +74,8 @@ interface SetupIntents {
     chooseSource(id: SourceToggle, on: boolean): void;
     /** M28: Save my choice on the Sources step (one input). */
     saveSources(): Promise<void>;
+    /** M32: the CNES key, pasted under SPOT. */
+    saveGeodes(apiKey: string): Promise<void>;
     // [section install] owner: installer (M6, docs/research/M6-interfaces.md §1.8, §4.1)
     /** Install the server (d): one click; it also starts the imagery pipeline (d3). */
     installServer(): Promise<void>;
@@ -479,6 +481,7 @@ class Controller implements SetupController {
                 this.flows.sources.choose(id, on);
             },
             saveSources: () => this.flows.sources.save(),
+            saveGeodes: (apiKey) => this.flows.sources.saveGeodes(apiKey),
             installServer: async () => {
                 await this.flows.install.installServer();
                 this.flows.deploy.watch();

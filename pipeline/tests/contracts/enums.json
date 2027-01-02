@@ -15,6 +15,7 @@
     "JOB_WAIT_REASONS": [
         "usgs-preparing",
         "usgs-maintenance",
+        "geodes-preparing",
         "rate-limited",
         "capacity",
         "guard",
@@ -241,6 +242,46 @@
             "minzoom": 8,
             "maxzoom": 14,
             "machine": "std"
+        },
+        "SPOT1": {
+            "dataset": "SWH_SPOT123_L1",
+            "name": "SPOT 1",
+            "resolutionM": 10,
+            "minzoom": 8,
+            "maxzoom": 14,
+            "machine": "std"
+        },
+        "SPOT2": {
+            "dataset": "SWH_SPOT123_L1",
+            "name": "SPOT 2",
+            "resolutionM": 10,
+            "minzoom": 8,
+            "maxzoom": 14,
+            "machine": "std"
+        },
+        "SPOT3": {
+            "dataset": "SWH_SPOT123_L1",
+            "name": "SPOT 3",
+            "resolutionM": 10,
+            "minzoom": 8,
+            "maxzoom": 14,
+            "machine": "std"
+        },
+        "SPOT4": {
+            "dataset": "SWH_SPOT4_L1",
+            "name": "SPOT 4",
+            "resolutionM": 10,
+            "minzoom": 8,
+            "maxzoom": 14,
+            "machine": "std"
+        },
+        "SPOT5": {
+            "dataset": "SWH_SPOT5_L1",
+            "name": "SPOT 5",
+            "resolutionM": 5,
+            "minzoom": 9,
+            "maxzoom": 15,
+            "machine": "std"
         }
     },
     "MAX_GCPS": 300,
@@ -274,7 +315,7 @@
     "LEFT_OUT_REASONS": ["no-frame", "no-join", "blank", "not-part", "no-seam", "no-name"],
     "STITCHED_LEFT_OUT_MAX": 200,
     "STITCHED_MAX_PX": 2147483647,
-    "RIGHTS_LICENCES": ["PD", "CC0", "CC-BY-4.0", "CC-BY-SA-4.0", "permission", "unclear", "unknown"],
+    "RIGHTS_LICENCES": ["PD", "CC0", "CC-BY-4.0", "CC-BY-SA-4.0", "etalab-2.0", "permission", "unclear", "unknown"],
     "RIGHTS_STATES": ["clear", "needs-confirmation", "do-not-publish"],
     "HELP_REASONS": ["no-path", "low-confidence", "frame-not-found", "no-scale", "archive-missing", "layout-check", "off-place"],
     "RESOLUTION_CONCERNS": ["coarse-for-scale", "one-for-series", "coarser-than-live"],
@@ -297,6 +338,10 @@
     "ARCHIVE_ISSUES_MAX": 500,
     "ARCHIVE_SERIES_MAX_BYTES": 6000000000,
     "PIPELINE_ERROR_CODES": [
+        "apiError.geodes.badFile",
+        "apiError.geodes.keyRefused",
+        "apiError.geodes.notConfigured",
+        "apiError.geodes.unavailable",
         "apiError.imagery.archiveCorrupt",
         "apiError.imagery.archiveMissing",
         "apiError.imagery.cityNotFound",

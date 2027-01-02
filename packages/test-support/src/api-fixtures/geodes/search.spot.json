@@ -1,0 +1,66 @@
+{
+    "call": "POST https://geodes-portal.cnes.fr/api/stac/search",
+    "note": "The shape of CNES's documentation and of pygeodes' serialized item (docs/research/M32-spot.md, section 2), with made-up values: the portal was unreachable, so no live answer was recorded.",
+    "status": 200,
+    "body": {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "stac_version": "1.0.0",
+                "id": "URN:FEATURE:DATA:gdh:00000000-0000-4000-8000-000000000001:V1",
+                "collection": "SWH_SPOT123_L1",
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [
+                        [
+                            [25.75, 44.75],
+                            [26.55, 44.63],
+                            [26.4, 44.08],
+                            [25.6, 44.2],
+                            [25.75, 44.75]
+                        ]
+                    ]
+                },
+                "bbox": [25.6, 44.08, 26.55, 44.75],
+                "properties": {
+                    "dataset": "SWH_SPOT123_L1",
+                    "platform": "SPOT2",
+                    "instrument": "HRV2",
+                    "identifier": "094-259_S2_094-259-0_1991-07-14-09-21-30_HRV-2_P_DT_AB",
+                    "scene_id": "20942599107140921302P",
+                    "start_datetime": "1991-07-14T09:21:30.000Z",
+                    "end_datetime": "1991-07-14T09:21:39.000Z",
+                    "datetime": "2024-02-02T10:00:00.000000Z",
+                    "eo:cloud_cover": 4.0,
+                    "sar:instrument_mode": "P",
+                    "nb_bands": 1,
+                    "nb_cols": "6000",
+                    "nb_rows": "6000",
+                    "processing:level": "L1A"
+                },
+                "links": [],
+                "assets": {
+                    "094-259_S2_094-259-0_1991-07-14-09-21-30_HRV-2_P_DT_AB_quicklook.jpg": {
+                        "href": "https://geodes-portal.cnes.fr/api/quicklook/URN:FEATURE:DATA:gdh:00000000-0000-4000-8000-000000000001:V1/files/00000000000000000000000000000001?scope=gdh",
+                        "type": "image/jpeg",
+                        "title": "094-259_S2_094-259-0_1991-07-14-09-21-30_HRV-2_P_DT_AB_quicklook.jpg",
+                        "description": "File size: 65365 bytes\n\nIs reference: false\n\nIs online: true\n\nDatatype: QUICKLOOK_SD\n\nChecksum MD5: 00000000000000000000000000000001",
+                        "roles": ["overview"]
+                    },
+                    "094-259_S2_094-259-0_1991-07-14-09-21-30_HRV-2_P_DT_AB.zip": {
+                        "href": "https://geodes-portal.cnes.fr/api/download/URN:FEATURE:DATA:gdh:00000000-0000-4000-8000-000000000001:V1/files/00000000000000000000000000000002",
+                        "type": "application/zip",
+                        "title": "094-259_S2_094-259-0_1991-07-14-09-21-30_HRV-2_P_DT_AB.zip",
+                        "description": "File size: 30000000 bytes\n\nIs reference: false\n\nIs online: false\n\nDatatype: RAWDATA\n\nChecksum MD5: 00000000000000000000000000000002",
+                        "roles": ["data"]
+                    }
+                }
+            }
+        ],
+        "context": {
+            "matched": 1,
+            "returned": 1
+        }
+    }
+}

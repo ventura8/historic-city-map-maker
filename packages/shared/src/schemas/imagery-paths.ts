@@ -5,7 +5,7 @@
  * `pipeline/tests/contracts/paths.json`. Nothing here is public: a published version's tiles are copied to the public bucket
  * (M12: `STORAGE_PATHS.layerTiles`) or live at Mapbox, previews are read by admins through the Storage SDK or a signed address.
  */
-import { USGS_DATASETS } from './firestore.js';
+import { SCENE_DATASETS } from './firestore.js';
 import { CITY_ID_PATTERN } from './paths.js';
 import { isId } from './primitives.js';
 
@@ -68,7 +68,7 @@ function segment(value: string, valid: (candidate: string) => boolean): string {
 const matching = (pattern: RegExp) => (value: string) => pattern.test(value);
 const city = (cityId: string): string => segment(cityId, matching(CITY_ID_PATTERN));
 const id = (value: string): string => segment(value, isId);
-const dataset = (value: string): string => segment(value, (name) => (USGS_DATASETS as readonly string[]).includes(name));
+const dataset = (value: string): string => segment(value, (name) => (SCENE_DATASETS as readonly string[]).includes(name));
 
 /** Every raster object path of the private bucket. */
 export const RASTER_PATHS = {

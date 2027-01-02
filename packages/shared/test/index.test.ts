@@ -14,6 +14,7 @@ import { M20_EXPORTS } from './fixtures/exports-m20.js';
 import { M22_EXPORTS } from './fixtures/exports-m22.js';
 import { M25_EXPORTS } from './fixtures/exports-m25.js';
 import { M31_EXPORTS } from './fixtures/exports-m31.js';
+import { M32_EXPORTS } from './fixtures/exports-m32.js';
 import { MIGRATION_EXPORTS } from './fixtures/exports-migration.js';
 
 /** The public API, by module: a removed or renamed export breaks the engine, the admin and the functions. */
@@ -579,6 +580,7 @@ const EXPORTS = {
     /** M25 (docs/research/M25-landsat.md): Landsat. */
     m25: M25_EXPORTS,
     m31: M31_EXPORTS,
+    m32: M32_EXPORTS,
     adminSite: [
         'ADMIN_SITE_MAX_LENGTH',
         'ADMIN_SITE_SUFFIX',

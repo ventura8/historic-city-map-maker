@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 import { JOB_STATUSES, type JobDoc } from '../schemas/firestore-ops.js';
 import { harvestDatasetSchema } from '../schemas/harvest-state.js';
-import { USGS_DATASETS } from '../schemas/firestore.js';
+import { SCENE_DATASETS } from '../schemas/firestore.js';
 import { cropRingSchema, enabledGcps, GEOREF_TRANSFORMS, gcpSchema, MAX_GCPS, MIN_GCPS } from '../schemas/georef.js';
 import { RECALIBRATE_MAX_POINTS, RECALIBRATE_STARTED, roughPointSchema } from '../schemas/imagery-recalibration.js';
 import { JOIN_MAX_FRAMES, JOIN_MAX_PARTS } from '../schemas/imagery-settings.js';
@@ -91,7 +91,7 @@ const versionIdField = { cityId: cityIdSchema, versionId: idSchema };
 export const imagerySearchRequestSchema = z
     .strictObject({
         cityId: cityIdSchema,
-        datasets: z.array(z.enum(USGS_DATASETS)).min(1).max(USGS_DATASETS.length).optional(),
+        datasets: z.array(z.enum(SCENE_DATASETS)).min(1).max(SCENE_DATASETS.length).optional(),
         from: isoDateSchema.optional(),
         to: isoDateSchema.optional(),
     })
@@ -105,10 +105,10 @@ export const imagerySearchResponseSchema = z.strictObject({
     added: z.number().int().min(0),
     updated: z.number().int().min(0),
     /** Datasets M2M did not answer for (the others are harvested; the screen names these). */
-    failedDatasets: z.array(z.enum(USGS_DATASETS)).max(USGS_DATASETS.length),
+    failedDatasets: z.array(z.enum(SCENE_DATASETS)).max(SCENE_DATASETS.length),
     searchedAt: isoTimeSchema,
     /** Lesson 676: each searched dataset's part (found, stored, and where it resumes); absent from an answer before it. */
-    datasets: z.partialRecord(z.enum(USGS_DATASETS), harvestDatasetSchema).optional(),
+    datasets: z.partialRecord(z.enum(SCENE_DATASETS), harvestDatasetSchema).optional(),
 });
 
 /** `imagery.browse` (admin): the scene's browse image in our bucket, copied from USGS first when missing. */

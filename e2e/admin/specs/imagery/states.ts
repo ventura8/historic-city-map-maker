@@ -154,6 +154,10 @@ export const IMAGERY_STATES = {
         title: 'Historical imagery with Sentinel-2 import years expanded',
         visit: 'specs/imagery/sentinel.spec.ts',
     },
+    'imagery.results-spot': {
+        title: "Historical imagery: CNES's SPOT scene found on a map without a USGS account",
+        visit: 'specs/imagery/spot.spec.ts',
+    },
     'imagery.results-landsat': {
         title: 'Historical imagery: the Landsat chip chosen, its scenes ranked by cloud and season, each free',
         visit: 'specs/imagery/landsat.spec.ts',

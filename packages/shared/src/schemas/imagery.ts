@@ -20,7 +20,7 @@ import {
 } from './imagery-archive.js';
 import { sha256Schema, stamp, timestampSchema, uidSchema } from './firestore-common.js';
 import { JOB_MACHINES, type JobType } from './firestore-ops.js';
-import { LAYER_TILESET_ORIGINS, USGS_DATASETS } from './firestore.js';
+import { LAYER_TILESET_ORIGINS, SCENE_DATASETS } from './firestore.js';
 import { cropRingSchema, georefSchema, MAX_SCAN_PIXELS } from './georef.js';
 import { calibrationSchema, measuredOutlineSchema } from './imagery-calibration.js';
 import { joinReportSchema, joinSourceSchema, layerJoinParamsSchema } from './imagery-join.js';
@@ -106,7 +106,7 @@ const sourceSchema = z.discriminatedUnion('kind', [
     z.strictObject({
         kind: z.literal('usgs'),
         entityId: idSchema,
-        dataset: z.enum(USGS_DATASETS),
+        dataset: z.enum(SCENE_DATASETS),
         sensor: z.enum(SENSORS),
         acquisitionDate: isoDateSchema,
     }),
@@ -386,7 +386,7 @@ export const layerVersionDocSchema = layerVersionFieldsSchema.refine(hasStateFie
 export type LayerVersionDoc = z.infer<typeof layerVersionDocSchema>;
 
 /** `usgs-import`: the scene to fetch (the layer is the job's `layerId`). */
-export const usgsImportParamsSchema = z.strictObject({ entityId: idSchema, dataset: z.enum(USGS_DATASETS), sensor: z.enum(SENSORS) });
+export const usgsImportParamsSchema = z.strictObject({ entityId: idSchema, dataset: z.enum(SCENE_DATASETS), sensor: z.enum(SENSORS) });
 
 /** `geotiff-import`: the uploaded file; `replaces` when it replaces the image of the job's existing layer. */
 export const geotiffImportParamsSchema = z.strictObject({

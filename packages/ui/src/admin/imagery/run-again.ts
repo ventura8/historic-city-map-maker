@@ -5,13 +5,14 @@
  * Offered on the version's page and, as **Imported: run again**, on Find's card of a scene that already has a version; Find also
  * says the state of an imported scene's unfinished version. The Jobs page has the same button (`../jobs/raster-parts.ts`).
  */
-import type { UiLocale } from '@hcm/shared';
+import { isSpotDataset, type UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { contentText, noticeOf } from '../shell/text.js';
 import type { ImageryContext } from './context.js';
 import type { SceneItemPort, VersionItemPort, VersionViewPort } from './imagery-port.js';
 import { versionStateText } from './imagery-text.js';
+import { downloadsOpen } from './scene-refusal.js';
 import { when, withValue } from './when.js';
 
 /** The version states a run again is offered on: one that waits for approval, was cancelled or failed. */
@@ -24,7 +25,10 @@ function openVersionOf(context: ImageryContext, scene: SceneItemPort): VersionIt
 
 /** The USGS scene a version is made of, when it may run again; else null. */
 function rerunScene(context: ImageryContext, version: VersionViewPort): string | null {
-    const offered = version.origin === 'usgs' && RUN_AGAIN_STATES.has(version.state) && context.view.usgs === 'ok';
+    const offered =
+        version.origin === 'usgs' &&
+        RUN_AGAIN_STATES.has(version.state) &&
+        downloadsOpen(context.view, version.sensor?.startsWith('SPOT') === true);
     return offered ? version.entityId : null;
 }
 
@@ -32,7 +36,7 @@ function rerunScene(context: ImageryContext, version: VersionViewPort): string |
 function sceneRerunnable(context: ImageryContext, scene: SceneItemPort): boolean {
     const open = openVersionOf(context, scene);
     const settled = open === undefined || RUN_AGAIN_STATES.has(open.state);
-    return scene.status === 'imported' && scene.free && settled && context.view.usgs === 'ok';
+    return scene.status === 'imported' && scene.free && settled && downloadsOpen(context.view, isSpotDataset(scene.dataset));
 }
 
 /** The click: the new version's page opens; a refusal is shown beside the button (`importRefusal`). */

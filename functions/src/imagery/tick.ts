@@ -33,7 +33,20 @@ import { wikipediaDue } from '../wikipedia/tick.js';
  */
 export type TickDeps = Pick<
     Ports,
-    'documents' | 'clock' | 'log' | 'jobs' | 'tasks' | 'secrets' | 'setup' | 'tilesets' | 'blobs' | 'usgs' | 'scenes' | 'remote' | 'images'
+    | 'documents'
+    | 'clock'
+    | 'log'
+    | 'jobs'
+    | 'tasks'
+    | 'secrets'
+    | 'setup'
+    | 'tilesets'
+    | 'blobs'
+    | 'usgs'
+    | 'scenes'
+    | 'spot'
+    | 'remote'
+    | 'images'
 >;
 
 type Part = (deps: TickDeps, cityId: string, now: Date) => Promise<void>;

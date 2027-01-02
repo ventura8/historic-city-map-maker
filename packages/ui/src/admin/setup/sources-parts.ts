@@ -98,15 +98,22 @@ export function sourceDetails(t: SourcesText, id: string, counts: DetailCounts, 
     </details>`;
 }
 
-/** USGS: working, saved and waiting for USGS's approval, or still to do; Google: the billing account linked. */
-export function accountStatus(view: SetupViewState, account: SourceAccount): AccountStatus {
-    if (account === 'google') {
-        return view.steps.billing.state === 'ok' ? 'signedIn' : 'needed';
-    }
+function usgsStatus(view: SetupViewState): AccountStatus {
     if (view.steps.usgs.state === 'ok') {
         return 'signedIn';
     }
     return view.usgs.pendingSince === null ? 'needed' : 'waiting';
+}
+
+const ACCOUNT_STATUS: Readonly<Record<SourceAccount, (view: SetupViewState) => AccountStatus>> = {
+    usgs: usgsStatus,
+    google: (view) => (view.steps.billing.state === 'ok' ? 'signedIn' : 'needed'),
+    geodes: (view) => (view.sources.geodes.savedAt === null ? 'needed' : 'signedIn'),
+};
+
+/** USGS: working, saved and waiting for USGS's approval, or still to do; Google: the billing account linked; CNES: the key saved. */
+export function accountStatus(view: SetupViewState, account: SourceAccount): AccountStatus {
+    return ACCOUNT_STATUS[account](view);
 }
 
 const STATUS_KEYS: Readonly<Record<AccountStatus, AdminSourcesKey>> = {

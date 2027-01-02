@@ -105,6 +105,7 @@ export {
     statusRequestSchema,
     usgsRoleFromPermissions,
 } from './setup.js';
+export { saveGeodesRequestSchema, saveGeodesResponseSchema } from './setup.js';
 export type {
     AnalyticsConfigResponse,
     MapboxTokenAudience,

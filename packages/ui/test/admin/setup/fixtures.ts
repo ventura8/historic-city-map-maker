@@ -69,6 +69,8 @@ export function stepView(id: SetupStepId, changes: Partial<SetupStepView> = {}):
 }
 
 /** M28 §10: no list for the city's country yet (`ops.tick` has not placed the city). */
+/** No CNES key saved yet (M32). */
+export const NO_GEODES_KEY = { savedAt: null, busy: false, error: null } as const;
 export const FINDER_NONE: CountryFinderView = {
     state: 'none',
     country: null,
@@ -156,7 +158,7 @@ export function setupView(changes: ViewChanges = {}): SetupViewState {
         analytics: { measurementId: null, pageChangesOff: false, crashEmails: true, watching: false, reports: null },
         crashes: { loaded: false, busy: false, groups: [], error: null, disabledApi: null, lastReportAt: null },
         legacyImport: { done: 0, total: 45, failed: [], running: false },
-        sources: { choices: DEFAULT_SOURCES, saved: null, finder: FINDER_NONE },
+        sources: { choices: DEFAULT_SOURCES, saved: null, finder: FINDER_NONE, geodes: NO_GEODES_KEY },
         selfTest: { checks: [] },
         install: installSliceView(),
         ...rest,
@@ -198,6 +200,7 @@ function recordingIntents(calls: IntentCall[]): SetupIntentsPort {
         'importLegacy',
         'chooseSource',
         'saveSources',
+        'saveGeodes',
         // [section setup-ux] owner: setup-ux (M6)
         'postponeUsgs',
         // [end setup-ux]

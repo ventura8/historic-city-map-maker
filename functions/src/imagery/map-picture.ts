@@ -26,10 +26,12 @@ type Deps = Pick<Ports, 'documents' | 'images' | 'blobs' | 'clock' | 'config'>;
 type Request = CallableRequest<'imagery.keepMapPicture'>;
 
 type Rights = NonNullable<LayerVersionDoc['rights']>;
-type PublishableLicence = Exclude<Rights['licence'], 'unclear' | 'unknown'>;
+/** What a photo may carry: `etalab-2.0` is a satellite layer's (M32), never an archive scan's. */
+const NOT_A_PHOTOS = ['unclear', 'unknown', 'etalab-2.0'] as const;
+type PublishableLicence = Exclude<Rights['licence'], (typeof NOT_A_PHOTOS)[number]>;
 
 function publishable(licence: Rights['licence']): licence is PublishableLicence {
-    return licence !== 'unclear' && licence !== 'unknown';
+    return !NOT_A_PHOTOS.some((refused) => refused === licence);
 }
 
 /** The archive card's rights may go on the public map: cleared, with a licence that can be published. */

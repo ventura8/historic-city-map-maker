@@ -3,7 +3,7 @@
  * admin pastes into the Setup Assistant works at once, without redeploying the functions
  * (docs/research/design-review-security-cost.md §0.1, §1.2). Values never reach logs or Firestore.
  */
-export type SecretName = 'usgs-username' | 'usgs-app-token' | 'mapbox-sk-bootstrap' | 'mapbox-sk-tiles';
+export type SecretName = 'usgs-username' | 'usgs-app-token' | 'mapbox-sk-bootstrap' | 'mapbox-sk-tiles' | 'geodes-api-key';
 
 export interface SecretStore {
     /** The latest version's value (cached briefly), or undefined while the secret has no version. */

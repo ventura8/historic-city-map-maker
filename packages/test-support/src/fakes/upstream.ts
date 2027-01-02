@@ -34,6 +34,7 @@ import { createCloudStorageFake, type CloudStorageState } from './google-storage
 import { createCloudTasksFake, type CloudTasksState } from './google-tasks.js';
 import { defaultMapboxState, type MapboxState } from './mapbox-state.js';
 import { createMapboxFake } from './mapbox.js';
+import { createGeodesFake } from './geodes.js';
 import { createNominatimFake } from './nominatim.js';
 import { createGoogleApisFake } from './google-apis.js';
 import { createOverpassFake, type OverpassState } from './overpass.js';
@@ -194,6 +195,7 @@ function services(state: UpstreamState): readonly ServiceFake[] {
         createStacFake(state.stac),
         createOverpassFake(state.overpass),
         createNominatimFake(),
+        createGeodesFake(),
         createGoogleApisFake(),
         createVertexAiFake(state.vertexAi),
         createFcmFake(state.fcm),
@@ -249,6 +251,7 @@ export const SERVER_ONLY_HOSTS: readonly string[] = [
     'sentinel-cogs.s3.us-west-2.amazonaws.com',
     'overpass-api.de',
     'nominatim.openstreetmap.org',
+    'geodes-portal.cnes.fr',
     'us-central1-aiplatform.googleapis.com',
     'fcm.googleapis.com',
 ];

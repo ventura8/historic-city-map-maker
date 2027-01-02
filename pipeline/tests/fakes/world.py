@@ -30,6 +30,8 @@ from hcm_pipeline.raster import gdal
 from hcm_pipeline.runner import JobRunner, RunOutcome, RunSettings
 from hcm_pipeline.secrets import EmulatorSecrets, SecretSource, usgs_credentials
 from hcm_pipeline.services import default_steps
+from hcm_pipeline.spot.fetch import SpotFetchStep
+from hcm_pipeline.spot.route import ForSpot
 from hcm_pipeline.stac import StacClient
 from hcm_pipeline.steps.fetch import FetchStep
 from hcm_pipeline.tokens import EmulatorTokens
@@ -143,6 +145,7 @@ class PipelineWorld:
             "HCM_STAC_URL": self.http.url(STAC_PATH),
             "HCM_OVERPASS_URL": self.http.url(OVERPASS_PATH),
             "HCM_DEM_URL": self.http.url(DEM_PATH),
+            "HCM_GEODES_URL": self.http.url(""),
             "CLOUD_RUN_EXECUTION": EXECUTION,
             "CLOUD_RUN_TASK_ATTEMPT": "0",
             **overrides,
@@ -231,7 +234,7 @@ class PipelineWorld:
         )
 
     def runner(self, config: Config | None = None) -> JobRunner:
-        steps = {**default_steps(), "fetch": FetchStep(TEST_CHUNK_BYTES)}
+        steps = {**default_steps(), "fetch": ForSpot(FetchStep(TEST_CHUNK_BYTES), SpotFetchStep(TEST_CHUNK_BYTES))}
         return JobRunner(config or self.config, self.services(), steps, RunSettings(heartbeat_seconds=3600))
 
     def run(self) -> RunOutcome:

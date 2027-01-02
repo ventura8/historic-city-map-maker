@@ -127,7 +127,7 @@ export const en: Readonly<Record<AdminImageryKey, string>> = {
     'adminContent.imagery.detailLabel': 'The open scene or version',
     'adminContent.imagery.tabsLabel': 'What the list shows',
     'adminContent.imagery.tab.find': 'Find',
-    'adminContent.imagery.sourcesOff.find': "The USGS photos and Landsat are off in this map's sources: nothing to search.",
+    'adminContent.imagery.sourcesOff.find': "The USGS photos, Landsat and SPOT are off in this map's sources: nothing to search.",
     'adminContent.imagery.sourcesOff.findFix': 'Turn one of them on in Setup → Sources.',
     'adminContent.imagery.sourcesOff.archives': "Your scanned maps are off in this map's sources: no import.",
     'adminContent.imagery.sourcesOff.archivesFix': 'Turn on Your scanned maps in Setup → Sources to import them.',
