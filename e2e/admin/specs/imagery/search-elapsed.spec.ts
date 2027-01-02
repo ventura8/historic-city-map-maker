@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 
+import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
 import { ADMIN_LOCK, adminPath, expect, test } from '../../support/test.js';
 import { FRESH_HARVEST, FREE_1968, imageryText, readyImagery, sceneList } from './world.js';
 
@@ -12,7 +13,7 @@ test.describe.configure({ lock: ADMIN_LOCK });
  */
 test.use({ persona: 'owner', mapOwner: 'owner' });
 
-/** Holds `imagery.search` until `release`, then answers it as a search that found nothing new. */
+/** Holds `imagery.search` until `release`, then lets it go on to the server, whose own answer the page gets. */
 async function holdSearch(page: Page): Promise<() => void> {
     let release: () => void = () => undefined;
     const released = new Promise<void>((resolve) => {
@@ -24,8 +25,7 @@ async function holdSearch(page: Page): Promise<() => void> {
             return;
         }
         await released;
-        const result = { found: 1, added: 0, updated: 1, failedDatasets: [], searchedAt: '2026-11-14T20:17:00.000Z' };
-        await route.fulfill({ json: { result }, headers: { 'access-control-allow-origin': '*' } });
+        await route.fallback();
     });
     return release;
 }
@@ -57,7 +57,10 @@ test(
         await expect(line).toContainText(imageryText(lang, 'adminContent.imagery.searchElapsed', { minutes: '3', total: '7' }));
         await expect(line).not.toContainText(estimate);
 
+        // The server's own harvest: the eight frames of the fake catalogue, one of them in the list already.
         release();
-        await expect(page.getByText(imageryText(lang, 'adminContent.imagery.searched', { found: '1', added: '0' })).first()).toBeVisible();
+        await expect(page.getByText(imageryText(lang, 'adminContent.imagery.searched', { found: '8', added: '7' })).first()).toBeVisible({
+            timeout: FUNCTIONS_TIMEOUT_MS,
+        });
     },
 );

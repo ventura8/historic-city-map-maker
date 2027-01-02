@@ -1,11 +1,14 @@
+import type { Page } from '@playwright/test';
+
 import { NEWER_SERVER_RELEASE, OLDER_SERVER_RELEASE } from '@hcm/test-support/fakes';
 
 import { contentFlowBudget } from '../../../../packages/admin/src/content/budgets.js';
+import type { Recorder } from '../../../support/network.js';
 import { setupText } from '../../support/i18n.js';
 import { installState, recordsSettled, serveInstallBundle, submittedBuilds, trackRecords } from '../../support/install.js';
 import { SetupPage } from '../../support/setup-page.js';
 import { seedClaimedCity, seedSetupStatus, STEPS_AT, withConsent } from '../../support/steps.js';
-import { ADMIN_LOCK, adminPath, expect, test } from '../../support/test.js';
+import { ADMIN_LOCK, expect, test } from '../../support/test.js';
 
 // One admin test at a time (the emulators are one Firebase project): see ADMIN_LOCK.
 test.describe.configure({ lock: ADMIN_LOCK });
@@ -44,13 +47,27 @@ test.afterEach(async ({ page }) => {
     await recordsSettled(page);
 });
 
+/**
+ * Setup settled at its first step not done, Analytics, whose card asks for settings this world's project has none of (a 400
+ * the browser logs). A card clicked before Setup opened its own keeps Analytics closed, and the question is never asked.
+ */
+async function openedAtAnalytics(page: Page, lang: 'ro' | 'en', consoleErrors: Recorder): Promise<SetupPage> {
+    const answered = page.waitForResponse(
+        (response) => response.url().endsWith('/setup-analyticsConfig') && response.request().method() === 'POST',
+    );
+    const setup = new SetupPage(page, lang);
+    await setup.visit('analytics');
+    expect((await answered).status()).toBe(400);
+    await expect.poll(() => consoleErrors.takeMatching(/setup-analyticsConfig/).length).toBeGreaterThan(0);
+    return setup;
+}
+
 test(
     "Update the map looks at the recorded server again: it runs this admin's release now, and the pipeline's update is submitted",
     { tag: '@S-A55-HAPPY-RECHECK-NEWER' },
     async ({ page, lang, consent, inputBudget, upstream, consoleErrors }) => {
         await upstream.scenario('cloud-functions.deployedAdminRelease', 'browser');
-        const setup = new SetupPage(page, lang);
-        await page.goto(adminPath(lang, 'setup'));
+        const setup = await openedAtAnalytics(page, lang, consoleErrors);
         const pipeline = await setup.show('pipeline');
         const update = pipeline.getByRole('button', { name: setupText(lang, 'adminSetup.install.updateAction') });
         await expect(update).toBeVisible();
@@ -67,8 +84,6 @@ test(
         const deploy = await setup.show('deploy');
         await expect(installState(deploy)).toContainText(setupText(lang, 'adminSetup.install.state.installed'));
         await expect(deploy.getByRole('button', { name: setupText(lang, 'adminSetup.install.over.action') })).toHaveCount(0);
-        // Setup opens Analytics, whose card asks for settings this world's project has none of (a 400 the browser logs).
-        await expect.poll(() => consoleErrors.takeMatching(/setup-analyticsConfig/).length).toBeGreaterThan(0);
     },
 );
 
@@ -77,8 +92,7 @@ test(
     { tag: '@S-A55-BAD-RECHECK-NEWER' },
     async ({ page, lang, consent, setupBudget, upstream, consoleErrors }) => {
         await upstream.scenario('cloud-functions.deployedNewerRelease', 'browser');
-        const setup = new SetupPage(page, lang);
-        await page.goto(adminPath(lang, 'setup'));
+        const setup = await openedAtAnalytics(page, lang, consoleErrors);
         const deploy = await setup.show('deploy');
         const newer = setupText(lang, 'adminSetup.install.newer', { release: NEWER_SERVER_RELEASE });
         await expect(deploy).toContainText(newer);
@@ -91,6 +105,5 @@ test(
         await expect(deploy).toContainText(newer);
         await expect(deploy.getByRole('button', { name: setupText(lang, 'adminSetup.install.over.action') })).toBeVisible();
         expect(await submittedBuilds(upstream)).toEqual([]);
-        await expect.poll(() => consoleErrors.takeMatching(/setup-analyticsConfig/).length).toBeGreaterThan(0);
     },
 );

@@ -101,6 +101,9 @@ Pitfalls the M2c editor specs met (`docs/LESSONS.md` 71–80):
   test serves small stand-ins with the real headers from a loopback server and opens them in its own `browser.newContext()`
   with no route, with a control that shows the stale file without the headers (`e2e/admin/specs/shell/admin-cache.spec.ts`;
   `splitHosting()` of `e2e/admin/support/split-hosting.ts` gives the two Hosting sites' rules from `firebase.json`).
+- A Setup spec opens the page with `SetupPage.visit(<first step not done>)`, then shows a card: a card clicked while Setup
+  still reads its record either keeps Setup's own step closed or is replaced by it, so what that step asks the server (and
+  the 400 it logs) comes only now and then (`e2e/admin/steps/install/recheck-newer.spec.ts`).
 - A refused Firestore write is an HTTP 403 and a refused callable a 400, both logged by Chromium: claim them with `consoleErrors.takeMatching`.
 - Content slotted into a kit element (the native dialog of `hcm-dialog`, the panes of `hcm-list-detail`) is not a DOM descendant of that element's shadow box: scope locators to `hcm-dialog[open]` or the page. A live region repeats a message: `getByText(text).and(page.locator(':not([aria-live])'))`. An overflow menu's actions likewise: `menuDialog` and `chooseInMenu` (`e2e/admin/support/menu.ts`; lesson 138).
 - A map above a form scrolls away on a short window (`tour-c915l-*`): bring `hcm-admin-map` into view before clicking at a fraction of it.
