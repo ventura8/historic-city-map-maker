@@ -5952,3 +5952,8 @@ A call that finds every worker busy waits for the worker it adds, even when a bu
 likely (not proven) cause of S-A33-HAPPY-BULK passing its 15 s. `handIdleWorkersOn` in `e2e/support/emulator-pool.ts` gives the oldest waiting call the first
 free worker. Measure such a fault with one warm worker and eight calls at once; and print `/sys/fs/cgroup/cpu.max` during a load run, because the NUC's heat
 guard cuts a container to one CPU part way.
+
+### 985. The split copied the chosen image but ran another one
+
+With `HCM_IMAGE=hcm-quality:next`, `scripts/ci/e2e-split.sh` copied that image to each host and then started the host without naming it, so the host built its
+own `hcm-quality:local`; w5090 has no buildx and its part failed after four seconds. The image's name now goes with the host's part.

@@ -180,7 +180,7 @@ def test_happy_path_the_split_runs_one_part_here_and_the_other_on_the_host(split
     assert calls[1] == "build"
     assert calls[2] == f"rsync {split.root}/ nuc:hcm-ci/"
     assert "local e2e 4-5/5 fn,tour duration" in calls
-    assert f"{SSH} nuc bash -s -- hcm-ci 1-3/5 duration tier=fn,tour e2e" in calls
+    assert f"{SSH} nuc bash -s -- hcm-ci 1-3/5 duration tier=fn,tour hcm-quality:local e2e" in calls
     merge = calls.index(f"docker junit {split.root}/reports/split/merge/e2e")
     assert sorted(calls[merge + 1 : merge + 3]) == ["report-1.zip", "report-4.zip"]
     assert (split.root / "reports/pipeline/green-e2e.json").is_file()
@@ -193,7 +193,7 @@ def test_happy_path_all_gives_the_host_two_of_three_parts_of_both_playwright_sta
 
     assert "[split] stage 'all': 3/3 here, 1-2/3 on ci@nuc.lan (e2e tour-matrix; admin part duration here, duration there)" in result.stdout
     assert "local all 3/3  duration" in split.calls()
-    assert f"{SSH} ci@nuc.lan bash -s -- work/hcm 1-2/3 duration tier= e2e tour-matrix" in split.calls()
+    assert f"{SSH} ci@nuc.lan bash -s -- work/hcm 1-2/3 duration tier= hcm-quality:local e2e tour-matrix" in split.calls()
 
 
 @pytest.mark.parametrize(("stage", "parts"), [("e2e", "2:3"), ("tour-matrix", "2:3"), ("quality", "1:2"), ("all", "1:2")])
@@ -274,8 +274,8 @@ def test_happy_path_several_hosts_each_take_a_part_by_weight_with_their_own_shel
     assert result.returncode == 0, result.stdout + result.stderr
     assert "[split] stage 'e2e': 6-7/7 here, 1-4/7 on pc, 5/7 on nuc (e2e; admin part duration here, duration there)" in result.stdout
     calls = split.calls()
-    assert f"ssh -p 2222 {SSH[4:]} pc bash -s -- hcm-ci 1-4/7 duration tier= e2e" in calls
-    assert f"{SSH} nuc bash -s -- hcm-ci 5/7 duration tier= e2e" in calls
+    assert f"ssh -p 2222 {SSH[4:]} pc bash -s -- hcm-ci 1-4/7 duration tier= hcm-quality:local e2e" in calls
+    assert f"{SSH} nuc bash -s -- hcm-ci 5/7 duration tier= hcm-quality:local e2e" in calls
     assert "local e2e 6-7/7  duration" in calls
     assert result.stdout.splitlines()[-1].startswith("[SUCCESS] stage 'e2e' passed")
     assert "Playwright split: 6-7/7 here, 1-4/7 on pc, 5/7 on nuc," in result.stdout.splitlines()[-1]
@@ -317,6 +317,14 @@ def test_happy_path_the_image_is_built_here_and_copied_to_a_host_whose_label_dif
     calls = split.calls()
     assert calls.index("build") < calls.index("docker save hcm-quality:local")
     assert f"{SSH} nuc gunzip | docker load" in calls
+
+
+def test_happy_path_the_host_runs_the_image_chosen_here(split: Split) -> None:
+    result = split.run(PIPELINE_STAGE="e2e", HCM_IMAGE="hcm-quality:next", FAKE_LABEL="abc")
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert f"{SSH} nuc bash -s -- hcm-ci 1-3/5 duration tier= hcm-quality:next e2e" in split.calls()
+    assert "export HCM_IMAGE=$5" in SCRIPT.read_text(encoding="utf-8")
 
 
 def test_bad_path_without_a_labelled_image_here_nothing_is_copied(split: Split) -> None:
@@ -380,7 +388,7 @@ def test_happy_path_a_busy_machine_hands_its_part_and_its_other_stages_to_the_la
     assert "[split] stage 'all': nothing here, 1-10/19 on w5090, 11-19/19 on nuc" in result.stdout
     calls = split.calls()
     assert not any(call.startswith("local ") for call in calls)
-    assert f"{SSH} w5090 bash -s -- hcm-ci 1-10/19 duration tier= e2e tour-matrix" in calls
+    assert f"{SSH} w5090 bash -s -- hcm-ci 1-10/19 duration tier= hcm-quality:local e2e tour-matrix" in calls
     assert f"{SSH} nuc bash -s -- hcm-ci 11-19/19 duration tier= static tests build e2e tour-matrix" in calls
 
 
@@ -400,7 +408,7 @@ def test_bad_path_a_host_whose_vm_stopped_mid_run_has_its_part_run_on_a_host_tha
     assert result.returncode == 0, result.stdout + result.stderr
     assert "[split] pc dropped out (exit 1, no finished part came back): its part (1-4/7) runs again" in result.stdout
     assert "[split] running the part of pc (1-4/7) on nuc" in result.stdout
-    assert split.calls().count(f"{SSH} nuc bash -s -- hcm-ci 1-4/7 duration tier= e2e") == 1
+    assert split.calls().count(f"{SSH} nuc bash -s -- hcm-ci 1-4/7 duration tier= hcm-quality:local e2e") == 1
     assert (split.root / "reports/split/nuc-for-pc/split-finished").exists()
     assert result.stdout.splitlines()[-1].startswith("[SUCCESS] stage 'e2e' passed")
 

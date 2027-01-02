@@ -219,9 +219,11 @@ admin_parts() {
 run_remote() {
 	local shard=$1
 	shift
-	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" "$shard" "$remote_admin" "tier=${E2E_TIER:-}" "$@" <<'REMOTE'
+	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" "$shard" "$remote_admin" "tier=${E2E_TIER:-}" "$image" "$@" <<'REMOTE'
 dir=$1 shard=$2 admin=$3 tier=${4#tier=}
-shift 4
+# The image chosen here (HCM_IMAGE), which ship_image copied: else the host builds its own default one (docs/LESSONS.md)
+export HCM_IMAGE=$5
+shift 5
 cd -- "$dir" || exit 2
 rm -f reports/split-finished
 rc=0
