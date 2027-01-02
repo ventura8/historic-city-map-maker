@@ -5956,4 +5956,6 @@ guard cuts a container to one CPU part way.
 ### 985. The split copied the chosen image but ran another one
 
 With `HCM_IMAGE=hcm-quality:next`, `scripts/ci/e2e-split.sh` copied that image to each host and then started the host without naming it, so the host built its
-own `hcm-quality:local`; w5090 has no buildx and its part failed after four seconds. The image's name now goes with the host's part.
+own `hcm-quality:local`; w5090 has no buildx and its part failed after four seconds. The image's name now goes with the host's part. Two more of its kind: the
+host's folder has no history, so the build there could not stamp its release (the commit goes along as `HCM_COMMIT`), and an argument with spaces arrives over
+ssh in pieces, so the image's label was never read and the image was copied every time.

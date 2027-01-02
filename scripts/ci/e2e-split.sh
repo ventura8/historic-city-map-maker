@@ -174,8 +174,9 @@ image_label() {
 		docker image inspect --format "$format" "$image" 2>/dev/null || true
 		return 0
 	fi
-	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$image" "$format" <<'REMOTE' || true
-docker image inspect --format "$2" "$1" 2>/dev/null
+	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$image" <<'REMOTE' || true
+# The format stays in the script: ssh joins its arguments, and one with spaces arrives in pieces (docs/LESSONS.md)
+docker image inspect --format '{{ index .Config.Labels "hcm.inputs" }}' "$1" 2>/dev/null
 exit 0
 REMOTE
 	return 0
@@ -217,13 +218,17 @@ admin_parts() {
 # The remote part: each Playwright stage with the remote's shard and admin part, every stage even after a failure. The
 # remote shell splits the arguments again, so E2E_TIER travels as `tier=<value>` (an empty value would vanish).
 run_remote() {
-	local shard=$1
+	local shard=$1 commit
 	shift
-	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" "$shard" "$remote_admin" "tier=${E2E_TIER:-}" "$image" "$@" <<'REMOTE'
+	commit=$(git -C "$root" rev-parse HEAD 2>/dev/null) || commit=
+	"${RSH[@]}" "${SSH_OPTIONS[@]}" "$host" bash -s -- "$dir" "$shard" "$remote_admin" "tier=${E2E_TIER:-}" "$image" "commit=$commit" "$@" <<'REMOTE'
 dir=$1 shard=$2 admin=$3 tier=${4#tier=}
 # The image chosen here (HCM_IMAGE), which ship_image copied: else the host builds its own default one (docs/LESSONS.md)
 export HCM_IMAGE=$5
-shift 5
+# The commit the build stamps its release with: the host's folder has the files, not this history
+commit=${6#commit=}
+[ -z "$commit" ] || export HCM_COMMIT=$commit
+shift 6
 cd -- "$dir" || exit 2
 rm -f reports/split-finished
 rc=0

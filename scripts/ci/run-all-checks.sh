@@ -8,7 +8,7 @@
 # image, then runs scripts/ci/in-container.sh inside it as the calling user, with the repository
 # mounted at the SAME absolute path (coverage report paths match Sonar's) and a throwaway HOME.
 # Variables forwarded by name only (`--env NAME`, never NAME=value, so no value is in argv): CI,
-# the commit ranges CI computes (GITLEAKS_LOG_OPTS, COMMIT_RANGE), E2E_SHARD, E2E_TIER and E2E_ADMIN_PART (the e2e run),
+# the commit ranges CI computes (GITLEAKS_LOG_OPTS, COMMIT_RANGE), HCM_COMMIT (the release stamp without a git history), E2E_SHARD, E2E_TIER and E2E_ADMIN_PART (the e2e run),
 # MAPBOX_PUBLIC_TOKEN (the site build's URL-restricted pk. token), HCM_PUBLIC_BUCKET (the public bucket whose manifest
 # the Bucharest site reads; unset, it bundles the seed snapshot), SONAR_TOKEN, the memory knobs of scripts/ci/parallel.py (HCM_MAX_PARALLEL, HCM_LOW_MEM, HCM_LINT_WORKERS,
 # HCM_E2E_WORKERS, VITEST_MAX_WORKERS, HCM_PYTEST_WORKERS) and PIPELINE_JOBS (how many gates run at
@@ -49,6 +49,7 @@ main() {
 		--env CI \
 		--env GITLEAKS_LOG_OPTS \
 		--env COMMIT_RANGE \
+		--env HCM_COMMIT \
 		--env E2E_SHARD \
 		--env E2E_TIER \
 		--env E2E_ADMIN_PART \
