@@ -220,6 +220,7 @@ export const bn: Messages = {
     'lightbox.label': 'সম্পূর্ণ আকারের ছবি',
     'lightbox.position': '{total}-এর মধ্যে {index}',
     'lightbox.navigation': 'ছবি নেভিগেশন',
+    'lightbox.loading': 'ছবি লোড হচ্ছে…',
     'lightbox.zoomIn': 'ছবি বড় করুন',
     'lightbox.zoomOut': 'ছবি ছোট করুন',
     'photo.versions': 'ছবির সংস্করণ',

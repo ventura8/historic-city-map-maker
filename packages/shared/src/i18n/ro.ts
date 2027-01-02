@@ -225,6 +225,7 @@ export const ro = {
     'lightbox.label': 'Fotografie mărită',
     'lightbox.position': '{index} din {total}',
     'lightbox.navigation': 'Navigare între fotografii',
+    'lightbox.loading': 'Se încarcă fotografia…',
     'lightbox.zoomIn': 'Mărește fotografia',
     'lightbox.zoomOut': 'Micșorează fotografia',
     'photo.versions': 'Versiunea fotografiei',

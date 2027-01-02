@@ -222,6 +222,7 @@ export const bg: Messages = {
     'lightbox.label': 'Снимка в пълен размер',
     'lightbox.position': '{index} от {total}',
     'lightbox.navigation': 'Навигация на снимките',
+    'lightbox.loading': 'Зареждане на снимката…',
     'lightbox.zoomIn': 'Увеличи снимката',
     'lightbox.zoomOut': 'Намали снимката',
     'photo.versions': 'Версия на снимката',

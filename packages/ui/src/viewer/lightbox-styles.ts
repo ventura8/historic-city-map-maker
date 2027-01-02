@@ -72,6 +72,23 @@ export const lightboxStyles = [
             user-select: none;
         }
 
+        .stage > * {
+            grid-area: 1 / 1;
+        }
+
+        /* Over the stage while the image is on its way, its presses left to the stage; a cached image shows before it would. */
+        hcm-loading-indicator {
+            z-index: 1;
+            pointer-events: none;
+            animation: hcm-wait 1ms 200ms backwards;
+        }
+
+        @keyframes hcm-wait {
+            from {
+                visibility: hidden;
+            }
+        }
+
         .error {
             display: flex;
             flex-direction: column;

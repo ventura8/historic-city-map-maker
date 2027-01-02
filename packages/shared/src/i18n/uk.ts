@@ -224,6 +224,7 @@ export const uk: Messages = {
     'lightbox.label': 'Фото в повному розмірі',
     'lightbox.position': '{index} з {total}',
     'lightbox.navigation': 'Перегляд фотографій',
+    'lightbox.loading': 'Завантаження фотографії…',
     'lightbox.zoomIn': 'Збільшити фотографію',
     'lightbox.zoomOut': 'Зменшити фотографію',
     'photo.versions': 'Версія фотографії',

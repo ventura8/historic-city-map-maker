@@ -26,7 +26,7 @@ export { trackRatio } from './timeline-pointer.js';
 /** The card's padding around the track: 44 px on either side lying, 24 px above and below standing (`timeline-styles.ts`). */
 const LYING_PADDING_PX = 88;
 const STANDING_PADDING_PX = 48;
-/** How wide the fade of an edge with more years beyond is: under its 48 px button. */
+/** Where the years are whole again at an edge with more beyond: past its 48 px button and the 8 px fade (`timeline-styles.ts`). */
 const FADE_PX = '56px';
 
 /** A change that may move the selected year away from the card's centre (opening from the pill too: lesson 722). */

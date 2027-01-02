@@ -44,13 +44,18 @@ export const dateMenuStyles = css`
         pointer-events: auto;
     }
 
+    /* Beside the sliders the dates keep room for their longest word (PAIR_COLUMN, date-menu-place.ts). */
+    .menu:has(+ .side) {
+        min-inline-size: 152px;
+    }
+
     .side {
         display: flex;
         flex: 0 1 240px;
         flex-direction: column;
         box-sizing: border-box;
 
-        /* The kit's slider needs about 150 px: the dates give way first on a narrow phone. */
+        /* The kit's slider needs about 150 px. */
         min-inline-size: 152px;
         max-block-size: inherit;
         padding: 8px 16px;
@@ -63,7 +68,7 @@ export const dateMenuStyles = css`
     }
 
     /*
-     * Too narrow for both side by side (beside a standing timeline on a 320 px phone): the sliders under the dates,
+     * Too narrow for both side by side (beside a standing timeline on a 320 or 360 px phone): the sliders under the dates,
      * as wide as the room, each column scrolling in its share of the height (the owner, 2026-11-24, §249).
      */
     .pair[data-stacked] {
@@ -94,10 +99,15 @@ export const dateMenuStyles = css`
         cursor: pointer;
     }
 
-    .item:hover,
+    /* A mouse gets the state layer alone: the ring is the keyboard's focus. */
+    .item:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+
+    /* The date under a sliding finger (touchAt) keeps the ring: the finger covers the layer, and lifting it picks that date. */
     .item:focus-visible,
     .item[data-armed] {
-        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
         outline: 2px solid var(--md-sys-color-secondary);
         outline-offset: -2px;
     }

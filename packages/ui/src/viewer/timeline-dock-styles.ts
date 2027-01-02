@@ -60,6 +60,11 @@ export const timelineDockStyles = css`
         box-shadow: var(--md-sys-elevation-level3, none);
     }
 
+    /* The sheet covers all but a corner of the menu button, so the button steps aside until it closes, as the pill does for the menu. */
+    .viewer:has(.opacity-sheet) .dock.menu {
+        visibility: hidden;
+    }
+
     .opacity-sliders {
         display: flex;
         flex-direction: column;

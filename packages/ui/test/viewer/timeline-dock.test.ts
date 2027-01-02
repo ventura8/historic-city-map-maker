@@ -278,6 +278,7 @@ describe('<hcm-map-viewer>: the year opacity sheet on a phone', () => {
         const sheet = part(mounted, '.opacity-sheet');
         expect(sheet.getAttribute('role')).toBe('dialog');
         expect(part(mounted, '.frame').inert).toBe(true);
+        expect(getComputedStyle(part(mounted, '.dock.menu')).visibility, 'no corner of the button past the sheet').toBe('hidden');
         const slider = part(mounted, '.opacity-sheet hcm-slider');
         slider.dispatchEvent(new CustomEvent('hcm-change', { detail: { value: 30 }, bubbles: true, composed: true }));
         expect(mounted.store.callsOf('setOverlayOpacity').at(-1)?.[1]).toBeCloseTo(0.3);

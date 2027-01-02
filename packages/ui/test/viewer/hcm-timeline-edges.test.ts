@@ -72,6 +72,16 @@ describe('<hcm-timeline> scroll hint', () => {
         expect(element.value, 'a page never selects a year').toBe(1924);
     });
 
+    it('badPath_noYearShowsUnderAnEdgeButton_theFadeEndsPastIt', async () => {
+        const element = await timeline({ value: 1954 });
+        const mask = getComputedStyle(shadowQuery(element, '.scroller')).maskImage;
+        // Transparent under the button's 48 px, whole 8 px past it, at both edges.
+        expect(mask).toContain('48px');
+        expect(mask).toMatch(/56px/);
+        const button = edges(element)[0]?.getBoundingClientRect();
+        expect(button?.width).toBe(48);
+    });
+
     it('happyPath_standingTheTopButtonNamesTodayAndTheBottomOneTheFirstYear', async () => {
         const element = await timeline({ value: 1954, orientation: 'vertical', locale: 'en' });
 

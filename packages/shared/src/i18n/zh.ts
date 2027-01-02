@@ -224,6 +224,7 @@ export const zh: Messages = {
     'lightbox.label': '原尺寸照片',
     'lightbox.position': '第{index}张，共{total}张',
     'lightbox.navigation': '照片浏览',
+    'lightbox.loading': '正在加载照片……',
     'lightbox.zoomIn': '放大照片',
     'lightbox.zoomOut': '缩小照片',
     'photo.versions': '照片版本',

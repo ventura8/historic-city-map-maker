@@ -160,14 +160,12 @@ function stateLayer(view: ViewerView, state: ViewerState, handlers: ViewerHandle
 }
 
 /**
- * The boot state: the kit's M3 Expressive loading indicator (a wait of a few seconds). A linear `hcm-progress` has no
- * width of its own and collapsed to nothing in this centred grid, so the screen showed only the static shimmer.
+ * The boot state: the kit's M3 Expressive loading indicator (a wait of a few seconds), the one sign of progress, and its words.
  */
 function skeleton(locale: ViewerLocale): TemplateResult {
     return html`<div class="status">
         <div class="skeleton" role="status">
             <hcm-loading-indicator .label=${translate(locale, 'viewer.loading')}></hcm-loading-indicator>
-            <div class="shimmer"></div>
             <p>${translate(locale, 'viewer.loading')}</p>
         </div>
     </div>`;
@@ -313,6 +311,7 @@ function photoSheet(view: ViewerView, ready: Ready, placement: Placement, handle
         .pois=${ready.manifest.pois ?? []}
         .canLocate=${ready.state.webgl}
         .years=${view.stops}
+        .year=${ready.state.year}
         .photoVersion=${ready.state.photoVersion}
         .backToList=${handlers.photoReturn?.fromList === true}
         ?inert=${placement.inert === true}

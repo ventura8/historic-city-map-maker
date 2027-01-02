@@ -229,6 +229,7 @@ export const de: Messages = {
     'lightbox.label': 'Foto in voller Größe',
     'lightbox.position': '{index} von {total}',
     'lightbox.navigation': 'Fotonavigation',
+    'lightbox.loading': 'Foto wird geladen …',
     'lightbox.zoomIn': 'Foto vergrößern',
     'lightbox.zoomOut': 'Foto verkleinern',
     'photo.versions': 'Fotoversion',

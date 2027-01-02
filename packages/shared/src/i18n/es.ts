@@ -225,6 +225,7 @@ export const es: Messages = {
     'lightbox.label': 'Foto a tamaño completo',
     'lightbox.position': '{index} de {total}',
     'lightbox.navigation': 'Navegación de fotos',
+    'lightbox.loading': 'Cargando la foto…',
     'lightbox.zoomIn': 'Ampliar la fotografía',
     'lightbox.zoomOut': 'Reducir la fotografía',
     'photo.versions': 'Versión de la fotografía',

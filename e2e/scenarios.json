@@ -2582,6 +2582,28 @@
             "notes": "Milestone M1."
         },
         {
+            "id": "S-V08-HAPPY-LOADING",
+            "behaviour": "V08",
+            "area": "viewer",
+            "path": "happy",
+            "title": "The lightbox shows a loading indicator until the full image has loaded",
+            "asserts": "the full image held -> a progress bar named \"Loading the photo…\" over the stage; the image let through -> it is gone",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "M3 Expressive, 2027-01-02. Tests: e2e/specs/viewer/photos.spec.ts; packages/ui/test/viewer/hcm-lightbox.test.ts; the tour's state lightbox-loading."
+        },
+        {
+            "id": "S-V08-BAD-LOADING-FAILED",
+            "behaviour": "V08",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A full image that fails after a wait leaves its error and no loading indicator",
+            "asserts": "the full image held, then answered 404 -> the indicator while it waits; then the error alone, no indicator",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "M3 Expressive, 2027-01-02. Tests: e2e/specs/viewer/photos.spec.ts; packages/ui/test/viewer/hcm-lightbox.test.ts; the tour's state lightbox-loading."
+        },
+        {
             "id": "S-V08-BAD-FOCUS-AT-LAST-PHOTO",
             "behaviour": "V08",
             "area": "viewer",
@@ -3147,11 +3169,11 @@
             "behaviour": "V13",
             "area": "viewer",
             "path": "happy",
-            "title": "On a 320 px phone the opacity sliders go under the dates, inside the window and clear of the timeline",
-            "asserts": "320 x 568, a year of two dates opened with Enter -> the date menu and its three sliders show, the sliders under the dates, both inside the window and clear of the standing timeline",
+            "title": "On a 320 and a 360 px phone the opacity sliders go under the dates, inside the window and clear of the timeline",
+            "asserts": "320 x 568 and 360 x 800, a year of two dates opened with Enter -> the date menu and its three sliders show, the sliders under the dates, both inside the window and clear of the standing timeline",
             "tier": "e2e-viewer",
             "status": "exists",
-            "notes": "The owner, 2026-11-24: \"Stack on very narrow phones\": the exception to never stacked (DECISIONS-for-review.md §249). pairStacks (date-menu-place.ts), hcm-date-menu.ts; tests: e2e/specs/viewer/date-menu-side.spec.ts, packages/ui/test/viewer/hcm-date-menu.test.ts; the tour's timeline states at c320."
+            "notes": "The owner, 2026-11-24: \"Stack on very narrow phones\": the exception to never stacked (DECISIONS-for-review.md §249). pairStacks (date-menu-place.ts), hcm-date-menu.ts; tests: e2e/specs/viewer/date-menu-side.spec.ts, packages/ui/test/viewer/hcm-date-menu.test.ts; the tour's timeline states at c320. 360 px since 2027-01-02 (V-02): side by side its words broke in the middle."
         },
         {
             "id": "S-V13-BAD-STACKED-WITH-ROOM",
@@ -3159,7 +3181,7 @@
             "area": "viewer",
             "path": "bad",
             "title": "A phone with room beside the timeline keeps the dates and the sliders side by side, never stacked",
-            "asserts": "360 x 800, a year of two dates opened with Enter -> the dates and the sliders in one row, no stacked pair",
+            "asserts": "412 x 915, a year of two dates opened with Enter -> the dates and the sliders in one row, no stacked pair",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "The owner, 2026-11-24: stacked only on very narrow phones (DECISIONS-for-review.md §249). Tests: e2e/specs/viewer/date-menu-side.spec.ts."
@@ -3379,7 +3401,7 @@
             "area": "viewer",
             "path": "bad",
             "title": "Reduced motion disables fly animations",
-            "asserts": "reduced motion -> show my location jumps to the visitor (at most 2 move events, no fly animation) and draws the blue dot, which never pulses; the loading skeleton does not shimmer; the generic layout checker passes after the jump",
+            "asserts": "reduced motion -> show my location jumps to the visitor (at most 2 move events, no fly animation) and draws the blue dot, which never pulses; the loading screen has one progress indicator, which pulses instead of turning; the generic layout checker passes after the jump",
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Milestone M1."
@@ -3867,6 +3889,17 @@
             "tier": "e2e-viewer",
             "status": "exists",
             "notes": "Milestone M1."
+        },
+        {
+            "id": "S-V18-BAD-CREDIT-DARK-THEME",
+            "behaviour": "V18",
+            "area": "viewer",
+            "path": "bad",
+            "title": "In the dark theme a layer's credit stays dark on Mapbox's light attribution",
+            "asserts": "a dark system at 1440 x 900 on a historical year -> the credit's text has the links' colour, at least 4.5:1 on the box's white",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "M3 Expressive, 2027-01-02 (V-08; the admin's map had it: CR-M3-47). Tests: e2e/specs/viewer/layers.spec.ts; packages/ui/test/viewer/viewer-attribution-colour.test.ts."
         },
         {
             "id": "S-V18-HAPPY-MODAL-STATES",

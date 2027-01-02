@@ -119,13 +119,14 @@ export const timelineStyles = [
             }
         }
 
+        /* Nothing of the years shows under an edge's 48 px button, whose own year they crossed; the fade is the 8 px past it. */
         :host([density='scroll']) .scroller {
             mask-image: linear-gradient(
                 var(--hcm-fade-to),
-                transparent,
+                transparent calc(var(--hcm-fade-start, 0%) - 8px),
                 CanvasText var(--hcm-fade-start, 0%),
                 CanvasText calc(100% - var(--hcm-fade-end, 0%)),
-                transparent
+                transparent calc(100% - var(--hcm-fade-end, 0%) + 8px)
             );
         }
 

@@ -169,6 +169,14 @@ export const viewerStyles = [
         }
 
         /*
+         * The attribution's box is light in every theme and Mapbox colours only its links: a layer's credit, plain text,
+         * inherited the dark scheme's light text (1.65:1). It takes the links' colour, as on the admin's map (CR-M3-47).
+         */
+        .mapboxgl-ctrl-attrib-inner {
+            color: rgb(0 0 0 / 75%);
+        }
+
+        /*
          * Mapbox's attribution is white in every theme: its toggle and links take a ring that is dark on white in both
          * schemes, the light scheme's primary (the dark scheme's inverse primary). The dark scheme's secondary, a light
          * tone, measured 1.71:1 on the collapsed attribution's toggle (the tour).
@@ -332,26 +340,6 @@ export const viewerStyles = [
             gap: 16px;
         }
 
-        .skeleton .shimmer {
-            inline-size: min(320px, 70cqi);
-            block-size: 12px;
-            border-radius: var(--md-sys-shape-corner-small);
-            background: linear-gradient(
-                90deg,
-                var(--md-sys-color-surface-container-high),
-                var(--md-sys-color-surface-container-highest),
-                var(--md-sys-color-surface-container-high)
-            );
-            background-size: 200% 100%;
-            animation: hcm-shimmer 1.4s var(--md-sys-motion-easing-standard) infinite;
-        }
-
-        @keyframes hcm-shimmer {
-            to {
-                background-position: -200% 0;
-            }
-        }
-
         /* Without WebGL the photo list scrolls under the menu button: its last row can scroll clear of it. */
         .fallback {
             display: flex;
@@ -360,12 +348,6 @@ export const viewerStyles = [
             inline-size: min(560px, 100%);
             align-self: start;
             padding-block-end: calc(var(--hcm-map-chrome) + var(--hcm-fab-size) + var(--hcm-dock-gap));
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .skeleton .shimmer {
-                animation: none;
-            }
         }
     `,
     dockStyles,

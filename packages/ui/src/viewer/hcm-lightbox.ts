@@ -5,7 +5,8 @@
  * zoomed, arrow keys and Esc. It takes focus when it opens and keeps Tab inside it (it is modal); `<hcm-map-viewer>`
  * returns focus to the opener when it closes. Stepping to the first or last photo disables the arrow that leads further:
  * if that arrow had the focus, the focus moves to the dialog, so Esc and the arrow keys keep working. A broken image shows
- * an error state and closing still works (S-V08-BAD-BROKEN-IMAGE). Zoom in and Zoom out (V60) are tonal icon buttons
+ * an error state and closing still works (S-V08-BAD-BROKEN-IMAGE); until the image has
+ * loaded the kit's loading indicator turns over the stage (S-V08-HAPPY-LOADING). Zoom in and Zoom out (V60) are tonal icon buttons
  * between the arrows: each multiplies or divides the scale by `KEY_ZOOM_STEP` around the centre, and at `MAX_SCALE` or
  * `MIN_SCALE` it is soft-disabled (it says so and keeps the focus). A double tap (or double click) zooms in at the tapped
  * point, and back out to the whole photo when it was zoomed (the Pixel 9 Pro review, P6). `photos` is the list it was opened
@@ -76,6 +77,7 @@ export class HcmLightbox extends LitElement {
         manifestUrl: { type: String, attribute: 'manifest-url' },
         zoom: { state: true },
         failed: { state: true },
+        loadedSrc: { state: true },
     };
 
     static override readonly styles = lightboxStyles;
@@ -90,6 +92,8 @@ export class HcmLightbox extends LitElement {
     declare manifestUrl: string;
     declare zoom: ZoomState;
     declare failed: boolean;
+    /** The address of the image that has loaded: another one in the stage is still on its way. */
+    declare loadedSrc: string;
 
     /** Active pointers on the image (two make a pinch). */
     readonly #pointers = new Map<number, Point>();
@@ -109,6 +113,7 @@ export class HcmLightbox extends LitElement {
         this.manifestUrl = '';
         this.zoom = ZOOM_RESET;
         this.failed = false;
+        this.loadedSrc = '';
     }
 
     protected override willUpdate(changed: PropertyValues<this>): void {
@@ -213,19 +218,28 @@ export class HcmLightbox extends LitElement {
         const image = viewImage(photo, view);
         const { scale, offset } = this.zoom;
         const transform = { transform: `scale(${String(scale)}) translate(${String(offset.x)}px, ${String(offset.y)}px)` };
+        const src = resolveAssetUrl(image.web, this.manifestUrl, document.baseURI) ?? '';
         const onError = (): void => {
             this.failed = true;
         };
+        const onLoad = (): void => {
+            this.loadedSrc = src;
+        };
         return html`<img
-            src=${resolveAssetUrl(image.web, this.manifestUrl, document.baseURI) ?? ''}
-            alt=${title}
-            width=${image.w}
-            height=${image.h}
-            draggable="false"
-            decoding="async"
-            ${cssProperties(transform)}
-            @error=${onError}
-        />`;
+                src=${src}
+                alt=${title}
+                width=${image.w}
+                height=${image.h}
+                draggable="false"
+                decoding="async"
+                ${cssProperties(transform)}
+                @load=${onLoad}
+                @error=${onError}
+            />${this.loadedSrc === src ? EMPTY : this.#loading()}`;
+    }
+
+    #loading(): TemplateResult {
+        return html`<hcm-loading-indicator contained .label=${translate(this.locale, 'lightbox.loading')}></hcm-loading-indicator>`;
     }
 
     #error(): TemplateResult {

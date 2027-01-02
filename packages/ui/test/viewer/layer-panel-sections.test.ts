@@ -68,6 +68,15 @@ describe('layer panel sections', () => {
         expect(toggle(element, 'layers').textContent).toContain('Historical layers');
     });
 
+    it('happyPath_theStateLayerReachesPastTheNameWhichStaysAtTheContentsEdge', async () => {
+        const element = await panel();
+        const header = toggle(element, 'layers');
+        const name = shadowQuery(element, '[data-section="layers"] .section-label').getBoundingClientRect();
+        const layer = header.getBoundingClientRect();
+        expect(name.left - layer.left).toBe(8);
+        expect(name.left).toBe(shadowQuery(element, '[data-section="layers"]').getBoundingClientRect().left);
+    });
+
     it('happyPath_headerButtonExpandsAndCollapses_andIsRemembered', async () => {
         const element = await panel();
         toggle(element, 'layers').click();

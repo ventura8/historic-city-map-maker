@@ -121,9 +121,12 @@ export const sectionStyles = css`
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        inline-size: 100%;
+
+        /* The state layer and the ring reach 8 px past the text, which starts where the panel's content does. */
+        inline-size: calc(100% + 16px);
         min-block-size: 48px;
-        padding-inline: 0 4px;
+        padding-inline: 8px 12px;
+        margin-inline: -8px;
         border: 0;
         border-radius: var(--md-sys-shape-corner-small);
         background: transparent;

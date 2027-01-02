@@ -228,6 +228,7 @@ export const ru: Messages = {
     'lightbox.label': 'Фото в полном размере',
     'lightbox.position': '{index} из {total}',
     'lightbox.navigation': 'Навигация по фотографиям',
+    'lightbox.loading': 'Загрузка фотографии…',
     'lightbox.zoomIn': 'Увеличить фотографию',
     'lightbox.zoomOut': 'Уменьшить фотографию',
     'photo.versions': 'Версия фотографии',

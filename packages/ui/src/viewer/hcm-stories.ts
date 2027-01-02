@@ -88,7 +88,17 @@ export class HcmStories extends LitElement {
             }
 
             figure {
-                margin: 0;
+                margin-block: var(--hcm-space-large);
+                margin-inline: 0;
+            }
+
+            /* The story's own gaps stand before its first block and after its last. */
+            .text > :first-child {
+                margin-block-start: 0;
+            }
+
+            .text > :last-child {
+                margin-block-end: 0;
             }
 
             figure img {

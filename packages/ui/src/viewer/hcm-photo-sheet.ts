@@ -106,6 +106,7 @@ export class HcmPhotoSheet extends LitElement {
         stories: { attribute: false },
         canLocate: { attribute: false },
         years: { attribute: false },
+        year: { attribute: false },
         photoVersion: { attribute: false },
         backToList: { attribute: false },
         imageFailed: { state: true },
@@ -188,6 +189,8 @@ export class HcmPhotoSheet extends LitElement {
     declare canLocate: boolean;
     /** The timeline's stops: with a map, the photo's date leads to the map of its layer years (`photoMapYears`). */
     declare years: readonly TimelineStop[];
+    /** The year the map shows (null: today): its button reads as pressed. */
+    declare year: TimelineStop;
     /** The version the visitor picked (null: the photo's default, `shownView`). */
     declare photoVersion: PhotoView | null;
     /** V75: the photo was opened from the list: Back returns to it (`hcm-photo-back`). */
@@ -216,6 +219,7 @@ export class HcmPhotoSheet extends LitElement {
         this.stories = [];
         this.canLocate = false;
         this.years = [];
+        this.year = null;
         this.photoVersion = null;
         this.backToList = false;
         this.imageFailed = false;
@@ -339,12 +343,14 @@ export class HcmPhotoSheet extends LitElement {
         return translate(this.locale, 'photo.mapOf', { year: String(year) });
     }
 
-    /** Shows the map at `year` with its layers; the photo stays open. */
+    /** Shows the map at `year` with its layers; the photo stays open. Pressed while the map shows that year, as a place's plans are. */
     #mapYear(year: number, text: string, label?: string): TemplateResult {
         const show = (): void => {
             this.dispatchEvent(new CustomEvent('hcm-year-change', { detail: { year } }));
         };
-        return html`<hcm-button variant=${label === undefined ? 'outlined' : 'text'} icon="map" .label=${label} @click=${show}
+        const shown = this.year === year;
+        const rest = label === undefined ? 'outlined' : 'text';
+        return html`<hcm-button variant=${shown ? 'tonal' : rest} icon="map" .label=${label} .pressed=${shown} @click=${show}
             >${text}</hcm-button
         >`;
     }

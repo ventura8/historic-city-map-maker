@@ -85,6 +85,7 @@ export const featuredStyles = css`
         flex: 1;
         gap: var(--hcm-space-small);
         align-items: center;
+        justify-content: space-between;
         min-inline-size: 0;
         min-block-size: 48px;
 
@@ -101,9 +102,9 @@ export const featuredStyles = css`
         cursor: pointer;
     }
 
-    /* Its ring is drawn inside the row: the group clips what reaches past its corners. */
+    /* Its whole ring is drawn inside the row, the 6 px one of a TV too: the group clips what reaches past its corners. */
     .featured-toggle:focus-visible {
-        outline-offset: var(--md-sys-state-focus-indicator-inner-offset);
+        outline-offset: calc(-1 * var(--hcm-focus-ring-width, 3px));
     }
 
     .featured-toggle > hcm-icon {

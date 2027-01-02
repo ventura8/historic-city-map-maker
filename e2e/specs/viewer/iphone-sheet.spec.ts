@@ -383,8 +383,9 @@ test(
         await expect(sheet).toBeHidden();
         await opener.tap();
         await expect(sheet).toBeVisible();
-        // Just under the dates, on the map: a fixed point fell inside the menu once it moved up (the search bar steps aside).
-        const box = await sheet.boundingBox();
+        // Just under the sliders, which go under the dates on this width, on the map: a fixed point fell inside the menu once it
+        // moved up (the search bar steps aside).
+        const box = await viewer(page).locator('hcm-date-menu .opacity-sliders').boundingBox();
         expect(box).not.toBeNull();
         await page.touchscreen.tap((box?.x ?? 0) + 24, (box?.y ?? 0) + (box?.height ?? 0) + 40);
         await expect(sheet).toBeHidden();

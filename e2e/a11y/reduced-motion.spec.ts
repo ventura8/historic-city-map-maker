@@ -9,7 +9,7 @@ import { BUCHAREST_MANIFEST, locateButton, openViewer, t, viewer } from '../supp
 
 /**
  * Reduced motion (behaviour V14, bad path; project `a11y-reduced-motion`, `prefers-reduced-motion: reduce`): the camera
- * jumps instead of flying to the visitor's blue dot (which never pulses), and the loading skeleton does not shimmer; the generic layout checker of the tour holds after
+ * jumps instead of flying to the visitor's blue dot (which never pulses), and the loading indicator does not turn; the generic layout checker of the tour holds after
  * the jump (without transitions every control is where it settles at once).
  */
 
@@ -48,7 +48,7 @@ test(
     },
 );
 
-test('With reduced motion the loading skeleton stands still', { tag: '@S-V14-BAD-REDUCED-MOTION' }, async ({ page, lang }) => {
+test('With reduced motion the loading indicator only pulses', { tag: '@S-V14-BAD-REDUCED-MOTION' }, async ({ page, lang }) => {
     const held: Route[] = [];
     await page.route(BUCHAREST_MANIFEST, (route) => {
         held.push(route);
@@ -56,9 +56,9 @@ test('With reduced motion the loading skeleton stands still', { tag: '@S-V14-BAD
     await page.goto(sitePath('bucharest', { lang }));
 
     await expect(page.getByRole('status').filter({ hasText: t(lang, 'viewer.loading') })).toBeVisible();
-    const shimmer = viewer(page).locator('.skeleton .shimmer');
-    await expect(shimmer).toBeAttached();
-    expect(await shimmer.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
+    const indicator = viewer(page).getByRole('progressbar');
+    await expect(indicator, 'one sign of progress').toHaveCount(1);
+    await expect(indicator).toHaveCSS('animation-name', 'pulse');
     await expect.poll(() => held.length).toBe(1);
     await held[0]?.fallback();
     await expect(viewer(page).locator('canvas.mapboxgl-canvas')).toBeVisible();

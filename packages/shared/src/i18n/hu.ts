@@ -224,6 +224,7 @@ export const hu: Messages = {
     'lightbox.label': 'Teljes méretű fénykép',
     'lightbox.position': '{index} / {total}',
     'lightbox.navigation': 'Fényképnavigáció',
+    'lightbox.loading': 'Fénykép betöltése…',
     'lightbox.zoomIn': 'Fénykép nagyítása',
     'lightbox.zoomOut': 'Fénykép kicsinyítése',
     'photo.versions': 'Fényképváltozat',

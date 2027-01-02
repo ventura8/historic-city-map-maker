@@ -226,6 +226,7 @@ export const ko: Messages = {
     'lightbox.label': '원본 크기 사진',
     'lightbox.position': '{index} / {total}',
     'lightbox.navigation': '사진 탐색',
+    'lightbox.loading': '사진을 불러오는 중…',
     'lightbox.zoomIn': '사진 확대',
     'lightbox.zoomOut': '사진 축소',
     'photo.versions': '사진 버전',

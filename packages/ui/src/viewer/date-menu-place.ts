@@ -14,12 +14,15 @@ const MIN_WIDTH = 112;
 export const MAX_WIDTH = 280;
 /** The widest the dates and the sliders side by side may be: a 280 px menu, the gap and the 280 px sliders. */
 export const PAIR_MAX_WIDTH = 2 * MAX_WIDTH + EDGE;
+/** The least width of each of the two side by side: the slider's, and a date's whole words beside its checkbox ("septembrie"). */
+const PAIR_COLUMN = 152;
 /**
- * The narrowest the dates and the sliders side by side can be: the menu's least 112 px, the gap and the sliders' least
- * 152 px (`hcm-date-menu.ts`). Where the room is narrower (beside a standing timeline on a 320 px phone: 228 px) the
- * sliders go under the dates (the owner, 2026-11-24: "Stack on very narrow phones"), DECISIONS-for-review.md §249.
+ * The narrowest the dates and the sliders side by side can be: two least columns and the gap (`date-menu-styles.ts`). Where the
+ * room is narrower (beside a standing timeline on a phone under 404 px: 268 px of room at 360) the sliders go under the dates
+ * (the owner, 2026-11-24: "Stack on very narrow phones"; DECISIONS-for-review.md §249). At the menu's own least 112 px a
+ * 360 px phone broke the words in the middle ("2 augus/t 1980").
  */
-const PAIR_MIN_WIDTH = MIN_WIDTH + EDGE + 152;
+const PAIR_MIN_WIDTH = PAIR_COLUMN + EDGE + PAIR_COLUMN;
 /** The fewest px of height the pair keeps above a lying timeline (a short window scrolls its columns). */
 const MIN_HEIGHT = 96;
 
@@ -60,7 +63,7 @@ export function pairHeight(anchor: Box, height: number, side: Side): number {
 
 /**
  * Whether the sliders go under the dates: the room `sideRoom` leaves, with the 8 px it keeps from the viewer's far edge, is
- * narrower than the pair side by side. A 360 px phone (268 px of room) keeps them side by side, a 320 px one (228) stacks.
+ * narrower than the pair side by side. A 412 px phone (320 px of room) keeps them side by side, a 360 px one (268) stacks.
  */
 export function pairStacks(room: number): boolean {
     return room + EDGE < PAIR_MIN_WIDTH;
