@@ -112,6 +112,7 @@ describe('<hcm-overlay-list>', () => {
         await expect.element(page.getByRole('slider', { name: 'Opacitate: Clădiri dispărute' })).toHaveAttribute('aria-valuetext', '55 %');
         expect(shadowPart(element, '[data-overlay="cladiri"] .value').textContent).toBe('55 %');
         expect(shadowPart(element, '[data-overlay="cladiri"] .swatch').style.getPropertyValue('--swatch')).toBe('#8B5E3C');
+        expect(shadowPart(element, '[data-overlay="cladiri"] .swatch').style.getPropertyValue('--swatch-ink')).toBe('#ffffff');
         expect(shadowPart(element, '[data-overlay="photos"] hcm-icon').getAttribute('name')).toBe('photo_library');
         expect(shadowPart(element, '[data-overlay="plan-1911"] hcm-icon').getAttribute('name')).toBe('map');
         expect(await axeViolations(element)).toEqual([]);

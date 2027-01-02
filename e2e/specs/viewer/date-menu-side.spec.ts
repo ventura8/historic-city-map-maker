@@ -7,7 +7,8 @@ import { callController, openViewer, serveManifest, t, viewer } from '../../supp
 
 /**
  * A year with several layers (the owner, 2026-11-22): its pill always shows the dates together with the opacity sliders,
- * and the sliders never cover the timeline. Since 2026-11-23 the two sit side by side in one row on every window, and the
+ * and the sliders never cover the timeline. Since 2026-11-23 the two sit side by side in one row, under each other on a phone
+ * too narrow for both (2026-11-24; 360 px too since 2027-01-02, whose words were broken), and the
  * sliders never show alone (a mouse on the pill showed the timeline's own card without the dates).
  */
 
@@ -46,7 +47,6 @@ for (const [width, height] of [
     [1024, 768],
     [768, 1024],
     [412, 915],
-    [360, 800],
     [800, 360],
 ] as const) {
     test(
@@ -113,29 +113,48 @@ function under(dates: { x: number; y: number; width: number; height: number }, s
     return !overlaps(dates, sliders) && sliders.y >= dates.y + dates.height - 0.5;
 }
 
-test(
-    'On a 320 px phone the opacity sliders go under the dates, inside the window and clear of the timeline',
-    { tag: '@S-V13-HAPPY-DATES-STACKED-NARROW' },
-    async ({ page, lang }) => {
-        // The owner, 2026-11-24: "Stack on very narrow phones": beside the standing timeline there is no room for both.
-        await restOnTheYear(page, lang, 320, 568);
-        const dates = await boxOrNull(page.getByRole('menu', { name: t(lang, 'timeline.dates', { year: '1980' }), exact: true }));
-        const sliders = await boxOrNull(viewer(page).locator('hcm-date-menu .side'));
-        expect(under(dates, sliders), 'the sliders under the dates').toBe(true);
-        for (const box of [dates, sliders]) {
-            expect(box.x >= 0 && box.x + box.width <= 320 && box.y >= 0 && box.y + box.height <= 568, 'inside the window').toBe(true);
-        }
-        const card = await boxOrNull(viewer(page).locator('hcm-timeline'));
-        expect(overlaps(sliders, card) || overlaps(dates, card), 'clear of the timeline').toBe(false);
-        await expect(viewer(page).locator('hcm-date-menu .opacity-sliders [role="slider"]')).toHaveCount(3);
-    },
-);
+/** The two cards, neither of which may be cut where the pair has room above or beside the map's buttons. */
+const CARDS = ['.menu', '.side'] as const;
+
+for (const [width, height, uncut] of [
+    // No room beside its buttons either: there the two cards scroll.
+    [320, 568, []],
+    [360, 800, CARDS],
+    [393, 659, CARDS],
+] as const) {
+    test(
+        `On a ${String(width)} px phone the opacity sliders go under the dates, inside the window and clear of the timeline`,
+        { tag: '@S-V13-HAPPY-DATES-STACKED-NARROW' },
+        async ({ page, lang }) => {
+            // The owner, 2026-11-24: "Stack on very narrow phones": beside the standing timeline there is no room for both.
+            await restOnTheYear(page, lang, width, height);
+            const dates = await boxOrNull(page.getByRole('menu', { name: t(lang, 'timeline.dates', { year: '1980' }), exact: true }));
+            const sliders = await boxOrNull(viewer(page).locator('hcm-date-menu .side'));
+            expect(under(dates, sliders), 'the sliders under the dates').toBe(true);
+            for (const box of [dates, sliders]) {
+                expect(box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= height, 'inside the window').toBe(
+                    true,
+                );
+            }
+            const card = await boxOrNull(viewer(page).locator('hcm-timeline'));
+            expect(overlaps(sliders, card) || overlaps(dates, card), 'clear of the timeline').toBe(false);
+            await expect(viewer(page).locator('hcm-date-menu .opacity-sliders [role="slider"]')).toHaveCount(3);
+            // Too tall to end above the map's buttons, the pair goes beside them: no date or slider is cut (393 x 659, 2027-01-02).
+            for (const part of uncut) {
+                const cut = await viewer(page)
+                    .locator(`hcm-date-menu ${part}`)
+                    .evaluate((element) => element.scrollHeight - element.clientHeight);
+                expect(cut, `${part}: px out of sight`).toBeLessThanOrEqual(0);
+            }
+        },
+    );
+}
 
 test(
     'A phone with room beside the timeline keeps the dates and the sliders side by side, never stacked',
     { tag: '@S-V13-BAD-STACKED-WITH-ROOM' },
     async ({ page, lang }) => {
-        await restOnTheYear(page, lang, 360, 800);
+        await restOnTheYear(page, lang, 412, 915);
         const dates = await boxOrNull(page.getByRole('menu', { name: t(lang, 'timeline.dates', { year: '1980' }), exact: true }));
         const sliders = await boxOrNull(viewer(page).locator('hcm-date-menu .side'));
         expect(sideBySide(dates, sliders), 'one row').toBe(true);

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
-import { dateMenuOrigin, pairHeight, sideRoom, stackedHeight } from '../../src/viewer/date-menu-place.js';
+import { besideControls, dateMenuOrigin, pairHeight, pairStacks, sideRoom, stackedHeight } from '../../src/viewer/date-menu-place.js';
 import { HCM_DATE_MENU_TAG, HcmDateMenu, defineHcmDateMenu } from '../../src/viewer/hcm-date-menu.js';
 import { recordEvents, shadowQuery, shadowQueryAll } from './doubles.js';
 
@@ -346,7 +346,7 @@ describe('<hcm-date-menu> on a very narrow phone (the owner, 2026-11-24)', () =>
     });
 
     it('happyPath_besideAStandingTimelineOnA320pxPhoneTheSlidersGoUnderTheDates', async () => {
-        // The owner, 2026-11-24: "Stack on very narrow phones": 228 px beside the timeline, under the 272 px of both side by side.
+        // The owner, 2026-11-24: "Stack on very narrow phones": 228 px beside the timeline, under the 312 px of both side by side.
         const element = await menu({ side: true, vertical: true, anchor: { x: 24, y: 120, width: 52, height: 40 } });
         element.parentElement?.style.setProperty('width', '320px');
         element.parentElement?.style.setProperty('height', '568px');
@@ -361,6 +361,61 @@ describe('<hcm-date-menu> on a very narrow phone (the owner, 2026-11-24)', () =>
         expect(shadowQuery(element, '.pair').hasAttribute('data-stacked')).toBe(true);
         expect(side.top, 'the sliders under the dates').toBeGreaterThanOrEqual(dates.bottom);
         expect(side.right).toBeLessThanOrEqual(host.right - 8 + 0.5);
+    });
+
+    it.each([
+        ['ltr', { x: 24, y: 60, width: 52, height: 40 }, 325],
+        ['rtl', { x: 317, y: 60, width: 52, height: 40 }, 20],
+    ] as const)('badPath_%s_onAShortWindowThePairGoesBesideTheMapsButtonsUncut', async (dir, anchor, x) => {
+        // 393 x 659: cut above the locate button, the second date was sliced and the third slider out of sight.
+        const controls = [297, 353, 409].map((y) => ({ x, y, width: 48, height: 48 }));
+        const element = await menu({ side: true, vertical: true, dir, avoid: () => controls });
+        element.parentElement?.style.setProperty('width', '393px');
+        element.parentElement?.style.setProperty('height', '659px');
+        const sliders = document.createElement('div');
+        sliders.style.cssText = 'height: 220px';
+        element.append(sliders);
+        element.anchor = anchor;
+        await element.updateComplete;
+        const host = element.getBoundingClientRect();
+        const pair = shadowQuery(element, '.pair').getBoundingClientRect();
+        for (const part of ['.menu', '.side'].map((name) => shadowQuery(element, name))) {
+            expect(part.scrollHeight, 'nothing cut').toBeLessThanOrEqual(part.clientHeight);
+        }
+        expect(pair.bottom - host.top, 'taller than the room above the buttons').toBeGreaterThan(297);
+        expect(dir === 'ltr' ? x - (pair.right - host.left) : pair.left - host.left - (x + 48)).toBeGreaterThanOrEqual(8 - 0.5);
+    });
+
+    it('edge_besideControlsNeedsAWholeColumnAndAControlOnTheFarSide', () => {
+        const pair = { left: 84, right: 360 };
+        const at = (x: number) => [{ x, y: 300, width: 48, height: 48 }];
+        expect(besideControls(pair, at(325), 'end')).toBe(233);
+        expect(besideControls(pair, at(200), 'end')).toBeNull();
+        expect(besideControls(pair, [...at(325), ...at(200)], 'end'), 'two columns of buttons').toBeNull();
+        expect(besideControls(pair, at(20), 'end'), 'on the near side').toBeNull();
+        expect(besideControls(pair, [], 'end')).toBeNull();
+        expect(besideControls({ left: 8, right: 309 }, at(20), 'start')).toBe(233);
+    });
+
+    it('happyPath_onA360pxPhoneTheyStackTooAndNoWordIsBroken', async () => {
+        // Side by side the dates had 112 px there: "2 augus/t 1980".
+        expect([pairStacks(sideRoom({ x: 16, y: 80, width: 68, height: 40 }, 360, 'end', 568))]).toEqual([true]);
+        expect([pairStacks(sideRoom({ x: 16, y: 80, width: 68, height: 40 }, 412, 'end', 568))]).toEqual([false]);
+        const items = [{ id: 'a', date: '14 septembrie 1980', label: 'Fotografie' }];
+        for (const width of [360, 412]) {
+            const element = await menu({ items, side: true, vertical: true, anchor: { x: 24, y: 120, width: 52, height: 40 } });
+            element.parentElement?.style.setProperty('width', `${String(width)}px`);
+            element.parentElement?.style.setProperty('height', '800px');
+            element.anchor = { x: 24, y: 121, width: 52, height: 40 };
+            await element.updateComplete;
+            const word = document.createRange();
+            const text = [...shadowQuery(element, '.date').childNodes].find((node) => node.textContent?.includes('septembrie') === true);
+            word.setStart(text as Node, 3);
+            word.setEnd(text as Node, 13);
+            expect(word.toString()).toBe('septembrie');
+            expect(word.getClientRects(), `one line at ${String(width)} px`).toHaveLength(1);
+            element.remove();
+        }
     });
 
     it('badPath_whereBothFitBesideItTheyStaySideBySide', async () => {

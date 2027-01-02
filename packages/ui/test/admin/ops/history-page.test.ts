@@ -96,6 +96,7 @@ describe('<hcm-history-page>', () => {
         deep(element, '.pane .actions hcm-button').click();
         await updated(element);
         deep(deep(element, 'hcm-confirm-dialog'), '.confirm').click();
+        await updated(element);
 
         expect(history.named('select')).toEqual(['select "1760690000000-title"']);
         expect(history.named('revert')[0]).toContain('"entryId":"1760700000000-pub"');

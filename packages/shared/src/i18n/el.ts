@@ -222,6 +222,7 @@ export const el: Messages = {
     'lightbox.label': 'Φωτογραφία σε πλήρες μέγεθος',
     'lightbox.position': '{index} από {total}',
     'lightbox.navigation': 'Πλοήγηση φωτογραφιών',
+    'lightbox.loading': 'Φόρτωση φωτογραφίας…',
     'lightbox.zoomIn': 'Μεγέθυνση φωτογραφίας',
     'lightbox.zoomOut': 'Σμίκρυνση φωτογραφίας',
     'photo.versions': 'Έκδοση φωτογραφίας',

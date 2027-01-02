@@ -146,9 +146,16 @@ export class HcmMapMenu extends LitElement {
                 line-height: var(--md-sys-typescale-body-small-line-height);
             }
 
-            .item:hover,
+            .item:hover {
+                background: color-mix(in srgb, currentcolor calc(var(--md-sys-state-hover-state-layer-opacity) * 100%), transparent);
+            }
+
+            .item:active {
+                background: color-mix(in srgb, currentcolor calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%), transparent);
+            }
+
             .item:focus-visible {
-                background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+                background: color-mix(in srgb, currentcolor calc(var(--md-sys-state-focus-state-layer-opacity) * 100%), transparent);
                 outline: var(--hcm-focus-ring-width, 2px) solid var(--md-sys-color-secondary);
                 outline-offset: -2px;
             }

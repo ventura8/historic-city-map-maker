@@ -42,13 +42,50 @@ export class HcmDialog extends LitElement {
                 box-shadow: var(--md-sys-elevation-level3);
             }
 
+            dialog::backdrop {
+                background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+            }
+
+            /*
+             * It rises 24 px into place while it and its scrim fade in, and fades out faster, out of the pointer's way. A move, never
+             * a scale: what measures itself as it opens (a map) would read the smaller size.
+             */
+            dialog,
+            dialog::backdrop {
+                opacity: 0;
+                transition:
+                    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing),
+                    overlay var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing) allow-discrete,
+                    display var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing) allow-discrete;
+            }
+
+            dialog:not([open]),
+            dialog:not([open])::backdrop {
+                pointer-events: none;
+            }
+
             dialog[open] {
                 display: flex;
                 flex-direction: column;
+                opacity: 1;
+                transition:
+                    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects-easing),
+                    transform var(--md-sys-motion-spring-default-spatial-duration) var(--md-sys-motion-spring-default-spatial-easing);
             }
 
-            dialog::backdrop {
-                background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+            dialog[open]::backdrop {
+                opacity: 1;
+            }
+
+            @starting-style {
+                dialog[open] {
+                    opacity: 0;
+                    transform: translateY(24px);
+                }
+
+                dialog[open]::backdrop {
+                    opacity: 0;
+                }
             }
 
             :host([fullscreen]) dialog {
@@ -63,7 +100,8 @@ export class HcmDialog extends LitElement {
                 display: flex;
                 gap: 8px;
                 align-items: center;
-                padding: 16px 12px 8px 24px;
+                padding-block: 16px 8px;
+                padding-inline: 24px 12px;
             }
 
             h2 {

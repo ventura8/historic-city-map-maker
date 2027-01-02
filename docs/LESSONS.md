@@ -5866,3 +5866,10 @@ Some programs cut a page into a background and pieces, each in a form of its own
 scan", and only the background was written. Generated test files never had this shape; an owner's own file did. Try a new reader on real files, and compare a page
 with a pypdfium2 render: one file for every page says nothing about whether the page is whole.
 Pin: `S-P20-HAPPY-PDF-PIECES`.
+
+### 970. A mask that fades to the left hid a standing timeline in right-to-left languages
+
+One rule turned the scroll fade for `:dir(rtl)` whatever the orientation, so a phone's 68 px wide card was masked across its width. The old soft fade
+hid the mistake; a mask that is fully transparent under the edge buttons left an empty card. The rule: a style that depends on the direction names the
+orientation too, and a change to the timeline is looked at in Arabic and in French, whose "Aujourd'hui" is wider than a 48 px button.
+Pin: `S-V04-BAD-SCROLL-HINT-LANGUAGES`, `hcm-timeline-edges.test.ts`.

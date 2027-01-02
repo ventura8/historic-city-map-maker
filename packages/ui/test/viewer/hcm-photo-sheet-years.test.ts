@@ -82,6 +82,23 @@ describe('<hcm-photo-sheet>: the map of the photo’s year', () => {
         expect(events.map((event) => event.detail)).toEqual([{ year: 1966 }, { year: 1977 }]);
     });
 
+    it('happyPath_theButtonOfTheYearOnTheMapIsPressed_badPathTheOtherYearIsNot', async () => {
+        const near = await sheet({ photo: photo('mihai-voda-1978', { year: 1970, yearEnd: 1971 }), year: 1966 });
+        const chips = shadowQueryAll(near, 'hcm-button[icon="map"]') as (HTMLElement & { pressed?: boolean })[];
+        expect(chips.map((chip) => [chip.textContent.trim(), chip.pressed, chip.getAttribute('variant')])).toEqual([
+            ['Harta din 1977', false, 'outlined'],
+            ['Harta din 1966', true, 'tonal'],
+        ]);
+        near.year = null;
+        await near.updateComplete;
+        expect(chips.map((chip) => chip.pressed)).toEqual([false, false]);
+        near.remove();
+
+        const match = await sheet({ photo: photo('uranus-1984', { year: 1977 }), year: 1977 });
+        const [date] = shadowQueryAll(match, 'hcm-button[icon="map"]') as (HTMLElement & { pressed?: boolean })[];
+        expect([date?.pressed, date?.getAttribute('variant')]).toEqual([true, 'tonal']);
+    });
+
     it('badPath_noButtonFarFromEveryLayerOrWithoutAMap', async () => {
         const far = await sheet({ photo: photo('mihai-voda-1978', { year: 1930, yearEnd: 1931 }) });
         expect(shadowQueryAll(far, 'hcm-button[icon="map"]')).toHaveLength(0);

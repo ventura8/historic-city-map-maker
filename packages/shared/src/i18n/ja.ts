@@ -227,6 +227,7 @@ export const ja: Messages = {
     'lightbox.label': '拡大写真',
     'lightbox.position': '{index} / {total}',
     'lightbox.navigation': '写真の切り替え',
+    'lightbox.loading': '写真を読み込んでいます…',
     'lightbox.zoomIn': '写真を拡大',
     'lightbox.zoomOut': '写真を縮小',
     'photo.versions': '写真のバージョン',

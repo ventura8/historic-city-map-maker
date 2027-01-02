@@ -219,6 +219,7 @@ export const ur: Messages = {
     'lightbox.label': 'مکمل سائز کی تصویر',
     'lightbox.position': '{total} میں سے {index}',
     'lightbox.navigation': 'تصاویر کی نیویگیشن',
+    'lightbox.loading': 'تصویر لوڈ ہو رہی ہے…',
     'lightbox.zoomIn': 'تصویر بڑی کریں',
     'lightbox.zoomOut': 'تصویر چھوٹی کریں',
     'photo.versions': 'تصویر کا ورژن',

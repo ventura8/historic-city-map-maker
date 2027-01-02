@@ -60,12 +60,21 @@ describe('layer panel sections', () => {
         expect(order).toEqual(['pinned', 'places', 'layers', 'aerial']);
         for (const id of ['pinned', 'places', 'layers', 'aerial']) {
             expect(toggle(element, id).getAttribute('aria-expanded')).toBe('false');
-            expect(body(element, id).matches('hcm-card[variant="outlined"]')).toBe(true);
+            expect(body(element, id).closest('hcm-card'), 'the rows are surfaces of their own, in no card').toBeNull();
             expect(body(element, id).hidden).toBe(true);
         }
         expect(toggle(element, 'aerial').textContent).toContain('Aerial and satellite photos');
         expect(toggle(element, 'layers').getAttribute('aria-controls')).toBe('section-layers');
         expect(toggle(element, 'layers').textContent).toContain('Historical layers');
+    });
+
+    it('happyPath_theStateLayerReachesPastTheNameWhichStaysAtTheContentsEdge', async () => {
+        const element = await panel();
+        const header = toggle(element, 'layers');
+        const name = shadowQuery(element, '[data-section="layers"] .section-label').getBoundingClientRect();
+        const layer = header.getBoundingClientRect();
+        expect(name.left - layer.left).toBe(8);
+        expect(name.left).toBe(shadowQuery(element, '[data-section="layers"]').getBoundingClientRect().left);
     });
 
     it('happyPath_headerButtonExpandsAndCollapses_andIsRemembered', async () => {

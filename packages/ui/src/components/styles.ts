@@ -89,6 +89,17 @@ export const stateLayer = css`
     }
 `;
 
+/**
+ * The corner morph of a control (pressed, selected): the fast spatial spring's time, so reduced motion makes it instant, on an
+ * effects curve, which never overshoots: an overshooting radius draws sharp corners for a few frames (lesson 741). Both ends are
+ * real lengths, `calc(var(--hcm-control-size, 40px) / 2)` for a pill, never the 9999 px of `corner-full`: from there the radius
+ * stays above half the height for most of the time and nothing seems to move; beside a small corner on the same side it also
+ * shrinks that one to nothing, since CSS scales all the radii of a box together.
+ */
+export const cornerMorph = css`
+    transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-default-effects-easing);
+`;
+
 /** Text for screen readers only (live regions, extra labels). */
 export const visuallyHidden = css`
     .visually-hidden {

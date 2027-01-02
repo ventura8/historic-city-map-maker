@@ -8,6 +8,7 @@ import { defineHcmIcon } from './icon.js';
 import { defineOnce, emit, fillTemplate } from './internal.js';
 import { scrollRowToTop } from './scroll-to-row.js';
 import { defineHcmSlider } from './slider.js';
+import { inkOn } from '../theme/contrast.js';
 import { baseStyles, typeStyles, visuallyHidden } from './styles.js';
 import { defineHcmSwitch } from './switch.js';
 
@@ -117,19 +118,34 @@ export class HcmOverlayList extends LitElement {
             ul {
                 display: flex;
                 flex-direction: column;
+                gap: 2px;
                 padding: 0;
                 margin: 0;
                 list-style: none;
             }
 
+            /* M3 Expressive's segmented list (viewer/shared-styles.ts, rowStyles): large corners outside, small ones between rows. */
             li {
                 display: grid;
-                grid-template-columns: auto minmax(0, 1fr) auto;
+                grid-template-columns: 32px minmax(0, 1fr) auto;
                 gap: 0 8px;
                 align-items: center;
+                padding-inline: 16px;
+                border-radius: var(--md-sys-shape-corner-extra-small);
+                background: var(--hcm-row-color, var(--md-sys-color-surface-container-high));
 
                 /* A row of 48 px each for the switch and the slider: their 48 px targets never overlap (M3's touch target). */
                 grid-auto-rows: minmax(48px, auto);
+            }
+
+            li:first-child {
+                border-start-start-radius: var(--md-sys-shape-corner-large);
+                border-start-end-radius: var(--md-sys-shape-corner-large);
+            }
+
+            li:last-child {
+                border-end-start-radius: var(--md-sys-shape-corner-large);
+                border-end-end-radius: var(--md-sys-shape-corner-large);
             }
 
             .swatch {
@@ -145,12 +161,15 @@ export class HcmOverlayList extends LitElement {
             }
 
             .swatch.colored {
-                color: var(--md-sys-color-surface);
+                color: var(--swatch-ink);
             }
 
             .name {
                 min-width: 0;
                 overflow-wrap: anywhere;
+
+                /* Two lines fit the row's 48 px as they are; a name that wraps keeps off the row's edge. */
+                padding-block: 4px;
             }
 
             .name.dated {
@@ -195,7 +214,6 @@ export class HcmOverlayList extends LitElement {
 
             /* A row the timeline's year just turned on (\`reveal\`): a short primary tint that fades out. */
             li.revealed {
-                border-radius: var(--md-sys-shape-corner-medium);
                 animation: hcm-revealed 1.6s ease-out;
             }
 
@@ -392,7 +410,11 @@ export class HcmOverlayList extends LitElement {
 
     private renderSwatch(item: OverlayListItem): TemplateResult {
         const classes = item.color === undefined ? 'swatch' : 'swatch colored';
-        return html`<span class=${classes} ${cssProperties({ '--swatch': item.color })} aria-hidden="true">
+        return html`<span
+            class=${classes}
+            ${cssProperties({ '--swatch': item.color, '--swatch-ink': inkOn(item.color) })}
+            aria-hidden="true"
+        >
             <hcm-icon name=${item.icon ?? defaultIcon(item.kind)}></hcm-icon>
         </span>`;
     }

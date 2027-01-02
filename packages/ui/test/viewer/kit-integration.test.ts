@@ -263,6 +263,7 @@ describe("<hcm-map-viewer> floating controls with the real kit (the user's repor
         expect(element.shadowRoot?.elementFromPoint(x, y)?.localName).toBe('hcm-timeline');
         // The visual audit at 768 px: the last item, wider than the FAB, lay over the timeline's thumb; it ends above it.
         const items = [...(partOf(element, 'hcm-fab-menu').shadowRoot?.querySelectorAll('[role^="menuitem"]') ?? [])];
+        await Promise.all(items.flatMap((item) => item.getAnimations()).map((entering) => entering.finished));
         const lowest = Math.max(...items.map((item) => item.getBoundingClientRect().bottom));
         expect(items.length).toBeGreaterThan(0);
         expect(timeline.top - lowest).toBeGreaterThanOrEqual(TARGET_GAP_PX);

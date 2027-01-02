@@ -170,6 +170,45 @@ describe('<hcm-lightbox>', () => {
     });
 });
 
+describe('<hcm-lightbox> while the image loads', () => {
+    beforeAll(() => {
+        defineKitDoubles();
+        defineHcmLightbox();
+    });
+
+    afterEach(() => {
+        document.body.replaceChildren();
+    });
+
+    const waiting = (element: HcmLightbox): string | undefined =>
+        element.shadowRoot?.querySelector<HTMLElement & { label: string }>('hcm-loading-indicator')?.label;
+
+    it('happyPath_theIndicatorShowsUntilTheImageHasLoadedAndAgainForTheNextPhoto', async () => {
+        const element = await lightbox();
+        element.loadedSrc = '';
+        await element.updateComplete;
+        expect(waiting(element)).toBe('Se încarcă fotografia…');
+
+        shadowQuery(element, 'img').dispatchEvent(new Event('load'));
+        await element.updateComplete;
+        expect(waiting(element)).toBeUndefined();
+
+        element.photoId = 'mihai-voda-1978';
+        await element.updateComplete;
+        expect(waiting(element)).toBe('Se încarcă fotografia…');
+    });
+
+    it('badPath_aBrokenImageLeavesTheErrorAlone', async () => {
+        const element = await lightbox();
+        element.loadedSrc = '';
+        shadowQuery(element, 'img').dispatchEvent(new Event('error'));
+        await element.updateComplete;
+
+        expect(waiting(element)).toBeUndefined();
+        expect(shadowQuery(element, '[role="alert"]').textContent).toContain('Imaginea nu s-a putut încărca.');
+    });
+});
+
 describe('<hcm-lightbox> double tap', () => {
     beforeAll(() => {
         defineKitDoubles();

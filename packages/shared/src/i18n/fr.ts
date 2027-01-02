@@ -233,6 +233,7 @@ export const fr: Messages = {
     'lightbox.label': 'Photo en grand format',
     'lightbox.position': '{index} sur {total}',
     'lightbox.navigation': 'Navigation entre les photos',
+    'lightbox.loading': 'Chargement de la photo…',
     'lightbox.zoomIn': 'Agrandir la photo',
     'lightbox.zoomOut': 'Réduire la photo',
     'photo.versions': 'Version de la photo',

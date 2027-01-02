@@ -76,6 +76,45 @@ test(
     },
 );
 
+/** The years' mask, and how wide each edge's button is beside the part of the card its fade hides (px). */
+async function fadeOf(page: Page): Promise<{ readonly mask: string; readonly end: number; readonly button: number }> {
+    return viewer(page)
+        .locator('hcm-timeline')
+        .evaluate((element) => {
+            const scroller = element.shadowRoot?.querySelector<HTMLElement>('.scroller');
+            const button = element.shadowRoot?.querySelector<HTMLElement>('.edge-end');
+            const end = Number.parseFloat(scroller?.style.getPropertyValue('--hcm-fade-end') ?? '');
+            return { mask: scroller ? getComputedStyle(scroller).maskImage : '', end, button: button?.offsetWidth ?? Number.NaN };
+        });
+}
+
+test(
+    "A long word for today never lies over a year, and a right-to-left phone's years all show",
+    { tag: '@S-V04-BAD-SCROLL-HINT-LANGUAGES' },
+    async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await serveManifest(page, manifestOf());
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await openViewer(page, { lang: 'fr', hash: `${OBOR_VIEW}&layers=e2e-1954` });
+        await expect(viewer(page).locator('hcm-timeline .edge-end')).toContainText(t('fr', 'timeline.present'));
+        // The years are hidden under the whole of the button, and fade in over the 8 px past it.
+        await expect
+            .poll(async () => {
+                const fade = await fadeOf(page);
+                return fade.end - fade.button;
+            })
+            .toBe(8);
+        expect((await fadeOf(page)).button, '"Aujourd’hui" is wider than 48 px').toBeGreaterThan(48);
+
+        await page.setViewportSize({ width: 360, height: 800 });
+        await openViewer(page, { lang: 'ar', hash: `${OBOR_VIEW}&layers=e2e-1954` });
+        await openTimelineCard(page);
+        // Across the card ("to left") the fade hid every year and the pill.
+        expect((await fadeOf(page)).mask).toContain('linear-gradient');
+        expect((await fadeOf(page)).mask).not.toContain('to left');
+    },
+);
+
 test(
     'A timeline whose years fit, or that rests as its pill, shows no scroll buttons',
     { tag: '@S-V04-BAD-SCROLL-HINT-FITS' },

@@ -38,6 +38,9 @@ export const timelineStyles = [
             /* What centres a stop or the thumb on its place: right to left, inline-start is the right edge. */
             --hcm-x: -50%;
 
+            /* The way a lying card's fade runs; a standing one fades to the bottom in every language ("to left" hid its years). */
+            --hcm-lying-fade: to right;
+
             /* The year chip is placed against the card (timeline-tip.ts). */
             position: relative;
             display: block;
@@ -51,6 +54,7 @@ export const timelineStyles = [
 
         :host(:dir(rtl)) {
             --hcm-x: 50%;
+            --hcm-lying-fade: to left;
         }
 
         /*
@@ -63,7 +67,7 @@ export const timelineStyles = [
         }
 
         .scroller {
-            --hcm-fade-to: to right;
+            --hcm-fade-to: var(--hcm-lying-fade);
 
             box-sizing: border-box;
             padding-block: 8px 28px;
@@ -119,18 +123,15 @@ export const timelineStyles = [
             }
         }
 
+        /* Nothing of the years shows under an edge's button, as wide as its word (timeline-scroll.ts); the fade is the 8 px past it. */
         :host([density='scroll']) .scroller {
             mask-image: linear-gradient(
                 var(--hcm-fade-to),
-                transparent,
+                transparent calc(var(--hcm-fade-start, 0%) - 8px),
                 CanvasText var(--hcm-fade-start, 0%),
                 CanvasText calc(100% - var(--hcm-fade-end, 0%)),
-                transparent
+                transparent calc(100% - var(--hcm-fade-end, 0%) + 8px)
             );
-        }
-
-        :host([density='scroll']:dir(rtl)) .scroller {
-            --hcm-fade-to: to left;
         }
 
         /* No margin, padding or marker: the stops are placed on the track, the list only holds them. */

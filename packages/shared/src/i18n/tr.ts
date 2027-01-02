@@ -224,6 +224,7 @@ export const tr: Messages = {
     'lightbox.label': 'Tam boyutlu fotoğraf',
     'lightbox.position': '{index} / {total}',
     'lightbox.navigation': 'Fotoğraflar arasında gezinme',
+    'lightbox.loading': 'Fotoğraf yükleniyor…',
     'lightbox.zoomIn': 'Fotoğrafı yakınlaştır',
     'lightbox.zoomOut': 'Fotoğrafı uzaklaştır',
     'photo.versions': 'Fotoğraf sürümü',

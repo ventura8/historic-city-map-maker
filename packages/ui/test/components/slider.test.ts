@@ -274,3 +274,21 @@ describe('fractionAt', () => {
         expect([fractionAt(0, rect), fractionAt(900, rect), fractionAt(5, new DOMRect(0, 0, 10, 48))]).toEqual([0, 1, 0]);
     });
 });
+
+describe('<hcm-slider> held', () => {
+    afterEach(cleanup);
+
+    it('happyPath_theHandleNarrowsWhileItIsDraggedOnly', async () => {
+        const element = await slider();
+        const handle = shadowPart(element, '.handle');
+        pointer(shadowPart(element, '.track'), 'pointerdown', trackX(element, 0.4));
+        await element.updateComplete;
+        expect(handle.hasAttribute('data-dragged')).toBe(true);
+        await expect.poll(() => getComputedStyle(handle).width).toBe('2px');
+        pointer(document, 'pointerup', trackX(element, 0.4));
+        await element.updateComplete;
+        expect(handle.hasAttribute('data-dragged')).toBe(false);
+        handle.blur();
+        await expect.poll(() => getComputedStyle(handle).width).toBe('4px');
+    });
+});

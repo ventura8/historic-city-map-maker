@@ -52,6 +52,9 @@ export class HcmPhotosControl extends LitElement {
 
                 /* The row is at least 48 px: the switch's and the chevron's targets stay their own (docs/LESSONS.md 618). */
                 min-block-size: 48px;
+                padding-inline: 16px;
+                border-radius: var(--md-sys-shape-corner-large);
+                background: var(--md-sys-color-surface-container-high);
                 -webkit-touch-callout: none;
                 user-select: none;
             }
@@ -61,7 +64,7 @@ export class HcmPhotosControl extends LitElement {
              * (layer-panel-styles.ts): as one block, taller than the sheet's list when open, the control kept its first
              * line half under the heading.
              */
-            .row,
+            .row > *,
             .popover > * {
                 animation: hcm-under-header linear both;
                 animation-timeline: view(block var(--hcm-sticky-inset, 0) 0);

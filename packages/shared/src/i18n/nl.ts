@@ -224,6 +224,7 @@ export const nl: Messages = {
     'lightbox.label': 'Foto op volledige grootte',
     'lightbox.position': '{index} van {total}',
     'lightbox.navigation': 'Fotonavigatie',
+    'lightbox.loading': 'Foto laden…',
     'lightbox.zoomIn': 'Inzoomen op de foto',
     'lightbox.zoomOut': 'Uitzoomen op de foto',
     'photo.versions': 'Fotoversie',

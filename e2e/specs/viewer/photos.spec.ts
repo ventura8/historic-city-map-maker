@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page, Route } from '@playwright/test';
 import type { Locale } from '@hcm/shared';
 
 import { siteManifestData, type Json } from '../../fixtures/manifest.js';
@@ -298,6 +298,8 @@ async function pinchOut(page: Page, target: Locator): Promise<void> {
     await cdp.detach();
 }
 
+/** The photo's full-size image, which only the lightbox asks for. */
+const FULL_IMAGE = `**/data/media/${LONE}/web.webp`;
 const LIGHTBOX_INDEX = PHOTOS.findIndex((candidate) => candidate.id === LONE);
 
 test(
@@ -483,11 +485,46 @@ test(
     },
 );
 
+test('The lightbox shows a loading indicator until the full image has loaded', { tag: '@S-V08-HAPPY-LOADING' }, async ({ page, lang }) => {
+    const held: Route[] = [];
+    await page.route(FULL_IMAGE, (route) => {
+        held.push(route);
+    });
+    await openViewer(page, { lang, hash: `${LONE_VIEW}&photo=${LONE}` });
+    await page.getByRole('button', { name: t(lang, 'photo.openLightbox') }).click();
+    const loading = page.getByRole('dialog', { name: t(lang, 'lightbox.label') }).getByRole('progressbar');
+
+    await expect(loading).toBeVisible();
+    await expect(loading).toHaveAccessibleName(t(lang, 'lightbox.loading'));
+    await held[0]?.fallback();
+    await expect(loading).toHaveCount(0);
+});
+
+test(
+    'A full image that fails after a wait leaves its error and no loading indicator',
+    { tag: '@S-V08-BAD-LOADING-FAILED' },
+    async ({ page, lang, consoleErrors }) => {
+        const held: Route[] = [];
+        await page.route(FULL_IMAGE, (route) => {
+            held.push(route);
+        });
+        await openViewer(page, { lang, hash: `${LONE_VIEW}&photo=${LONE}` });
+        await page.getByRole('button', { name: t(lang, 'photo.openLightbox') }).click();
+        const lightbox = page.getByRole('dialog', { name: t(lang, 'lightbox.label') });
+        await expect(lightbox.getByRole('progressbar')).toBeVisible();
+
+        await held[0]?.fulfill({ status: 404, body: 'gone' });
+        await expect(lightbox.getByRole('alert')).toContainText(t(lang, 'error.photoImage'));
+        await expect(lightbox.getByRole('progressbar')).toHaveCount(0);
+        expect(consoleErrors.take()).toEqual([expect.stringContaining('404')]);
+    },
+);
+
 test(
     'A broken full image shows an error state and the lightbox still closes',
     { tag: '@S-V08-BAD-BROKEN-IMAGE' },
     async ({ page, lang, consoleErrors }) => {
-        await page.route(`**/data/media/${LONE}/web.webp`, (route) => route.fulfill({ status: 404, body: 'gone' }));
+        await page.route(FULL_IMAGE, (route) => route.fulfill({ status: 404, body: 'gone' }));
         await openViewer(page, { lang, hash: `${LONE_VIEW}&photo=${LONE}` });
         const opener = page.getByRole('button', { name: t(lang, 'photo.openLightbox') });
         await opener.click();

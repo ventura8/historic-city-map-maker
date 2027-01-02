@@ -86,7 +86,7 @@ export const timelineExtraStyles = css`
 
         /* In the bar, not over it (the owner, 2026-11-16): the arrow on the pills' line (its centre 32 px down the card,
            as the pill's and the rail's), the year on the labels' line below, on the card's own colour. */
-        padding: 10px 2px 0;
+        padding: 10px 6px 0;
         border: none;
         border-radius: var(--md-sys-shape-corner-medium, 12px);
         background: transparent;

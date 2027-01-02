@@ -10,6 +10,7 @@ import {
     E2E_XYZ_LAYER,
     type Rgb,
 } from '../../fixtures/world.js';
+import { composite, contrastRatio, parseColour } from '../../support/colour.js';
 import { colourDistance, expectColourAt, mapFacts, mapFraction, probeArea } from '../../support/map.js';
 import { sitePath } from '../../support/site.js';
 import { expect, test } from '../../support/test.js';
@@ -201,6 +202,27 @@ test(
         await expect(page.getByText(t(lang, 'layers.attribution', { attribution: credit }), { exact: true })).toHaveCount(1);
         // The English words nowhere on the Romanian map; in English once in the panel and once in Mapbox's line.
         await expect(page.getByText(t('en', 'layers.attribution.usgs'))).toHaveCount({ ro: 0, en: 2 }[lang]);
+    },
+);
+
+test(
+    "In the dark theme a layer's credit stays dark on Mapbox's light attribution",
+    { tag: '@S-V18-BAD-CREDIT-DARK-THEME' },
+    async ({ page, lang }) => {
+        // Mapbox colours only its links: the credit's plain text inherited the dark scheme's light text, 1.65:1 over the map.
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.emulateMedia({ colorScheme: 'dark' });
+        await openViewer(page, { lang, hash: `${EMPTY_VIEW}&layers=${E2E_TILESET_LAYER.id}` });
+        const credit = viewer(page).locator('.mapboxgl-ctrl-attrib-inner');
+        await expect(credit).toBeVisible();
+
+        const colour = parseColour(await credit.evaluate((element) => getComputedStyle(element).color)) ?? [255, 255, 255, 1];
+        const white = [255, 255, 255, 1] as const;
+        expect(contrastRatio(composite(colour, white), white), 'on the box of half white').toBeGreaterThanOrEqual(4.5);
+        await expect(credit.getByRole('link').first()).toHaveCSS(
+            'color',
+            await credit.evaluate((element) => getComputedStyle(element).color),
+        );
     },
 );
 

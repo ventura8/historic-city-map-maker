@@ -50,6 +50,7 @@ export class HcmSlider extends LitElement {
         label: { type: String },
         valueText: { type: String, attribute: 'value-text' },
         disabled: { type: Boolean, reflect: true },
+        dragged: { state: true },
     };
 
     static override readonly styles = [
@@ -75,7 +76,7 @@ export class HcmSlider extends LitElement {
                 --used: calc(var(--fraction) * (100% - 16px));
             }
 
-            /* M3 Expressive's thin (XS) track: 4 px, centred in the 48 px target (the owner, 2026-11-22: "thin controls"). */
+            /* M3 Expressive's thin (XS) track: 4 px, centred in the 48 px target (the owner, 2026-11-22: "thin controls"), its corners half its height. */
             .active,
             .inactive {
                 position: absolute;
@@ -86,19 +87,13 @@ export class HcmSlider extends LitElement {
             .active {
                 inset-inline-start: 0;
                 width: var(--used);
-                border-start-start-radius: var(--md-sys-shape-corner-full);
-                border-end-start-radius: var(--md-sys-shape-corner-full);
-                border-start-end-radius: 2px;
-                border-end-end-radius: 2px;
+                border-radius: 2px;
                 background: var(--md-sys-color-primary);
             }
 
             .inactive {
                 inset-inline: calc(var(--used) + 8px) 0;
-                border-start-start-radius: 2px;
-                border-end-start-radius: 2px;
-                border-start-end-radius: var(--md-sys-shape-corner-full);
-                border-end-end-radius: var(--md-sys-shape-corner-full);
+                border-radius: 2px;
                 background: var(--md-sys-color-secondary-container);
             }
 
@@ -121,8 +116,13 @@ export class HcmSlider extends LitElement {
                 background: var(--md-sys-color-primary);
                 background-clip: content-box;
                 outline-offset: 2px;
+                transition:
+                    width var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing),
+                    padding-inline var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
             }
 
+            /* M3 Expressive: the handle narrows while it is held, by the keyboard's focus or by a drag. */
+            .handle[data-dragged],
             .handle:focus-visible {
                 width: 2px;
                 padding-inline: 11px;
@@ -153,6 +153,8 @@ export class HcmSlider extends LitElement {
     declare label: string;
     declare valueText: string;
     declare disabled: boolean;
+    /** A mouse, a pen or a finger holds the handle. */
+    declare dragged: boolean;
 
     /** The value at the last `hcm-change` (or the last value the app set): a release fires only when it differs. */
     private committed = 0;
@@ -171,6 +173,7 @@ export class HcmSlider extends LitElement {
         this.label = '';
         this.valueText = '';
         this.disabled = false;
+        this.dragged = false;
     }
 
     override disconnectedCallback(): void {
@@ -196,6 +199,7 @@ export class HcmSlider extends LitElement {
             <span class="inactive"></span>
             <span
                 class="handle touch-target"
+                ?data-dragged=${this.dragged}
                 part="handle"
                 role="slider"
                 tabindex=${this.disabled ? '-1' : '0'}
@@ -269,6 +273,7 @@ export class HcmSlider extends LitElement {
         this.pending = null;
         this.focus();
         this.interacting = true;
+        this.dragged = true;
         this.moveTo(clientX);
     }
 
@@ -311,6 +316,7 @@ export class HcmSlider extends LitElement {
 
     private stopDrag(): void {
         this.pending = null;
+        this.dragged = false;
         const doc = this.ownerDocument;
         doc.removeEventListener('pointermove', this.onPointerMove);
         doc.removeEventListener('pointerup', this.onPointerUp);

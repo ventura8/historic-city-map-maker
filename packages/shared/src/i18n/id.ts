@@ -222,6 +222,7 @@ export const id: Messages = {
     'lightbox.label': 'Foto ukuran penuh',
     'lightbox.position': '{index} dari {total}',
     'lightbox.navigation': 'Navigasi foto',
+    'lightbox.loading': 'Memuat foto…',
     'lightbox.zoomIn': 'Perbesar foto',
     'lightbox.zoomOut': 'Perkecil foto',
     'photo.versions': 'Versi foto',

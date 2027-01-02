@@ -225,6 +225,48 @@ findings fixed earlier (M3E-02, 03, 05 to 10, and the springs and weights of M3E
 - **Type:** page, pane and section titles take the emphasized weights. **Surfaces:** cards, alerts, banners and the snackbar have large corners.
 - **Menus:** `hcm-menu` names its implicit anchor (`position-anchor: auto`), so the overflow menus open at their button (lesson 939).
 
+## Status, 2027-01-02: the kit's second pass
+
+A second look at rendered pictures of every kit element, light and dark. Fixed at the shared level, so the map and the admin both have it:
+
+- **Corner morph:** buttons, icon buttons and connected segments rest on half their height, not on `corner-full`, and change with
+  `cornerMorph` (`packages/ui/src/components/styles.ts`), which never overshoots. From 9999 px a button stayed a pill, flashed square corners and
+  only then rounded; the 8 px inner corners of the end segments, and the slider's track ends, were drawn square.
+- **Disabled:** checked boxes and radios, filled and tonal icon buttons and chips take the 12 % container and 38 % content. The icon
+  button's container is opaque, so a zoom button at its limit and the lightbox's arrows stay visible on a map and on the black scrim.
+- **State layers:** the switch, the check box and the radio have a 40 px disc for hover and press; `hcm-menu` and the map's menu have a pressed
+  layer, and the map's menu draws its ring for the keyboard only.
+- **Motion:** the dialog with its scrim and `hcm-menu` enter and leave, the snackbar enters, the FAB menu's items fan out nearest first. The
+  slider's handle narrows while it is dragged. Reduced motion keeps only the short fades.
+- **Layers:** its sections are segmented lists like the map's other lists, with no outlined card; every row's text starts at the same edge, with
+  or without sub-groups.
+- **Category icons** are white or black by contrast with the category's own colour (`inkOn`, `packages/ui/src/theme/contrast.ts`).
+- **Labels:** a long label grows its button; the list filter's label, padding and focus ring are the fields'.
+- **Right to left:** the headers of the sheet and the dialog mirror.
+- **Not added (M3E-11, part 2):** a standard button group and a split button. No screen has a control that needs one: the editors' toolbars
+  wrap independent buttons, and a second action sits in the overflow menu. An element nobody uses would only cost the bundle; add one with the
+  first toolbar that needs it.
+
+## Status, 2027-01-02: the public map's second pass
+
+Ten findings from a review of rendered pictures (V-02 to V-16), at 360 x 800 and 1440 x 900, light and dark:
+
+- **A year's dates beside its sliders (V-02):** each of the two keeps 152 px, so a 360 px phone stacks them as a 320 px one did
+  (`pairStacks`, `packages/ui/src/viewer/date-menu-place.ts`). From 404 px they stay side by side. Too tall to end above the map's
+  buttons (393 x 659), the stacked pair goes beside them (`besideControls`).
+- **The timeline's edges (V-03):** nothing of the years shows under an edge button, 48 px or as wide as a long word for today
+  ("Aujourd'hui"); they fade in over the 8 px past it, along the card in right-to-left languages too.
+- **The full-size photo (V-05):** the contained loading indicator turns over the scrim until the image has loaded, after a 200 ms wait.
+- **Credits (V-08):** a layer's credit on Mapbox's light box takes the links' dark colour in every theme, as in the admin.
+- **Layers' headers (V-10):** the state layer reaches 8 px past the name, which keeps its edge; the chevron is at the row's end. The Featured
+  sites row had its padding from the kit's pass; its chevron moved, and its ring fits inside the row at the 10-foot width too.
+- **Hover (V-12):** a date under the mouse has the 8 % layer alone. The date under a sliding finger keeps its ring: the finger hides the layer.
+  The map's menu was already right.
+- **The phone's opacity sheet (V-13):** the menu button steps aside while it is open.
+- **The loading screen (V-14):** one progress indicator; the shimmer bar is gone.
+- **A photo's map years (V-15):** the button of the year on the map is filled and `aria-pressed`.
+- **A story's pictures (V-16):** 16 px above and below, none before a story's first block.
+
 ## 3. Sources
 
 1. [Material Design 3 — Expressive Overview & Motion Physics (`m3.material.io`)](https://m3.material.io/styles/motion/overview/how-it-works)

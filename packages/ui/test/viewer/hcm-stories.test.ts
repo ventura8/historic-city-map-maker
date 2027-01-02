@@ -94,6 +94,15 @@ describe('<hcm-stories> @S-V50-HAPPY-OPEN', () => {
         ]);
     });
 
+    it('happyPath_aFigureStandsOffTheTextAround_badPathNoSpaceAboveAFirstOne', async () => {
+        const body = { ro: '![x](photo:uranus-1984)\n\nText.\n\n![y](photo:uranus-1984)\n\nText.' };
+        const element = await mount({ stories: [{ ...OLDER, body }], storyId: OLDER.id });
+        element.style.setProperty('--hcm-space-large', '16px');
+        const [first, second] = shadowQueryAll(element, 'figure').map((figure) => getComputedStyle(figure));
+        expect([first?.marginBlockStart, first?.marginBlockEnd]).toEqual(['0px', '16px']);
+        expect([second?.marginBlockStart, second?.marginBlockEnd, second?.marginInlineStart]).toEqual(['16px', '16px', '0px']);
+    });
+
     it('happyPath_aStoryIsFoundFromItsPhotoAndItsPlace', async () => {
         const manifest = testManifest();
         const [photo] = manifest.photos;

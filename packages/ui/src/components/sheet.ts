@@ -210,7 +210,8 @@ export class HcmSheet extends LitElement {
                 display: flex;
                 gap: 8px;
                 align-items: center;
-                padding: 8px 8px 8px 24px;
+                padding-block: 8px;
+                padding-inline: 24px 8px;
             }
 
             /* Below the 48 px handle the header needs no space of its own above it. */

@@ -110,6 +110,9 @@ export const subgroupStyles = css`
         place-items: center;
         inline-size: 48px;
         block-size: 48px;
+
+        /* 48 px over the 32 px column, 8 px past it on either side, so every row's text starts at the same edge. */
+        margin-inline: -8px;
         padding: 0;
         border: 0;
         border-radius: var(--md-sys-shape-corner-full);
@@ -129,11 +132,13 @@ export const subgroupStyles = css`
         display: none;
     }
 
-    .subgroup {
+    .subgroups > .subgroup {
         display: flex;
         align-items: center;
         justify-content: space-between;
         min-block-size: 48px;
+        padding: 0;
+        background: none;
     }
 
     .subgroup > span {

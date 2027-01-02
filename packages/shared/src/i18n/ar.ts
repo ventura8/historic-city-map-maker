@@ -222,6 +222,7 @@ export const ar: Messages = {
     'lightbox.label': 'الصورة بالحجم الكامل',
     'lightbox.position': '{index} من {total}',
     'lightbox.navigation': 'التنقل بين الصور',
+    'lightbox.loading': 'جارٍ تحميل الصورة…',
     'lightbox.zoomIn': 'تكبير الصورة',
     'lightbox.zoomOut': 'تصغير الصورة',
     'photo.versions': 'نسخة الصورة',

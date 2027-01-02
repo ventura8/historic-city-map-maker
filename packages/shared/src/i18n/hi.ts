@@ -220,6 +220,7 @@ export const hi: Messages = {
     'lightbox.label': 'पूरे आकार की तस्वीर',
     'lightbox.position': '{total} में से {index}',
     'lightbox.navigation': 'फ़ोटो नेविगेशन',
+    'lightbox.loading': 'फ़ोटो लोड हो रहा है…',
     'lightbox.zoomIn': 'फ़ोटो बड़ा करें',
     'lightbox.zoomOut': 'फ़ोटो छोटा करें',
     'photo.versions': 'फ़ोटो का संस्करण',

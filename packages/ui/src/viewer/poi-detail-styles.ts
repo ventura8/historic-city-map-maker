@@ -1,6 +1,8 @@
 /** Styles of `<hcm-poi-detail>`: the category, the facts, the plans and the pictures of a place (M3 Expressive shapes and type). */
 import { css } from 'lit';
 
+import { cornerMorph } from '../components/styles.js';
+
 export const poiDetailStyles = css`
     :host {
         display: block;
@@ -68,7 +70,7 @@ export const poiDetailStyles = css`
         block-size: 40px;
         border-radius: var(--md-sys-shape-corner-full);
         background: var(--hcm-poi-color, var(--md-sys-color-primary));
-        color: var(--md-sys-color-on-primary);
+        color: var(--hcm-poi-ink, var(--md-sys-color-on-primary));
     }
 
     .thumbs {
@@ -122,27 +124,20 @@ export const poiDetailStyles = css`
         cursor: pointer;
     }
 
-    /* A plan on the map is the chosen one of the list: the selected pair of colours and a full corner. */
+    /* A plan on the map is the chosen one of the list: the selected pair of colours and a pill's corner (half of its 56 px). */
     .maps button[aria-pressed='true'] {
-        border-radius: var(--md-sys-shape-corner-full);
+        border-radius: var(--md-sys-shape-corner-extra-large);
         background: var(--md-sys-color-secondary);
         color: var(--md-sys-color-on-secondary);
     }
 
     .maps button,
     .thumbs button {
-        transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
+        ${cornerMorph}
     }
 
     .thumbs button:active {
         border-radius: var(--md-sys-shape-corner-small);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .maps button,
-        .thumbs button {
-            transition: none;
-        }
     }
 
     .maps img {

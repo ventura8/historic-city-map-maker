@@ -25,6 +25,7 @@ import { dateMenuStyles } from './date-menu-styles.js';
 import { EMPTY } from './empty.js';
 import { clearOf } from './date-menu-clear.js';
 import {
+    besideControls,
     dateMenuOrigin,
     MAX_WIDTH,
     PAIR_MAX_WIDTH,
@@ -47,25 +48,53 @@ const LEGAL_STRIP = 42;
 
 type Box = DatesOpenDetail['anchor'];
 
+/** What the pair is placed by: the year, the controls to keep clear of, the viewer (px from its corner) and the side. */
+interface Spot {
+    readonly anchor: Box;
+    readonly avoided: readonly Box[];
+    readonly host: DOMRect;
+    readonly side: Side;
+}
+
+/** The pair's columns and top, as placed. */
+interface Placed {
+    readonly left: number;
+    readonly right: number;
+    readonly top: number;
+}
+
 /** The properties that move or resize the menu or its sliders. */
 /** Whether the sliders go under the dates: only with sliders, in a room too narrow for both side by side (§249). */
 function stacks(side: boolean, room: number): boolean {
     return side && pairStacks(room);
 }
 
-/** A stacked pair is tall: it ends above the map's buttons under it rather than over them (its columns scroll). */
-function fitStacked(
-    pair: HTMLElement,
-    at: { readonly left: number; readonly right: number; readonly top: number },
-    avoided: readonly Box[],
-): void {
-    if (!pair.hasAttribute('data-stacked')) {
-        return;
-    }
-    const height = stackedHeight(at, avoided);
-    if (height !== null && height < pair.offsetHeight) {
+/**
+ * A stacked pair is tall: it ends above the map's buttons under it rather than over them (its columns scroll). Whether it
+ * had to be cut for that.
+ */
+function fitStacked(pair: HTMLElement, at: Placed, avoided: readonly Box[]): boolean {
+    const height = pair.hasAttribute('data-stacked') ? stackedHeight(at, avoided) : null;
+    const cut = height !== null && height < pair.offsetHeight;
+    if (cut) {
         pair.style.setProperty('max-block-size', `${String(height)}px`);
     }
+    return cut;
+}
+
+/** Puts the pair, at most `room` wide, beside the year of `spot`. */
+function put(pair: HTMLElement, spot: Spot, room: number): Placed {
+    const { anchor, avoided, host, side } = spot;
+    pair.style.setProperty('max-inline-size', `${String(room)}px`);
+    pair.style.setProperty('max-block-size', `${String(pairHeight(anchor, host.height, side))}px`);
+    // Measured at the corner: an absolute box shrinks to the room past its left (a box placed right measured narrow).
+    pair.style.setProperty('left', '0px');
+    const size = { width: pair.offsetWidth, height: pair.offsetHeight };
+    const wanted = { ...dateMenuOrigin(anchor, size, host, side), ...size };
+    const origin = clearOf(wanted, [anchor, ...avoided], host, { foot: LEGAL_STRIP, axis: side === 'above' ? 'x' : 'y' });
+    pair.style.setProperty('left', `${String(origin.x)}px`);
+    pair.style.setProperty('top', `${String(origin.y)}px`);
+    return { left: origin.x, right: origin.x + size.width, top: origin.y };
 }
 
 const PLACING: readonly (keyof HcmDateMenu)[] = ['anchor', 'side', 'items', 'vertical'];
@@ -250,16 +279,13 @@ export class HcmDateMenu extends LitElement implements DateRowView {
         const widest = this.side ? PAIR_MAX_WIDTH : MAX_WIDTH;
         const room = sideRoom(anchor, host.width, side, widest);
         pair.toggleAttribute('data-stacked', stacks(this.side, room));
-        pair.style.setProperty('max-inline-size', `${String(room)}px`);
-        pair.style.setProperty('max-block-size', `${String(pairHeight(anchor, host.height, side))}px`);
-        // Measured at the corner: an absolute box shrinks to the room past its left (a box placed right measured narrow).
-        pair.style.setProperty('left', '0px');
-        const size = { width: pair.offsetWidth, height: pair.offsetHeight };
-        const wanted = { ...dateMenuOrigin(anchor, size, host, side), ...size };
-        const origin = clearOf(wanted, [anchor, ...avoided], host, { foot: LEGAL_STRIP, axis: side === 'above' ? 'x' : 'y' });
-        pair.style.setProperty('left', `${String(origin.x)}px`);
-        pair.style.setProperty('top', `${String(origin.y)}px`);
-        fitStacked(pair, { left: origin.x, right: origin.x + size.width, top: origin.y }, avoided);
+        const spot = { anchor, avoided, host, side };
+        const placed = put(pair, spot, room);
+        // Cut above the map's buttons, the pair goes beside them instead, narrower and as tall as it needs.
+        const beside = fitStacked(pair, placed, avoided) ? besideControls(placed, avoided, side) : null;
+        if (beside !== null) {
+            fitStacked(pair, put(pair, spot, beside), avoided);
+        }
     }
 
     #side(): Side {

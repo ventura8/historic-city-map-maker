@@ -221,6 +221,7 @@ export const vi: Messages = {
     'lightbox.label': 'Ảnh kích thước đầy đủ',
     'lightbox.position': '{index} / {total}',
     'lightbox.navigation': 'Điều hướng ảnh',
+    'lightbox.loading': 'Đang tải ảnh…',
     'lightbox.zoomIn': 'Phóng to ảnh',
     'lightbox.zoomOut': 'Thu nhỏ ảnh',
     'photo.versions': 'Phiên bản ảnh',

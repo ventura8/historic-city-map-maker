@@ -6,7 +6,7 @@
  */
 import { css } from 'lit';
 
-import { focusRing } from '../components/styles.js';
+import { cornerMorph, focusRing } from '../components/styles.js';
 
 export const baseStyles = css`
     :host {
@@ -197,7 +197,8 @@ export const rowStyles = css`
         border-radius: var(--md-sys-shape-corner-extra-small);
         background: var(--hcm-row-color, var(--md-sys-color-surface-container-high));
         overflow-wrap: anywhere;
-        transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
+
+        ${cornerMorph}
     }
 
     .rows > li:first-child {
@@ -297,11 +298,5 @@ export const rowStyles = css`
         color: var(--md-sys-color-on-surface-variant);
         font-size: var(--md-sys-typescale-body-medium-size);
         line-height: var(--md-sys-typescale-body-medium-line-height);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .rows > li {
-            transition: none;
-        }
     }
 `;

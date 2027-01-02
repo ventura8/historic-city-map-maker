@@ -28,6 +28,7 @@ import { MAP_MENU_JOURNEY, MAP_MENU_STATES } from './map-menu-states.js';
 import { PHOTO_SOURCE_JOURNEY, PHOTO_SOURCE_STATES } from './photo-source-states.js';
 import { SETTINGS_STATES, SHORT_LANDSCAPE_JOURNEY, THEME_MENU_JOURNEY } from './settings-states.js';
 import { UPDATE_JOURNEY, UPDATE_STATES } from './update-states.js';
+import { LIGHTBOX_STATES } from './lightbox-states.js';
 import { hasBottomSheets, scrollToEnd, toDetent } from './sheets.js';
 import { notFound, withoutWebGl } from './faults.js';
 import { OPS_STATES } from '../admin/specs/ops/states.js';
@@ -230,14 +231,7 @@ const VIEWER_STATES = {
         enter: ({ page, lang }) => toDetent(page, lang, 'full'),
         exists: hasBottomSheets,
     },
-    lightbox: {
-        title: 'The lightbox over everything, the map and its credits included',
-        enter: async ({ page, lang }) => {
-            await page.getByRole('button', { name: t(lang, 'photo.openLightbox') }).click();
-            await expect(page.getByRole('dialog', { name: t(lang, 'lightbox.label') })).toBeVisible();
-        },
-        escape: ({ lang }) => ({ opener: t(lang, 'photo.openLightbox') }),
-    },
+    ...LIGHTBOX_STATES,
     'photo-list': {
         title: 'The list of every photo, from the menu',
         enter: async ({ page, lang }) => {
@@ -419,7 +413,17 @@ const VIEWER_JOURNEYS: readonly Journey[] = [
         title: 'A photo at every height, shown on the map, its lightbox, and the photo list',
         id: 'photo',
         boot: ({ page, lang }) => openViewer(page, { lang, hash: `18/44.42955/26.09560&photo=${PHOTO}` }),
-        states: ['photo', 'photo-map-year', 'photo-located', 'photo-peek', 'photo-full', 'lightbox', 'photo-list', 'photo-from-list'],
+        states: [
+            'photo',
+            'photo-map-year',
+            'photo-located',
+            'photo-peek',
+            'photo-full',
+            'lightbox-loading',
+            'lightbox',
+            'photo-list',
+            'photo-from-list',
+        ],
     },
     {
         title: 'A point of interest at every height, and About from top to end',

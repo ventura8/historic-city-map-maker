@@ -5,7 +5,7 @@
  * another; a page towards an edge. A centring asked for while the card has no size waits until it has one (lesson
  * 722: the bar opened on today, the year set while the card was a pill or not laid out yet).
  */
-import { clearOfPill, crowdedLabels, edgesBeyond, pageTowards, sameSet, type Edge, type Edges } from './timeline-edges.js';
+import { clearOfPill, crowdedLabels, EDGE_PX, edgesBeyond, pageTowards, sameSet, type Edge, type Edges } from './timeline-edges.js';
 import { YEAR_GAP_PX, type TimelineDensity } from './timeline-model.js';
 
 /** What the controller reads and writes on the timeline. */
@@ -25,6 +25,9 @@ export interface ScrollView {
 
 /** How long after a year is chosen the bar keeps it in view: the date menu and the opacity card open in that time. */
 const KEEP_MS = 1500;
+/** How far past an edge's button the years fade in (`timeline-styles.ts`). */
+const FADE_PX = 8;
+const EDGES = ['start', 'end'] as const;
 
 export class TimelineScroll {
     readonly #view: ScrollView;
@@ -141,10 +144,39 @@ export class TimelineScroll {
         }
     }
 
+    /** How much of the card each edge's button covers along the timeline (px), as last measured: a long "today" is wider. */
+    readonly #covers = { start: EDGE_PX, end: EDGE_PX };
+    /** The buttons already measured once, whose words the page's font, arriving later, may have widened. */
+    readonly #seenEdges = new WeakSet<HTMLElement>();
+
+    /** After a render: the years fade past each edge's button, whatever the width of its word. */
+    sizeFades(): void {
+        for (const edge of EDGES) {
+            this.#measureEdge(edge);
+            const faded = this.#view.fade[edge] ? this.#covers[edge] + FADE_PX : 0;
+            this.scroller()?.style.setProperty(`--hcm-fade-${edge}`, `${String(faded)}px`);
+        }
+    }
+
+    #measureEdge(edge: Edge): void {
+        const button = this.#view.renderRoot.querySelector<HTMLElement>(`.edge-${edge}`);
+        if (button === null) {
+            return;
+        }
+        this.#covers[edge] = this.#vertical() ? button.offsetHeight : button.offsetWidth;
+        if (!this.#seenEdges.has(button)) {
+            this.#seenEdges.add(button);
+            // Measuring it asked for its font, so `ready` waits for that one.
+            void document.fonts.ready.then(() => {
+                this.sizeFades();
+            });
+        }
+    }
+
     /** The edges with years beyond whose buttons the selected pill leaves room for (`clearOfPill`). */
     #edgesShown(scroller: HTMLElement): Edges {
         const pill = this.#view.renderRoot.querySelector('.thumb')?.getBoundingClientRect();
-        const way = { vertical: this.#vertical(), rtl: this.#view.matches(':dir(rtl)') };
+        const way = { vertical: this.#vertical(), rtl: this.#view.matches(':dir(rtl)'), covers: this.#covers };
         return clearOfPill(edgesBeyond(scroller, way.vertical), pill ?? null, this.#view.getBoundingClientRect(), way);
     }
 
@@ -162,7 +194,7 @@ export class TimelineScroll {
 
     #keepFocus(fade: Edges): void {
         const focused = this.#view.shadowRoot?.activeElement;
-        const leaving = (['start', 'end'] as const).some((edge) => !fade[edge] && focused?.classList.contains(`edge-${edge}`) === true);
+        const leaving = EDGES.some((edge) => !fade[edge] && focused?.classList.contains(`edge-${edge}`) === true);
         if (leaving) {
             // Handed over, the thumb's focus must neither centre the year again nor scroll it into view: that undid the page.
             this.#handing = true;
@@ -190,7 +222,8 @@ export class TimelineScroll {
         const scroller = this.scroller();
         if (scroller !== null) {
             const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-            pageTowards(scroller, edge, { vertical: this.#vertical(), rtl: this.#view.matches(':dir(rtl)'), reduced });
+            const covered = this.#covers.start + this.#covers.end + 2 * FADE_PX;
+            pageTowards(scroller, edge, { vertical: this.#vertical(), rtl: this.#view.matches(':dir(rtl)'), reduced, covered });
         }
     };
 

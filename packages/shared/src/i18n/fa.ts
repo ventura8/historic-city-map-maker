@@ -220,6 +220,7 @@ export const fa: Messages = {
     'lightbox.label': 'عکس در اندازه کامل',
     'lightbox.position': '{index} از {total}',
     'lightbox.navigation': 'جابه‌جایی میان عکس‌ها',
+    'lightbox.loading': 'در حال بارگذاری عکس…',
     'lightbox.zoomIn': 'بزرگ‌نمایی عکس',
     'lightbox.zoomOut': 'کوچک‌نمایی عکس',
     'photo.versions': 'نسخه عکس',

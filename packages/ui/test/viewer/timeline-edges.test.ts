@@ -58,8 +58,8 @@ describe('edgesBeyond', () => {
 describe('pageTowards', () => {
     it('happyPath_onePageLessTheButtonsSmoothly', () => {
         const scroller = scrollerOf(400);
-        pageTowards(scroller, 'end', { vertical: false, rtl: false, reduced: false });
-        pageTowards(scroller, 'start', { vertical: true, rtl: false, reduced: false });
+        pageTowards(scroller, 'end', { vertical: false, rtl: false, reduced: false, covered: 112 });
+        pageTowards(scroller, 'start', { vertical: true, rtl: false, reduced: false, covered: 112 });
         expect(scroller.calls).toEqual([
             { left: 288, behavior: 'smooth' },
             { top: -288, behavior: 'smooth' },
@@ -68,9 +68,9 @@ describe('pageTowards', () => {
 
     it('badPath_rightToLeftTurnsATinyCardStillMovesAYearReducedMotionJumps', () => {
         const scroller = scrollerOf(100);
-        pageTowards(scroller, 'end', { vertical: false, rtl: true, reduced: true });
-        pageTowards(scroller, 'start', { vertical: false, rtl: true, reduced: true });
-        pageTowards(scroller, 'end', { vertical: true, rtl: true, reduced: true });
+        pageTowards(scroller, 'end', { vertical: false, rtl: true, reduced: true, covered: 112 });
+        pageTowards(scroller, 'start', { vertical: false, rtl: true, reduced: true, covered: 112 });
+        pageTowards(scroller, 'end', { vertical: true, rtl: true, reduced: true, covered: 112 });
         expect(scroller.calls).toEqual([
             { left: -40, behavior: 'instant' },
             { left: 40, behavior: 'instant' },
@@ -82,19 +82,27 @@ describe('pageTowards', () => {
 describe('clearOfPill', () => {
     const both = { start: true, end: true };
     const card = { left: 0, right: 300, top: 0, bottom: 400 };
-    const standing = { vertical: true, rtl: false };
+    const covers = { start: 48, end: 48 };
+    const standing = { vertical: true, rtl: false, covers };
 
     it('happyPath_aButtonStepsAsideFromThePillInItsZone', () => {
         expect(clearOfPill(both, { left: 8, right: 60, top: 20, bottom: 60 }, card, standing)).toEqual({ start: false, end: true });
         expect(clearOfPill(both, { left: 8, right: 60, top: 340, bottom: 380 }, card, standing)).toEqual({ start: true, end: false });
-        expect(clearOfPill(both, { left: 4, right: 40, top: 8, bottom: 48 }, card, { vertical: false, rtl: false })).toEqual({
+        expect(clearOfPill(both, { left: 4, right: 40, top: 8, bottom: 48 }, card, { vertical: false, rtl: false, covers })).toEqual({
             start: false,
             end: true,
         });
-        expect(clearOfPill(both, { left: 4, right: 40, top: 8, bottom: 48 }, card, { vertical: false, rtl: true })).toEqual({
+        expect(clearOfPill(both, { left: 4, right: 40, top: 8, bottom: 48 }, card, { vertical: false, rtl: true, covers })).toEqual({
             start: true,
             end: false,
         });
+    });
+
+    it('edge_aWiderButtonHasAWiderZoneAtItsOwnEndAlsoRightToLeft', () => {
+        const wide = { vertical: false, covers: { start: 48, end: 80 } };
+        const nearRight = { left: 190, right: 225, top: 8, bottom: 48 };
+        expect(clearOfPill(both, nearRight, card, { ...wide, rtl: false })).toEqual({ start: true, end: false });
+        expect(clearOfPill(both, nearRight, card, { ...wide, rtl: true })).toEqual(both);
     });
 
     it('edge_aPillAwayFromTheEdgesOrNoneLeavesThemAndNoButtonComesBack', () => {

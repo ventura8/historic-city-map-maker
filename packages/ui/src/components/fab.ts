@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 
 import { defineHcmIcon } from './icon.js';
 import { defineOnce } from './internal.js';
-import { baseStyles, focusRing, stateLayer, touchTarget, typeStyles } from './styles.js';
+import { baseStyles, cornerMorph, focusRing, stateLayer, touchTarget, typeStyles } from './styles.js';
 
 export const HCM_FAB_TAG = 'hcm-fab';
 
@@ -50,7 +50,8 @@ export class HcmFab extends LitElement {
                 background: var(--md-sys-color-primary-container);
                 color: var(--md-sys-color-on-primary-container);
                 box-shadow: var(--md-sys-elevation-level3);
-                transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
+
+                ${cornerMorph}
             }
 
             button:active {
