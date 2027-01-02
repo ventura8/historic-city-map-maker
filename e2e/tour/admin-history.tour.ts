@@ -110,6 +110,8 @@ test(
             .getByRole('button', { name: contentText(lang, 'adminContent.history.restore') })
             .click();
         await expect.poll(async () => (await content.document(`pois/tram`))?.['title']).toEqual({ ro: 'Depoul de tramvaie' });
+        // The write lands before the confirmation has closed: its button bears the same name as the page's.
+        await expect(page.getByRole('dialog')).toHaveCount(0);
 
         // The renamed place's versions; reverting the rename brings the old title back.
         await page.goto(content.address(lang, 'history/poi/gara'));
@@ -129,6 +131,8 @@ test(
             .getByRole('button', { name: contentText(lang, 'adminContent.history.revert') })
             .click();
         await expect.poll(async () => (await content.document(`pois/gara`))?.['title']).toEqual({ ro: 'Gara Veche' });
+        // The write lands before the confirmation has closed: its button bears the same name as the page's.
+        await expect(page.getByRole('dialog')).toHaveCount(0);
 
         // A version today's schema refuses (an old entry, written before entries named their city, so it shows only among
         // the place's versions): the revert is refused, said as an alert, and nothing changes.

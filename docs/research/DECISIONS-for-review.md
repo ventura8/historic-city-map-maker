@@ -7707,3 +7707,9 @@ The owner: "we need better zoom levels for featured places" and "you cropped tex
 plans, opens fitted to its shape and its plans beside its page (`packages/ui/src/viewer/fit-view.ts`), zooming out too; a point without plans opens at zoom
 17. Plans are published with the whole sheet, legend and notes included; the same placement, new versions of the same layers: Parcul Carol I (plan de situație
 1906), Hotelul Dunărea (ground and first floor, 1936), Hala Matache (survey 2011).
+
+## 299. v1.0.0-beta.3 replaces beta.2, tagged on the one commit that goes to `master` (2027-01-02)
+
+The owner approved updating `master` and the tag ("Yes. Tag when ready"). `master` takes one commit (`release/v1.0.0-beta.3`: `origin/master` plus the
+work branch's tree), because older pushed commits break the subject rule. The full pipeline and the `release` stage run on that commit and the tag names
+it, so the pull request's required check *Release checks & bundles*, which only a tag starts, runs on the same commit and no protection is bypassed.

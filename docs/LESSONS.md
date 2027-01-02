@@ -6007,3 +6007,8 @@ screenshot, 2027-01-02). Layout that must hold during an exit transition belongs
 A slider's handle scrolled to a 6 px strip at the top right of a pane with 28 px corners "was covered" by what is behind the pane (the tour at
 1280 px). `withinShape` knew only the control's own corners; `withinClips` (`e2e/support/dom-walk.ts`) also leaves out the points that a clipping
 ancestor's round corner cuts off. A cover over the same strip is still found.
+
+### 994. A confirmation still closing has the same button as the page behind it
+
+The history tour waited for the document the callable writes, then pressed "Restore this version" on the page: on a busy computer the confirmation was
+still there, so two buttons had the name (2027-01-02, the PC). After a confirmed action a test waits until no dialog is left, not only for the data.
