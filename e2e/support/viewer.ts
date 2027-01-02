@@ -101,6 +101,22 @@ export async function openTimelineCard(page: Page): Promise<void> {
     }
 }
 
+/** The locator's box once two looks in a row find it in the same place: the timeline slides and scrolls to a year after a pick. */
+export async function stillBox(locator: Locator): Promise<NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>> {
+    let last = '';
+    await expect
+        .poll(
+            async () => {
+                const before = last;
+                last = JSON.stringify(await locator.boundingBox());
+                return last !== 'null' && last === before;
+            },
+            { intervals: [100] },
+        )
+        .toBe(true);
+    return JSON.parse(last) as NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
+}
+
 /** Show my location's icon button above the compass (V10; the owner, 2026-11-22). */
 export function locateButton(page: Page, lang: ViewerLocale): Locator {
     return viewer(page)

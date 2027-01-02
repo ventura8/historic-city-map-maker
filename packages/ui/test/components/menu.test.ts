@@ -85,16 +85,19 @@ describe('native action menu positioning', () => {
     });
 
     it.each([
-        ['left', 'left'],
-        ['right', 'right'],
-    ] as const)('happyPath_aButtonNearTheWindowsEdge_%s_openTheMenuAwayFromIt', async (edge, side) => {
+        ['near its left edge', 10, 'left'],
+        ['near its right edge', 280, 'right'],
+    ] as const)('happyPath_aMenuStaysInItsButtonsPane_%s', async (_, offset, side) => {
         const { box, menu } = await openMenu();
         menu.hidePopover();
-        part(box, 'button').style.cssText = `position: fixed; top: 20px; width: 40px; ${edge}: 60px`;
-        menu.showPopover({ source: part(box, 'button') });
+        box.style.cssText = 'position: fixed; top: 0; left: 60px; width: 330px; height: 300px; overflow: auto';
+        const button = part(box, 'button');
+        button.style.cssText = `position: absolute; top: 20px; left: ${String(offset)}px; width: 40px`;
+        menu.showPopover({ source: button });
         await Promise.all(menu.getAnimations().map((animation) => animation.finished));
 
-        expect(menu.getBoundingClientRect()[side]).toBeCloseTo(part(box, 'button').getBoundingClientRect()[side], 0);
+        expect(menu.dataset['opens']).toBe(side === 'left' ? 'right' : 'left');
+        expect(menu.getBoundingClientRect()[side]).toBeCloseTo(button.getBoundingClientRect()[side], 0);
     });
 
     it('badPath_aMenuLongerThanTheWindowScrollsToItsLastRow_andAWrappedRowKeepsItsPadding', async () => {

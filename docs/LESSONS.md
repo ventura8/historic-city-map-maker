@@ -6034,4 +6034,10 @@ then the containers whose working directory is `<dir>`, and look at `docker ps` 
 ### 998. A menu aligned to its button's end covered the navigation beside it
 
 `hcm-menu` always ended at its button's right edge: at 768 px the Places editor's More actions button is near the left of the page, so the menu lay over
-the navigation rail (`tour-m768`, S-A32). The menu now opens towards the side with more room (`data-opens`, `packages/ui/src/components/menu.ts`).
+the navigation rail (`tour-m768`, S-A32). The first fix, opening towards the window's roomier side, laid the Photos list's menu over the Mapbox logo at
+1440 px. A menu now stays in its button's pane (`paneOf`, `data-opens`, `packages/ui/src/components/menu.ts`): the window is the wrong box to measure.
+
+### 999. A click measured while the timeline still slid landed on no year
+
+`map-pictures.spec.ts:62` read a stop's `boundingBox()` and clicked there with the mouse; on a loaded NUC the phone's card was still scrolling to the year
+before. A raw mouse click has none of Playwright's waiting: measure with `stillBox` (`e2e/support/viewer.ts`), two equal boxes in a row.

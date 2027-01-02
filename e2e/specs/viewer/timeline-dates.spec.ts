@@ -5,7 +5,7 @@ import { twoDatesOf1980 } from '../../fixtures/manifest.js';
 import { E2E_TILESET_LAYER, E2E_XYZ_LAYER } from '../../fixtures/world.js';
 import { expectColourAt, mapFraction } from '../../support/map.js';
 import { expect, test } from '../../support/test.js';
-import { callController, hashParam, openTimelineCard, openViewer, serveManifest, t, viewer } from '../../support/viewer.js';
+import { callController, hashParam, openTimelineCard, openViewer, serveManifest, stillBox, t, viewer } from '../../support/viewer.js';
 
 /**
  * V68 (the owner's V13, 2026-11-13, corrected the same day): a timeline year with several dates carries a badge with their
@@ -28,9 +28,8 @@ function datesMenu(page: Page, lang: Locale) {
 /** The centre of the stop of `year` (null: today) on the track. */
 async function stopPoint(page: Page, year: number | null): Promise<{ readonly x: number; readonly y: number }> {
     const stops = viewer(page).locator('hcm-timeline .stop');
-    const box = await (year === null ? stops.last() : stops.first()).boundingBox();
-    expect(box, 'the stop is on screen').not.toBeNull();
-    return { x: (box?.x ?? 0) + (box?.width ?? 0) / 2, y: (box?.y ?? 0) + (box?.height ?? 0) / 2 };
+    const box = await stillBox(year === null ? stops.last() : stops.first());
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
 async function openOn1980(page: Page, lang: Locale): Promise<void> {

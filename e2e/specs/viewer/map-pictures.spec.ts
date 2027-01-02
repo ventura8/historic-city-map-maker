@@ -2,14 +2,13 @@ import type { Page } from '@playwright/test';
 
 import { twoDatesOf1980, type Json } from '../../fixtures/manifest.js';
 import { expect, test } from '../../support/test.js';
-import { openTimelineCard, openViewer, serveManifest, t } from '../../support/viewer.js';
+import { openTimelineCard, openViewer, serveManifest, stillBox, t } from '../../support/viewer.js';
 
 /** A mouse click at the centre of the timeline's stop labelled `label` (on a phone, in the opened card). */
 async function clickStop(page: Page, label: string): Promise<void> {
     await openTimelineCard(page);
-    const box = await page.locator('hcm-timeline .stop').filter({ hasText: label }).boundingBox();
-    expect(box, `the ${label} stop is on screen`).not.toBeNull();
-    await page.mouse.click((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+    const box = await stillBox(page.locator('hcm-timeline .stop').filter({ hasText: label }));
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
 
 test(

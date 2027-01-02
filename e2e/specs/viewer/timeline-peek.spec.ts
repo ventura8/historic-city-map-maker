@@ -5,7 +5,7 @@ import { twoDatesOf1980 } from '../../fixtures/manifest.js';
 import { E2E_TILESET_LAYER, E2E_XYZ_LAYER } from '../../fixtures/world.js';
 import { expect, test } from '../../support/test.js';
 import { fingers, lift, meet, touch, type Point, type Rect } from '../../support/timeline.js';
-import { callController, hashParam, openTimelineCard, openViewer, serveManifest, t, viewer } from '../../support/viewer.js';
+import { callController, hashParam, openTimelineCard, openViewer, serveManifest, stillBox, t, viewer } from '../../support/viewer.js';
 
 /**
  * V68's peek (the owner, 2026-11-13: "the date picker for the year should open on mouse hover over the year in the
@@ -32,9 +32,8 @@ function datesMenu(page: Page, lang: Locale) {
 /** The centre of 1980's stop (the first) or of today's (the last). */
 async function stopPoint(page: Page, year: 1980 | null): Promise<Point> {
     const stops = viewer(page).locator('hcm-timeline .stop');
-    const box = await (year === null ? stops.last() : stops.first()).boundingBox();
-    expect(box, 'the stop is on screen').not.toBeNull();
-    return { x: (box?.x ?? 0) + (box?.width ?? 0) / 2, y: (box?.y ?? 0) + (box?.height ?? 0) / 2 };
+    const box = await stillBox(year === null ? stops.last() : stops.first());
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
 async function boxOf(locator: Locator): Promise<Rect> {

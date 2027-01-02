@@ -10,7 +10,7 @@
  * `parentElement` a row slotted into a modal sheet skipped the sheet's scroller, so a phone's Layers sheet never scrolled to
  * the year's row (S-V73-HAPPY-REVEAL at 360 px, docs/LESSONS.md 796).
  */
-function parentAcrossShadow(node: Element): Element | null {
+export function parentAcrossShadow(node: Element): Element | null {
     const root = node.getRootNode();
     return node.assignedSlot ?? node.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
 }
