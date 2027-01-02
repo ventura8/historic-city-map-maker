@@ -36,13 +36,13 @@
         },
         {
             "path": "engine.iife.js",
-            "bytes": 504078,
-            "integrity": "sha384-vcvpHbWvvcrXid3UQafk2c1P80/D2CIWGa8Y4vkwjvkqORk9x5rU80ojFTZLuw2O"
+            "bytes": 504080,
+            "integrity": "sha384-HrKf13Es845WrWnPoBtygZe5Z+0Sjljm71j3VKoxLOm2OupLX67Hun6xHHZYwcQB"
         },
         {
             "path": "engine.mjs",
-            "bytes": 494725,
-            "integrity": "sha384-6qZirL5DvCm1OPmAeZmCFdGlDjH2IU5kejfjTX9zW7mqjMcwwhCicPUZTqlZaVto"
+            "bytes": 494727,
+            "integrity": "sha384-FxDQuK5CfXv3mIbB80uB5rmtmv1ofqCMMav1zXW7kkgERphcz+9cHuNJWrRqcDjJ"
         },
         {
             "path": "extra-compare-Vau84-9M.js",

@@ -41,6 +41,9 @@ const SOURCE_MAP_LINE = /\n(?:\/\/# sourceMappingURL=[^\n]*|\/\*# sourceMappingU
  */
 const LIT_WHITESPACE_RAW = '`[ \t\n\\f\\r]`';
 const LIT_WHITESPACE_ESCAPED = '`[ \\t\\n\\f\\r]`';
+/** The same whitespace at the start of lit-html's class of an unquoted attribute value, inside the template of its `RegExp`. */
+const LIT_VALUE_RAW = '(?:[^ \t\n\\f\\r"';
+const LIT_VALUE_ESCAPED = '(?:[^ \\t\\n\\f\\r"';
 const SCRIPT_SUFFIXES = ['.js', '.mjs'];
 const decoder = new TextDecoder('utf-8', { fatal: true });
 const encoder = new TextEncoder();
@@ -67,7 +70,9 @@ export function releasedBytes(path: string, content: Uint8Array): Uint8Array {
     }
     const decoded = decoder.decode(content).replace(SOURCE_MAP_LINE, '\n');
     const script = SCRIPT_SUFFIXES.some((suffix) => path.endsWith(suffix));
-    const text = script ? decoded.replaceAll(LIT_WHITESPACE_RAW, LIT_WHITESPACE_ESCAPED) : decoded;
+    const text = script
+        ? decoded.replaceAll(LIT_WHITESPACE_RAW, LIT_WHITESPACE_ESCAPED).replaceAll(LIT_VALUE_RAW, LIT_VALUE_ESCAPED)
+        : decoded;
     return encoder.encode(text === '' || text.endsWith('\n') ? text : `${text}\n`);
 }
 

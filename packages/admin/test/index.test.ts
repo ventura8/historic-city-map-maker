@@ -127,6 +127,9 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
+/** A lazy area's first load transforms all its modules: on a busy computer that alone passed Vitest's 5 s. */
+const COLD_LOAD = { timeout: 30_000 };
+
 describe('the entry', () => {
     it('happyPath_importingItInNodeStartsNothing', () => {
         expect(E2E_KIT).toBeNull();
@@ -135,7 +138,7 @@ describe('the entry', () => {
 
     // One test per route (2026-12-02): every chunk in one test is a cold transform of each area under the same 5 s, which a
     // loaded machine missed; each route's own load and registration is what this proves.
-    it.each(ADMIN_ROUTES.filter((id) => id !== 'setup'))('happyPath_theEditorRoute_%s_LoadsItsOwnPage', async (id) => {
+    it.each(ADMIN_ROUTES.filter((id) => id !== 'setup'))('happyPath_theEditorRoute_%s_LoadsItsOwnPage', COLD_LOAD, async (id) => {
         // The loaders the entry's sections register (a test that swaps one puts it back when it ends).
         const deps = browserDeps(browserParts(fakeWindow().win, E2E, testLog().log))(CONFIG, { release: 'e2e' }, null);
 

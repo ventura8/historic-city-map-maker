@@ -6012,3 +6012,9 @@ ancestor's round corner cuts off. A cover over the same strip is still found.
 
 The history tour waited for the document the callable writes, then pressed "Restore this version" on the page: on a busy computer the confirmation was
 still there, so two buttons had the name (2027-01-02, the PC). After a confirmed action a test waits until no dialog is left, not only for the data.
+
+### 995. An updated minifier wrote a second lit-html class with a real line break
+
+`cdn/engine/` of v1.0.0-beta.3 failed EditorConfig: besides `[ \t\n\f\r]`, the class of an unquoted attribute value now held a real tab and line break.
+`releasedBytes` (`scripts/release/src/cdn.ts`) writes both with escapes, the same value. After `release:cdn`, run `check_editorconfig.py` before the full
+pipeline: `static` had passed on the old folder only.

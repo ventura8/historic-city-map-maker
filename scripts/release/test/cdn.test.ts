@@ -54,6 +54,15 @@ describe('releasedBytes', () => {
         expect(text(releasedBytes('engine.css', bytes(raw)))).toBe(raw);
     });
 
+    it('happyPath_litHtmlsUnquotedValueClassLosesItsTrailingWhitespaceAndKeepsItsValue', () => {
+        // v1.0.0-beta.3: the updated minifier also wrote the class of an unquoted value with a real tab and line break.
+        const raw = 'x=RegExp(`=${g}*(?:[^ \t\n\\f\\r"\'\\`<>=]|("|\')|))`,`g`);\n';
+        const released = text(releasedBytes('engine.mjs', bytes(raw)));
+
+        expect(released).toBe('x=RegExp(`=${g}*(?:[^ \\t\\n\\f\\r"\'\\`<>=]|("|\')|))`,`g`);\n');
+        expect(text(releasedBytes('engine.css', bytes(raw)))).toBe(raw);
+    });
+
     it('happyPath_binaryFilesAreCopiedAsTheyAre', () => {
         const font = new Uint8Array([0x77, 0x4f, 0x46, 0x32, 0x0a, 0x20]);
 

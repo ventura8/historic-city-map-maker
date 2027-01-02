@@ -350,7 +350,8 @@ describe('the archive feed, once imported', () => {
         expect(feed.state.status).toBe('loading');
         expect(customElements.get('hcm-archive-report')).toBeDefined();
         store.destroy();
-    });
+        // The feed's and the report's modules load here for the first time: 5 s is a bet on the computer's load.
+    }, 30_000);
 });
 
 describe('the archive feed: the admin tab’s import (batch 4)', () => {
