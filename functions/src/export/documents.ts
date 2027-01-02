@@ -113,11 +113,7 @@ function wikipediaRights(articles: readonly WikipediaArticle[]): string {
 }
 
 /** `RIGHTS.md`: the photos licensed for this map only (none: it says so), then the Wikipedia articles' credit when they travel. */
-export function rightsDocument(
-    city: Manifest['city']['name'],
-    photos: readonly Photo[],
-    articles?: readonly WikipediaArticle[],
-): string {
+export function rightsDocument(city: Manifest['city']['name'], photos: readonly Photo[], articles?: readonly WikipediaArticle[]): string {
     return photoRights(city, photos) + (articles === undefined ? '' : wikipediaRights(articles));
 }
 
