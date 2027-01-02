@@ -14,6 +14,7 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { REJECTED_DELETES_MAX, sweepRejected } from '../../src/ops/rejected.js';
+import { UpstreamError } from '../../src/ports/errors.js';
 import { CITY_ID, cityDoc, photoDoc, poiDoc } from '../publish/city.js';
 import { hoursBefore, opsDeps, type OpsTestDeps } from './fakes.js';
 
@@ -111,6 +112,35 @@ describe('the rejected step', () => {
         deps.blobs.put('private', heldOf('unread'), BYTES, daysOld(KEEP_HOURS));
         await sweep(deps);
         expect(deps.blobs.paths('private')).toEqual([originalOf('old'), heldOf('unread')]);
+    });
+
+    it('badPath_aFileThatCannotBeDeletedStopsNoOtherAndIsLogged @S-A90-BAD-REJECTED-FAILURE', async () => {
+        const deps = await world();
+        deps.blobs.put('private', heldOf('a'), BYTES, daysOld(KEEP_HOURS));
+        deps.blobs.put('private', heldOf('b'), BYTES, daysOld(KEEP_HOURS));
+        deps.blobs.recorder.failNext('delete', new UpstreamError('cloud-storage', 'unavailable'));
+        await sweep(deps);
+        expect(deps.blobs.paths('private')).toEqual([heldOf('a')]);
+        expect(deps.recording.records).toContainEqual(
+            expect.objectContaining({
+                message: 'refused pictures cleaned up',
+                data: expect.objectContaining({ cityId: CITY_ID, deleted: 1, failed: 1, photoIds: ['b'] }) as unknown,
+            }),
+        );
+        expect(deps.recording.records.map(({ message }) => message)).toContain('refused picture not deleted, tried again the next night');
+    });
+
+    it('badPath_aCityThatFailsStopsNoOtherCityAndTheStepStillFails @S-A90-BAD-REJECTED-FAILURE', async () => {
+        const deps = await world();
+        const later = 'zalau';
+        const held = STORAGE_PATHS.reviewHeld(later, 'gone', SHA, 'web');
+        await deps.documents.set(FIRESTORE_PATHS.city(later), cityDocSchema, cityDoc({ published: false }));
+        deps.blobs.put('private', heldOf('gone'), BYTES, daysOld(KEEP_HOURS));
+        deps.blobs.put('private', held, BYTES, daysOld(KEEP_HOURS));
+        deps.blobs.recorder.failNext('list', new UpstreamError('cloud-storage', 'unavailable'));
+        await expect(sweep(deps)).rejects.toThrow(UpstreamError);
+        expect(deps.blobs.paths('private')).toEqual([heldOf('gone')]);
+        expect(deps.recording.records.map(({ message }) => message)).toContain('refused pictures of a city not cleaned up');
     });
 
     it('badPath_onlyOnceADayAndBoundedANight', async () => {

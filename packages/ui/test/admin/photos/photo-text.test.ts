@@ -44,6 +44,15 @@ describe('the photos texts', () => {
         expect(text).not.toMatch(/[{}]/);
     });
 
+    it.each(['ro', 'en'] as const)(
+        'badPath_theStoredDailyLimitStaysTrueOnLaterDaysAndForEveryReader in %s @S-A90-BAD-DAILY-LIMIT',
+        (locale) => {
+            const text = messageText(locale, 'apiError.photo.dailyLimit');
+            expect(text).toMatch(locale === 'ro' ? /Reîncepe zilnic la \d/ : /restarts daily at \d/);
+            expect(text).not.toMatch(/\b(today|tomorrow|you|azi|astăzi|mâine|ai)\b/i);
+        },
+    );
+
     it('happyPath_messagesFromEitherCatalogue', () => {
         expect(messageText('en', 'apiError.photo.duplicate')).toBe('This photo has already been uploaded.');
         expect(messageText('en', 'adminContent.photos.tooBig', { size: '60' })).toBe('The file is over 60 MB.');

@@ -371,8 +371,8 @@ test.describe("an uploader near the day's limit", () => {
             const over = await photoFile(testInfo, 'peste.jpg', await jpegBytes('#5e3c8b'));
             await photoInput(page).setInputFiles([over]);
             const told = {
-                ro: /limita zilei\. Reia după \d.* sau roagă proprietarul/,
-                en: /daily limit\. Try after \d.* or ask the map's owner/,
+                ro: /Reîncepe zilnic la \d.*; proprietarul poate adăuga/,
+                en: /restarts daily at \d.*; the map's owner can add more/,
             };
             await expect(uploadItem(page, 'peste.jpg').getByText(told[lang])).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
             await expectStateSound(page, adminVisit('roles.uploader-daily-limit', lang));

@@ -93,6 +93,20 @@ async function forgottenHeld(deps: RejectedDeps, held: readonly string[], photos
     return old;
 }
 
+/** Deletes each file on its own: one that fails is logged and waits for the next night, and the others still go. */
+async function deleteFiles(deps: RejectedDeps, cityId: string, files: readonly string[]): Promise<string[]> {
+    const deleted: string[] = [];
+    for (const path of files) {
+        try {
+            await deps.blobs.delete('private', path);
+            deleted.push(path);
+        } catch (error) {
+            deps.log.warn('refused picture not deleted, tried again the next night', { cityId, path, error: String(error) });
+        }
+    }
+    return deleted;
+}
+
 async function sweepCity(deps: RejectedDeps, cityId: string, now: Date): Promise<void> {
     const held = await deps.blobs.list('private', `review-held/${cityId}/`);
     const refused = await deps.documents.count(FIRESTORE_PATHS.photos(cityId), [['reviewStatus', '==', 'refused']]);
@@ -113,20 +127,27 @@ async function sweepCity(deps: RejectedDeps, cityId: string, now: Date): Promise
         now,
     );
     const files = [...originals, ...forgotten].slice(0, REJECTED_DELETES_MAX);
-    for (const path of files) {
-        await deps.blobs.delete('private', path);
-    }
-    const counts = { originals: originals.length, held: forgotten.length, deleted: files.length };
-    deps.log.info('refused pictures cleaned up', { cityId, ...counts, photoIds: [...new Set(files.map(photoIdOf))] });
+    const deleted = await deleteFiles(deps, cityId, files);
+    const counts = { originals: originals.length, held: forgotten.length, deleted: deleted.length, failed: files.length - deleted.length };
+    deps.log.info('refused pictures cleaned up', { cityId, ...counts, photoIds: [...new Set(deleted.map(photoIdOf))] });
 }
 
-/** The nightly sweep of every city, public or not; nothing outside the day's first tick after `NIGHTLY_HOUR_UTC`. */
+/**
+ * The nightly sweep of every city, public or not; nothing outside the day's first tick after `NIGHTLY_HOUR_UTC`. A city that
+ * fails is logged and the next ones still run; the first failure is thrown at the end, so the tick's record shows it.
+ */
 export async function sweepRejected(deps: RejectedDeps, now: Date, lastNightlyAt: Date | undefined): Promise<void> {
     if (!isNightlyDue(now, lastNightlyAt)) {
         return;
     }
     const cities = await deps.documents.query(FIRESTORE_PATHS.cities, cityDocSchema);
+    const runs: Promise<void>[] = [];
     for (const { id } of cities.documents) {
-        await sweepCity(deps, id, now);
+        const run = sweepCity(deps, id, now);
+        runs.push(run);
+        await run.catch((error: unknown) => {
+            deps.log.error('refused pictures of a city not cleaned up', { cityId: id, error: String(error) });
+        });
     }
+    await Promise.all(runs);
 }

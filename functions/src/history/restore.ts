@@ -9,6 +9,8 @@
  *   back `pending` and processes it again from its kept original, as `photos.reprocess` does
  *   (S-A23-BAD-RESTORE-AFTER-SWEEP). The steps are written here: a feature folder reaches another only through
  *   `ports/`, `api/` and `@hcm/shared` (dependency-cruiser `functions-feature-folders-independent`).
+ * - A photo deleted while it waited for review (M13) loses its held pictures to `ops.tick`'s `rejected` step; it comes back the
+ *   same way, held again for the reviewer (S-A23-BAD-RESTORE-HELD-SWEPT).
  */
 import {
     FIRESTORE_PATHS,
@@ -110,19 +112,31 @@ export async function cancelLayerDeletes(
     }
 }
 
-/** The restored photo when the sweep removed its public files (its `web` derivative is gone), else undefined. */
+/** Whether the sweep removed the photo's public files (its `web` derivative; an address outside the bucket is not ours). */
+async function publicSwept(deps: RestoreDeps, { image }: PhotoDoc): Promise<boolean> {
+    const prefix = publicObjectUrl(deps.config.buckets.public, '');
+    if (!image?.web.startsWith(prefix)) {
+        return false;
+    }
+    return (await deps.blobs.stat('public', image.web.slice(prefix.length))) === undefined;
+}
+
+/** Whether a held picture of a waiting photo is gone: either one, as a night's cap may fall between the two. */
+async function heldSwept(deps: RestoreDeps, { heldImage }: PhotoDoc): Promise<boolean> {
+    if (heldImage === undefined) {
+        return false;
+    }
+    const files = await Promise.all([heldImage.web, heldImage.thumb].map((path) => deps.blobs.stat('private', path)));
+    return files.includes(undefined);
+}
+
+/** The restored photo when a sweep removed the pictures it names, public or held, else undefined. */
 async function sweptPhoto(deps: RestoreDeps, audited: AuditedDocument): Promise<PhotoDoc | undefined> {
     const photo = await deps.documents.get(FIRESTORE_PATHS.photo(audited.cityId, audited.entityId), photoDocSchema);
-    const image = photo?.image;
-    if (image === undefined) {
+    if (photo === undefined) {
         return undefined;
     }
-    const prefix = publicObjectUrl(deps.config.buckets.public, '');
-    if (!image.web.startsWith(prefix)) {
-        return undefined;
-    }
-    const web = image.web.slice(prefix.length);
-    return (await deps.blobs.stat('public', web)) === undefined ? photo : undefined;
+    return (await publicSwept(deps, photo)) || (await heldSwept(deps, photo)) ? photo : undefined;
 }
 
 /** The photo's original while the private bucket still keeps it. */
@@ -147,7 +161,7 @@ async function markPending(deps: RestoreDeps, caller: VerifiedCaller, path: stri
 }
 
 /**
- * A restored photo whose public derivatives the sweep removed goes back to `pending`, and its kept original is copied
+ * A restored photo whose public or held derivatives a sweep removed goes back to `pending`, and its kept original is copied
  * into a new upload of the caller's folder, which runs `photos.onUpload` again. Without the original it stays
  * `pending` (never on the public map with files that are gone) and the log says why.
  */

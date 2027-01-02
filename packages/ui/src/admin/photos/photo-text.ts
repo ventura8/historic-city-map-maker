@@ -40,7 +40,11 @@ export function photoText(locale: UiLocale, key: AdminContentKey, params?: Param
     return contentText(locale, key, params);
 }
 
-/** The daily limit's number and when its day (UTC) starts again on the reader's clock: a stored code carries neither. */
+/**
+ * The daily limit's number and the hour its count restarts (midnight UTC) on the reader's clock: a stored code carries neither.
+ * The refusal stays on the photo and is read on later days, by the sender and the reviewers, so its text says only what is
+ * true for each of them: a count that restarts every day, never "today" or "you".
+ */
 function dailyLimitParams(locale: UiLocale): Params {
     const midnight = new Date();
     midnight.setUTCHours(24, 0, 0, 0);

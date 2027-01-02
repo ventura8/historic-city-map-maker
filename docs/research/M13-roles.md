@@ -81,8 +81,9 @@ A refused upload answers `apiError.review.alreadyDecided` through the usual reco
 claims the upload, on `contributors/{uid}.uploads`, which no client writes: another browser, a deleted photo or a hand-made request
 changes nothing. A file counts once however often its event comes, a replacement counts too, a reviewer's file never does. Over the
 limit the file is deleted and the photo says `apiError.photo.dailyLimit` (in `replacement` when it already has a picture, held or
-public, so a waiting photo stays reviewable). The page adds the number and the hour the count starts again on the reader's clock, and
-names the owner as who can help. The limit is on files: an uploader's places and stories have none.
+public, so a waiting photo stays reviewable). The page adds the number and the hour the count restarts on the reader's clock, and
+names the owner as who can help. The refusal stays on the photo, where the sender reads it on later days and the reviewers read it too, so
+the text speaks of a count that restarts daily, never of "today" or "you". The limit is on files: an uploader's places and stories have none.
 
 ### What is kept, and for how long
 
@@ -94,7 +95,10 @@ names the owner as who can help. The limit is on files: an uploader's places and
   photo that cannot be read; a held picture of unknown age.
 - The photo's document stays, so the uploader still reads the answer and the same file is still recognised as a duplicate. Each run
   logs the city, the counts and the photo ids.
-- The original of a photo its uploader deleted stays, as any deleted photo's does: bringing it back from its history needs it.
+- The original of a photo its uploader deleted stays, as any deleted photo's does: bringing it back from its history needs it. A waiting
+  photo brought back after its held pictures went is processed again from that original and held for the reviewer (`history/restore.ts`).
+- A file that cannot be deleted is logged and tried again the next night; a city that fails is logged, the next cities still run, and
+  the tick records the step as failed.
 
 ## 3. Asking for a role
 

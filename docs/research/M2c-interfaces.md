@@ -724,7 +724,8 @@ no address): `hcm:admin:photoSticky` (author, source label and URL, licence, rig
 
 Client delete (allowed by the rules), with the confirmation and Undo of §9.5. A photo restored after the nightly sweep
 removed its public files is processed again from its kept original by `history.revert` (CR-M2c-5,
-`S-A23-BAD-RESTORE-AFTER-SWEEP`).
+`S-A23-BAD-RESTORE-AFTER-SWEEP`); so is one that waited for review and whose held pictures the nightly clean-up removed
+(`docs/research/M13-roles.md` §2, `S-A23-BAD-RESTORE-HELD-SWEPT`).
 
 ## 7. Points of interest (pois)
 

@@ -9660,6 +9660,17 @@
             "notes": "Milestone M2c (docs/research/M2c-interfaces.md §6.6, CR-M2c-5; owner: ops-screens)."
         },
         {
+            "id": "S-A23-BAD-RESTORE-HELD-SWEPT",
+            "behaviour": "A23",
+            "area": "admin",
+            "path": "bad",
+            "title": "A waiting photo restored after its held pictures went is processed again",
+            "asserts": "history.revert of the delete entry of a photo that waited for review, whose held pictures the nightly clean-up removed -> it comes back pending review with processing pending and is processed again from its kept original; with its held pictures still there it comes back as it was",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Milestone M13 (docs/research/M13-roles.md §2). Tests: functions/test/history/restore.test.ts."
+        },
+        {
             "id": "S-A23-HAPPY-CREATED-NAMED",
             "behaviour": "A23",
             "area": "admin",
@@ -18697,6 +18708,17 @@
             "path": "bad",
             "title": "A picture anything may still use is never cleaned up",
             "asserts": "a pending, approved, shown or recently refused photo, one a place lists, a file another photo names, and a city with an unreadable photo or place keep every file",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Milestone M13 (docs/research/M13-roles.md §2, §10). Tests: functions/test/ops/rejected.test.ts."
+        },
+        {
+            "id": "S-A90-BAD-REJECTED-FAILURE",
+            "behaviour": "A90",
+            "area": "admin",
+            "path": "bad",
+            "title": "A file or a city that fails does not stop the clean-up of the others",
+            "asserts": "a file Storage cannot delete is logged and kept for the next night while the others go; a city that fails is logged, the next city is cleaned, and the step is recorded as failed",
             "tier": "functions",
             "status": "exists",
             "notes": "Milestone M13 (docs/research/M13-roles.md §2, §10). Tests: functions/test/ops/rejected.test.ts."
