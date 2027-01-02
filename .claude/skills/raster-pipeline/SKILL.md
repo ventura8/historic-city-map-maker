@@ -13,6 +13,7 @@ For quarter sheets, score the seams along rows, along columns and around the cel
 For atlas seam crops, check each side independently. An inner grid line can span a sheet with streets beyond it. Keep those streets and trim only blank margin on an unframed side (lesson 906).
 Reproduce atlas crops with `sheetwork.work_px` and `raster_io.read_working`, not a convenient overview size. Probe border continuation in a thickness-and-tilt band at both corners from the unchanged candidate box. Two adjacent rules may survive when the thin grid disappears; measure open extents from connected ink inside the perpendicular border, retaining the paper, area and solid-backing guards (lesson 928).
 Reproduce a crop through `sheetwork.read_parts`, never `content_box` alone: `framing` may cut again. A neat line is where the drawing stops; lines the map runs past are its grid (lesson 929).
+Keep a place plan's whole sheet: title, legend, names, scale, notes. Cut only what is not paper (the table, the photo's edge), and list the words outside any other cut first (lesson 990).
 
 For dated Sentinel-2 layers, score the city crop from same-day SCL tiles. The reference search can mix dates and cannot supply a historical layer. Reserve each city and year once. Use the chosen acquisition date for the published layer ID and the year for its credit. The import contract is in `docs/research/M30-sentinel.md`.
 

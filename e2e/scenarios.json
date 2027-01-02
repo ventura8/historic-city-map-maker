@@ -4422,6 +4422,28 @@
             "notes": "2027-01-01, the owner's request. Tests: e2e/specs/viewer/place-pictures.spec.ts; packages/ui/test/map/mapbox-adapter.test.ts."
         },
         {
+            "id": "S-V24-HAPPY-FEATURED-FIT",
+            "behaviour": "V24",
+            "area": "viewer",
+            "path": "happy",
+            "title": "A featured place opens zoomed to its plans and its shape",
+            "asserts": "from a closer view, the camera moves so that the place's whole plan lies in the part of the map its page leaves free",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "2027-01-02, the owner's request. Tests: e2e/specs/viewer/featured-sites.spec.ts; packages/ui/test/viewer/year-view.test.ts."
+        },
+        {
+            "id": "S-V24-BAD-FEATURED-NO-PLAN",
+            "behaviour": "V24",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A featured place without a plan or a shape opens at street level",
+            "asserts": "no plan and only a point -> zoom 17 from a city view, no error",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "2027-01-02, the owner's request. Tests: e2e/specs/viewer/featured-sites.spec.ts; packages/ui/test/viewer/year-view.test.ts."
+        },
+        {
             "id": "S-V24-BAD-ORDINARY-UNDER-PHOTO",
             "behaviour": "V24",
             "area": "viewer",

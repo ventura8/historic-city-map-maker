@@ -124,7 +124,7 @@ describe('the viewer handlers', () => {
         expect(store.callsOf('setYear')).toEqual([[1977], [1966]]);
         const flights = store.callsOf('flyTo');
         expect(flights, 'only 1977, whose layer has bounds away from the view').toHaveLength(1);
-        expect(flights[0]?.[0]).toMatchObject({ center: [20.5, 40.5] });
+        expect(flights[0]?.[0]).toMatchObject({ center: [20.5, expect.closeTo(40.5, 1)] });
     });
 
     it('happyPath_withoutAReturnOfItsOwnTheBackGestureReopensTheList', () => {

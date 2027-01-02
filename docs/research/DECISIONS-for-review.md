@@ -7700,3 +7700,10 @@ No preview is shown. Licence Etalab 2.0, credit in CNES's own words. Never tried
 A 4:3 room, 100 % wide and at most 480 px, while the preview loads, with the picture and after a failure, in place of the limit of 360 px in height; a picture
 of another shape is centred, not cropped. The e2e world and the local stack hand a waiting call to the first free worker, instead of a longer wait in the
 spec.
+
+## 298. Featured places open fitted to their size; place plans keep their whole sheet (the owner, 2027-01-02) — APPLIED
+
+The owner: "we need better zoom levels for featured places" and "you cropped text out of some plans that was useful". A featured place, or any place with
+plans, opens fitted to its shape and its plans beside its page (`packages/ui/src/viewer/fit-view.ts`), zooming out too; a point without plans opens at zoom
+17. Plans are published with the whole sheet, legend and notes included; the same placement, new versions of the same layers: Parcul Carol I (plan de situație
+1906), Hotelul Dunărea (ground and first floor, 1936), Hala Matache (survey 2011).

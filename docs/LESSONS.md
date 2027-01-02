@@ -5976,3 +5976,16 @@ timeline's menu is open the button steps aside (`timeline-extra-styles.ts`).
 `buttonStyles` said "the page brings the focus ring", and five of its pages did not (USGS, billing, the worker cards, orders): the browser's own ring had
 2.16:1 (the Tab round of admin.setup.done-usgs-pending, on "Open the USGS token page"). The shared style carries `focusRing` itself now. A
 style that needs a second one to be accessible should include it.
+
+### 989. Every featured place opened at zoom 16, and a tall plan lost its ends
+
+`showPlace` flew to the middle of a place at one fixed zoom, and never out: Hotelul Dunărea (40 m) was a dot, Parcul Carol I (1.3 km) did not fit, and under
+a phone's bottom sheet the place lay behind its own page. `viewForLayer` fitted the window's width alone, so a plan taller than wide was cut at the top and
+foot. `fit-view.ts` fits width and height in the free part of the map. When code moves a camera, test a tall shape, a phone with its sheet open, and a start
+closer in than the target.
+
+### 990. Cropping a plan to its drawing threw away its title, legend and notes
+
+Four place plans were cut along the building or the park before the upload, to cover less of the map: the legend of 164 pavilions, the architect's and the
+owner's names, the scale and the survey's note were lost (the owner, 2027-01-02). Keep the whole sheet: cut only what is not the paper (the table under it,
+the photo's edge). A visitor hides a layer or lowers its opacity to see the map under the margin. Before a crop, list the words outside the cut.

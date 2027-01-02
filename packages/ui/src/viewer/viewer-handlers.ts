@@ -3,6 +3,9 @@
  * bubbles out of one) to a store action. `act` stops the event first, so none of them leaves the viewer: the page
  * sees only the public events of docs/ENGINE_API.md.
  */
+import { isRtl } from '@hcm/shared';
+
+import { freeArea } from './fit-view.js';
 import type { MenuPoint } from './map-menu-trigger.js';
 import { PhotoReturn } from './photo-return.js';
 import type { ViewerServices } from './services.js';
@@ -149,12 +152,16 @@ function photoHandlers(on: On, host: HandlerHost): PhotoHandlers {
     };
 }
 
+function windowBox(): { readonly width: number; readonly height: number } {
+    return { width: globalThis.innerWidth, height: globalThis.innerHeight };
+}
+
 /** M17 §12: a plan selected from its place card, fitted over the current map. */
 function showLayer(store: ViewerStorePort, layerId: string): void {
     store.pickLayer(layerId);
     const state = store.getState();
     const layer = state.manifest?.layers.find((candidate) => candidate.id === layerId);
-    const target = layer === undefined ? null : viewForLayer(layer, state.view, globalThis.innerWidth);
+    const target = layer === undefined ? null : viewForLayer(layer, state.view, freeArea(state, windowBox(), isRtl(state.locale)));
     if (target !== null) {
         store.flyTo(target, true);
     }
@@ -256,7 +263,7 @@ function searchSelection(host: HandlerHost): typeof pickSearchResult {
 function setYearInView(store: ViewerStorePort, year: number | null): void {
     store.setYear(year);
     const state = store.getState();
-    const target = viewForYear(state.manifest, year, state.view, globalThis.innerWidth);
+    const target = viewForYear(state.manifest, year, state.view, { ...windowBox(), offset: [0, 0] });
     if (target !== null) {
         store.flyTo(target);
     }

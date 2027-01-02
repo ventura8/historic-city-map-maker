@@ -182,10 +182,8 @@ export const timelineExtraStyles = css`
         }
     }
 
-    /* The year's date menu is open: its sliders sit beside it (hcm-date-menu.ts), not this card (one of each, no overlap); on a
-       phone on its side those sliders lie where the Opacity button is, which opens the same ones. */
-    :host([dates-open]) .opacity,
-    :host([dates-open]:not([orientation='vertical'])) .opacity-open {
+    /* The year's date menu is open: its sliders sit beside it (hcm-date-menu.ts), not this card (one of each, no overlap). */
+    :host([dates-open]) .opacity {
         display: none;
     }
 
@@ -265,6 +263,11 @@ export const timelineExtraStyles = css`
     :host([orientation='vertical']) .opacity-open {
         inset-block: auto 0;
         inset-inline: calc(100% + 8px) auto;
+    }
+
+    /* On a phone on its side the open date menu's sliders lie where the Opacity button is, which opens the same ones. */
+    :host([dates-open]:not([orientation='vertical'])) .opacity-open {
+        display: none;
     }
 
     /* Narrow screens: a sheet at the foot of the map, over the place timeline-opacity.ts gives it beside the thumb (its inline

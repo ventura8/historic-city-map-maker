@@ -8,6 +8,7 @@ import {
     PLACE_MEDIA_CATEGORY,
     geometryPositions,
     isFeaturedPoi,
+    isRtl,
     localized,
     translate,
     type Geometry,
@@ -22,9 +23,11 @@ import {
 import { html, type TemplateResult } from 'lit';
 
 import { EMPTY } from './empty.js';
+import { freeArea } from './fit-view.js';
 import type { TodayGeocoder } from './today-search.js';
 import type { ViewerStorePort } from './store-port.js';
 import { localizedText, photoDateText, type DataText } from './text.js';
+import { viewForPlace } from './year-view.js';
 
 type SearchResultKind = 'poi' | 'photo' | 'story' | 'today';
 
@@ -203,6 +206,22 @@ function flyToResult(store: ViewerStorePort, center: LngLat): void {
     store.flyTo({ ...state.view, center, zoom });
 }
 
+/** Flies to a place: one with plans, or a featured one, is fitted whole beside its page; another is shown as a result is. */
+function flyToPlace(store: ViewerStorePort, poi: Poi): void {
+    const state = store.getState();
+    const area = freeArea(state, { width: globalThis.innerWidth, height: globalThis.innerHeight }, isRtl(state.locale));
+    const target = state.manifest === null ? null : viewForPlace(state.manifest, poi, state.view, area);
+    if (target === null) {
+        flyToResult(store, geometryCenter(poi.geometry));
+    } else {
+        store.flyTo(target);
+    }
+}
+
+function findPoi(store: ViewerStorePort, poiId: string): Poi | undefined {
+    return store.getState().manifest?.pois?.find((candidate) => candidate.id === poiId);
+}
+
 /** Shows the pin of a place: with the featured places when it is one (they have their own pins), else with its category. */
 function showPin(store: ViewerStorePort, poi: Pick<Poi, 'featured' | 'facts'>, categoryId: string | undefined): void {
     if (isFeaturedPoi(poi)) {
@@ -212,31 +231,42 @@ function showPin(store: ViewerStorePort, poi: Pick<Poi, 'featured' | 'facts'>, c
     }
 }
 
-function openPoiResult(store: ViewerStorePort, result: SearchResult): void {
-    const poi = store.getState().manifest?.pois?.find((candidate) => candidate.id === result.id);
-    showPin(store, poi ?? {}, result.categoryId);
-    store.openPoi(result.id);
-}
-
 /** Flies the map to the place `poiId`, shows its pin and opens its page; nothing when the city has no such place. */
 export function showPlace(store: ViewerStorePort, poiId: string): void {
-    const poi = store.getState().manifest?.pois?.find((candidate) => candidate.id === poiId);
+    const poi = findPoi(store, poiId);
     if (poi !== undefined) {
-        flyToResult(store, geometryCenter(poi.geometry));
+        flyToPlace(store, poi);
         showPin(store, poi, poi.category);
         store.openPoi(poiId);
     }
 }
 
+/** A result that is a place: as `showPlace`; one the city no longer has goes to the result's own coordinates. */
+function openPoiResult(store: ViewerStorePort, result: SearchResult): void {
+    if (findPoi(store, result.id) !== undefined) {
+        showPlace(store, result.id);
+        return;
+    }
+    flyToCenter(store, result);
+    showPin(store, {}, result.categoryId);
+    store.openPoi(result.id);
+}
+
+function flyToCenter(store: ViewerStorePort, { center }: SearchResult): void {
+    if (center !== null) {
+        flyToResult(store, center);
+    }
+}
+
 /** Flies the map to `result` (when it has coordinates) and opens its detail sheet. */
 export function selectSearchResult(store: ViewerStorePort, result: SearchResult): void {
-    if (result.center !== null) {
-        flyToResult(store, result.center);
+    if (result.kind === 'poi') {
+        openPoiResult(store, result);
+        return;
     }
+    flyToCenter(store, result);
     if (result.kind === 'photo') {
         store.openPhoto(result.id);
-    } else if (result.kind === 'poi') {
-        openPoiResult(store, result);
     } else if (result.kind === 'story') {
         store.openStory(result.id);
     }

@@ -220,6 +220,30 @@ describe('viewer-search', () => {
     });
 });
 
+describe('a featured place found by the search', () => {
+    it('happyPath_itsZoomFitsItsShapeEvenFromCloserIn', () => {
+        const manifest = manifestWithSearchData();
+        const pois = (manifest.pois ?? []).map((poi) => ({ ...poi, featured: poi.id === 'piata-unirii' }));
+        const state = readyState({ ...manifest, pois });
+        const store = new FakeStore({ ...state, view: { ...state.view, zoom: 19 } });
+        const [result] = searchManifest({ ...manifest, pois }, 'piata unirii', 'ro');
+        for (const found of result === undefined ? [] : [result]) {
+            selectSearchResult(store, found);
+        }
+        const [flight] = store.callsOf('flyTo');
+        expect((flight?.[0] as { zoom: number }).zoom).toBeLessThan(16);
+        expect(store.getState().featuredSites).toBe(true);
+    });
+
+    it('badPath_aPlaceTheCityNoLongerHasGoesToTheResultsCoordinates', () => {
+        const store = new FakeStore(readyState(manifestWithSearchData()));
+        const gone: SearchResult = { id: 'gone', kind: 'poi', title: 'X', subtitle: 'Y', center: [26.1, 44.4], icon: 'place' };
+        selectSearchResult(store, gone);
+        expect(store.callsOf('flyTo')[0]?.[0]).toMatchObject({ center: [26.1, 44.4] });
+        expect(store.callsOf('openPoi')).toEqual([['gone']]);
+    });
+});
+
 describe('viewer-search without its data or its map', () => {
     it('badPath_missingLinksListsAndCategoryLeaveAResultWithNoPlaceAndNoOverlay', () => {
         const manifest = manifestWithSearchData();
@@ -236,7 +260,7 @@ describe('viewer-search without its data or its map', () => {
 
         const store = new FakeStore(readyState(manifest));
         const result: SearchResult = {
-            id: 'piata-unirii',
+            id: 'gone',
             kind: 'poi',
             title: 'Piața Unirii',
             subtitle: 'Loc',
@@ -246,7 +270,7 @@ describe('viewer-search without its data or its map', () => {
         pickSearchResult(store, new CustomEvent('hcm-search-select', { detail: { result } }));
         expect(store.callsOf('flyTo')).toEqual([]);
         expect(store.callsOf('toggleOverlay')).toEqual([]);
-        expect(store.callsOf('openPoi')).toEqual([['piata-unirii']]);
+        expect(store.callsOf('openPoi')).toEqual([['gone']]);
     });
 
     it('badPath_noSearchBarWithoutAMap', () => {
