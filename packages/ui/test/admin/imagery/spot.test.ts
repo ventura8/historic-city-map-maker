@@ -8,7 +8,18 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { datasetText } from '../../../src/admin/imagery/imagery-text.js';
 import { SCENE_USE_CHUNK } from '../../../src/admin/imagery/scene-detail.js';
 import { cleanup, deep, deepAll } from '../shell/fake-app.js';
-import { click, defineImagery, imageryPage, imageryState, nth, ready, scene } from './fixtures.js';
+import {
+    click,
+    defineImagery,
+    imageryPage,
+    imageryState,
+    jobView,
+    nth,
+    ready,
+    scene,
+    versionPage,
+    versionView,
+} from './fixtures.js';
 
 const ON = { usgs: false, landsat: false, spot: true, archives: true };
 const SPOT_CHIP = 6;
@@ -69,6 +80,40 @@ describe('<hcm-imagery-page>: SPOT', () => {
         );
 
         expect(deep(element, 'a[href="#/setup/sources"]').textContent.trim()).not.toBe('');
+    });
+
+    it.each(['missing', 'invalid'] as const)(
+        'badPath_withUsgs_%s_besideSpotItSaysWhatIsMissingAndLinksToItsStep @S-A244-BAD-USGS-MISSING',
+        async (usgs) => {
+            const { element } = await imageryPage(imageryState({ usgs, sources: { ...ON, usgs: true } }));
+
+            const note = deep(element, '[data-state="usgs-left-out"]');
+            expect(note.textContent).toContain('USGS');
+            expect(note.querySelector('a')?.getAttribute('href')).toBe('#/setup/usgs');
+            expect(await axeViolations(element)).toEqual([]);
+        },
+    );
+
+    it('happyPath_nothingIsSaidOfUsgsWhenItsSourcesAreOffOrItAnswers @S-A244-HAPPY-NO-USGS', async () => {
+        const off = await imageryPage(imageryState({ usgs: 'missing', sources: ON }));
+        expect(deepAll(off.element, '[data-state="usgs-left-out"]')).toEqual([]);
+        cleanup();
+
+        const connected = await imageryPage(imageryState({ usgs: 'ok', sources: { ...ON, usgs: true } }));
+        expect(deepAll(connected.element, '[data-state="usgs-left-out"]')).toEqual([]);
+    });
+
+    it.each([
+        ['apiError.geodes.keyRefused', 1],
+        ['apiError.geodes.unavailable', 0],
+    ] as const)('badPath_aVersionThatFailedWith_%s_has_%i_linkToTheKeyBox @S-A244-BAD-KEY-REFUSED', async (key, links) => {
+        const error = { notice: { key }, message: 'HTTP 403' };
+        const failed = jobView({ status: 'failed', finished: true, retryable: true, error });
+        const page = versionPage({}, versionView({ state: 'failed', error: { key } }), failed);
+
+        const { element } = await imageryPage(imageryState({ sources: ON, version: page }), { params: ['version', 'job-1966'] });
+
+        expect(deepAll(element, '[data-version] a[href="#/setup/sources"]')).toHaveLength(links);
     });
 
     it('badPath_aSearchCnesDidNotAnswerSaysSoAndOffersTryAgain @S-A244-BAD-SEARCH', async () => {

@@ -5,6 +5,7 @@
  * camera and frame: finding 53 of 2026-11-01), its score and first reasons in plain words.
  */
 import { SPOT_DATASETS, USGS_DATASETS, isSpotDataset, type UiLocale, type UsgsDataset } from '@hcm/shared';
+import { needsUsgsAccount } from '@hcm/shared/sources';
 import { html, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 
@@ -413,14 +414,28 @@ function replacesNote(context: ImageryContext): TemplateResult {
     );
 }
 
+/** M32: USGS's sources are on but its account is not connected: SPOT alone is searched, and the list says what is missing. */
+function usgsLeftOut(context: ImageryContext, missing: boolean): TemplateResult {
+    return when(
+        missing && needsUsgsAccount(context.view.sources),
+        () =>
+            html`<div class="note" data-state="usgs-left-out">
+                <p>${contentText(context.locale, 'adminContent.spot.usgsMissing')}</p>
+                ${usgsSetupLink(context.locale)}
+            </div>`,
+    );
+}
+
 export function findView(context: ImageryContext): TemplateResult {
     const usgs = context.view.usgs;
     // M32: SPOT is searched without any account.
-    if ((usgs === 'missing' || usgs === 'invalid') && !context.view.sources.spot) {
+    const missing = usgs === 'missing' || usgs === 'invalid';
+    if (missing && !context.view.sources.spot) {
         return usgsMissing(context);
     }
     return html`<div class="pane" data-view="find">
-            ${searchButton(context)} ${searchStatus(context)} ${downloadsPending(context)} ${filters(context)}
+            ${usgsLeftOut(context, missing)} ${searchButton(context)} ${searchStatus(context)} ${downloadsPending(context)}
+            ${filters(context)}
         </div>
         ${lazyJoin(context, null, (chunk) => chunk.dateRows(context))} ${replacesNote(context)} ${sceneRows(context)}
         ${excludedRows(context)}`;

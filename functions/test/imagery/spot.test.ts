@@ -2,13 +2,22 @@
  * M32 (`docs/research/M32-spot.md` §4): CNES's SPOT scenes in the Imagery area: searched only while the city's SPOT source is on, with or
  * without a USGS account; imported only with the owner's key, on Google Cloud alone, under the Etalab licence with CNES's credit.
  */
-import { SPOT_DATASETS, USGS_DATASETS, timestampFromDate, type CityDoc, type SetupStatusDoc } from '@hcm/shared';
+import {
+    JOB_MAX_ATTEMPTS,
+    SPOT_DATASETS,
+    USGS_DATASETS,
+    timestampFromDate,
+    type CityDoc,
+    type JobDoc,
+    type SetupStatusDoc,
+} from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import { importFunction } from '../../src/imagery/import.js';
 import { runOnFunction } from '../../src/imagery/run-on.js';
 import { sceneFields } from '../../src/imagery/scene-record.js';
 import { searchFunction } from '../../src/imagery/search.js';
+import { runImageryTick } from '../../src/imagery/tick.js';
 import { monthlyHarvest } from '../../src/imagery/tick-maintenance.js';
 import { UpstreamError } from '../../src/ports/errors.js';
 import { failureOf } from '../admin/world.js';
@@ -22,6 +31,7 @@ import {
     readScene,
     readVersion,
     readyWorld,
+    seedJob,
     seedCity,
     seedScene,
     seedSetup,
@@ -65,6 +75,11 @@ async function importWorld(key: string | null = KEY): Promise<ImageryWorld> {
     return world;
 }
 
+/** The job as the pipeline, or a run that died, left it. */
+async function put(world: ImageryWorld, jobId: string, changes: Partial<JobDoc>): Promise<void> {
+    await seedJob(world, jobId, { ...((await readJob(world, jobId)) as JobDoc), ...changes });
+}
+
 function importScene(world: ImageryWorld) {
     return importFunction(() => world.deps).run(adminCall({ cityId: CITY, entityId: SCENE }));
 }
@@ -90,6 +105,17 @@ describe('SPOT: the search', () => {
 
         expect(Object.keys(response.datasets ?? {})).toEqual([...SPOT_DATASETS]);
         expect(world.scenes.recorder.argsOf('search')).toEqual([]);
+    });
+
+    it('badPath_withoutTheUsgsAccountItsSourcesAreLeftOutAndTheLogSaysSo @S-A244-BAD-USGS-MISSING', async () => {
+        const world = await spotWorld(SPOT_ON, { usgs: { state: 'missing' } });
+
+        const response = await search(world);
+
+        expect(Object.keys(response.datasets ?? {})).toEqual([...SPOT_DATASETS]);
+        expect(world.deps.recording.records.map((record) => record.message)).toContain(
+            'usgs sources left out of the search: the account is not connected',
+        );
     });
 
     it('badPath_withSpotOffCnesIsNeverAsked @S-A244-BAD-OFF', async () => {
@@ -155,6 +181,30 @@ describe('SPOT: the import', () => {
 
         expect(await failureOf(importScene(world))).toMatchObject({ message: 'apiError.geodes.notConfigured' });
         expect((await readScene(world, SCENE))?.status).toBe('candidate');
+    });
+
+    it('badPath_aSceneOnTapeIsAskedForPastTheAttemptsOfAJob @S-P36-BAD-TAPE-LONG', async () => {
+        const world = await importWorld();
+        const { jobId } = await importScene(world);
+        await runImageryTick(world.deps);
+
+        for (let wait = 0; wait < JOB_MAX_ATTEMPTS * 3; wait += 1) {
+            expect(await readJob(world, jobId)).toMatchObject({ status: 'starting', attempt: 1 });
+            await put(world, jobId, { status: 'waiting_usgs', waitReason: 'geodes-preparing', retryAt: LAST_YEARS.harvestedAt });
+            await runImageryTick(world.deps);
+        }
+
+        expect(world.jobs.runs).toHaveLength(JOB_MAX_ATTEMPTS * 3 + 1);
+    });
+
+    it('badPath_aRunThatIsLostStillUsesItsAttempt @S-P36-BAD-TAPE-LONG', async () => {
+        const world = await importWorld();
+        const { jobId } = await importScene(world);
+        await put(world, jobId, { status: 'running', attempt: JOB_MAX_ATTEMPTS, machine: 'fetch' });
+
+        await runImageryTick(world.deps);
+
+        expect(await readJob(world, jobId)).toMatchObject({ status: 'failed', error: { code: 'apiError.imagery.attemptsExhausted' } });
     });
 
     it('badPath_aSpotImportNeverMovesToAComputer @S-A244-BAD-LOCAL', async () => {

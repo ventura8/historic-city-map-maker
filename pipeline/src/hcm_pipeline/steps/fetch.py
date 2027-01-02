@@ -28,7 +28,7 @@ from collections.abc import Iterator
 from contextlib import AbstractContextManager
 from dataclasses import asdict, dataclass
 from http import HTTPStatus
-from typing import Final, NoReturn
+from typing import ClassVar, Final, NoReturn
 
 import httpx
 
@@ -131,6 +131,8 @@ class Download:
 
     # Who sends the delivery, in the logs.
     sender = "USGS"
+    # The answers that mean "this address is no longer good: ask for a fresh one".
+    expired: ClassVar[frozenset[int]] = _EXPIRED
 
     def __init__(self, ctx: JobContext, option: DownloadOption, checkpoint: Checkpoint, chunk_bytes: int) -> None:
         self.ctx = ctx
@@ -172,7 +174,7 @@ class Download:
             return offset
         headers = {"Range": f"bytes={offset}-"} if offset else {}
         with self._open(url, headers) as response:
-            if response.status_code in _EXPIRED:
+            if response.status_code in self.expired:
                 return None
             _check_delivery(response)
             self._ensure_session(response, entity)

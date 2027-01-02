@@ -15,6 +15,7 @@ from hcm_pipeline.runner import RunOutcome
 from hcm_pipeline.secrets import E2E_GEODES_KEY, SecretUnavailableError
 from hcm_pipeline.spot.fetch import MAX_WAITS
 from hcm_pipeline.spot.geodes import MAX_HOPS, SEARCH_PATH
+from hcm_pipeline.steps.fetch import URL_ATTEMPTS
 
 from tests.fakes.http import FakeHttpServer, Reply, Request
 from tests.fakes.world import CITY, JOB_ID, NOW, PipelineWorld, dig
@@ -141,6 +142,12 @@ def test_bad_path_after_a_day_of_waiting_the_archive_is_said_not_to_answer(world
 
     assert failure(world) == Errors.GEODES_UNAVAILABLE
 
+    # Retry queues the same job with the same work files: it waits again instead of failing at the first answer.
+    seed_spot(world)
+    world.run()
+
+    assert world.job()["waitReason"] == "geodes-preparing"
+
 
 def test_bad_path_without_a_saved_key_nothing_is_asked_of_cnes(world: PipelineWorld) -> None:
     class NoSecrets:
@@ -212,6 +219,35 @@ def test_security_the_key_never_follows_a_redirect_to_another_host(world: Pipeli
         world.run()
 
     assert seen == [None]
+    assert world.version()["state"] == "awaiting_approval"
+
+
+@pytest.mark.parametrize("status", [HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN, HTTPStatus.GONE])
+def test_bad_path_an_address_the_storage_refuses_is_asked_again_and_the_key_is_not_blamed(
+    world: PipelineWorld, tmp_path: Path, status: int
+) -> None:
+    """Scenarios: S-P36-BAD-STORAGE"""
+    seed_spot(world)
+    deliver(world, tmp_path / "spot")
+    with FakeHttpServer() as elsewhere:
+        elsewhere.route("GET", "/signed", lambda _request: Reply(status))
+        world.http.route("GET", FILE_PATH, lambda _request: Reply(HTTPStatus.FOUND, headers={"Location": elsewhere.url("/signed")}))
+        world.run()
+
+        assert len(elsewhere.paths("GET")) == URL_ATTEMPTS
+    assert (world.job()["status"], world.job()["waitReason"]) == ("waiting_usgs", "geodes-preparing")
+
+
+def test_happy_path_a_fresh_address_after_a_refused_one_downloads_the_scene(world: PipelineWorld, tmp_path: Path) -> None:
+    """Scenarios: S-P36-HAPPY-STORAGE"""
+    seed_spot(world)
+    data = deliver(world, tmp_path / "spot")
+    with FakeHttpServer() as elsewhere:
+        elsewhere.enqueue("/signed", Reply(HTTPStatus.FORBIDDEN))
+        elsewhere.route("GET", "/signed", lambda _request: Reply(HTTPStatus.OK, data, "application/zip"))
+        world.http.route("GET", FILE_PATH, lambda _request: Reply(HTTPStatus.FOUND, headers={"Location": elsewhere.url("/signed")}))
+        world.run()
+
     assert world.version()["state"] == "awaiting_approval"
 
 

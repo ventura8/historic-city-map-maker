@@ -29,6 +29,7 @@ import {
     type ImagerySearchResponse,
     type UsgsDataset,
 } from '@hcm/shared';
+import { needsUsgsAccount, sourcesOf } from '@hcm/shared/sources';
 
 import { ApiError } from '../api/api-error.js';
 import { compact } from '../api/objects.js';
@@ -303,15 +304,23 @@ function startingParts(plan: Plan): HarvestDatasets {
     return { ...plan.carried, ...(Object.fromEntries(queued) as HarvestDatasets) };
 }
 
+/** USGS's sources are on but its account is not connected: refused when nothing else can be searched (M32: SPOT can), else logged. */
+async function sayUsgsLeftOut(deps: HarvestDeps, cityId: string, city: CityDoc, allowed: readonly UsgsDataset[]): Promise<void> {
+    if (allowed.length === 0) {
+        await requireUsgs(deps.setup);
+    }
+    if (needsUsgsAccount(sourcesOf(city.sources)) && allowed.every(isSpotDataset)) {
+        deps.log.warn('usgs sources left out of the search: the account is not connected', { cityId });
+    }
+}
+
 /** Harvests the city (`imagery.search`, and `imagery.tick` once a month), the attempt recorded whatever happened. */
 export async function harvestCity(deps: HarvestDeps, request: ImagerySearchRequest): Promise<ImagerySearchResponse> {
     const at = deps.clock.now();
     await failStaleHarvest(deps, request.cityId, at);
     const city = await requireCity(deps.documents, request.cityId);
     const allowed = await searchableDatasets(deps.setup, city);
-    if (allowed.length === 0) {
-        await requireUsgs(deps.setup);
-    }
+    await sayUsgsLeftOut(deps, request.cityId, city, allowed);
     const { previous, killed } = await previousOf(deps, request.cityId, at);
     const plan = planOf(request, previous, killed, allowed);
     const progress = new HarvestProgress(deps, request.cityId, { at, previous });

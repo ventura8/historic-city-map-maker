@@ -8,6 +8,8 @@ export const ro = {
     'adminContent.spot.preparing': 'CNES aduce imaginea din arhiva sa; reîncercăm automat',
     'adminContent.spot.partRefused': '{dataset}: {found} păstrate; arhiva CNES nu a răspuns. Restul vine mai târziu, sau caută din nou.',
     'adminContent.spot.noPreview': 'Aici nu există previzualizare pentru o imagine SPOT. Detaliile sunt mai sus; o poți vedea la CNES.',
+    'adminContent.spot.usgsMissing':
+        'Se caută doar imagini SPOT: USGS nu este conectat, deci fotografiile USGS și Landsat alese pentru hartă lipsesc de aici.',
     'adminContent.spot.filter': 'SPOT',
     'adminContent.spot.dataset.SWH_SPOT123_L1': 'SPOT 1–3 (CNES)',
     'adminContent.spot.dataset.SWH_SPOT4_L1': 'SPOT 4 (CNES)',

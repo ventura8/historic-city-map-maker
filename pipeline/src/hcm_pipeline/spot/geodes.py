@@ -21,6 +21,8 @@ MAX_HOPS: Final = 5
 _SIZE = re.compile(r"File size:\s*(\d+)")
 _MD5 = re.compile(r"Checksum MD5:\s*([0-9a-fA-F]{32})\b")
 _REFUSED: Final = frozenset({HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN})
+# A storage host the portal redirected to, which never saw the key: the address it was given is refused or too old.
+STORAGE_REFUSED: Final = _REFUSED | {HTTPStatus.GONE}
 # The file is on CNES's tapes, or the portal is busy or down: asked again later.
 _LATER: Final = frozenset({HTTPStatus.ACCEPTED, HTTPStatus.REQUEST_TIMEOUT})
 _SERVER_ERRORS: Final = 500
@@ -120,16 +122,24 @@ def _sent(http: httpx.Client, address: str, headers: Mapping[str, str]) -> httpx
         raise NotReadyError(f"CNES did not start the download ({type(error).__name__})") from error
 
 
+def _check_hop(response: httpx.Response, at_home: bool) -> None:
+    if at_home or response.status_code not in STORAGE_REFUSED:
+        check_status(response)
+
+
 @contextmanager
 def open_file(http: httpx.Client, url: str, key: str, headers: Mapping[str, str]) -> Iterator[httpx.Response]:
-    """The file's answer after its redirects, the key sent to the first address's host alone."""
+    """The file's answer after its redirects, the key sent to the first address's host alone.
+
+    Only the portal can refuse the key: another host's `STORAGE_REFUSED` is handed on as it is, for a fresh address to be asked."""
     home, address = urlsplit(url).netloc, url
     for _hop in range(MAX_HOPS):
-        sent = {**headers, KEY_HEADER: key} if urlsplit(address).netloc == home else dict(headers)
+        at_home = urlsplit(address).netloc == home
+        sent = {**headers, KEY_HEADER: key} if at_home else dict(headers)
         response = _sent(http, address, sent)
         try:
             if not response.is_redirect:
-                check_status(response)
+                _check_hop(response, at_home)
                 yield response
                 return
             address = urljoin(address, response.headers["location"])

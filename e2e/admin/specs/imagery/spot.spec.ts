@@ -6,6 +6,7 @@ import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
 import { PROJECT_CITY } from '../../support/content.js';
 import { FUNCTIONS_TIMEOUT_MS, type EmulatorWorld } from '../../support/emulators.js';
+import type { ImageryWorld } from '../../support/imagery.js';
 import { SetupPage } from '../../support/setup-page.js';
 import { seedClaimedCity, seedSetupStatus } from '../../support/steps.js';
 import { ADMIN_LOCK, adminPath, expect, test } from '../../support/test.js';
@@ -42,6 +43,25 @@ async function spotAlone(emulators: EmulatorWorld): Promise<void> {
 
 /** A revision of its own (`setup/status.secretsRev`): a functions instance drops the key an earlier test left it. */
 const NO_KEY_REV = 32;
+
+/** A SPOT import that failed because CNES refused the key. */
+async function seedRefusedKey(imagery: ImageryWorld): Promise<void> {
+    const at = new Date();
+    const scene = { entityId: SCENE, dataset: 'SWH_SPOT123_L1', sensor: 'SPOT2' } as const;
+    const error = { code: 'apiError.geodes.keyRefused', message: 'CNES refused the key (HTTP 403)' };
+    const made = { layerId: 'spot2-1991', year: 1991, date: '1991-07-14' } as const;
+    await imagery.seedVersion(
+        'refused-1',
+        {
+            ...{ ...made, origin: 'usgs', state: 'failed', sensor: 'SPOT2', error },
+            source: { kind: 'usgs', ...scene, acquisitionDate: made.date },
+            label: { ro: 'SPOT 2, 14 iulie 1991', en: 'SPOT 2, 14 July 1991' },
+        },
+        at,
+    );
+    const job = { type: 'usgs-import', status: 'failed', runOn: 'cloud', params: scene, error } as const;
+    await imagery.seedJob('refused-1', { ...job, layerId: made.layerId, versionId: 'refused-1' }, at);
+}
 
 /** Find SPOT photos, as the owner of a map without a USGS account does. */
 async function findScenes(page: Page, lang: 'ro' | 'en'): Promise<void> {
@@ -105,6 +125,42 @@ test(
         await expect(new SetupPage(page, lang).open('sources')).toBeVisible();
         await expect(page.locator('#geodes-key')).toBeVisible();
         expect(consoleErrors.takeMatching(/status of 400 .*imagery-import/)).toHaveLength(1);
+    },
+);
+
+test(
+    'With USGS on but not connected, Find says its photos are missing and opens its step',
+    { tag: '@S-A244-BAD-USGS-MISSING' },
+    async ({ page, lang, adminWorld }) => {
+        const { emulators, accounts } = adminWorld;
+        await seedClaimedCity(emulators, accounts.owner.uid);
+        await seedSetupStatus(emulators, accounts.owner.uid, { usgs: { state: 'missing' } });
+        await emulators.updateFields(CITY, { sources: { ...DEFAULT_SOURCES, spot: true } }, ['sources']);
+
+        await page.goto(adminPath(lang, 'imagery'));
+
+        const note = page.locator('[data-state="usgs-left-out"]');
+        await expect(note).toContainText(imageryText(lang, 'adminContent.spot.usgsMissing'));
+        await expectStateSound(page, adminVisit('imagery.find-spot-only', lang));
+        await note.getByRole('link').click();
+        await expect(new SetupPage(page, lang).open('usgs')).toBeVisible();
+    },
+);
+
+test(
+    'A key CNES refused is said on the version, with a link to its box',
+    { tag: '@S-A244-BAD-KEY-REFUSED' },
+    async ({ page, lang, adminWorld, mockApiRequest, upstream }) => {
+        const fixtures = { emulators: adminWorld.emulators, api: mockApiRequest, upstream };
+        const imagery = await readyImagery(fixtures, adminWorld.accounts.owner.uid);
+        await spotAlone(adminWorld.emulators);
+        await seedRefusedKey(imagery);
+
+        await page.goto(adminPath(lang, 'imagery/version/refused-1'));
+
+        await expect(detail(page).getByText(errorText(lang, 'apiError.geodes.keyRefused')).first()).toBeVisible();
+        await detail(page).locator('a[href="#/setup/sources"]').click();
+        await expect(page.locator('#geodes-key')).toBeVisible();
     },
 );
 

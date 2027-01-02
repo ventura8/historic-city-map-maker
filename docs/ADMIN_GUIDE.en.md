@@ -317,10 +317,10 @@ SPOT satellite images (1986 to 2015, 20 to 2.5 m; Etalab Open Licence 2.0) come 
 
 1. In **Setup → The map's sources** turn on **SPOT satellite images**. Press **Open the CNES site to create the free account**, make the account and confirm it from the e-mail CNES sends.
 2. On the CNES site press your name at the top right, then **My information**, then **Generate**. Paste the key into **Your CNES key**: it is saved at once in your own Google Cloud project and never shown again. If saving fails, press **Update the map** first.
-3. Press **Save my choice**. In **Imagery → Find** the search now lists SPOT scenes too; the **SPOT** chip shows only them. The search needs no account and no USGS step.
-4. **Import (free)** downloads the scene on Google Cloud and aligns it as it does an old photo; check it before you approve. Some scenes lie on tape at CNES: the job then waits and tries again by itself.
+3. Press **Save my choice**. In **Imagery → Find** the search now lists SPOT scenes too; the **SPOT** chip shows only them. The search needs no account and no USGS step; if the USGS photos or Landsat are on too and USGS is not connected, Find says they are missing and links to the USGS step.
+4. **Import (free)** downloads the scene on Google Cloud and aligns it as it does an old photo; check it before you approve. Some scenes lie on tape at CNES: the job then waits and tries again by itself every half hour, for up to a day; after that it stops and **Try again** starts another day.
 
-The image shows in black and white. A key CNES refuses, a file without the image and an archive that does not answer are each said on the job, with what to do.
+The image shows in black and white. A key CNES refuses, a file without the image and an archive that does not answer are each said on the job, with what to do; for a refused key the page links to the box where you paste a new one.
 
 ### Sentinel-2
 

@@ -27,7 +27,8 @@ export function downloadsOpen(view: Pick<ImageryViewState, 'usgs'>, spot: boolea
 /** The refusals whose cure is the key box under SPOT on Setup's Sources step. */
 const KEY_REFUSALS: ReadonlySet<string> = new Set(['apiError.geodes.notConfigured', 'apiError.geodes.keyRefused']);
 
-function keyLink(locale: UiLocale, key: string): TemplateResult {
+/** A link to the key's box, when `key` (a refused Import's, or a failed version's) is about the CNES key. */
+export function keyLink(locale: UiLocale, key: string): TemplateResult {
     return when(
         KEY_REFUSALS.has(key),
         () => html`<p><a href="#/setup/sources">${contentText(locale, 'adminContent.imagery.sourcesOff.open')}</a></p>`,

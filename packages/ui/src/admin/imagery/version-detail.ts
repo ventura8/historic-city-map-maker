@@ -260,6 +260,11 @@ function mapboxSetupLink({ context, version, job }: Shown): TemplateResult {
     );
 }
 
+/** M32: a CNES key that is missing or refused is only found out by the running job: its box, in Setup's Sources step. */
+function cnesKeyLink({ context, version, job }: Shown): TemplateResult {
+    return keyLink(context.locale, job?.status === 'failed' ? (errorNotice(version, job)?.key ?? '') : '');
+}
+
 /**
  * Ended without reaching the map: failed, cancelled or rejected. A failed one offers Delete this version in place of the old
  * Dismiss (`imagery.reject`, which only took it out of "Waiting for you"): one Delete on the page, and it deletes.
@@ -491,7 +496,8 @@ function body(shown: Shown): TemplateResult {
         <div class="actions">
             ${pictureButton(shown)} ${retryButton(shown)} ${locateButton(shown)} ${fixTilesButton(shown)}
             ${sheetButtons(shown.context.locale, shown.version, (offered) => action(shown, { offered, icon: 'tune', label: 'adminContent.georef.sheet.drawSheets' }, () => shown.context.intents?.drawSheets?.()))}
-            ${redrawButton(shown)} ${uploadAnother(shown)} ${mapboxSetupLink(shown)} ${tilesLink(shown)} ${georefLink(shown)}
+            ${redrawButton(shown)} ${uploadAnother(shown)} ${mapboxSetupLink(shown)} ${cnesKeyLink(shown)}
+            ${tilesLink(shown)} ${georefLink(shown)}
             ${deleteVersionButton(shown)} ${lazyMakeLive(shown.context, shown.page, shown.version)}
         </div>
         ${versionRunAgain(context, version)} ${runPlace(shown)} ${refusal(shown)}
