@@ -120,6 +120,22 @@ describe('the georeferencer on one sheet', () => {
         expect(await georef.intents.listSheets()).toBe(false);
     });
 
+    it('badPath_aRefusalStaysWhenTheCityArrivesAfterItAndGoesWithTheNextEdit @S-A240-BAD-SHEET-GEOREF', async () => {
+        const { georef, callables, store } = setup();
+        georef.open([UPLOAD, 's0001']);
+        await settle();
+        callables.fail('imagery.excludeSheet', failure('not-found', 'apiError.notFound'));
+        expect(await georef.intents.excludeSheet(true)).toBe(false);
+
+        store.put(FIRESTORE_PATHS.city(CITY), cityDoc({ imagery: { rmseThresholdM: 50 } }));
+        await settle();
+        expect(georef.state.thresholdM).toBe(50);
+        expect(georef.state.refusal).toMatchObject({ key: 'apiError.notFound' });
+
+        georef.intents.movePixel('g1', { x: 4200, y: 200 });
+        expect(georef.state.refusal).toBeNull();
+    });
+
     it('happyPath_aWholeMapRouteHasNoSheetAndOddIdsAreIgnored', async () => {
         const { georef } = setup();
         georef.open([UPLOAD, 'nope']);

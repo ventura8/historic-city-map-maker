@@ -6018,3 +6018,15 @@ still there, so two buttons had the name (2027-01-02, the PC). After a confirmed
 `cdn/engine/` of v1.0.0-beta.3 failed EditorConfig: besides `[ \t\n\f\r]`, the class of an unquoted attribute value now held a real tab and line break.
 `releasedBytes` (`scripts/release/src/cdn.ts`) writes both with escapes, the same value. After `release:cdn`, run `check_editorconfig.py` before the full
 pipeline: `static` had passed on the old folder only.
+
+### 996. The georeferencer lost the server's refusal when a live document arrived after it
+
+`sheets.spec.ts:135` failed in two of five runs, on the fastest computer only: the 400 came back before the city's settings, and `#refit`, which runs on
+every live document, always set `refusal: null`. The owner saw a button that did nothing. `keptRefusal` (`packages/admin/src/georef/persist.ts`) keeps it
+until the pairs or the transformation change; a new attempt clears it first. A test that fails only on one machine is a question about order, not load.
+
+### 997. Stopping a split run left its remote part running, and the next run shared the computer's memory with it
+
+`run_remote` runs the stages in a loop that goes on after a failure: stopping its container only started the next stage. Two runs then filled the 23 GB of
+w5090, the Firestore emulator died and every later test failed within 100 ms. After stopping a split run, end the remote `bash -s -- <dir>` script first,
+then the containers whose working directory is `<dir>`, and look at `docker ps` again before the next run.

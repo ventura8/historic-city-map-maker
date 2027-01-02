@@ -26,7 +26,7 @@ import { PairHistory } from './history.js';
 import { moveGeo, movePixel, roundPixel, samePairs, unsaved, withPair, type GeoPosition, type PixelPosition } from './pairs.js';
 import { georefIntentsOf, type GeorefIntentActions } from './intents.js';
 import { ANIMATION_FRAME, linkedPanesOf, type FrameScheduler, type LinkedPanes } from './link.js';
-import { saveGeoref, savePointsGeoref, snapGeoref, type PersistHost } from './persist.js';
+import { keptRefusal, saveGeoref, savePointsGeoref, snapGeoref, type PersistHost } from './persist.js';
 import { SheetDoc } from './sheet-doc.js';
 import { dropGone, dropped, putBack, type MovingHost } from './moving.js';
 import { PlacingMark } from './placing.js';
@@ -228,9 +228,8 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
     }
 
     #docChanged(state: DocState<LayerVersionDoc>): void {
-        const doc = state.doc;
+        const { doc, status, reconnecting, failure } = state;
         const version = doc === null ? null : georefVersionOf(doc.id, doc.data, this.#doc.box);
-        const { status, reconnecting, failure } = state;
         this.#cell.update({ doc: { status, reconnecting, failure }, version, notFound: status === 'ready' && doc === null });
         if (doc !== null && version !== null) {
             this.#loaded(doc.data, version);
@@ -370,7 +369,8 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
         const thresholdM = versionThresholdM(imagerySettingsOf(this.#city.state.doc?.data.imagery), this.#doc.state.doc?.data ?? null);
         const fitted = shownFit(fitOf(transform, pairs, thresholdM), this.#own, dirty, thresholdM);
         this.#transform = fitted.transform;
-        this.#cell.update({ pairs, transform, fit: fitted.view, dirty, canUndo: this.#history.canUndo, refusal: null, thresholdM });
+        const refusal = keptRefusal(this.#cell.state, pairs, transform);
+        this.#cell.update({ pairs, transform, fit: fitted.view, dirty, canUndo: this.#history.canUndo, refusal, thresholdM });
         dropGone(this.#moving, pairs);
         this.#map.showPairs(pairs, this.#cell.state.selected);
         this.#map.setTones(tonesOf(fitted.view.residuals, thresholdM), errorsOf(fitted.view.residuals));

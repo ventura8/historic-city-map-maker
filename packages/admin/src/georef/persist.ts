@@ -10,6 +10,7 @@ import { snapOf, type ExtrasLoader } from './extras.js';
 import type { OwnFit } from './fit-view.js';
 import type { PairHistory } from './history.js';
 import { areaCropOf } from './map-area.js';
+import { samePairs } from './pairs.js';
 import { saveRequestOf } from './save-request.js';
 import type { GeorefState } from './state.js';
 
@@ -136,4 +137,13 @@ async function saveSheet(host: PersistHost, request: ImageryRequest<'imagery.sav
         host.cell.update({ saving: false, refusal: refusalOf(error) });
         return false;
     }
+}
+
+/** A shown refusal goes when the points change, not when a live document (the city, the sheets) arrives after it. */
+export function keptRefusal<Refusal>(
+    shown: { readonly pairs: readonly Gcp[]; readonly transform: GeorefTransform; readonly refusal: Refusal | null },
+    pairs: readonly Gcp[],
+    transform: GeorefTransform,
+): Refusal | null {
+    return transform === shown.transform && samePairs(pairs, shown.pairs) ? shown.refusal : null;
 }

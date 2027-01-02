@@ -134,6 +134,7 @@ export class SheetDoc {
         if (versionId === null) {
             return false;
         }
+        this.#deps.cell.update({ refusal: null });
         try {
             const result = await callImagery(services.callables, 'imagery.applySheets', {
                 cityId: services.cityId,
@@ -158,6 +159,7 @@ export class SheetDoc {
         if (this.#sheetId === null || versionId === null) {
             return false;
         }
+        this.#deps.cell.update({ refusal: null });
         try {
             await callImagery(services.callables, 'imagery.excludeSheet', {
                 cityId: services.cityId,
