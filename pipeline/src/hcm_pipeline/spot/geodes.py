@@ -107,15 +107,18 @@ def _search(http: httpx.Client, portal: str, dataset: str, scene_id: str) -> lis
         raise NotReadyError("CNES's catalogue answered no JSON") from error
 
 
-def _archives(item: Mapping[str, object]) -> list[Mapping[str, object]]:
+def _archives(item: Mapping[str, object], scene_id: str) -> list[Mapping[str, object]]:
+    """The item's zips; none when it is another scene's."""
+    if not _names(item, scene_id):
+        return []
     assets = [_record(asset) for asset in _record(item.get("assets")).values()]
     return [asset for asset in assets if _is_archive(asset)]
 
 
 def find_file(http: httpx.Client, portal: str, dataset: str, scene_id: str) -> SpotFile:
     """The data file of the scene `scene_id` of `dataset`, asked of the catalogue again (an address is never stored)."""
-    items = [item for item in _search(http, portal, dataset, scene_id) if _names(item, scene_id)]
-    archives = [archive for item in items for archive in _archives(item)]
+    found = _search(http, portal, dataset, scene_id)
+    archives = [archive for item in found for archive in _archives(item, scene_id)]
     if not archives:
         raise NoFileError("the scene has no .zip file at CNES")
     return _file_of(archives[0], portal)
