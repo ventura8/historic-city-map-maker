@@ -265,3 +265,15 @@ def test_happy_path_a_form_without_names_of_its_own_uses_the_pages(tmp_path: Pat
 
     assert near(pixels[:200], 200)
     assert near(pixels[200:], 40)
+
+
+def test_bad_path_an_unknown_command_a_short_rectangle_and_a_postscript_piece_change_nothing(tmp_path: Path) -> None:
+    """Scenarios: S-P20-BAD-PDF-PAGE-AS-SHOWN"""
+    # A colour (no command of ours), a clip by a rectangle of three numbers, and a piece that is neither an image nor a form.
+    script = stream(b"showpage", {"/Type": "/XObject", "/Subtype": "/PS"})
+
+    shown = page_file(tmp_path, {"Bg": background(), "Script": script}, b"0.5 g 0 0 10 re W n /Script Do /Bg Do")
+
+    pixels = read(shown)
+    assert pixels.shape == (400, 200)
+    assert near(pixels, 200)
