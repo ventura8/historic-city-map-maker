@@ -5831,3 +5831,31 @@ The same branch listed twice in `lcov.info`, once at 0, is a merge artefact and 
 
 The date menu's test waited for the viewport and not for the year pill's movement, so it failed under load. Wait until the geometry rests before a press or a
 hit test (extends lesson 914).
+
+### 963. A decoder with a limit of its own returned wrong bytes without an error
+
+PDFium hands back run-length data over about 20 MB still packed, and Flate output over 1 GB cut short, so a page was written as noise and counted as good.
+Ask for a known number of bytes, check that exactly that many came, and test every format once above the library's limits (`placing/pdffilters.py`).
+
+### 964. A PDF value kept in an object of its own equalled nothing
+
+In pypdf `dictionary.get(key)` gives the reference, which equals no number or name: a predictor or bit depth was missed and the pixels were wrong in silence.
+Read every value through the one helper that resolves it (`placing/pdfvalues.py`).
+
+### 965. Forms that share the page's resources hung the worker
+
+A walk with only a depth limit of 10 visits k^10 forms when each form lists them all again. Remember each list of names already read.
+
+### 966. A large progressive JPEG became a white page
+
+GDAL refuses one that libjpeg needs over 500 MB for, and the error was swallowed. `GDAL_ALLOW_LARGE_LIBJPEG_MEM_ALLOC` alone then fails with 'Backing store not
+supported': `JPEGMEM` has to be raised too, for that one read.
+
+### 967. A black and white page looked almost black to the placers
+
+GDAL reads a 1-bit PNG or TIFF as 0 and 1, not 0 and 255. Write such pages as 8-bit 0 and 255.
+
+### 968. An audit does not see every copy of a library
+
+`pipeline-pip-audit` reads the lock file: it misses wheels pinned elsewhere (`matcher/pins-cpu.json` still names Pillow) and libraries compiled into a wheel
+(PDFium in pypdfium2). Check both by hand when an advisory appears.

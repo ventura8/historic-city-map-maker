@@ -22425,7 +22425,7 @@
             "area": "pipeline",
             "path": "happy",
             "title": "A PDF's page images come out as stored, owner-locked too",
-            "asserts": "pikepdf, an empty user password, JPEG bytes unchanged, a page with no image counted",
+            "asserts": "a real PDF file, an empty user password, JPEG bytes unchanged, a page with no image counted",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "M20 paths (docs/research/M20-import-local.md §3, §15). Tests: pipeline/tests/unit/test_placing_assemble.py."
@@ -22451,6 +22451,50 @@
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "Finding of 2026-11-22 on the live admin (docs/LESSONS.md 759). Tests: pipeline/tests/unit/test_placing_pdfcompose.py. M20 §3."
+        },
+        {
+            "id": "S-P20-HAPPY-PDF-SHARED",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "Pages that share one list of images each give their own, at once",
+            "asserts": "a page and twenty forms that all use the page's own list -> read once each, no wait; of several images as large the one the page draws is taken, else the first by name",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "The review of the PDF reader without Pillow, 2027-01-02. Tests: pipeline/tests/unit/test_placing_pdf.py. M20 §3."
+        },
+        {
+            "id": "S-P20-HAPPY-PDF-DAMAGED",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A PDF whose images are whole is read although it says something wrong about them",
+            "asserts": "a stream length far too large, too short, negative or kept in the stream itself, and a last row cut short -> the page with its pixels",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "The review of the PDF reader without Pillow, 2027-01-02. Tests: pipeline/tests/unit/test_placing_pdf.py, pipeline/tests/unit/test_placing_pdffilters.py. M20 §3."
+        },
+        {
+            "id": "S-P20-HAPPY-PDF-LARGE",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A large scan in a PDF comes out with its own pixels, never white or noise",
+            "asserts": "run lengths of more than 20 MB and a progressive JPEG over GDAL's 500 MB limit -> the same pixels",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "The review of the PDF reader without Pillow, 2027-01-02. Tests: pipeline/tests/unit/test_placing_pdffilters.py, pipeline/tests/unit/test_placing_pdfpictures.py. M20 §3."
+        },
+        {
+            "id": "S-P20-BAD-PDF-BOMB",
+            "behaviour": "P20",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A small PDF that unpacks to gigabytes takes no more memory than its image needs",
+            "asserts": "every filter stops at the bytes the image can use; a picture that unpacks to far more than its size is refused",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "The review of the PDF reader without Pillow, 2027-01-02. Tests: pipeline/tests/unit/test_placing_pdffilters.py, pipeline/tests/unit/test_placing_pdfpictures.py. M20 §3."
         },
         {
             "id": "S-P20-BAD-PDF-PASSWORD",

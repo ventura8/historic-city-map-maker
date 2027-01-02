@@ -7653,3 +7653,11 @@ Every dependency is at its latest stable version or has a `HELD` entry naming th
 question by itself. New: `ast-v8-to-istanbul` stays at 1.1.0 (1.1.1 counts some branches twice, lesson 961), until a later release gives both transforms the same
 branch ends. It is a root devDependency referenced as `$name`, because an override alone is not a pin to the dependency gate, so `knip.json` ignores it as it
 does `braces` and `minimatch`. The GPU matcher's pins are left for a run on a real GPU.
+
+## 291. PDFs are read without pikepdf and Pillow (2027-01-02) — APPLIED
+
+Every Pillow release has CVE-2026-137940 and none fixes it; pikepdf requires Pillow. The pipeline reads PDFs with pypdf, cryptography and pypdfium2 (all
+permissive licences, no known advisory on this date), and undoes the simple stream filters itself, each stopping at the bytes the image can use. Ruled out:
+PyMuPDF (AGPL), pdfplumber (needs Pillow), pdfminer.six (weak repair). Pages that cannot be taken out as stored are TIFF, black and white as 8-bit 0 and 255. Of
+several images as large on a page the one the page draws is taken. `/CropBox` stays unused, so placed pages keep their size. The optional matcher for computers
+without a graphics card still pins Pillow in its own runtime (torchvision and LightGlue need it) until a fixed release exists.
