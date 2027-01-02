@@ -252,8 +252,10 @@ A second look at rendered pictures of every kit element, light and dark. Fixed a
 Ten findings from a review of rendered pictures (V-02 to V-16), at 360 x 800 and 1440 x 900, light and dark:
 
 - **A year's dates beside its sliders (V-02):** each of the two keeps 152 px, so a 360 px phone stacks them as a 320 px one did
-  (`pairStacks`, `packages/ui/src/viewer/date-menu-place.ts`). From 404 px they stay side by side.
-- **The timeline's edges (V-03):** nothing of the years shows under an edge button's 48 px; they fade in over the 8 px past it.
+  (`pairStacks`, `packages/ui/src/viewer/date-menu-place.ts`). From 404 px they stay side by side. Too tall to end above the map's
+  buttons (393 x 659), the stacked pair goes beside them (`besideControls`).
+- **The timeline's edges (V-03):** nothing of the years shows under an edge button, 48 px or as wide as a long word for today
+  ("Aujourd'hui"); they fade in over the 8 px past it, along the card in right-to-left languages too.
 - **The full-size photo (V-05):** the contained loading indicator turns over the scrim until the image has loaded, after a 200 ms wait.
 - **Credits (V-08):** a layer's credit on Mapbox's light box takes the links' dark colour in every theme, as in the admin.
 - **Layers' headers (V-10):** the state layer reaches 8 px past the name, which keeps its edge; the chevron is at the row's end. The Featured

@@ -4,7 +4,7 @@
  * start is the first stop (left, right to left the right); standing, the start is the top, where today, the last stop, is.
  * The stops are oldest first, today last (the owner, 2026-12-01): the first stop's side holds the earlier years, named
  * back to the oldest ("Earlier years, back to 1847"); the last stop's side the later ones up to today. The words follow
- * the years, not the side, so either order is named right. A button is a 48 px target, in the Tab order. Also here: which lying labels are left out because their neighbour's would touch
+ * the years, not the side, so either order is named right. A button is a 48 px target, wider for a long word, in the Tab order. Also here: which lying labels are left out because their neighbour's would touch
  * them (`crowdedLabels`): at the fixed 40 px gap a four-digit year always fits, a long "today" may not.
  */
 import { translate, type ViewerLocale } from '@hcm/shared';
@@ -21,8 +21,6 @@ export type Edge = keyof Edges;
 
 /** The least room between two shown labels, in px. */
 const LABEL_ROOM_PX = 4;
-/** What a page scroll keeps of the card: the parts the edge buttons cover. */
-const PAGE_KEEP_PX = 112;
 /** The least a page scroll moves, in px (one year's gap). */
 const PAGE_MIN_PX = 40;
 
@@ -33,8 +31,10 @@ export function edgesBeyond(scroller: HTMLElement, vertical: boolean): Edges {
     return { start: along > 1, end: along < extent - 1 };
 }
 
-/** How far from the card's edge a button's zone reaches: its 48 px and 4 px more for the pill's 48 px target. */
-const EDGE_ZONE_PX = 52;
+/** The least of the card an edge's button covers along the timeline (px); a long word makes a lying one wider. */
+export const EDGE_PX = 48;
+/** How far past its button an edge's zone reaches: 4 px more for the pill's 48 px target. */
+const ZONE_PAST_PX = 4;
 
 /** A box's edges, as a DOMRect gives them. */
 export interface EdgeBox {
@@ -53,25 +53,26 @@ export function clearOfPill(
     edges: Edges,
     pill: EdgeBox | null,
     card: EdgeBox,
-    way: { readonly vertical: boolean; readonly rtl: boolean },
+    way: { readonly vertical: boolean; readonly rtl: boolean; readonly covers: Readonly<Record<Edge, number>> },
 ): Edges {
     if (pill === null) {
         return edges;
     }
-    const ends = nearEnds(pill, card, way.vertical);
-    const [start, end] = !way.vertical && way.rtl ? [ends[1], ends[0]] : ends;
-    return withoutNear(edges, start, end);
+    const turned = !way.vertical && way.rtl;
+    const { start, end } = way.covers;
+    const ends = nearEnds(pill, card, way.vertical, turned ? [end, start] : [start, end]);
+    return turned ? withoutNear(edges, ends[1], ends[0]) : withoutNear(edges, ends[0], ends[1]);
 }
 
 /**
  * Whether the pill lies in the first and in the last edge's zone (top and bottom standing, left and right lying): it
  * overlaps the zone, not scrolled past the card beyond it.
  */
-function nearEnds(pill: EdgeBox, card: EdgeBox, vertical: boolean): readonly [boolean, boolean] {
+function nearEnds(pill: EdgeBox, card: EdgeBox, vertical: boolean, [first, last]: readonly [number, number]): readonly [boolean, boolean] {
     const [low, high, from, to] = vertical
         ? [pill.top, pill.bottom, card.top, card.bottom]
         : [pill.left, pill.right, card.left, card.right];
-    return [high > from && low < from + EDGE_ZONE_PX, low < to && high > to - EDGE_ZONE_PX];
+    return [high > from && low < from + first + ZONE_PAST_PX, low < to && high > to - last - ZONE_PAST_PX];
 }
 
 function withoutNear(edges: Edges, start: boolean, end: boolean): Edges {
@@ -82,6 +83,8 @@ export interface PageWay {
     readonly vertical: boolean;
     readonly rtl: boolean;
     readonly reduced: boolean;
+    /** What a page keeps of the card (px): the parts the edge buttons and their fades cover. */
+    readonly covered: number;
 }
 
 /** -1 towards the scroll's start, 1 towards its end, in scroll offsets (lying right to left, the start is the larger offset). */
@@ -93,7 +96,7 @@ function direction(edge: Edge, way: PageWay): number {
 /** Scrolls `scroller` one page towards `edge`: its visible length less what the edge buttons cover; smooth unless reduced motion. */
 export function pageTowards(scroller: HTMLElement, edge: Edge, way: PageWay): void {
     const visible = way.vertical ? scroller.clientHeight : scroller.clientWidth;
-    const page = direction(edge, way) * Math.max(PAGE_MIN_PX, visible - PAGE_KEEP_PX);
+    const page = direction(edge, way) * Math.max(PAGE_MIN_PX, visible - way.covered);
     const behavior: ScrollBehavior = way.reduced ? 'instant' : 'smooth';
     scroller.scrollBy(way.vertical ? { top: page, behavior } : { left: page, behavior });
 }

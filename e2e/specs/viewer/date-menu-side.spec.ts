@@ -113,9 +113,14 @@ function under(dates: { x: number; y: number; width: number; height: number }, s
     return !overlaps(dates, sliders) && sliders.y >= dates.y + dates.height - 0.5;
 }
 
-for (const [width, height] of [
-    [320, 568],
-    [360, 800],
+/** The two cards, neither of which may be cut where the pair has room above or beside the map's buttons. */
+const CARDS = ['.menu', '.side'] as const;
+
+for (const [width, height, uncut] of [
+    // No room beside its buttons either: there the two cards scroll.
+    [320, 568, []],
+    [360, 800, CARDS],
+    [393, 659, CARDS],
 ] as const) {
     test(
         `On a ${String(width)} px phone the opacity sliders go under the dates, inside the window and clear of the timeline`,
@@ -134,6 +139,13 @@ for (const [width, height] of [
             const card = await boxOrNull(viewer(page).locator('hcm-timeline'));
             expect(overlaps(sliders, card) || overlaps(dates, card), 'clear of the timeline').toBe(false);
             await expect(viewer(page).locator('hcm-date-menu .opacity-sliders [role="slider"]')).toHaveCount(3);
+            // Too tall to end above the map's buttons, the pair goes beside them: no date or slider is cut (393 x 659, 2027-01-02).
+            for (const part of uncut) {
+                const cut = await viewer(page)
+                    .locator(`hcm-date-menu ${part}`)
+                    .evaluate((element) => element.scrollHeight - element.clientHeight);
+                expect(cut, `${part}: px out of sight`).toBeLessThanOrEqual(0);
+            }
         },
     );
 }

@@ -26,8 +26,6 @@ export { trackRatio } from './timeline-pointer.js';
 /** The card's padding around the track: 44 px on either side lying, 24 px above and below standing (`timeline-styles.ts`). */
 const LYING_PADDING_PX = 88;
 const STANDING_PADDING_PX = 48;
-/** Where the years are whole again at an edge with more beyond: past its 48 px button and the 8 px fade (`timeline-styles.ts`). */
-const FADE_PX = '56px';
 
 /** A change that may move the selected year away from the card's centre (opening from the pill too: lesson 722). */
 function moves(changed: PropertyValues): boolean {
@@ -133,6 +131,7 @@ export class HcmTimeline extends TimelineProperties {
 
     protected override updated(changed: PropertyValues<this>): void {
         this.#scroll.afterUpdate(moves(changed) && !this.dragging && this.value !== this.#pointerStop, changed.get('value') !== undefined);
+        this.#scroll.sizeFades();
         this.#scroll.fadeEdges();
         this.#scroll.crowd();
         this.placeTip();
@@ -148,6 +147,7 @@ export class HcmTimeline extends TimelineProperties {
     }
 
     readonly #onScroll = (): void => {
+        this.#scroll.sizeFades();
         this.#scroll.fadeEdges();
     };
 
@@ -169,11 +169,8 @@ export class HcmTimeline extends TimelineProperties {
     override render(): TemplateResult {
         const index = stopIndex(this.stops, this.value);
         const position = { '--hcm-position': `${String(this.percent(index))}%` };
-        const fade = { '--hcm-fade-start': this.fade.start ? FADE_PX : '0px', '--hcm-fade-end': this.fade.end ? FADE_PX : '0px' };
         const card = maybeOpacityCard(this, this.#reveal, this.collapsed || this.dragging);
-        return html`<div class="scroller" ${cssProperties(fade)} @scroll=${this.#onScroll} @wheel=${this.#onWheel}>
-                ${this.#track(index, position)}
-            </div>
+        return html`<div class="scroller" @scroll=${this.#onScroll} @wheel=${this.#onWheel}>${this.#track(index, position)}</div>
             ${card}${edgeButtons({
                 edges: this.fade,
                 stops: this.stops,

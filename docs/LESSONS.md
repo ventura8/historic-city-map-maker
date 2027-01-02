@@ -5747,3 +5747,10 @@ Pin: `S-A236-HAPPY-QUEUE` at `admin-c360-ro`.
 `radioStyles` gives every radio a 48 px `::after`; the layout probe counts it on the class `touch-target` alone. A radio drawn with `radioStyles`
 carries the class, as the base map's choice in Settings does.
 Pin: `S-A76-HAPPY`, `S-A189-HAPPY` and `S-A189-BAD-CENSUS` at `admin-c360-ro`.
+
+### 960. A mask that fades to the left hid a standing timeline in right-to-left languages
+
+One rule turned the scroll fade for `:dir(rtl)` whatever the orientation, so a phone's 68 px wide card was masked across its width. The old soft fade
+hid the mistake; a mask that is fully transparent under the edge buttons left an empty card. The rule: a style that depends on the direction names the
+orientation too, and a change to the timeline is looked at in Arabic and in French, whose "Aujourd'hui" is wider than a 48 px button.
+Pin: `S-V04-BAD-SCROLL-HINT-LANGUAGES`, `hcm-timeline-edges.test.ts`.

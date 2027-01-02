@@ -2054,6 +2054,17 @@
             "notes": "The owner, 2026-11-14: a clear scroll hint, the edges fade and an arrow names the furthest hidden year. packages/ui/src/viewer/timeline-edges.ts, hcm-timeline.ts, timeline-styles.ts (.edge). Test: e2e/specs/viewer/timeline-scroll-hint.spec.ts."
         },
         {
+            "id": "S-V04-BAD-SCROLL-HINT-LANGUAGES",
+            "behaviour": "V04",
+            "area": "viewer",
+            "path": "bad",
+            "title": "A long word for today never lies over a year, and a right-to-left phone's years all show",
+            "asserts": "63 stops opened on 1954: in French at 1440x900 the later years' button is wider than 48 px and the years' fade ends 8 px past it; in Arabic at 360x800, the card open, the fade runs along the standing card, never across it (\"to left\" hid every year and the pill)",
+            "tier": "e2e-viewer",
+            "status": "exists",
+            "notes": "Review of the Expressive pass, 2027-01-02. timeline-scroll.ts (sizeFades), timeline-styles.ts. Tests: e2e/specs/viewer/timeline-scroll-hint.spec.ts, packages/ui/test/viewer/hcm-timeline-edges.test.ts."
+        },
+        {
             "id": "S-V04-BAD-SCROLL-HINT-FITS",
             "behaviour": "V04",
             "area": "viewer",
@@ -3169,11 +3180,11 @@
             "behaviour": "V13",
             "area": "viewer",
             "path": "happy",
-            "title": "On a 320 and a 360 px phone the opacity sliders go under the dates, inside the window and clear of the timeline",
-            "asserts": "320 x 568 and 360 x 800, a year of two dates opened with Enter -> the date menu and its three sliders show, the sliders under the dates, both inside the window and clear of the standing timeline",
+            "title": "On a 320, a 360 and a 393 px phone the opacity sliders go under the dates, inside the window and clear of the timeline",
+            "asserts": "320 x 568, 360 x 800 and 393 x 659, a year of two dates opened with Enter -> the date menu and its three sliders show, the sliders under the dates, both inside the window, clear of the standing timeline; from 360 px no date or slider is cut (at 320 px the two cards scroll)",
             "tier": "e2e-viewer",
             "status": "exists",
-            "notes": "The owner, 2026-11-24: \"Stack on very narrow phones\": the exception to never stacked (DECISIONS-for-review.md §249). pairStacks (date-menu-place.ts), hcm-date-menu.ts; tests: e2e/specs/viewer/date-menu-side.spec.ts, packages/ui/test/viewer/hcm-date-menu.test.ts; the tour's timeline states at c320. 360 px since 2027-01-02 (V-02): side by side its words broke in the middle."
+            "notes": "The owner, 2026-11-24: \"Stack on very narrow phones\": the exception to never stacked (DECISIONS-for-review.md §249). pairStacks (date-menu-place.ts), hcm-date-menu.ts; tests: e2e/specs/viewer/date-menu-side.spec.ts, packages/ui/test/viewer/hcm-date-menu.test.ts; the tour's timeline states at c320. 360 px since 2027-01-02 (V-02): side by side its words broke in the middle. Too tall to end above the map's buttons, the pair goes beside them (besideControls, 393 x 659)."
         },
         {
             "id": "S-V13-BAD-STACKED-WITH-ROOM",

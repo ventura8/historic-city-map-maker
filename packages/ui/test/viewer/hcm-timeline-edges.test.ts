@@ -82,6 +82,38 @@ describe('<hcm-timeline> scroll hint', () => {
         expect(button?.width).toBe(48);
     });
 
+    it('badPath_aLongTodayWidensItsButtonAndTheYearsFadePastItsRealWidth', async () => {
+        // French: "Aujourd'hui" was drawn over the year scrolled under it, the fade ending at 48 px.
+        registerCatalogue('fr', VIEWER_CATALOGUES.fr);
+        const element = await timeline({ value: 1954, locale: 'fr' });
+        const button = shadowQuery(element, '.edge-end');
+        const word = shadowQuery(element, '.edge-end .edge-year').getBoundingClientRect();
+        expect(button.offsetWidth).toBeGreaterThan(48);
+        expect(shadowQuery(element, '.scroller').style.getPropertyValue('--hcm-fade-end')).toBe(`${String(button.offsetWidth + 8)}px`);
+        expect(shadowQuery(element, '.scroller').style.getPropertyValue('--hcm-fade-start')).toBe('56px');
+        expect(word.left).toBeGreaterThanOrEqual(button.getBoundingClientRect().left);
+        expect(word.right).toBeLessThanOrEqual(button.getBoundingClientRect().right);
+
+        // Larger text widens it again with no update of the timeline: read at the next scroll.
+        button.style.fontSize = '20px';
+        shadowQuery(element, '.scroller').scrollLeft += 1;
+        await expect
+            .poll(() => shadowQuery(element, '.scroller').style.getPropertyValue('--hcm-fade-end'))
+            .toBe(`${String(button.offsetWidth + 8)}px`);
+    });
+
+    it('badPath_rightToLeftAStandingCardFadesAlongItsYearsNotAcrossThem', async () => {
+        // Arabic, Persian and Urdu on a phone: "to left" across the 68 px card hid every year and the pill.
+        const standing = await timeline({ value: 1954, orientation: 'vertical', dir: 'rtl' });
+        const along = getComputedStyle(shadowQuery(standing, '.scroller')).maskImage;
+        expect(along).toContain('56px');
+        expect(along).not.toContain('to left');
+        standing.remove();
+
+        const lying = await timeline({ value: 1954, dir: 'rtl' });
+        expect(getComputedStyle(shadowQuery(lying, '.scroller')).maskImage).toContain('to left');
+    });
+
     it('happyPath_standingTheTopButtonNamesTodayAndTheBottomOneTheFirstYear', async () => {
         const element = await timeline({ value: 1954, orientation: 'vertical', locale: 'en' });
 

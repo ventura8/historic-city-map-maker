@@ -70,6 +70,23 @@ export function pairStacks(room: number): boolean {
 }
 
 /**
+ * The width (px) left to a stacked pair `left` to `right` beside the controls on its far side (the map's buttons), for a pair
+ * too tall to end above them: on a 393 x 659 px window it lost half its content. Null when none stands there, or when
+ * that leaves less than a column (a 320 px phone, whose buttons stand in two columns: the pair's cards scroll).
+ */
+export function besideControls(
+    pair: { readonly left: number; readonly right: number },
+    controls: readonly Box[],
+    side: Side,
+): number | null {
+    const free = controls
+        .filter((box) => box.x < pair.right && box.x + box.width > pair.left)
+        .map((box) => (side === 'start' ? pair.right - (box.x + box.width) : box.x - pair.left) - EDGE);
+    const width = Math.min(...free);
+    return free.length > 0 && width >= PAIR_COLUMN ? width : null;
+}
+
+/**
  * A stacked pair's height (px) placed at `top` over the columns `left` to `right`: it ends `EDGE` above the highest
  * control below it there (on a 320 px phone the map's buttons stood under the sliders), never under `MIN_HEIGHT`; null
  * when nothing lies below.
