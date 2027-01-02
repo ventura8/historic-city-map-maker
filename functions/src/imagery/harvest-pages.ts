@@ -5,18 +5,20 @@
  * A search that stops early (out of time, a request that took too long, a page USGS refused) keeps every record it read and says
  * where it stopped (`next`, M2M's `startingNumber`): the dataset is stored at once and the next run resumes it there.
  */
-import type { ApiErrorCode, HarvestDataset, Logger, UsgsDataset } from '@hcm/shared';
+import { isSpotDataset, type ApiErrorCode, type HarvestDataset, type Logger, type UsgsDataset } from '@hcm/shared';
 
 import { TIMED_OUT_REASON } from '../adapters/upstream-http.js';
 import { ApiError } from '../api/api-error.js';
 import type { Ports } from '../ports/index.js';
 import { UpstreamError } from '../ports/errors.js';
+import type { SceneSearchPage, SceneSearchRequest } from '../ports/usgs-scenes.js';
 import { searchOf } from './harvest-landsat.js';
 import { MAX_SCENES_PER_DATASET, withTargetYears, type SearchWindow } from './harvest-target.js';
 import type { SceneRecord } from './scene-record.js';
+import { spotErrorCode } from './spot.js';
 import { usgsError } from './usgs-session.js';
 
-type PagesDeps = Pick<Ports, 'clock' | 'scenes'> & { readonly log: Pick<Logger, 'warn'> };
+type PagesDeps = Pick<Ports, 'clock' | 'scenes' | 'spot'> & { readonly log: Pick<Logger, 'warn'> };
 
 const PAGE_SIZE = 100;
 /** One `scene-search` request takes at most this long (M2M's full metadata of 100 records is slow on a bad day). */
@@ -49,7 +51,12 @@ export interface DatasetSearch {
     readonly part: HarvestDataset;
 }
 
-type SearchRequest = Omit<Parameters<PagesDeps['scenes']['search']>[1], 'startingNumber' | 'timeoutMs'>;
+type SearchRequest = Omit<SceneSearchRequest, 'startingNumber' | 'timeoutMs'> & { readonly dataset: UsgsDataset };
+
+/** One page from where its dataset lives: USGS with the session's key, or CNES without one (M32). */
+function askPage(deps: PagesDeps, apiKey: string, request: SearchRequest & SceneSearchRequest): Promise<SceneSearchPage> {
+    return isSpotDataset(request.dataset) ? deps.spot.search(request) : deps.scenes.search(apiKey, request);
+}
 
 /** The time the next page's request may take, or undefined when none may be asked for any more. */
 function pageTimeout(budget: HarvestBudget, now: number): number | undefined {
@@ -62,6 +69,10 @@ function timedOut(error: unknown): boolean {
 }
 
 function codeOf(error: unknown): ApiErrorCode {
+    const spot = spotErrorCode(error);
+    if (spot !== undefined) {
+        return spot;
+    }
     const mapped = usgsError(error);
     return mapped instanceof ApiError ? mapped.code : 'apiError.usgs.unavailable';
 }
@@ -87,7 +98,7 @@ async function readOnce(deps: PagesDeps, apiKey: string, search: PagesSearch, ne
         return { reason: 'outOfTime', next };
     }
     try {
-        const page = await deps.scenes.search(apiKey, { ...search.base, startingNumber: next, timeoutMs });
+        const page = await askPage(deps, apiKey, { ...search.base, startingNumber: next, timeoutMs });
         return { records: page.records, next: page.records.length === 0 ? undefined : page.next };
     } catch (error) {
         const reason: StopReason = timedOut(error) ? 'requestTimedOut' : 'usgsFailed';

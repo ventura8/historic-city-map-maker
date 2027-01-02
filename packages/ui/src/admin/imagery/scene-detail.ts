@@ -8,7 +8,7 @@
  * The owner's report of 2026-11-13: a frame probably cloudy over the city says so before Import or Buy, and Not useful sets a
  * scene aside (`scene-unusable.ts`).
  */
-import { sceneExclusion } from '@hcm/shared';
+import { isSpotDataset, sceneExclusion } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { errorTemplate, loadingTemplate } from '../editing/states.js';
@@ -19,7 +19,7 @@ import { dayText, reasonText } from './imagery-text.js';
 import { lazyJoin } from './join/lazy-card.js';
 import { chunkLoader, chunkTemplate, lazyOrderCard, type ChunkLoader } from './orders/lazy-card.js';
 import { notFoundPane } from './not-found.js';
-import { sceneRefusal } from './scene-refusal.js';
+import { downloadsOpen, sceneRefusal } from './scene-refusal.js';
 import type { SceneUseChunk } from './scene-unusable.js';
 import { when } from './when.js';
 
@@ -33,7 +33,7 @@ function importShown(scene: SceneItemPort): boolean {
 
 /** Import offered: a free scene not imported yet, once USGS lets the city download (the list's cards and the scene). */
 export function importable(context: ImageryContext, scene: SceneItemPort): boolean {
-    return importShown(scene) && scene.status !== 'imported' && context.view.usgs === 'ok';
+    return importShown(scene) && scene.status !== 'imported' && downloadsOpen(context.view, isSpotDataset(scene.dataset));
 }
 
 async function importScene(context: ImageryContext, id: string): Promise<void> {

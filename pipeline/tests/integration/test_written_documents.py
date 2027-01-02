@@ -28,6 +28,7 @@ import pytest
 from hcm_pipeline.calibrate.ports import Proposer
 from hcm_pipeline.contract import Errors
 from hcm_pipeline.model import contract_json
+from hcm_pipeline.spot.geodes import SEARCH_PATH
 
 from tests.contracts_loader import CONTRACTS, golden, record, records
 from tests.fakes.documents import MemoryStore
@@ -36,6 +37,7 @@ from tests.fakes.sidecar import TrueProposer, truth_matrix
 from tests.fakes.world import CITY, ENTITY_ID, OVERPASS_PATH, PipelineWorld, dig, small_city
 from tests.integration.joining import JOB, Frame, run_join, seed_frames
 from tests.integration.matching import seed_matching, uniform
+from tests.integration.spotting import seed_spot
 from tests.integration.tiling import run_tiles_job, seed_old_version
 from tests.synthetic.scenes import Scene, overpass_answer, render_world, write_sentinel2
 
@@ -150,6 +152,14 @@ def usgs_preparing(world: PipelineWorld, _tmp: Path) -> None:
     world.m2m.set_data("download-retrieve", {"available": [], "requested": [{"downloadId": 1}]})
     world.run()
     assert world.job()["waitReason"] == "usgs-preparing"
+
+
+def geodes_preparing(world: PipelineWorld, _tmp: Path) -> None:
+    """M32: CNES reads a SPOT scene from its tapes."""
+    seed_spot(world)
+    world.http.route("POST", SEARCH_PATH, lambda _request: Reply(202))
+    world.run()
+    assert world.job()["waitReason"] == "geodes-preparing"
 
 
 def not_scanned(world: PipelineWorld, _tmp: Path) -> None:
@@ -292,6 +302,7 @@ PATHS: Final[dict[str, Callable[[PipelineWorld, Path], None]]] = {
     "tiles-job-fails": tiles_job_fails,
     "two-phases": two_phases,
     "usgs-preparing": usgs_preparing,
+    "geodes-preparing": geodes_preparing,
     "not-scanned": not_scanned,
     "size-mismatch": size_mismatch,
     "corrupt-archive": corrupt_archive,

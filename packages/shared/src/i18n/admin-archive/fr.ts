@@ -81,6 +81,7 @@ export const fr: Readonly<Partial<Record<AdminArchiveKey, string>>> = {
     'adminArchive.licence.CC0': 'CC0',
     'adminArchive.licence.CC-BY-4.0': 'CC BY 4.0',
     'adminArchive.licence.CC-BY-SA-4.0': 'CC BY-SA 4.0',
+    'adminArchive.licence.etalab-2.0': 'Licence Ouverte Etalab 2.0',
     'adminArchive.licence.permission': 'l’autorisation du détenteur des droits',
     'adminArchive.licence.unclear': 'incertains',
     'adminArchive.total': '{jobs} séries, {size} images, toutes créées sur cet ordinateur, une par une.',

@@ -4,6 +4,9 @@ import {
     USGS_ATTRIBUTION,
     creditLine,
     isLandsatDataset,
+    isSpotDataset,
+    SPOT_ATTRIBUTION,
+    type UsgsDataset,
     type LayerDoc,
     type LayerVersionDoc,
 } from '@hcm/shared';
@@ -102,7 +105,15 @@ function sourceKindOf(version: LayerVersionDoc): string {
 /** The sources whose tiles are USGS frames: one frame, or one date's frames joined (M8). */
 const USGS_KINDS: ReadonlySet<string> = new Set(['usgs', 'join']);
 
-/** M25: a Landsat scene credits NASA and USGS as they ask; a declassified frame USGS EROS. */
+function landsatCredit(dataset: UsgsDataset): string {
+    return isLandsatDataset(dataset) ? LANDSAT_ATTRIBUTION : USGS_ATTRIBUTION;
+}
+
+/** M25: a Landsat scene credits NASA and USGS as they ask; a declassified frame USGS EROS; M32: a SPOT scene CNES, with its licence. */
 function usgsCredit(version: LayerVersionDoc): string {
-    return version.source?.kind === 'usgs' && isLandsatDataset(version.source.dataset) ? LANDSAT_ATTRIBUTION : USGS_ATTRIBUTION;
+    const dataset = version.source?.kind === 'usgs' ? version.source.dataset : undefined;
+    if (dataset === undefined) {
+        return USGS_ATTRIBUTION;
+    }
+    return isSpotDataset(dataset) ? SPOT_ATTRIBUTION : landsatCredit(dataset);
 }

@@ -1,0 +1,13 @@
+{
+    "call": "POST https://geodes-portal.cnes.fr/api/stac/search",
+    "note": "Nothing found.",
+    "status": 200,
+    "body": {
+        "type": "FeatureCollection",
+        "features": [],
+        "context": {
+            "matched": 0,
+            "returned": 0
+        }
+    }
+}

@@ -1,0 +1,9 @@
+{
+    "call": "POST https://geodes-portal.cnes.fr/api/stac/search",
+    "note": "pygeodes reads a 429 as the request quota being empty; the body is not documented.",
+    "status": 429,
+    "headers": {
+        "content-type": "text/plain; charset=utf-8"
+    },
+    "text": "Too Many Requests\n"
+}

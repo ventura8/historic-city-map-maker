@@ -15,6 +15,8 @@ import type {
     AdminSetupKey,
     AnalyticsConfigResponse,
     ApiErrorCode,
+    CallableRequest,
+    CallableResponse,
     ListGroupsRequest,
     ListGroupsResponse,
     Logger,
@@ -175,6 +177,8 @@ export interface SetupBackend {
     createCity(): Promise<{ readonly created: boolean }>;
     saveMapbox(request: SaveMapboxRequest): Promise<SaveMapboxResponse>;
     saveUsgs(request: SaveUsgsRequest): Promise<SaveUsgsResponse>;
+    /** M32: CNES's key for the SPOT images. */
+    saveGeodes(request: CallableRequest<'setup.saveGeodes'>): Promise<CallableResponse<'setup.saveGeodes'>>;
     /** Replaces a public token (the panic button, security review §1.3); the old one is deleted 10 minutes later. */
     rotatePublicToken(request: RotatePublicTokenRequest): Promise<RotatePublicTokenResponse>;
     analyticsConfig(request: { readonly cityId: string }): Promise<AnalyticsConfigResponse>;

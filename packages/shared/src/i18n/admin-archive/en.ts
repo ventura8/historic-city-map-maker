@@ -80,6 +80,7 @@ export const en: Readonly<Record<AdminArchiveKey, string>> = {
     'adminArchive.licence.CC0': 'CC0',
     'adminArchive.licence.CC-BY-4.0': 'CC BY 4.0',
     'adminArchive.licence.CC-BY-SA-4.0': 'CC BY-SA 4.0',
+    'adminArchive.licence.etalab-2.0': 'Etalab Open Licence 2.0',
     'adminArchive.licence.permission': 'the rights holder’s permission',
     'adminArchive.licence.unclear': 'unclear',
     'adminArchive.total': '{jobs} series, {size} of tiles, all made on this computer, one after another',

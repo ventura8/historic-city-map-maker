@@ -13,14 +13,14 @@ describe('<hcm-imagery-page>: the sources', () => {
     afterEach(cleanup);
 
     it('happyPath_landsatAloneKeepsFind @S-A180-HAPPY-IMAGERY-GATED', async () => {
-        const { element } = await imageryPage(imageryState({ sources: { usgs: false, landsat: true, archives: true } }));
+        const { element } = await imageryPage(imageryState({ sources: { usgs: false, landsat: true, spot: false, archives: true } }));
 
         expect(deepAll(element, '[data-sources-off]')).toEqual([]);
         expect(deepAll(element, '.filters')).not.toEqual([]);
     });
 
     it('badPath_withoutUsgsAndLandsatFindSaysWhyAndLinksSources @S-A180-BAD-IMAGERY-OFF', async () => {
-        const { element } = await imageryPage(imageryState({ sources: { usgs: false, landsat: false, archives: true } }));
+        const { element } = await imageryPage(imageryState({ sources: { usgs: false, landsat: false, spot: false, archives: true } }));
 
         const off = deep(element, '[data-sources-off="find"]');
         expect(off.textContent).toContain('Turn one of them on in Setup → Sources.');
@@ -29,9 +29,12 @@ describe('<hcm-imagery-page>: the sources', () => {
     });
 
     it('badPath_withoutScannedMapsTheLocalImportIsOff', async () => {
-        const { element } = await imageryPage(imageryState({ tab: 'upload', sources: { usgs: true, landsat: true, archives: false } }), {
-            params: ['upload'],
-        });
+        const { element } = await imageryPage(
+            imageryState({ tab: 'upload', sources: { usgs: true, landsat: true, spot: false, archives: false } }),
+            {
+                params: ['upload'],
+            },
+        );
 
         expect(deep(element, '[data-sources-off="archives"]').textContent).toContain('Setup → Sources');
         expect(deepAll(element, 'hcm-archive-panel')).toEqual([]);
@@ -44,7 +47,7 @@ describe('<hcm-imagery-page>: the sources', () => {
         expect([replace.layerId, replace.versionId]).toEqual(['plan-1911', 'ar-1']);
         cleanup();
         const off = await imageryPage(
-            imageryState({ tab: 'upload', addSheets: target, sources: { usgs: true, landsat: true, archives: false } }),
+            imageryState({ tab: 'upload', addSheets: target, sources: { usgs: true, landsat: true, spot: false, archives: false } }),
             { params: ['upload'] },
         );
 

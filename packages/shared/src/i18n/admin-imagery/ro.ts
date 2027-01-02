@@ -129,7 +129,7 @@ export const ro = {
     'adminContent.imagery.detailLabel': 'Scena sau versiunea deschisă',
     'adminContent.imagery.tabsLabel': 'Ce arată lista',
     'adminContent.imagery.tab.find': 'Caută',
-    'adminContent.imagery.sourcesOff.find': 'Fotografiile USGS și Landsat sunt oprite în sursele hărții: nimic de căutat.',
+    'adminContent.imagery.sourcesOff.find': 'Fotografiile USGS, Landsat și SPOT sunt oprite în sursele hărții: nimic de căutat.',
     'adminContent.imagery.sourcesOff.findFix': 'Porniți una dintre ele în Configurare → Surse.',
     'adminContent.imagery.sourcesOff.archives': 'Hărțile scanate sunt oprite în sursele hărții: niciun import.',
     'adminContent.imagery.sourcesOff.archivesFix': 'Porniți Hărțile scanate de dumneavoastră în Configurare → Surse.',

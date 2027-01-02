@@ -17,6 +17,7 @@ import {
     type JobDoc,
     type JobType,
     type JobWaitReason,
+    type RunPlace,
     type LayerVersionDoc,
     type LayerVersionState,
     type RankContext,
@@ -161,7 +162,7 @@ export interface NewWork {
     /** M8: a job born waiting (`parts`: a join until its frames rendered), so nothing may claim it before its first dispatch. */
     readonly waitReason?: JobWaitReason;
     /** M20 (`docs/research/M20-import-local.md` §1.1): an archive series runs on the owner's computer, and only there. */
-    readonly runOn?: 'local';
+    readonly runOn?: RunPlace;
     readonly localOnly?: true;
     /** M20 (§1.3): when it counted against the day's new layers, if not at its creation (none while it waits for `daily`). */
     readonly countedAt?: TimestampLike;

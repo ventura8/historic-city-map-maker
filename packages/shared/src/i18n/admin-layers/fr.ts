@@ -62,6 +62,7 @@ export const fr: Readonly<Partial<Record<AdminLayersKey, string>>> = {
     'adminContent.layers.licence.CC0': 'CC0 (aucun droit réservé)',
     'adminContent.layers.licence.CC-BY-4.0': 'CC BY 4.0 (citer l’auteur)',
     'adminContent.layers.licence.CC-BY-SA-4.0': 'CC BY-SA 4.0 (citer l’auteur, même licence)',
+    'adminContent.layers.licence.etalab-2.0': 'Licence Ouverte Etalab 2.0 (citer la source et la date)',
     'adminContent.layers.licence.permission': 'Autorisation du titulaire des droits',
     'adminContent.layers.licence.unclear': 'Droits incertains — affiché avec attribution',
     'adminContent.layers.licenceHelp': 'Change aussi la licence de l’attribution ; visible après Mettre à jour la carte.',

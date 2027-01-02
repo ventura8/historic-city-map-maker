@@ -35,6 +35,7 @@ import { endWork, type Ending } from './end.js';
 import { enqueuePublish } from './publish-queue.js';
 import { requeueLost } from './lost-run.js';
 import { IMAGERY_WRITER, stampOf, versionIdOf } from './records.js';
+import { isSpotImport } from './spot.js';
 
 export type TickJobsDeps = Pick<Ports, 'documents' | 'clock' | 'log' | 'jobs' | 'tasks'>;
 
@@ -63,7 +64,16 @@ interface Requeue {
     readonly from: JobStatus;
 }
 
-/** Moves a job back to `queued` (attempt kept) when it is still in `from`. */
+/**
+ * M32 (`docs/research/M32-spot.md` §5): a SPOT scene CNES is still bringing from its tapes is asked for again every half hour for up to a
+ * day, and the pipeline counts those waits itself (`spot/fetch.py` `MAX_WAITS`). So such a wait gives back the attempt its run took; else
+ * the third one would end the job. A run that was lost keeps its attempt counted.
+ */
+function waitRefund(job: JobDoc): Pick<JobDoc, 'attempt'> {
+    return job.status === 'waiting_usgs' && isSpotImport(job) ? { attempt: Math.max(0, attemptsOf(job) - 1) } : {};
+}
+
+/** Moves a job back to `queued` (attempt kept, but for `waitRefund`) when it is still in `from`. */
 async function requeue(deps: TickJobsDeps, { cityId, jobId, from }: Requeue, changes: Partial<JobDoc> = {}): Promise<boolean> {
     const path = FIRESTORE_PATHS.job(cityId, jobId);
     return deps.documents.transaction(async (transaction) => {
@@ -72,7 +82,13 @@ async function requeue(deps: TickJobsDeps, { cityId, jobId, from }: Requeue, cha
             return false;
         }
         const kept = omit(job, ['lease', 'executionName', 'retryAt', 'waitReason']);
-        await transaction.set(path, jobDocSchema, { ...kept, ...changes, status: 'queued', ...stampOf(IMAGERY_WRITER, deps.clock.now()) });
+        await transaction.set(path, jobDocSchema, {
+            ...kept,
+            ...waitRefund(job),
+            ...changes,
+            status: 'queued',
+            ...stampOf(IMAGERY_WRITER, deps.clock.now()),
+        });
         return true;
     });
 }

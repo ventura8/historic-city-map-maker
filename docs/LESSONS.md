@@ -5914,3 +5914,28 @@ control on a tinted surface takes that surface's text colour (primary on a tint 
 
 Dialogs and menus now leave with a motion, so for about 150 ms a page-wide search for Cancel finds two. A test names the page's own region or waits for the motion;
 a checker settles after scrolling, because a menu whose button scrolled away closes a frame later.
+
+### 978. A wait counted in one part was cut short by a limit in another
+
+The pipeline promised 48 waits for a SPOT scene on tape, but each resume used one of the job's 3 attempts: the import would have failed after an hour and a
+half. `waitRefund` (`functions/src/imagery/tick-jobs.ts`) gives the attempt back. Test a repeated wait through the real tick and dispatcher, for more rounds
+than any other limit allows; and reset a counter kept in a job's files when the job gives up, because Retry keeps the same job.
+
+### 979. A storage host's refusal was blamed on the owner's key
+
+Only the host that received a key can refuse it. A 401, 403 or 410 after a redirect is about that address: ask for a fresh one
+(`pipeline/src/hcm_pipeline/spot/geodes.py`).
+
+### 980. A new source inherited the other sources' words
+
+SPOT cards said "USGS did not answer" for a preview nobody can ask for, and offered "Run on my computer" for a cloud-only job, with every unit test green.
+Look at the whole screen of a new source. When one of several sources cannot be searched, the screen says which one is missing.
+
+### 981. A source whose site is closed is prepared from its documentation
+
+Every unconfirmed field fails with a message of its own, and the Sources card says the source has not been tried with a real account (docs/research/M32,
+SPOT).
+
+### 982. An e2e test read the key an earlier test left
+
+Secrets are cached per functions instance by `setup/status.secretsRev`: a test that needs a missing key seeds its own `secretsRev`.

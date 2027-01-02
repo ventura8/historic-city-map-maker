@@ -49,6 +49,7 @@ describe('presentation', () => {
         ['the oldest year', { year: 1500 }],
         ['an old city plan (Specht, 1790)', { year: 1790 }],
         ['a corrected licence and author', { rights: { licence: 'CC-BY-SA-4.0', author: 'Institutul Geografic' } }],
+        ['the Etalab licence of a SPOT layer @S-A244-HAPPY-RULES', { rights: { licence: 'etalab-2.0', author: 'CNES' } }],
         ['removed rights on a draft', { published: false, rights: deleted() }],
         [
             'unclear rights with the author and the scan source',
@@ -71,6 +72,7 @@ describe('presentation', () => {
         ['a year before 1500', { year: 1499 }],
         ['a published layer without a licence', { published: true, rights: deleted() }],
         ['a transcription over 100 characters', { dateAsWritten: 'x'.repeat(101) }],
+        ['a licence no source has @S-A244-BAD-RULES', { rights: { licence: 'etalab-1.0' } }],
         ['a fractional year', { year: 1966.5 }],
         ['a date that is not ISO', { date: '20.08.1966' }],
         ['a date in month 13', { date: '1966-13-01' }],

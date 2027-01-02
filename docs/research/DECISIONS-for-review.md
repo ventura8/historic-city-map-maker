@@ -7687,3 +7687,10 @@ links every article. An unreadable file never fails the export. `counts.wikipedi
 
 `fonts/` on the start page's own origin (`font-src 'self'`), no outside request. The admin's city switcher is an anchored menu, not a dialog. `hcm-segmented-button` gained
 `manual` and `disabled`, `hcm-slider` a `description`. The kit has no button group or split button: no screen uses one.
+
+## 296. SPOT from CNES as an optional source (2027-01-02) — APPLIED, waits for the owner's key
+
+Off by default, searched without an account, never imported on its own or joined by date. The key lives only in Secret Manager (`geodes-api-key`, made by
+Update the map) and is sent only to the portal's own host, with TLS verification on. An import runs only in Google Cloud: one grey band through the existing
+steps. A scene on tape or a silent site is retried every 30 minutes, 48 times, without using up attempts (SPOT only: USGS waits have no limit of their own).
+No preview is shown. Licence Etalab 2.0, credit in CNES's own words. Never tried against the real portal: the card says so until the first real import works.

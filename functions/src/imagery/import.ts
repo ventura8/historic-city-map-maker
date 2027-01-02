@@ -9,6 +9,8 @@ import {
     yearOfDate,
     type CallableRequest,
     type CallableResponse,
+    isSpotDataset,
+    type RunPlace,
     type UsgsSceneDoc,
 } from '@hcm/shared';
 
@@ -17,10 +19,11 @@ import { ApiError } from '../api/api-error.js';
 import { defineCallable, type CallableDeps } from '../api/callable.js';
 import type { DocumentTransaction } from '../ports/documents.js';
 import type { Ports } from '../ports/index.js';
-import { refuseNewRasterJob } from './limits.js';
+import { refuseNewCloudJob, refuseNewRasterJob } from './limits.js';
 import { pickDefined, requireCity, stampOf } from './records.js';
 import { markNotScanned } from './scene-rank.js';
 import { measuredScene, trueSensor } from './scene-record.js';
+import { requireGeodesKey } from './spot.js';
 import { requireUsgs, usgsDownloads, withUsgs } from './usgs-session.js';
 import { createWork, jobIdFor, reserveLayerId, type NewWork } from './versions.js';
 
@@ -106,7 +109,7 @@ export async function writeImport(transaction: DocumentTransaction, work: NewWor
     const label = layerLabelFor(scene.sensor, scene.acquisitionDate);
     await createWork(transaction, work, {
         origin: 'usgs',
-        approvedLicence: 'PD',
+        approvedLicence: isSpotDataset(scene.dataset) ? 'etalab-2.0' : 'PD',
         source: {
             kind: 'usgs',
             entityId: scene.entityId,
@@ -136,9 +139,8 @@ export function refuseWithoutDownloads(usgs: Awaited<ReturnType<typeof requireUs
     }
 }
 
-/** The scene, once it is known, not imported yet (or imported and asked `again`) and already scanned, with USGS downloads approved. */
+/** The scene, once it is known, not imported yet (or imported and asked `again`) and already scanned. */
 async function importableScene(deps: ImportDeps, request: Request): Promise<UsgsSceneDoc> {
-    const usgs = await requireUsgs(deps.setup);
     const scene = await requireScene(deps.documents, request.cityId, request.entityId);
     if (scene.status === 'imported' && scene.layerId !== undefined && request.again !== true) {
         throw await alreadyImported(deps, request.cityId, scene.layerId);
@@ -146,8 +148,26 @@ async function importableScene(deps: ImportDeps, request: Request): Promise<Usgs
     if (!scene.downloadAvailable) {
         throw new ApiError('apiError.imagery.notScanned');
     }
-    refuseWithoutDownloads(usgs);
     return scene;
+}
+
+/** What the download needs: the owner's CNES key for a SPOT scene (M32), else USGS with its downloads approved. */
+async function requireDownloads(deps: ImportDeps, scene: UsgsSceneDoc): Promise<void> {
+    if (isSpotDataset(scene.dataset)) {
+        await requireGeodesKey(deps.secrets);
+        return;
+    }
+    refuseWithoutDownloads(await requireUsgs(deps.setup));
+}
+
+/** Where the import runs, once today's limits allow it and its provider still offers the scene (CNES offers every scene it lists). */
+async function placeImport(deps: ImportDeps, cityId: string, scene: UsgsSceneDoc, now: Date): Promise<Pick<ImportStart, 'runOn'>> {
+    if (isSpotDataset(scene.dataset)) {
+        return refuseNewCloudJob(deps.documents, now, cityId);
+    }
+    const placement = await refuseNewRasterJob(deps.documents, now, cityId);
+    await confirmScanned(deps, cityId, scene);
+    return placement;
 }
 
 /** Who starts an import, of which scene, when (`createdBy`: the admin who clicked Import, or who ordered the scan). */
@@ -157,7 +177,7 @@ export interface ImportStart {
     readonly createdBy: string;
     readonly now: Date;
     /** Where it runs when the city's choice is `local` (`Placement`, `docs/research/M7-local-worker.md` §4.5). */
-    readonly runOn?: 'local';
+    readonly runOn?: RunPlace;
 }
 
 /** The `usgs-import` job of a scene: its id and parameters, under `layerId`. */
@@ -211,9 +231,9 @@ export async function startImport(deps: Pick<Ports, 'documents'>, start: ImportS
 
 async function imageryImport(deps: ImportDeps, caller: VerifiedCaller, request: Request): Promise<CallableResponse<'imagery.import'>> {
     const scene = await importableScene(deps, request);
+    await requireDownloads(deps, scene);
     const now = deps.clock.now();
-    const placement = await refuseNewRasterJob(deps.documents, now, request.cityId);
-    await confirmScanned(deps, request.cityId, scene);
+    const placement = await placeImport(deps, request.cityId, scene, now);
     const start = { cityId: request.cityId, scene, createdBy: caller.uid, now, ...placement };
     const again = request.again === true && scene.status === 'imported' ? scene.layerId : undefined;
     const { jobId, layerId } = again === undefined ? await startImport(deps, start) : await startImportAgain(deps, start, again);

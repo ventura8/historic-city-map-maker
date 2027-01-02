@@ -501,6 +501,16 @@ describe('<hcm-run-place>', () => {
         expect(deepAll(queued, 'hcm-button')).toHaveLength(0);
     });
 
+    it('badPath_aCloudOnlyJobIsNeverOfferedTheComputer @S-A244-HAPPY-IMPORT', async () => {
+        const workers = [seen({ id: 'w-free', name: 'NUC', state: 'idle', paused: null })];
+        const queued = await place(new FakeHost(view({ workers, job: job({ runOn: 'cloud', waitReason: null, cloudOnly: true }) })));
+        expect(deepAll(queued, 'hcm-button')).toHaveLength(0);
+        expect(deepAll(queued, 'select')).toHaveLength(0);
+        const asked = await place(new FakeHost(view({ job: job({ waitReason: 'free-tier', cloudOnly: true }) })));
+        expect(deepAll(asked, 'hcm-button')).toHaveLength(1);
+        button(asked, t('en', 'adminWorker.runCloudAnyway')).click();
+    });
+
     it('happyPath_steersAWaitingJobToAPairedComputerFromTheRunOnPicker @S-A62-HAPPY-STEER-HOST', async () => {
         const workers = [
             seen({ id: 'w-free', name: 'NUC', state: 'idle', paused: null }),

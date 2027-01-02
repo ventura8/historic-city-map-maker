@@ -35,6 +35,7 @@ import { createStorageBlobWriter } from './adapters/storage-writer.js';
 import { systemClock } from './adapters/system-clock.js';
 import type { Fetch } from './adapters/upstream-http.js';
 import { createStandInUrlSigner, createStorageUrlSigner } from './adapters/url-signer.js';
+import { createGeodesScenes } from './adapters/geodes.js';
 import { createUsgsApi, createUsgsScenes } from './adapters/usgs.js';
 import { createVertexAi } from './adapters/vertex-ai.js';
 import { createWikipediaApi } from './adapters/wikipedia.js';
@@ -298,6 +299,7 @@ export function createDeps(env: Env, app: App): Deps {
         tilesets: createMapboxTilesets({ fetch: upstream.fetch }),
         uploads: createMapboxUploads({ fetch: upstream.fetch, now: () => systemClock.now() }),
         scenes: createUsgsScenes({ fetch: upstream.fetch, log }),
+        spot: createGeodesScenes({ fetch: upstream.fetch }),
         remote: remoteFilesOf(env, upstream),
         reader: createStorageBlobReader(getStorage(app), config.buckets),
         geocoder: politeNominatim(env, upstream, createDocumentStore(db), log),

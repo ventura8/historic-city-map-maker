@@ -31,6 +31,7 @@ export {
     PLANTED_LOG_SECRETS,
     type BuildOutcome,
 } from './google-cloudbuild.js';
+export { GEODES_KEYS } from './geodes.js';
 export { E2E_ORGANIZATION, GOOGLE_TOKENS, type GoogleGrant, type ProjectAccess } from './google-identity.js';
 export { type CloudRunRunner, type PipelineExecution } from './google-run.js';
 export { BILLED_SERVICES, SPARK_SERVICES } from './google-services.js';

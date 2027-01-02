@@ -14,7 +14,7 @@ export const SOURCES_CHECKED_ON = '2026-11-13';
 export type SourceGroup = 'imagery' | 'places' | 'ai';
 
 /** The account a source needs; the Setup step that holds it says whether it exists. */
-export type SourceAccount = 'usgs' | 'google';
+export type SourceAccount = 'usgs' | 'google' | 'geodes';
 
 export interface SourceLink {
     readonly kind: 'pricing' | 'licence' | 'policy' | 'site';
@@ -60,6 +60,11 @@ const PRICING = {
 
 const EARTH_EXPLORER: SourceLink = { kind: 'site', url: 'https://earthexplorer.usgs.gov/' };
 
+/** M32: CNES's GEODES portal (the account and the key), CNES's page of the archive, and the licence its SPOT images carry. */
+const GEODES_PORTAL: SourceLink = { kind: 'site', url: 'https://geodes-portal.cnes.fr/' };
+const SPOT_ARCHIVE: SourceLink = { kind: 'site', url: 'https://geodes.cnes.fr/projects/swh-spot5-l1a/' };
+const ETALAB_LICENCE: SourceLink = { kind: 'licence', url: 'https://github.com/etalab/licence-ouverte/blob/master/LO.md' };
+
 function facts(id: SourceId, group: SourceGroup, rest: Partial<Omit<SourceFacts, 'id' | 'group' | 'required'>>): SourceFacts {
     return {
         id,
@@ -81,6 +86,7 @@ export const SOURCE_CATALOGUE: readonly SourceFacts[] = [
     facts('usgs', 'imagery', { account: 'usgs', pros: 3, cons: 3, steps: 3, links: [EARTH_EXPLORER] }),
     facts('usgsOrders', 'imagery', { account: 'usgs', needs: 'usgs', steps: 3, links: [EARTH_EXPLORER] }),
     facts('landsat', 'imagery', { account: 'usgs', steps: 1, links: [EARTH_EXPLORER] }),
+    facts('spot', 'imagery', { account: 'geodes', cons: 3, steps: 4, links: [GEODES_PORTAL, SPOT_ARCHIVE, ETALAB_LICENCE] }),
     facts('sentinel2', 'imagery', {}),
     facts('archives', 'imagery', { steps: 2 }),
     facts('contributors', 'places', { steps: 2 }),

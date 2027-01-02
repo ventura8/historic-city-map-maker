@@ -252,6 +252,7 @@ const DUE_SINCE_M6: readonly ProvisionItem[] = [
     'artifact-registry',
     'bucket-cors',
     'bucket-lifecycle',
+    'secrets',
     'app-check',
     'api-key',
     'admin-site',
@@ -283,7 +284,8 @@ describe('provision: an update applies the items that changed (finding 65 of 202
         await flow.update(access(Date.now(), 'cloudPlatform'));
 
         // Set version 2 (M7) changed artifact-registry and bucket-lifecycle; 3 (finding 74) iam's run.viewer for fn-admin@;
-        // 4 (§203) the apis item's GA4 Data API; 5 (§210) the admin's own site and the allow-lists that name it.
+        // 4 (§203) the apis item's GA4 Data API; 5 (§210) the admin's own site and the allow-lists that name it;
+        // 6 (M32) the secret of CNES's key and who may read it.
         expect(harness.cloud.provision.mock.calls[0]?.[1]).toEqual<ProvisionItem[]>([...DUE_SINCE_M6]);
         expect(harness.google.requests).toEqual([]);
         expect(harness.backend.recordCloud).toHaveBeenCalledWith({
@@ -345,13 +347,14 @@ describe('provision: an update applies the items that changed (finding 65 of 202
             'apis',
             'iam',
             'bucket-cors',
+            'secrets',
             'app-check',
             'api-key',
             'admin-site',
         ]);
     });
 
-    it('happyPath_aProjectAtVersion3RunsTheApisAndAdminSiteItems', async () => {
+    it('happyPath_aProjectAtVersion3RunsTheApisSecretsAndAdminSiteItems', async () => {
         const { harness, flow } = prepared(3);
         harness.cloud.provision.mockImplementation(reporting([{ id: 'apis', state: 'ok' }]));
         harness.backend.recordCloud.mockResolvedValue({ status: statusView() });
@@ -360,7 +363,9 @@ describe('provision: an update applies the items that changed (finding 65 of 202
 
         expect(harness.cloud.provision.mock.calls[0]?.[1]).toEqual<ProvisionItem[]>([
             'apis',
+            'iam',
             'bucket-cors',
+            'secrets',
             'app-check',
             'api-key',
             'admin-site',

@@ -26,6 +26,7 @@ FINISHED_JOB_STATUSES: Final = frozenset({"succeeded", "failed", "cancelled"})
 JOB_WAIT_REASONS: Final = (
     "usgs-preparing",
     "usgs-maintenance",
+    "geodes-preparing",
     "rate-limited",
     "capacity",
     "guard",
@@ -105,7 +106,9 @@ LAYER_VERSION_STATES: Final = (
 )
 # M25 (docs/research/M25-landsat.md): Landsat 4-5 TM, Landsat 7 ETM+ and Landsat 8-9 OLI Collection 2 Level-1, already georeferenced.
 LANDSAT_DATASETS: Final = ("landsat_tm_c2_l1", "landsat_etm_c2_l1", "landsat_ot_c2_l1")
-USGS_DATASETS: Final = ("corona2", "declassii", "declassiii", *LANDSAT_DATASETS)
+# M32 (docs/research/M32-spot.md): SPOT 1 to 5 of CNES's SPOT World Heritage archive, level 1A (not georeferenced).
+SPOT_DATASETS: Final = ("SWH_SPOT123_L1", "SWH_SPOT4_L1", "SWH_SPOT5_L1")
+USGS_DATASETS: Final = ("corona2", "declassii", "declassiii", *LANDSAT_DATASETS, *SPOT_DATASETS)
 GEOREF_TRANSFORMS: Final = ("affine", "poly2", "tps")
 MIN_GCPS: Final[Mapping[str, int]] = {"affine": 3, "poly2": 6, "tps": 10}
 # The enabled pairs a fit needs before its error can be believed (docs/LESSONS.md, the 1930 plan shown at 0.9 m with 10-50 m real): a
@@ -251,6 +254,12 @@ SENSOR_SPECS: Final[Mapping[str, SensorSpec]] = {
     # Lesson 676: Landsat 8 and 9 OLI, pan-sharpened to 15 m as ETM+.
     "L8-OLI": SensorSpec("landsat_ot_c2_l1", "Landsat 8 OLI", 15, 8, 14, "std"),
     "L9-OLI": SensorSpec("landsat_ot_c2_l1", "Landsat 9 OLI-2", 15, 8, 14, "std"),
+    # M32: calibrated as the declassified frames are; the search ranges are the defaults, **UNVERIFIED** on a real scene.
+    "SPOT1": SensorSpec("SWH_SPOT123_L1", "SPOT 1", 10, 8, 14, "std"),
+    "SPOT2": SensorSpec("SWH_SPOT123_L1", "SPOT 2", 10, 8, 14, "std"),
+    "SPOT3": SensorSpec("SWH_SPOT123_L1", "SPOT 3", 10, 8, 14, "std"),
+    "SPOT4": SensorSpec("SWH_SPOT4_L1", "SPOT 4", 10, 8, 14, "std"),
+    "SPOT5": SensorSpec("SWH_SPOT5_L1", "SPOT 5", 5, 9, 15, "std"),
 }
 
 # The share of a job's progress each pipeline step stands for (`usgs-import`'s weights add up to 1; other job
@@ -286,6 +295,11 @@ class Errors:
     USGS_CREDENTIALS: Final = "apiError.usgs.credentials"
     USGS_MAINTENANCE: Final = "apiError.usgs.maintenance"
     USGS_UNAVAILABLE: Final = "apiError.usgs.unavailable"
+    # M32: CNES's GEODES portal.
+    GEODES_NOT_CONFIGURED: Final = "apiError.geodes.notConfigured"
+    GEODES_KEY_REFUSED: Final = "apiError.geodes.keyRefused"
+    GEODES_UNAVAILABLE: Final = "apiError.geodes.unavailable"
+    GEODES_BAD_FILE: Final = "apiError.geodes.badFile"
     NOT_SCANNED: Final = "apiError.imagery.notScanned"
     UNREADABLE_RASTER: Final = "apiError.imagery.unreadableRaster"
     PROCESSING_FAILED: Final = "apiError.imagery.processingFailed"

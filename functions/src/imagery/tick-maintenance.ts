@@ -10,6 +10,7 @@ import {
     ENDED_VERSION_STATES,
     FIRESTORE_PATHS,
     HARVEST_EVERY_DAYS,
+    cityDocSchema,
     jobDocSchema,
     layerVersionDocSchema,
     timestampToDate,
@@ -25,9 +26,9 @@ import { dueByState, failStaleHarvest, harvestStateOf } from './harvest-state.js
 import { harvestCity, type HarvestDeps } from './harvest.js';
 import { runLayerDelete, type LayerDeleteDeps } from './layer-delete.js';
 import { enqueuePublish } from './publish-queue.js';
-import { IMAGERY_WRITER, stampOf, usgsRecord } from './records.js';
+import { IMAGERY_WRITER, stampOf } from './records.js';
 import { noteUsgsRefusal } from './usgs-status.js';
-import { usgsSearchable } from './usgs-session.js';
+import { searchableDatasets } from './spot.js';
 
 export type TickMaintenanceDeps = Pick<Ports, 'tasks'> & LayerDeleteDeps & HarvestDeps;
 
@@ -131,10 +132,16 @@ async function harvestDue(deps: TickMaintenanceDeps, cityId: string, now: Date):
     return dueByState(await harvestStateOf(deps, cityId), now) ?? dueByScenes(deps, cityId, now);
 }
 
+/** Whether any of the city's sources can be searched: USGS's account answers, or (M32) SPOT is on. */
+async function searchable(deps: TickMaintenanceDeps, cityId: string): Promise<boolean> {
+    const city = await deps.documents.get(FIRESTORE_PATHS.city(cityId), cityDocSchema);
+    return (await searchableDatasets(deps.setup, city ?? {})).length > 0;
+}
+
 /** Step 7: the monthly harvest, while USGS can be searched (searching works before downloads are approved). */
 export async function monthlyHarvest(deps: TickMaintenanceDeps, cityId: string, now: Date): Promise<void> {
     await failStaleHarvest(deps, cityId, now);
-    if (!usgsSearchable(await usgsRecord(deps.setup)) || !(await harvestDue(deps, cityId, now))) {
+    if (!(await searchable(deps, cityId)) || !(await harvestDue(deps, cityId, now))) {
         return;
     }
     await harvestCity(deps, { cityId }).catch(async (error: unknown) => {

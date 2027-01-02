@@ -19,6 +19,7 @@ import {
     runChoiceDocSchema,
     usageMonth,
     WORKER_FRESH_SECONDS,
+    isSpotDataset,
     workerDocSchema,
     type CloudRunUsageDoc,
     type JobDoc,
@@ -28,6 +29,7 @@ import {
     type RunChoiceDoc,
     type RunPlace,
     type SetupStatusView,
+    type UsgsDataset,
     type WorkerAi,
     type WorkerDoc,
 } from '@hcm/shared';
@@ -80,6 +82,8 @@ interface WorkerJob {
     readonly overdue: boolean;
     /** M20: its files are only on the computer (an archive's series): never offered the cloud. */
     readonly localOnly?: boolean;
+    /** M32: the download needs CNES's key, which never leaves Google Cloud (a SPOT scene): never offered the computer. */
+    readonly cloudOnly?: boolean;
     /** Pause (2026-11-13): who paused it and when, or null. */
     readonly paused: PausedView | null;
 }
@@ -169,14 +173,22 @@ function jobOf(doc: Stored<JobDoc> | null): WorkerJob | null {
 }
 
 /** Finding 68: how far a running job got, and whether no computer came for it. */
-function runOf(job: JobDoc): Pick<WorkerJob, 'step' | 'progress' | 'overdue' | 'localOnly' | 'waitHost'> {
+function runOf(job: JobDoc): Pick<WorkerJob, 'step' | 'progress' | 'overdue' | 'localOnly' | 'cloudOnly' | 'waitHost'> {
     const run = {
         step: job.step ?? null,
         progress: job.progress ?? null,
         overdue: job.workerOverdueAt !== undefined,
         waitHost: job.waitHost ?? null,
     };
-    return job.localOnly === true ? { ...run, localOnly: true } : run;
+    return { ...run, ...tieOf(job) };
+}
+
+/** The one place a job may run in, when it has one: an archive's files are on the computer (M20), CNES's key is in the cloud (M32). */
+function tieOf(job: JobDoc): Pick<WorkerJob, 'localOnly' | 'cloudOnly'> {
+    if (job.localOnly === true) {
+        return { localOnly: true };
+    }
+    return isSpotDataset(job.params['dataset'] as UsgsDataset) ? { cloudOnly: true } : {};
 }
 
 /** The worker as shown: a pause whose end passed is over (the worker's next claim drops it). */

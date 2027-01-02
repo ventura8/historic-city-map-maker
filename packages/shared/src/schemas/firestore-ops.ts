@@ -61,16 +61,16 @@ export const FINISHED_JOB_STATUSES = ['succeeded', 'failed', 'cancelled'] as con
 export const PLACING_POINTS_HOLD_MS = 2 * 60 * 60 * 1000;
 /**
  * Why an unfinished job is not running (`docs/research/M3-interfaces.md` §4.2): USGS preparing the download or in
- * maintenance, rate limited, the two-running-jobs cap, the budget guard, the admin's points or approval, the compute-unit
- * guard's choice, a publish deferred to next month, Mapbox processing. M7 (`docs/research/M7-local-worker.md` §3, §4): a job
- * chosen for the owner's computer waiting for a worker to claim it, a cloud run waiting for the admin's OK past Cloud
+ * maintenance, CNES not ready with a SPOT scene (M32), rate limited, the two-running-jobs cap, the budget guard, the admin's
+ * points or approval, the compute-unit guard's choice, a publish deferred to next month, Mapbox processing. M7
+ * (`docs/research/M7-local-worker.md` §3, §4): a job chosen for the owner's computer waiting for a worker to claim it, a cloud run waiting for the admin's OK past Cloud
  * Run's free tier. M8 (`docs/research/M8-join-interfaces.md` §2, §5): a join waiting for its frames; it is born with this
  * reason, so no worker claims it before they are ready. M20 (`docs/research/M20-import-local.md` §1.3): an archive series beyond
  * today's share of new layers, born with `daily`; `imagery.tick` releases it, in the archive's order, as a day's count frees.
  */
-const SERVICE_WAITS = ['usgs-preparing', 'usgs-maintenance', 'rate-limited', 'capacity', 'guard', 'gcps', 'approval'] as const;
+const WAITS = ['usgs-preparing', 'usgs-maintenance', 'geodes-preparing', 'rate-limited', 'capacity', 'guard', 'gcps', 'approval'] as const;
 export const JOB_WAIT_REASONS = [
-    ...SERVICE_WAITS,
+    ...WAITS,
     'compute-units',
     'deferred',
     'mapbox',
@@ -147,17 +147,18 @@ export const PROVISION_ITEMS = [
  * `fn-admin@`, whose worker callables read the image the job `raster-pipeline` runs. Version 4 (§203): `apis` turns on
  * `analyticsdata.googleapis.com` for the Statistics view. Version 5 (§210, the admin on its own site): `admin-site` makes
  * the site and its Firebase Auth domains, `app-check`'s key and `api-key`'s referrers allow it, `bucket-cors` its origins.
+ * Version 6 (M32): `secrets` makes the shell of CNES's GEODES key, and `iam` lets the raster job read it.
  */
-export const PROVISION_SET_VERSION = 5;
+export const PROVISION_SET_VERSION = 6;
 export const PROVISION_CHANGED_IN: Readonly<Record<(typeof PROVISION_ITEMS)[number], number>> = {
     apis: 4,
     'service-accounts': 1,
-    iam: 3,
+    iam: 6,
     buckets: 1,
     'artifact-registry': 2,
     'bucket-cors': 5,
     'bucket-lifecycle': 2,
-    secrets: 1,
+    secrets: 6,
     'task-queues': 1,
     scheduler: 1,
     'workload-identity': 1,
@@ -440,6 +441,8 @@ export const setupStatusDocSchema = z.strictObject({
     usgs: usgsStatusSchema.optional(),
     analytics: analyticsStatusSchema.optional(),
     crash: crashStatusSchema.optional(),
+    /** M32: when CNES's GEODES key was saved (its value is in Secret Manager only); the first download tries it. */
+    geodes: z.strictObject({ savedAt: timestampSchema }).optional(),
     secretsRev: z.number().int().min(0).optional(),
     // [section install] owner: installer (M6, docs/research/M6-interfaces.md §1.7): `setup.recordCloud`'s `install`.
     install: setupInstallSchema.optional(),

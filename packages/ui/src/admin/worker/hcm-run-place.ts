@@ -41,9 +41,12 @@ function placeable(view: WorkerViewPort | null): WorkerJobPort | null {
     return job !== null && PLACEABLE.has(job.status) ? job : null;
 }
 
-/** M20: a local-only job (an archive's series, its files only on the computer) is never offered the cloud. */
+/**
+ * M20: a local-only job (an archive's series, its files only on the computer) is never offered the cloud; M32: a SPOT scene, whose
+ * download needs a key that stays in the cloud, never the computer.
+ */
 function offered(job: WorkerJobPort, place: RunPlace): boolean {
-    return place === 'local' || job.localOnly !== true;
+    return (place === 'local' ? job.cloudOnly : job.localOnly) !== true;
 }
 
 /** The computer's state key for the Run on picker: paused, busy or free. */
@@ -94,7 +97,10 @@ export class HcmRunPlace extends WorkerElement {
             return html`<p>${this.t('adminWorker.freeTier')}</p>
                 <p>${this.t('adminWorker.estimate', estimate)}</p>
                 ${meter(this.locale, view.usage)}
-                <div class="actions">${this.#button(view, 'cloud', true, false)} ${this.#button(view, 'local', false, false)}</div>`;
+                <div class="actions">
+                    ${this.#button(view, 'cloud', true, false)}
+                    ${offered(job, 'local') ? this.#button(view, 'local', false, false) : html``}
+                </div>`;
         }
         if (job.waitReason === 'worker') {
             return this.#waiting(view, job);
@@ -126,7 +132,7 @@ export class HcmRunPlace extends WorkerElement {
     /** Steer a waiting, unclaimed job to one of the city's paired computers (`imagery.runOn` with `waitHost`). */
     #hostPicker(view: WorkerViewPort, job: WorkerJobPort): TemplateResult {
         const workers = (view.workers ?? []).filter((worker) => !worker.revoked);
-        if (workers.length === 0) {
+        if (workers.length === 0 || !offered(job, 'local')) {
             return html``;
         }
         const selected = steeredHost(job);

@@ -1534,6 +1534,20 @@
             "name": "Sentinel-2 yearly imports and autumn publication",
             "milestone": "M30",
             "source": "docs/research/M30-sentinel.md"
+        },
+        {
+            "id": "P36",
+            "area": "pipeline",
+            "name": "A SPOT scene is fetched from CNES with the owner's key and becomes one grey image the calibration places",
+            "milestone": "M32",
+            "source": "docs/research/M32-spot.md"
+        },
+        {
+            "id": "A244",
+            "area": "admin",
+            "name": "CNES's SPOT archive as a source: its row and key in Setup, the search, the import and the credit",
+            "milestone": "M32",
+            "source": "docs/research/M32-spot.md"
         }
     ],
     "scenarios": [
@@ -29992,6 +30006,259 @@
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Process again in the photo editor; docs/ADMIN_GUIDE.en.md."
+        },
+        {
+            "id": "S-P36-HAPPY",
+            "behaviour": "P36",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A SPOT 1A scene is downloaded with the key, checked and placed by the calibration",
+            "asserts": "the synthetic DIMAP scene in a zip, listed by the GEODES stand-in -> size and MD5 checked, the panchromatic band extracted, locate and georef place it, the version awaiting approval; the key goes to the portal host only and into no log",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Tests: pipeline/tests/integration/test_spot_job.py (pipeline-pytest)."
+        },
+        {
+            "id": "S-P36-HAPPY-RED",
+            "behaviour": "P36",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A multispectral scene gives its red band",
+            "asserts": "no panchromatic band -> the red band is the image",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Tests: pipeline/tests/integration/test_spot_job.py (pipeline-pytest)."
+        },
+        {
+            "id": "S-P36-HAPPY-STORAGE",
+            "behaviour": "P36",
+            "area": "pipeline",
+            "path": "happy",
+            "title": "A refused storage address is replaced by a fresh one",
+            "asserts": "the redirected host answers 403 once -> the portal is asked again and the scene is downloaded",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Tests: pipeline/tests/integration/test_spot_job.py (pipeline-pytest)."
+        },
+        {
+            "id": "S-P36-BAD-KEY",
+            "behaviour": "P36",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A key CNES refuses stops the job and says what to do",
+            "asserts": "401 or 403 on the download -> apiError.geodes.keyRefused, nothing kept",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Tests: pipeline/tests/integration/test_spot_job.py (pipeline-pytest)."
+        },
+        {
+            "id": "S-P36-BAD-FILE",
+            "behaviour": "P36",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A file that is not the scene is discarded",
+            "asserts": "a wrong checksum, a broken zip or no DIMAP record -> apiError.geodes.badFile, the delivery deleted so a retry downloads it again",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Tests: pipeline/tests/integration/test_spot_job.py (pipeline-pytest)."
+        },
+        {
+            "id": "S-P36-BAD-TAPE",
+            "behaviour": "P36",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A scene CNES still has to bring from tape waits, and says so after its last try",
+            "asserts": "202 or a timeout -> the wait geodes-preparing, 30 minutes at a time; past the last one apiError.geodes.unavailable; a Retry then waits again",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Tests: pipeline/tests/integration/test_spot_job.py (pipeline-pytest)."
+        },
+        {
+            "id": "S-P36-BAD-TAPE-LONG",
+            "behaviour": "P36",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A scene on tape is asked for past the attempts of a job",
+            "asserts": "nine waits through imagery.tick -> nine more runs, still on attempt 1; a lost run at the third attempt still fails",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by functions/test/imagery/spot.test.ts."
+        },
+        {
+            "id": "S-P36-BAD-STORAGE",
+            "behaviour": "P36",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A storage host that refuses its address does not blame the key",
+            "asserts": "401, 403 or 410 from the redirected host -> three fresh addresses, then the wait geodes-preparing; never apiError.geodes.keyRefused",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Tests: pipeline/tests/integration/test_spot_job.py (pipeline-pytest)."
+        },
+        {
+            "id": "S-P36-BAD-REDIRECT",
+            "behaviour": "P36",
+            "area": "pipeline",
+            "path": "bad",
+            "title": "A redirect never carries the key to another host",
+            "asserts": "a redirect to another host -> followed without the key; not https or without end -> no download",
+            "tier": "e2e-pipeline",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Tests: pipeline/tests/integration/test_spot_job.py (pipeline-pytest)."
+        },
+        {
+            "id": "S-A244-HAPPY-KEY",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "happy",
+            "title": "The owner turns SPOT on and saves the CNES key",
+            "asserts": "SPOT off by default; on, its account is needed, the link opens CNES and the saved key reads Signed in; Secret Manager alone holds it",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by e2e/admin/steps/spot-key.spec.ts, packages/ui/test/admin/setup/hcm-setup-sources.test.ts, packages/admin/test/setup/sources.test.ts and functions/test/setup/save-geodes.test.ts."
+        },
+        {
+            "id": "S-A244-BAD-KEY-SAVE",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "bad",
+            "title": "A text that is no whole key, or one Google cannot store, is said at the box",
+            "asserts": "a short text is never sent; a refused Secret Manager -> the reason and Prepare the project, no key recorded",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by e2e/admin/steps/spot-key.spec.ts, packages/ui/test/admin/setup/hcm-setup-sources.test.ts, packages/admin/test/setup/sources.test.ts and functions/test/setup/save-geodes.test.ts."
+        },
+        {
+            "id": "S-A244-HAPPY-SEARCH",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "happy",
+            "title": "A map with SPOT on lists the SPOT scenes over the city",
+            "asserts": "the GEODES stand-in answers the documented shape -> the scene with its day, cloud and resolution",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by e2e/admin/specs/imagery/spot.spec.ts and functions/test/adapters/geodes.test.ts, functions/test/imagery/spot.test.ts."
+        },
+        {
+            "id": "S-A244-BAD-SEARCH",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "bad",
+            "title": "A CNES site that does not answer is named",
+            "asserts": "GEODES 503 -> apiError.geodes.unavailable with Try again; the next search lists the scene",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by e2e/admin/specs/imagery/spot.spec.ts and functions/test/adapters/geodes.test.ts, functions/test/imagery/spot.test.ts."
+        },
+        {
+            "id": "S-A244-HAPPY-NO-USGS",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "happy",
+            "title": "SPOT is searched on a map without a USGS account",
+            "asserts": "USGS missing, SPOT alone on -> Find lists the scene and USGS is never called",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by e2e/admin/specs/imagery/spot.spec.ts and functions/test/imagery/spot.test.ts, packages/ui/test/admin/imagery/spot.test.ts."
+        },
+        {
+            "id": "S-A244-BAD-USGS-MISSING",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "bad",
+            "title": "With USGS on but not connected, Find says its photos are missing",
+            "asserts": "SPOT and USGS on, no USGS account -> SPOT alone searched, the note with the link to the USGS step, a warning in the log",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by e2e/admin/specs/imagery/spot.spec.ts and functions/test/imagery/spot.test.ts, packages/ui/test/admin/imagery/spot.test.ts."
+        },
+        {
+            "id": "S-A244-BAD-NO-KEY",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "bad",
+            "title": "Import without the key says so and opens its box",
+            "asserts": "no geodes-api-key -> apiError.geodes.notConfigured, no job, the scene still a candidate, the link to the Sources card",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by e2e/admin/specs/imagery/spot.spec.ts and functions/test/imagery/spot.test.ts, packages/ui/test/admin/imagery/spot.test.ts."
+        },
+        {
+            "id": "S-A244-BAD-KEY-REFUSED",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "bad",
+            "title": "A version CNES refused the key of links to the box for a new one",
+            "asserts": "a failed version with apiError.geodes.keyRefused -> its text and the link to the Sources card",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by e2e/admin/specs/imagery/spot.spec.ts and packages/ui/test/admin/imagery/spot.test.ts."
+        },
+        {
+            "id": "S-A244-HAPPY-IMPORT",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "happy",
+            "title": "A SPOT import runs in Google Cloud without USGS approval",
+            "asserts": "Import -> a usgs-import job with runOn cloud and the SPOT dataset; the version carries etalab-2.0",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by e2e/admin/specs/imagery/spot.spec.ts and functions/test/imagery/spot.test.ts, packages/ui/test/admin/imagery/spot.test.ts."
+        },
+        {
+            "id": "S-A244-HAPPY-CREDIT",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "happy",
+            "title": "The published layer carries the Etalab licence and the credit CNES asks for",
+            "asserts": "layer.attribution and layer.rights are the SPOT ones",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by e2e/admin/specs/imagery/spot.spec.ts and packages/shared/test/schemas/spot.test.ts."
+        },
+        {
+            "id": "S-A244-BAD-LOCAL",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "bad",
+            "title": "A SPOT import is not moved to a computer",
+            "asserts": "imagery.runOn local -> apiError.geodes.cloudOnly, the job stays in the cloud: the key never leaves Google Cloud",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by functions/test/imagery/spot.test.ts."
+        },
+        {
+            "id": "S-A244-BAD-OFF",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "bad",
+            "title": "With SPOT off CNES is never asked",
+            "asserts": "a SPOT dataset named in a search of a map without the source -> left out",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by functions/test/imagery/spot.test.ts."
+        },
+        {
+            "id": "S-A244-HAPPY-RULES",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "happy",
+            "title": "The rules take the SPOT choice and the Etalab licence",
+            "asserts": "sources.spot true and rights.licence etalab-2.0 are written",
+            "tier": "rules",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by firebase/rules-tests/test/cities.test.ts and firebase/rules-tests/test/layers.test.ts."
+        },
+        {
+            "id": "S-A244-BAD-RULES",
+            "behaviour": "A244",
+            "area": "admin",
+            "path": "bad",
+            "title": "The rules refuse a SPOT choice that is no boolean and a licence no source has",
+            "asserts": "sources.spot \"yes\" and rights.licence etalab-1.0 are refused",
+            "tier": "rules",
+            "status": "exists",
+            "notes": "M32 (docs/research/M32-spot.md). Covered by firebase/rules-tests/test/cities.test.ts and firebase/rules-tests/test/layers.test.ts."
         }
     ]
 }

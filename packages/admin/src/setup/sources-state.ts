@@ -6,6 +6,7 @@
 import { usgsReadiness, type ServiceState } from '@hcm/shared';
 import { DEFAULT_SOURCES, needsUsgsAccount, type CountryPlace, type SourceChoices } from '@hcm/shared/sources';
 
+import type { SetupMessage } from './messages.js';
 import type { SetupStepId } from './steps.js';
 
 /**
@@ -45,10 +46,21 @@ export interface SourcesSlice {
     readonly saved: SourceChoices | null;
     /** M28 §10: the country's archives, libraries and sellers. */
     readonly finder: CountryFinder;
+    /** M32: CNES's key for the SPOT images. */
+    readonly geodes: GeodesKey;
 }
 
+/** The CNES key as the SPOT row shows it: when it was saved (never its value), being saved, or why the last paste failed. */
+export interface GeodesKey {
+    readonly savedAt: string | null;
+    readonly busy: boolean;
+    readonly error: SetupMessage | null;
+}
+
+const NO_GEODES_KEY: GeodesKey = { savedAt: null, busy: false, error: null };
+
 /** Before the city's choice is read: the defaults on the switches, nothing saved. */
-export const NO_SOURCES: SourcesSlice = { choices: DEFAULT_SOURCES, saved: null, finder: NO_FINDER };
+export const NO_SOURCES: SourcesSlice = { choices: DEFAULT_SOURCES, saved: null, finder: NO_FINDER, geodes: NO_GEODES_KEY };
 
 /** Whether the map's sources need a USGS account (the declassified frames or Landsat), as the city holds them; before a choice, the defaults. */
 function usgsChosen(state: { readonly sources: SourcesSlice }): boolean {

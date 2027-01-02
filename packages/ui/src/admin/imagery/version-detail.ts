@@ -31,6 +31,7 @@ import { notFoundPane } from './not-found.js';
 import { lazyRecalibrate, lazyResolutionDetails } from './recalibrate/lazy-recalibrate.js';
 import { versionRunAgain } from './run-again.js';
 import { logs } from './version-logs.js';
+import { keyLink } from './scene-refusal.js';
 import { when, withValue } from './when.js';
 import { loadWorkerElements } from '../worker/load.js';
 
@@ -258,6 +259,11 @@ function mapboxSetupLink({ context, version, job }: Shown): TemplateResult {
         job?.status === 'failed' && key.startsWith('apiError.mapbox.'),
         () => html`<a href=${MAPBOX_SETUP_HREF}>${contentText(context.locale, 'adminContent.imagery.openMapboxSetup')}</a>`,
     );
+}
+
+/** M32: a CNES key that is missing or refused is only found out by the running job: its box, in Setup's Sources step. */
+function cnesKeyLink({ context, version, job }: Shown): TemplateResult {
+    return keyLink(context.locale, job?.status === 'failed' ? (errorNotice(version, job)?.key ?? '') : '');
 }
 
 /**
@@ -491,8 +497,8 @@ function body(shown: Shown): TemplateResult {
         <div class="actions">
             ${pictureButton(shown)} ${retryButton(shown)} ${locateButton(shown)} ${fixTilesButton(shown)}
             ${sheetButtons(shown.context.locale, shown.version, (offered) => action(shown, { offered, icon: 'tune', label: 'adminContent.georef.sheet.drawSheets' }, () => shown.context.intents?.drawSheets?.()))}
-            ${redrawButton(shown)} ${uploadAnother(shown)} ${mapboxSetupLink(shown)} ${tilesLink(shown)} ${georefLink(shown)}
-            ${deleteVersionButton(shown)} ${lazyMakeLive(shown.context, shown.page, shown.version)}
+            ${redrawButton(shown)} ${uploadAnother(shown)} ${mapboxSetupLink(shown)} ${cnesKeyLink(shown)} ${tilesLink(shown)}
+            ${georefLink(shown)} ${deleteVersionButton(shown)} ${lazyMakeLive(shown.context, shown.page, shown.version)}
         </div>
         ${versionRunAgain(context, version)} ${runPlace(shown)} ${refusal(shown)}
         ${withValue(version, (known) => lazyJoin(context, known, (chunk) => chunk.versionJoin(context, known, job)))} ${imageView(shown)}

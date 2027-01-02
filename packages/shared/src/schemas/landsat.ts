@@ -8,7 +8,7 @@
  */
 import { z } from 'zod';
 
-import { LANDSAT_DATASETS, type USGS_DATASETS as DATASETS } from './firestore.js';
+import { LANDSAT_DATASETS, type SCENE_DATASETS as DATASETS } from './firestore.js';
 
 // The lists and the settings' years, re-exported here so the package's index names them in one line.
 export { DECLASS_DATASETS, LANDSAT_DATASETS, USGS_DATASETS } from './firestore.js';

@@ -111,7 +111,7 @@ describe('the role table', () => {
         expect(rolesOf('fn-events')).not.toContain(`projects/${PROJECT.projectId}/roles/hcmVertexDrafts`);
     });
 
-    it('happyPath_theRasterJobReadsTheUsgsSecretsOnlyAndTheEventFunctionsRunItsExecutions', () => {
+    it('happyPath_theRasterJobReadsTheSourcesSecretsOnlyAndTheEventFunctionsRunItsExecutions', () => {
         // docs/research/M3-interfaces.md §9.4 (CR-M3-6): publishing stays in the functions, so no Mapbox secret for the job.
         const table = roleTable(PROJECT, agents);
         const raster = 'serviceAccount:job-raster@demo-hcm.iam.gserviceaccount.com';
@@ -130,6 +130,9 @@ describe('the role table', () => {
         expect(
             [readers('usgs-username'), readers('usgs-app-token')].every((members) => members.includes(raster) && members.includes(events)),
         ).toBe(true);
+        // M32: CNES's key is the raster job's and the admin functions' alone.
+        expect(readers('geodes-api-key')).toContain(raster);
+        expect(readers('geodes-api-key')).not.toContain(events);
         expect(projectRoles(events)).toEqual(expect.arrayContaining(['roles/run.jobsExecutorWithOverrides', 'roles/run.viewer']));
         expect(projectRoles(raster)).toEqual(['roles/datastore.user']);
         expect(REQUIRED_APIS).toEqual(expect.arrayContaining(['run.googleapis.com', 'artifactregistry.googleapis.com']));

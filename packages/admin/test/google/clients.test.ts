@@ -217,7 +217,8 @@ describe('the deployment', () => {
         // M20 §23: the worker-disk replace's `imagery.queueLocalReplace` and the worker's `worker.localImportFailed`.
         // 2026-12-03: Delete archive's `imagery.deleteArchive`.
         // 2026-12-07: Remove on a waiting replacement's `imagery.removeLocalReplace`.
-        expect(expected).toHaveLength(118);
+        // M32: the CNES key's `setup.saveGeodes`.
+        expect(expected).toHaveLength(119);
         expect(expected).toEqual(
             expect.arrayContaining([
                 'worker-hello',
@@ -242,7 +243,7 @@ describe('the deployment', () => {
                 'imagery-sentinelImport',
             ]),
         );
-        expect(deploymentStatus(active)).toEqual({ state: 'ok', ready: 118, total: 118, failed: [] });
+        expect(deploymentStatus(active)).toEqual({ state: 'ok', ready: 119, total: 119, failed: [] });
     });
 
     it('badPath_someMissingIsPendingAndOneFailedIsInvalid', () => {

@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 import { apiErrorCodeSchema } from '../api/errors.js';
 import { stamp, timestampSchema, timestampToDate } from './firestore-common.js';
-import { USGS_DATASETS } from './firestore.js';
+import { SCENE_DATASETS } from './firestore.js';
 
 /** Callable timeout limit for a harvest run (540 s); a run still running after this is stale. */
 export const HARVEST_TIMEOUT_MS = 540_000;
@@ -53,7 +53,7 @@ export const harvestStateDocSchema = z.strictObject({
     nextAt: timestampSchema,
     error: apiErrorCodeSchema.optional(),
     reason: z.string().optional(),
-    datasets: z.partialRecord(z.enum(USGS_DATASETS), harvestDatasetSchema).optional(),
+    datasets: z.partialRecord(z.enum(SCENE_DATASETS), harvestDatasetSchema).optional(),
     finishedAt: timestampSchema.optional(),
     ...stamp,
 });

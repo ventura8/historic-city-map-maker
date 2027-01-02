@@ -153,6 +153,7 @@ function backendOf(callables: SetupCallables, createCity: SetupModuleOptions['cr
         recordCloud: (request) => callables.call('setup.recordCloud', request),
         createCity,
         saveMapbox: (request) => callables.call('setup.saveMapbox', request),
+        saveGeodes: (request) => callables.call('setup.saveGeodes', request),
         saveUsgs: (request) => callables.call('setup.saveUsgs', request),
         rotatePublicToken: (request) => callables.call('setup.rotatePublicToken', request),
         analyticsConfig: (request) => callables.call('setup.analyticsConfig', request),

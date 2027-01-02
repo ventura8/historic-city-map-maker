@@ -84,8 +84,11 @@ export const LICENSE_URLS: Readonly<Partial<Record<(typeof LICENSES)[number], st
 
 export const LAYER_KINDS = ['satellite', 'aerial', 'map'] as const;
 
-/** M20 (§7): the licences a published map layer may carry. */
-export const LAYER_LICENSES = ['PD', 'CC0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'permission'] as const;
+/**
+ * M20 (§7): the licences a published map layer may carry. `etalab-2.0` (M32): France's Open Licence 2.0, which CNES's SPOT images carry; the
+ * credit names its source and the layer its date.
+ */
+export const LAYER_LICENSES = ['PD', 'CC0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'etalab-2.0', 'permission'] as const;
 
 /**
  * What a layer's rights may say (the owner, 2026-11-24): a licence, or `unclear`, rights not confirmed yet. Such a layer stays on the

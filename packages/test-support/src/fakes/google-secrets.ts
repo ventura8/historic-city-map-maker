@@ -2,6 +2,7 @@ import { FIXTURE_VALUES, fixtureBody } from '../api-fixtures/index.js';
 import { authenticated, googleError, googleFailure, type GoogleApi, type GoogleProjects } from './google-common.js';
 import { bodyField, jsonResponse, route, type Route, type RouteParams } from './routes.js';
 import type { PolicyStore } from './google-policies.js';
+import { GEODES_KEYS } from './geodes.js';
 import { MAPBOX_TOKENS } from './mapbox-state.js';
 import type { ServiceFake } from './service.js';
 import { USGS_CREDENTIALS } from './usgs.js';
@@ -9,12 +10,12 @@ import { USGS_CREDENTIALS } from './usgs.js';
 /**
  * Secret Manager v1 (security review §1.2): secrets, versions added by `setup.saveMapbox` / `setup.saveUsgs`, read with
  * `versions/latest:access`, destroyed after a rotation. A secret must exist before a version is added (the provisioner
- * creates the four of `PROVISIONED_SECRETS`); a fresh project has none. Values are kept decoded, so a test asserts what
+ * creates those of `PROVISIONED_SECRETS`); a fresh project has none. Values are kept decoded, so a test asserts what
  * was stored with `latestSecretValue`.
  */
 
 /** The secrets the provisioner creates (`SecretName` of functions/src/ports/secret-store.ts). */
-export const PROVISIONED_SECRETS = ['mapbox-sk-bootstrap', 'mapbox-sk-tiles', 'usgs-username', 'usgs-app-token'] as const;
+export const PROVISIONED_SECRETS = ['mapbox-sk-bootstrap', 'mapbox-sk-tiles', 'usgs-username', 'usgs-app-token', 'geodes-api-key'] as const;
 
 /**
  * What a project whose USGS and Mapbox cards are green holds (`secret-manager.imagerySecrets`, M3): the approved USGS
@@ -26,6 +27,7 @@ export const IMAGERY_SECRET_VALUES: Readonly<Record<(typeof PROVISIONED_SECRETS)
     'mapbox-sk-tiles': MAPBOX_TOKENS.tiles,
     'usgs-username': USGS_CREDENTIALS.approved.username,
     'usgs-app-token': USGS_CREDENTIALS.approved.applicationToken,
+    'geodes-api-key': GEODES_KEYS.approved,
 };
 
 interface SecretVersion {

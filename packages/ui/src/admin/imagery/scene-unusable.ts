@@ -7,7 +7,7 @@
  * its budget; the card's chips are `scene-tags.ts`'s.
  */
 
-import { CLOUDY_CITY_PERCENT, type UiLocale } from '@hcm/shared';
+import { CLOUDY_CITY_PERCENT, isSpotDataset, type UiLocale } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 
 import { EMPTY } from '../shell/empty.js';
@@ -16,7 +16,7 @@ import type { AdminNoticeInputPort } from '../notice-port.js';
 import type { ImageryContext } from './context.js';
 import type { SceneItemPort, UnusableReasonPort } from './imagery-port.js';
 import { datasetText, dayText, numberText } from './imagery-text.js';
-import { sceneRefusal, usgsSetupLink } from './scene-refusal.js';
+import { downloadsOpen, sceneRefusal, usgsSetupLink } from './scene-refusal.js';
 import { when } from './when.js';
 
 /** What the chunk gives the scene's page. */
@@ -136,7 +136,7 @@ function importedLink(context: ImageryContext, scene: SceneItemPort): TemplateRe
     const version = context.view.versions.items.find((candidate) => candidate.layerId === scene.layerId);
     const href = version === undefined ? ['#/layers', scene.layerId ?? ''].join('/') : context.href(['version', version.id]);
     return html`<p><a href=${href}>${contentText(context.locale, 'adminContent.imagery.importedOpen')}</a></p>
-        ${when(scene.free && scene.layerId !== null && context.view.usgs === 'ok', () => importAgainButton(context, scene))}`;
+        ${when(scene.free && scene.layerId !== null && downloadsOpen(context.view, isSpotDataset(scene.dataset)), () => importAgainButton(context, scene))}`;
 }
 
 /** Import again's click: the new version's page opens (this chunk imports nothing of the Imagery chunk: `editor-shared` would take it). */
@@ -185,7 +185,7 @@ export function noImport(context: ImageryContext, scene: SceneItemPort): Templat
     if (scene.status === 'imported') {
         return importedLink(context, scene);
     }
-    return context.view.usgs === 'ok' ? null : downloadsPending(context);
+    return downloadsOpen(context.view, isSpotDataset(scene.dataset)) ? null : downloadsPending(context);
 }
 
 /** Why there is no image, with Try again; a preview that could not be made too: the row's small crop is not the browse image. */
@@ -211,6 +211,12 @@ function largest(image: { readonly url: string; readonly preview?: string | null
 }
 
 export function browseImage(context: ImageryContext, scene: SceneItemPort): TemplateResult {
+    return isSpotDataset(scene.dataset)
+        ? html`<p class="note" data-state="no-preview">${contentText(context.locale, 'adminContent.spot.noPreview')}</p>`
+        : usgsImage(context, scene);
+}
+
+function usgsImage(context: ImageryContext, scene: SceneItemPort): TemplateResult {
     const image = context.view.browse[scene.id] ?? { status: 'loading' };
     if (image.status === 'loading') {
         return html`<p class="note" role="status">${contentText(context.locale, 'adminContent.imagery.browseLoading')}</p>`;

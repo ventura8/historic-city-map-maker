@@ -22,6 +22,7 @@ Switches, stored as `cities/{city}.sources` (each an optional boolean; absent: i
 | `usgs`: declassified Corona KH-4/4A/4B (7.5/2.75/1.8 m), Argon KH-5 (140 m), Gambit KH-7 (1.2 m), Hexagon KH-9 (6–9 m mapping, 1 m panoramic), 1960–1984 | on | USGS (ERS, M2M access, application token) | free for scanned frames | public domain |
 | `usgsOrders`: on-demand scans | off (paid) | USGS | USD 30 a frame + USD 5 an order (`USGS_SCAN_PRICE_USD`, 2024 list), one-off | public domain |
 | `landsat`: L4/5 TM 30 m 1982–2013, L7 15 m, L8/9 15 m from 2013 | on | USGS (the same token) | free | public domain, NASA/USGS credit |
+| `spot` (M32): SPOT 1–5, 20 to 2.5 m, 1986–2015 | off (an account first) | CNES GEODES (a key pasted under the row) | free | Etalab 2.0, CNES credit |
 | `sentinel2`: 10 m, last three years, the alignment reference | always on | none | free | Copernicus credit |
 | `archives`: the owner's scanned maps (M20) | on | none | free (the owner's computer) | per map; rights gate publishing |
 | `contributors`: photos sent through Contribute (M13) | on | none | free | per photo; `unknown` refused at review |
@@ -55,7 +56,7 @@ Nothing here runs on its own, so there is nothing to turn on. Each card says whe
 
 ## 3. Storage and rules
 
-`cities/{city}.sources` (`citySourcesSchema`, in `cityDocSchema`; `CLIENT_WRITES.city`). Like the imagery settings, it is saved on its own: an update that changes only `sources` and the stamp is checked by `validSources` (a map of the eight known keys, each a boolean); `sources` beside any other city field in one write is refused (`firebase/rules-tests/test/cities.test.ts`). The admin writes it with the Firestore SDK (`setupSourcesPort` in `packages/admin/src/app/setup-wiring.ts`); a stored value the schema refuses reads as no choice, so the step asks again.
+`cities/{city}.sources` (`citySourcesSchema`, in `cityDocSchema`; `CLIENT_WRITES.city`). Like the imagery settings, it is saved on its own: an update that changes only `sources` and the stamp is checked by `validSources` (a map of the nine known keys, each a boolean); `sources` beside any other city field in one write is refused (`firebase/rules-tests/test/cities.test.ts`). The admin writes it with the Firestore SDK (`setupSourcesPort` in `packages/admin/src/app/setup-wiring.ts`); a stored value the schema refuses reads as no choice, so the step asks again.
 
 ## 4. The flow (`packages/admin/src/setup/sources.ts`)
 

@@ -58,6 +58,7 @@ export const en: Readonly<Record<AdminLayersKey, string>> = {
     'adminContent.layers.licence.CC0': 'CC0 (no rights reserved)',
     'adminContent.layers.licence.CC-BY-4.0': 'CC BY 4.0 (credit the author)',
     'adminContent.layers.licence.CC-BY-SA-4.0': 'CC BY-SA 4.0 (credit, share alike)',
+    'adminContent.layers.licence.etalab-2.0': 'Etalab Open Licence 2.0 (credit the source and date)',
     'adminContent.layers.licence.permission': 'Permission from the rights holder',
     'adminContent.layers.licence.unclear': 'Rights unclear — shown with credit',
     'adminContent.layers.licenceHelp': 'Also changes the licence in the attribution; the public map shows it after Update the map.',

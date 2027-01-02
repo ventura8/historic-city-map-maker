@@ -30,6 +30,7 @@ export const RUNTIME_ACCOUNTS: Readonly<Record<FunctionName, RuntimeAccount>> = 
     'setup.createCity': 'fn-admin',
     'setup.saveMapbox': 'fn-admin',
     'setup.saveUsgs': 'fn-admin',
+    'setup.saveGeodes': 'fn-admin',
     'setup.rotatePublicToken': 'fn-admin',
     'setup.analyticsConfig': 'fn-admin',
     'publish.rebuildManifest': 'fn-admin',

@@ -4,7 +4,7 @@
  * each with its browse thumbnail (or that it is unavailable), what tells it from its twins of the same day (its USGS id,
  * camera and frame: finding 53 of 2026-11-01), its score and first reasons in plain words.
  */
-import { USGS_DATASETS, type UiLocale, type UsgsDataset } from '@hcm/shared';
+import { SPOT_DATASETS, USGS_DATASETS, isSpotDataset, type UiLocale, type UsgsDataset } from '@hcm/shared';
 import { html, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 
@@ -38,16 +38,23 @@ function chip(label: string, selected: boolean, change: (selected: boolean) => v
 
 /** M25: one chip per declassified dataset, and one for Landsat's two (Landsat 4-5 TM and Landsat 7 ETM+ together). */
 const LANDSAT = (dataset: UsgsDataset): boolean => dataset.startsWith('landsat_');
-const CHIP_SOURCES: readonly (readonly UsgsDataset[])[] = [
+const USGS_CHIPS: readonly (readonly UsgsDataset[])[] = [
     ...USGS_DATASETS.filter((dataset) => !LANDSAT(dataset)).map((dataset) => [dataset]),
     USGS_DATASETS.filter(LANDSAT),
 ];
 
+/** The chips of the sources this map uses: SPOT's (M32) only once it is turned on. */
+function chipSources(view: ImageryContext['view']): readonly (readonly UsgsDataset[])[] {
+    return view.sources.spot ? [...USGS_CHIPS, SPOT_DATASETS] : USGS_CHIPS;
+}
+
 function sourceLabel(locale: UiLocale, source: readonly UsgsDataset[]): string {
     const [only] = source;
-    return source.length === 1 && only !== undefined
-        ? datasetText(locale, only)
-        : contentText(locale, 'adminContent.imagery.filter.landsat');
+    if (source.length === 1 && only !== undefined) {
+        return datasetText(locale, only);
+    }
+    const spot = only !== undefined && isSpotDataset(only);
+    return contentText(locale, spot ? 'adminContent.spot.filter' : 'adminContent.imagery.filter.landsat');
 }
 
 function datasetChips(context: ImageryContext): TemplateResult[] {
@@ -55,7 +62,7 @@ function datasetChips(context: ImageryContext): TemplateResult[] {
     const chosen = view.filters.datasets;
     const toggle = (source: readonly UsgsDataset[], on: boolean): readonly UsgsDataset[] =>
         on ? [...chosen.filter((dataset) => !source.includes(dataset)), ...source] : chosen.filter((dataset) => !source.includes(dataset));
-    return CHIP_SOURCES.map((source) =>
+    return chipSources(view).map((source) =>
         chip(
             sourceLabel(locale, source),
             source.every((dataset) => chosen.includes(dataset)),
@@ -141,7 +148,12 @@ const SETUP_ERRORS: ReadonlySet<string> = new Set([
 ]);
 
 /** Search errors a later try cures: USGS in maintenance, not answering, or asked too often (CR-M3-47). */
-const TRY_AGAIN_ERRORS: ReadonlySet<string> = new Set(['apiError.usgs.unavailable', 'apiError.usgs.maintenance', 'apiError.rateLimited']);
+const TRY_AGAIN_ERRORS: ReadonlySet<string> = new Set([
+    'apiError.usgs.unavailable',
+    'apiError.usgs.maintenance',
+    'apiError.geodes.unavailable',
+    'apiError.rateLimited',
+]);
 
 /** What the admin can do about a failed search: Setup's USGS step, or Try again when USGS did not answer. */
 function searchCure(context: ImageryContext, key: string): TemplateResult {
@@ -402,13 +414,29 @@ function replacesNote(context: ImageryContext): TemplateResult {
     );
 }
 
+/** M32: USGS's sources are on but its account is not connected: SPOT alone is searched, and the list says what is missing. */
+function usgsLeftOut(context: ImageryContext, missing: boolean): TemplateResult {
+    const { usgs, landsat } = context.view.sources;
+    return when(
+        missing && (usgs || landsat),
+        () =>
+            html`<div class="note" data-state="usgs-left-out">
+                <p>${contentText(context.locale, 'adminContent.spot.usgsMissing')}</p>
+                ${usgsSetupLink(context.locale)}
+            </div>`,
+    );
+}
+
 export function findView(context: ImageryContext): TemplateResult {
     const usgs = context.view.usgs;
-    if (usgs === 'missing' || usgs === 'invalid') {
+    // M32: SPOT is searched without any account.
+    const missing = usgs === 'missing' || usgs === 'invalid';
+    if (missing && !context.view.sources.spot) {
         return usgsMissing(context);
     }
     return html`<div class="pane" data-view="find">
-            ${searchButton(context)} ${searchStatus(context)} ${downloadsPending(context)} ${filters(context)}
+            ${usgsLeftOut(context, missing)} ${searchButton(context)} ${searchStatus(context)} ${downloadsPending(context)}
+            ${filters(context)}
         </div>
         ${lazyJoin(context, null, (chunk) => chunk.dateRows(context))} ${replacesNote(context)} ${sceneRows(context)}
         ${excludedRows(context)}`;

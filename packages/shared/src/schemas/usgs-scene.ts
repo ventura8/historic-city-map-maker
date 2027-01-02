@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 import { apiErrorCodeSchema } from '../api/errors.js';
 import { stamp, timestampSchema } from './firestore-common.js';
-import { USGS_DATASETS } from './firestore.js';
+import { SCENE_DATASETS } from './firestore.js';
 import { coded, idSchema, isoDateSchema, latLngSchema, plainText } from './primitives.js';
 import { EE_DATASET_ID_PATTERN, usgsOrderSchema } from './usgs-order.js';
 
@@ -23,6 +23,7 @@ export const USGS_SCENE_STATUSES = ['candidate', 'ordered', 'available', 'import
  * The cameras of the three datasets: `corona2` (Declass 1: KH-4, KH-4A, KH-4B Corona, KH-5 Argon), `declassii` (Declass 2: KH-7 Gambit
  * and the KH-9 Hexagon mapping camera), `declassiii` (Declass 3: the KH-9 Hexagon panoramic camera); M25: `landsat_tm_c2_l1` (Landsat 4
  * and 5 TM, 30 m), `landsat_etm_c2_l1` (Landsat 7 ETM+, pan-sharpened to 15 m) and `landsat_ot_c2_l1` (Landsat 8 and 9 OLI, pan-sharpened to 15 m).
+ * M32: the five SPOT satellites of CNES's archive (`SWH_SPOT123_L1`, `SWH_SPOT4_L1`, `SWH_SPOT5_L1`).
  */
 export const SENSORS = [
     'KH-4',
@@ -37,11 +38,16 @@ export const SENSORS = [
     'L7-ETM',
     'L8-OLI',
     'L9-OLI',
+    'SPOT1',
+    'SPOT2',
+    'SPOT3',
+    'SPOT4',
+    'SPOT5',
 ] as const;
 
 export type Sensor = (typeof SENSORS)[number];
 
-export type UsgsDataset = (typeof USGS_DATASETS)[number];
+export type UsgsDataset = (typeof SCENE_DATASETS)[number];
 
 export interface SensorSpec {
     readonly dataset: UsgsDataset;
@@ -77,6 +83,12 @@ export const SENSOR_SPECS: Readonly<Record<Sensor, SensorSpec>> = {
     'L7-ETM': { dataset: 'landsat_etm_c2_l1', name: 'Landsat 7 ETM+', resolutionM: 15, minzoom: 8, maxzoom: 14, machine: 'std' },
     'L8-OLI': { dataset: 'landsat_ot_c2_l1', name: 'Landsat 8 OLI', resolutionM: 15, minzoom: 8, maxzoom: 14, machine: 'std' },
     'L9-OLI': { dataset: 'landsat_ot_c2_l1', name: 'Landsat 9 OLI-2', resolutionM: 15, minzoom: 8, maxzoom: 14, machine: 'std' },
+    // M32: the finest pixel of each satellite's level 1A (a scene's own is read from its width: `spotResolutionM`).
+    SPOT1: { dataset: 'SWH_SPOT123_L1', name: 'SPOT 1', resolutionM: 10, minzoom: 8, maxzoom: 14, machine: 'std' },
+    SPOT2: { dataset: 'SWH_SPOT123_L1', name: 'SPOT 2', resolutionM: 10, minzoom: 8, maxzoom: 14, machine: 'std' },
+    SPOT3: { dataset: 'SWH_SPOT123_L1', name: 'SPOT 3', resolutionM: 10, minzoom: 8, maxzoom: 14, machine: 'std' },
+    SPOT4: { dataset: 'SWH_SPOT4_L1', name: 'SPOT 4', resolutionM: 10, minzoom: 8, maxzoom: 14, machine: 'std' },
+    SPOT5: { dataset: 'SWH_SPOT5_L1', name: 'SPOT 5', resolutionM: 5, minzoom: 9, maxzoom: 15, machine: 'std' },
 };
 
 /** The attribution every USGS layer carries (public domain; the credit is courtesy). */
@@ -189,7 +201,7 @@ export const usgsSceneDocSchema = z.strictObject({
     entityId: idSchema,
     /** The frame's display id when it differs from the entity id. */
     displayId: plainText(64).optional(),
-    dataset: z.enum(USGS_DATASETS),
+    dataset: z.enum(SCENE_DATASETS),
     sensor: z.enum(SENSORS),
     acquisitionDate: isoDateSchema,
     status: z.enum(USGS_SCENE_STATUSES),

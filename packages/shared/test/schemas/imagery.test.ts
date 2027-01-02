@@ -279,6 +279,11 @@ describe('sensors', () => {
             'landsat_etm_c2_l1',
             'landsat_ot_c2_l1',
             'landsat_ot_c2_l1',
+            'SWH_SPOT123_L1',
+            'SWH_SPOT123_L1',
+            'SWH_SPOT123_L1',
+            'SWH_SPOT4_L1',
+            'SWH_SPOT5_L1',
         ]);
         expect(SENSOR_SPECS['L9-OLI']).toMatchObject({ resolutionM: 15, maxzoom: 14 });
         expect(SENSOR_SPECS['KH-9-pan']).toMatchObject({ maxzoom: 17, machine: 'xl' });

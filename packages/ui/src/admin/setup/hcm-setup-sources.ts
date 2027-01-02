@@ -33,8 +33,9 @@ import { defineHcmSwitch } from '../../components/switch.js';
 import { EMPTY } from '../shell/empty.js';
 import { SetupBody, defineSetupBodyParts } from './setup-body.js';
 import type { SetupViewState } from './setup-port.js';
-import { setupTextStyles } from './setup-styles.js';
-import { formatDate, formatDay, formatMoney, formatUsd, intlLocale } from './setup-text.js';
+import { fieldStyles, setupTextStyles } from './setup-styles.js';
+import { formatDate, formatDay, formatMoney, formatUsd, intlLocale, setupText } from './setup-text.js';
+import { geodesKey } from './sources-geodes.js';
 import { countryFinder, type FinderContext } from './sources-finder.js';
 import { translationOptions } from './sources-translations.js';
 import { accountChip, accountStatus, actionLink, providerLinks, sourceDetails, sourcesKey, sourcesStyles } from './sources-parts.js';
@@ -72,7 +73,17 @@ function unsaved(sources: SetupViewState['sources']): boolean {
 
 export class HcmSetupSources extends SetupBody {
     // The kit's ring on its links and summaries (secondary, 3:1 on the cards): the browser's own read 2:1 (the tour, 2026-11-24).
-    static override readonly styles = [focusRing, setupTextStyles, sourcesStyles];
+    static override readonly styles = [focusRing, setupTextStyles, fieldStyles, sourcesStyles];
+
+    static override readonly properties = { ...SetupBody.properties, partialKey: { state: true } };
+
+    /** M32: what was pasted into the CNES box was not a whole key. */
+    declare partialKey: boolean;
+
+    constructor() {
+        super();
+        this.partialKey = false;
+    }
 
     protected override renderBody(state: SetupViewState): TemplateResult {
         const { choices } = state.sources;
@@ -154,7 +165,8 @@ export class HcmSetupSources extends SetupBody {
                 </div>
                 ${this.renderSwitch(state, facts, title, on)}
             </div>
-            ${on ? this.renderAccount(state, facts) : nothing} ${this.renderNeeds(state, facts)}
+            ${on ? this.renderAccount(state, facts) : nothing} ${on && facts.account === 'geodes' ? this.renderGeodes(state) : nothing}
+            ${this.renderNeeds(state, facts)}
             ${sourceDetails((key, params) => this.s(key, params), facts.id, { ...facts, example: true }, providerLinks(this.sTr(), facts.links))}
         </li>`;
     }
@@ -197,13 +209,37 @@ export class HcmSetupSources extends SetupBody {
         return html`<div class="actions">${accountChip(this.sTr(), status)} ${this.accountAction(state, facts.account, status)}</div>`;
     }
 
+    /** M32: where CNES's account is made, and the box its key is pasted into. */
+    private renderGeodes(state: SetupViewState): TemplateResult {
+        return geodesKey({
+            t: this.sTr(),
+            day: (iso) => this.day(iso),
+            message: (message) => setupText(this.locale, message),
+            view: state.sources.geodes,
+            partial: this.partialKey,
+            notWhole: () => {
+                this.partialKey = true;
+            },
+            save: (apiKey) => {
+                this.partialKey = false;
+                this.act((intents) => {
+                    intents.saveGeodes(apiKey);
+                });
+            },
+        });
+    }
+
+    /** The next action of an account still to do; CNES's has its own box under the switch (`renderGeodes`). */
     private accountAction(state: SetupViewState, account: NonNullable<SourceFacts['account']>, status: string): TemplateResult {
-        if (status === 'signedIn') {
+        if (status === 'signedIn' || account === 'geodes') {
             return EMPTY;
         }
-        if (account === 'google') {
-            return actionLink(this.s('adminSources.account.google.open'), '#/setup/billing', false);
-        }
+        return account === 'google'
+            ? actionLink(this.s('adminSources.account.google.open'), '#/setup/billing', false)
+            : this.usgsAction(state, status);
+    }
+
+    private usgsAction(state: SetupViewState, status: string): TemplateResult {
         if (status === 'waiting') {
             return html`<p class="note">${this.s('adminSources.account.usgs.wait')}</p>`;
         }

@@ -8,7 +8,7 @@
 import { needsUsgsAccount, sourcesOf, type SourceChoices, type SourceToggle } from '@hcm/shared/sources';
 
 import { canUseCityStep, type SetupContext } from './context.js';
-import { NO_FINDER, type CountryFinder } from './sources-state.js';
+import { NO_FINDER, type CountryFinder, type GeodesKey } from './sources-state.js';
 import { apiFailure, setupMessage, type StepFailure } from './messages.js';
 
 export interface SourcesFlow {
@@ -18,6 +18,8 @@ export interface SourcesFlow {
     choose(id: SourceToggle, on: boolean): void;
     /** Save my choice (one input). */
     save(): Promise<void>;
+    /** The CNES key, saved as soon as it is pasted (M32); the key is only a parameter of the call. */
+    saveGeodes(apiKey: string): Promise<void>;
 }
 
 /** A Firestore failure, in plain words: the code goes to the log, the card says what to do. */
@@ -86,6 +88,23 @@ class Sources implements SourcesFlow {
         await this.leaveUsgs(choices);
         this.ctx.update((state) => ({ ...state, sources: { ...state.sources, choices, saved: choices } }));
         this.ctx.patchStep('sources', { state: 'ok', busy: false, detail: null, checkedAt: this.ctx.nowIso() });
+    }
+
+    async saveGeodes(apiKey: string): Promise<void> {
+        this.ctx.count('sources', 'inputs');
+        this.geodes({ busy: true, error: null });
+        try {
+            this.ctx.applyStatus((await this.ctx.deps.backend.saveGeodes({ apiKey })).status);
+            this.geodes({ busy: false });
+        } catch (error) {
+            const { message } = apiFailure(error);
+            this.ctx.deps.log.warn('setup.sources.geodesNotSaved', { code: message.key });
+            this.geodes({ busy: false, error: message });
+        }
+    }
+
+    private geodes(change: Partial<GeodesKey>): void {
+        this.ctx.update((state) => ({ ...state, sources: { ...state.sources, geodes: { ...state.sources.geodes, ...change } } }));
     }
 
     /** No USGS account needed: USGS is recorded as postponed (once), so `setupDone` holds without it. */

@@ -27,6 +27,8 @@ import { ro as putBackRo, type AdminPutBackKey } from '../admin-put-back/ro.js';
 import { en as reviewEn } from '../admin-review/en.js';
 import { ro as reviewRo, type AdminReviewKey } from '../admin-review/ro.js';
 import { en as settingsEn } from '../admin-settings/en.js';
+import { en as spotEn } from '../admin-spot/en.js';
+import { ro as spotRo, type AdminSpotKey } from '../admin-spot/ro.js';
 import { en as storiesEn } from '../admin-stories/en.js';
 import { ro as storiesRo, type AdminStoriesKey } from '../admin-stories/ro.js';
 import { ro as settingsRo, type AdminSettingsKey } from '../admin-settings/ro.js';
@@ -45,6 +47,7 @@ export type AdminContentKey =
     | AdminImageryKey
     | AdminResolutionKey
     | AdminPutBackKey
+    | AdminSpotKey
     | AdminMissingSheetsKey
     | AdminGeorefKey
     | AdminOrdersKey
@@ -74,6 +77,7 @@ export const ADMIN_CONTENT_CATALOGUES: Readonly<Record<'ro' | 'en', AdminContent
         ...imageryRo,
         ...resolutionRo,
         ...putBackRo,
+        ...spotRo,
         ...missingSheetsRo,
         ...georefRo,
         ...ordersRo,
@@ -93,6 +97,7 @@ export const ADMIN_CONTENT_CATALOGUES: Readonly<Record<'ro' | 'en', AdminContent
         ...imageryEn,
         ...resolutionEn,
         ...putBackEn,
+        ...spotEn,
         ...missingSheetsEn,
         ...georefEn,
         ...ordersEn,

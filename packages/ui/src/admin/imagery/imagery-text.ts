@@ -3,7 +3,14 @@
  * version's state, why an unfinished job waits, a dataset's name, and the numbers the screens show (metres, percents,
  * compute units, dollars) in the admin's language.
  */
-import type { JobWaitReason, LayerVersionState, UiLocale, RankReasonEntry, UsgsDataset } from '@hcm/shared';
+import {
+    isSpotDataset,
+    type JobWaitReason,
+    type LayerVersionState,
+    type RankReasonEntry,
+    type UiLocale,
+    type UsgsDataset,
+} from '@hcm/shared';
 
 import { contentText } from '../shell/text.js';
 import type { JobProgressPort, VersionItemPort } from './imagery-port.js';
@@ -25,6 +32,7 @@ const VERSION_STATES = {
 const WAITS = {
     'usgs-preparing': 'adminContent.imagery.wait.usgsPreparing',
     'usgs-maintenance': 'adminContent.imagery.wait.usgsMaintenance',
+    'geodes-preparing': 'adminContent.spot.preparing',
     'rate-limited': 'adminContent.imagery.wait.rateLimited',
     capacity: 'adminContent.imagery.wait.capacity',
     guard: 'adminContent.imagery.wait.guard',
@@ -58,7 +66,7 @@ export function versionStateText(locale: UiLocale, state: LayerVersionState): st
 
 export function datasetText(locale: UiLocale, dataset: UsgsDataset): string {
     // Every dataset has its key (`adminContent.imagery.dataset.<dataset>`; the type checks each one exists in the catalogue).
-    return contentText(locale, `adminContent.imagery.dataset.${dataset}`);
+    return contentText(locale, isSpotDataset(dataset) ? `adminContent.spot.dataset.${dataset}` : `adminContent.imagery.dataset.${dataset}`);
 }
 
 /** A day in the admin's language. */

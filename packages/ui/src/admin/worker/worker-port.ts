@@ -68,6 +68,8 @@ export interface WorkerJobPort {
     readonly overdue: boolean;
     /** M20: its files are only on the computer (an archive's series): the cloud is never offered. */
     readonly localOnly?: boolean;
+    /** M32: the download needs CNES's key, which never leaves Google Cloud (a SPOT scene): never offered the computer. */
+    readonly cloudOnly?: boolean;
     /** Pause: who paused it and when; null while it is not paused. */
     readonly paused: PausedPort | null;
 }

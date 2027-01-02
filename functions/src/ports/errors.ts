@@ -24,7 +24,9 @@ export type UpstreamService =
     | 'vertex-ai'
     | 'fcm'
     /** M31: Wikipedia's MediaWiki API (`WikipediaApi`) and its image server. */
-    | 'wikipedia';
+    | 'wikipedia'
+    /** M32: CNES's GEODES portal (SPOT scenes). */
+    | 'geodes';
 
 /**
  * How an outside call failed, as far as a handler needs to know (docs/research/M2-interfaces.md §4.1):

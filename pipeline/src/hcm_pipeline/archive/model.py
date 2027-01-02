@@ -36,7 +36,7 @@ STITCHED_LEFT_OUT_MAX: Final = 200
 # A stitched picture's width and height at most (`stitchedSchema` of @hcm/shared): GDAL's raster limit. A real mosaic may be wider
 # than 100,000 px (the 1911-1914 cadastral plan, about 130,000 px, 2026-12-07); parts laid far apart are refused by their coverage.
 STITCHED_MAX_PX: Final = 2_147_483_647
-RIGHTS_LICENCES: Final = ("PD", "CC0", "CC-BY-4.0", "CC-BY-SA-4.0", "permission", "unclear", "unknown")
+RIGHTS_LICENCES: Final = ("PD", "CC0", "CC-BY-4.0", "CC-BY-SA-4.0", "etalab-2.0", "permission", "unclear", "unknown")
 RIGHTS_STATES: Final = ("clear", "needs-confirmation", "do-not-publish")
 HELP_REASONS: Final = ("no-path", "low-confidence", "frame-not-found", "no-scale", "archive-missing", "layout-check", "off-place")
 # The tile layout (`imagery-tiles.ts` of @hcm/shared; docs/research/M20-import-local.md §19): seams' states, where a sheet's cell came

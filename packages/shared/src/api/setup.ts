@@ -139,6 +139,8 @@ export const setupStatusViewSchema = z.strictObject({
     usgs: usgsViewSchema,
     analytics: analyticsViewSchema,
     crash: crashViewSchema,
+    /** M32: present once CNES's GEODES key is saved. */
+    geodes: z.strictObject({ savedAt: isoTimeSchema }).optional(),
     secretsRev: z.number().int().min(0),
     /** Every `SETUP_REQUIRED_AREAS` area is `ok` (`setupReady`). */
     ready: z.boolean(),
@@ -226,6 +228,15 @@ export const saveUsgsRequestSchema = z.strictObject({
     expiresOn: isoDateSchema.optional(),
 });
 export const saveUsgsResponseSchema = z.strictObject({ usgs: usgsViewSchema });
+
+/** `setup.saveGeodes` (M32): the key of the owner's own GEODES account at CNES, pasted once. Nothing checks it before the first download. */
+export const saveGeodesRequestSchema = z.strictObject({
+    apiKey: z
+        .string()
+        .trim()
+        .regex(/^[\x21-\x7e]{8,512}$/),
+});
+export const saveGeodesResponseSchema = z.strictObject({ status: setupStatusViewSchema });
 
 /** `setup.rotatePublicToken`: the panic button (security review §1.3). */
 export const rotatePublicTokenRequestSchema = z.strictObject({ cityId: cityIdSchema, audience: z.enum(MAPBOX_TOKEN_AUDIENCES) });

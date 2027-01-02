@@ -158,6 +158,8 @@ Each local worker claim reports the smaller free-space reading from the work fol
 
 The crop memory probe applies the simulated worker's GDAL cache budget before writing its input segments. The process peak includes fixture creation as well as the crop and preview.
 
+A SPOT 1A scene (M32, `docs/research/M32-spot.md` §5) has its own `fetch` and `extract`, then a declassified frame's steps. Its key goes to the GEODES host alone, never on a redirect to another.
+
 Landsat TM and ETM+ use Level-1 B3/B2/B1 with a clear-pixel 2–98 percentile stretch per channel. With no clear sample, use one white point across RGB to preserve the colour of cloudy pixels. Zero in any required image band means transparent fill.
 
 Check each automatic target against the city bounds plus 25% of the width and height on each side. Log the job ID and discarded count before ranking. If a majority falls outside, multiply the remaining scores by the fraction retained.

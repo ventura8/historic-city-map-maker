@@ -81,6 +81,10 @@ export const DECLASS_DATASETS = ['corona2', 'declassii', 'declassiii'] as const;
  */
 export const LANDSAT_DATASETS = ['landsat_tm_c2_l1', 'landsat_etm_c2_l1', 'landsat_ot_c2_l1'] as const;
 export const USGS_DATASETS = [...DECLASS_DATASETS, ...LANDSAT_DATASETS] as const;
+/** M32 (`docs/research/M32-spot.md`): CNES's SPOT World Heritage collections on GEODES, level 1A (not georeferenced). */
+export const SPOT_DATASETS = ['SWH_SPOT123_L1', 'SWH_SPOT4_L1', 'SWH_SPOT5_L1'] as const;
+/** Every dataset a scene, its job and its files may name: USGS's and CNES's. */
+export const SCENE_DATASETS = [...USGS_DATASETS, ...SPOT_DATASETS] as const;
 /** How a layer was georeferenced: the scene's corners, the admin's points, the automatic matcher, or an upload's own (M3). */
 export const GEOREF_METHODS = ['corners', 'gcps', 'auto', 'embedded'] as const;
 /**
@@ -346,7 +350,7 @@ export const layerDocSchema = z.strictObject({
     provenance: z
         .strictObject({
             usgsEntityId: z.string().max(64).optional(),
-            usgsDataset: z.enum(USGS_DATASETS).optional(),
+            usgsDataset: z.enum(SCENE_DATASETS).optional(),
             /** M8: every frame of a joined layer; `usgsEntityId` is then the first, so the layer stays exportable. */
             usgsParts: z.array(z.string().max(64)).max(JOIN_MAX_PARTS).optional(),
             georef: z

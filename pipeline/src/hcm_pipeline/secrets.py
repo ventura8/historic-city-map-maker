@@ -1,7 +1,7 @@
-"""The USGS credentials, read at run time (docs/research/M3-interfaces.md §5.7; security review §1.2).
+"""The USGS credentials and the CNES key, read at run time (docs/research/M3-interfaces.md §5.7; security review §1.2).
 
-`SecretManager` reads `usgs-username` and `usgs-app-token` from Secret Manager over REST with the job's own
-credentials (`job-raster@` has accessor on these two only: the pipeline holds no Mapbox secret). Never
+`SecretManager` reads `usgs-username`, `usgs-app-token` and (M32) `geodes-api-key` from Secret Manager over REST with the job's own
+credentials (`job-raster@` has accessor on these only: the pipeline holds no Mapbox secret). Never
 `--set-secrets`, never an argument, never logged. Under the emulators (loopback only, the e2e pipeline tier)
 `EmulatorSecrets` answers the scenario's test values and nothing else.
 """
@@ -17,10 +17,14 @@ from hcm_pipeline.tokens import TokenSource
 SECRETMANAGER_URL: Final = "https://secretmanager.googleapis.com/v1"
 USGS_USER_NAME_ID: Final = "usgs-username"
 USGS_APP_KEY_ID: Final = "usgs-app-token"
-PIPELINE_SECRETS: Final = frozenset({USGS_USER_NAME_ID, USGS_APP_KEY_ID})
+# M32: the owner's CNES key, for a SPOT scene's download.
+GEODES_KEY_ID: Final = "geodes-api-key"
+PIPELINE_SECRETS: Final = frozenset({USGS_USER_NAME_ID, USGS_APP_KEY_ID, GEODES_KEY_ID})
 # The e2e scenario names the USGS user of the shared fakes (`USGS_CREDENTIALS` of @hcm/test-support: `e2e-ok`,
 # `e2e-m2m-pending`, `e2e-bad`), whose application token is `e2e-usgs-app-token-<ok|pending|bad>`.
 E2E_APP_KEY_PREFIX: Final = "e2e-usgs-app-token-"
+# The shared fakes' CNES key (`GEODES_KEYS.approved`).
+E2E_GEODES_KEY: Final = "e2e-geodes-key-ok"
 
 
 class SecretUnavailableError(RuntimeError):
@@ -77,7 +81,7 @@ class EmulatorSecrets:
     """The e2e tier's USGS test credentials: the scenario's user of the shared fakes and its token."""
 
     def __init__(self, usgs_scenario: str) -> None:
-        self._values = {USGS_USER_NAME_ID: usgs_scenario, USGS_APP_KEY_ID: e2e_usgs_token(usgs_scenario)}
+        self._values = {USGS_USER_NAME_ID: usgs_scenario, USGS_APP_KEY_ID: e2e_usgs_token(usgs_scenario), GEODES_KEY_ID: E2E_GEODES_KEY}
 
     def read(self, name: str) -> str:
         return self._values[_allowed(name)]

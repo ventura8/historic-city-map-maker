@@ -88,12 +88,28 @@ const CAMERAS: Readonly<
         ids: [[/^L[CO]0?9/i, 'L9-OLI']],
         fallback: 'L8-OLI',
     },
+    // M32: the satellite is the record's own `platform` (`SPOT2`).
+    SWH_SPOT123_L1: {
+        patterns: [
+            [/^SPOT-?1$/i, 'SPOT1'],
+            [/^SPOT-?3$/i, 'SPOT3'],
+        ],
+        ids: [],
+        fallback: 'SPOT2',
+    },
+    SWH_SPOT4_L1: { patterns: [], ids: [], fallback: 'SPOT4' },
+    SWH_SPOT5_L1: { patterns: [], ids: [], fallback: 'SPOT5' },
 };
 
 const CORNERS = ['nw', 'ne', 'se', 'sw'] as const;
 
+/** What the record calls its camera: USGS's field, or (M32) the satellite CNES names. */
+function cameraText({ metadata }: Pick<SceneRecord, 'metadata'>): string {
+    return metadata[CAMERA_FIELD] ?? metadata['platform'] ?? '';
+}
+
 function namedCamera(dataset: UsgsDataset, record: Pick<SceneRecord, 'entityId' | 'metadata'>): Sensor {
-    const camera = record.metadata[CAMERA_FIELD] ?? '';
+    const camera = cameraText(record);
     const cameras = CAMERAS[dataset];
     const named =
         cameras.patterns.find(([pattern]) => pattern.test(camera)) ?? cameras.ids.find(([pattern]) => pattern.test(record.entityId));
@@ -181,7 +197,7 @@ export function sceneFields(record: SceneRecord, dataset: UsgsDataset, bounds: B
         acquisitionDate: record.acquisitionDate,
         downloadAvailable: record.downloadAvailable,
         footprint,
-        resolutionM: SENSOR_SPECS[sensor].resolutionM,
+        resolutionM: record.resolutionM ?? SENSOR_SPECS[sensor].resolutionM,
         coverage: footprintCoverage(footprint, bounds, { sensor, corners }),
         ...Object.fromEntries(Object.entries(optional).filter(([, value]) => value !== undefined)),
     };

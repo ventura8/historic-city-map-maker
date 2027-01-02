@@ -20,6 +20,7 @@ import type { DocumentTransaction } from '../ports/documents.js';
 import type { Ports } from '../ports/index.js';
 import { countsOnMove, refuseCloudMove } from './limits.js';
 import { requireCity, stampOf, type Stamp } from './records.js';
+import { isSpotImport } from './spot.js';
 
 /**
  * `imagery.runOn` (a city editor; App Check enforced; `docs/research/M7-local-worker.md` §3, §4.3; S-A62-*): without a
@@ -110,6 +111,16 @@ async function requireWorkerHost(transaction: DocumentTransaction, move: Move): 
     }
 }
 
+/** A job tied to one place: an archive's originals never leave the owner's computer (M20 §1.1), CNES's key never leaves the cloud (M32). */
+function refuseTiedJob(job: JobDoc, { place }: Move): void {
+    if (place === 'local' && isSpotImport(job)) {
+        throw new ApiError('apiError.geodes.cloudOnly');
+    }
+    if (place === 'cloud' && job.localOnly === true) {
+        throw new ApiError('apiError.imagery.localOnly');
+    }
+}
+
 async function moveJob(transaction: DocumentTransaction, move: Move, stamp: Stamp): Promise<void> {
     const path = FIRESTORE_PATHS.job(move.cityId, move.jobId);
     const job = await transaction.get(path, jobDocSchema);
@@ -119,10 +130,7 @@ async function moveJob(transaction: DocumentTransaction, move: Move, stamp: Stam
     if (!MOVABLE.has(job.status)) {
         throw new ApiError('apiError.imagery.versionState');
     }
-    // M20 (docs/research/M20-import-local.md §1.1): an archive's originals never leave the owner's computer.
-    if (job.localOnly === true && move.place === 'cloud') {
-        throw new ApiError('apiError.imagery.localOnly');
-    }
+    refuseTiedJob(job, move);
     await requireWorkerHost(transaction, move);
     await transaction.set(path, jobDocSchema, movedJob(job, move, stamp));
     await transaction.set(FIRESTORE_PATHS.runChoice(move.cityId), runChoiceDocSchema, { choice: move.place, ...stamp });

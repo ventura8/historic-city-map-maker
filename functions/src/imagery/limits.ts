@@ -117,6 +117,16 @@ async function cityDailyJobs(documents: DocumentStore, cityId: string): Promise<
     return (await documents.get(FIRESTORE_PATHS.city(cityId), cityDocSchema))?.limits?.rasterJobsPerDay;
 }
 
+/**
+ * M32: the same refusals for a job that runs in the cloud whatever the city's choice (a SPOT import: its key never reaches a local
+ * computer), so today's caps always count it.
+ */
+export async function refuseNewCloudJob(documents: DocumentStore, now: Date, cityId: string): Promise<{ readonly runOn: 'cloud' }> {
+    await refuseWhileGuardRed(documents);
+    await refuseOverCap(documents, now, cityId, 1);
+    return { runOn: 'cloud' };
+}
+
 /** `apiError.guardPaused` while the budget guard is red: a re-run asks only this (M18 item 3). */
 export async function refuseWhileGuardRed(documents: DocumentStore): Promise<void> {
     if (await guardIsRed(documents)) {

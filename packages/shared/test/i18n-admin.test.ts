@@ -88,6 +88,7 @@ const CONTENT_FOLDERS = {
     'admin-imagery': ['imagery'],
     'admin-resolution': ['resolution'],
     'admin-put-back': ['putBack'],
+    'admin-spot': ['spot'],
     'admin-missing-sheets': ['missingSheets'],
     'admin-georef': ['georef'],
     'admin-orders': ['orders'],

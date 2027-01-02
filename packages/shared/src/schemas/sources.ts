@@ -6,7 +6,17 @@
 import { z } from 'zod';
 
 /** The sources the owner may turn on or off, in the order the step lists them. */
-export const SOURCE_TOGGLES = ['usgs', 'usgsOrders', 'landsat', 'archives', 'contributors', 'openData', 'localAi', 'cloudAi'] as const;
+export const SOURCE_TOGGLES = [
+    'usgs',
+    'usgsOrders',
+    'landsat',
+    'spot',
+    'archives',
+    'contributors',
+    'openData',
+    'localAi',
+    'cloudAi',
+] as const;
 
 export type SourceToggle = (typeof SOURCE_TOGGLES)[number];
 
@@ -25,12 +35,14 @@ export type SourceChoices = Readonly<Record<SourceToggle, boolean>>;
 
 /**
  * The defaults (the owner's rule: free and open sources on, paid ones off until chosen): a scan order costs money (USD 30 a
- * frame plus 5 an order) and the cloud AI is billed per use, so both start off; everything else is free or the owner's own.
+ * frame plus 5 an order) and the cloud AI is billed per use, so both start off; SPOT (M32) is free but needs an
+ * account of its own, so it starts off too; everything else is free or the owner's own.
  */
 export const DEFAULT_SOURCES: SourceChoices = {
     usgs: true,
     usgsOrders: false,
     landsat: true,
+    spot: false,
     archives: true,
     contributors: true,
     openData: true,
