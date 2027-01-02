@@ -105,7 +105,8 @@ export async function backToList(page: Page, lang: 'ro' | 'en'): Promise<void> {
         return;
     }
     const name = contentText(lang, closes ? 'adminContent.common.close' : 'adminContent.common.back');
-    await page.getByRole('button', { name, exact: true }).click();
+    // The pane's own: a question still leaving with its motion has a Close of the same name.
+    await page.locator('hcm-list-detail').getByRole('button', { name, exact: true }).click();
 }
 
 /** The open dialog (its content is slotted into the kit's `hcm-dialog`, light DOM, so the element is the scope). */

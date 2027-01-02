@@ -72,6 +72,10 @@ describe('the shared rows, fields, disclosures and native buttons', () => {
 
         const ticked = getComputedStyle(shadowPart(host, '[data-ticked]'));
         expect([ticked.backgroundColor, ticked.borderTopLeftRadius]).toEqual([colourOf(host, SECONDARY), '4px']);
+        // 2:1 in high contrast with the primary colour: the box takes the tinted row's text colour.
+        expect(getComputedStyle(shadowPart(host, '[data-ticked] input')).backgroundColor).toBe(
+            colourOf(host, 'var(--md-sys-color-on-secondary-container)'),
+        );
     });
 
     it('badPath_aRowThatIsNotTheChosenOneIsPlain', async () => {
@@ -82,7 +86,6 @@ describe('the shared rows, fields, disclosures and native buttons', () => {
         const row = shadowPart(host, '[data-plain] .row');
         expect([getComputedStyle(row).backgroundColor, getComputedStyle(row).borderStyle]).toEqual(['rgba(0, 0, 0, 0)', 'none']);
         await userEvent.hover(row);
-        await Promise.all(row.getAnimations().map((animation) => animation.finished));
         expect(getComputedStyle(row).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
     });
 

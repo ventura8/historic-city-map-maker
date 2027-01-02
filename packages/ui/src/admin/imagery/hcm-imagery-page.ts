@@ -297,6 +297,7 @@ class HcmImageryPage extends AreaPage<ImageryViewState, ImageryIntentsPort> {
         const archive = !view.sources.archives
             ? sourcesOff(context, 'archives')
             : html`<hcm-archive-panel
+                  class="pane"
                   .app=${context.app}
                   .locale=${context.locale}
                   @hcm-archive-arrived=${(event: Event) => {

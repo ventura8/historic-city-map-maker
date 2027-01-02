@@ -63,6 +63,8 @@ async function sweepOne(page: Page, state: string, scroller: ScrollerInfo, conte
         if (at === null) {
             break;
         }
+        // A menu whose button left the view closes a frame after the scroll, with a motion that the probe's own wait would miss.
+        await settleAnimations(page);
         const where = `${scroller.name} scrolled to ${String(Math.round(at))} px`;
         const added = fresh(await positionViolations(page, context.skipRules), context.seen, where);
         await reportViolations(page, `${state}, ${where}`, added);

@@ -229,7 +229,6 @@ export const editingStyles = [
         /* The state layer of every row that is a link or a button: the row's own text colour over its fill. */
         :is(a, button):is(.row, .photo) {
             background: var(--hcm-row-fill, transparent);
-            transition: background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing);
         }
 
         :is(a, button):is(.row, .photo):hover {
@@ -261,6 +260,14 @@ export const editingStyles = [
             color: var(--md-sys-color-on-secondary-container, HighlightText);
 
             --md-sys-color-on-surface-variant: var(--md-sys-color-on-secondary-container, HighlightText);
+        }
+
+        /* Its check box takes the row's text colour: primary reaches only 2:1 on the tint in high contrast. */
+        .rows:not(.log) > li > :is(.select, .check):has(input:checked),
+        .rows:not(.log) > li:has(> [aria-current]:not([aria-current='false'])) > :is(.select, .check) {
+            --md-sys-color-primary: var(--md-sys-color-on-secondary-container, HighlightText);
+            --md-sys-color-on-primary: var(--md-sys-color-secondary-container, Highlight);
+            --md-sys-color-secondary: var(--md-sys-color-on-secondary-container, HighlightText);
         }
 
         :is(a, button):is(.row, .photo)[aria-current]:not([aria-current='false']) {

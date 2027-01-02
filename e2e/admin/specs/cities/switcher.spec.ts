@@ -141,7 +141,9 @@ test('Switching with an unsaved draft asks first', { tag: '@S-A49-BAD-UNSAVED' }
         await expect(ask).toContainText(cityText(lang, 'adminContent.common.unsavedTitle'));
         await ask.getByRole('button', { name: cityText(lang, 'adminContent.common.keepEditing'), exact: true }).click();
         await expect(page).toHaveURL(new RegExp(`#/c/${content.city}/settings/theme$`));
-        await expect(page.getByRole('button', { name: cityText(lang, 'adminContent.common.discard'), exact: true })).toBeEnabled();
+        // The page's own: the question, still leaving with its motion, has a button of the same name.
+        const discard = page.getByRole('main').getByRole('button', { name: cityText(lang, 'adminContent.common.discard'), exact: true });
+        await expect(discard).toBeEnabled();
 
         // Discard: the other city opens.
         const again = await openCityMenu(page, inputBudget.flow('again', 2));

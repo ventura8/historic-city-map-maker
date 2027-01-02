@@ -17,7 +17,7 @@ export const disclosureStyles = css`
         box-sizing: border-box;
         min-block-size: 48px;
         margin-inline: calc(-1 * var(--inset));
-        padding-inline: var(--inset);
+        padding: 8px var(--inset);
         border-radius: var(--md-sys-shape-corner-medium);
         font-size: var(--md-sys-typescale-title-small-size);
         font-weight: var(--md-sys-typescale-title-small-weight);

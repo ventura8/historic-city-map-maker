@@ -135,7 +135,7 @@ test(
 
         // A computer with a screen: this admin's address.
         await computers(page)
-            .getByRole('button', { name: text(lang, 'adminWorkerHousehold.kind.windows') })
+            .getByRole('radio', { name: text(lang, 'adminWorkerHousehold.kind.windows') })
             .click();
         await expect(line(page, 'address')).toContainText('#/jobs');
         await expectStateSound(page, adminVisit('worker.household-add-screen', lang));

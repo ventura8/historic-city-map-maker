@@ -149,6 +149,8 @@ test(
             name: photosText(lang, 'adminContent.photos.editor.title', { title: 'Calea Victoriei' }),
         });
         await expect(heading).toBeVisible();
+        // The dialog's field of the same name goes with the dialog, once its motion ends.
+        await expect(page.locator('#bulk-sourceUrl')).toBeHidden();
         await page.getByRole('textbox', { name: photosText(lang, 'adminContent.photos.field.sourceUrl') }).fill('http://arhiva.example');
         await expect(page.getByRole('button', { name: photosText(lang, 'adminContent.photos.editor.save'), exact: true })).toBeDisabled();
         await expectStateSound(page, adminVisit('photos.editor-invalid', lang));
@@ -188,7 +190,11 @@ test(
         const deleted = photosText(lang, 'adminContent.photos.deleted', { title: 'Calea Victoriei' });
         const snackbar = page.getByText(deleted).and(page.locator(':not([aria-live])'));
         await expect(snackbar).toBeVisible();
-        await expect(page.getByRole('button', { name: photosText(lang, 'adminContent.photos.undoAction'), exact: true })).toBeVisible();
+        // The snackbar's own: the question, still leaving with its motion, has Cancel, the same word in Romanian.
+        const undo = page
+            .locator('hcm-snackbar')
+            .getByRole('button', { name: photosText(lang, 'adminContent.photos.undoAction'), exact: true });
+        await expect(undo).toBeVisible();
         // The pointer rests on it, which holds it open (its timer waits while it is pointed at) for the checkers' Tab round.
         await snackbar.hover();
         await expectStateSound(page, adminVisit('photos.deleted-undo', lang, { announcements: [deleted] }));
