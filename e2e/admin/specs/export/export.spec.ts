@@ -142,6 +142,7 @@ test(
 
         const section = exportSection(page);
         await expect(section).toContainText(exportText(lang, 'adminContent.export.wikipediaMissing'));
+        await expect(section).toContainText(exportText(lang, 'adminContent.export.wikipediaFix'));
         await expectStateSound(page, adminVisit('export.no-wikipedia', lang));
         await section.getByRole('link', { name: exportText(lang, 'adminContent.export.wikipediaOpen') }).click();
 

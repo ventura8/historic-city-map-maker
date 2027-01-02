@@ -84,7 +84,7 @@ function wikipediaLine(locale: UiLocale, count: number | undefined): TemplateRes
         </p>`;
     }
     return html`<p class="note" data-field="wikipedia-missing">
-        ${contentText(locale, 'adminContent.export.wikipediaMissing')}
+        ${contentText(locale, 'adminContent.export.wikipediaMissing')} ${contentText(locale, 'adminContent.export.wikipediaFix')}
         <a href="#/settings/wikipedia">${contentText(locale, 'adminContent.export.wikipediaOpen')}</a>
     </p>`;
 }

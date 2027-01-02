@@ -250,6 +250,7 @@ describe('the export card and the Wikipedia articles', () => {
 
         const line = deep(root, '[data-field="wikipedia-missing"]');
         expect(line.textContent).toContain(translateAdminContent('en', 'adminContent.export.wikipediaMissing'));
+        expect(line.textContent).toContain(translateAdminContent('en', 'adminContent.export.wikipediaFix'));
         expect(deep(line, 'a').getAttribute('href')).toBe('#/settings/wikipedia');
         expect(buttons(root)).toEqual(['Download', 'Export']);
         expect(await axeViolations(root)).toEqual([]);
