@@ -56,6 +56,16 @@ function centre(element: Element): { x: number; y: number } {
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
+/** The middle of `stop` once the year pill, which slides to its year, no longer covers it: a press on the pill selects nothing. */
+async function clearOfPill(timeline: HcmTimeline, stop: Element): Promise<{ x: number; y: number }> {
+    return vi.waitFor(() => {
+        const at = centre(stop);
+        const pill = shadowQuery(timeline, '.thumb').getBoundingClientRect();
+        expect(at.x < pill.left || at.x > pill.right, 'the year pill covers the other year').toBe(true);
+        return at;
+    });
+}
+
 describe('<hcm-map-viewer>: a press outside an open date menu (V68)', () => {
     beforeEach(async () => {
         await page.viewport(1280, 900);
@@ -71,7 +81,7 @@ describe('<hcm-map-viewer>: a press outside an open date menu (V68)', () => {
         const index = timeline.stops.indexOf(1977);
         const other = shadowQuery(timeline, `.stop:nth-child(${String(index + 1)})`);
 
-        await pressScrim(mounted, centre(other));
+        await pressScrim(mounted, await clearOfPill(timeline, other));
 
         expect(mounted.element.shadowRoot?.querySelector('hcm-date-menu')?.anchor ?? null).toBeNull();
         expect(mounted.store.callsOf('setYear')).toEqual([[1977]]);
