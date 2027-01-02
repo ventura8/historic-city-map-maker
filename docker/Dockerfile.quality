@@ -8,18 +8,18 @@
 # --- static tool binaries ---------------------------------------------------------------------
 # rhysd/actionlint:1.7.12
 FROM rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 AS actionlint
-# hadolint/hadolint:v2.15.1-debian
-FROM hadolint/hadolint@sha256:9a3944b7fddcb947d1ffd90829ac1a6e5c30479223358f249d8b96c7d0019e27 AS hadolint
-# koalaman/shellcheck:v0.11.0
-FROM koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d AS shellcheck
-# mvdan/shfmt:v3.14.1
-FROM mvdan/shfmt@sha256:8c06884a35683d8763fba6c0d9484d11a61a96da65f8d497d6f625825a6043f2 AS shfmt
+# hadolint/hadolint:v2.20.0-debian
+FROM hadolint/hadolint@sha256:e80362ee79847a065ac8055b4142aaaf6cc49e1105bef45ffc0347c69fc2bacb AS hadolint
+# koalaman/shellcheck:v0.12.0
+FROM koalaman/shellcheck@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149 AS shellcheck
+# mvdan/shfmt:v3.15.0
+FROM mvdan/shfmt@sha256:4c931dbe323812524e4ca7bd8d845eca0733067ad89123d518d2a4aa5c886a25 AS shfmt
 # zricethezav/gitleaks:v8.30.1
 FROM zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f AS gitleaks
-# node:24-bookworm-slim (Node 24.22.3, npm 11.19.1)
-FROM node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS node
-# sonarsource/sonar-scanner-cli:12.4.0.4321_8.4.0 (SonarScanner CLI 8.4.0.16527, as in scripts/ci/sonar_scan.sh)
-FROM sonarsource/sonar-scanner-cli@sha256:6e6eca4d552695a98fb7dab84f0c1bd0885ebbfe272654d1552e24bd7f452d51 AS sonar-scanner
+# node:24-bookworm-slim (Node 24.24.0, npm 11.21.3)
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS node
+# sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0 (SonarScanner CLI 8.5.0.16571, as in scripts/ci/sonar_scan.sh)
+FROM sonarsource/sonar-scanner-cli@sha256:8bb84373f00346f9a579adb7ccb2999f8cd050ab7167fa9ae08a16069de03c84 AS sonar-scanner
 
 # --- npm manifests without their scripts or their own versions -------------------------------
 # The npm layer of the quality image fills the npm cache and installs the browsers and the emulator JARs: it depends
@@ -81,12 +81,12 @@ RUN node -e "const fs = require('node:fs'); \
         package.json packages/*/package.json functions/package.json firebase/rules-tests/package.json e2e/package.json
 
 # --- quality image ----------------------------------------------------------------------------
-# ghcr.io/osgeo/gdal:ubuntu-small-3.13.3 (Ubuntu 26.04, Python 3.14.4 with matching osgeo bindings)
-FROM ghcr.io/osgeo/gdal:ubuntu-small-3.13.3@sha256:64250faf833c06d4b21afce4c27190039ba7ab58d70f0eebc87cf77d929c0b40 AS quality
+# ghcr.io/osgeo/gdal:ubuntu-small-3.13.4 (Ubuntu 26.04, Python 3.14.4 with matching osgeo bindings)
+FROM ghcr.io/osgeo/gdal:ubuntu-small-3.13.4@sha256:8e046b5a136714258d371e3b6b56a231832654ed05bf101a116d92db1effa1bf AS quality
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-ARG PIP_VERSION=26.2.1
+ARG PIP_VERSION=26.3.1
 
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
@@ -98,14 +98,14 @@ ENV DEBIAN_FRONTEND=noninteractive \
     npm_config_cache=/opt/hcm/npm-cache \
     npm_config_update_notifier=false
 
-# JDK 21: firebase-tools 15 emulators refuse older Java. git: the pipeline lists files and hashes
+# JDK 25: firebase-tools 16 emulators refuse older Java. git: the pipeline lists files and hashes
 # `git status`. python3.14-venv: the CI tool venv (the GDAL image ships no ensurepip).
 RUN --mount=type=cache,id=hcm-apt-cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=hcm-apt-lists,target=/var/lib/apt/lists,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
-        openjdk-21-jre-headless=21.0.13* \
+        openjdk-25-jre-headless=25.0.5* \
         git=1:2.53.0* \
         curl=8.18.0* \
         python3.14-venv=3.14.4* \
@@ -175,7 +175,7 @@ RUN --mount=type=cache,id=hcm-pip,target=/root/.cache/pip,sharing=locked \
     && /opt/hcm/pipeline-venv/bin/python -c "import cv2, httpx, numpy, pytest, respx; from osgeo import gdal, gdal_array"
 
 # SonarScanner CLI for the `sonar` stage (scripts/ci/sonar_scan.sh runs it directly in this image). Only the
-# launcher, its jar and its default config: it runs on this image's JDK 21 (/usr/bin/java), and the analysers
+# launcher, its jar and its default config: it runs on this image's JDK 25 (/usr/bin/java), and the analysers
 # it downloads from SonarCloud at scan time use this image's Node 24. Late in the file on purpose: a scanner
 # bump rebuilds only the layers below, not the npm, Playwright and emulator layers above.
 COPY --from=sonar-scanner /opt/sonar-scanner/bin /opt/sonar-scanner/bin

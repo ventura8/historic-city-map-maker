@@ -17,7 +17,7 @@
 # - On the host, the pinned scanner image runs with the repository at the same absolute path (so
 #   report paths match) and the report runs in the quality image. Inside the quality image
 #   (HCM_TEST_IMAGE=1, the pipeline's `sonar` gate) both run directly: docker/Dockerfile.quality copies
-#   the scanner from the same pinned image. There it runs on the image's JDK 21 instead of downloading a
+#   the scanner from the same pinned image. There it runs on the image's JDK 25 instead of downloading a
 #   JRE per run, and keeps SonarCloud's plugin cache in the git-ignored reports/.cache/sonar.
 # - SonarCloud's Automatic Analysis must be OFF; while it is on, the scanner is refused and the
 #   analysis is skipped with a notice saying where to turn it off.
@@ -25,7 +25,7 @@
 # Exit status: 0 clean (or skipped), 1 not clean, 2 bad token, not configured or scan failed.
 set -euo pipefail
 
-readonly SCANNER_IMAGE="sonarsource/sonar-scanner-cli:12.4.0.4321_8.4.0@sha256:6e6eca4d552695a98fb7dab84f0c1bd0885ebbfe272654d1552e24bd7f452d51"
+readonly SCANNER_IMAGE="sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0@sha256:8bb84373f00346f9a579adb7ccb2999f8cd050ab7167fa9ae08a16069de03c84"
 readonly QUALITY_IMAGE="${HCM_IMAGE:-hcm-quality:local}"
 readonly DEFAULT_HOST="https://sonarcloud.io"
 readonly REPORT_TASK=".scannerwork/report-task.txt"
