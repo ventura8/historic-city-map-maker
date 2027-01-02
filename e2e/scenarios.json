@@ -28642,7 +28642,7 @@
             "title": "Typing a year on the Layers page keeps the layers of that year, and every layer is drawn past 200",
             "asserts": "type 1982 -> only kh-9-hexagon-29-iunie-1982 is listed; 210 layers -> 210 rows with no Show more; the query is in the hash (?q=1982)",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/layers/layers-page.test.ts, packages/ui/test/components/list-filter.test.ts, packages/shared/test/text/filter.test.ts."
         },
         {
@@ -28653,7 +28653,7 @@
             "title": "A filter that matches no layer says so and Clear filter brings every row back",
             "asserts": "type nimic -> no row, 'Nothing in the list matches' with Clear filter; Clear filter -> every row again; Escape clears too",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/layers/layers-page.test.ts, packages/ui/test/components/list-filter.test.ts."
         },
         {
@@ -28664,7 +28664,7 @@
             "title": "Typing a word on the Inbox page keeps only the matching notifications",
             "asserts": "type corona -> only the matching notification row is listed; the query is kept in the hash (?q=corona)",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/inbox/inbox-page.test.ts."
         },
         {
@@ -28675,7 +28675,7 @@
             "title": "A filter that matches no notification says so and offers Clear filter",
             "asserts": "type nimic -> no notification row, 'Nothing in the list matches' with Clear filter",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/inbox/inbox-page.test.ts."
         },
         {
@@ -28686,7 +28686,7 @@
             "title": "Typing a word on the Jobs page keeps only the matching jobs",
             "asserts": "type succeeded -> only matching job rows are listed; the query is kept in the hash (?q=succeeded)",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/jobs-page.test.ts."
         },
         {
@@ -28697,7 +28697,7 @@
             "title": "A filter that matches no job says so and offers Clear filter",
             "asserts": "type nimic -> no job row, 'Nothing in the list matches' with Clear filter",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/jobs-page.test.ts."
         },
         {
@@ -28708,8 +28708,8 @@
             "title": "Typing a collection or year in the Imagery scene list keeps only matching scenes",
             "asserts": "type 1966 -> only matching scene rows are listed; the query is kept in the hash (?q=1966)",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Owner 2026-11-28. A Vitest draft kept DS2 after typing 1966 (2026-11-28 landing): write it against the page's held order."
+            "status": "exists",
+            "notes": "Owner 2026-11-28. Tests: e2e/admin/specs/lists/filter-locked.spec.ts."
         },
         {
             "id": "S-A235-BAD-IMAGERY-SCENES-NO-MATCH",
@@ -28719,7 +28719,7 @@
             "title": "A filter that matches no imagery scene says so and offers Clear filter",
             "asserts": "type nimic -> no scene row, 'Nothing in the list matches' with Clear filter",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/imagery/imagery-find.test.ts."
         },
         {
@@ -28730,7 +28730,7 @@
             "title": "Typing an archive name in the Archive panel keeps only matching archives",
             "asserts": "type planuri -> only matching archive rows are listed; the query is kept in the hash (?q=planuri)",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/archive/archive.test.ts."
         },
         {
@@ -28741,7 +28741,7 @@
             "title": "A filter that matches no archive says so and offers Clear filter",
             "asserts": "type nimic -> no archive row, 'Nothing in the list matches' with Clear filter",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/archive/archive.test.ts."
         },
         {
@@ -28752,7 +28752,7 @@
             "title": "Typing a title word on the Stories page keeps only matching stories",
             "asserts": "type hanul -> only matching story rows are listed; the query is kept in the hash (?q=hanul)",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/stories/stories-page.test.ts."
         },
         {
@@ -28763,7 +28763,7 @@
             "title": "A filter that matches no story says so and offers Clear filter",
             "asserts": "type nimic -> no story row, 'Nothing in the list matches' with Clear filter",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/stories/stories-page.test.ts."
         },
         {
@@ -28774,7 +28774,7 @@
             "title": "Typing a name or email on the Admins page keeps only matching admins",
             "asserts": "type ana -> only matching admin rows are listed; the query is kept in the hash (?q=ana)",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/admins-page.test.ts."
         },
         {
@@ -28785,7 +28785,7 @@
             "title": "A filter that matches no admin says so and offers Clear filter",
             "asserts": "type nimic -> no admin row, 'Nothing in the list matches' with Clear filter",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/admins-page.test.ts."
         },
         {
@@ -28796,7 +28796,7 @@
             "title": "Typing a place or editor on the History page keeps only matching changes",
             "asserts": "type station -> only matching change rows are listed; the query is kept in the hash (?q=station)",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/history-page.test.ts."
         },
         {
@@ -28807,7 +28807,7 @@
             "title": "A filter that matches no history entry says so and offers Clear filter",
             "asserts": "type nimic -> no history row, 'Nothing in the list matches' with Clear filter",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/history-page.test.ts."
         },
         {
@@ -28816,9 +28816,9 @@
             "area": "admin",
             "path": "happy",
             "title": "Typing an error or service on the Crashes page keeps only matching crash groups",
-            "asserts": "type rangeerror -> only matching crash group rows are listed; the query is kept in the hash (?q=rangeerror)",
+            "asserts": "type typeerror -> only matching crash group rows are listed; the query is kept in the hash (?q=typeerror)",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/crashes-home.test.ts."
         },
         {
@@ -28829,7 +28829,7 @@
             "title": "A filter that matches no crash group says so and offers Clear filter",
             "asserts": "type nimic -> no crash group row, 'Nothing in the list matches' with Clear filter",
             "tier": "e2e-admin",
-            "status": "planned",
+            "status": "exists",
             "notes": "Owner 2026-11-28. Tests: packages/ui/test/admin/ops/crashes-home.test.ts."
         },
         {

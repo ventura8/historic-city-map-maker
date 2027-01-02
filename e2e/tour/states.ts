@@ -656,6 +656,7 @@ const ADMIN_STATES = {
     // [section layers] owner: layers-settings
     'layers.empty': { title: 'Layers: none yet, with Link a layer', visit: 'tour/admin-layers.tour.ts' },
     'layers.list': { title: 'Layers: the list, top first, with Move up/down', visit: 'tour/admin-layers.tour.ts' },
+    'layers.filter-none': { title: 'Layers: the filter matches no layer, with Clear filter', visit: 'specs/lists/filter.spec.ts' },
     'layers.link': { title: 'Layers: link an existing layer (a dialog)', visit: 'tour/admin-layers.tour.ts' },
     'layers.link-refused': { title: "Layers: another account's tileset refused", visit: 'tour/admin-layers.tour.ts' },
     'layers.editor': { title: "Layers: a layer's editor with its map", visit: 'tour/admin-layers.tour.ts' },
