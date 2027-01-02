@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { encodeHash, type Locale } from '@hcm/shared';
 
-import { BASEMAP_BACKGROUND, E2E_TILESET_LAYER, SITE_ORIGIN } from '../../fixtures/world.js';
+import { BASEMAP_BACKGROUND, E2E_TILESET_LAYER, E2E_XYZ_LAYER, SITE_ORIGIN } from '../../fixtures/world.js';
 import { blend, expectColourAt, mapFacts, mapFraction } from '../../support/map.js';
 import { expect, test } from '../../support/test.js';
 import {
@@ -32,6 +32,7 @@ const CITY = { zoom: 14.5, center: [26.085298, 44.427037] } as const;
 const CATEGORY = { ro: 'Clădiri dispărute', en: 'Vanished buildings' } as const;
 const STREETS = { ro: 'Străzi dispărute', en: 'Vanished streets' } as const;
 const LAYER_LABEL = 'Corona 1966 (e2e)';
+const AERIAL_LABEL = { ro: 'Fotografie aeriană 1980 (e2e)', en: 'Aerial photo 1980 (e2e)' } as const;
 
 /** No Web Share API (Linux Chromium has none either): sharing goes through the clipboard. */
 function withoutWebShare(): void {
@@ -235,3 +236,36 @@ test('Unknown overlays and unreadable entries in the hash are ignored', { tag: '
     await expect(opacitySlider(page, lang, CATEGORY[lang])).toHaveAttribute('aria-valuenow', '100');
     await expect(opacitySlider(page, lang, STREETS[lang])).toHaveAttribute('aria-valuenow', '80');
 });
+
+test(
+    'A link that turns a layer on at 0 % opens it at its own default opacity',
+    { tag: '@S-V23-HAPPY-ON-NEVER-INVISIBLE' },
+    async ({ page, lang }) => {
+        await openViewer(page, { lang, hash: `${EMPTY_VIEW}&layers=${E2E_XYZ_LAYER.id}&op=${E2E_XYZ_LAYER.id}:0` });
+
+        const painted = blend(E2E_XYZ_LAYER.colour, BASEMAP_BACKGROUND, 0.8);
+        await expectColourAt(page, await mapFraction(page, 0.5, 0.4), painted, 'the 1980 photo at its default 80 %');
+        await openLayers(page, lang);
+        await expect(opacitySlider(page, lang, AERIAL_LABEL[lang])).toHaveAttribute('aria-valuenow', '80');
+    },
+);
+
+test(
+    'A layer dragged to 0 % leaves no opacity in the link, which opens it visible again',
+    { tag: '@S-V23-BAD-ZERO-NOT-WRITTEN' },
+    async ({ page, lang }) => {
+        await openViewer(page, { lang, hash: `${EMPTY_VIEW}&layers=${E2E_TILESET_LAYER.id}` });
+        await openLayers(page, lang);
+        await setWithKeys(page, lang, LAYER_LABEL, 50);
+        await expect.poll(() => opEntries(page)).toEqual({ [E2E_TILESET_LAYER.id]: '50' });
+
+        await opacitySlider(page, lang, LAYER_LABEL).press('Home');
+        await expect(opacitySlider(page, lang, LAYER_LABEL)).toHaveAttribute('aria-valuenow', '0');
+        await expect.poll(() => opEntries(page)).toEqual({});
+        expect(await hashParam(page, 'layers')).toBe(E2E_TILESET_LAYER.id);
+
+        await page.reload();
+        await waitForEngineEvent(page, 'hcm-ready');
+        await expectColourAt(page, await mapFraction(page, 0.5, 0.4), E2E_TILESET_LAYER.colour, 'the layer is back at 100 %');
+    },
+);

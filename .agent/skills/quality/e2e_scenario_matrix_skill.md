@@ -140,6 +140,7 @@ Pitfalls the M5 kit specs met (V27, V29; `docs/research/DECISIONS-for-review.md`
 
 Pitfalls the M1 specs met:
 
+- A row of the Layers panel under its sticky section header fades to opacity 0 (`overlay-list.ts`), so a spec that reads how strongly a control is drawn scrolls it to the middle first, and expects the exact value: "below 1" passes on a hidden row too (`e2e/specs/viewer/place-groups.spec.ts`).
 - Playwright's text locators skip `<noscript>` content: locate those paragraphs with CSS (`noscript p[lang="ro"]`).
 - A modal sheet's or dialog's content is slotted, not a descendant of its `role="dialog"` box in the DOM: assert the dialog by role, then find its content inside the viewer element (`viewer(page).locator('hcm-about-dialog')`).
 - A modal sheet makes the map and its menu inert on compact and medium windows: close it before using the menu; its height and slide transitions move the drag handle, so wait for `getAnimations()` to end before clicking or dragging it.

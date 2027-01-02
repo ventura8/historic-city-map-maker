@@ -145,13 +145,13 @@ describe('withPlaceMedia (M17 §15)', () => {
         expect(entries.map((poi) => [poi.group, poi.geometry.type])).toContainEqual(['media:plans', 'Polygon']);
     });
 
-    it('badPath_aManifestWithNoPlacesCategoriesOrUnplacedPhotosIsKept @S-V83-BAD-NO-MEDIA', () => {
+    it('badPath_aManifestWithNoPlacesCategoriesOrUnplacedPhotosIsKept @S-V83-BAD-NO-PLACE-MEDIA', () => {
         const bare = { layers: [], photos: [] };
 
         expect(withPlaceMedia(bare)).toBe(bare);
     });
 
-    it('badPath_aCityWithoutMediaKeepsItsManifest @S-V83-BAD-NO-MEDIA', () => {
+    it('badPath_aCityWithoutMediaKeepsItsManifest @S-V83-BAD-NO-PLACE-MEDIA', () => {
         const raw = validManifest() as { pois: Record<string, unknown>[] };
         raw.pois[0] = { ...raw.pois[0], photoIds: [] };
         const manifest = manifestSchema.parse(raw);

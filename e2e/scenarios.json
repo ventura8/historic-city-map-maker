@@ -4206,8 +4206,8 @@
             "title": "A layer a link turns on at opacity 0 opens at its default opacity",
             "asserts": "layers=<id>&op=<id>:0 -> the layer is on at its default opacity (85 % when that is 0), never invisible",
             "tier": "e2e-viewer",
-            "status": "planned",
-            "notes": "Owner 2026-11-22. Tests: packages/engine/test/core/deep-link-places.test.ts."
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/deep-links.spec.ts. Owner 2026-11-22. Tests: packages/engine/test/core/deep-link-places.test.ts."
         },
         {
             "id": "S-V23-BAD-ZERO-NOT-WRITTEN",
@@ -4217,8 +4217,8 @@
             "title": "An opacity dragged to 0 is never written into the link",
             "asserts": "a visible layer at 0 % -> the hash has no op entry for it (reopened at its default)",
             "tier": "e2e-viewer",
-            "status": "planned",
-            "notes": "Owner 2026-11-22. Tests: packages/engine/test/core/deep-link-places.test.ts."
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/deep-links.spec.ts. Owner 2026-11-22. Tests: packages/engine/test/core/deep-link-places.test.ts."
         },
         {
             "id": "S-V23-HAPPY",
@@ -4448,8 +4448,8 @@
             "title": "Nearby points of a POI category cluster like the photos and a cluster click zooms in",
             "asserts": "each category's points come from a clustered GeoJSON source (cluster up to zoom 15, radius 40): a disc in the category colour with the count; a click on it asks that source for its expansion zoom and flies there; lines and areas stay unclustered",
             "tier": "e2e-viewer",
-            "status": "planned",
-            "notes": "2026-11-22 (Locuri and Wikipedia clustered as the photos). Unit: packages/ui/test/map/layers.test.ts, parts.test.ts, mapbox-adapter.test.ts."
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/poi-clusters.spec.ts. 2026-11-22 (Locuri and Wikipedia clustered as the photos). Unit: packages/ui/test/map/layers.test.ts, parts.test.ts, mapbox-adapter.test.ts."
         },
         {
             "id": "S-V24-BAD-CLUSTER-NOT-SHAPES",
@@ -4459,8 +4459,8 @@
             "title": "A cluster never swallows a line or an area, and another layer's cluster id selects nothing of a category",
             "asserts": "lines and polygons go to the unclustered source only; a cluster-count or point layer names no clustered source; a photo cluster zooms the photos' source, a category's cluster its own",
             "tier": "e2e-viewer",
-            "status": "planned",
-            "notes": "2026-11-22. Unit: packages/ui/test/map/layers.test.ts (badPath_onlyAPoiClusterLayerNamesAClusteredSource), parts.test.ts."
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/poi-clusters.spec.ts. 2026-11-22. Unit: packages/ui/test/map/layers.test.ts (badPath_onlyAPoiClusterLayerNamesAClusteredSource), parts.test.ts."
         },
         {
             "id": "S-V25-HAPPY",
@@ -5031,8 +5031,8 @@
             "title": "A place category with several kinds has a chevron with one switch per sub-group",
             "asserts": "a category whose places have two or more groups (an import's group, else points/lines/areas) -> a chevron (aria-expanded) opens one switch per group; switching one off hides its places on the map, the category's switch dims while only some are on",
             "tier": "e2e-viewer",
-            "status": "planned",
-            "notes": "Owner 2026-11-22. Unit tests: packages/ui/test/components/overlay-subgroups.test.ts, packages/shared/test/overlays/poi-groups.test.ts."
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/place-groups.spec.ts. Owner 2026-11-22. Unit tests: packages/ui/test/components/overlay-subgroups.test.ts, packages/shared/test/overlays/poi-groups.test.ts."
         },
         {
             "id": "S-V03-BAD-ONE-GROUP-NO-CHEVRON",
@@ -5042,8 +5042,8 @@
             "title": "A category of one kind has no chevron",
             "asserts": "every place of the category in one group -> no chevron, the switch never dims",
             "tier": "e2e-viewer",
-            "status": "planned",
-            "notes": "Owner 2026-11-22. Unit tests: packages/ui/test/components/overlay-subgroups.test.ts."
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/place-groups.spec.ts. Owner 2026-11-22. Unit tests: packages/ui/test/components/overlay-subgroups.test.ts."
         },
         {
             "id": "S-V03-HAPPY-LAYERS-HINT",
@@ -27960,8 +27960,8 @@
             "title": "A place without media shows no Media section",
             "asserts": "a place with no photos and no layer naming it -> no .media section; a new place resets the chosen chip",
             "tier": "e2e-viewer",
-            "status": "planned",
-            "notes": "Test: packages/ui/test/viewer/hcm-poi-detail.test.ts."
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/place-media.spec.ts. Test: packages/ui/test/viewer/hcm-poi-detail.test.ts."
         },
         {
             "id": "S-V80-BAD-UNKNOWN-PLACE",
@@ -28213,8 +28213,8 @@
             "title": "A photo on a level with no plan is only an interior photo",
             "asserts": "an interior photo of level 3 without a plan -> no Plans chip; the photo stays under Interior",
             "tier": "e2e-viewer",
-            "status": "planned",
-            "notes": "Unit: packages/shared/test/overlays/place-media.test.ts."
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/place-media.spec.ts. Unit: packages/shared/test/overlays/place-media.test.ts."
         },
         {
             "id": "S-A201-HAPPY-LEVEL",
@@ -28246,8 +28246,8 @@
             "title": "Places with media show under Place media, one switch per kind",
             "asserts": "a place with a map and photos -> the engine adds the Place media category (off at first) with entries per kind (a map's footprint, else the place) keeping the place's id; the panel's chevron shows Maps, Exterior, Interior switches",
             "tier": "e2e-viewer",
-            "status": "planned",
-            "notes": "Unit: packages/shared/test/overlays/place-media.test.ts, packages/ui/test/viewer/layer-panel-model.test.ts. docs/research/M17-stories.md §15."
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/place-groups.spec.ts. Unit: packages/shared/test/overlays/place-media.test.ts, packages/ui/test/viewer/layer-panel-model.test.ts. docs/research/M17-stories.md §15."
         },
         {
             "id": "S-V83-BAD-NO-PLACE-MEDIA",
@@ -28257,8 +28257,8 @@
             "title": "Places without media add no Place media category",
             "asserts": "a manifest whose places have no map and no photos -> the layer panel shows no Place media category and no empty switches",
             "tier": "e2e-viewer",
-            "status": "planned",
-            "notes": "Unit: packages/shared/test/overlays/place-media.test.ts. docs/research/M17-stories.md §15."
+            "status": "exists",
+            "notes": "Test: e2e/specs/viewer/place-groups.spec.ts. Unit: packages/shared/test/overlays/place-media.test.ts. docs/research/M17-stories.md §15."
         },
         {
             "id": "S-A231-HAPPY-MAKE-LIVE",
