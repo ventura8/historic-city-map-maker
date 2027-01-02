@@ -1,8 +1,9 @@
 name: Open or update a reminder issue
 description: >-
     Opens the issue with this title, or replaces the body of the open one, with the verdict and
-    finding lines of a pipeline log, a link to the run and what to do next. Used by the weekly
-    deps and contract workflows; it never changes code.
+    finding lines of a pipeline log, a link to the run and what to do next. The same text goes to the
+    job summary, which is all there is while the repository has its issues switched off. Used by the
+    weekly deps and contract workflows and the nightly e2e; it never changes code.
 
 inputs:
     title:
@@ -41,6 +42,12 @@ runs:
                   echo
                   echo "Run: ${RUN_URL}"
               } >"$body"
+              cat "$body" >>"$GITHUB_STEP_SUMMARY"
+              if [[ "$(gh api "repos/${GH_REPO}" --jq '.has_issues')" != "true" ]]; then
+                  echo "::warning title=${ISSUE_TITLE}::Issues are switched off in this repository, so no reminder issue was opened." \
+                      "The findings are in this run's summary. Switch issues on under Settings, General, Features."
+                  exit 0
+              fi
               number="$(gh issue list --state open --search "in:title \"${ISSUE_TITLE}\"" --json number --jq '.[0].number // empty')"
               if [[ -n "$number" ]]; then
                   gh issue edit "$number" --body-file "$body"

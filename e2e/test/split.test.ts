@@ -5,6 +5,7 @@ import {
     adminPartFrom,
     excludedPositions,
     inPart,
+    secondsLookup,
     shardRangeFrom,
     shardRangeOf,
     sliceBounds,
@@ -13,6 +14,28 @@ import {
 } from '../split.js';
 
 /** e2e/split.ts: how a split run takes its part of the queue (scripts/ci/e2e-split.sh, DECISIONS-for-review.md §32f). */
+
+describe('secondsLookup', () => {
+    const timings = new Map([
+        ['admin-c360-ro › import.spec.ts › imports › a scan', 90],
+        ['admin-l1440-ro › import.spec.ts › imports › a scan', 250],
+    ]);
+
+    test('happyPath_theProjectsOwnTimeWins', () => {
+        expect(secondsLookup(timings)('admin-c360-ro › import.spec.ts › imports › a scan')).toBe(90);
+    });
+
+    test('happyPath_anUnmeasuredProjectTakesTheTestsLongestTimeElsewhere', () => {
+        expect(secondsLookup(timings)('admin-m768-ro › import.spec.ts › imports › a scan')).toBe(250);
+    });
+
+    test.each(['admin-m768-ro › import.spec.ts › imports › another scan', 'admin-m768-ro › other.spec.ts › imports › a scan'])(
+        'badPath_aTestMeasuredNowhereHasNoTime_%s',
+        (key) => {
+            expect(secondsLookup(timings)(key)).toBeUndefined();
+        },
+    );
+});
 
 describe('shardRangeOf', () => {
     test('happyPath_oneSliceOrARange', () => {

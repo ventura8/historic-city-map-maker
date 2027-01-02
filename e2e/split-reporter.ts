@@ -2,7 +2,7 @@ import process from 'node:process';
 
 import type { FullConfig, Reporter, Suite, TestRun } from '@playwright/test/reporter';
 
-import { ADMIN_BY_DURATION, excludedPositions, shardRangeFrom } from './split.js';
+import { ADMIN_BY_DURATION, excludedPositions, secondsLookup, shardRangeFrom } from './split.js';
 import { loadTimings, timingKey } from './timings.js';
 
 /**
@@ -24,11 +24,11 @@ export default class SplitReporter implements Reporter {
         testRun.skipSharding();
         const dependencies = new Set(config.projects.flatMap((project) => project.dependencies));
         const tests = suite.allTests();
-        const timings = loadTimings();
+        const secondsOf = secondsLookup(loadTimings());
         const queued = tests.map((test) => {
             const project = test.parent.project();
             const name = project?.name ?? '';
-            const seconds = timings.get(timingKey(name, test.location.file, test.titlePath().slice(3)));
+            const seconds = secondsOf(timingKey(name, test.location.file, test.titlePath().slice(3)));
             return { dependency: dependencies.has(name), tier: String(project?.metadata['tier'] ?? ''), seconds };
         });
         const adminByDuration = process.env['E2E_ADMIN_PART'] === ADMIN_BY_DURATION;

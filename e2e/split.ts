@@ -102,6 +102,27 @@ export function weightedBounds(
     return { from, to };
 }
 
+/** Playwright's title separator, between the project, the file and the titles of a timing's key (e2e/timings.ts). */
+const KEY_SEPARATOR = ' › ';
+
+/** The part of a key after its project: the test itself, whichever project runs it. */
+function testOf(key: string): string {
+    return key.slice(key.indexOf(KEY_SEPARATOR) + KEY_SEPARATOR.length);
+}
+
+/**
+ * The seconds of a test by its key: as measured in its own project, else the longest the same test took in any other. The
+ * nightly `repeat` tier runs the push tiers' tests at other windows, schemes and languages and is in no full run's
+ * report, so its shards would otherwise weigh a 250 s import as much as a 1 s form. Undefined for a test measured nowhere.
+ */
+export function secondsLookup(timings: ReadonlyMap<string, number>): (key: string) => number | undefined {
+    const longest = new Map<string, number>();
+    for (const [key, seconds] of timings) {
+        longest.set(testOf(key), Math.max(seconds, longest.get(testOf(key)) ?? 0));
+    }
+    return (key) => timings.get(key) ?? longest.get(testOf(key));
+}
+
 /** The median of the known durations (an unmeasured test weighs that); 1 s when none is known. */
 function medianOf(seconds: readonly number[]): number {
     const sorted = [...seconds].sort((a, b) => a - b);

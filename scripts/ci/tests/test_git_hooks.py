@@ -80,9 +80,10 @@ class Repo:
     def commit_count(self) -> int:
         return int(self.git("rev-list", "--count", "HEAD").stdout)
 
-    def mark_green(self) -> None:
-        """reports/pipeline/green-all.json, written by the pipeline's own code for this tree."""
-        pipeline.write_green_marker("all", pipeline.default_context(self.root))
+    def mark_green(self, *stages: str) -> None:
+        """reports/pipeline/green-<stage>.json (`all` by default), written by the pipeline's own code for this tree."""
+        for stage in stages or ("all",):
+            pipeline.write_green_marker(stage, pipeline.default_context(self.root))
 
     def pre_push(self, line: str) -> subprocess.CompletedProcess[str]:
         """The pre-push hook fed one ref line on stdin, as git does."""
@@ -398,12 +399,36 @@ def test_bad_path_marker_of_a_dirty_tree_is_refused(repo: Repo) -> None:
 
 
 def test_happy_path_release_tag_on_the_green_commit_is_pushed(repo: Repo) -> None:
-    repo.mark_green()
+    repo.mark_green("all", "release")
     assert repo.git("tag", "-a", "v1.2.3", "-m", "v1.2.3").returncode == 0
 
     result = repo.git("push", "origin", "v1.2.3")
 
     assert result.returncode == 0, result.stderr
+
+
+def test_bad_path_release_tag_without_the_release_stage_is_refused(repo: Repo) -> None:
+    repo.mark_green()
+    assert repo.git("tag", "-a", "v1.2.3", "-m", "v1.2.3").returncode == 0
+
+    result = repo.git("push", "origin", "v1.2.3")
+
+    assert result.returncode != 0
+    assert "[pre-push] refused: no reports/pipeline/green-release.json" in result.stderr
+    assert "PIPELINE_STAGE=release bash scripts/ci/run-all-checks.sh" in result.stderr
+
+
+def test_bad_path_release_stage_of_an_older_commit_is_refused(repo: Repo) -> None:
+    repo.mark_green("release")
+    repo.write("README.md", "# Newer")
+    assert repo.commit("README.md").returncode == 0
+    repo.mark_green()
+    assert repo.git("tag", "v1.2.3").returncode == 0
+
+    result = repo.git("push", "origin", "v1.2.3")
+
+    assert result.returncode != 0
+    assert f"commit {repo.head()[:12]} is not the one PIPELINE_STAGE=release passed on" in result.stderr
 
 
 def test_bad_path_release_tag_on_another_commit_is_refused(repo: Repo) -> None:

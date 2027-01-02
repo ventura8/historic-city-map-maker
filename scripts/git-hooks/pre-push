@@ -6,7 +6,9 @@
 # scripts/ci/pipeline.py writes reports/pipeline/green-<stage>.json when a stage passes: the HEAD
 # commit and the SHA-256 of `git status --porcelain=v1 --untracked-files=all`. A protected push is
 # allowed when green-all.json names the commit being pushed, the run saw a clean tree, and the
-# tree is still clean now.
+# tree is still clean now. A v* tag also needs green-release.json: only the `release` stage compares
+# cdn/engine/ with a fresh build, and v1.0.0-beta.2 was pushed with the engine of three days before, so its
+# release failed on GitHub; a pushed tag is not moved, so that version was spent. Tag, run the stage, push the tag.
 #
 # Work branches are let through without a marker, so they can be pushed as backups after every
 # commit (user rule after the 2026-10-10 home wipe; quality-conventions.md Q4). Deleting a remote
@@ -18,11 +20,11 @@ set -euo pipefail
 
 ROOT_DIR="$(git rev-parse --show-toplevel)"
 cd "$ROOT_DIR"
-MARKER="reports/pipeline/green-all.json"
 
+# refuse <reason> [<stage to run>]
 refuse() {
 	echo "[pre-push] refused: $1" >&2
-	echo "[pre-push] run: PIPELINE_STAGE=all bash scripts/ci/run-all-checks.sh (on a clean, committed tree), then push." >&2
+	echo "[pre-push] run: PIPELINE_STAGE=${2:-all} bash scripts/ci/run-all-checks.sh (on a clean, committed tree), then push." >&2
 	exit 1
 }
 
@@ -34,9 +36,9 @@ is_protected() {
 	esac
 }
 
-# Only the value of one flat string field is needed: no jq dependency on the host.
+# marker_field <marker file> <field>: one flat string field, so no jq dependency on the host.
 marker_field() {
-	sed -n "s/.*\"$1\": *\"\\([^\"]*\\)\".*/\\1/p" "$MARKER" | head -n 1
+	sed -n "s/.*\"$2\": *\"\\([^\"]*\\)\".*/\\1/p" "$1" | head -n 1
 	return 0
 }
 
@@ -45,9 +47,30 @@ sha256_of() {
 	return 0
 }
 
+# require_green <stage> <commit>...: the stage's marker names each commit and was written on a clean tree, which is clean now.
+require_green() {
+	local stage="$1" porcelain green_head commit
+	local marker="reports/pipeline/green-${stage}.json"
+	shift
+	[[ -f "$marker" ]] || refuse "no ${marker}: PIPELINE_STAGE=${stage} has not passed in this clone" "$stage"
+
+	porcelain="$(git status --porcelain=v1 --untracked-files=all)"
+	[[ -z "$porcelain" ]] || refuse "the working tree has uncommitted or untracked changes" "$stage"
+	[[ "$(marker_field "$marker" status_sha256)" == "$(sha256_of "$porcelain")" ]] ||
+		refuse "the green run validated a tree with uncommitted changes" "$stage"
+
+	green_head="$(marker_field "$marker" head)"
+	for commit in "$@"; do
+		[[ "$commit" == "$green_head" ]] ||
+			refuse "commit ${commit:0:12} is not the one PIPELINE_STAGE=${stage} passed on (${green_head:0:12})" "$stage"
+	done
+	echo "[pre-push] PIPELINE_STAGE=${stage} passed on ${green_head:0:12} with a clean tree"
+	return 0
+}
+
 # git feeds one line per pushed ref: <local ref> <local sha> <remote ref> <remote sha>.
 main() {
-	local -a commits=()
+	local -a commits=() tagged=()
 	local local_ref local_sha remote_ref _remote_sha commit
 	while read -r local_ref local_sha remote_ref _remote_sha; do
 		# A deletion (all-zero local SHA) or a work branch needs no marker.
@@ -57,24 +80,16 @@ main() {
 		commit="$(git rev-parse --verify --quiet "${local_sha}^{commit}")" ||
 			refuse "cannot resolve ${local_ref} (${local_sha:0:12}) to a commit"
 		commits+=("$commit")
+		if [[ "$remote_ref" == refs/tags/v* ]]; then
+			tagged+=("$commit")
+		fi
 	done
-	if [[ "${#commits[@]}" -eq 0 ]]; then
-		return 0
+	if [[ "${#commits[@]}" -gt 0 ]]; then
+		require_green all "${commits[@]}"
 	fi
-	[[ -f "$MARKER" ]] || refuse "no ${MARKER}: PIPELINE_STAGE=all has not passed in this clone"
-
-	local porcelain green_head
-	porcelain="$(git status --porcelain=v1 --untracked-files=all)"
-	[[ -z "$porcelain" ]] || refuse "the working tree has uncommitted or untracked changes"
-	[[ "$(marker_field status_sha256)" == "$(sha256_of "$porcelain")" ]] ||
-		refuse "the green run validated a tree with uncommitted changes"
-
-	green_head="$(marker_field head)"
-	for commit in "${commits[@]}"; do
-		[[ "$commit" == "$green_head" ]] ||
-			refuse "commit ${commit:0:12} is not the one PIPELINE_STAGE=all passed on (${green_head:0:12})"
-	done
-	echo "[pre-push] PIPELINE_STAGE=all passed on ${green_head:0:12} with a clean tree"
+	if [[ "${#tagged[@]}" -gt 0 ]]; then
+		require_green release "${tagged[@]}"
+	fi
 	return 0
 }
 

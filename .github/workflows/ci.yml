@@ -222,9 +222,8 @@ jobs:
         needs: [build-image, changes]
         if: ${{ !cancelled() && needs.build-image.result == 'success' && needs.changes.outputs.docs-only != 'true' }}
         runs-on: ubuntu-24.04
-        # The heaviest part is about 1,400 to 1,600 s of test time (a tour third, an admin half, a functional third);
-        # a 4-vCPU runner with Playwright's 2 workers needs about 12 to 20 minutes for it, plus about 3 for the image
-        # and the servers.
+        # No part is planned above about 25 minutes on a 4-vCPU runner with Playwright's 2 workers, about 5 of them for
+        # the image, the servers and the emulators.
         timeout-minutes: 40
         permissions:
             contents: read
@@ -235,16 +234,14 @@ jobs:
                 # Every per-push tier of e2e/projects.ts runs on every run (all but `tour-matrix`, the rest of the
                 # full tour, which .github/workflows/nightly.yml and the local `all` add), split so that each job carries
                 # about the same test time: `tier` becomes E2E_TIER and `shard` E2E_SHARD ("index/total" within that tier;
-                # empty is the whole tier). Playwright shards by test count, which is fair inside the functional tier
-                # (five projects of the same 104 specs): about 1,010, 1,130 and 1,110 s of laptop test time (2026-10-17,
-                # docs/research/pipeline-baseline.md). Measured on 2026-10-18 (the split quality run, test seconds of the
-                # NUC beside every other tier): the per-push tour takes about 4,150 s since the admin's editor journeys
-                # joined it (about 2,900 s of it, docs/research/DECISIONS-for-review.md §37b), so it has three count
-                # shards, the largest frames first; the admin tier (the locked chain and the content specs, about
-                # 3,100 s) has four (two reached their deadline on the first beta, DECISIONS §267), which share the smoke,
-                # a11y and no-WebGL tiers. Every tour and admin job starts the
-                # admin server and the Firebase emulators. Rebalance from the per-project times of reports/junit/e2e.xml
-                # whenever a tier grows.
+                # empty is the whole tier). Playwright shards by test count, which is fair inside the functional tier. The
+                # per-push tour has six count shards, the largest frames first: on a hosted runner the two 3840 px projects
+                # are most of its time (21 to 33 minutes as one third, 2026-12). The admin tier, with smoke, a11y and
+                # no-WebGL, has six shards cut by measured time (`admin-part: duration`, e2e/timings.json): its tests run
+                # one at a time behind a lock, and as four count shards the first reached this deadline on master (run
+                # 46831772890) while the others took 19 to 22 minutes. Every tour and admin job starts the admin server
+                # and the Firebase emulators. scripts/ci/tests/test_workflow_shards.py holds the slices of each tier to the
+                # whole of it; the times and how to rebalance: docs/CI_PIPELINE.md → *Hosted shards*.
                 include:
                     - part: functional 1/3
                       tier: fn
@@ -255,27 +252,48 @@ jobs:
                     - part: functional 3/3
                       tier: fn
                       shard: 3/3
-                    - part: tour 1/3
+                    - part: tour 1/6
                       tier: tour
-                      shard: 1/3
-                    - part: tour 2/3
+                      shard: 1/6
+                    - part: tour 2/6
                       tier: tour
-                      shard: 2/3
-                    - part: tour 3/3
+                      shard: 2/6
+                    - part: tour 3/6
                       tier: tour
-                      shard: 3/3
-                    - part: admin, smoke, a11y, no-WebGL 1/4
+                      shard: 3/6
+                    - part: tour 4/6
+                      tier: tour
+                      shard: 4/6
+                    - part: tour 5/6
+                      tier: tour
+                      shard: 5/6
+                    - part: tour 6/6
+                      tier: tour
+                      shard: 6/6
+                    - part: admin, smoke, a11y, no-WebGL 1/6
                       tier: admin,smoke,a11y,nogl
-                      shard: 1/4
-                    - part: admin, smoke, a11y, no-WebGL 2/4
+                      shard: 1/6
+                      admin-part: duration
+                    - part: admin, smoke, a11y, no-WebGL 2/6
                       tier: admin,smoke,a11y,nogl
-                      shard: 2/4
-                    - part: admin, smoke, a11y, no-WebGL 3/4
+                      shard: 2/6
+                      admin-part: duration
+                    - part: admin, smoke, a11y, no-WebGL 3/6
                       tier: admin,smoke,a11y,nogl
-                      shard: 3/4
-                    - part: admin, smoke, a11y, no-WebGL 4/4
+                      shard: 3/6
+                      admin-part: duration
+                    - part: admin, smoke, a11y, no-WebGL 4/6
                       tier: admin,smoke,a11y,nogl
-                      shard: 4/4
+                      shard: 4/6
+                      admin-part: duration
+                    - part: admin, smoke, a11y, no-WebGL 5/6
+                      tier: admin,smoke,a11y,nogl
+                      shard: 5/6
+                      admin-part: duration
+                    - part: admin, smoke, a11y, no-WebGL 6/6
+                      tier: admin,smoke,a11y,nogl
+                      shard: 6/6
+                      admin-part: duration
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -288,6 +306,7 @@ jobs:
                   PIPELINE_STAGE: e2e
                   E2E_TIER: ${{ matrix.tier }}
                   E2E_SHARD: ${{ matrix.shard }}
+                  E2E_ADMIN_PART: ${{ matrix.admin-part }}
                   HCM_DOCKER_BUILD_FLAGS: ${{ env.LOAD_IMAGE }}
               run: bash scripts/ci/run-all-checks.sh
 
