@@ -45,7 +45,7 @@ async function bootTvJourney({ page, context, lang }: TvTour): Promise<void> {
 
 async function ringWidth(page: Page): Promise<number> {
     return page.evaluate(() => {
-        let active: Element | null = document.activeElement;
+        let active = document.activeElement;
         while (active?.shadowRoot?.activeElement) {
             active = active.shadowRoot.activeElement;
         }
@@ -72,7 +72,7 @@ async function dpadToTimeline(page: Page, lang: Locale): Promise<void> {
 /** Whether the focus is inside the Layers panel, through every shadow root on the way. */
 async function focusInLayers(page: Page): Promise<boolean> {
     return page.evaluate(() => {
-        let active: Element | null = document.activeElement;
+        let active = document.activeElement;
         let inside = false;
         while (active !== null) {
             inside ||= active.localName === 'hcm-layer-panel';

@@ -20,7 +20,7 @@ const VALUE: PoiValue = {
     published: true,
 };
 
-const TARGET: PoiItem = {
+const TARGET = {
     id: 'stavropoleos',
     version: 'v1',
     category: 'biserici',

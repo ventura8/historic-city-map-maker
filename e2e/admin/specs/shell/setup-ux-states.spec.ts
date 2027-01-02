@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
@@ -141,7 +141,7 @@ test('Setup, the legacy import ended: the snackbar says how many photos are on t
     test.setTimeout(240_000);
     await seedAllBut(adminWorld.emulators, adminWorld.accounts.owner.uid, OK);
     // The bundle's originals are gone: every photo fails at once, so the import ends in seconds.
-    await page.route('**/legacy/bucharest/originals/**', (route: Route) =>
+    await page.route('**/legacy/bucharest/originals/**', (route) =>
         route.fulfill({ status: 404, contentType: 'text/plain', body: 'Not found' }),
     );
     const setup = new SetupPage(page, lang);

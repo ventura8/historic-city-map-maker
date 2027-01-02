@@ -40,7 +40,7 @@ async function dpadDownToTimeline(page: Page, lang: Locale, tries = 8): Promise<
 
 async function outlineWidth(page: Page): Promise<number> {
     return page.evaluate(() => {
-        let active: Element | null = document.activeElement;
+        let active = document.activeElement;
         while (active?.shadowRoot?.activeElement) {
             active = active.shadowRoot.activeElement;
         }
@@ -109,7 +109,7 @@ test.describe('Spatial navigation (V65)', () => {
         );
         const key = async (name: string): Promise<void> => {
             await page.evaluate((pressed) => {
-                let target: Element = document.activeElement ?? document.body;
+                let target = document.activeElement ?? document.body;
                 while (target.shadowRoot?.activeElement) {
                     target = target.shadowRoot.activeElement;
                 }

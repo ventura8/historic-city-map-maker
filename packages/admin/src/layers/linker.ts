@@ -143,7 +143,7 @@ export class LayerLinker {
     /** Check's answer, unless the address changed (or the dialog closed) meanwhile. */
     #probed(form: LinkForm, probe: LinkProbe): void {
         const state = this.#state;
-        if (state !== null && state.form.address === form.address && state.form.tileSize === form.tileSize) {
+        if (state?.form.address === form.address && state.form.tileSize === form.tileSize) {
             this.#set({ ...state, probe });
         }
     }

@@ -266,7 +266,7 @@ function onTopInPage(element: Element): boolean {
     const rect = element.getBoundingClientRect();
     const x = rect.x + rect.width / 2;
     const y = rect.y + rect.height / 2;
-    let hit: Element | null = document.elementFromPoint(x, y);
+    let hit = document.elementFromPoint(x, y);
     while (hit?.shadowRoot) {
         const inner = hit.shadowRoot.elementFromPoint(x, y);
         if (inner === null || inner === hit) {
@@ -302,7 +302,7 @@ export interface FocusInfo {
 
 /** Runs in the page: the element that has the keyboard focus, through every shadow root, and its focus ring. */
 function focusInPage(): FocusInfo | null {
-    let active: Element | null = document.activeElement;
+    let active = document.activeElement;
     while (active?.shadowRoot?.activeElement) {
         active = active.shadowRoot.activeElement;
     }

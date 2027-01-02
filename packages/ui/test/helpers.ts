@@ -78,6 +78,14 @@ export function part(root: ParentNode, selector: string): HTMLElement {
     return found;
 }
 
+/** `element` as the class it was defined with (throws for any other, a tag not upgraded yet included): a check, not a cast. */
+export function typed<T extends HTMLElement>(element: Element, kind: abstract new () => T): T {
+    if (!(element instanceof kind)) {
+        throw new Error(`<${element.localName}> is no ${kind.name}`);
+    }
+    return element;
+}
+
 /** Dispatches a keyboard event the way a key press reaches a focused control. */
 export function press(target: Element, key: string, init: KeyboardEventInit = {}): KeyboardEvent {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true, ...init });

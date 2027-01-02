@@ -179,9 +179,9 @@ describe('what is live already (M14 §7)', () => {
         const labels: unknown[] = [];
         const labelling = {
             ...api,
-            createVersion: (site: string, config: never, label: unknown) => {
-                labels.push(label);
-                return api.createVersion(site, config, label as never);
+            createVersion: (...call: Parameters<StartGoogle['createVersion']>) => {
+                labels.push(call[2]);
+                return api.createVersion(...call);
             },
         };
         await deployStart(depsOf(OK, labelling), PLAN, TOKEN);

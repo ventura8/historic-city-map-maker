@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { AdminPageElement } from '../../../src/admin/admin-port.js';
 import type { HcmPageOutlet } from '../../../src/admin/shell/hcm-page-outlet.js';
 import { adminState, cleanup, deep, deepAll, defineAll, FakeAdminApp, mount, updated } from './fake-app.js';
+import { typed } from '../../helpers.js';
 
 class TestPage extends HTMLElement implements AdminPageElement {
     app: AdminPageElement['app'] = null;
@@ -24,7 +25,7 @@ describe('<hcm-page-outlet>', () => {
         const outlet = await mount<HcmPageOutlet>(html`<hcm-page-outlet .app=${app} .state=${app.state}></hcm-page-outlet>`);
         await updated(outlet);
 
-        const page = deep(outlet, 'hcm-test-page') as TestPage;
+        const page = typed(deep(outlet, 'hcm-test-page'), TestPage);
         expect(page.app).toBe(app);
         outlet.state = adminState({ route: { id: 'admins', params: ['x'] }, locale: 'ro' });
         await updated(outlet);
@@ -65,7 +66,7 @@ describe('<hcm-page-outlet>', () => {
         pending.release?.('hcm-test-page');
         await updated(outlet);
 
-        expect((deep(outlet, 'hcm-test-page') as TestPage).state?.route.id).toBe('admins');
+        expect(typed(deep(outlet, 'hcm-test-page'), TestPage).state?.route.id).toBe('admins');
     });
 
     it('badPath_aPageWhoseChunkDoesNotLoadSaysSoAndRetryLoadsItAgain @S-A29-BAD-STALE-CHUNK-NO-LOOP', async () => {

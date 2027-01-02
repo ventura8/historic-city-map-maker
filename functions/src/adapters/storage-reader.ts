@@ -1,5 +1,3 @@
-import type { Readable } from 'node:stream';
-
 import type { Storage } from 'firebase-admin/storage';
 
 import type { BlobReader } from '../ports/blob-reader.js';
@@ -24,7 +22,7 @@ export function createStorageBlobReader(storage: Storage, buckets: RuntimeConfig
         open: async (bucket, path) => {
             try {
                 const [metadata] = await file(bucket, path).getMetadata();
-                const body: Readable = file(bucket, path).createReadStream({ validation: false });
+                const body = file(bucket, path).createReadStream({ validation: false });
                 return { ...objectFacts(metadata), body };
             } catch (error) {
                 throw storageFailure(error);

@@ -4,11 +4,12 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type { HcmAccountMenu } from '../../../src/admin/shell/hcm-account-menu.js';
 import type { HcmAdminNav } from '../../../src/admin/shell/hcm-admin-nav.js';
-import type { HcmLanguageSelect } from '../../../src/components/language-select.js';
-import type { HcmSegmentedButton } from '../../../src/components/segmented-button.js';
-import type { HcmSheet } from '../../../src/components/sheet.js';
-import type { HcmSwitch } from '../../../src/components/switch.js';
+import { HcmLanguageSelect } from '../../../src/components/language-select.js';
+import { HcmSegmentedButton } from '../../../src/components/segmented-button.js';
+import { HcmSheet } from '../../../src/components/sheet.js';
+import { HcmSwitch } from '../../../src/components/switch.js';
 import { adminState, cleanup, deep, deepAll, deepText, defineAll, DESTINATIONS, FakeAdminApp, mount, updated } from './fake-app.js';
+import { typed } from '../../helpers.js';
 
 /** The words of an element's text that the browser broke across two lines (a range over one word with two line boxes). */
 function brokenWords(element: Element): string[] {
@@ -54,7 +55,7 @@ describe('<hcm-admin-nav>', () => {
         expect(more.textContent).toContain('More');
         more.click();
         await updated(nav);
-        const sheet = deep(nav, 'hcm-sheet') as HcmSheet;
+        const sheet = typed(deep(nav, 'hcm-sheet'), HcmSheet);
         expect(sheet.open).toBe(true);
         expect(more.getAttribute('aria-expanded')).toBe('true');
         const jobs = links(nav).find((link) => link.getAttribute('href') === '#/jobs');
@@ -135,8 +136,8 @@ describe('<hcm-account-menu>', () => {
     it('happyPath_languageThemeConsentAndSignOut', async () => {
         const app = new FakeAdminApp(adminState({ analytics: true, consent: 'unknown' }));
         const menu = await opened(app);
-        const language = deep(menu, 'hcm-language-select') as HcmLanguageSelect;
-        const [theme, accent] = deepAll(menu, 'hcm-segmented-button') as HcmSegmentedButton[];
+        const language = typed(deep(menu, 'hcm-language-select'), HcmLanguageSelect);
+        const [theme, accent] = deepAll(menu, 'hcm-segmented-button').map((button) => typed(button, HcmSegmentedButton));
         expect(accent?.value).toBe('device');
         // The test browser is a Chromium tab: Device accent says it cannot show here and what shows instead.
         expect(deepText(menu)).toContain("This browser does not share your device's accent colour");
@@ -154,7 +155,7 @@ describe('<hcm-account-menu>', () => {
         accent?.dispatchEvent(new CustomEvent('hcm-change', { detail: { value: 'map' } }));
         // A value that is no choice reads as the default, the device's accent.
         accent?.dispatchEvent(new CustomEvent('hcm-change', { detail: { value: 'sepia' } }));
-        const consent = deep(menu, 'hcm-switch') as HcmSwitch;
+        const consent = typed(deep(menu, 'hcm-switch'), HcmSwitch);
         consent.dispatchEvent(new CustomEvent('hcm-change', { detail: { checked: true } }));
         consent.dispatchEvent(new CustomEvent('hcm-change', { detail: { checked: false } }));
         deepAll(menu, 'hcm-button').at(-1)?.click();

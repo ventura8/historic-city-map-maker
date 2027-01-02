@@ -69,13 +69,13 @@ const siteSpecSchema = z
     })
     // A site without a seed manifest has nothing to bundle: it reads the public bucket's.
     .refine((spec) => spec.manifest !== undefined || spec.publicManifest === true, {
-        message: 'validation.manifestSource',
+        error: 'validation.manifestSource',
         path: ['manifest'],
     })
     // A seed manifest's photos are copied from `media`.
-    .refine((spec) => spec.manifest === undefined || spec.media !== undefined, { message: 'validation.required', path: ['media'] })
+    .refine((spec) => spec.manifest === undefined || spec.media !== undefined, { error: 'validation.required', path: ['media'] })
     // Additions join a seed manifest.
-    .refine((spec) => spec.additions === undefined || spec.manifest !== undefined, { message: 'validation.required', path: ['manifest'] });
+    .refine((spec) => spec.additions === undefined || spec.manifest !== undefined, { error: 'validation.required', path: ['manifest'] });
 
 export type SiteSpec = z.infer<typeof siteSpecSchema>;
 

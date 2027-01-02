@@ -9,7 +9,7 @@ import { E2E_BROKEN_TILESET, E2E_MEASUREMENT_ID, tilesetColour, XYZ_COLOURS, typ
 import { catalogue } from './catalogue.js';
 import { glyphRange, RANGE_SIZE } from './glyphs.js';
 import { firebaseWebConfig, GTAG_SCRIPT } from './gtag.js';
-import { mockedHostKind, type HostKind } from './hosts.js';
+import { mockedHostKind } from './hosts.js';
 import { basemapStyle } from './style.js';
 import { rasterTile, transparentPixel, type TileFormat } from './tiles.js';
 
@@ -134,7 +134,7 @@ function tileResponse(colour: Rgb, match: RegExpExecArray, size: number, format:
 /** Mapbox Streets v8 (the georeferencer's landmarks and OSM lines): a vector tileset whose tiles are empty unless a test routes its own. */
 const STREETS_TILESET = 'mapbox.mapbox-streets-v8';
 const VECTOR_TILE_PATH = /^\/v4\/mapbox\.mapbox-streets-v8\/\d+\/\d+\/\d+\.vector\.pbf$/;
-const STREETS_TILEJSON: MockResponse = json({
+const STREETS_TILEJSON = json({
     tilejson: '2.2.0',
     id: STREETS_TILESET,
     minzoom: 0,
@@ -274,7 +274,7 @@ function analytics(request: MockRequest): MockResponse {
 
 /** The answer for one forwarded request (methods other than GET, HEAD and POST were answered as CORS preflights). */
 export function answer(request: MockRequest, files: MockFiles): Promise<MockResponse> | MockResponse {
-    const kind: HostKind | null = mockedHostKind(request.host);
+    const kind = mockedHostKind(request.host);
     switch (kind) {
         case 'mapbox':
             return mapbox(request, files);

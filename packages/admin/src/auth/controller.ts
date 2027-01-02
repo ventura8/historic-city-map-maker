@@ -294,14 +294,16 @@ export class AuthController {
     async #userChanged(user: AuthUser | null): Promise<void> {
         const previous = this.#deps.shell.get().auth;
         this.#set({ user });
-        if (this.#popup || (user !== null && user.uid === this.#evaluated)) {
+        if (this.#popup) {
             return;
         }
         if (user === null) {
             this.#signedOut(previous);
             return;
         }
-        await this.#evaluate(user);
+        if (user.uid !== this.#evaluated) {
+            await this.#evaluate(user);
+        }
     }
 
     #signedOut(previous: AdminAuthState): void {

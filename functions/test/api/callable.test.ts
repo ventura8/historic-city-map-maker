@@ -11,6 +11,7 @@ import { ApiError, toHttpsError } from '../../src/api/api-error.js';
 import { callableOptions, defineCallable, runCallable, type CallableDeps } from '../../src/api/callable.js';
 import { InvalidDocumentError, UpstreamError } from '../../src/ports/errors.js';
 import { fakeAdmins, fakeMembership, recordingLogger, type FakeStanding } from '../support/fakes.js';
+import { emptyRequest } from '../raw-request.js';
 
 const ISO = '2026-10-12T08:30:00.000Z';
 
@@ -46,7 +47,7 @@ function request(data: unknown, auth = caller('u-admin')): CallableRequest<unkno
     return {
         data,
         auth: { ...auth, rawToken: 'test-id-token' },
-        rawRequest: {} as CallableRequest['rawRequest'],
+        rawRequest: emptyRequest(),
         acceptsStreaming: false,
     } as CallableRequest<unknown>;
 }
@@ -306,7 +307,7 @@ describe('defineCallable', () => {
         const fn = defineCallable('setup.status', () => Promise.resolve(VIEW), deps);
         const anonymous = {
             data: {},
-            rawRequest: {} as CallableRequest['rawRequest'],
+            rawRequest: emptyRequest(),
             acceptsStreaming: false,
         } as CallableRequest<unknown>;
 

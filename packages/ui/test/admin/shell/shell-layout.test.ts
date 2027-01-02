@@ -7,11 +7,12 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import type { AdminAuthStatePort, AdminPageElement } from '../../../src/admin/admin-port.js';
-import type { HcmAccountMenu } from '../../../src/admin/shell/hcm-account-menu.js';
+import { HcmAccountMenu } from '../../../src/admin/shell/hcm-account-menu.js';
 import { deepActiveElement } from '../../../src/components/focus.js';
-import type { HcmAdminNav } from '../../../src/admin/shell/hcm-admin-nav.js';
+import { HcmAdminNav } from '../../../src/admin/shell/hcm-admin-nav.js';
 import type { HcmAdminShell } from '../../../src/admin/shell/hcm-admin-shell.js';
 import { adminState, cleanup, deep, deepAll, defineAll, DESTINATIONS, FakeAdminApp, mount, updated } from './fake-app.js';
+import { typed } from '../../helpers.js';
 
 const TALL_PAGE_TAG = 'hcm-test-tall-page';
 
@@ -129,7 +130,7 @@ describe('<hcm-admin-shell> layout', () => {
         const element = await shellWithTallPage(700);
         const scroller = deep(element, '.scroller');
         const topBar = deep(element, '.top-bar');
-        const rail = deep(element, 'hcm-admin-nav') as HcmAdminNav;
+        const rail = typed(deep(element, 'hcm-admin-nav'), HcmAdminNav);
         const before = { bar: rect(topBar).top, rail: rect(rail).top };
 
         scroller.scrollTop = scroller.scrollHeight;
@@ -145,7 +146,7 @@ describe('<hcm-admin-shell> layout', () => {
 
     it('badPath_theMoreSheetOfTheBarCoversTheWholeFrameNotJustTheBar', async () => {
         const element = await shellWithTallPage(360);
-        const nav = deep(element, 'hcm-admin-nav') as HcmAdminNav;
+        const nav = typed(deep(element, 'hcm-admin-nav'), HcmAdminNav);
 
         deep(nav, 'button.item').click();
         await updated(element);
@@ -262,9 +263,9 @@ describe('<hcm-admin-shell>: a phone turned with the account menu open', () => {
             element.style.blockSize = height === null ? '' : `${String(height)}px`;
             await new Promise((resolve) => requestAnimationFrame(resolve));
             await updated(element);
-            await (deep(element, 'hcm-account-menu') as HcmAccountMenu).updateComplete;
+            await typed(deep(element, 'hcm-account-menu'), HcmAccountMenu).updateComplete;
         };
-        const menu = (): HcmAccountMenu => deep(element, 'hcm-account-menu') as HcmAccountMenu;
+        const menu = (): HcmAccountMenu => typed(deep(element, 'hcm-account-menu'), HcmAccountMenu);
         /** The shadow root of the element whose icon button has the focus (the account menu's, when it is its button). */
         const focusedButton = (): Node | null => {
             const root = deepActiveElement()?.getRootNode();
@@ -304,7 +305,7 @@ describe('<hcm-admin-shell>: a phone turned with the account menu open', () => {
 
     it('happyPath_aRenderWhileTheMenuStaysPutMovesNoFocus', async () => {
         const element = await shellWithTallPage(1300);
-        const menu = deep(element, 'hcm-account-menu') as HcmAccountMenu;
+        const menu = typed(deep(element, 'hcm-account-menu'), HcmAccountMenu);
         const end = deep(element, 'hcm-test-tall-page button') as HTMLButtonElement;
         end.focus();
 

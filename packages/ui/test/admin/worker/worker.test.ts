@@ -209,13 +209,13 @@ describe('<hcm-worker-panel>', () => {
         expect(text).toContain(t('en', 'adminWorker.lastDone', { when: '' }).slice(0, 10));
         expect(deep(element, '[data-worker-version]').textContent).toBe(t('en', 'adminWorker.version', { version: '1.0.0' }));
         // Finding 72: this computer's part comes from the lazy chunk, started with the panel and stopped when it goes.
-        const local = deep(element, 'hcm-worker-local') as LitElement & { image: string; city: string; project: string };
+        const local = deep(element, 'hcm-worker-local') as HTMLElement & { image: string; city: string; project: string };
         expect([local.image, local.city, local.project]).toEqual([DIGEST, 'bucharest', 'demo-hcm']);
         expect(host.feed.locals[0]?.calls).toEqual(['start']);
         expect(text).not.toContain('mkdir');
         expect(text).toContain('Processor: 12,345 of 180,000 free seconds · memory: 45,678 of 360,000 free GiB-seconds');
         // The bar shows the larger share: 45,678 of 360,000 GiB-seconds is more than 12,345 of 180,000 vCPU-seconds.
-        expect((deepAll(element, 'hcm-progress').at(-1) as LitElement & { value: number }).value).toBeCloseTo(45_678 / 360_000);
+        expect((deepAll(element, 'hcm-progress').at(-1) as HTMLElement & { value: number }).value).toBeCloseTo(45_678 / 360_000);
         expect(await axeViolations(element)).toEqual([]);
         element.remove();
         expect(host.feed.locals[0]?.calls).toEqual(['start', 'stop']);
@@ -235,7 +235,7 @@ describe('<hcm-worker-panel>', () => {
         const host = new FakeHost();
         const element = await panel(host, 'ro');
         const choice = deepAll(element, 'hcm-segmented-button').find(
-            (found) => (found as LitElement & { label: string }).label === t('ro', 'adminWorker.choice'),
+            (found) => (found as HTMLElement & { label: string }).label === t('ro', 'adminWorker.choice'),
         );
         const segments = deepAll(choice ?? element, 'button');
 

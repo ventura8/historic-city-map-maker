@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import type { EmulatorWorld } from '../support/emulators.js';
 import { setupText } from '../support/i18n.js';
@@ -39,7 +39,7 @@ interface BundleRecord {
  * it was before the 2023 additions, then as it is, with a few photos of each so the emulators process them in seconds.
  */
 async function serveBundle(page: Page, take: (records: readonly BundleRecord[]) => readonly BundleRecord[]): Promise<void> {
-    await page.route('**/legacy/bucharest/photos.json', async (route: Route) => {
+    await page.route('**/legacy/bucharest/photos.json', async (route) => {
         const response = await route.fetch();
         await route.fulfill({ response, json: take((await response.json()) as BundleRecord[]) });
     });

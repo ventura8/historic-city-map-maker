@@ -25,7 +25,7 @@ function isDetailKind(kind: string | undefined): kind is ImageryDetail['kind'] {
 
 /** The same routed item (or none on both sides). */
 export function sameDetail(a: ImageryDetail | null, b: ImageryDetail | null): boolean {
-    return a === b || (a !== null && b !== null && a.kind === b.kind && a.id === b.id);
+    return a === b || (a !== null && a.kind === b?.kind && a.id === b.id);
 }
 
 /** `#/imagery/add-sheets/<layer>/<version>`: the version an archive series' missing sheets are added to. */

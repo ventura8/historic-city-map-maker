@@ -1,4 +1,4 @@
-import type { Page, Request, Route } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 
 import { E2E_PUBLIC_BUCKET, SITE_ORIGIN } from '../../fixtures/world.js';
 import { serveCityIcons } from '../../support/hosting.js';
@@ -24,7 +24,7 @@ function siteFileOf(url: string): string {
 /** Answers the public bucket as the admin's publish leaves it: the city's manifest and photos. */
 async function serveBucket(page: Page): Promise<string[]> {
     const asked: string[] = [];
-    await page.route(`${BUCKET}**`, async (route: Route) => {
+    await page.route(`${BUCKET}**`, async (route) => {
         asked.push(route.request().url());
         await route.fulfill({ response: await route.fetch({ url: siteFileOf(route.request().url()) }) });
     });

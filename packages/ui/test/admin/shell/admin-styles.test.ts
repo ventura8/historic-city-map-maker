@@ -46,7 +46,7 @@ afterEach(() => {
 /** The probe, themed with the kit's baseline in the requested scheme. */
 async function probe(mode: 'light' | 'dark' = 'light'): Promise<RingProbe> {
     applyTheme(document.documentElement, BASELINE_THEME, mode, false);
-    const element = document.body.appendChild(document.createElement(TAG) as RingProbe);
+    const element = document.body.appendChild(new RingProbe());
     hosts.push(element);
     await element.updateComplete;
     return element;

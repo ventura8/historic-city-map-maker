@@ -12,7 +12,7 @@ import { openViewer, serveManifest, t } from '../../support/viewer.js';
  */
 
 const CITY_VIEW = '15/44.42700/26.08530';
-const NORTH: Json[] = [
+const NORTH = [
     [25.947, 44.531],
     [26.139, 44.624],
 ] as unknown as Json[];

@@ -432,7 +432,7 @@ describe('assembleManifest: M13 (docs/research/M13-roles.md §§2, 5)', () => {
 
     it('happyPath_noUnplacedPhotosLeaveTheManifestAsItWas', () => {
         const manifest = manifestOf(assembleManifest(content(), TEST_CONFIG.errorEndpoint));
-        const published: object = JSON.parse(JSON.stringify(manifest)) as object;
+        const published = JSON.parse(JSON.stringify(manifest)) as object;
         expect(Object.keys(published)).not.toContain('unplaced');
         expect(Object.keys(published)).not.toContain('contributeUrl');
     });

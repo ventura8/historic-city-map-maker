@@ -5,7 +5,7 @@ import { render } from 'lit';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import type { ImageryContext } from '../../../src/admin/imagery/context.js';
-import type { ImageryIntentsPort, VersionPagePort, VersionViewPort } from '../../../src/admin/imagery/imagery-port.js';
+import type { ImageryIntentsPort } from '../../../src/admin/imagery/imagery-port.js';
 import { costText, guarded, type Guard } from '../../../src/admin/imagery/mapbox-choices.js';
 import { cleanup, deep, deepAll, defineAll } from '../shell/fake-app.js';
 import { imageryState, versionPage, versionView } from './fixtures.js';
@@ -76,8 +76,8 @@ describe('costText', () => {
 
     it('badPath_handlesMissingUsageAndNullEstimate', () => {
         const { context } = makeContext();
-        const page: VersionPagePort = versionPage({ usage: null });
-        const version: VersionViewPort = versionView({ estimate: null });
+        const page = versionPage({ usage: null });
+        const version = versionView({ estimate: null });
         const root = mountTemplate(costText(context, page, version));
 
         expect(deep(root, '[data-estimate]').textContent).toContain('0');

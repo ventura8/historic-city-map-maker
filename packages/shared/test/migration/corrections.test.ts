@@ -8,7 +8,7 @@ import {
     deriveLegacyCorrections,
     legacyCorrectionsSchema,
 } from '../../src/migration/corrections.js';
-import { migrateLegacyPhotos, type MigratedPhoto } from '../../src/migration/legacy-photos.js';
+import { migrateLegacyPhotos } from '../../src/migration/legacy-photos.js';
 
 const OLD = 'https://old.example/photos/';
 const LIVE = 'https://live.example/photos/';
@@ -35,7 +35,7 @@ const UNIRII: LngLat = [26.1025, 44.4268];
 const OBOR: LngLat = [26.1258, 44.4493];
 
 /** Ours as migrated: Parc Ferdinand without a cone, Unirii with one, Obor without one, Gone no longer on the old site. */
-const OURS: readonly MigratedPhoto[] = migrateLegacyPhotos(
+const OURS = migrateLegacyPhotos(
     collection([
         point(`${OLD}parcul ferdinand 1930.jpg`, PARC),
         point(`${OLD}Unirii.jpg`, UNIRII),

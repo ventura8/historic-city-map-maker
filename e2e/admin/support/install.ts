@@ -171,7 +171,7 @@ export async function preparedProject(options: StartOptions): Promise<Started> {
  * the admin (finding 27 of docs/research/manual-test-2026-10-25.md (live test 2026-10-31)). A refusal passes as it is.
  */
 export async function answerAsOlderServer(page: Page, name: string, older: (result: Record<string, unknown>) => unknown): Promise<void> {
-    await page.route(`**/us-central1/${name}`, async (route: Route) => {
+    await page.route(`**/us-central1/${name}`, async (route) => {
         const response = await route.fetch();
         if (!response.ok()) {
             await route.fulfill({ response });

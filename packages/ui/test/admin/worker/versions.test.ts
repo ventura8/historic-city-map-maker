@@ -3,7 +3,7 @@
 import { WORKER_STARTER_VERSION, type WorkerMachine } from '@hcm/shared';
 import { translateAdminWorkerLocal, type AdminWorkerLocalKey } from '@hcm/shared/admin-worker-local';
 import { axeViolations } from '@hcm/test-support/axe';
-import { html, type LitElement } from 'lit';
+import { html, LitElement } from 'lit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { defineHcmButton } from '../../../src/components/button.js';
@@ -11,7 +11,7 @@ import { defineHcmSegmentedButton } from '../../../src/components/segmented-butt
 import { defineWorkerLocal } from '../../../src/admin/worker/hcm-worker-local.js';
 import { starterUpdateCommand } from '../../../src/admin/worker/hcm-worker-versions.js';
 import type { VersionsViewPort } from '../../../src/admin/worker/worker-port.js';
-import { cleanup, fixture } from '../../helpers.js';
+import { cleanup, fixture, typed } from '../../helpers.js';
 import { deep, deepText, updated } from '../shell/fake-app.js';
 import { FakeLocal, linksOf } from './fake-local.js';
 
@@ -56,9 +56,9 @@ async function versionsShown(
         html`<hcm-worker-local .local=${local} locale=${locale} project="demo-hcm" city="bucharest" image="sha256:x"></hcm-worker-local>`,
     );
     await updated(element);
-    const card = deep(element, 'hcm-worker-machine') as LitElement;
+    const card = typed(deep(element, 'hcm-worker-machine'), LitElement);
     await updated(card);
-    const shown = deep(card, 'hcm-worker-versions') as LitElement;
+    const shown = typed(deep(card, 'hcm-worker-versions'), LitElement);
     await updated(shown);
     return shown;
 }
@@ -155,9 +155,9 @@ describe('<hcm-worker-versions>', () => {
             html`<hcm-worker-local .local=${local} locale="en" project="demo-hcm" city="bucharest" image="sha256:x"></hcm-worker-local>`,
         );
         await updated(element);
-        const card = deep(element, 'hcm-worker-machine') as LitElement;
+        const card = typed(deep(element, 'hcm-worker-machine'), LitElement);
         await updated(card);
-        const shown = deep(card, 'hcm-worker-versions') as LitElement;
+        const shown = typed(deep(card, 'hcm-worker-versions'), LitElement);
         await updated(shown);
         expect(shown.shadowRoot?.textContent.trim()).toBe('');
         local.set({ versions: CURRENT });

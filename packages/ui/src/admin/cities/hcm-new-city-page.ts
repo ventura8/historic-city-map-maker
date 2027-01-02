@@ -282,7 +282,11 @@ export class HcmNewCityPage extends AreaPage<NewCityViewState, NewCityIntentsPor
     /** The edges on screen: the ones typed while they make no rectangle yet, else the rectangle's (none: empty). */
     #edgeValues(view: NewCityViewState): EdgeDraft {
         const typed = this.typed;
-        return typed !== null && typed.base === view.bounds ? typed.edges : (view.bounds ?? {});
+        const drawn = view.bounds ?? {};
+        if (typed === null) {
+            return drawn;
+        }
+        return typed.base === view.bounds ? typed.edges : drawn;
     }
 
     /** One edge typed: four make the rectangle; fewer stay typed, the rectangle on the map gone until they are four. */

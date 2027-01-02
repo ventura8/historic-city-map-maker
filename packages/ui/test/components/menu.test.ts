@@ -1,8 +1,8 @@
 import { html } from 'lit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { defineHcmMenu, type HcmMenu } from '../../src/components/menu.js';
-import { cleanup, fixture, part, press } from '../helpers.js';
+import { defineHcmMenu, HcmMenu } from '../../src/components/menu.js';
+import { cleanup, fixture, part, press, typed } from '../helpers.js';
 
 defineHcmMenu();
 
@@ -17,7 +17,7 @@ async function openMenu(): Promise<{ box: HTMLElement; menu: HcmMenu }> {
             </hcm-menu>
         </div>`,
     );
-    const menu = part(box, 'hcm-menu') as HcmMenu;
+    const menu = typed(part(box, 'hcm-menu'), HcmMenu);
     await menu.updateComplete;
     const toggled = new Promise((resolve) => {
         menu.addEventListener('toggle', resolve, { once: true });

@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { deepActiveElement } from '../../src/components/focus.js';
-import type { HcmTimeline } from '../../src/viewer/hcm-timeline.js';
+import { HcmTimeline } from '../../src/viewer/hcm-timeline.js';
 import { shadowQuery } from './doubles.js';
 import { readyState } from './fake-store.js';
 import { testManifest } from './fixtures.js';
 import { COMPACT, EXPANDED, LANDSCAPE_PHONE, mountViewer, part, type Mounted } from './viewer-harness.js';
+import { typed } from '../helpers.js';
 
 /**
  * V12: on a phone the timeline rests as its year's pill and opens on a press; a press back on the map or Esc collapses
@@ -22,7 +23,7 @@ function twoDates() {
 }
 
 function timelineOf(mounted: Mounted): HcmTimeline {
-    return part(mounted, 'hcm-timeline') as HcmTimeline;
+    return typed(part(mounted, 'hcm-timeline'), HcmTimeline);
 }
 
 function collapsed(mounted: Mounted): boolean {

@@ -4,8 +4,8 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { bulkBar, bulkBarStyles, type BulkBarInput } from '../../../src/admin/editing/bulk-bar.js';
 import { defineEditingElements } from '../../../src/admin/editing/define.js';
-import type { HcmOverflowMenu } from '../../../src/admin/editing/hcm-overflow-menu.js';
-import { cleanup, fixture, part } from '../../helpers.js';
+import { HcmOverflowMenu } from '../../../src/admin/editing/hcm-overflow-menu.js';
+import { cleanup, fixture, part, typed } from '../../helpers.js';
 
 function makeInput(overrides: Partial<BulkBarInput> = {}): BulkBarInput {
     return {
@@ -57,7 +57,7 @@ describe('bulkBar', () => {
         part(section, '.select-all').click();
         part(section, '.publish').click();
         part(section, '.archive').click();
-        const menu = part(section, '.bulk-more') as HcmOverflowMenu;
+        const menu = typed(part(section, '.bulk-more'), HcmOverflowMenu);
         menu.dispatchEvent(new CustomEvent('hcm-action', { detail: { id: 'export' }, bubbles: true, composed: true }));
 
         expect(menu.actions.map((action) => action.disabled)).toEqual([false, true]);
@@ -67,7 +67,7 @@ describe('bulkBar', () => {
 
     it('badPath_disablesEveryActionWhileOffIsTrue', async () => {
         const section = await fixture<HTMLElement>(bulkBar(makeInput({ off: true })));
-        const menu = part(section, '.bulk-more') as HcmOverflowMenu;
+        const menu = typed(part(section, '.bulk-more'), HcmOverflowMenu);
 
         expect(part(section, '.publish').hasAttribute('disabled')).toBe(true);
         expect(part(section, '.archive').hasAttribute('disabled')).toBe(true);

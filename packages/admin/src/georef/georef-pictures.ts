@@ -333,7 +333,7 @@ export class GeorefPictures {
     /** The warped canvas, made again only when its size changes. */
     #targetOf(pictures: PicturePort, width: number, height: number): Picture {
         const kept = this.#target;
-        const target = kept !== null && kept.width === width && kept.height === height ? kept : pictures.blank(width, height);
+        const target = kept?.width === width && kept.height === height ? kept : pictures.blank(width, height);
         this.#target = target;
         return target;
     }

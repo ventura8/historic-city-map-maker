@@ -3,8 +3,8 @@ import { html } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import { defineHcmFabMenu, type FabMenuItem, type HcmFabMenu } from '../../src/components/fab-menu.js';
-import { cleanup, deepFocus, fixture, part, press, recordEvents, shadowPart, shadowRootOf } from '../helpers.js';
+import { defineHcmFabMenu, type FabMenuItem, HcmFabMenu } from '../../src/components/fab-menu.js';
+import { cleanup, deepFocus, fixture, part, press, recordEvents, shadowPart, shadowRootOf, typed } from '../helpers.js';
 
 defineHcmFabMenu();
 
@@ -20,7 +20,7 @@ async function menu(): Promise<HcmFabMenu> {
             <hcm-fab-menu label="Meniu" close-label="Închide meniul" .items=${ITEMS}></hcm-fab-menu><button id="outside">Outside</button>
         </div>`,
     );
-    const element = part(box, 'hcm-fab-menu') as HcmFabMenu;
+    const element = typed(part(box, 'hcm-fab-menu'), HcmFabMenu);
     await element.updateComplete;
     return element;
 }

@@ -52,14 +52,12 @@ export function salvageLayerVersion(raw: unknown): SalvagedVersion | undefined {
  * `cities/{city}/layerVersions/{version}` for the paths that end a version (Reject, Cancel, Stop) and the pages that offer them. Never
  * a write's schema: writes use the strict `layerVersionDocSchema`.
  */
-export const layerVersionReadSchema: Schema<LayerVersionDoc> = z.unknown().transform((raw, context) => {
-    const salvaged = salvageLayerVersion(raw);
-    if (salvaged === undefined) {
-        context.addIssue({ code: 'custom', message: 'validation.invalid' });
-        return z.NEVER;
-    }
-    return salvaged.version;
-});
+export const layerVersionReadSchema: Schema<LayerVersionDoc> = z
+    .unknown()
+    // Wrapped: a bare undefined would be reported as a missing value ("required"), not as an invalid one.
+    .transform((raw) => ({ version: salvageLayerVersion(raw)?.version }))
+    .refine((read): read is { version: LayerVersionDoc } => read.version !== undefined, { error: 'validation.invalid' })
+    .transform(({ version }) => version);
 
 /** The areas of `setup/status`, each with its own schema. */
 const AREAS = setupStatusDocSchema.shape;

@@ -10,6 +10,7 @@ import { shellLayout, shownTokens, themeTokensOf, type HcmAdminShell } from '../
 import { noticeOf, noticeText } from '../../../src/admin/shell/text.js';
 import { BASELINE_THEME } from '../../../src/theme/baseline.js';
 import { adminState, cleanup, deep, deepAll, deepText, defineAll, DESTINATIONS, FakeAdminApp, mount, updated } from './fake-app.js';
+import { typed } from '../../helpers.js';
 
 async function shell(app: FakeAdminApp | null, width = 1300): Promise<HcmAdminShell> {
     const element = await mount<HcmAdminShell>(html`<hcm-admin-shell .app=${app}></hcm-admin-shell>`, width);
@@ -26,7 +27,7 @@ describe('<hcm-admin-shell>', () => {
         app.pages = { admins: 'hcm-admins-page' };
         const element = await shell(app);
 
-        const nav = deep(element, 'hcm-admin-nav') as HcmAdminNav;
+        const nav = typed(deep(element, 'hcm-admin-nav'), HcmAdminNav);
         expect(nav.variant).toBe('expanded');
         expect(deep(element, '.top-bar h1').textContent).toBe('Admins');
         expect(deepAll(element, 'hcm-admins-page')).toHaveLength(1);
@@ -43,7 +44,7 @@ describe('<hcm-admin-shell>', () => {
         const app = new FakeAdminApp(adminState({ destinations: DESTINATIONS }));
         const element = await shell(app, width);
 
-        expect((deep(element, 'hcm-admin-nav') as HcmAdminNav).variant).toBe(variant);
+        expect(typed(deep(element, 'hcm-admin-nav'), HcmAdminNav).variant).toBe(variant);
         expect(deep(element, '.frame').dataset['nav']).toBe(variant);
     });
 

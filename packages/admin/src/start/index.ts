@@ -4,7 +4,7 @@
  * Node (the tests) does nothing: the start needs a document.
  */
 import { createLogger, isUsableCityId, PROJECT_ID_PATTERN, type Logger } from '@hcm/shared';
-import { defineHcmStartPage, HCM_START_PAGE_TAG, type HcmStartPage, type StartPagePort } from '@hcm/ui/start';
+import { defineHcmStartPage, HCM_START_PAGE_TAG, type StartPagePort } from '@hcm/ui/start';
 
 import { webStorage, windowClock, type LocationWindow } from '../app/browser.js';
 import { STAND_IN_ORIGIN } from '../auth/stand-in-origin.js';
@@ -99,7 +99,7 @@ export function autoStart(scope: StartScope, win: StartWindow, log: Logger): voi
     }
     defineHcmStartPage(registry);
     const controller = new StartController(browserDeps(win, log));
-    const page = (doc.querySelector(HCM_START_PAGE_TAG) ?? doc.body.appendChild(doc.createElement(HCM_START_PAGE_TAG))) as HcmStartPage;
+    const page = doc.querySelector(HCM_START_PAGE_TAG) ?? doc.body.appendChild(doc.createElement(HCM_START_PAGE_TAG));
     page.port = portOf(controller);
     void controller.start();
 }

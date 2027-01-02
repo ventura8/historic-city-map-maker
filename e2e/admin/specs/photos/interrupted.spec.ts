@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { expect, test } from '../../support/content-test.js';
 import { jpegBytes, photoFile } from '../../support/images.js';
@@ -20,7 +20,7 @@ const UPLOAD = /\/v0\/b\/[^/]+\/o\?.*name=uploads/;
 /** The network drops every upload request while `down` says so; returns how many it dropped. */
 async function dropUploads(page: Page, down: () => boolean): Promise<() => number> {
     let dropped = 0;
-    await page.route(UPLOAD, async (route: Route) => {
+    await page.route(UPLOAD, async (route) => {
         if (down()) {
             dropped += 1;
             await route.abort('internetdisconnected');

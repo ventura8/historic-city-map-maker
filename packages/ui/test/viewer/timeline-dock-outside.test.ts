@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
-import type { HcmTimeline } from '../../src/viewer/hcm-timeline.js';
+import { HcmTimeline } from '../../src/viewer/hcm-timeline.js';
 import { shadowQuery } from './doubles.js';
 import { readyState } from './fake-store.js';
 import { testManifest } from './fixtures.js';
 import { EXPANDED, mountViewer, part, type Mounted } from './viewer-harness.js';
+import { typed } from '../helpers.js';
 
 /**
  * V68 (the owner's report, 2026-12-08): with a year's menu open, one press on another year closes the menu and selects
@@ -24,7 +25,7 @@ function twoDates() {
 }
 
 function timelineOf(mounted: Mounted): HcmTimeline {
-    return part(mounted, 'hcm-timeline') as HcmTimeline;
+    return typed(part(mounted, 'hcm-timeline'), HcmTimeline);
 }
 
 /** Opens 1966's menu as a visitor does, by a click on its stop: a modal menu with its scrim. */

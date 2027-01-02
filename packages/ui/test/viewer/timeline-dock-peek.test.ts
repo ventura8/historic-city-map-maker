@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { HcmDateMenu } from '../../src/viewer/hcm-date-menu.js';
-import type { HcmTimeline } from '../../src/viewer/hcm-timeline.js';
+import { HcmTimeline } from '../../src/viewer/hcm-timeline.js';
 import { PEEK_LEAVE_MS, datesPeekEvent } from '../../src/viewer/timeline-peek.js';
 import { shadowQuery } from './doubles.js';
 import { readyState } from './fake-store.js';
 import { testManifest } from './fixtures.js';
 import { COMPACT, EXPANDED, mountViewer, part, type Mounted } from './viewer-harness.js';
+import { typed } from '../helpers.js';
 
 /**
  * V13's peek in `<hcm-map-viewer>` (the owner, 2026-11-13): a pointer resting on a year of several dates shows its menu,
@@ -24,7 +25,7 @@ function twoDates() {
 }
 
 function timelineOf(mounted: Mounted): HcmTimeline {
-    return part(mounted, 'hcm-timeline') as HcmTimeline;
+    return typed(part(mounted, 'hcm-timeline'), HcmTimeline);
 }
 
 function menuOf(mounted: Mounted): HcmDateMenu | null {

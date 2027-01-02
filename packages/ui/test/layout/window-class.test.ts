@@ -147,7 +147,7 @@ describe('WindowClassController', () => {
     });
 
     it('happyPath_reflectsTheClassesAndRerendersOnAChange', async () => {
-        const element = document.createElement('hcm-test-sized') as Sized;
+        const element = new Sized();
         document.body.append(element);
         await element.updateComplete;
 
@@ -161,7 +161,7 @@ describe('WindowClassController', () => {
     });
 
     it('badPath_aResizeWithinTheSameClassesChangesNothing', async () => {
-        const element = document.createElement('hcm-test-sized') as Sized;
+        const element = new Sized();
         document.body.append(element);
         lastObserver().resize(300, 300);
         lastObserver().resize(320, 310);
@@ -173,7 +173,7 @@ describe('WindowClassController', () => {
     });
 
     it('happyPath_stopsObservingWhenDisconnected', () => {
-        const element = document.createElement('hcm-test-quiet') as Quiet;
+        const element = new Quiet();
         document.body.append(element);
         const observer = lastObserver();
 
@@ -184,7 +184,7 @@ describe('WindowClassController', () => {
     });
 
     it('happyPath_withoutReflectTheAttributesStayAway', () => {
-        const element = document.createElement('hcm-test-quiet') as Quiet;
+        const element = new Quiet();
         document.body.append(element);
 
         lastObserver().resize(650, 600);

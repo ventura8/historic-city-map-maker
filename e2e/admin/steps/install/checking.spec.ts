@@ -1,5 +1,5 @@
 import { OLDER_SERVER_RELEASE } from '@hcm/test-support/fakes';
-import type { Locator, Page, Route } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
@@ -67,7 +67,7 @@ async function holdCloudBuild(page: Page): Promise<() => void> {
     const held = new Promise<void>((resolve) => {
         release = resolve;
     });
-    await page.route('https://cloudbuild.googleapis.com/**', async (route: Route) => {
+    await page.route('https://cloudbuild.googleapis.com/**', async (route) => {
         await held;
         await route.fallback();
     });

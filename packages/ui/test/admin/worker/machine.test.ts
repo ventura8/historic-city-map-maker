@@ -4,14 +4,14 @@
 import type { WorkerMachine } from '@hcm/shared';
 import { translateAdminWorkerLocal, type AdminWorkerLocalKey } from '@hcm/shared/admin-worker-local';
 import { axeViolations } from '@hcm/test-support/axe';
-import { html, type LitElement } from 'lit';
+import { html, LitElement } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { defineHcmButton } from '../../../src/components/button.js';
 import { defineHcmSegmentedButton } from '../../../src/components/segmented-button.js';
 import { defineWorkerLocal } from '../../../src/admin/worker/hcm-worker-local.js';
 import { defineWorkerMachine, NVIDIA_DRIVERS_URL } from '../../../src/admin/worker/hcm-worker-machine.js';
-import { cleanup, fixture } from '../../helpers.js';
+import { cleanup, fixture, typed } from '../../helpers.js';
 import { deep, deepAll, deepText, updated } from '../shell/fake-app.js';
 import { FakeLocal } from './fake-local.js';
 
@@ -46,7 +46,7 @@ async function shown(local: FakeLocal, locale: 'en' | 'ro' = 'en'): Promise<LitE
 }
 
 function card(element: LitElement): LitElement {
-    return deep(element, 'hcm-worker-machine') as LitElement;
+    return typed(deep(element, 'hcm-worker-machine'), LitElement);
 }
 
 describe('<hcm-worker-machine>', () => {

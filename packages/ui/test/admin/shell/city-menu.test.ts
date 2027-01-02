@@ -7,10 +7,11 @@ import { html } from 'lit';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type { AdminCityPort, AdminStatePort } from '../../../src/admin/admin-port.js';
-import type { HcmAccountMenu } from '../../../src/admin/shell/hcm-account-menu.js';
+import { HcmAccountMenu } from '../../../src/admin/shell/hcm-account-menu.js';
 import type { HcmAdminShell } from '../../../src/admin/shell/hcm-admin-shell.js';
-import { cityTitle, currentCityLabel, defineHcmCityMenu, showsCityMenu, type HcmCityMenu } from '../../../src/admin/shell/hcm-city-menu.js';
+import { cityTitle, currentCityLabel, defineHcmCityMenu, showsCityMenu, HcmCityMenu } from '../../../src/admin/shell/hcm-city-menu.js';
 import { adminState, cleanup, deep, deepAll, deepText, defineAll, DESTINATIONS, FakeAdminApp, mount, updated } from './fake-app.js';
+import { typed } from '../../helpers.js';
 
 const CLUJ: AdminCityPort = { id: 'cluj', role: 'editor', name: { ro: 'Cluj-Napoca' } };
 const TWO_CITIES: readonly AdminCityPort[] = [{ id: 'bucharest', role: 'owner', name: { ro: 'București', en: 'Bucharest' } }, CLUJ];
@@ -37,7 +38,7 @@ describe('<hcm-city-menu>', () => {
     it('happyPath_theTopBarNamesTheCityAndItsDialogSwitchesToAnother @S-A49-HAPPY-SWITCH', async () => {
         const app = new FakeAdminApp(adminState({ destinations: DESTINATIONS, cities: TWO_CITIES, projectOwner: false }));
         const element = await shellOf(app, 1300);
-        const menu = deep(element, 'hcm-city-menu') as HcmCityMenu;
+        const menu = typed(deep(element, 'hcm-city-menu'), HcmCityMenu);
 
         expect(deep(menu, '[data-city-menu]').textContent).toContain('Bucharest');
         // docs/LESSONS.md 249: the focused inner button says what it opens and which city is open (on the host, nothing).
@@ -81,7 +82,7 @@ describe('<hcm-city-menu>', () => {
 
         expect(app.calls.filter((call) => call.startsWith('switchCity'))).toEqual([]);
         expect(app.calls).toContain('navigate {"id":"cities","params":["new"]}');
-        expect((menu as HcmCityMenu).open).toBe(false);
+        expect(typed(menu, HcmCityMenu).open).toBe(false);
     });
 
     it('badPath_anAdminOfOneCityWhoDoesNotOwnTheProjectSeesNoMenu @S-A49-HAPPY-ONE-CITY', async () => {
@@ -96,7 +97,7 @@ describe('<hcm-city-menu>', () => {
     it('happyPath_onAPhoneTheAccountMenuListsTheCitiesAndChoosingClosesIt', async () => {
         const app = new FakeAdminApp(adminState({ destinations: DESTINATIONS, cities: TWO_CITIES, projectOwner: false }));
         const element = await shellOf(app, 360);
-        const account = deep(element, 'hcm-account-menu') as HcmAccountMenu;
+        const account = typed(deep(element, 'hcm-account-menu'), HcmAccountMenu);
 
         expect(deepAll(element, '.top-bar > hcm-city-menu')).toHaveLength(0);
         // docs/LESSONS.md 250: a phone names the open city in its top bar and the tab's title.

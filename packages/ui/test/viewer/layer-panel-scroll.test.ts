@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
 import { defineUiKit } from '../../src/components/define.js';
-import { defineHcmLayerPanel, type HcmLayerPanel } from '../../src/viewer/hcm-layer-panel.js';
+import { defineHcmLayerPanel, HcmLayerPanel } from '../../src/viewer/hcm-layer-panel.js';
 import { SECTIONS_STORAGE_KEY } from '../../src/viewer/layer-panel-sections.js';
-import { cleanup, fixture, nextFrame, part, shadowPart, shadowRootOf } from '../helpers.js';
+import { cleanup, fixture, nextFrame, part, shadowPart, shadowRootOf, typed } from '../helpers.js';
 import { testManifest } from './fixtures.js';
 
 defineUiKit();
@@ -26,7 +26,7 @@ async function panel(): Promise<HcmLayerPanel> {
     );
     wrapper.style.inlineSize = '360px';
     wrapper.style.blockSize = '720px';
-    const element = part(wrapper, 'hcm-layer-panel') as HcmLayerPanel;
+    const element = typed(part(wrapper, 'hcm-layer-panel'), HcmLayerPanel);
     await element.updateComplete;
     shadowPart(element, '[data-section="aerial"] .section-toggle').click();
     await element.updateComplete;

@@ -230,7 +230,7 @@ export function deepText(root: Element | ShadowRoot): string {
         if (node.nodeType === Node.TEXT_NODE) {
             parts.push(node.textContent ?? '');
         }
-        const shadow = (node as Element).shadowRoot ?? null;
+        const shadow = (node as Element).shadowRoot;
         for (const child of [...(shadow?.childNodes ?? []), ...node.childNodes]) {
             walk(child);
         }

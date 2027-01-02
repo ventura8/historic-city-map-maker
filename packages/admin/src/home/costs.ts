@@ -227,7 +227,4 @@ export class CostsWatch {
 }
 
 /** Before the dashboard opens: every counter loading. */
-export const LOADING_COSTS: MonthlyCosts = monthlyCostsOf(
-    { mapbox: LOADING_DOC, cloudRun: LOADING_DOC, ai: LOADING_DOC, guard: LOADING_DOC },
-    0,
-);
+export const LOADING_COSTS = monthlyCostsOf({ mapbox: LOADING_DOC, cloudRun: LOADING_DOC, ai: LOADING_DOC, guard: LOADING_DOC }, 0);

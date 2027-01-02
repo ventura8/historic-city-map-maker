@@ -5,7 +5,7 @@ import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
 import { FUNCTIONS_TIMEOUT_MS } from '../../support/emulators.js';
 import { apiText } from '../../support/i18n.js';
-import type { UpstreamCall, UpstreamControl } from '../../support/upstream.js';
+import type { UpstreamControl } from '../../support/upstream.js';
 import { ADMIN_LOCK, expect, test } from '../../support/test.js';
 import { ADMIN_ORIGIN } from '../../world.js';
 import { AT, cityAddress, ownerCity } from '../assists/world.js';
@@ -29,7 +29,7 @@ const REGISTRATION = `e2e-fcm-token:${TEST_ID}-browser-0001`;
 
 /** The notifications FCM was asked to deliver (dry runs left out), as the server sent them. */
 async function pushed(upstream: UpstreamControl): Promise<Record<string, unknown>[]> {
-    const calls: UpstreamCall[] = await upstream.calls('server', 'fcm.send');
+    const calls = await upstream.calls('server', 'fcm.send');
     return calls
         .map((call) => JSON.parse(call.body) as { validate_only?: boolean; message: Record<string, unknown> })
         .filter((body) => body.validate_only !== true)
@@ -123,7 +123,7 @@ test(
 
 /** The browser's registrations the server's fake FCM was asked to check (its dry runs), in order. */
 async function dryRuns(upstream: UpstreamControl): Promise<string[]> {
-    const calls: UpstreamCall[] = await upstream.calls('server', 'fcm.send');
+    const calls = await upstream.calls('server', 'fcm.send');
     return calls
         .map((call) => JSON.parse(call.body) as { validate_only?: boolean; message: { token?: string } })
         .filter((body) => body.validate_only === true)

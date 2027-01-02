@@ -34,6 +34,9 @@ import { georefVersionOf, INITIAL_GEOREF, type GeorefIntents, type GeorefState, 
 import { Suggestions } from './suggestions.js';
 import { errorsOf, tonesOf } from './tones.js';
 
+const NOT_FOUND: Partial<GeorefState> = { notFound: true, doc: { status: 'ready', reconnecting: false, failure: null } };
+/** The page opened at a version's address: an id that is no document id is not found at once. */
+const openedAt = (id: string): Partial<GeorefState> => ({ versionId: id, ...(isId(id) ? {} : NOT_FOUND) });
 /** No scan read yet: a pixel is only rounded. */
 const UNBOUNDED = { width: Number.MAX_SAFE_INTEGER, height: Number.MAX_SAFE_INTEGER } as const;
 
@@ -138,11 +141,9 @@ class GeorefStore implements AreaStore<GeorefState, GeorefIntents> {
         this.close();
         this.#city.show(FIRESTORE_PATHS.city(this.#services.cityId));
         this.#bases.open();
+        this.#cell.update(openedAt(id));
         if (isId(id)) {
-            this.#cell.update({ versionId: id });
             this.#doc.show(FIRESTORE_PATHS.layerVersion(this.#services.cityId, id), params[1]);
-        } else {
-            this.#cell.update({ versionId: id, notFound: true, doc: { status: 'ready', reconnecting: false, failure: null } });
         }
     }
 

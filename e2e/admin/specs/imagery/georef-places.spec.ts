@@ -79,7 +79,7 @@ async function expectOnTopWithFocus(page: Page, lang: 'ro' | 'en'): Promise<void
     await expect(dialog).toBeInViewport({ ratio: 1 });
     const onTop = await dialog.evaluate((element) => {
         const box = element.getBoundingClientRect();
-        let hit: Element | null = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        let hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
         while (hit?.shadowRoot) {
             const inner = hit.shadowRoot.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
             if (inner === null || inner === hit) {
@@ -172,7 +172,7 @@ test(
 async function hitAt(page: Page, x: number, y: number): Promise<string> {
     return page.evaluate(
         ([px, py]) => {
-            let hit: Element | null = document.elementFromPoint(px, py);
+            let hit = document.elementFromPoint(px, py);
             const seen: string[] = [];
             while (hit !== null) {
                 seen.push(hit.localName);

@@ -148,7 +148,7 @@ export function escapesClipping(element: Element): boolean {
  * top layer, is cut by the viewport only (an ancestor's overflow does not contain it).
  */
 export function visibleBoxOf(element: Element): Rect | null {
-    let visible: Rect | null = intersect(boxOf(element), { x: 0, y: 0, width: innerWidth, height: innerHeight });
+    let visible = intersect(boxOf(element), { x: 0, y: 0, width: innerWidth, height: innerHeight });
     for (let node: Element | null = element; node !== null && visible !== null && !escapesClipping(node);) {
         node = flatParent(node);
         if (node !== null && !(node instanceof HTMLSlotElement) && clips(node)) {

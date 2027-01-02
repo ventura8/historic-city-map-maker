@@ -216,7 +216,7 @@ function archiveAllowed(version: Rendered, settings: ImagerySettings): boolean {
  */
 function measuredRmseOf(version: LayerVersionDoc): number | undefined {
     if (version.origin === 'archive' && version.archive) {
-        return version.archive.checkpointRmseM ?? undefined;
+        return version.archive.checkpointRmseM;
     }
     return nonArchiveRmseOf(version);
 }

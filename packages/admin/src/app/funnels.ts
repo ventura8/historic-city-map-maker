@@ -48,7 +48,7 @@ interface FunnelWatchDeps {
 
 /** One `ui_error` per error notice shown (a new notice id). */
 function watchNotices(store: NoticeSource, measure: Measure): () => void {
-    let last: number | null = store.state.notice?.id ?? null;
+    let last = store.state.notice?.id ?? null;
     return store.subscribe((state) => {
         const notice = state.notice;
         if (notice === null || notice.id === last) {

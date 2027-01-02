@@ -65,7 +65,7 @@ function host(options: HostOptions = {}): {
         height: 0,
         clientWidth: options.width ?? 800,
         clientHeight: options.height ?? 600,
-        getContext: () => ('context' in options ? (options.context ?? null) : context2d()),
+        getContext: () => ('context' in options ? options.context : context2d()),
         setAttribute: noopAttr,
         remove: noopAttr,
     };
