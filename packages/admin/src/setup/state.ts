@@ -542,11 +542,16 @@ function patched(step: SetupStepState, patch: StepPatch): SetupStepState {
     return { ...step, ...patch, firstCheck: step.firstCheck && !answersCheck(patch) };
 }
 
+/** The step was finished on the page. One its first check finds already done stays open: the admin opened it to read it. */
+function finishedNow(before: SetupStepState, after: SetupStepState): boolean {
+    return !before.firstCheck && before.state !== 'ok' && after.state === 'ok';
+}
+
 /** `state` with `patch` applied to step `id`; the step that was open and just turned ok hands over to the next one. */
 export function withStep(state: SetupState, id: SetupStepId, patch: StepPatch): SetupState {
     const before = state.steps[id];
     const next = refreshDerived({ ...state, steps: { ...state.steps, [id]: patched(before, patch) } });
-    const finished = state.openStep === id && before.state !== 'ok' && next.steps[id].state === 'ok' && !keepsOpen(next, id);
+    const finished = state.openStep === id && finishedNow(before, next.steps[id]) && !keepsOpen(next, id);
     return finished ? { ...next, openStep: nextSetupStep(settledSteps(next)) } : next;
 }
 

@@ -5747,3 +5747,72 @@ Pin: `S-A236-HAPPY-QUEUE` at `admin-c360-ro`.
 `radioStyles` gives every radio a 48 px `::after`; the layout probe counts it on the class `touch-target` alone. A radio drawn with `radioStyles`
 carries the class, as the base map's choice in Settings does.
 Pin: `S-A76-HAPPY`, `S-A189-HAPPY` and `S-A189-BAD-CENSUS` at `admin-c360-ro`.
+
+### 948. A pipe hid the nightly's failures
+
+`nightly.yml` piped the stage into `tee` in a step without `shell:`. GitHub then runs bash without pipefail, so `tee`'s 0 was the step's status: on
+2027-01-01 the part admin 3/4 failed and its job was green. The rule: a step that pipes its command names `shell: bash`, and a report job asks for
+`cancelled` as well as `failure`.
+Pin: `scripts/ci/tests/test_workflow_shards.py`.
+
+### 949. A release tag was pushed with an old engine
+
+v1.0.0-beta.2's `cdn/engine/` was older than the engine's sources, and only the `release` stage compares the two, so the release failed on GitHub. The
+rule: rebuild the engine folder last, after every merge, and run the `release` stage on the local tag before it is pushed.
+Pin: `scripts/ci/tests/test_git_hooks.py`.
+
+### 950. Two ways of writing a shard lost a test
+
+A trial cut of `tour-matrix` mixed `index/total` with `first-last/total`; Playwright rounds them differently, and one of 2,155 tests ran nowhere with no
+red job. The rule: one tier uses one form, and the shards' `--list` together equal the whole tier's.
+Pin: `scripts/ci/tests/test_workflow_shards.py`.
+
+### 951. A job past its deadline left no evidence
+
+GitHub cancels a job at its `timeout-minutes` and skips its `!cancelled()` steps, so 36 nightly runs had no log of the parts that ran out of time. The
+rule: the long step has its own, shorter limit, and a report names the broken jobs from the run's job list.
+
+### 952. Open flake: Tab reaches an order card's button off screen
+
+`S-A13-BAD-WAITS-FOR-APPROVAL` failed once at `admin-c360-ro` on master (run 46831772890) and passed 32 repeats under load. The cause is not known. If it
+returns, read that run's trace within its seven days.
+
+### 953. The visible-text check missed end tags a browser accepts
+
+`check_copy.py` ended a hidden script only at an exact `</script>`, and a comment only at `-->`; browsers also take `</script x>` and `--!>`.
+Pin: `test_happy_path_every_end_tag_a_browser_accepts_hides_the_script`.
+
+### 954. A switch on a hidden row passed as dimmed
+
+A test asked only that a switch be drawn "below 1", and the row had faded to 0 under a sticky header. The rule: a test of how strongly something is drawn
+names the exact value and first brings the element where a visitor sees it.
+Pin: `S-V03-HAPPY-PLACE-SUBGROUPS`.
+
+### 955. A routed page cannot show a stale cache
+
+A Playwright route switches the browser's HTTP cache off, and the e2e firewall is a route. The rule: cache headers are tested from a loopback server in a
+context without routes, with a control that shows the stale file when the headers are missing.
+Pin: `S-A160`.
+
+### 956. A Setup spec raced Setup's own opening
+
+A card clicked right after `page.goto` could land before Setup opened its first step not done, and then that step never loaded. The rule: open Setup with
+`SetupPage.visit(<first step not done>)`, then show other cards.
+Pin: `S-A55-HAPPY-RECHECK-NEWER`.
+
+### 957. The WSL keep-alive blamed interop for a name already in use
+
+`waitfor.exe` refuses a second wait on the same signal name at once, and the starter read any quick exit as Windows programs not starting. Each wait now
+has a name of its own.
+Pin: `S-A143-HAPPY-WSL-KEEPALIVE-SHARED`.
+
+### 958. A small error on few points hid a large one
+
+The 1875 plan showed 43 m from 8 points and measured about 90 m at 47 new ones; the 1923 guide showed 60 m and measured about 150 m. The rule: check a fit
+at points it was not made from, and compare two fits on the same points.
+
+### 959. A Setup card opened while the checks ran was closed by its own answer
+
+`withStep` hands the open step over when it turns ok, and it could not tell a step finished on the page from one whose first check found it already done. A
+step whose first check is still out now stays open.
+Pin: `badPath_aCardOpenedBeforeItsFirstCheckAnsweredStaysOpenWhenTheCheckFindsItDone`.

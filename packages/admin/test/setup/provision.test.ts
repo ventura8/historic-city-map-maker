@@ -4,14 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { createSetupContext, createSetupStore } from '../../src/setup/context.js';
 import type { ProvisionItemResult, SetupCloud } from '../../src/setup/ports.js';
 import { createProvisionFlow } from '../../src/setup/provision.js';
-import { initialSetupState, withStep } from '../../src/setup/state.js';
+import { initialSetupState, withChecksAnswered, withStep } from '../../src/setup/state.js';
 import { access, createHarness, functionsError, googleError, provisionedItems, statusView } from './harness.js';
 
 function setup(mode: 'bootstrap' | 'normal' = 'bootstrap') {
     const harness = createHarness();
     const base = ['signIn', 'billing'].reduce(
         (state, id) => withStep(state, id as 'signIn', { state: 'ok' }),
-        initialSetupState(harness.host, mode),
+        withChecksAnswered(initialSetupState(harness.host, mode)),
     );
     const ctx = createSetupContext(harness.deps, createSetupStore({ ...base, openStep: 'provision' }));
     return { harness, ctx, flow: createProvisionFlow(ctx) };

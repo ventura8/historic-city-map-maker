@@ -7619,3 +7619,30 @@ stacking is allowed: the selection's menu opened over the navigation, and its bu
 "Hotel Dunărea does not show correct on the map as a featured place. Also featured places must expand to show them in a list. Default collapsed." Every featured
 place has the same pin (a landmark, brown) and shows while Featured sites is on, also when its category is off; before, only the category's switch decided. Its category
 still names it on its page. In Layers the row's name opens the list, collapsed on a first visit and remembered after that, as the other sections are.
+
+## 285. E2E shards by measured time, and nightly failures that show (2027-01-02) — APPLIED
+
+Pre-approved: keeps a tool working and makes a gate stricter. The admin tier runs in six parts and `repeat` in twelve, cut by measured time; the per-push tour
+in six and the tour matrix in fifteen, by count. Every test and every job deadline stays. The nightly's stage step has `shell: bash` and its own limit of 38
+minutes, and the report names every failed or cancelled job (permission `actions: read`). Before this, 36 nights in a row ended cancelled. While the
+repository's issues are off, the findings go to the run summary. Cost: 42 nightly jobs instead of 24, 15 per push instead of 10.
+
+## 286. A release tag needs its own green stage before it is pushed (2027-01-02) — APPLIED
+
+Pre-approved: stricter gate. `scripts/git-hooks/pre-push` refuses a `v*` tag unless `reports/pipeline/green-release.json` names the tagged commit, besides
+`green-all.json` (lesson 949).
+
+## 287. The work branch reaches master as one commit (2027-01-02) — PROPOSED
+
+Seven pushed commits break the commit-message rule, so an ordinary merge turns `static/commits` red on master. Proposed: one commit on master with the work
+branch's tree, as beta.1 was, then master merged back. Nothing is rewritten and the gate is not relaxed.
+
+## 288. The CodeQL alerts answered in the code (2027-01-02) — APPLIED
+
+All 19 open alerts were fixed in the code, none dismissed. `write_atomic` without a mode still follows the process's umask; files with a secret ask for 0o600.
+
+## 289. SPOT comes from CNES, under its own licence (2027-01-02) — PROPOSED
+
+CNES's worldwide SPOT World Heritage archive (L1A) is under the Etalab Open Licence 2.0, which allows public display; ESA's terms and the older Theia set do not
+fit a public map. Etalab 2.0 becomes a layer licence of its own, and each layer carries the CNES credit, its date and a link. Downloads need a free GEODES account
+that the owner creates, and the portal was closed for the holidays on this date.

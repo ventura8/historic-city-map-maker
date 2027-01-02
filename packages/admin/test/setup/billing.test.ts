@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BILLING_APIS, createBillingFlow } from '../../src/setup/billing.js';
 import { createSetupContext, createSetupStore } from '../../src/setup/context.js';
 import type { BillingAccount } from '../../src/setup/ports.js';
-import { initialSetupState, withStep } from '../../src/setup/state.js';
+import { initialSetupState, withChecksAnswered, withStep } from '../../src/setup/state.js';
 import { createHarness, flush, functionsError, googleError, statusView } from './harness.js';
 
 const USD: BillingAccount = { name: 'billingAccounts/AAAAAA-BBBBBB-CCCCCC', displayName: 'Card', currency: 'USD' };
@@ -12,7 +12,7 @@ const BUDGET = 'billingAccounts/AAAAAA-BBBBBB-CCCCCC/budgets/b-1';
 
 function setup(mode: 'bootstrap' | 'normal' = 'bootstrap') {
     const harness = createHarness();
-    const base = withStep(initialSetupState(harness.host, mode), 'signIn', { state: 'ok' });
+    const base = withStep(withChecksAnswered(initialSetupState(harness.host, mode)), 'signIn', { state: 'ok' });
     const ctx = createSetupContext(harness.deps, createSetupStore({ ...base, openStep: 'billing' }));
     return { harness, ctx, flow: createBillingFlow(ctx) };
 }

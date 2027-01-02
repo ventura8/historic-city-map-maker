@@ -8,6 +8,7 @@ import {
     refreshDerived,
     resumeStep,
     serverPrepared,
+    withChecksAnswered,
     withCount,
     withStep,
     worstState,
@@ -201,7 +202,7 @@ describe('availability', () => {
 describe('withStep and withCount', () => {
     it('badPath_aGreenAnalyticsCardStaysOpenUntilItsStreamSettingIsDone', () => {
         const base = {
-            ...done(initialSetupState(createHarness().host, 'normal'), 'signIn', 'billing', 'provision', 'deploy', 'claim'),
+            ...done(withChecksAnswered(initialSetupState(createHarness().host, 'normal')), 'signIn', 'billing', 'provision', 'deploy', 'claim'),
             openStep: 'analytics' as const,
         };
 
@@ -210,9 +211,19 @@ describe('withStep and withCount', () => {
         expect(withStep(streamOff, 'analytics', { state: 'ok' }).openStep).not.toBe('analytics');
     });
     it('happyPath_theOpenStepHandsOverWhenItTurnsOk', () => {
-        const state = { ...done(initialSetupState(createHarness().host, 'bootstrap'), 'signIn'), openStep: 'billing' as const };
+        const checked = withChecksAnswered(initialSetupState(createHarness().host, 'bootstrap'));
+        const state = { ...done(checked, 'signIn'), openStep: 'billing' as const };
 
         expect(withStep(state, 'billing', { state: 'ok' }).openStep).toBe('provision');
+    });
+
+    it('badPath_aCardOpenedBeforeItsFirstCheckAnsweredStaysOpenWhenTheCheckFindsItDone', () => {
+        const state = { ...initialSetupState(createHarness().host, 'normal'), openStep: 'provision' as const };
+
+        const answered = withStep(state, 'provision', { state: 'ok', checkedAt: '2027-01-02T00:00:00.000Z' });
+
+        expect(answered.steps.provision).toMatchObject({ state: 'ok', firstCheck: false });
+        expect(answered.openStep).toBe('provision');
     });
 
     it('badPath_anotherStepTurningOkLeavesTheOpenOneAlone', () => {

@@ -130,6 +130,13 @@ describe('the city budget card', () => {
     });
 
     it('badPath_beforeTheAreaIsConnectedTypingAndEveryButtonDoNothing', async () => {
+        // The card has no intents to call yet, so a missing guard shows as an error on the window and nowhere else.
+        const errors: string[] = [];
+        const onError = (event: ErrorEvent): void => {
+            event.preventDefault();
+            errors.push(event.message);
+        };
+        window.addEventListener('error', onError);
         const { root, calls } = draw(sectionOf({ draft: { rasterJobsPerDay: '5' } }), { connected: false });
         const field = deep(root, '#limit-exportsPerDay') as HTMLInputElement;
         field.value = '4';
@@ -141,7 +148,9 @@ describe('the city budget card', () => {
         }
         const failed = draw(sectionOf({ status: 'error', failure: { kind: 'denied', code: 'permission-denied' } }), { connected: false });
         await click(deep(failed.root, 'hcm-button'));
+        window.removeEventListener('error', onError);
 
+        expect(errors).toEqual([]);
         expect([...calls, ...failed.calls]).toEqual([]);
         expect(field.value).toBe('4');
     });

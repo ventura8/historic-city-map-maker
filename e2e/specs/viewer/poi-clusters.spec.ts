@@ -104,5 +104,7 @@ test(
         await expect.poll(() => renderedFeatureIds(page, 'hcm-photos-marker')).toEqual([...photoIds].sort((a, b) => a.localeCompare(b)));
         await expect.poll(async () => (await mapFacts(page)).moving).toBe(false);
         expect((await mapFacts(page)).zoom).toBeLessThan(15.9);
+        const still = await renderedPoints(page, CLUSTER_LAYER);
+        expect(still.map((disc) => disc.properties['point_count'])).toEqual([3]);
     },
 );
