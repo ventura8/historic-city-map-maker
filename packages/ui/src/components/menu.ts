@@ -29,6 +29,27 @@ export class HcmMenu extends LitElement {
             background: var(--md-sys-color-surface-container);
             color: var(--md-sys-color-on-surface);
             box-shadow: var(--md-sys-elevation-level2);
+            opacity: 0;
+            pointer-events: none;
+            transition:
+                opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing),
+                overlay var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing) allow-discrete,
+                display var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing) allow-discrete;
+        }
+
+        :host(:popover-open) {
+            opacity: 1;
+            pointer-events: auto;
+            transition:
+                opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing),
+                transform var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
+        }
+
+        @starting-style {
+            :host(:popover-open) {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
         }
 
         ::slotted([role='menuitem']) {
@@ -47,9 +68,17 @@ export class HcmMenu extends LitElement {
             overflow-wrap: anywhere;
         }
 
-        ::slotted(button:enabled:is(:hover, :focus-visible)) {
-            background: var(--md-sys-color-surface-container-highest);
+        ::slotted(button:enabled:hover) {
+            background: color-mix(in srgb, currentcolor calc(var(--md-sys-state-hover-state-layer-opacity) * 100%), transparent);
+        }
+
+        ::slotted(button:enabled:focus-visible) {
+            background: color-mix(in srgb, currentcolor calc(var(--md-sys-state-focus-state-layer-opacity) * 100%), transparent);
             outline-offset: -2px;
+        }
+
+        ::slotted(button:enabled:active) {
+            background: color-mix(in srgb, currentcolor calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%), transparent);
         }
 
         ::slotted(button:disabled) {

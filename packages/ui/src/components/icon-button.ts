@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 
 import { defineHcmIcon } from './icon.js';
 import { defineOnce, emit } from './internal.js';
-import { baseStyles, focusRing, stateLayer, touchTarget } from './styles.js';
+import { baseStyles, cornerMorph, focusRing, stateLayer, touchTarget } from './styles.js';
 
 export const HCM_ICON_BUTTON_TAG = 'hcm-icon-button';
 
@@ -52,11 +52,12 @@ export class HcmIconButton extends LitElement {
                 padding: 0;
                 margin: 0;
                 border: none;
-                border-radius: var(--md-sys-shape-corner-full);
+                border-radius: calc(var(--hcm-control-size, 40px) / 2);
                 background: none;
                 color: var(--md-sys-color-on-surface-variant);
                 overflow: visible;
-                transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
+
+                ${cornerMorph}
             }
 
             button:active,
@@ -110,6 +111,15 @@ export class HcmIconButton extends LitElement {
                 background: none;
                 color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
                 cursor: default;
+            }
+
+            /*
+             * M3's 12 % container, mixed over a surface instead of transparent: a zoom button at its limit stays visible on any
+             * map, and the lightbox's arrows and zoom buttons on its black scrim.
+             */
+            :host([disabled]:is([variant='filled'], [variant='tonal'])) button,
+            :host([soft-disabled]:is([variant='filled'], [variant='tonal'])) button {
+                background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--md-sys-color-surface-container));
             }
 
             /* What a native disabled button gets from the state layer: no hover or pressed layer. */

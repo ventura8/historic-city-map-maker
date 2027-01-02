@@ -48,6 +48,15 @@ describe('<hcm-overlay-list> sub-groups of a place category', () => {
         chevron?.click();
     });
 
+    it('happyPath_aRowWithGroupsStartsItsTextWhereTheOthersDo', async () => {
+        const plain: OverlayListItem = { id: 'schools', kind: 'poi', label: 'Școli', visible: true, opacity: 1 };
+        const element = await list([RIVERS, plain]);
+        const starts = [...(element.shadowRoot?.querySelectorAll('li > .name') ?? [])].map((name) => name.getBoundingClientRect().left);
+        expect(starts).toHaveLength(2);
+        expect(starts[0]).toBe(starts[1]);
+        expect(element.shadowRoot?.querySelector('.subgroups-toggle')?.getBoundingClientRect().width).toBe(48);
+    });
+
     it('badPath_aCategoryOfOneGroupHasNoChevron', async () => {
         const element = await list([{ ...RIVERS, subgroups: [{ id: 'lines', label: 'Linii', visible: true }], mixed: false }]);
         expect(element.shadowRoot?.querySelector('.subgroups-toggle')).toBeNull();

@@ -189,7 +189,9 @@ export const georefStyles = [
             min-block-size: 48px;
             padding-block: 12px;
             cursor: pointer;
-            font: var(--md-sys-typescale-title-small-font, 500 0.875rem/1.25rem system-ui);
+            font-size: var(--md-sys-typescale-title-small-size, 0.875rem);
+            font-weight: var(--md-sys-typescale-title-small-weight, 500);
+            line-height: var(--md-sys-typescale-title-small-line-height, 1.25rem);
         }
 
         .transforms {

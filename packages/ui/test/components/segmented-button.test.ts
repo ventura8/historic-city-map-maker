@@ -48,10 +48,10 @@ describe('<hcm-segmented-button>', () => {
             const first = getComputedStyle(shadowPart(element, '[data-value="system"]'));
             const selected = getComputedStyle(shadowPart(element, '[data-value="light"]'));
             const last = getComputedStyle(shadowPart(element, '[data-value="dark"]'));
-            expect(first.borderStartStartRadius).toBe('9999px');
+            expect(first.borderStartStartRadius).toBe('20px');
             expect(first.borderStartEndRadius).toBe('8px');
-            expect(selected.borderRadius).toBe('9999px');
-            expect(last.borderStartEndRadius).toBe('9999px');
+            expect(selected.borderRadius).toBe('20px');
+            expect(last.borderStartEndRadius).toBe('20px');
             expect(getComputedStyle(shadowPart(element, '.group')).gap).toBe('2px');
         } finally {
             clearTheme(element);

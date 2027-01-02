@@ -270,11 +270,14 @@ describe('<hcm-fab-menu> on iOS Safari, which never focuses a tapped button', ()
 
     it('badPath_theFabNeverAnimatesFromTheUnboundedFullCorner', async () => {
         const element = await menu();
-        const text = [(element.constructor as typeof HcmFabMenu).styles]
+        const fab = getComputedStyle(shadowPart(element, '.fab'));
+        const sheet = [(element.constructor as typeof HcmFabMenu).styles]
             .flat(Infinity)
             .map((style) => (style as { cssText: string }).cssText)
             .join('\n');
 
-        expect(text).not.toContain('spring-fast-spatial-easing');
+        expect(fab.transitionProperty).toBe('border-radius');
+        expect(fab.borderRadius).toBe('16px');
+        expect(/\.fab \{[^}]*transition:[^}]*/u.exec(sheet)?.[0]).not.toContain('spatial-easing');
     });
 });

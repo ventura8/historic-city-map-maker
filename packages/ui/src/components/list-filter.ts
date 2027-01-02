@@ -74,7 +74,6 @@ export class HcmListFilter extends LitElement {
             label {
                 display: block;
                 margin-block-end: 4px;
-                font: var(--md-sys-typescale-body-medium-font, inherit);
             }
 
             /* The box has its own Clear button: the browser's search cancel mark would be a second one. */
@@ -87,17 +86,12 @@ export class HcmListFilter extends LitElement {
                 box-sizing: border-box;
                 inline-size: 100%;
                 min-block-size: 56px;
-                padding-inline: 12px 48px;
+                padding-inline: 16px 48px;
                 border: 1px solid var(--md-sys-color-outline);
                 border-radius: var(--md-sys-shape-corner-medium);
                 background: transparent;
                 color: inherit;
                 font: inherit;
-            }
-
-            input:focus-visible {
-                outline: 2px solid var(--md-sys-color-primary);
-                outline-offset: 1px;
             }
 
             .none {
@@ -188,7 +182,7 @@ export class HcmListFilter extends LitElement {
             this.value === ''
                 ? nothing
                 : html`<hcm-icon-button icon="close" .label=${this.clearLabel} @click=${this.#clear}></hcm-icon-button>`;
-        return html`<label for="q">${this.label}</label>
+        return html`<label class="body-medium" for="q">${this.label}</label>
             <div class="box">
                 <input
                     id="q"

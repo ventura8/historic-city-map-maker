@@ -54,6 +54,7 @@ export class HcmSwitch extends LitElement {
             }
 
             .handle {
+                position: relative;
                 display: grid;
                 place-items: center;
                 width: 16px;
@@ -68,6 +69,33 @@ export class HcmSwitch extends LitElement {
                     height var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
 
                 --hcm-icon-size: 16px;
+            }
+
+            /* M3's state layer: a 40 px disc centred on the handle, past the track's edge, inside the 48 px target. */
+            .handle::before {
+                position: absolute;
+                inset: 50% auto auto 50%;
+                width: 40px;
+                height: 40px;
+                border-radius: var(--md-sys-shape-corner-full);
+                background: var(--md-sys-color-on-surface);
+                content: '';
+                opacity: 0;
+                pointer-events: none;
+                transform: translate(-50%, -50%);
+                transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing);
+            }
+
+            :host([checked]) .handle::before {
+                background: var(--md-sys-color-primary);
+            }
+
+            button:enabled:hover .handle::before {
+                opacity: var(--md-sys-state-hover-state-layer-opacity);
+            }
+
+            button:enabled:active .handle::before {
+                opacity: var(--md-sys-state-pressed-state-layer-opacity);
             }
 
             hcm-icon {

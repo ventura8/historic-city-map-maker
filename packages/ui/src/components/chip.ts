@@ -60,7 +60,15 @@ export class HcmChip extends LitElement {
             }
 
             :host([disabled]) button {
+                --hcm-disabled-container: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+
+                border-color: var(--hcm-disabled-container);
                 color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+            }
+
+            :host([disabled][selected]) button {
+                border-color: transparent;
+                background: var(--hcm-disabled-container);
             }
 
             @media (forced-colors: active) {

@@ -65,11 +65,21 @@ export class HcmSnackbar extends LitElement {
                 color: var(--md-sys-color-inverse-on-surface);
                 box-shadow: var(--md-sys-elevation-level3);
                 pointer-events: auto;
+                transition:
+                    opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects-easing),
+                    transform var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
 
                 --md-sys-color-on-surface-variant: var(--md-sys-color-inverse-on-surface);
 
                 /* Secondary is too close to the inverse surface (1.62:1): the ring takes the inverse primary of the action. */
                 --hcm-focus-ring-color: var(--md-sys-color-inverse-primary);
+            }
+
+            @starting-style {
+                .snackbar {
+                    opacity: 0;
+                    transform: translateY(16px);
+                }
             }
 
             .message {

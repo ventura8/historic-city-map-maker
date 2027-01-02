@@ -3,7 +3,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 
 import { defineHcmIcon } from './icon.js';
 import { defineOnce, emit, logicalKey } from './internal.js';
-import { baseStyles, focusRing, stateLayer, touchTarget, typeStyles } from './styles.js';
+import { baseStyles, cornerMorph, focusRing, stateLayer, touchTarget, typeStyles } from './styles.js';
 
 export const HCM_SEGMENTED_BUTTON_TAG = 'hcm-segmented-button';
 
@@ -61,6 +61,9 @@ export class HcmSegmentedButton extends LitElement {
             }
 
             .group {
+                /* A pill's corner is half a segment's height, never 9999 px: beside one of those the browser drew the 8 px corners square. */
+                --segment-pill: calc(var(--hcm-control-size, 40px) / 2);
+
                 display: inline-flex;
                 gap: 2px;
                 max-inline-size: 100%;
@@ -76,7 +79,7 @@ export class HcmSegmentedButton extends LitElement {
                 min-width: min-content;
                 min-height: var(--hcm-control-size, 40px);
                 padding-inline: 12px;
-                padding-block: 0;
+                padding-block: 6px;
                 text-align: center;
                 margin: 0;
                 border: 1px solid var(--md-sys-color-outline);
@@ -84,7 +87,8 @@ export class HcmSegmentedButton extends LitElement {
                 background: var(--md-sys-color-surface-container);
                 color: var(--md-sys-color-on-surface);
                 overflow: visible;
-                transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
+
+                ${cornerMorph}
 
                 --hcm-icon-size: 18px;
             }
@@ -103,13 +107,15 @@ export class HcmSegmentedButton extends LitElement {
             }
 
             :host([stacked]) .group {
+                --segment-pill: 24px;
+
                 flex-direction: column;
                 inline-size: 100%;
             }
 
             button:active,
             button[aria-checked='true'] {
-                border-radius: var(--md-sys-shape-corner-full);
+                border-radius: var(--segment-pill);
             }
 
             /* Each stacked segment contains its entire touch target. */
@@ -118,13 +124,13 @@ export class HcmSegmentedButton extends LitElement {
             }
 
             :host(:not([stacked])) button:first-child {
-                border-start-start-radius: var(--md-sys-shape-corner-full);
-                border-end-start-radius: var(--md-sys-shape-corner-full);
+                border-start-start-radius: var(--segment-pill);
+                border-end-start-radius: var(--segment-pill);
             }
 
             :host(:not([stacked])) button:last-child {
-                border-start-end-radius: var(--md-sys-shape-corner-full);
-                border-end-end-radius: var(--md-sys-shape-corner-full);
+                border-start-end-radius: var(--segment-pill);
+                border-end-end-radius: var(--segment-pill);
             }
 
             :host([stacked]) button:first-child {
@@ -144,7 +150,7 @@ export class HcmSegmentedButton extends LitElement {
             }
 
             :host([stacked]) button[aria-checked='true'] {
-                border-radius: var(--md-sys-shape-corner-full);
+                border-radius: var(--segment-pill);
             }
 
             @media (forced-colors: active) {

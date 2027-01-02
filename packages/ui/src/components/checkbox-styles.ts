@@ -6,6 +6,8 @@ import { css } from 'lit';
  */
 export const checkboxStyles = css`
     input[type='checkbox'] {
+        --hcm-layer-color: var(--md-sys-color-on-surface, CanvasText);
+
         position: relative;
         display: grid;
         flex: none;
@@ -29,7 +31,24 @@ export const checkboxStyles = css`
         transform: translate(-50%, -50%);
     }
 
+    /* M3's state layer: a 40 px disc of the content colour inside the 48 px target, which keeps its square corners for the pointer. */
+    input[type='checkbox']:enabled:hover::after {
+        --hcm-layer-opacity: var(--md-sys-state-hover-state-layer-opacity, 0.08);
+    }
+
+    input[type='checkbox']:enabled:active::after {
+        --hcm-layer-opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.1);
+    }
+
+    input[type='checkbox']:enabled:is(:hover, :active)::after {
+        --hcm-layer: color-mix(in srgb, var(--hcm-layer-color) calc(var(--hcm-layer-opacity) * 100%), transparent);
+
+        background: radial-gradient(circle, var(--hcm-layer) 19.5px, transparent 20px);
+    }
+
     input[type='checkbox']:checked {
+        --hcm-layer-color: var(--md-sys-color-primary, Highlight);
+
         border-color: var(--md-sys-color-primary, Highlight);
         background: var(--md-sys-color-primary, Highlight);
     }
@@ -42,14 +61,23 @@ export const checkboxStyles = css`
         content: '';
     }
 
+    input[type='checkbox']:focus-visible {
+        outline: var(--md-sys-state-focus-indicator-thickness, 3px) solid var(--md-sys-color-secondary, Highlight);
+        outline-offset: 2px;
+    }
+
     input[type='checkbox']:disabled {
         border-color: color-mix(in srgb, var(--md-sys-color-on-surface, CanvasText) 38%, transparent);
         cursor: default;
     }
 
-    input[type='checkbox']:focus-visible {
-        outline: var(--md-sys-state-focus-indicator-thickness, 3px) solid var(--md-sys-color-secondary, Highlight);
-        outline-offset: 2px;
+    input[type='checkbox']:checked:disabled {
+        border-color: transparent;
+        background: color-mix(in srgb, var(--md-sys-color-on-surface, CanvasText) 38%, transparent);
+    }
+
+    input[type='checkbox']:checked:disabled::before {
+        background: var(--md-sys-color-surface, Canvas);
     }
 
     @media (forced-colors: active) {
@@ -60,6 +88,14 @@ export const checkboxStyles = css`
         input[type='checkbox']:checked::before {
             background: Highlight;
             forced-color-adjust: none;
+        }
+
+        input[type='checkbox']:disabled {
+            border-color: GrayText;
+        }
+
+        input[type='checkbox']:checked:disabled::before {
+            background: GrayText;
         }
     }
 `;

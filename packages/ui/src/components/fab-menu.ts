@@ -99,6 +99,31 @@ export class HcmFabMenu extends LitElement {
                 flex: none;
                 gap: 8px;
                 padding-inline: var(--hcm-fab-menu-item-padding, 24px);
+                transition:
+                    opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing)
+                        var(--stagger, 0ms),
+                    transform var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing)
+                        var(--stagger, 0ms);
+            }
+
+            /* M3 Expressive: the items fan out of the FAB, the nearest first. */
+            .item:nth-last-child(2) {
+                --stagger: 30ms;
+            }
+
+            .item:nth-last-child(3) {
+                --stagger: 60ms;
+            }
+
+            .item:nth-last-child(n + 4) {
+                --stagger: 90ms;
+            }
+
+            @starting-style {
+                .item {
+                    opacity: 0;
+                    transform: translateY(16px);
+                }
             }
 
             .fab {
@@ -120,6 +145,10 @@ export class HcmFabMenu extends LitElement {
             @media (prefers-reduced-motion: reduce) {
                 .fab {
                     transition: none;
+                }
+
+                .item {
+                    --stagger: 0ms;
                 }
             }
 

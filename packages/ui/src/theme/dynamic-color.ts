@@ -17,6 +17,10 @@ import {
     type DynamicScheme,
 } from '@material/material-color-utilities';
 
+import { contrastRatio, relativeLuminance } from './contrast.js';
+
+export { contrastRatio, relativeLuminance };
+
 export type ColorTokens = Readonly<Record<string, string>>;
 
 export interface ThemeTokenSet {
@@ -80,23 +84,6 @@ export function themeFromSeed(seed: string, variant: ThemeVariant = 'tonalSpot')
         highContrastLight: tokensForScheme(schemeFor(source, false, HIGH_CONTRAST, variant)),
         highContrastDark: tokensForScheme(schemeFor(source, true, HIGH_CONTRAST, variant)),
     };
-}
-
-function channel(value: number): number {
-    const srgb = value / 255;
-    return srgb <= 0.040_45 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
-}
-
-/** WCAG 2 relative luminance of `#rrggbb`. */
-export function relativeLuminance(hex: string): number {
-    const value = Number.parseInt(hex.slice(1), 16);
-    return 0.2126 * channel((value >> 16) & 0xff) + 0.7152 * channel((value >> 8) & 0xff) + 0.0722 * channel(value & 0xff);
-}
-
-/** WCAG 2 contrast ratio of two `#rrggbb` colours, 1 to 21. */
-export function contrastRatio(a: string, b: string): number {
-    const [light, dark] = [relativeLuminance(a), relativeLuminance(b)].toSorted((x, y) => y - x) as [number, number];
-    return (light + 0.05) / (dark + 0.05);
 }
 
 /** Text roles and the container they sit on, checked by `contrastIssues`. */

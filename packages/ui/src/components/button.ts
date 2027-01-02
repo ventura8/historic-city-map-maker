@@ -3,7 +3,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 
 import { defineHcmIcon } from './icon.js';
 import { defineOnce } from './internal.js';
-import { baseStyles, focusRing, stateLayer, touchTarget, typeStyles } from './styles.js';
+import { baseStyles, cornerMorph, focusRing, stateLayer, touchTarget, typeStyles } from './styles.js';
 
 export const HCM_BUTTON_TAG = 'hcm-button';
 
@@ -46,18 +46,23 @@ export class HcmButton extends LitElement {
                 display: inline-flex;
                 gap: 8px;
                 align-items: center;
+                align-self: flex-start;
                 justify-content: center;
                 box-sizing: border-box;
                 min-width: 48px;
-                height: var(--hcm-control-size, 40px);
+
+                /* A label that wraps grows the button (a 360 px phone's long Romanian label filled a fixed 40 px edge to edge). */
+                min-height: var(--hcm-control-size, 40px);
+                padding-block: 6px;
                 padding-inline: 16px;
                 margin: 0;
                 border: none;
-                border-radius: var(--md-sys-shape-corner-full);
+                border-radius: calc(var(--hcm-control-size, 40px) / 2);
                 background: var(--md-sys-color-primary);
                 color: var(--md-sys-color-on-primary);
                 overflow: visible;
-                transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial-easing);
+
+                ${cornerMorph}
 
                 --hcm-icon-size: 20px;
             }
