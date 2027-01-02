@@ -88,7 +88,7 @@ def current_web() -> dict[str, Answer]:
         f"{HUB}/docker/repositories/dockerfile/tags?page_size=100": hub_tags("1.27.1", "1.27.1-labs", "1", "latest"),
         GDAL_TOKEN: json_response({"token": "anonymous"}),
         GDAL_TAGS: json_response(
-            {"name": "osgeo/gdal", "tags": ["ubuntu-small-3.13.3", "ubuntu-small-3.13.3-arm64", "alpine-small-3.14.0"]}
+            {"name": "osgeo/gdal", "tags": ["ubuntu-small-3.13.4", "ubuntu-small-3.13.4-arm64", "alpine-small-3.14.0"]}
         ),
         SCANNER_TAGS: hub_tags("latest", "12.2.0.4256_8.1.0", "12.2", "12.1.0.3233_8.0.1"),
         CHECKOUT_REFS: refs("v6.0.0", "v7.0.1", "v7", "v8.0.0-beta"),
@@ -120,7 +120,7 @@ def make_repo(root: Path) -> Path:
         "# node:24-bookworm-slim (Node 24)",
         f"FROM node@sha256:{DIGEST} AS node",
         "# a comment that names no image",
-        "# ghcr.io/osgeo/gdal:ubuntu-small-3.13.3 (GDAL)",
+        "# ghcr.io/osgeo/gdal:ubuntu-small-3.13.4 (GDAL)",
         f"FROM ghcr.io/osgeo/gdal@sha256:{DIGEST} AS quality",
     ]
     write(root, "docker/Dockerfile.quality", "\n".join(dockerfile))
@@ -181,7 +181,7 @@ def test_bad_path_pins_behind_are_listed_and_exit_1(repo: Path, log: pytest.LogC
     eslint = {"eslint": [{"current": "10.12.0", "latest": "10.13.0", "dependent": "root"}, {"latest": "10.13.0", "dependent": "@hcm/b"}]}
     web = {
         **current_web(),
-        GDAL_TAGS: json_response({"tags": ["ubuntu-small-3.13.3", "ubuntu-small-3.14.0"]}),
+        GDAL_TAGS: json_response({"tags": ["ubuntu-small-3.13.4", "ubuntu-small-3.14.0"]}),
         CHECKOUT_REFS: refs("v7.0.1", "v7.1.0"),
     }
     run = FakeRun((TYPESCRIPT_OUTDATED, json.dumps(eslint)), {**CURRENT_PIP, "pytest": "9.2.0"})
@@ -190,7 +190,7 @@ def test_bad_path_pins_behind_are_listed_and_exit_1(repo: Path, log: pytest.LogC
     assert [line for line in details(log) if line.startswith("  - ")] == [
         "  - npm eslint 10.12.0 -> 10.13.0 (package.json, packages/b/package.json)",
         "  - pypi pytest 9.1.1 -> 9.2.0 (pipeline/pyproject.toml, scripts/ci/requirements.txt)",
-        "  - docker ghcr.io/osgeo/gdal ubuntu-small-3.13.3 -> ubuntu-small-3.14.0 (docker/Dockerfile.quality)",
+        "  - docker ghcr.io/osgeo/gdal ubuntu-small-3.13.4 -> ubuntu-small-3.14.0 (docker/Dockerfile.quality)",
         "  - actions actions/checkout v7.0.1 -> v7.1.0 (.github/workflows/ci.yml)",
     ]
     assert log.messages[-1] == "[deps] 4 of 14 pins are behind their latest stable release or held without need"
@@ -214,7 +214,7 @@ def test_happy_path_unreachable_docker_registry_is_only_a_warning(repo: Path, lo
 
     assert run_gate(repo, FakeRun((TYPESCRIPT_OUTDATED, "{}"), CURRENT_PIP), web) == 0
     assert "  warning: docker sonarsource/sonar-scanner-cli 12.2.0.4256_8.1.0 not checked: timed out" in details(log)
-    assert "  warning: docker ghcr.io/osgeo/gdal ubuntu-small-3.13.3 not checked: ghcr.io gave no anonymous pull token for osgeo/gdal" in (
+    assert "  warning: docker ghcr.io/osgeo/gdal ubuntu-small-3.13.4 not checked: ghcr.io gave no anonymous pull token for osgeo/gdal" in (
         details(log)
     )
 
@@ -237,6 +237,26 @@ def test_bad_path_stale_hold_fails(
 
     assert run_gate(repo, FakeRun((TYPESCRIPT_OUTDATED, "{}"), CURRENT_PIP), current_web()) == deps.EXIT_BEHIND
     assert message in details(log)
+
+
+def test_happy_path_a_hold_covers_only_the_pin_at_its_version(
+    repo: Path, log: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write(repo, "pipeline/requirements-poetry.txt", "poetry==2.5.1\nruff==0.16.0")
+    monkeypatch.setattr(deps, "HELD", {**HOLDS, "pypi:ruff": Held("0.16.0", "poetry wants it")})
+
+    assert run_gate(repo, FakeRun((TYPESCRIPT_OUTDATED, "{}"), CURRENT_PIP), current_web()) == 0
+    assert "  held: pypi ruff 0.16.0 (latest 0.17.0): poetry wants it" in details(log)
+
+
+def test_bad_path_the_other_pin_of_a_held_package_is_still_behind(
+    repo: Path, log: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write(repo, "pipeline/requirements-poetry.txt", "poetry==2.5.1\nruff==0.16.0")
+    monkeypatch.setattr(deps, "HELD", {**HOLDS, "pypi:ruff": Held("0.16.0", "poetry wants it")})
+
+    assert run_gate(repo, FakeRun((TYPESCRIPT_OUTDATED, "{}"), {**CURRENT_PIP, "ruff": "0.18.0"}), current_web()) == deps.EXIT_BEHIND
+    assert "  - pypi ruff 0.17.0 -> 0.18.0 (scripts/ci/requirements.txt)" in details(log)
 
 
 # --- pin files ----------------------------------------------------------------------------------------
@@ -275,10 +295,10 @@ def test_happy_path_pins_are_merged_per_version_with_their_files(repo: Path) -> 
 
 def test_happy_path_real_repository_pins_match_every_hold() -> None:
     pins = deps.collect_pins(ROOT)
-    versions = {pin.key: pin.version for group in pins.values() for pin in group}
+    versions = {(pin.key, pin.version) for group in pins.values() for pin in group}
 
     assert all(pins.values())
-    assert {key: versions.get(key) for key in deps.HELD} == {key: hold.version for key, hold in deps.HELD.items()}
+    assert [key for key, hold in deps.HELD.items() if (key, hold.version) not in versions] == []
 
 
 # --- registries ---------------------------------------------------------------------------------------
