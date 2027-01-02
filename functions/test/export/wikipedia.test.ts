@@ -137,6 +137,8 @@ describe('export.build and the Wikipedia overlay', () => {
         expect(cityOf(files).wikipedia).toBeUndefined();
         expect(cityOf(files).poiCategories?.map((category) => category.id)).toEqual(['biserici']);
         expect(files['README.md']).toContain('the Wikipedia articles are not included: their file could not be read.');
+        // Refresh now only asks for a build: the file is back once that build ends, so an export at once would miss it again.
+        expect(files['README.md']).toContain('Refresh now, wait a few minutes until the map is rebuilt, then export again;');
         expect(files['RIGHTS.md']).not.toContain('Wikipedia');
         expect((await readExport(world, EXPORT))?.counts?.wikipedia).toBe(0);
         expect(world.recording.records).toContainEqual(

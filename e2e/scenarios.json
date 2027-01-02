@@ -12767,7 +12767,7 @@
             "area": "admin",
             "path": "bad",
             "title": "Wikipedia articles that cannot be read are left out, and the owner is told",
-            "asserts": "wikipedia.json missing, invalid or the bucket not answering -> the export is still ready, without the overlay's files, category and reference; README.md and the card say the articles are missing, why and what to do, with a link to Settings, Wikipedia; counts.wikipedia 0; the log carries the reason",
+            "asserts": "wikipedia.json missing, invalid or the bucket not answering -> the export is still ready, without the overlay's files, category and reference; README.md and the card say the articles are missing, why and what to do (Refresh now, wait a few minutes, export again), with a link to Settings, Wikipedia; counts.wikipedia 0; the log carries the reason",
             "tier": "e2e-admin",
             "status": "exists",
             "notes": "Milestone M31 (docs/research/M31-wikipedia.md §6). Test: e2e/admin/specs/export/export.spec.ts, functions/test/export/wikipedia.test.ts, packages/ui/test/admin/export/export-card.test.ts."

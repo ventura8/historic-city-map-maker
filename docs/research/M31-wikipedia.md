@@ -92,6 +92,6 @@ kept the overlay's category and reference: the copy showed a switch that could o
   own, shown on the article's page.
 - The copy is of its day: it is not refreshed.
 - A file that is missing, invalid or not answered never fails the export: the category and the reference are left out, the
-  README and the card say so with the way to fix it, `counts.wikipedia` is 0 and the log has the `reason`.
+  README and the card say so with the way to fix it (Refresh now, a few minutes for the build that writes the file, a new export), `counts.wikipedia` is 0 and the log has the `reason`.
   `counts.wikipedia` is absent on a map without the overlay. An admin from before this addition refuses a record that has
   it (the unknown key), so the admin goes live with or before the functions, as with every addition.

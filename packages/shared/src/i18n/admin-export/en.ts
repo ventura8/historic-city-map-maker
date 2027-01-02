@@ -22,7 +22,7 @@ export const en: Readonly<Record<AdminExportKey, string>> = {
     'adminContent.export.restricted.other': '{count} photos are licensed for this map only: RIGHTS.md names them.',
     'adminContent.export.wikipedia': 'Wikipedia articles: {count}, with their credit and links.',
     'adminContent.export.wikipediaMissing': 'The archive has no Wikipedia articles: they could not be read.',
-    'adminContent.export.wikipediaFix': 'In their settings press Refresh now, then export again.',
+    'adminContent.export.wikipediaFix': 'In their settings press Refresh now, wait a few minutes, then export again.',
     'adminContent.export.wikipediaOpen': 'Open the Wikipedia settings',
     'adminContent.export.failed': 'The export failed: {reason}',
     'adminContent.export.expired': 'The export has expired and was deleted.',

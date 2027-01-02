@@ -26,7 +26,7 @@ export const fr: Readonly<Partial<Record<AdminExportKey, string>>> = {
         '{count} photos sont réservées à cette carte : leur licence est précisée dans le fichier RIGHTS.md.',
     'adminContent.export.wikipedia': 'Articles Wikipédia : {count}, avec leur source et leurs liens.',
     'adminContent.export.wikipediaMissing': 'L’archive n’a pas les articles Wikipédia : lecture impossible.',
-    'adminContent.export.wikipediaFix': 'Actualisez-les dans leurs réglages, puis réexportez.',
+    'adminContent.export.wikipediaFix': 'Actualisez-les dans leurs réglages, attendez quelques minutes, puis réexportez.',
     'adminContent.export.wikipediaOpen': 'Ouvrir les réglages Wikipédia',
     'adminContent.export.failed': 'L’exportation a échoué : {reason}',
     'adminContent.export.expired': "L'export a expiré et a été supprimé.",

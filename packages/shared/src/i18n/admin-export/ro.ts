@@ -23,7 +23,7 @@ export const ro = {
     'adminContent.export.restricted.other': '{count} de fotografii au permisiune doar pentru această hartă: RIGHTS.md le numește.',
     'adminContent.export.wikipedia': 'Articole Wikipedia: {count}, cu sursa și linkurile lor.',
     'adminContent.export.wikipediaMissing': 'Arhiva nu are articolele Wikipedia: nu au putut fi citite.',
-    'adminContent.export.wikipediaFix': 'În setările lor apasă „Actualizează acum”, apoi exportă din nou.',
+    'adminContent.export.wikipediaFix': 'În setările lor apasă „Actualizează acum”, așteaptă câteva minute, apoi exportă din nou.',
     'adminContent.export.wikipediaOpen': 'Deschide setările Wikipedia',
     'adminContent.export.failed': 'Exportul nu a reușit: {reason}',
     'adminContent.export.expired': 'Exportul a expirat și a fost șters.',

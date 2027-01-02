@@ -42,7 +42,7 @@ function wikipediaLines(wikipedia: ExportedWikipedia | undefined): string[] {
     return wikipedia === null
         ? [
               '- the Wikipedia articles are not included: their file could not be read. In the admin, open Settings → Wikipedia, press',
-              '  Refresh now, then export again;',
+              '  Refresh now, wait a few minutes until the map is rebuilt, then export again;',
           ]
         : [
               '- `wikipedia.json` and `wikipedia/`: the Wikipedia articles of the map and their pictures, as they were on the day of the',

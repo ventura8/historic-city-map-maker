@@ -252,6 +252,9 @@ describe('the export card and the Wikipedia articles', () => {
         expect(line.textContent).toContain(translateAdminContent('en', 'adminContent.export.wikipediaMissing'));
         expect(line.textContent).toContain(translateAdminContent('en', 'adminContent.export.wikipediaFix'));
         expect(deep(line, 'a').getAttribute('href')).toBe('#/settings/wikipedia');
+        // Refresh now only asks for a build, so the fix has the owner wait for it before the next export.
+        expect(line.textContent).toContain('press Refresh now, wait a few minutes, then export again.');
+        expect(translateAdminContent('ro', 'adminContent.export.wikipediaFix')).toContain('așteaptă câteva minute');
         expect(buttons(root)).toEqual(['Download', 'Export']);
         expect(await axeViolations(root)).toEqual([]);
     });
