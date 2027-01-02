@@ -5989,3 +5989,9 @@ closer in than the target.
 Four place plans were cut along the building or the park before the upload, to cover less of the map: the legend of 164 pavilions, the architect's and the
 owner's names, the scale and the survey's note were lost (the owner, 2027-01-02). Keep the whole sheet: cut only what is not the paper (the table under it,
 the photo's edge). A visitor hides a layer or lowers its opacity to see the map under the margin. Before a crop, list the words outside the cut.
+
+### 991. An inherited `overflow-wrap: anywhere` cut button labels inside a word
+
+A place's Media buttons read "Hăr / ți" and "Aerie / ne" (live, 2027-01-02): the panel sets `overflow-wrap: anywhere`, which is inherited through the
+shadow root and makes `min-content` one letter wide, so the segmented button never overflowed and never stacked. A kit component whose layout measures
+its words resets `overflow-wrap` and `word-break` on its labels. The place panel also gives its segments 8 px of padding, so four fit in 356 px.

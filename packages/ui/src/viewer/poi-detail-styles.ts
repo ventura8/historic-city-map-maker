@@ -104,7 +104,10 @@ export const poiDetailStyles = css`
         border-radius: var(--md-sys-shape-corner-large);
     }
 
+    /* Four kinds (maps, aerial, exterior, interior) fit side by side in the 356 px side sheet. */
     .kinds {
+        --hcm-segment-padding: 8px;
+
         margin: 0 0 8px;
     }
 

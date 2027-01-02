@@ -313,6 +313,29 @@ describe('<hcm-segmented-button> too wide for its container', () => {
         expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth + 1);
     });
 
+    it('badPath_aPanelThatBreaksWordsAnywhere_neverCutsALabelInsideAWord', async () => {
+        const options: readonly SegmentOption[] = ['Hărți', 'Aeriene', 'Exterioare', 'Interioare'].map((label) => ({
+            value: label,
+            label,
+        }));
+        const wrapper = await fixture<HTMLElement>(
+            html`<div style="inline-size: 356px; overflow-wrap: anywhere; --hcm-segment-padding: 8px">
+                <hcm-segmented-button .options=${options} value="Hărți" label="Imagini și hărți"></hcm-segmented-button>
+            </div>`,
+        );
+        const element = wrapper.querySelector('hcm-segmented-button');
+        await element?.updateComplete;
+        await document.fonts.ready;
+
+        const labels = element === null ? [] : radios(element).map((radio) => radio.querySelector('span')?.getBoundingClientRect().height);
+        expect(labels).toEqual([20, 20, 20, 20]);
+        expect(element?.stacked).toBe(false);
+        wrapper.style.inlineSize = '200px';
+        await vi.waitFor(() => {
+            expect(element?.stacked).toBe(true);
+        });
+    });
+
     it('happyPath_newLabelsAreMeasuredSideBySideAgain_andARemovedGroupStopsWatching', async () => {
         const { element } = await inBox(200);
         await vi.waitFor(() => {

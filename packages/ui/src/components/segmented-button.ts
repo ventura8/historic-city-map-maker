@@ -90,7 +90,7 @@ export class HcmSegmentedButton extends LitElement {
                 box-sizing: border-box;
                 min-width: min-content;
                 min-height: var(--hcm-control-size, 40px);
-                padding-inline: 12px;
+                padding-inline: var(--hcm-segment-padding, 12px);
                 padding-block: 6px;
                 text-align: center;
                 margin: 0;
@@ -110,7 +110,11 @@ export class HcmSegmentedButton extends LitElement {
              * two-letter label ("Nu") made a 46 px segment whose 48 px ring stuck out of a narrow container.
              */
             button > span {
-                min-inline-size: 24px;
+                min-inline-size: calc(48px - 2 * var(--hcm-segment-padding, 12px));
+
+                /* A panel's own overflow-wrap (anywhere) is inherited and cut "Hărți" into "Hăr / ți" instead of stacking. */
+                overflow-wrap: normal;
+                word-break: normal;
             }
 
             /* One segment per row: the host takes the whole line, so its width says when they fit side by side again. */
