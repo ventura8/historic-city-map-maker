@@ -98,9 +98,10 @@ describe('<hcm-imagery-page>: SPOT', () => {
     ] as const)('badPath_aVersionThatFailedWith_%s_has_%i_linkToTheKeyBox @S-A244-BAD-KEY-REFUSED', async (key, links) => {
         const error = { notice: { key }, message: 'HTTP 403' };
         const failed = jobView({ status: 'failed', finished: true, retryable: true, error });
+        const detail = { kind: 'version' as const, id: 'job-1966' };
         const page = versionPage({}, versionView({ state: 'failed', error: { key } }), failed);
 
-        const { element } = await imageryPage(imageryState({ sources: ON, version: page }), { params: ['version', 'job-1966'] });
+        const { element } = await imageryPage(imageryState({ sources: ON, detail, version: page }));
 
         expect(deepAll(element, '[data-version] a[href="#/setup/sources"]')).toHaveLength(links);
     });

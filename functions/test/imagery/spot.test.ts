@@ -77,7 +77,7 @@ async function importWorld(key: string | null = KEY): Promise<ImageryWorld> {
 
 /** The job as the pipeline, or a run that died, left it. */
 async function put(world: ImageryWorld, jobId: string, changes: Partial<JobDoc>): Promise<void> {
-    await seedJob(world, jobId, { ...(await readJob(world, jobId))!, ...changes });
+    await seedJob(world, jobId, { ...(await readJob(world, jobId)), ...changes } as JobDoc);
 }
 
 function importScene(world: ImageryWorld) {
@@ -194,7 +194,7 @@ describe('SPOT: the import', () => {
             await runImageryTick(world.deps);
         }
 
-        expect(world.jobs.runs).toHaveLength(JOB_MAX_ATTEMPTS * 3 + 1);
+        expect(world.jobs.runs.filter((run) => run.env['JOB_ID'] === jobId)).toHaveLength(JOB_MAX_ATTEMPTS * 3 + 1);
     });
 
     it('badPath_aRunThatIsLostStillUsesItsAttempt @S-P36-BAD-TAPE-LONG', async () => {
