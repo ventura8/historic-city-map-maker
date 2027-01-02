@@ -1,4 +1,5 @@
 // The photos page's texts: everything from the catalogues, data shown as text.
+import { UPLOADS_PER_DAY } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -34,6 +35,23 @@ describe('the photos texts', () => {
             'Ro',
         ]);
     });
+
+    it.each(['ro', 'en'] as const)('badPath_theDailyLimitSaysTheNumberAndWhenItStartsAgain in %s @S-A90-BAD-DAILY-LIMIT', (locale) => {
+        const midnight = new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(new Date().setUTCHours(24, 0, 0, 0));
+        const text = messageText(locale, 'apiError.photo.dailyLimit');
+        expect(text).toContain(` ${String(UPLOADS_PER_DAY)} `);
+        expect(text).toContain(midnight);
+        expect(text).not.toMatch(/[{}]/);
+    });
+
+    it.each(['ro', 'en'] as const)(
+        'badPath_theStoredDailyLimitStaysTrueOnLaterDaysAndForEveryReader in %s @S-A90-BAD-DAILY-LIMIT',
+        (locale) => {
+            const text = messageText(locale, 'apiError.photo.dailyLimit');
+            expect(text).toMatch(locale === 'ro' ? /Reîncepe zilnic la \d/ : /restarts daily at \d/);
+            expect(text).not.toMatch(/\b(today|tomorrow|you|azi|astăzi|mâine|ai)\b/i);
+        },
+    );
 
     it('happyPath_messagesFromEitherCatalogue', () => {
         expect(messageText('en', 'apiError.photo.duplicate')).toBe('This photo has already been uploaded.');

@@ -42,6 +42,10 @@ export const MAX_REVIEW_NOTE = 500;
 
 /** Suggestions one account may send one city in a day (M13 §4). */
 export const SUGGESTIONS_PER_DAY = 20;
+/** Photo files one uploader may send one city in a day, UTC (M13 §2): `photos.onUpload` counts them, whatever the page does. */
+export const UPLOADS_PER_DAY = 50;
+/** The files of a refused photo, and held pictures no photo names, are deleted after this many days (M13 §2). */
+export const REJECTED_KEEP_DAYS = 30;
 /** A refused account may ask for a role again after this many days. */
 export const ROLE_REQUEST_RETRY_DAYS = 30;
 /** Repeat suggestions group within this grid (about 110 m north to south) and these degrees of direction. */
@@ -169,11 +173,13 @@ export const suggestionDocSchema = z.strictObject({
     ...stamp,
 });
 
-/** `cities/{city}/contributors/{uid}`: today's count and the block; no client reads or writes the counter. */
+/** `cities/{city}/contributors/{uid}`: today's counts (suggestions, an uploader's photo files) and the block; no client reads or writes the counter. */
 export const contributorDocSchema = z.strictObject({
     /** The day `count` is about (the server's clock). */
     day: isoDateSchema,
     count: z.number().int().min(0),
+    /** The photo files `photos.onUpload` took from an uploader on `day` (absent: none yet). */
+    uploads: z.strictObject({ day: isoDateSchema, count: z.number().int().min(0) }).optional(),
     blocked: z.boolean().optional(),
     blockedBy: uidSchema.optional(),
     blockedAt: timestampSchema.optional(),

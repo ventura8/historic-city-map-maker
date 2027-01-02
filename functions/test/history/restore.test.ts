@@ -19,9 +19,11 @@ import { describe, expect, it } from 'vitest';
 import { cancelLayerDeletes, requireLayerTiles, waitingLayerDeletes } from '../../src/history/restore.js';
 import { revertFunction } from '../../src/history/revert.js';
 import { layerDeleteFunction } from '../../src/layers/delete.js';
+import { processPhotoUpload } from '../../src/photos/upload.js';
 import { failureOf } from '../admin/world.js';
 import { adminCall, contentDeps, publicUrl, type ContentDeps } from '../publish/fakes.js';
 import { CITY as LAYER_CITY, layer, seedJob, seedLayer } from '../layers/world.js';
+import { jpeg } from '../photos/images.js';
 import { CITY as PHOTO_CITY, seedPhoto } from '../photos/world.js';
 
 const NOW = '2026-10-17T08:30:00.000Z';
@@ -128,9 +130,70 @@ describe('history.revert of a deleted layer', () => {
     });
 });
 
+const PHOTO: AuditedDocument = { entity: 'photo', cityId: PHOTO_CITY, entityId: 'p1' };
+const ORIGINAL = STORAGE_PATHS.photoOriginal(PHOTO_CITY, 'p1', SHA, 'image/jpeg');
+
+describe('history.revert of a photo deleted while it waited for review', () => {
+    const HELD = {
+        web: STORAGE_PATHS.reviewHeld(PHOTO_CITY, 'p1', SHA, 'web'),
+        thumb: STORAGE_PATHS.reviewHeld(PHOTO_CITY, 'p1', SHA, 'thumb'),
+    };
+
+    /** A photo deleted while it waited for review, with its original and the held pictures `kept`. */
+    async function deletedWaiting(deps: ContentDeps, kept: readonly string[]): Promise<void> {
+        await seedPhoto(deps, 'p1', {
+            processing: 'done',
+            published: false,
+            reviewStatus: 'pending',
+            heldImage: { ...HELD, sha256: SHA, w: 2048, h: 1365 },
+            original: { path: ORIGINAL, contentType: 'image/jpeg', bytes: 3, sha256: SHA },
+        });
+        const previous = await deps.documents.get(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'), photoDocSchema);
+        await deps.documents.delete(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'));
+        await deletionEntry(deps, PHOTO, { ...(previous ?? {}) });
+        const bytes = await jpeg(40, 30);
+        for (const path of [ORIGINAL, ...kept]) {
+            deps.blobs.put('private', path, bytes);
+        }
+    }
+
+    it.each([
+        ['both held pictures', []],
+        ['one held picture', [HELD.web]],
+    ])('badPath_aWaitingPhotoRestoredWithout %s is processed again @S-A23-BAD-RESTORE-HELD-SWEPT', async (_gone, kept) => {
+        const deps = contentDeps(NOW);
+        await deletedWaiting(deps, kept);
+
+        await revert(deps, PHOTO);
+
+        expect(await deps.documents.get(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'), photoDocSchema)).toMatchObject({
+            reviewStatus: 'pending',
+            processing: 'pending',
+            published: false,
+        });
+        const [name = ''] = deps.blobs.paths('private', 'uploads/');
+        expect(name).toMatch(/^uploads\/photos\/bucuresti\/u-admin\/p1\/reprocess-\d+\.jpg$/);
+
+        // What `photos.onUpload` does with it: the reviewer has both pictures again, still private.
+        await expect(processPhotoUpload(deps, { name, size: 3, metadata: {} })).resolves.toBe('done');
+        const again = await deps.documents.get(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'), photoDocSchema);
+        expect(again).toMatchObject({ reviewStatus: 'pending', processing: 'done' });
+        expect(deps.blobs.paths('private')).toEqual(expect.arrayContaining([again?.heldImage?.web, again?.heldImage?.thumb]));
+        expect(deps.blobs.paths('public')).toEqual([]);
+    });
+
+    it('happyPath_aWaitingPhotoWhoseHeldPicturesRemainComesBackAsItWas', async () => {
+        const deps = contentDeps(NOW);
+        await deletedWaiting(deps, [HELD.web, HELD.thumb]);
+
+        await revert(deps, PHOTO);
+
+        expect((await deps.documents.get(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'), photoDocSchema))?.processing).toBe('done');
+        expect(deps.blobs.paths('private', 'uploads/')).toEqual([]);
+    });
+});
+
 describe('history.revert of a deleted photo', () => {
-    const audited: AuditedDocument = { entity: 'photo', cityId: PHOTO_CITY, entityId: 'p1' };
-    const ORIGINAL = STORAGE_PATHS.photoOriginal(PHOTO_CITY, 'p1', SHA, 'image/jpeg');
     const WEB = STORAGE_PATHS.photoDerivative(PHOTO_CITY, 'p1', SHA, 'web');
 
     async function deletedPhoto(deps: ContentDeps, keepOriginal = true, web = publicUrl(WEB)): Promise<void> {
@@ -148,7 +211,7 @@ describe('history.revert of a deleted photo', () => {
         await seedPhoto(deps, 'p1', processed);
         const previous = await deps.documents.get(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'), photoDocSchema);
         await deps.documents.delete(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'));
-        await deletionEntry(deps, audited, { ...(previous ?? {}) });
+        await deletionEntry(deps, PHOTO, { ...(previous ?? {}) });
         if (keepOriginal) {
             deps.blobs.put('private', ORIGINAL, new Uint8Array([1, 2, 3]), { contentType: 'image/jpeg' });
         }
@@ -158,7 +221,7 @@ describe('history.revert of a deleted photo', () => {
         const deps = contentDeps(NOW);
         await deletedPhoto(deps);
 
-        await revert(deps, audited);
+        await revert(deps, PHOTO);
 
         expect((await deps.documents.get(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'), photoDocSchema))?.processing).toBe('pending');
         expect(deps.blobs.paths('private', 'uploads/')).toEqual([
@@ -171,7 +234,7 @@ describe('history.revert of a deleted photo', () => {
         const deps = contentDeps(NOW);
         await deletedPhoto(deps, false);
 
-        await revert(deps, audited);
+        await revert(deps, PHOTO);
 
         expect((await deps.documents.get(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'), photoDocSchema))?.processing).toBe('pending');
         expect(deps.blobs.paths('private', 'uploads/')).toEqual([]);
@@ -183,7 +246,7 @@ describe('history.revert of a deleted photo', () => {
         await deletedPhoto(deps);
         deps.blobs.put('public', WEB, new Uint8Array([4]), { contentType: 'image/webp' });
 
-        await revert(deps, audited);
+        await revert(deps, PHOTO);
 
         expect((await deps.documents.get(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'), photoDocSchema))?.processing).toBe('done');
         expect(deps.blobs.paths('private', 'uploads/')).toEqual([]);
@@ -195,7 +258,7 @@ describe('history.revert of a deleted photo', () => {
         await deletedPhoto(deps, true, publicUrl(web));
         deps.blobs.put('public', web, new Uint8Array([4]), { contentType: 'image/webp' });
 
-        await revert(deps, audited);
+        await revert(deps, PHOTO);
 
         expect((await deps.documents.get(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'), photoDocSchema))?.processing).toBe('done');
         expect(deps.blobs.paths('private', 'uploads/')).toEqual([]);
@@ -205,7 +268,7 @@ describe('history.revert of a deleted photo', () => {
         const deps = contentDeps(NOW);
         await deletedPhoto(deps, true, 'https://example.org/web.webp');
 
-        await revert(deps, audited);
+        await revert(deps, PHOTO);
 
         expect((await deps.documents.get(FIRESTORE_PATHS.photo(PHOTO_CITY, 'p1'), photoDocSchema))?.processing).toBe('done');
         expect(deps.blobs.paths('private', 'uploads/')).toEqual([]);

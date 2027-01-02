@@ -3,6 +3,7 @@ import { expect, type BrowserContext, type Page, type Route } from '@playwright/
 
 import { IMAGERY_STATES } from '../admin/specs/imagery/states.js';
 import { ADMIN_SECTION_STATES } from './admin-sections.js';
+import { ADMIN_SETTINGS_STATES } from './admin-settings-states.js';
 import { COMPARE_STATES, openComparing } from './compare-states.js';
 import { LAYER_SECTIONS_STATES } from './layer-sections-states.js';
 import { UNPLACED_JOURNEY, unplacedStates } from './unplaced-states.js';
@@ -668,23 +669,7 @@ const ADMIN_STATES = {
     'layers.delete-confirm': { title: 'Layers: "Delete the layer?" (a dialog)', visit: 'tour/admin-layers.tour.ts' },
     // [end layers]
     // [section settings] owner: layers-settings
-    'settings.sections': { title: 'Settings: the sections, none open', visit: 'tour/admin-settings.tour.ts' },
-    'settings.area': { title: "Settings: the city's bounds and start view, the map with the bounds", visit: 'tour/admin-settings.tour.ts' },
-    'settings.area-drawing': {
-        title: 'Settings: the area drawn on the map, its first corner clicked',
-        visit: 'tour/admin-settings.tour.ts',
-    },
-    'settings.area-invalid': { title: 'Settings: bounds of no width, Save off', visit: 'tour/admin-settings.tour.ts' },
-    'settings.area-refused': { title: 'Settings: bounds refused, what they leave out', visit: 'tour/admin-settings.tour.ts' },
-    'settings.texts-link-refused': { title: 'Settings: a non-https link in About', visit: 'tour/admin-settings.tour.ts' },
-    'settings.theme': { title: 'Settings: seed colour, presets, basemap', visit: 'tour/admin-settings.tour.ts' },
-    'settings.theme-preview': { title: 'Settings: a seed colour previewed', visit: 'tour/admin-settings.tour.ts' },
-    'settings.categories': { title: 'Settings: the place categories', visit: 'tour/admin-settings.tour.ts' },
-    'settings.category-editor': { title: 'Settings: a category, its icon not bundled', visit: 'tour/admin-settings.tour.ts' },
-    'settings.category-low-contrast': { title: 'Settings: an unreadable colour, a tone offered', visit: 'tour/admin-settings.tour.ts' },
-    'settings.category-delete-move': { title: 'Settings: delete a category in use (a dialog)', visit: 'tour/admin-settings.tour.ts' },
-    'settings.categories-limit': { title: 'Settings: fifty categories, Add off', visit: 'tour/admin-settings.tour.ts' },
-    'settings.overlays': { title: 'Settings: the default opacities', visit: 'tour/admin-settings.tour.ts' },
+    ...ADMIN_SETTINGS_STATES,
     // [end settings]
     // [section ops] owner: ops-screens (admins, history, jobs, crash reports)
     ...OPS_STATES,

@@ -75,6 +75,31 @@ Storage rule only saw the status when the upload began:
 A refused upload answers `apiError.review.alreadyDecided` through the usual record: `replacement` on a photo that has an image,
 `processing: 'failed'` on one that has none. A decision made while the upload runs wins: the held result never overwrites it.
 
+### The daily limit of an uploader
+
+`UPLOADS_PER_DAY` (50) photo files per account, per city and per UTC day. `photos.onUpload` counts them in the transaction that
+claims the upload, on `contributors/{uid}.uploads`, which no client writes: another browser, a deleted photo or a hand-made request
+changes nothing. A file counts once however often its event comes, a replacement counts too, a reviewer's file never does. Over the
+limit the file is deleted and the photo says `apiError.photo.dailyLimit` (in `replacement` when it already has a picture, held or
+public, so a waiting photo stays reviewable). The page adds the number and the hour the count restarts on the reader's clock, and
+names the owner as who can help. The refusal stays on the photo, where the sender reads it on later days and the reviewers read it too, so
+the text speaks of a count that restarts daily, never of "today" or "you". The limit is on files: an uploader's places and stories have none.
+
+### What is kept, and for how long
+
+- Refusing deletes the held pictures at once (`review.decide`). The original stays `REJECTED_KEEP_DAYS` (30) after `reviewedAt`, then
+  `ops.tick`'s `rejected` step deletes it, once a day with the nightly work, at most 500 files a city a night.
+- The same step deletes held pictures of that age that no photo names: their photo was deleted, or its file replaced.
+- **Kept whenever in doubt**: a photo that is not refused, or is published or has a public picture or a version; one a place or a story
+  lists; a file any other photo names; every original of a city with a photo, a place or a story that cannot be read; the held pictures of a
+  photo that cannot be read; a held picture of unknown age.
+- The photo's document stays, so the uploader still reads the answer and the same file is still recognised as a duplicate. Each run
+  logs the city, the counts and the photo ids.
+- The original of a photo its uploader deleted stays, as any deleted photo's does: bringing it back from its history needs it. A waiting
+  photo brought back after its held pictures went is processed again from that original and held for the reviewer (`history/restore.ts`).
+- A file that cannot be deleted is logged and tried again the next night; a city that fails is logged, the next cities still run, and
+  the tick records the step as failed.
+
 ## 3. Asking for a role
 
 `#/contribute/<city>` is a page of the admin app, reached by the small Contribute link of the public map (`manifest.contributeUrl`,
@@ -203,7 +228,7 @@ account with no city at all, as before), so a moderator is not told about imager
 | Moderator reverts a city's settings | `history.revert` limits a moderator to `photo` and `poi` |
 | Moderator or uploader reads Setup or budgets | `setup`, `usage`, `ops` need `isStaff()`; `admin`-access callables too |
 | Stranger writes a suggestion directly | No client write rule at all; the callable checks the account, the block and the limit |
-| Flooding | Daily limit per account per city; grouping keeps one document per proposal; lists in a document are capped |
+| Flooding | Daily limits per account per city, for suggestions and for an uploader's photo files; grouping keeps one document per proposal; lists in a document are capped |
 | Script in a reason or a credit | Plain text only, rendered with Lit's text bindings; a source link must be https |
 | Repeat after refusal | A decided group stays decided |
 | Revoked member keeps a token | The rules and `requireAccess` read `admins/{uid}` on every request |
@@ -217,12 +242,11 @@ account with no city at all, as before), so a moderator is not told about imager
   The menu's carries the map's language and the city's name, for the signed-out welcome (§3).
 - The gallery shows the same author, licence, rights holder and credit lines as a photo's sheet, and a place's sheet its credit.
 - An uploader's place picker asks for their own photos, and their delete offers no Undo: bringing an item back reads its history.
+- The title suggestions and translation drafts (`assist.*`, `cityEditor`) are offered to an owner or an editor only: a moderator's or an
+  uploader's photo and place editors have no such buttons, and a pin they set asks the server for nothing.
 - Left for a later change, none of it a way around the rules:
-  - held pictures of a pending photo its uploader deleted stay in the private bucket until a sweep is added;
-  - the editors' AI assists are still offered to a moderator or an uploader, whose call is refused (`cityEditor`) with its message;
-  - a pending photo's earlier held pictures stay in the private bucket when its uploader replaces the file, until the same sweep;
   - an uploader's list shows no thumbnail for a pending photo (the Review page does, with the Storage rule);
-  - no daily cap on an uploader's uploads, and the credit field exists on the photo editor only (a place takes `credit` through the rules and the schema, with no field yet).
+  - the credit field exists on the photo editor only (a place takes `credit` through the rules and the schema, with no field yet).
 
 ## 11. The sources an uploader may use (M28, the owner 2026-11-13)
 

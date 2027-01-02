@@ -5880,3 +5880,37 @@ Automatic / Quiet / Full became a radio group, which selects on every arrow key,
 the way to Full put the computer on Quiet, and the focus fell to the page. A group whose choice acts at once is `manual` (arrows move, Enter or Space
 chooses), and a busy control says `aria-disabled` instead of `disabled`, which drops the focus.
 Pin: `packages/ui/test/admin/worker/household-profile.test.ts`, `packages/ui/test/components/segmented-button.test.ts`.
+
+### 972. The exported copy showed a Wikipedia switch that could only fail
+
+The static export copied the manifest with the Wikipedia layer but not `wikipedia.json` or its pictures. `functions/src/export/wikipedia.ts` now carries them, or drops the
+layer and says so on the card and in the README. When the manifest gains a reference to a file beside it, the export copies that file or drops the reference in
+the same change. A fix that starts work in the background (Refresh now) says to wait before the next step.
+Pin: S-A53-HAPPY-WIKIPEDIA, S-A53-BAD-WIKIPEDIA-UNREAD, S-V28-HAPPY-WIKIPEDIA, S-V28-BAD-WIKIPEDIA-LOST.
+
+### 973. A refused replacement made a waiting photo impossible to approve
+
+The failure path looked only at the public `image`, so a photo with its held picture was marked failed. A photo has no picture only when both `image` and
+`heldImage` are missing (`functions/src/photos/upload.ts`). Retry showed the old refusal at once, because the document still carried it: the upload queue
+remembers the `updatedAt` of the refusal it showed.
+
+### 974. A clean-up of held pictures broke a restore from history
+
+A photo deleted while it waited came back pointing at files that were gone. `functions/src/history/restore.ts` checks both held files too and processes the photo
+again from its original. A job that deletes files needs a test of every path that can bring their document back; each file and each city fails on its own, or one
+bad city stops all the later ones every night (`functions/src/ops/rejected.ts`).
+
+### 975. A stored refusal was worded for one reader on one day
+
+The daily-limit text said "you" and "today" and worked out the next midnight when read: the next morning it told the uploader to wait another day. A message kept on
+a document says only what is true for every reader at any time, and its test forbids both words.
+
+### 976. A colour transition on a surface failed the contrast check
+
+When the theme changes, the text has its new colour at once while the fill is still moving. Fade a state layer's opacity, never the surface's own colour; and a
+control on a tinted surface takes that surface's text colour (primary on a tint is 2:1 in high contrast).
+
+### 977. Closing dialogs kept their buttons findable
+
+Dialogs and menus now leave with a motion, so for about 150 ms a page-wide search for Cancel finds two. A test names the page's own region or waits for the motion;
+a checker settles after scrolling, because a menu whose button scrolled away closes a frame later.

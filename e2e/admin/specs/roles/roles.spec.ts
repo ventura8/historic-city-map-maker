@@ -1,12 +1,15 @@
+import { UPLOADS_PER_DAY } from '@hcm/shared';
 import type { Page } from '@playwright/test';
 
 import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
 import { PROJECT_CITY } from '../../support/content.js';
+import { jpegBytes, photoFile } from '../../support/images.js';
+import { photoInput, photosText, servePhotoImages, uploadItem } from '../../support/photos.js';
 import { ADMIN_EXPECTED_CONSOLE_ERRORS, ADMIN_LOCK, adminPath, expect, test } from '../../support/test.js';
 import { PERSONAS } from '../../world.js';
 import { AT, cityText, shellText } from '../cities/world.js';
-import type { EmulatorWorld } from '../../support/emulators.js';
+import { FUNCTIONS_TIMEOUT_MS, type EmulatorWorld } from '../../support/emulators.js';
 
 // One admin test at a time: memberships (`admins/*`) are the project's.
 test.describe.configure({ lock: ADMIN_LOCK });
@@ -338,6 +341,71 @@ test.describe('an uploader', () => {
             await expect(page.getByRole('link', { name: /elses|altcuiva/ })).toHaveCount(0);
             await expect(page.getByRole('link', { name: shellText(lang, 'adminShell.nav.review') })).toHaveCount(0);
             await expectStateSound(page, adminVisit('roles.uploader-photos', lang));
+        },
+    );
+});
+
+test.describe("an uploader near the day's limit", () => {
+    test.use({ persona: 'admin', mapOwner: 'owner', admins: ['admin'] });
+
+    test(
+        'sends the last photo of the day, and is told about the next one',
+        { tag: ['@S-A90-HAPPY-DAILY-COUNT', '@S-A90-BAD-DAILY-LIMIT'] },
+        async ({ page, lang, adminWorld }, testInfo) => {
+            test.setTimeout(180_000);
+            const { emulators, accounts } = adminWorld;
+            const counter = `cities/${PROJECT_CITY}/contributors/${accounts.admin.uid}`;
+            const day = new Date().toISOString().slice(0, 10);
+            await servePhotoImages(page);
+            await seedCity(emulators);
+            await setRole(emulators, accounts.admin.uid, 'uploader');
+            await emulators.setDocument(counter, { day, count: 0, uploads: { day, count: UPLOADS_PER_DAY - 1 }, ...STAMP });
+
+            await page.goto(adminPath(lang, 'photos'));
+            const last = await photoFile(testInfo, 'ultima.jpg', await jpegBytes('#8b5e3c'));
+            await photoInput(page).setInputFiles([last]);
+            const opened = photosText(lang, 'adminContent.photos.upload.open', { name: 'ultima.jpg' });
+            await expect(uploadItem(page, 'ultima.jpg').getByRole('link', { name: opened })).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+            await expect.poll(() => emulators.document(counter)).toMatchObject({ uploads: { day, count: UPLOADS_PER_DAY } });
+
+            const over = await photoFile(testInfo, 'peste.jpg', await jpegBytes('#5e3c8b'));
+            await photoInput(page).setInputFiles([over]);
+            const told = {
+                ro: /Reîncepe zilnic la \d.*; proprietarul poate adăuga/,
+                en: /restarts daily at \d.*; the map's owner can add more/,
+            };
+            await expect(uploadItem(page, 'peste.jpg').getByText(told[lang])).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
+            await expectStateSound(page, adminVisit('roles.uploader-daily-limit', lang));
+        },
+    );
+});
+
+test.describe('a moderator editing a photo', () => {
+    test.use({ persona: 'admin', mapOwner: 'owner', admins: ['admin'] });
+
+    test(
+        'is offered no automatic title or draft; an editor is',
+        { tag: ['@S-A91-BAD-NO-ASSISTS', '@S-A91-HAPPY-EDITOR-ASSISTS'] },
+        async ({ page, lang, adminWorld }) => {
+            const { emulators, accounts } = adminWorld;
+            await servePhotoImages(page);
+            await seedCity(emulators);
+            await setRole(emulators, accounts.admin.uid, 'moderator');
+            await seedPhoto(emulators, 'one', { title: { ro: 'Calea Victoriei' }, location: { lat: 44.43, lng: 26.09 } });
+            await page.goto(adminPath(lang, 'photos/one'));
+            const title = page.getByLabel(photosText(lang, 'adminContent.photos.field.titleRo'));
+            const suggest = page.getByRole('button', { name: photosText(lang, 'adminContent.assist.suggestTitle') });
+            const draft = page.getByRole('button', { name: photosText(lang, 'adminContent.assist.draftToEn') });
+            await expect(title).toHaveValue('Calea Victoriei');
+            await expect(suggest).toHaveCount(0);
+            await expect(draft).toHaveCount(0);
+            await expectStateSound(page, adminVisit('roles.moderator-photo', lang));
+
+            await setRole(emulators, accounts.admin.uid, 'editor');
+            await page.reload();
+            await expect(title).toHaveValue('Calea Victoriei');
+            await expect(suggest).toBeVisible();
+            await expect(draft).toBeVisible();
         },
     );
 });

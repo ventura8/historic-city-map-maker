@@ -171,7 +171,7 @@ describe('<hcm-segmented-button> for a choice that acts at once', () => {
                 <hcm-segmented-button manual .options=${THEMES} value="system" label="Temă"></hcm-segmented-button><button>After</button>
             </div>`,
         );
-        return part(box, 'hcm-segmented-button') as HcmSegmentedButton;
+        return typed(part(box, 'hcm-segmented-button'), HcmSegmentedButton);
     }
 
     function focused(element: HcmSegmentedButton): string | undefined {

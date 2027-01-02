@@ -14,6 +14,7 @@ interface StoredMetadata {
     readonly generation?: string | number | undefined;
     readonly metadata?: Readonly<Record<string, unknown>> | undefined;
     readonly md5Hash?: string | undefined;
+    readonly timeCreated?: string | undefined;
 }
 
 /** HTTP statuses of the Cloud Storage JSON API, as a handler needs to tell them apart (M2-interfaces §4.1). */
@@ -56,13 +57,21 @@ function customMetadataOf(metadata: StoredMetadata): Readonly<Record<string, str
     return Object.fromEntries(Object.entries(custom).flatMap(([key, value]) => (typeof value === 'string' ? [[key, value]] : [])));
 }
 
+/** What Cloud Storage says of an object only sometimes. */
+function optionalMetadata({ md5Hash, timeCreated }: StoredMetadata): Pick<BlobMetadata, 'md5Hash' | 'createdAt'> {
+    return {
+        ...(md5Hash === undefined ? {} : { md5Hash }),
+        ...(timeCreated === undefined ? {} : { createdAt: new Date(timeCreated) }),
+    };
+}
+
 function toBlobMetadata(metadata: StoredMetadata): BlobMetadata {
     return {
         size: Number(metadata.size ?? 0),
         contentType: metadata.contentType ?? 'application/octet-stream',
         generation: String(metadata.generation ?? ''),
         customMetadata: customMetadataOf(metadata),
-        ...(metadata.md5Hash === undefined ? {} : { md5Hash: metadata.md5Hash }),
+        ...optionalMetadata(metadata),
     };
 }
 

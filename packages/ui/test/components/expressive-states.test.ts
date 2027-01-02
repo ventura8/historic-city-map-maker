@@ -10,9 +10,9 @@ import { checkboxStyles } from '../../src/components/checkbox-styles.js';
 import { defineUiKit } from '../../src/components/define.js';
 import type { HcmDialog } from '../../src/components/dialog.js';
 import { defineHcmListFilter } from '../../src/components/list-filter.js';
-import type { HcmMenu } from '../../src/components/menu.js';
+import { HcmMenu } from '../../src/components/menu.js';
 import { radioStyles } from '../../src/components/radio-styles.js';
-import { cleanup, fixture, part, shadowPart } from '../helpers.js';
+import { cleanup, fixture, part, shadowPart, typed } from '../helpers.js';
 
 defineUiKit();
 defineHcmListFilter();
@@ -222,7 +222,7 @@ describe('what opens with a motion', () => {
                 <button>More</button><hcm-menu popover="auto" role="menu"><button role="menuitem">Delete</button></hcm-menu>
             </div>`,
         );
-        const menu = part(box, 'hcm-menu') as HcmMenu;
+        const menu = typed(part(box, 'hcm-menu'), HcmMenu);
         menu.showPopover();
         expect(Number(getComputedStyle(menu).opacity)).toBeLessThan(1);
         await Promise.all(menu.getAnimations().map((animation) => animation.finished));

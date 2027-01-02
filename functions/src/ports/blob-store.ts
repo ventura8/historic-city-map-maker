@@ -8,6 +8,8 @@ export interface BlobMetadata {
     readonly customMetadata: Readonly<Record<string, string>>;
     /** The base64 MD5 Cloud Storage records (`md5Hash`), when it has one (M7: the worker's identity check of a re-upload). */
     readonly md5Hash?: string;
+    /** When Cloud Storage finalized this content (`timeCreated`), when it says so: the sweep of `review-held/` reads its age. */
+    readonly createdAt?: Date;
 }
 
 /** M12: what a copied object carries that its source does not (its source is private and short-lived in the browser's eyes). */

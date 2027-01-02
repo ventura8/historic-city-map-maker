@@ -311,6 +311,13 @@ export const photoStyles = [
             min-block-size: 48px;
         }
 
+        /* The photo's link is a touch target of its own: 48 px tall, as M3 asks. */
+        .upload .actions a {
+            display: inline-flex;
+            align-items: center;
+            min-block-size: 48px;
+        }
+
         .dialog-form {
             display: flex;
             flex-direction: column;

@@ -5,7 +5,8 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type { HcmPoiEditor } from '../../../src/admin/pois/hcm-poi-editor.js';
 import type { PlaceEditorPort, TraceLayerPort } from '../../../src/admin/pois/pois-port.js';
-import type { HcmSlider } from '../../../src/components/slider.js';
+import { HcmSlider } from '../../../src/components/slider.js';
+import { typed } from '../../helpers.js';
 import { cleanup, deep, deepAll, deepText, defineAll, mount } from '../shell/fake-app.js';
 import { area, CATEGORIES, draft, editor, VALUE, type PoisArea } from './fixtures.js';
 
@@ -71,7 +72,7 @@ describe('<hcm-poi-editor>: Traced on map', () => {
         expect((deep(element, '#trace-layer') as HTMLSelectElement).value).toBe('corona-1968');
         expect(options(element)[0]).toBe('Niciuna');
         expect(deepText(element)).toContain('Opacitatea hărții vechi');
-        const slider = deep(element, '#trace-opacity') as HcmSlider;
+        const slider = typed(deep(element, '#trace-opacity'), HcmSlider);
         const handle = deep(slider, '[role=slider]');
         expect(handle.getAttribute('aria-valuetext')).toBe('70 %');
         expect(handle.getAttribute('aria-label')).toBe('Opacitatea hărții vechi');
@@ -106,6 +107,6 @@ describe('<hcm-poi-editor>: Traced on map', () => {
         const { element } = await mounted(traced('plan-1911'), 'en', true);
 
         expect((deep(element, '#trace-layer') as HTMLSelectElement).disabled).toBe(true);
-        expect((deep(element, '#trace-opacity') as HcmSlider).disabled).toBe(true);
+        expect(typed(deep(element, '#trace-opacity'), HcmSlider).disabled).toBe(true);
     });
 });

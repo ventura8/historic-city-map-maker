@@ -7670,3 +7670,20 @@ Images drawn through forms are part of the page. A form's image under 0.1 % of t
 images under 2 % do not set the page's resolution. A page that is one scan gives the scan it draws, not the largest one listed. Images a page draws itself keep
 their old placement (up to half a source pixel off), so pages already taken out stay identical. Open: clips that are not one rectangle (the cover of Miorini 1923
 has black areas because of one).
+
+## 293. Uploaders: 50 files a day, refused files kept 30 days (2027-01-02) — APPLIED, for the owner's review
+
+At most 50 photo files per account, city and UTC day (`UPLOADS_PER_DAY`, `packages/shared/src/schemas/review.ts`), counted by `photos.onUpload`; owners, editors and
+moderators are not counted. A refused photo's original is deleted 30 days after the decision (`REJECTED_KEEP_DAYS`), at most 500 files per city a night; the photo
+document stays. One unreadable photo, place or story stops the deletion for its city. Assist buttons a role may not use are hidden. After the first deploy, the
+first night deletes the originals of photos refused more than 30 days before.
+
+## 294. The static export carries the Wikipedia layer (2027-01-02) — APPLIED
+
+The published `wikipedia.json` and its pictures travel as visitors get them; nothing is asked of Wikipedia. The CC BY-SA 4.0 credit and links stay, and `RIGHTS.md`
+links every article. An unreadable file never fails the export. `counts.wikipedia` is optional in the schema: the admin goes live with or before the functions.
+
+## 295. The start page ships the kit's fonts; the city switcher is a menu (2027-01-02) — APPLIED
+
+`fonts/` on the start page's own origin (`font-src 'self'`), no outside request. The admin's city switcher is an anchored menu, not a dialog. `hcm-segmented-button` gained
+`manual` and `disabled`, `hcm-slider` a `description`. The kit has no button group or split button: no screen uses one.

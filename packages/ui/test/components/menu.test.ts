@@ -92,7 +92,7 @@ describe('native action menu positioning', () => {
         const box = await fixture<HTMLElement>(
             html`<div><button>Open</button><hcm-menu popover="auto" role="menu">${rows}</hcm-menu></div>`,
         );
-        const menu = part(box, 'hcm-menu') as HcmMenu;
+        const menu = typed(part(box, 'hcm-menu'), HcmMenu);
         const toggled = new Promise((resolve) => {
             menu.addEventListener('toggle', resolve, { once: true });
         });

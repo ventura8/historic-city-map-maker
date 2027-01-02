@@ -16,7 +16,7 @@ import type { PhotosServices } from './ports.js';
 export type PhotoAssistIntents = AssistIntents;
 
 export interface PhotoAssistsDeps {
-    readonly services: Pick<PhotosServices, 'callables' | 'store' | 'cityId' | 'clock'>;
+    readonly services: Pick<PhotosServices, 'callables' | 'store' | 'cityId' | 'clock' | 'cityRole'>;
     /** The open photo's draft (null: none open). */
     readonly value: () => PhotoValue | null;
     /** The title the open photo's file suggested (`photos.onUpload`'s `suggested.title`), if any. */

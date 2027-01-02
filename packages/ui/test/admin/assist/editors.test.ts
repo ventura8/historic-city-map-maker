@@ -4,6 +4,7 @@
  * slot at all for an editor without assists; the layer editor has the draft buttons only. The intents go to the area;
  * nothing is saved here.
  */
+import type { CityRole } from '@hcm/shared';
 import { axeViolations } from '@hcm/test-support/axe';
 import { html } from 'lit';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -72,17 +73,42 @@ describe('the photo editor assists', () => {
 
         expect(slots(element)).toEqual([]);
     });
+
+    it.each([
+        ['owner', true],
+        ['moderator', false],
+        ['uploader', false],
+    ] as const)('badPath_onlyAnOwnerOrAnEditorIsOfferedAssists: %s @S-A91-BAD-NO-ASSISTS', async (role, offered) => {
+        const value = { ...PHOTO, description: { ro: '', en: 'A street.' } };
+        const editor = photoEditor({ value, role });
+        const photos = photosArea(photosState({ editor }));
+        const element = await mount<HTMLElement>(
+            html`<hcm-admin-photo-editor
+                .editor=${editor}
+                .intents=${photos.intents}
+                .assist=${READY}
+                .locale=${'en'}
+            ></hcm-admin-photo-editor>`,
+        );
+        await updated(element);
+        expect(slots(element).length > 0).toBe(offered);
+    });
 });
 
 describe('the place editor assists', () => {
     beforeAll(defineAll);
     afterEach(cleanup);
 
-    async function placeOf(assist: AssistViewPort | null, value = PLACE): Promise<{ element: HTMLElement; calls: () => string[] }> {
+    async function placeOf(
+        assist: AssistViewPort | null,
+        value = PLACE,
+        role: CityRole = 'editor',
+    ): Promise<{ element: HTMLElement; calls: () => string[] }> {
         const store = poisArea();
         const element = await mount<HTMLElement>(
             html`<hcm-poi-editor
                 .editor=${placeEditor({ draft: draft({ value }) })}
+                .role=${role}
                 .categories=${CATEGORIES}
                 .photos=${[]}
                 .intents=${store.intents}
@@ -114,6 +140,15 @@ describe('the place editor assists', () => {
         const empty = await placeOf(READY, { ...PLACE, title: { ro: '' } });
         expect(slots(empty.element)).toEqual(['title']);
     });
+
+    it.each(['moderator', 'uploader'] as const)(
+        'badPath_noAssistIsOfferedToA %s, whom the server refuses @S-A91-BAD-NO-ASSISTS',
+        async (role) => {
+            const { element } = await placeOf(READY, { ...PLACE, title: { ro: 'Stavropoleos' } }, role);
+            expect(slots(element)).toEqual([]);
+            expect(await axeViolations(element)).toEqual([]);
+        },
+    );
 });
 
 describe('the layer editor assists', () => {

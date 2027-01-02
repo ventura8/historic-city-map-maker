@@ -270,6 +270,27 @@ describe('UploadQueue: interruptions', () => {
         expect([...world.store.docs.keys()].filter((path) => path.includes('/photos/'))).toEqual([photoPath('new-1')]);
     });
 
+    it('badPath_anUploadOverTheDailyLimitSaysSoAndRetryWaitsForTheNewAnswer @S-A90-BAD-DAILY-LIMIT', async () => {
+        const { world, queue } = queueWorld();
+        queue.add([file('a.jpg')]);
+        await settle();
+        world.uploads.at(0).end({ ok: true });
+        await settle();
+        processed(world, 'new-1', { processing: 'failed', image: undefined, processingError: 'apiError.photo.dailyLimit' });
+        await settle();
+        expect(queue.items[0]).toMatchObject({ phase: 'failed', error: 'apiError.photo.dailyLimit' });
+
+        // The next day: the document still holds yesterday's refusal until the server has read the new file.
+        queue.retry(1);
+        await settle();
+        world.uploads.at(1).end({ ok: true });
+        await settle();
+        expect(queue.items[0]).toMatchObject({ phase: 'processing', error: null });
+        processed(world, 'new-1', {});
+        await settle();
+        expect(queue.items[0]?.phase).toBe('done');
+    });
+
     it('badPath_aRefusedUploadFailsAndADeniedOneNamesTheReason', async () => {
         const { world, queue } = queueWorld();
         queue.add([file('a.jpg'), file('b.jpg')]);

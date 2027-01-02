@@ -8,7 +8,7 @@
  * change is a draft the page's map previews; Save writes it. With `readOnly` (a revoked admin, `DECISIONS-for-review.md`
  * §42d) nothing on it writes: Save and the actions are off, the fields read-only; History still opens.
  */
-import type { UiLocale } from '@hcm/shared';
+import { isStaffRole, type UiLocale } from '@hcm/shared';
 import { LitElement, html, nothing, type TemplateResult } from 'lit';
 
 import { emit } from '../../components/internal.js';
@@ -152,6 +152,12 @@ export class HcmAdminPhotoEditor extends LitElement {
         </div>`;
     }
 
+    /** M13 §1: the server answers the assists for an owner or an editor only, so nobody else is offered them. */
+    #assists(editor: PhotoEditorPort): NonNullable<SectionInput['assist']> | null {
+        const { assist: view, intents: actions } = this;
+        return view === null || actions === null || !isStaffRole(editor.role) ? null : { view, actions };
+    }
+
     #form(locale: UiLocale, editor: PhotoEditorPort, value: PhotoValuePort): TemplateResult {
         const left = this.#left.forItem(editor.id);
         const input: SectionInput = {
@@ -163,7 +169,7 @@ export class HcmAdminPhotoEditor extends LitElement {
             },
             left,
             readOnly: this.readOnly,
-            assist: this.assist === null || this.intents === null ? null : { view: this.assist, actions: this.intents },
+            assist: this.#assists(editor),
             places: this.places,
         };
         const place = {

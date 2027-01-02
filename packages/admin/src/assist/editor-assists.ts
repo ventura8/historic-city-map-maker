@@ -6,7 +6,7 @@
  * through the editor's own draft (`fill`), so it is published only by the admin's Save; another item opened forgets it
  * all (`reset`), and an answer still on its way then lands nowhere.
  */
-import type { AssistField, Locale } from '@hcm/shared';
+import { isStaffRole, type AssistField, type Locale } from '@hcm/shared';
 
 import type { ContentServices } from '../content/services.js';
 import { AssistSession, type AssistState } from './assist.js';
@@ -24,7 +24,8 @@ export interface AssistIntents {
 }
 
 export interface EditorAssistsDeps {
-    readonly services: Pick<ContentServices, 'callables' | 'store' | 'cityId' | 'clock'>;
+    /** `cityRole`: the server's assists are an owner's or an editor's (M13 §1), so nobody else's editor asks for one. */
+    readonly services: Pick<ContentServices, 'callables' | 'store' | 'cityId' | 'clock' | 'cityRole'>;
     /** The texts this editor drafts. */
     readonly fields: readonly AssistField[];
     /** The open item's text of `field` (undefined: none open, or no text). */
@@ -91,8 +92,12 @@ export class EditorAssists {
         this.#session.reset();
     }
 
+    #allowed(): boolean {
+        return isStaffRole(this.#deps.services.cityRole());
+    }
+
     #suggest(location: { readonly lat: number; readonly lng: number } | null): void {
-        if (location !== null) {
+        if (location !== null && this.#allowed()) {
             void this.#session.suggestTitles(location);
         }
     }
@@ -118,7 +123,7 @@ export class EditorAssists {
     }
 
     async #draft(name: string, to: Locale): Promise<void> {
-        const source = this.#source(name, to);
+        const source = this.#allowed() ? this.#source(name, to) : null;
         if (source === null) {
             return;
         }

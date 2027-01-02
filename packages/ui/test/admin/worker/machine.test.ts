@@ -72,20 +72,6 @@ describe('<hcm-worker-machine>', () => {
         expect(await axeViolations(element)).toEqual([]);
     });
 
-    it('badPath_theArrowKeysPassAChoiceWithoutTakingIt @S-A141-HAPPY', async () => {
-        const local = new FakeLocal();
-        local.set({ phase: 'connected', machine: { kind: 'known', machine: LAPTOP, failed: false } });
-        const machine = card(await shown(local));
-        await updated(machine);
-        deepAll(deep(machine, 'hcm-segmented-button'), 'button')[0]?.focus();
-
-        await userEvent.keyboard('{ArrowRight}{ArrowRight}');
-        await updated(machine);
-        expect(local.calls.filter((call) => call.startsWith('profile'))).toEqual([]);
-        await userEvent.keyboard('{Enter}');
-        expect(local.calls.filter((call) => call.startsWith('profile'))).toEqual(['profile full']);
-    });
-
     it('happyPath_theOwnerTurnsTheGraphicsCardOffAndTheCardSaysTheAiRunsOnTheProcessor @S-A141-HAPPY-CPU-ONLY', async () => {
         const local = new FakeLocal();
         local.set({ phase: 'connected', machine: { kind: 'known', machine: LAPTOP, failed: false } });
@@ -212,5 +198,23 @@ describe('hcm-worker-machine heat', () => {
         local.set({ phase: 'connected', machine: { kind: 'known', machine: { ...hot, usage: LAPTOP.usage }, failed: false } });
         const older = deepText(card(await shown(local)));
         expect(older).not.toContain(t('en', 'adminWorkerLocal.machine.heat', { temp: '103', limit: '103' }));
+    });
+});
+
+describe('<hcm-worker-machine> by keyboard', () => {
+    afterEach(cleanup);
+
+    it('badPath_theArrowKeysPassAChoiceWithoutTakingIt @S-A141-HAPPY', async () => {
+        const local = new FakeLocal();
+        local.set({ phase: 'connected', machine: { kind: 'known', machine: LAPTOP, failed: false } });
+        const machine = card(await shown(local));
+        await updated(machine);
+        deepAll(deep(machine, 'hcm-segmented-button'), 'button')[0]?.focus();
+
+        await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+        await updated(machine);
+        expect(local.calls.filter((call) => call.startsWith('profile'))).toEqual([]);
+        await userEvent.keyboard('{Enter}');
+        expect(local.calls.filter((call) => call.startsWith('profile'))).toEqual(['profile full']);
     });
 });
