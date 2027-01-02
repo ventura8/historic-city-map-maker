@@ -205,6 +205,7 @@ export function addPanel(context: PartContext, view: HouseholdViewPort): Templat
     }
     return html`<div class="add" data-adding=${kind}>
         <hcm-segmented-button
+            manual
             data-kinds
             .label=${t('adminWorkerHousehold.addKind')}
             .options=${ADD_KINDS.map((value) => ({ value, label: t(`adminWorkerHousehold.kind.${value}`) }))}

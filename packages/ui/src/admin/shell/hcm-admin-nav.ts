@@ -123,13 +123,7 @@ export class HcmAdminNav extends LitElement {
                 gap: 12px;
                 padding-inline: 16px;
                 border-radius: var(--md-sys-shape-corner-full, 28px);
-            }
-
-            /* The whole fifth of the bar for the label: "Configurare" broke after its tenth letter at 360 px with 4 px padding. */
-            :host([variant='bar']) .item {
-                flex: 1 1 0;
-                padding-inline: 0;
-                container-type: inline-size;
+                font-size: var(--md-sys-typescale-label-large-size, 0.875rem);
             }
 
             :host([variant='expanded']) .item {
@@ -141,22 +135,29 @@ export class HcmAdminNav extends LitElement {
                 font-size: var(--md-sys-typescale-label-large-size, 0.875rem);
             }
 
-            .label {
-                overflow-wrap: anywhere;
+            /* The whole fifth of the bar for the label: "Configurare" broke after its tenth letter at 360 px with 4 px padding. */
+            :host([variant='bar']) nav > .item {
+                flex: 1 1 0;
+                padding-inline: 0;
+                container-type: inline-size;
             }
 
-            :host([variant='bar']) .label {
-                font-size: clamp(
-                    var(--md-sys-typescale-label-small-size, 0.6875rem),
-                    17cqi,
-                    var(--md-sys-typescale-label-medium-size, 0.75rem)
-                );
+            .label {
+                overflow-wrap: anywhere;
             }
 
             /* The selected destination's label takes the emphasized weight (M3 Expressive), not its colour alone. */
             .item[aria-current='page'] .label,
             .item[data-active] .label {
                 font-weight: var(--md-sys-typescale-emphasized-label-medium-weight, 700);
+            }
+
+            :host([variant='bar']) nav > .item .label {
+                font-size: clamp(
+                    var(--md-sys-typescale-label-small-size, 0.6875rem),
+                    17cqi,
+                    var(--md-sys-typescale-label-medium-size, 0.75rem)
+                );
             }
 
             .indicator {
@@ -175,17 +176,13 @@ export class HcmAdminNav extends LitElement {
                 inline-size: 56px;
             }
 
-            :host([variant='expanded']) .indicator {
-                inline-size: auto;
-            }
-
             /*
              * M3's state layer: the active indicator's own 56 px pill in the bar and the collapsed rail, whether it is filled or
              * not; the whole item where the label is beside the icon (the expanded rail, the More list).
              */
             .more-list .item::before,
             :host([variant='expanded']) .item::before,
-            :host(:not([variant='expanded'])) nav .indicator::before {
+            :host(:not([variant='expanded'])) nav > .item .indicator::before {
                 content: '';
                 position: absolute;
                 inset: 0;
@@ -196,7 +193,7 @@ export class HcmAdminNav extends LitElement {
                 transition: opacity var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects-easing);
             }
 
-            :host(:not([variant='expanded'])) nav .indicator::before {
+            :host(:not([variant='expanded'])) nav > .item .indicator::before {
                 inset-inline: calc(50% - 28px);
             }
 
@@ -206,9 +203,17 @@ export class HcmAdminNav extends LitElement {
 
             .item[aria-current='page'] .indicator,
             .item[data-active] .indicator,
+            .more-list .item[aria-current='page'],
             :host([variant='expanded']) .item[aria-current='page'] {
                 background: var(--md-sys-color-secondary-container, Highlight);
                 color: var(--md-sys-color-on-secondary-container, HighlightText);
+            }
+
+            /* Label beside the icon: the item is the pill. A filled indicator would cover the item's state layer behind the icon. */
+            .more-list .item .indicator,
+            :host([variant='expanded']) .item .indicator {
+                inline-size: auto;
+                background: none;
             }
 
             .foot {

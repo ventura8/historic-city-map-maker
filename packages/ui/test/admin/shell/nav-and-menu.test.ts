@@ -88,6 +88,23 @@ describe('<hcm-admin-nav>', () => {
         expect(labels.flatMap((label) => brokenWords(label))).toEqual([]);
     });
 
+    it.each([
+        ['expanded', 'photos'],
+        ['bar', 'jobs'],
+    ] as const)('badPath_besideItsLabelTheIconHasNoFillOverTheStateLayer_%s', async (variant, current) => {
+        const nav = await mount<HcmAdminNav>(
+            html`<hcm-admin-nav .variant=${variant} .current=${current} locale="en" .destinations=${DESTINATIONS}></hcm-admin-nav>`,
+        );
+        const item = deep(nav, '.item[aria-current=page]');
+        const icon = deep(item, '.indicator');
+
+        expect(getComputedStyle(item).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+        expect(getComputedStyle(icon).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        expect(getComputedStyle(icon, '::before').content).toBe('none');
+        expect(getComputedStyle(item, '::before').inset).toBe('0px');
+        expect(getComputedStyle(item).paddingInline).toBe('16px');
+    });
+
     it('badPath_aBarWithFewDestinationsHasNoMore', async () => {
         const nav = await mount<HcmAdminNav>(html`<hcm-admin-nav variant="bar" .destinations=${DESTINATIONS.slice(0, 2)}></hcm-admin-nav>`);
 

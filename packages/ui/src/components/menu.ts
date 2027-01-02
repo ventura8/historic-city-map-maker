@@ -20,7 +20,7 @@ export class HcmMenu extends LitElement {
             box-sizing: border-box;
             min-width: min(112px, 100vw);
             max-width: min(280px, 100vw);
-            max-height: 100dvh;
+            max-height: var(--hcm-menu-room, 100dvh);
             margin: 0;
             padding: 4px;
             overflow: auto;
@@ -58,7 +58,7 @@ export class HcmMenu extends LitElement {
             gap: 12px;
             width: 100%;
             min-height: 48px;
-            padding: 0 12px;
+            padding: 8px 12px;
             border: 0;
             border-radius: var(--md-sys-shape-corner-medium);
             background: transparent;
@@ -90,6 +90,17 @@ export class HcmMenu extends LitElement {
         return html`<slot></slot>`;
     }
 
+    /**
+     * The menu is never taller than the larger space above or below its button, less 8 px to the window's edge: one of the two
+     * always holds it, and its last row can be scrolled into the window.
+     */
+    readonly #fit = (): void => {
+        const rect = this.previousElementSibling?.getBoundingClientRect();
+        if (rect) {
+            this.style.setProperty('--hcm-menu-room', `${String(Math.floor(Math.max(window.innerHeight - rect.bottom, rect.top)) - 8)}px`);
+        }
+    };
+
     readonly #position = (): void => {
         const anchor = this.previousElementSibling;
         if (!anchor) {
@@ -111,12 +122,14 @@ export class HcmMenu extends LitElement {
     override connectedCallback(): void {
         super.connectedCallback();
         this.addEventListener('keydown', this.#navigate);
+        this.addEventListener('beforetoggle', this.#fit);
         this.addEventListener('toggle', this.#toggle);
     }
 
     override disconnectedCallback(): void {
         super.disconnectedCallback();
         this.removeEventListener('keydown', this.#navigate);
+        this.removeEventListener('beforetoggle', this.#fit);
         this.removeEventListener('toggle', this.#toggle);
         this.#stopPositioning();
     }
@@ -129,6 +142,8 @@ export class HcmMenu extends LitElement {
         if (this.previousElementSibling) {
             this.#watch.observe(this.previousElementSibling);
         }
+        window.addEventListener('resize', this.#fit);
+        window.addEventListener('scroll', this.#fit, true);
         if (!CSS.supports('top: anchor(bottom)')) {
             this.#position();
             window.addEventListener('resize', this.#position);
@@ -139,6 +154,8 @@ export class HcmMenu extends LitElement {
 
     #stopPositioning(): void {
         this.#watch.disconnect();
+        window.removeEventListener('resize', this.#fit);
+        window.removeEventListener('scroll', this.#fit, true);
         window.removeEventListener('resize', this.#position);
         window.removeEventListener('scroll', this.#position, true);
     }

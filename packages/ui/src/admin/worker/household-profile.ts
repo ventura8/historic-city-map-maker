@@ -39,6 +39,7 @@ export function profilePart(context: PartContext, view: HouseholdViewPort, compu
     }
     const chosen = chosenOf(computer);
     return html`<hcm-segmented-button
+            manual
             .label=${context.t('adminWorkerHousehold.profile')}
             .options=${CHOICES.map((value) => ({ value, label: context.t(`adminWorkerHousehold.profile.${value}`) }))}
             .value=${live(chosen)}

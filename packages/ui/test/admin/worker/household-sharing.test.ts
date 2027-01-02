@@ -47,6 +47,8 @@ describe('<hcm-worker-household>: what a computer shares', () => {
         );
         const bar = deep(deep(element, 'hcm-progress'), '[role=progressbar]');
         expect([bar.getAttribute('aria-valuenow'), bar.getAttribute('aria-label')]).toEqual(['18', t('adminWorkerHousehold.sharingBar')]);
+        const words = deep(element, '[data-sharing] span').getBoundingClientRect();
+        expect(deep(element, 'hcm-progress').getBoundingClientRect().top - words.bottom).toBeGreaterThanOrEqual(4);
         expect(await axeViolations(element)).toEqual([]);
     });
 

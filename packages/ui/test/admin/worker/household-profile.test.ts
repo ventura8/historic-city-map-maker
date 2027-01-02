@@ -4,11 +4,12 @@
 import { axeViolations } from '@hcm/test-support/axe';
 import { translateAdminWorkerHousehold, type AdminWorkerHouseholdKey } from '@hcm/shared/admin-worker-household';
 import { html, type LitElement } from 'lit';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import { defineHcmButton } from '../../../src/components/button.js';
 import { defineWorkerHousehold } from '../../../src/admin/worker/hcm-worker-household.js';
-import { cleanup, fixture } from '../../helpers.js';
+import { cleanup, deepFocus, fixture } from '../../helpers.js';
 import { deep, deepAll, updated } from '../shell/fake-app.js';
 import { computer, FakeHousehold } from './fake-household.js';
 
@@ -53,6 +54,44 @@ describe('<hcm-worker-household>: the profile of a computer', () => {
         choice(element, 'full').click();
         expect(household.calls).toEqual(['profile w-0123456789abcdef full']);
         expect(await axeViolations(element)).toEqual([]);
+    });
+
+    it('happyPath_theKeyboardReachesFullWithoutChoosingQuietAndKeepsItsPlace @S-A141-HAPPY-REMOTE-PROFILE', async () => {
+        const household = oneComputer({});
+        const element = await list(household);
+        choice(element, 'auto').focus();
+
+        await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+        await vi.waitFor(() => {
+            expect(deepFocus()).toBe(choice(element, 'full'));
+        });
+        expect(household.calls.filter((call) => call.startsWith('profile'))).toEqual([]);
+        await userEvent.keyboard('{Enter}');
+        expect(household.calls.filter((call) => call.startsWith('profile'))).toEqual(['profile w-0123456789abcdef full']);
+
+        // While the server answers, and after: the focus is still on the choice.
+        household.set({ acting: 'w-0123456789abcdef' });
+        await updated(element);
+        expect(choice(element, 'full').getAttribute('aria-disabled')).toBe('true');
+        expect(deepFocus()).toBe(choice(element, 'full'));
+        household.set({ acting: null, computers: [computer({ wantedProfile: 'full' })] });
+        await updated(element);
+        expect(deepFocus()).toBe(choice(element, 'full'));
+        expect(choice(element, 'full').getAttribute('aria-checked')).toBe('true');
+    });
+
+    it('badPath_passingOverAKindOfComputerAsksForNoCode', async () => {
+        const household = new FakeHousehold();
+        household.set({ adding: 'device' });
+        const element = await list(household);
+        const before = [...household.calls];
+        (deep(deep(element, '[data-kinds]'), 'button[data-value=device]') as HTMLButtonElement).focus();
+
+        await userEvent.keyboard('{End}');
+        await vi.waitFor(() => {
+            expect(deepFocus()?.getAttribute('data-value')).toBe('headless');
+        });
+        expect(household.calls).toEqual(before);
     });
 
     it('happyPath_aChoiceNotAppliedYetSaysWhenItWill @S-A141-HAPPY-REMOTE-PROFILE', async () => {

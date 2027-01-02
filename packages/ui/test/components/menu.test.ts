@@ -84,6 +84,34 @@ describe('native action menu positioning', () => {
         expect(menu.style.top).toBe(previous);
     });
 
+    it('badPath_aMenuLongerThanTheWindowScrollsToItsLastRow_andAWrappedRowKeepsItsPadding', async () => {
+        const rows = Array.from(
+            { length: 60 },
+            (_, index) => html`<button role="menuitem">${index === 1 ? 'A long name '.repeat(9) : index}</button>`,
+        );
+        const box = await fixture<HTMLElement>(
+            html`<div><button>Open</button><hcm-menu popover="auto" role="menu">${rows}</hcm-menu></div>`,
+        );
+        const menu = part(box, 'hcm-menu') as HcmMenu;
+        const toggled = new Promise((resolve) => {
+            menu.addEventListener('toggle', resolve, { once: true });
+        });
+        menu.showPopover();
+        await toggled;
+        await Promise.all(menu.getAnimations().map((animation) => animation.finished));
+        press(part(menu, 'button'), 'End');
+
+        const last = part(menu, 'button:last-child');
+        expect(document.activeElement).toBe(last);
+        expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+        expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(menu.getBoundingClientRect().bottom);
+        const long = part(menu, 'button:nth-child(2)');
+        const text = document.createRange();
+        text.selectNodeContents(long);
+        expect(text.getBoundingClientRect().top - long.getBoundingClientRect().top).toBeGreaterThanOrEqual(8);
+        expect(part(menu, 'button').getBoundingClientRect().height).toBe(48);
+    });
+
     it('badPath_anEmptyUnanchoredMenuCanStillClose', async () => {
         vi.spyOn(CSS, 'supports').mockReturnValue(false);
         const menu = await fixture<HcmMenu>(html`<hcm-menu popover="auto" role="menu"></hcm-menu>`);

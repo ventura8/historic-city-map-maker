@@ -255,11 +255,12 @@ Every admin and start-page finding of the final check, looked at in rendered pic
   buttons take `buttonStyles` (`packages/ui/src/components/button-styles.ts`), which the admin's native links (EarthExplorer, billing) share.
 - **Lists:** the filter and the heads sit in `.list-head`; the chosen row is one rule whatever its control (`aria-current` true or page), a
   ticked row is tinted, rows have a state layer and grow their corners while pressed; Restore, Cancel and the row's chips keep the insets.
-- **Navigation:** state layers on the indicator, the emphasized label on the current destination.
-- **City menu:** an anchored `hcm-menu`, not a dialog.
+- **Navigation:** state layers on the indicator, the emphasized label on the current destination. Where the label is beside the icon (the expanded
+  rail, the More list) the whole item is the pill, and the indicator has no fill of its own.
+- **City menu:** an anchored `hcm-menu`, not a dialog. A menu is never taller than the space beside its button: a long list scrolls to its last row.
 - **Setup:** the step list beside the open step is a segmented list; emphasized titles; 56 px fields with the 3 px secondary ring.
-- **Choices and progress:** a household computer's kind and share are `hcm-segmented-button` (which can now be `disabled`), sharing is
-  `hcm-progress`, the old map's strength `hcm-slider` (which can now carry a `description`).
+- **Choices and progress:** a household computer's kind and share are `hcm-segmented-button` (which can now be
+  `disabled` without losing the focus, and `manual`: the arrow keys move, Enter chooses), sharing is `hcm-progress`, the old map's strength `hcm-slider` (which can now carry a `description`).
 - **Disclosures:** one look for every `<summary>`, `disclosureStyles` (`packages/ui/src/components/disclosure-styles.ts`).
 - **Jobs' error, review and history cards, the link dialog, Statistics' numbers, the map's zoom buttons:** the kit's alert, surfaces, spacing,
   emphasized weights and neutral buttons.

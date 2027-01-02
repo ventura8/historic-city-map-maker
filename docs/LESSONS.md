@@ -5747,3 +5747,10 @@ Pin: `S-A236-HAPPY-QUEUE` at `admin-c360-ro`.
 `radioStyles` gives every radio a 48 px `::after`; the layout probe counts it on the class `touch-target` alone. A radio drawn with `radioStyles`
 carries the class, as the base map's choice in Settings does.
 Pin: `S-A76-HAPPY`, `S-A189-HAPPY` and `S-A189-BAD-CENSUS` at `admin-c360-ro`.
+
+### 948. Passing over "Quiet" with the arrow keys sent it to the computer
+
+Automatic / Quiet / Full became a radio group, which selects on every arrow key, and each selection was a server call that also disabled the group:
+the way to Full put the computer on Quiet, and the focus fell to the page. A group whose choice acts at once is `manual` (arrows move, Enter or Space
+chooses), and a busy control says `aria-disabled` instead of `disabled`, which drops the focus.
+Pin: `packages/ui/test/admin/worker/household-profile.test.ts`, `packages/ui/test/components/segmented-button.test.ts`.
