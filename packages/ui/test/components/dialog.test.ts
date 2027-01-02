@@ -111,6 +111,18 @@ describe('<hcm-dialog>', () => {
         expect(closes).toEqual([{ returnValue: 'close' }, { returnValue: 'done' }]);
     });
 
+    it('badPath_whileItFadesOutItStaysAColumn', async () => {
+        const { dialog, opener } = await dialogWithOpener();
+        await open(dialog, opener);
+
+        dialog.close();
+        await dialog.updateComplete;
+
+        const surface = shadowPart(dialog, 'dialog') as HTMLDialogElement;
+        expect(surface.open).toBe(false);
+        expect(getComputedStyle(surface).flexDirection).toBe('column');
+    });
+
     it('happyPath_aClickOnTheScrimCloses', async () => {
         const { dialog, opener } = await dialogWithOpener();
         const closes = recordEvents(dialog, 'hcm-close');

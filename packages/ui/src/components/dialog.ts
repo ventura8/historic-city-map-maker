@@ -31,6 +31,8 @@ export class HcmDialog extends LitElement {
         typeStyles,
         css`
             dialog {
+                /* Here, not under [open]: the closing dialog stays a flex box until its fade ends, and as a row it squeezed its text. */
+                flex-direction: column;
                 box-sizing: border-box;
                 width: min(560px, calc(100% - 48px));
                 max-height: calc(100% - 48px);
@@ -66,7 +68,6 @@ export class HcmDialog extends LitElement {
 
             dialog[open] {
                 display: flex;
-                flex-direction: column;
                 opacity: 1;
                 transition:
                     opacity var(--md-sys-motion-spring-default-effects-duration) var(--md-sys-motion-spring-default-effects-easing),

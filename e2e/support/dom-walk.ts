@@ -297,6 +297,20 @@ export function withinShape(element: Element, x: number, y: number): boolean {
     return corners.every(([radius, corner]) => !cutCorner(radius, box, corner, x, y));
 }
 
+/**
+ * Whether (x, y) is inside the rounded shape of every ancestor that clips the element: a control scrolled to the edge of
+ * a pane with round corners is not drawn in the corner the pane cuts off, so a hit there lands behind the pane.
+ */
+export function withinClips(element: Element, x: number, y: number): boolean {
+    for (let node: Element | null = element; node !== null && !escapesClipping(node);) {
+        node = flatParent(node);
+        if (node !== null && !(node instanceof HTMLSlotElement) && clips(node) && !withinShape(node, x, y)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 /** Whether a hit at a point reaches `element`: the hit is the element or inside it (a pass-through element: or around it). */
 export function reaches(element: Element, hit: Element | null): boolean {
     if (hit === null) {
@@ -353,5 +367,6 @@ export const DOM_WALK = [
     cornerRadius,
     cutCorner,
     withinShape,
+    withinClips,
     reaches,
 ] as const;

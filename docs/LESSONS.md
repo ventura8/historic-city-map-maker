@@ -5995,3 +5995,15 @@ the photo's edge). A visitor hides a layer or lowers its opacity to see the map 
 A place's Media buttons read "Hăr / ți" and "Aerie / ne" (live, 2027-01-02): the panel sets `overflow-wrap: anywhere`, which is inherited through the
 shadow root and makes `min-content` one letter wide, so the segmented button never overflowed and never stacked. A kit component whose layout measures
 its words resets `overflow-wrap` and `word-break` on its labels. The place panel also gives its segments 8 px of padding, so four fit in 356 px.
+
+### 992. A closing dialog squeezed its text into a row
+
+The kit's dialog fades out with `display … allow-discrete`, so it is still drawn as a flex box after `[open]` is gone, but `flex-direction: column` was
+set under `[open]`: for the length of the fade the headline, the text and the buttons stood side by side, one word per line (seen in a failed tour
+screenshot, 2027-01-02). Layout that must hold during an exit transition belongs to the base rule; `[open]` keeps only what the transition changes.
+
+### 993. The occlusion check reported a control in a pane's cut corner
+
+A slider's handle scrolled to a 6 px strip at the top right of a pane with 28 px corners "was covered" by what is behind the pane (the tour at
+1280 px). `withinShape` knew only the control's own corners; `withinClips` (`e2e/support/dom-walk.ts`) also leaves out the points that a clipping
+ancestor's round corner cuts off. A cover over the same strip is still found.

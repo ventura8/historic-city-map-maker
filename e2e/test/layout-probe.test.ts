@@ -27,7 +27,7 @@ import {
     type LayoutSnapshot,
     type ProbeOptions,
 } from '../support/layout-probe.js';
-import { cornerRadius, cutCorner, withinShape } from '../support/dom-walk.js';
+import { cornerRadius, cutCorner, withinClips, withinShape } from '../support/dom-walk.js';
 import { layoutViolations } from '../support/layout-rules.js';
 import { at, clearStage, h, host, stage } from './fixtures.js';
 
@@ -488,6 +488,21 @@ describe('edge cases of the probes', () => {
 
         expect(sampleElement(registry, round, false).every((sample) => sample.ok)).toBe(true);
         expect(sampleElement(registry, square, false).some((sample) => !sample.ok)).toBe(true);
+    });
+
+    test('happyPath_aRoundPanesCutCornerIsNotSampled_badPath_aCoverOverTheSameStripIs', () => {
+        // The tour at 1280 px: a slider's handle scrolled to a 6 px strip at the top right of a pane with 28 px corners.
+        const handle = h('button', { style: 'display: block; margin: -38px 12px 0 auto; inline-size: 24px; block-size: 44px;' });
+        const pane = h('div', { style: at(0, 0, 300, 200, 'overflow: auto; border-radius: 28px;') }, handle);
+        stage(h('div', { style: at(0, 0, 400, 300) }), pane);
+        const registry = { elements: [], ids: new Map() };
+
+        expect(withinClips(handle, 283, 1)).toBe(false);
+        expect(withinClips(handle, 268, 3)).toBe(true);
+        expect(sampleElement(registry, handle, false).every((sample) => sample.ok)).toBe(true);
+
+        pane.parentElement?.append(h('div', { style: at(250, 0, 50, 10, 'background: red;') }));
+        expect(sampleElement(registry, handle, false).some((sample) => !sample.ok)).toBe(true);
     });
 
     test('happyPath_roundedCornersInPercentPixelsAndEllipses', () => {

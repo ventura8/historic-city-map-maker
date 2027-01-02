@@ -19,6 +19,7 @@ import {
     selectorOf,
     visibleBoxOf,
     withinShape,
+    withinClips,
     type Rect,
     standardSheetOverMap,
 } from './dom-walk.js';
@@ -238,8 +239,9 @@ export function sampleElement(registry: Registry, element: Element, surface: boo
     }
     const own = isPinned(element);
     const points = samplePoints(visible, false);
-    // Only the points of the element's own shape: a round control scrolled to a strip has its box corners outside it.
-    const shaped = points.filter(({ x, y }) => withinShape(element, x, y));
+    // Only the points of the element's own shape (a round control scrolled to a strip has its box corners outside it) that
+    // no round corner of a clipping ancestor cuts off.
+    const shaped = points.filter(({ x, y }) => withinShape(element, x, y) && withinClips(element, x, y));
     // Inline: the page script carries only the helpers `LAYOUT_PROBE` lists into the page.
     const sampleAt = ({ x, y }: { readonly x: number; readonly y: number }): Sample => {
         const hit = deepHit(x, y);
