@@ -2,7 +2,17 @@
  * M13 §2, §9: whose upload reaches the public bucket. What decides is who uploaded (the path's uid) and whether the item waits, read
  * when the trigger runs: a late upload of an uploader never replaces an approved picture, and a refused photo never gets an address.
  */
-import { FIRESTORE_PATHS, STORAGE_PATHS, adminDocSchema, photoDocSchema, timestampFromDate, type PhotoDoc } from '@hcm/shared';
+import {
+    FIRESTORE_PATHS,
+    STORAGE_PATHS,
+    UPLOADS_PER_DAY,
+    adminDocSchema,
+    contributorDocSchema,
+    photoDocSchema,
+    timestampFromDate,
+    type ContributorDoc,
+    type PhotoDoc,
+} from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import { processPhotoUpload, type UploadOutcome } from '../../src/photos/upload.js';
@@ -147,5 +157,65 @@ describe("whose upload goes public (M13 §2's hold)", () => {
         expect(newerOutcome).toBe('done');
         const stored = await photo(deps, 'p1');
         expect(deps.blobs.paths('private', 'review-held/')).toEqual([stored?.heldImage?.thumb, stored?.heldImage?.web]);
+    });
+});
+
+describe("an uploader's daily limit (M13 §2)", () => {
+    const COUNTER = FIRESTORE_PATHS.contributor(CITY, 'u-up');
+    const used = async (deps: ContentDeps) => (await deps.documents.get(COUNTER, contributorDocSchema))?.uploads;
+
+    async function spent(deps: ContentDeps, day: string, fields: Partial<ContributorDoc> = {}): Promise<void> {
+        const uploads = { day, count: UPLOADS_PER_DAY };
+        const stamp = { updatedBy: 'system:photos', updatedAt: AT };
+        await deps.documents.set(COUNTER, contributorDocSchema, { day, count: 3, uploads, ...stamp, ...fields });
+    }
+
+    it('happyPath_eachFileCountsOnceForItsAccountAndCity @S-A90-HAPPY-DAILY-COUNT', async () => {
+        const deps = await world({ reviewStatus: 'pending' });
+        await expect(upload(deps, 'u-up')).resolves.toBe('done');
+        expect(await used(deps)).toEqual({ day: '2026-10-12', count: 1 });
+        // The same event again is the same file; another file is another one, into the same photo too.
+        await expect(upload(deps, 'u-up')).resolves.toBe('done');
+        expect(await used(deps)).toEqual({ day: '2026-10-12', count: 1 });
+        await expect(upload(deps, 'u-up', 'nonce-0002.jpg', await jpeg(60, 40))).resolves.toBe('done');
+        expect(await used(deps)).toEqual({ day: '2026-10-12', count: 2 });
+    });
+
+    it('happyPath_aNewDayStartsAgainAndKeepsTheSuggestionsAndTheBlock @S-A90-HAPPY-DAILY-COUNT', async () => {
+        const deps = await world({ reviewStatus: 'pending' });
+        await spent(deps, '2026-10-11', { blocked: true });
+        await expect(upload(deps, 'u-up')).resolves.toBe('done');
+        expect(await deps.documents.get(COUNTER, contributorDocSchema)).toMatchObject({
+            day: '2026-10-11',
+            count: 3,
+            blocked: true,
+            uploads: { day: '2026-10-12', count: 1 },
+        });
+    });
+
+    it('happyPath_aReviewersFileIsNotCounted', async () => {
+        const deps = await world({ reviewStatus: 'pending' });
+        await expect(upload(deps, 'u-mod')).resolves.toBe('done');
+        expect(await deps.documents.get(FIRESTORE_PATHS.contributor(CITY, 'u-mod'), contributorDocSchema)).toBeUndefined();
+    });
+
+    it('badPath_overTheLimitTheFileIsDeletedAndThePhotoSaysWhy @S-A90-BAD-DAILY-LIMIT', async () => {
+        const deps = await world({ reviewStatus: 'pending' });
+        await spent(deps, '2026-10-12');
+        await expect(upload(deps, 'u-up')).resolves.toBe('failed');
+        expect(await photo(deps, 'p1')).toMatchObject({ processing: 'failed', processingError: 'apiError.photo.dailyLimit' });
+        expect(deps.blobs.paths('private')).toEqual([]);
+        expect(await used(deps)).toEqual({ day: '2026-10-12', count: UPLOADS_PER_DAY });
+    });
+
+    it('badPath_aReplacementOverTheLimitLeavesTheWaitingPictureReviewable @S-A90-BAD-DAILY-LIMIT', async () => {
+        const deps = await world({ reviewStatus: 'pending' });
+        await upload(deps, 'u-up');
+        const before = await photo(deps, 'p1');
+        await spent(deps, '2026-10-12');
+        await expect(upload(deps, 'u-up', 'nonce-0002.jpg', await jpeg(60, 40))).resolves.toBe('failed');
+        const after = await photo(deps, 'p1');
+        expect(after).toMatchObject({ processing: 'done', replacement: { error: 'apiError.photo.dailyLimit' } });
+        expect(after?.heldImage).toEqual(before?.heldImage);
     });
 });

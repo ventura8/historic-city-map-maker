@@ -45,6 +45,7 @@ describe('createStorageBlobStore', () => {
         const metadata = await blobs.stat('public', 'photos/adapter/a1/12345678/web.webp');
         expect(metadata).toMatchObject({ size: 10, contentType: 'image/webp', customMetadata: { writtenAt: '2026-10-12T08:30:00.000Z' } });
         expect(metadata?.generation).toMatch(/^\d+$/);
+        expect(metadata?.createdAt?.getTime()).toBeGreaterThan(0);
         expect(new TextDecoder().decode(await blobs.read('public', 'photos/adapter/a1/12345678/web.webp'))).toBe('webp bytes');
 
         await blobs.delete('public', 'photos/adapter/a1/12345678/web.webp');

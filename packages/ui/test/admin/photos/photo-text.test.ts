@@ -1,4 +1,5 @@
 // The photos page's texts: everything from the catalogues, data shown as text.
+import { UPLOADS_PER_DAY } from '@hcm/shared';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -33,6 +34,14 @@ describe('the photos texts', () => {
             'En',
             'Ro',
         ]);
+    });
+
+    it.each(['ro', 'en'] as const)('badPath_theDailyLimitSaysTheNumberAndWhenItStartsAgain in %s @S-A90-BAD-DAILY-LIMIT', (locale) => {
+        const midnight = new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(new Date().setUTCHours(24, 0, 0, 0));
+        const text = messageText(locale, 'apiError.photo.dailyLimit');
+        expect(text).toContain(` ${String(UPLOADS_PER_DAY)} `);
+        expect(text).toContain(midnight);
+        expect(text).not.toMatch(/[{}]/);
     });
 
     it('happyPath_messagesFromEitherCatalogue', () => {

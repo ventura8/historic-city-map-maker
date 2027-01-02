@@ -185,11 +185,16 @@ interface FailedUpload {
     readonly claim: UploadClaim;
 }
 
+/** Neither a public image nor a held one (M13): a refused replacement leaves a waiting photo's picture reviewable. */
+function hasNoPicture(photo: PhotoDoc): boolean {
+    return photo.image === undefined && photo.heldImage === undefined;
+}
+
 function applyFailure(deps: PhotoDeps, version: PhotoVersionKind | undefined, refusal: Refusal): (current: PhotoDoc) => PhotoDoc {
     if (version !== undefined) {
         return (current) => ({ ...refusedReplacement(deps, current, refusal), processing: current.processing });
     }
-    return (current) => (current.image === undefined ? failedPhoto(deps, current, refusal) : refusedReplacement(deps, current, refusal));
+    return (current) => (hasNoPicture(current) ? failedPhoto(deps, current, refusal) : refusedReplacement(deps, current, refusal));
 }
 
 function failureRefusal(deps: PhotoDeps, failed: FailedUpload, error: unknown): Refusal {
@@ -313,7 +318,8 @@ async function claimUpload(
             return 'gone';
         }
         const held = await authorize(deps, failed.upload, photo, failed.version);
-        const status = await claimUploadSlot(deps, failed.upload, failed.claim);
+        const counted = held && !(await byReviewer(deps, failed.upload));
+        const status = await claimUploadSlot(deps, failed.upload, failed.claim, counted);
         if (status === 'claimed') {
             return { bytes, held };
         }

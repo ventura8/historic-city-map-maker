@@ -12,6 +12,7 @@ import {
     STORAGE_PATHS,
     bboxCenter,
     photoDocSchema,
+    timestampToDate,
     type AdminContentKey,
     type ApiErrorCode,
     type BBox,
@@ -54,6 +55,8 @@ interface Entry {
     readonly kind: UploadKind | null;
     handle: UploadHandle | null;
     unwatch: Unsubscribe | null;
+    /** The refusal already told (the document's `updatedAt`): after Retry the document still says it until the new file is read. */
+    refusedAt?: number;
 }
 
 export interface UploadQueueDeps {
@@ -311,7 +314,7 @@ export class UploadQueue {
         }
         const photo = stored.data;
         if (photo.processing === 'failed') {
-            this.#refused(entry, photo);
+            this.#refused(entry, photo, timestampToDate(photo.updatedAt).getTime());
         } else if (photo.processing === 'done') {
             this.#settle(entry, { phase: 'done' });
             await this.#autofill(stored);
@@ -319,7 +322,11 @@ export class UploadQueue {
     }
 
     /** `photos.onUpload` refused the file: its reason, and the photo it repeats. */
-    #refused(entry: Entry, photo: PhotoDoc): void {
+    #refused(entry: Entry, photo: PhotoDoc, at: number): void {
+        if (entry.refusedAt === at) {
+            return;
+        }
+        entry.refusedAt = at;
         this.#settle(entry, {
             phase: 'failed',
             error: photo.processingError ?? 'apiError.internal',

@@ -11,7 +11,7 @@ import type { ContentServices } from '../content/services.js';
 import type { LayerPatch } from './state.js';
 
 export interface LayerAssistsDeps {
-    readonly services: Pick<ContentServices, 'callables' | 'store' | 'cityId' | 'clock'>;
+    readonly services: Pick<ContentServices, 'callables' | 'store' | 'cityId' | 'clock' | 'cityRole'>;
     /** The open layer's draft value (null: none open, or not read yet). */
     readonly value: () => LayerDoc | null;
     readonly edit: (patch: LayerPatch) => void;

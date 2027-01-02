@@ -40,4 +40,12 @@ export const ROLES_STATES = {
         title: "An uploader's photos: their own only, each saying where it stands",
         visit: 'specs/roles/roles.spec.ts',
     },
+    'roles.uploader-daily-limit': {
+        title: "An uploader over the day's limit: the file is refused with when it starts again and who can help",
+        visit: 'specs/roles/roles.spec.ts',
+    },
+    'roles.moderator-photo': {
+        title: "A moderator's photo editor: no automatic title or draft, which only an owner or an editor may ask for",
+        visit: 'specs/roles/roles.spec.ts',
+    },
 } as const;

@@ -61,6 +61,7 @@ export const ro = {
     'apiError.photo.unreadable': 'Imaginea nu a putut fi citită.',
     'apiError.photo.duplicate': 'Această fotografie a fost deja încărcată.',
     'apiError.photo.notReceived': 'Neprocesată: serverul nu a primit încărcarea. Reia „Pregătește proiectul” din Configurare.',
+    'apiError.photo.dailyLimit': 'Neadăugată: ai trimis {max} de fotografii, limita zilei. Reia după {time} sau roagă proprietarul hărții.',
     'apiError.photo.versionNotAllowed': 'O versiune o adaugă un moderator, la o fotografie care nu așteaptă verificarea.',
     'apiError.cityIcon.badType': 'Iconița trebuie să fie o imagine PNG sau WebP (SVG, JPEG sau PDF nu sunt acceptate).',
     'apiError.cityIcon.tooBig': 'Imaginea are peste {max}. Alege una mai mică.',

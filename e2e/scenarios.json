@@ -18658,6 +18658,72 @@
             "notes": "Milestone M13 (docs/research/M13-roles.md). Test: packages/ui/test/admin/review/review-page.test.ts, firebase/rules-tests/test/roles.test.ts."
         },
         {
+            "id": "S-A90-HAPPY-DAILY-COUNT",
+            "behaviour": "A90",
+            "area": "admin",
+            "path": "happy",
+            "title": "An uploader's photo files are counted per account, city and day",
+            "asserts": "a file counts once however often its event comes, a new UTC day starts again, a reviewer's file is not counted; the day's last file is taken",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Milestone M13 (docs/research/M13-roles.md §2, §10). Tests: e2e/admin/specs/roles/roles.spec.ts, functions/test/photos/review-hold.test.ts."
+        },
+        {
+            "id": "S-A90-BAD-DAILY-LIMIT",
+            "behaviour": "A90",
+            "area": "admin",
+            "path": "bad",
+            "title": "Past the day's limit the server refuses an uploader's file and says when it starts again and who can help",
+            "asserts": "UPLOADS_PER_DAY files sent: photos.onUpload deletes the next one, the photo says apiError.photo.dailyLimit with the number and the local hour; a waiting photo keeps its picture; Retry waits for the new answer",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Milestone M13 (docs/research/M13-roles.md §2, §10). Tests: e2e/admin/specs/roles/roles.spec.ts, functions/test/photos/review-hold.test.ts, packages/admin/test/photos/upload-queue.test.ts, packages/ui/test/admin/photos/photo-text.test.ts."
+        },
+        {
+            "id": "S-A90-HAPPY-REJECTED-CLEANED",
+            "behaviour": "A90",
+            "area": "admin",
+            "path": "happy",
+            "title": "The files of a refused photo go 30 days after the decision",
+            "asserts": "ops.tick's rejected step, once a day: the original of a refused photo and held pictures no photo names are deleted after REJECTED_KEEP_DAYS; the document and its answer stay",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Milestone M13 (docs/research/M13-roles.md §2, §10). Tests: functions/test/ops/rejected.test.ts."
+        },
+        {
+            "id": "S-A90-BAD-REJECTED-IN-USE",
+            "behaviour": "A90",
+            "area": "admin",
+            "path": "bad",
+            "title": "A picture anything may still use is never cleaned up",
+            "asserts": "a pending, approved, shown or recently refused photo, one a place lists, a file another photo names, and a city with an unreadable photo or place keep every file",
+            "tier": "functions",
+            "status": "exists",
+            "notes": "Milestone M13 (docs/research/M13-roles.md §2, §10). Tests: functions/test/ops/rejected.test.ts."
+        },
+        {
+            "id": "S-A91-HAPPY-EDITOR-ASSISTS",
+            "behaviour": "A91",
+            "area": "admin",
+            "path": "happy",
+            "title": "An editor is offered the title suggestions and the drafts",
+            "asserts": "Suggest a title and English draft show in the photo editor",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Milestone M13 (docs/research/M13-roles.md §2, §10). Tests: e2e/admin/specs/roles/roles.spec.ts, packages/ui/test/admin/assist/editors.test.ts."
+        },
+        {
+            "id": "S-A91-BAD-NO-ASSISTS",
+            "behaviour": "A91",
+            "area": "admin",
+            "path": "bad",
+            "title": "A moderator or an uploader is offered no automatic title or draft the server would refuse",
+            "asserts": "no Suggest a title and no draft button in the photo and place editors; placing a pin asks the server for nothing",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "Milestone M13 (docs/research/M13-roles.md §2, §10). Tests: e2e/admin/specs/roles/roles.spec.ts, packages/ui/test/admin/assist/editors.test.ts, packages/admin/test/photos/assists.test.ts."
+        },
+        {
             "id": "S-A92-HAPPY-REQUEST",
             "behaviour": "A92",
             "area": "admin",

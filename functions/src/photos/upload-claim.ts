@@ -3,9 +3,20 @@
  * `improved`, `colorized`) on the photo document and checks inside each commit transaction that the finalized object
  * still matches that upload, so an older upload finishing late never overwrites a newer image or version.
  */
-import { FIRESTORE_PATHS, photoDocSchema, timestampFromDate, timestampToDate, type PhotoDoc, type PhotoUpload } from '@hcm/shared';
+import {
+    FIRESTORE_PATHS,
+    contributorDocSchema,
+    photoDocSchema,
+    timestampFromDate,
+    timestampToDate,
+    type ContributorDoc,
+    type PhotoDoc,
+    type PhotoUpload,
+} from '@hcm/shared';
 
+import type { DocumentTransaction } from '../ports/documents.js';
 import type { Ports } from '../ports/index.js';
+import { countedUploads } from './upload-limit.js';
 
 /** The versions an upload may be for besides the photo's own image (the owner 2026-11-09). */
 export type PhotoVersionKind = 'improved' | 'colorized';
@@ -98,14 +109,23 @@ export async function updateIfActive(
     });
 }
 
+async function writeCount(transaction: DocumentTransaction, upload: PhotoUpload, contributor: ContributorDoc | null): Promise<void> {
+    if (contributor !== null) {
+        await transaction.set(FIRESTORE_PATHS.contributor(upload.cityId, upload.uid), contributorDocSchema, contributor);
+    }
+}
+
 /**
  * Transactionally records `claim` as the latest upload for its slot unless a strictly newer upload already holds it.
+ * `counted` (M13 §2: an uploader's file) also counts it against the account's day, in the same transaction, once per
+ * file however often its event comes; over the limit it throws `PhotoRefused` and claims nothing.
  * Preserves `updatedBy` and `updatedAt` so live replacement listeners do not mistake a claim for a finished write.
  */
 export async function claimUploadSlot(
-    deps: Pick<Ports, 'documents'>,
+    deps: Pick<Ports, 'documents' | 'clock'>,
     upload: PhotoUpload,
     claim: UploadClaim,
+    counted: boolean,
 ): Promise<'claimed' | 'stale' | 'orphan'> {
     const path = FIRESTORE_PATHS.photo(upload.cityId, upload.photoId);
     return deps.documents.transaction(async (transaction) => {
@@ -116,11 +136,14 @@ export async function claimUploadSlot(
         if (isOlderThanLatest(current, claim)) {
             return 'stale';
         }
+        // Every read of a transaction comes before its first write: the count is read here and written with the claim.
+        const contributor = counted && !isLatestUpload(current, claim) ? await countedUploads(transaction, upload, deps.clock.now()) : null;
         const entry: SlotEntry = { upload: claim.id, at: timestampFromDate(claim.at) };
         await transaction.set(path, photoDocSchema, {
             ...current,
             latestUploads: { ...current.latestUploads, [claim.slot]: entry },
         });
+        await writeCount(transaction, upload, contributor);
         return 'claimed';
     });
 }

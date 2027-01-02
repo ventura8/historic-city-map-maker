@@ -7,7 +7,7 @@
  * writes: Save and the actions are off, the fields read-only. Fires `hcm-delete`, `hcm-redraw` with `{shape}`,
  * `hcm-history` and `hcm-pick-photos`; everything else goes to the area's intents.
  */
-import type { CityRole, AdminContentKey, LngLat, UiLocale } from '@hcm/shared';
+import { isStaffRole, type AdminContentKey, type CityRole, type LngLat, type UiLocale } from '@hcm/shared';
 import { LitElement, html, type TemplateResult } from 'lit';
 
 import { defineOnce, emit } from '../../components/internal.js';
@@ -190,7 +190,8 @@ export class HcmPoiEditor extends LitElement {
     #assists(value: PoiValuePort, field: 'title' | 'description'): TemplateResult {
         const view = this.assist;
         const actions = this.intents;
-        if (view === null || actions === null) {
+        // M13 §1: the server answers the assists for an owner or an editor only, so nobody else is offered them.
+        if (view === null || actions === null || !isStaffRole(this.role)) {
             return EMPTY;
         }
         const draft = draftAssist({ locale: this.locale, view, actions, field, text: value[field], readOnly: this.readOnly });

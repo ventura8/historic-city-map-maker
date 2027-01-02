@@ -3,7 +3,7 @@
  * (`adminContent.photos.*`), the API's error codes (`apiError.*`) or the viewer's validation messages (`validation.*`);
  * the page receives no free text from the app. Titles, names and EXIF values are data, shown as text only.
  */
-import type { AdminContentKey, FirestoreLicense, UiLocale, ValidationIssue } from '@hcm/shared';
+import { UPLOADS_PER_DAY, type AdminContentKey, type FirestoreLicense, type UiLocale, type ValidationIssue } from '@hcm/shared';
 
 import { issueText } from '../editing/issue-text.js';
 import { contentText, noticeText } from '../shell/text.js';
@@ -40,9 +40,16 @@ export function photoText(locale: UiLocale, key: AdminContentKey, params?: Param
     return contentText(locale, key, params);
 }
 
+/** The daily limit's number and when its day (UTC) starts again on the reader's clock: a stored code carries neither. */
+function dailyLimitParams(locale: UiLocale): Params {
+    const midnight = new Date();
+    midnight.setUTCHours(24, 0, 0, 0);
+    return { max: String(UPLOADS_PER_DAY), time: new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(midnight) };
+}
+
 /** A message of the area: an editor text or an API error code. */
 export function messageText(locale: UiLocale, key: PhotoMessageKey, params?: Params | null): string {
-    return noticeText(locale, key, params ?? undefined);
+    return noticeText(locale, key, key === 'apiError.photo.dailyLimit' ? dailyLimitParams(locale) : (params ?? undefined));
 }
 
 /** A localized text in the admin's language, Romanian when English is missing (as the viewer does). */

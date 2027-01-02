@@ -39,9 +39,12 @@ export function publicUrl(path: string): string {
     return `https://storage.googleapis.com/${TEST_CONFIG.buckets.public}/${path}`;
 }
 
+/** `createdAt`: when Cloud Storage would say the object was finalized (absent unless a test sets it). */
+type StoredOptions = WriteOptions & { readonly createdAt?: Date };
+
 interface StoredObject {
     readonly bytes: Uint8Array;
-    readonly options: WriteOptions;
+    readonly options: StoredOptions;
 }
 
 type BlobMethod = 'stat' | 'read' | 'write' | 'copy' | 'delete' | 'list';
@@ -49,7 +52,7 @@ type BlobMethod = 'stat' | 'read' | 'write' | 'copy' | 'delete' | 'list';
 interface MemoryBlobStore extends BlobStore {
     readonly recorder: PortRecorder<BlobMethod>;
     /** Stores an object as a client or an earlier run left it. */
-    put(bucket: BucketRole, path: string, bytes: Uint8Array, options?: Partial<WriteOptions>): void;
+    put(bucket: BucketRole, path: string, bytes: Uint8Array, options?: Partial<StoredOptions>): void;
     object(bucket: BucketRole, path: string): StoredObject | undefined;
     /** The paths of a bucket that start with `prefix`, sorted. */
     paths(bucket: BucketRole, prefix?: string): string[];
@@ -74,9 +77,10 @@ function createMemoryBlobStore(): MemoryBlobStore {
             contentType: stored.options.contentType,
             generation: String(generation),
             customMetadata: stored.options.customMetadata ?? {},
+            ...(stored.options.createdAt === undefined ? {} : { createdAt: stored.options.createdAt }),
         };
     };
-    const put = (bucket: BucketRole, path: string, bytes: Uint8Array, options: Partial<WriteOptions> = {}): void => {
+    const put = (bucket: BucketRole, path: string, bytes: Uint8Array, options: Partial<StoredOptions> = {}): void => {
         objects.set(key(bucket, path), { bytes: new Uint8Array(bytes), options: { contentType: 'application/octet-stream', ...options } });
     };
     return {

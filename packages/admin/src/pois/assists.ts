@@ -12,7 +12,7 @@ import type { PoiPatch, PoiValue } from './model.js';
 import type { PoisServices } from './state.js';
 
 export interface PlaceAssistsDeps {
-    readonly services: Pick<PoisServices, 'callables' | 'store' | 'cityId' | 'clock'>;
+    readonly services: Pick<PoisServices, 'callables' | 'store' | 'cityId' | 'clock' | 'cityRole'>;
     /** The open place's draft (null: none open). */
     readonly value: () => PoiValue | null;
     readonly edit: (patch: PoiPatch) => void;

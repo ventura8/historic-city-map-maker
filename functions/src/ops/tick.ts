@@ -26,6 +26,7 @@ import { expireExports } from './exports.js';
 import { pruneGeocodeCache } from './geocache.js';
 import { nightlyManifests } from './manifests.js';
 import { migrateMemberships } from './memberships.js';
+import { sweepRejected } from './rejected.js';
 import { checkServices, retireTokens } from './services.js';
 import { refreshViewerTokens } from './viewer-tokens.js';
 
@@ -121,6 +122,11 @@ const STEPS: Readonly<Record<OpsStep, Step>> = {
     // M4 §4.2 (LESSONS 851): the Nominatim answers past their 90 days, deleted in bounded batches.
     geocache: async (deps, context) => {
         deps.log.info('expired geocode cache entries deleted', { count: await pruneGeocodeCache(deps, context.now) });
+        return {};
+    },
+    // M13 §2: refused originals and forgotten held pictures past `REJECTED_KEEP_DAYS`, once a day.
+    rejected: async (deps, context) => {
+        await sweepRejected(deps, context.now, context.lastNightlyAt);
         return {};
     },
 };

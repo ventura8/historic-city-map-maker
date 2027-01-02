@@ -155,3 +155,21 @@ describe('the photo editor assists', () => {
         expect(withDraft({ ro: 'Vechi', en: 'Old' }, 'ro', 'Nou')).toEqual({ ro: 'Nou', en: 'Old' });
     });
 });
+
+describe('the photo editor assists of a limited role', () => {
+    it.each(['moderator', 'uploader'] as const)('badPath_theServerIsNeverAskedFor a %s @S-A91-BAD-NO-ASSISTS', async (role) => {
+        const world = contentWorld({ cityRole: () => role });
+        const assists = photoAssists({
+            services: world.services,
+            value: () => ({ title: { ro: 'Ateneul' }, location: { lat: 44.44, lng: 26.09 } }) as PhotoValue,
+            fileTitle: () => 'Ateneul',
+            edit: () => undefined,
+            changed: () => undefined,
+        });
+        assists.placeSet({ lat: 44.44, lng: 26.09 });
+        assists.intents.suggestTitle();
+        assists.intents.draftText('title', 'en');
+        await settled();
+        expect(world.callables.calls).toEqual([]);
+    });
+});
