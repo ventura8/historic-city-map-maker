@@ -16,7 +16,7 @@ import { at, list, readJson, send, stringAt, upstreamError, type Fetch } from '.
 const SERVICE = 'geodes';
 const SEARCH_URL = 'https://geodes-portal.cnes.fr/api/stac/search';
 /** The portal's own most items a page. */
-export const GEODES_PAGE_SIZE = 80;
+const GEODES_PAGE_SIZE = 80;
 
 type Ring = readonly (readonly [number, number])[];
 

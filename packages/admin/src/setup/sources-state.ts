@@ -57,7 +57,7 @@ export interface GeodesKey {
     readonly error: SetupMessage | null;
 }
 
-export const NO_GEODES_KEY: GeodesKey = { savedAt: null, busy: false, error: null };
+const NO_GEODES_KEY: GeodesKey = { savedAt: null, busy: false, error: null };
 
 /** Before the city's choice is read: the defaults on the switches, nothing saved. */
 export const NO_SOURCES: SourcesSlice = { choices: DEFAULT_SOURCES, saved: null, finder: NO_FINDER, geodes: NO_GEODES_KEY };

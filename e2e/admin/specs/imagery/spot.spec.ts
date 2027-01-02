@@ -53,7 +53,7 @@ async function seedRefusedKey(imagery: ImageryWorld): Promise<void> {
     await imagery.seedVersion(
         'refused-1',
         {
-            ...{ ...made, origin: 'usgs', state: 'failed', sensor: 'SPOT2', error },
+            ...{ ...made, origin: 'usgs', state: 'failed', sensor: 'SPOT2', error: { code: error.code } },
             source: { kind: 'usgs', ...scene, acquisitionDate: made.date },
             label: { ro: 'SPOT 2, 14 iulie 1991', en: 'SPOT 2, 14 July 1991' },
         },
