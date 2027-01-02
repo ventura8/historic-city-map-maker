@@ -91,10 +91,17 @@ export const imageryStyles = [
             color: var(--md-sys-color-on-surface-variant, CanvasText);
         }
 
+        /* The preview comes late (the page's chunk, the small crop, then the larger picture): its room is kept from the start, so the
+           order's buttons below it never move away from the pointer or the keyboard. */
+        .browse-frame,
+        .browse {
+            inline-size: 100%;
+            max-inline-size: 480px;
+            aspect-ratio: 4 / 3;
+        }
+
         .browse {
             display: block;
-            max-inline-size: 100%;
-            max-block-size: 360px;
             border-radius: var(--md-sys-shape-corner-medium, 12px);
             background: var(--md-sys-color-surface-container-high, Canvas);
             object-fit: contain;

@@ -1,5 +1,6 @@
 /**
- * `firebase` for the e2e and dev-stack emulators, with the Functions emulator's workers capped (`e2e/support/emulator-pool.ts`):
+ * `firebase` for the e2e and dev-stack emulators, with the Functions emulator's workers capped and a waiting
+ * call handed the first free one (`e2e/support/emulator-pool.ts`):
  * firebase-tools' pool is wrapped in this process, then its own CLI runs here with the same arguments. Run with
  * `node --import ./scripts/site/register-ts.mjs e2e/stack/firebase.ts emulators:start …`. `HCM_EMULATOR_MAX_WORKERS` sets the
  * cap (default `DEFAULT_MAX_WORKERS`). The workers the emulator starts are plain `node` processes: nothing here reaches them.
@@ -10,11 +11,14 @@ import { appendFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 
-import { capWorkerPool, maxWorkersOf, type PoolPrototype } from '../support/emulator-pool.js';
+import { capWorkerPool, handIdleWorkersOn, maxWorkersOf, type PoolPrototype, type WaitedWorker } from '../support/emulator-pool.js';
 
 const require = createRequire(import.meta.url);
-const pool = require('firebase-tools/lib/emulator/functionsRuntimeWorker.js') as { RuntimeWorkerPool: { prototype: PoolPrototype } };
+const pool = require('firebase-tools/lib/emulator/functionsRuntimeWorker.js') as {
+    RuntimeWorkerPool: { prototype: PoolPrototype & { addWorker: (...args: unknown[]) => WaitedWorker } };
+};
 capWorkerPool(pool.RuntimeWorkerPool.prototype, maxWorkersOf(process.env));
+handIdleWorkersOn(pool.RuntimeWorkerPool.prototype);
 
 /** The emulator's own trouble (a worker that failed to start, a trigger it could not deliver), kept beside the functions' lines. */
 const KEPT_EMULATOR_LINE = /\b(?:ERROR|WARN)\b|Failed|Error:|Exception|could not|unable to/;

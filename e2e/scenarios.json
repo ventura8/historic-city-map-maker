@@ -7827,6 +7827,17 @@
             "notes": "Milestone M4 (docs/research/M4-interfaces.md §1.5, §1.7; owner: orders). In e2e/admin/specs/imagery/orders.spec.ts (state orders.waits-for-approval). Added by the 2026-10-24 review fixes (DECISIONS-for-review.md §57)."
         },
         {
+            "id": "S-A13-BAD-LATE-PREVIEW",
+            "behaviour": "A13",
+            "area": "admin",
+            "path": "bad",
+            "title": "A preview that arrives late leaves the button under the keyboard where it was",
+            "asserts": "the bucket's preview of an ordered frame held back while Check now has the focus, then let go -> the whole picture shows, and Check now keeps the focus and its exact place on the screen (its room was kept from the start)",
+            "tier": "e2e-admin",
+            "status": "exists",
+            "notes": "In e2e/admin/specs/imagery/orders.spec.ts; the crop, the picture and the failure keep the same room in packages/ui/test/admin/imagery/browse-room.test.ts."
+        },
+        {
             "id": "S-A13-BAD-EXPIRED",
             "behaviour": "A13",
             "area": "admin",

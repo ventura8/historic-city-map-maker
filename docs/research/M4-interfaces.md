@@ -222,7 +222,7 @@ tick at once never import twice: the version's id is the job's, created with `cr
 "This scan is useless (too many clouds!!!)": DS09066A047MC019 (1964), which the whole-city plan kept offering as **Buy this scan**.
 
 - **The scene's page** is the route `#/imagery/scene/<entityId>` (M3 §10.2; the list's cards and every Buy this scan link to it):
-  its preview, date, coverage, free or paid, score, reasons and actions. Under them **Not useful?**: four buttons, Clouds, Haze or
+  its preview (its room, 4:3 and at most 480 px wide, is kept while it loads, so the order's buttons never move: `S-A13-BAD-LATE-PREVIEW`), date, coverage, free or paid, score, reasons and actions. Under them **Not useful?**: four buttons, Clouds, Haze or
   blur, Wrong area, Other, one click each (`packages/ui/src/admin/imagery/scene-unusable.ts`); once marked, what that did and
   **It is useful after all**; the snackbar's Undo does the same. An imported scene has none (its layer is what to reject or delete).
 - **`imagery.markScene`** (`cityEditor`, `functions/src/imagery/mark-scene.ts`) `{cityId, entityId, unusable}`: a reason stores

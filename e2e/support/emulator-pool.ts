@@ -13,6 +13,12 @@
  * test's triggers; thrashing past the cap, 73 cold starts in under three minutes put a place's history entries two minutes
  * behind its write (lesson 822). The cap is on the callable and HTTPS workers, which hold up only their own call.
  *
+ * `handIdleWorkersOn` answers a call that found every worker of its function busy with the first one that gets free. The emulator
+ * alone held such a call to the cold start of the worker it had just added, while the busy one finished and idled: 10 to 13 s
+ * measured on a loaded machine. That is the likely cause, not a proven one, of the History restore that now and then passed the
+ * spec's 15 s (`S-A33-HAPPY-BULK`, 2027-01-02): the failure itself left no worker line to tie it to. Cloud Run queues a request
+ * for whichever instance is free, so the e2e world now does what production does.
+ *
  * Only `firebase emulators:start` / `exec` in the e2e and dev-stack worlds load this (`e2e/stack/firebase.ts`); the
  * deployed functions never see it.
  */
@@ -35,6 +41,15 @@ export interface PoolWorker {
      * in that gap, the call found no worker and its event was lost (lesson 813), so a fresh worker is never trimmed.
      */
     hcmFresh?: boolean;
+}
+
+/** A worker whose readiness the hand-off watches, as much of firebase-tools' `RuntimeWorker` as it touches. */
+export interface WaitedWorker extends PoolWorker {
+    /** The function it serves. */
+    readonly triggerKey: string;
+    readonly stateEvents: { on(state: string, listener: () => void): unknown };
+    /** Settles once the new worker answers; the emulator then picks an idle worker of the function for the call. */
+    waitForSocketReady: () => Promise<void>;
 }
 
 /** An instance's own fields the cap reads: every trigger's workers. */
@@ -126,6 +141,80 @@ export function capWorkerPool(prototype: PoolPrototype, max: number): void {
         worker.hcmFresh = true;
         worker.hcmEvent = isEventTrigger(args[0]);
         trim(this, cap.max);
+        return worker;
+    };
+}
+
+/** A call that waits for a worker of its function. */
+interface WaitingCall {
+    readonly go: () => void;
+    readonly fail: (reason: Error) => void;
+}
+
+/**
+ * One function's waiting calls, the oldest first, and its workers that are still starting. Each waiting call is covered by a
+ * worker that starts, its own or the one of a call served before it, so each ends with a worker or with a failed start.
+ */
+interface Line {
+    readonly calls: WaitingCall[];
+    readonly starting: Set<WaitedWorker>;
+}
+
+/**
+ * A worker failed to start. When the ones still starting no longer cover every waiting call, one call fails with it: its own, or
+ * the oldest when another worker already took its own (that call's worker is gone, and nothing else would ever end its wait).
+ */
+function failStart(line: Line, worker: WaitedWorker, own: WaitingCall, error: unknown): void {
+    line.starting.delete(worker);
+    if (line.calls.length <= line.starting.size) {
+        return;
+    }
+    const [failed] = line.calls.splice(Math.max(line.calls.indexOf(own), 0), 1);
+    failed?.fail(error instanceof Error ? error : new Error(String(error)));
+}
+
+/** The new worker's wait ends with any worker of its function that gets free, or with a failed start. */
+function joinLine(worker: WaitedWorker, line: Line): void {
+    const started = worker.waitForSocketReady.bind(worker);
+    worker.waitForSocketReady = () =>
+        new Promise((resolve, reject) => {
+            const own: WaitingCall = { go: resolve, fail: reject };
+            line.calls.push(own);
+            line.starting.add(worker);
+            started().catch((error: unknown) => {
+                failStart(line, worker, own, error);
+            });
+        });
+}
+
+/** A worker got idle: the oldest waiting call takes it; with none waiting it is no longer fresh, so the cap may stop it. */
+function handOn(worker: WaitedWorker, line: Line): void {
+    line.starting.delete(worker);
+    const next = line.calls.shift();
+    if (next === undefined) {
+        worker.hcmFresh = false;
+    } else {
+        next.go();
+    }
+}
+
+/**
+ * Wraps the pool's prototype: each time a worker gets idle, the oldest call waiting for a worker of that function goes on, and
+ * the emulator hands it that worker. One call per idle worker, so none finds the pool empty.
+ */
+export function handIdleWorkersOn(prototype: { addWorker: (this: PoolFields, ...args: unknown[]) => WaitedWorker }): void {
+    const lines = new WeakMap<PoolFields, Map<string, Line>>();
+    const { addWorker } = prototype;
+    prototype.addWorker = function (this: PoolFields, ...args: unknown[]): WaitedWorker {
+        const worker = addWorker.apply(this, args);
+        const ofPool = lines.get(this) ?? new Map<string, Line>();
+        lines.set(this, ofPool);
+        const line = ofPool.get(worker.triggerKey) ?? { calls: [], starting: new Set<WaitedWorker>() };
+        ofPool.set(worker.triggerKey, line);
+        joinLine(worker, line);
+        worker.stateEvents.on(IDLE, () => {
+            handOn(worker, line);
+        });
         return worker;
     };
 }
