@@ -99,7 +99,7 @@ class OverpassClient:
 def _line_pixels(coordinates: object, grid: Grid) -> NDArray[numpy.int32]:
     lng, lat = numpy.array(coordinates, numpy.float64).reshape(-1, 2).T
     u, v = grid.to_pixel(*to_mercator_arrays(lng, lat))
-    return numpy.round(numpy.column_stack((u - 0.5, v - 0.5)) * (1 << SUBPIXEL_BITS)).astype(numpy.int32)
+    return numpy.asarray(numpy.round(numpy.column_stack((u - 0.5, v - 0.5)) * (1 << SUBPIXEL_BITS)), numpy.int32)
 
 
 def _line_of(feature: object) -> tuple[list[object], int] | None:

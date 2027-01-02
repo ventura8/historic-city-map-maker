@@ -9,9 +9,9 @@ import type { SeriesProgressPort } from '../../../src/admin/archive/archive-port
 import { sizeText } from '../../../src/admin/archive/archive-element.js';
 import { archiveName, pickedFiles } from '../../../src/admin/archive/hcm-archive-panel.js';
 import { defineArchiveElements } from '../../../src/admin/archive/define.js';
-import type { HcmLayerChoice } from '../../../src/admin/archive/hcm-layer-choice.js';
+import { HcmLayerChoice } from '../../../src/admin/archive/hcm-layer-choice.js';
 import { overallPercent, stateText, totalText } from '../../../src/admin/archive/series-text.js';
-import { cleanup, fixture } from '../../helpers.js';
+import { cleanup, fixture, typed } from '../../helpers.js';
 import { ARCHIVE, FakeHost, SERIES, button, panel, report, settled, t, view } from './archive-world.js';
 import { deep, deepAll, deepText, updated } from '../shell/fake-app.js';
 
@@ -500,7 +500,7 @@ describe('<hcm-archive-report>: Replace existing layer', () => {
         const edits = { ...base.edits, [id]: { include: true, title: 'Plan 0', year: '1911', confirmedBy: null, replaces: 'plan-1911' } };
         const host = new FakeHost(view({ layers, edits }));
         const element = await report(host);
-        const choice = deep(element, `#${id}-replaces`) as HcmLayerChoice;
+        const choice = typed(deep(element, `#${id}-replaces`), HcmLayerChoice);
 
         expect(choice.value).toBe('plan-1911');
         expect(deepText(element)).toContain('Planul 1911, 1911');

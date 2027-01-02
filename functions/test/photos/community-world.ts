@@ -16,6 +16,7 @@ import type { AdminDirectory } from '../../src/ports/admin-directory.js';
 import type { AuthAdmin } from '../../src/ports/auth-admin.js';
 import { cityDoc, photoDoc } from '../publish/city.js';
 import { contentDeps } from '../publish/fakes.js';
+import { emptyRequest } from '../raw-request.js';
 
 export const CITY_ID = 'bucuresti';
 export const AT = timestampFromDate(new Date('2026-10-12T08:00:00.000Z'));
@@ -79,7 +80,7 @@ export async function communityWorld(): Promise<CommunityWorld> {
 
 /** A callable request from `uid`, signed in with a verified Google account (or `signedOut`). */
 export function as(uid: string | null, data: unknown): CallableRequest<unknown> {
-    const base = { data, rawRequest: {} as CallableRequest['rawRequest'], acceptsStreaming: false };
+    const base = { data, rawRequest: emptyRequest(), acceptsStreaming: false };
     if (uid === null) {
         return base;
     }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-import type { Page, Route } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { sitePath } from '../../support/site.js';
 import { expect, test } from '../../support/test.js';
@@ -61,7 +61,7 @@ function cdnTimeMs(url: string, extraMs: number): number {
 
 /** Mapbox GL's files take their CDN time, then the firewall answers them as usual. */
 async function throttleMapbox(page: Page, extraMs: number): Promise<void> {
-    await page.route(/^https:\/\/api\.mapbox\.com\/mapbox-gl-js\//, async (route: Route) => {
+    await page.route(/^https:\/\/api\.mapbox\.com\/mapbox-gl-js\//, async (route) => {
         await networkTime(cdnTimeMs(route.request().url(), extraMs));
         await route.fallback();
     });

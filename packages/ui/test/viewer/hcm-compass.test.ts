@@ -1,12 +1,13 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import { compassDescription, defineHcmCompass, type HcmCompass } from '../../src/viewer/hcm-compass.js';
+import { compassDescription, defineHcmCompass, HcmCompass } from '../../src/viewer/hcm-compass.js';
 import { defineViewerElements } from '../../src/viewer/define.js';
 import { defineKitDoubles, shadowQuery } from './doubles.js';
 import { FakeStore, readyState } from './fake-store.js';
 import { testManifest } from './fixtures.js';
 import { LANDSCAPE_PHONE, MEDIUM, mountViewer, part } from './viewer-harness.js';
+import { typed } from '../helpers.js';
 
 /**
  * The compass (scenario V64): an icon button by the zoom group whose needle follows the camera's bearing and
@@ -132,7 +133,7 @@ describe('<hcm-map-viewer>: the compass', () => {
     it('happyPath_itFollowsTheAttachedStoreInEveryLayout', async () => {
         const mounted = await mountViewer(readyState(testManifest()), LANDSCAPE_PHONE);
         mounted.store.moveCamera({ bearing: 45, pitch: 0 });
-        const compass = part(mounted, 'hcm-compass') as HcmCompass;
+        const compass = typed(part(mounted, 'hcm-compass'), HcmCompass);
         await compass.updateComplete;
 
         expect(compass.north).toBe(false);

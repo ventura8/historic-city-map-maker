@@ -99,7 +99,7 @@ function automaticGcps(run: Run): Gcp[] {
     const picked = landmarks(run.bounds)
         .filter((_place, index) => index % 2 === 0)
         .slice(0, 9);
-    return picked.map((geo: LatLng, index) => {
+    return picked.map((geo, index) => {
         const pixel = scanPixelOf(geo, run.bounds);
         const shift = ((index % 3) - 1) * (rmse / 30);
         return {

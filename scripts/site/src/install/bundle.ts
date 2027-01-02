@@ -49,7 +49,7 @@ import { tgz, type TarEntry } from './tar.js';
 import { toolsFolder, type Lockfile, type RootManifest } from './tools-lock.js';
 
 /** The Node image of every Node step, by digest: the quality image's own pin (`docker/Dockerfile.quality`, a test keeps them equal). */
-export const NODE_STEP_IMAGE = 'node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54';
+export const NODE_STEP_IMAGE = 'node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202';
 
 /** The raster pipeline's Docker context in the bundle (its tests stay out). */
 const PIPELINE_FILES = ['Dockerfile', 'pyproject.toml', 'poetry.lock', 'requirements-poetry.txt', 'README.md'] as const;

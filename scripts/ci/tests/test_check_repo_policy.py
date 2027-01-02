@@ -34,7 +34,7 @@ respx = { version = "0.23.1", optional = true }
 """
 CLEAN_DOCKERFILE = f"""# syntax=docker/dockerfile:1.27.1{DIGEST}
 FROM node:24-bookworm-slim{DIGEST} AS node
-FROM --platform=linux/amd64 ghcr.io/osgeo/gdal:ubuntu-small-3.13.3{DIGEST} AS base
+FROM --platform=linux/amd64 ghcr.io/osgeo/gdal:ubuntu-small-3.13.4{DIGEST} AS base
 FROM base AS test
 FROM scratch
 COPY --from=node /usr/local/bin/node /node

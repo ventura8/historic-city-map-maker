@@ -72,9 +72,7 @@ describe('assembleManifest: stories (M17 §4)', () => {
             ['refused', storyDoc({ reviewStatus: 'refused' })],
             ['textless', storyDoc({ body: undefined })],
         ]);
-        const published: object = JSON.parse(
-            JSON.stringify(manifestOf(assembleManifest(content(stories), TEST_CONFIG.errorEndpoint))),
-        ) as object;
+        const published = JSON.parse(JSON.stringify(manifestOf(assembleManifest(content(stories), TEST_CONFIG.errorEndpoint)))) as object;
         expect(Object.keys(published)).not.toContain('stories');
     });
 

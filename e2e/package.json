@@ -9,11 +9,11 @@
         "test:e2e": "playwright test"
     },
     "devDependencies": {
-        "@axe-core/playwright": "4.13.0",
+        "@axe-core/playwright": "4.14.1",
         "@hcm/shared": "1.0.0-beta.2",
         "@hcm/test-support": "1.0.0-beta.2",
-        "@playwright/test": "1.65.1",
+        "@playwright/test": "1.66.1",
         "mapbox-gl": "3.34.1",
-        "sharp": "0.35.5"
+        "sharp": "0.35.6"
     }
 }

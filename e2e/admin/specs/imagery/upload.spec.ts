@@ -1,4 +1,4 @@
-import type { Locator, Page, Route } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expectStateSound } from '../../../support/state-check.js';
 import { adminVisit } from '../../../tour/states.js';
@@ -42,7 +42,7 @@ function fileInput(page: Page): Locator {
  */
 async function dropOneChunk(page: Page): Promise<() => number> {
     let chunks = 0;
-    await page.route('**/v0/b/**', async (route: Route) => {
+    await page.route('**/v0/b/**', async (route) => {
         const command = (await route.request().allHeaders())['x-goog-upload-command'] ?? '';
         if (!command.includes('upload')) {
             await route.fallback();

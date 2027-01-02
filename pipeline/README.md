@@ -126,9 +126,9 @@ line; `3` incomplete or invalid environment.
 
 ## Toolchain
 
-- `osgeo.gdal` comes from `ghcr.io/osgeo/gdal:ubuntu-small-3.13.3` (by digest, Python 3.14); it is never
+- `osgeo.gdal` comes from `ghcr.io/osgeo/gdal:ubuntu-small-3.13.4` (by digest, Python 3.14); it is never
   pip-installed. The venv is created with `--system-site-packages` and without pip.
-- Poetry 2.5.1 (`requirements-poetry.txt`, every transitive dependency pinned) locks `poetry.lock`. Regenerate the lock
+- Poetry 2.5.4 (`requirements-poetry.txt`, every transitive dependency pinned) locks `poetry.lock`. Regenerate the lock
   inside the quality image, never on the host:
 
   ```bash

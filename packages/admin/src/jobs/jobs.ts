@@ -113,7 +113,7 @@ function detailFor(id: string | null): JobDetail | null {
     if (id === null) {
         return null;
     }
-    return isId(id) ? { id, job: LOADING_DOC, logs: LOADING_LIST } : { id, job: NOT_FOUND, logs: NO_LINES };
+    return { id, ...(isId(id) ? { job: LOADING_DOC, logs: LOADING_LIST } : { job: NOT_FOUND, logs: NO_LINES }) };
 }
 
 /** The open job's id, or null on the list alone. */

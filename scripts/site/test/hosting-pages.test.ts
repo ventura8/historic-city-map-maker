@@ -5,6 +5,7 @@
  * page's configuration (the city id of the address, the public bucket's manifest), and the GitHub Pages redirect tree.
  */
 import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
 import process from 'node:process';
 
 import { CITY_ID_PATTERN } from '@hcm/shared';
@@ -33,6 +34,9 @@ import {
 } from '../src/hosting/pages-redirect.js';
 import { renderNotFoundPage, renderRedirectPage, renderStartUpPage, staticPagePolicy } from '../src/hosting/static-pages.js';
 import { ROOT, cleanup, htmlValidateMessages, temporaryDir } from './support.js';
+
+/** The site build's loader: TypeScript read with Node's type stripping. */
+const LOADER = join(ROOT, 'scripts/site/register-ts.mjs');
 
 afterEach(cleanup);
 
@@ -68,7 +72,7 @@ function locationOf(
 /** A script's source as the site build's loader (Node's type stripping) writes it: plain JavaScript. */
 function strippedSource(module: string, name: string): { status: number | null; stdout: string; diagnostics: readonly unknown[] } {
     const script = `const m = await import('./scripts/site/src/hosting/${module}'); process.stdout.write(m.${name});`;
-    const result = spawnSync(process.execPath, ['--import', './scripts/site/register-ts.mjs', '--input-type=module', '-e', script], {
+    const result = spawnSync(process.execPath, ['--import', LOADER, '--input-type=module', '-e', script], {
         cwd: ROOT,
         encoding: 'utf8',
     });

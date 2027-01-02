@@ -280,14 +280,16 @@ export class HcmPoiDetail extends LitElement {
     #map(layer: Layer): TemplateResult {
         const title = localized(layer.label, this.locale);
         const shown = this.planId === layer.id;
-        const action = translate(this.locale, shown ? 'poi.hideMap' : 'poi.openMap', { title });
+        // The accessible name holds the whole visible text, the year too (WCAG 2.5.3).
+        const text = `${title} · ${String(layer.year)}`;
+        const action = translate(this.locale, shown ? 'poi.hideMap' : 'poi.openMap', { title: text });
         // A toggle (the owner, 2026-12-09): pressed while the plan is on the map, and a second press hides it.
         const toggle = (): void => {
             this.dispatchEvent(shown ? planVisibilityEvent(layer.id, false) : layerShowEvent(layer.id));
         };
         return html`<li>
             <button type="button" aria-label=${action} aria-pressed=${shown ? 'true' : 'false'} @click=${toggle}>
-                <hcm-icon name="map"></hcm-icon><span>${title} · ${String(layer.year)}</span>
+                <hcm-icon name="map"></hcm-icon><span>${text}</span>
             </button>
             ${shown ? opacitySlider(this, { ids: [layer.id], percent: Math.round(this.planOpacity * 100), name: title }, this.locale) : nothing}
         </li>`;
@@ -297,15 +299,16 @@ export class HcmPoiDetail extends LitElement {
     #picture(photo: Photo | UnplacedPhoto): TemplateResult {
         const years = [photo.year, photo.yearEnd].filter((year) => year !== undefined).join('–');
         const title = localizedText(photo.title, this.locale);
-        return this.#photoButton(photo, html`<span>${[title, years].filter((part) => part !== '').join(' · ')}</span>`);
+        const text = [title, years].filter((part) => part !== '').join(' · ');
+        return this.#photoButton(photo, text, html`<span>${text}</span>`);
     }
 
     #thumb(photo: Photo | UnplacedPhoto): TemplateResult {
-        return this.#photoButton(photo, EMPTY);
+        return this.#photoButton(photo, localizedText(photo.title, this.locale), EMPTY);
     }
 
-    #photoButton(photo: Photo | UnplacedPhoto, text: TemplateResult): TemplateResult {
-        const title = localizedText(photo.title, this.locale);
+    /** The photo's button: `title` names it and holds all of the visible `text`. */
+    #photoButton(photo: Photo | UnplacedPhoto, title: string, text: TemplateResult): TemplateResult {
         const src = resolveAssetUrl(photo.image.thumb, this.manifestUrl, document.baseURI) ?? '';
         const select = (): void => {
             this.dispatchEvent(photoSelectEvent(photo.id));

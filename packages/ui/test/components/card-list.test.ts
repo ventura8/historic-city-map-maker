@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import { defineHcmCard, type HcmCard } from '../../src/components/card.js';
-import { defineHcmList, type HcmList, type HcmListItem } from '../../src/components/list.js';
-import { cleanup, fixture, part, recordEvents, shadowPart } from '../helpers.js';
+import { defineHcmList, type HcmList, HcmListItem } from '../../src/components/list.js';
+import { cleanup, fixture, part, recordEvents, shadowPart, typed } from '../helpers.js';
 
 defineHcmCard();
 defineHcmList();
@@ -38,7 +38,7 @@ describe('<hcm-list> and <hcm-list-item>', () => {
             ></hcm-list>`,
         );
 
-        const first = part(list, 'hcm-list-item') as HcmListItem;
+        const first = typed(part(list, 'hcm-list-item'), HcmListItem);
 
         expect(list.getAttribute('role')).toBe('list');
         expect(shadowPart(first, '.text').textContent.replaceAll(/\s+/g, ' ').trim()).toBe('Strada Uranus 1978');
@@ -50,7 +50,7 @@ describe('<hcm-list> and <hcm-list-item>', () => {
         const list = await fixture<HcmList>(
             html`<hcm-list role="menu"><hcm-list-item interactive headline="Open"></hcm-list-item></hcm-list>`,
         );
-        const item = part(list, 'hcm-list-item') as HcmListItem;
+        const item = typed(part(list, 'hcm-list-item'), HcmListItem);
         const clicks = recordEvents(item, 'click');
 
         await userEvent.click(page.getByRole('button', { name: 'Open' }));

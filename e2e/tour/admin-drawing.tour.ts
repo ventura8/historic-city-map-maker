@@ -86,7 +86,7 @@ test(
 
 /** Runs in the page: a short name of the element that has the focus, through shadow roots. */
 function focusedInPage(): string {
-    let active: Element | null = document.activeElement;
+    let active = document.activeElement;
     while (active?.shadowRoot?.activeElement) {
         active = active.shadowRoot.activeElement;
     }

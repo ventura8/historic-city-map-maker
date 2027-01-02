@@ -29,7 +29,7 @@ const FAILURE_BY_STATUS: ReadonlyMap<number, UpstreamFailure> = new Map<number, 
 
 /** The HTTP status of a `@google-cloud/storage` `ApiError` (its numeric `code`), or undefined for a network error. */
 function statusOf(error: unknown): number | undefined {
-    const code: unknown = typeof error === 'object' && error !== null ? (error as { readonly code?: unknown }).code : undefined;
+    const code = typeof error === 'object' && error !== null ? (error as { readonly code?: unknown }).code : undefined;
     return typeof code === 'number' ? code : undefined;
 }
 

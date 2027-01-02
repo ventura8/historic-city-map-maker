@@ -20,7 +20,7 @@ PIPELINE_STAGE=static bash scripts/ci/run-all-checks.sh
 
 The first run builds `docker/Dockerfile.quality` as `hcm-quality:local` (about 5 minutes cold, seconds afterwards), installs `node_modules` inside the container from the image's npm cache, then runs the static gates. Read the verdict: `[SUCCESS] stage 'static' passed`. Stages and when to run which: [CI_PIPELINE.md](CI_PIPELINE.md).
 
-The image contains Node 24, npm 11, JDK 21, Python 3.14 with the CI tools, GDAL, the Playwright browsers, the Firebase emulator JARs and the linter binaries. The repository is mounted at the same absolute path, with `HOME=/tmp/hcm-home` inside the container and no host-home mount (a rule adopted after a home-directory wipe on 2026-10-10).
+The image contains Node 24, npm 11, JDK 25, Python 3.14 with the CI tools, GDAL, the Playwright browsers, the Firebase emulator JARs and the linter binaries. The repository is mounted at the same absolute path, with `HOME=/tmp/hcm-home` inside the container and no host-home mount (a rule adopted after a home-directory wipe on 2026-10-10).
 
 ## npm in a container
 
@@ -29,12 +29,12 @@ The host's Node 22 and npm 9 are too old (`engines` requires Node 24.12 or later
 ```bash
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp/h -e npm_config_cache=/tmp/h/.npm \
   -v "$PWD:$PWD" -w "$PWD" \
-  node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 \
+  node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 \
   npm view <pkg> version
 
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp/h -e npm_config_cache=/tmp/h/.npm \
   -v "$PWD:$PWD" -w "$PWD" \
-  node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 \
+  node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 \
   npm install --save-exact <pkg>@<version> --workspace @hcm/<name>
 ```
 
@@ -193,7 +193,7 @@ Agents never read, print or paste the token. The `sonar` stage (part of `all`) r
 
 ## Cloud credentials (the user, once)
 
-- `firebase login` (`npx -y firebase-tools@15.36.0 login`) and `gcloud auth login` are run by the user in their own terminal. Agents never run `login:ci`, create keys or type credentials.
+- `firebase login` (`npx -y firebase-tools@16.0.1 login`) and `gcloud auth login` are run by the user in their own terminal. Agents never run `login:ci`, create keys or type credentials.
 - Deploys go through CI with Workload Identity Federation; a manual deploy is an explicit, one-time decision ([.agent/workflows/deploy.md](../.agent/workflows/deploy.md)).
 
 ## Housekeeping

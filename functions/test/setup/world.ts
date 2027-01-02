@@ -30,6 +30,7 @@ import type { SetupDeps } from '../../src/setup/index.js';
 import { createFakeDocumentStore } from '../support/documents.js';
 import { NOW, fakeAdmins } from '../support/fakes.js';
 import { createFakeBlobStore, createFakeTaskQueue } from '../support/platform.js';
+import { emptyRequest } from '../raw-request.js';
 
 export { NOW };
 
@@ -195,7 +196,7 @@ export function adminToken(overrides: Partial<CallerToken> = {}): CallerToken {
 
 /** What firebase-functions hands a callable's `.run()` (`null`: an anonymous caller). */
 export function callableRequest(data: unknown, auth: Caller | null = { uid: ADMIN_UID, token: adminToken() }): CallableRequest<unknown> {
-    const base = { data, rawRequest: {} as CallableRequest['rawRequest'], acceptsStreaming: false };
+    const base = { data, rawRequest: emptyRequest(), acceptsStreaming: false };
     return (auth === null ? base : { ...base, auth: { ...auth, rawToken: 'e2e-id-token' } }) as CallableRequest<unknown>;
 }
 

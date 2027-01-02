@@ -4,8 +4,8 @@
  * a stale copy that lacks a newer icon (the favourite star drawn as the letters "star", 2026-11-23).
  */
 export const FONT_VERSIONS: Readonly<Record<string, string>> = {
-    'material-symbols-rounded.woff2': '0b57ca747bcd',
-    'roboto-flex-cyrillic-wght.woff2': 'c4e64ccd19ee',
-    'roboto-flex-latin-ext-wght.woff2': '860475bc6d85',
-    'roboto-flex-latin-wght.woff2': '8aabd65a2200',
+    'material-symbols-rounded.woff2': 'e9cd9540b4ad',
+    'roboto-flex-cyrillic-wght.woff2': '2ec7a54b74a3',
+    'roboto-flex-latin-ext-wght.woff2': '221e46cb366c',
+    'roboto-flex-latin-wght.woff2': '9589325e940f',
 };

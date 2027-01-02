@@ -104,7 +104,8 @@ def _homogeneous(matrix: FloatArray) -> FloatArray:
 
 def indexed(matrix: FloatArray) -> FloatArray:
     """A 2x3 that maps pixel indices (cv2's `warpAffine`) as a 3x3 on continuous coordinates (a pixel's corner is 0)."""
-    return affine(1, 0, 0.5, 0, 1, 0.5) @ _homogeneous(matrix) @ affine(1, 0, -0.5, 0, 1, -0.5)
+    moved: FloatArray = affine(1, 0, 0.5, 0, 1, 0.5) @ _homogeneous(matrix) @ affine(1, 0, -0.5, 0, 1, -0.5)
+    return moved
 
 
 def size_of(path: Path) -> tuple[int, int]:

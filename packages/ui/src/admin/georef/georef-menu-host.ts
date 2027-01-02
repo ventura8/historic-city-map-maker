@@ -10,6 +10,9 @@ import type { GeorefIntentsPort, HalfPairPort } from './georef-port.js';
 import type { HcmScanViewer } from './hcm-scan-viewer.js';
 import type { Point } from './scan-view.js';
 
+/** What the menu asks of the scan viewer (known by its tag: its class is another chunk's). */
+type ScanSurface = Pick<HcmScanViewer, 'targetAt'>;
+
 /** How long a touch is held still before the menu opens (ms), and how far it may drift (CSS px). */
 export const LONG_PRESS_MS = 500;
 const PRESS_SLOP = 8;
@@ -45,10 +48,12 @@ export function menuAt(pane: HTMLElement, at: Point, intents: GeorefIntentsPort 
     if (surface === null) {
         return null;
     }
-    return surface.localName === 'hcm-scan-viewer' ? scanMenu(surface as HcmScanViewer, at) : mapMenu(surface, at, intents, always);
+    return surface.localName === 'hcm-scan-viewer'
+        ? scanMenu(surface as HTMLElement & ScanSurface, at)
+        : mapMenu(surface, at, intents, always);
 }
 
-function scanMenu(viewer: HcmScanViewer, at: Point): GeorefMenuOpen {
+function scanMenu(viewer: ScanSurface, at: Point): GeorefMenuOpen {
     const target = viewer.targetAt({ clientX: at.x, clientY: at.y });
     return { pane: 'scan', at, end: { pixel: target.pixel }, hit: target.hit };
 }

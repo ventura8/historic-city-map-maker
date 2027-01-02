@@ -6,6 +6,7 @@ import { typeStyles } from '../../src/components/styles.js';
 import { THEME_ATTRIBUTE, applyTheme, clearTheme, themeRules, writeThemeSheet } from '../../src/theme/apply.js';
 import { BASELINE_THEME } from '../../src/theme/baseline.js';
 import { REDUCED_MOTION_TOKENS, TYPE_SCALE } from '../../src/theme/system.js';
+import { typed } from '../helpers.js';
 
 const PRIMARY = '--md-sys-color-primary';
 
@@ -116,7 +117,7 @@ describe('applyTheme', () => {
     });
 
     it('happyPath_aShadowHostIsThemedThroughHost', async () => {
-        const host = element('hcm-test-themed-host') as ThemedHost;
+        const host = typed(element('hcm-test-themed-host'), ThemedHost);
         await host.updateComplete;
 
         applyTheme(host, tokens(), 'dark', false);

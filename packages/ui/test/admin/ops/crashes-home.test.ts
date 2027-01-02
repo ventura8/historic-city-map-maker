@@ -12,12 +12,13 @@ import {
     type HcmCrashesListPage,
 } from '../../../src/admin/crashes/hcm-crashes-list-page.js';
 import { statisticsLiveSheet } from '../../../src/admin/crashes/statistics-view.js';
-import type { HcmListWindow } from '../../../src/admin/editing/hcm-list-window.js';
+import { HcmListWindow } from '../../../src/admin/editing/hcm-list-window.js';
 import { publicMapText } from '../../../src/admin/home/hcm-home-page.js';
 import type { HomeIntentsPort, HomeViewState } from '../../../src/admin/home/home-port.js';
 import { FakeArea } from '../editing/fake-area.js';
 import { adminState, cleanup, deep, deepAll, deepText, defineAll, FakeAdminApp, mount, updated } from '../shell/fake-app.js';
 import { crashesState, homeState, nth, page } from './fixtures.js';
+import { typed } from '../../helpers.js';
 
 describe('<hcm-crashes-list-page>', () => {
     beforeAll(defineAll);
@@ -142,7 +143,7 @@ describe('<hcm-crashes-list-page>: loading more and missing store', () => {
             crashesState({ selected: dev.groupId, groups: [dev], nextPageToken: 'next', loadingMore: true }),
         );
         const { element } = await page('crashes', crashes);
-        (deep(element, 'hcm-list-window') as HcmListWindow).advance();
+        typed(deep(element, 'hcm-list-window'), HcmListWindow).advance();
         expect(crashes.named('more')).toEqual([]);
         expect(deepAll(element, 'a[href*="github.com"]')).toEqual([]);
         expect(deepText(element)).toContain('The browser sent no stack for this error');
@@ -168,7 +169,7 @@ describe('<hcm-crashes-list-page>: loading more and missing store', () => {
         deepAll(orphan, 'button.row')[0]?.click();
         deep(deep(orphan, 'hcm-list-detail'), '.back hcm-button').click();
         deep(orphan, 'hcm-segmented-button').dispatchEvent(new CustomEvent('hcm-change', { detail: { value: '24' } }));
-        (deep(orphan, 'hcm-list-window') as HcmListWindow).advance();
+        typed(deep(orphan, 'hcm-list-window'), HcmListWindow).advance();
         orphan.view = crashesState({ status: 'error', groups: [], failure: { key: 'apiError.errorReporting.unavailable' } });
         await updated(orphan);
         deep(orphan, '.pane .actions hcm-button').click();

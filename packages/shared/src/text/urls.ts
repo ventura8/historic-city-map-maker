@@ -17,7 +17,7 @@ function parse(value: string): URL | null {
 /** An absolute `https:` URL with a host and without `user:password@`. */
 export function isHttpsUrl(value: string): boolean {
     const url = parse(value);
-    return url !== null && url.protocol === 'https:' && url.hostname !== '' && url.username === '' && url.password === '';
+    return url?.protocol === 'https:' && url.hostname !== '' && url.username === '' && url.password === '';
 }
 
 /**

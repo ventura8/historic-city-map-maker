@@ -107,10 +107,10 @@ def _roads(rng: numpy.random.Generator, size_px: int) -> list[tuple[list[tuple[f
     """Polylines in world pixels with their widths: straight avenues at random angles and a few bent streets."""
     lines = []
     for _ in range(ROADS_PER_WORLD * size_px // WORLD_PX):
-        x0, y0 = rng.uniform(0, size_px, 2)
+        x0, y0 = rng.uniform(0, size_px, 2).tolist()
         angle = rng.uniform(0, math.pi)
         dx, dy = math.cos(angle) * size_px, math.sin(angle) * size_px
-        bend = rng.uniform(-60, 60, 2)
+        bend = rng.uniform(-60, 60, 2).tolist()
         points = [(x0 - dx, y0 - dy), (x0 + bend[0], y0 + bend[1]), (x0 + dx, y0 + dy)]
         lines.append((points, int(rng.integers(1, 5))))
     return lines
@@ -198,7 +198,7 @@ def truth_for(spec: SceneSpec) -> Truth:
     angle = math.radians(spec.rotation_deg)
     corners = []
     for sx, sy in ((-1, 1), (1, 1), (1, -1), (-1, -1)):
-        jitter = rng.uniform(-50, 50, 2)
+        jitter = rng.uniform(-50, 50, 2).tolist()
         x, y = sx * half_w + jitter[0], sy * half_h + jitter[1]
         corners.append((cx + x * math.cos(angle) - y * math.sin(angle), cy + x * math.sin(angle) + y * math.cos(angle)))
     return Truth(corners, spec.pan_m, spec.width, spec.height, spec.flipped, spec.mirrored)

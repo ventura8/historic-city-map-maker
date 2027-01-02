@@ -41,7 +41,10 @@ export function storedPushDevice(local: KeyValueStore): PushDeviceRecord | null 
 /** The device id this browser registered for `uid`; null without one, or when the record is another admin's. */
 export function pushDeviceOf(local: KeyValueStore, uid: string | null): string | null {
     const stored = storedPushDevice(local);
-    return stored !== null && stored.uid === uid ? stored.deviceId : null;
+    if (stored === null) {
+        return null;
+    }
+    return stored.uid === uid ? stored.deviceId : null;
 }
 
 export function rememberPushDevice(local: KeyValueStore, uid: string, deviceId: string): void {

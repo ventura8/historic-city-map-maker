@@ -93,7 +93,7 @@ export function pipelineImageDigest(image: string): string | null {
 }
 
 /** The `firebase-tools` the server and site builds install from the bundle's lock (the repository's own pin). */
-export const FIREBASE_TOOLS_VERSION = '15.36.0';
+export const FIREBASE_TOOLS_VERSION = '16.0.1';
 
 /**
  * Google's Docker builder of the imagery pipeline's build, as the deps gate tracks it: its version tag and the digest of
@@ -102,10 +102,10 @@ export const FIREBASE_TOOLS_VERSION = '15.36.0';
  * names, and `24.0.9`) carry Google's `no-new-use-public-image` marker. `scripts/ci/check_dependency_updates.py` reads
  * this line and compares the tag with gcr.io's.
  */
-export const DOCKER_BUILDER_PIN = 'gcr.io/cloud-builders/docker:29@sha256:6a6635024a23c8ed596c26fefc744bd3c5dbe269e8d8d541f2fda2beb0664ea5';
+export const DOCKER_BUILDER_PIN = 'gcr.io/cloud-builders/docker:29@sha256:2024660c3fa7b70f5f6d33b1a6e1bee52c41f64904cc2edda52fdb3f258c945a';
 
 /** The same builder as the install bundle's `tools.docker` names it: by digest alone (a test keeps the two equal). */
-export const DOCKER_BUILDER_IMAGE = 'gcr.io/cloud-builders/docker@sha256:6a6635024a23c8ed596c26fefc744bd3c5dbe269e8d8d541f2fda2beb0664ea5';
+export const DOCKER_BUILDER_IMAGE = 'gcr.io/cloud-builders/docker@sha256:2024660c3fa7b70f5f6d33b1a6e1bee52c41f64904cc2edda52fdb3f258c945a';
 
 /** The prefix of a step script's machine-readable log line (`HCM_INSTALL {"event":"retry",…}`). */
 export const HCM_INSTALL_LOG_PREFIX = 'HCM_INSTALL ';

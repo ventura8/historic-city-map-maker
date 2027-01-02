@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, type Route } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import {
     registerCatalogue,
     translate,
@@ -36,7 +36,7 @@ export function t(lang: ViewerLocale, key: MessageKey, params: Readonly<Record<s
 
 /** Serves `manifest` instead of the built fixture (a page route wins over the site server). */
 export async function serveManifest(page: Page, manifest: unknown, url = BUCHAREST_MANIFEST): Promise<void> {
-    await page.route(url, (route: Route) => route.fulfill({ json: manifest }));
+    await page.route(url, (route) => route.fulfill({ json: manifest }));
 }
 
 /** The engine events the page fired so far, by type. */

@@ -35,7 +35,7 @@ function manifest(changes: Partial<Record<keyof InstallManifest, unknown>> = {})
             site: { name: 'hosting.tgz', bytes: 3000, sha256: 'c'.repeat(64) },
         },
         functions: ['admin-session', 'setup-status'],
-        tools: { firebaseTools: '15.36.0', node: NODE, docker: null },
+        tools: { firebaseTools: '16.0.1', node: NODE, docker: null },
         estimates: { server: { buildMinutes: 85 }, pipeline: { buildMinutes: 20 }, site: { buildMinutes: 5 } },
         ...changes,
     };
@@ -157,14 +157,14 @@ describe('the install manifest', () => {
         expect(
             installManifestSchema.safeParse(manifest({ release: '1.0.0-beta.1', slug: '1-0-0-beta-1', channel: 'prerelease' })).success,
         ).toBe(true);
-        expect(installManifestSchema.safeParse(manifest({ tools: { firebaseTools: '15.36.0', node: NODE, docker: NODE } })).success).toBe(
+        expect(installManifestSchema.safeParse(manifest({ tools: { firebaseTools: '16.0.1', node: NODE, docker: NODE } })).success).toBe(
             true,
         );
     });
 
     it('happyPath_theDockerBuilderIsNamedByTheDigestOfItsTrackedTag', () => {
         const [named, digest] = DOCKER_BUILDER_PIN.split('@');
-        const tools = { firebaseTools: '15.36.0', node: NODE, docker: DOCKER_BUILDER_IMAGE };
+        const tools = { firebaseTools: '16.0.1', node: NODE, docker: DOCKER_BUILDER_IMAGE };
 
         expect(named).toMatch(/^gcr\.io\/cloud-builders\/docker:\d+$/);
         expect(DOCKER_BUILDER_IMAGE).toBe(`gcr.io/cloud-builders/docker@${digest ?? ''}`);
@@ -180,7 +180,7 @@ describe('the install manifest', () => {
             'a tarball under another name',
             { files: { ...(manifest()['files'] as object), site: { name: 'site.tgz', bytes: 1, sha256: 'c'.repeat(64) } } },
         ],
-        ['an image by tag only', { tools: { firebaseTools: '15.36.0', node: 'node:24', docker: null } }],
+        ['an image by tag only', { tools: { firebaseTools: '16.0.1', node: 'node:24', docker: null } }],
         ['another firebase-tools', { tools: { firebaseTools: '15.0.0', node: NODE, docker: null } }],
         [
             'a digest that is not hex',

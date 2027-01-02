@@ -8,7 +8,6 @@ import {
     STATISTICS_INITIAL,
     type StatisticsConsent,
     type StatisticsSource,
-    type StatisticsState,
 } from '../../src/crashes/statistics.js';
 import type { StatisticsNumbers } from '../../src/google/analytics-data.js';
 import { StatisticsProblem } from '../../src/google/statistics-problem.js';
@@ -78,7 +77,7 @@ function scripted(script: Script) {
             reported.push(code);
         },
     };
-    let state: StatisticsState = STATISTICS_INITIAL;
+    let state = STATISTICS_INITIAL;
     const intents = createStatistics(
         source,
         () => state,

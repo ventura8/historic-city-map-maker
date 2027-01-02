@@ -10,7 +10,6 @@ import {
     withHashLabels,
     withMapAnswer,
     withRequestedLabels,
-    type MapLabelsState,
 } from '../../src/core/map-labels.js';
 import { HASH_WRITE_DELAY_MS } from '../../src/core/url-sync.js';
 import { manifest } from './fixtures.js';
@@ -24,7 +23,7 @@ function city(config: Readonly<Record<string, boolean | string>> = {}): ReturnTy
     return { ...base, city: { ...base.city, basemap: { style: 'mapbox://styles/mapbox/standard', config } } };
 }
 
-const ready: MapLabelsState = withMapAnswer(mapLabelsOf(city()), STANDARD);
+const ready = withMapAnswer(mapLabelsOf(city()), STANDARD);
 
 describe('the map labels state', () => {
     it('happyPath_theManifestsConfigIsTheDefault', () => {

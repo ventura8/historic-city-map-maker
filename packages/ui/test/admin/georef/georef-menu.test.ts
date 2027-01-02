@@ -2,12 +2,14 @@ import { axeViolations } from '@hcm/test-support/axe';
 import { html } from 'lit';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { chooseItem, defineHcmGeorefMenu, type HcmGeorefMenu } from '../../../src/admin/georef/georef-menu.js';
+import { chooseItem, defineHcmGeorefMenu, HcmGeorefMenu } from '../../../src/admin/georef/georef-menu.js';
 import { LONG_PRESS_MS, menuAt } from '../../../src/admin/georef/georef-menu-host.js';
-import type { HcmScanViewer } from '../../../src/admin/georef/hcm-scan-viewer.js';
+import type { GeorefIntentsPort } from '../../../src/admin/georef/georef-port.js';
+import { HcmScanViewer } from '../../../src/admin/georef/hcm-scan-viewer.js';
 import { fitView, scanToPane } from '../../../src/admin/georef/scan-view.js';
 import { defineImagery, georefPage, georefState, georefVersion } from '../imagery/fixtures.js';
 import { cleanup, deep, deepAll, mount, updated } from '../shell/fake-app.js';
+import { typed } from '../../helpers.js';
 
 /** The georeferencer's context menu (S-A16-HAPPY-GEOREF-MENU, S-A16-BAD-GEOREF-MENU-READONLY). */
 
@@ -28,7 +30,7 @@ function calls(page: Page): readonly string[] {
 }
 
 function viewerOf(page: Page): HcmScanViewer {
-    return deep(page.element, 'hcm-scan-viewer') as HcmScanViewer;
+    return typed(deep(page.element, 'hcm-scan-viewer'), HcmScanViewer);
 }
 
 function canvasOf(page: Page): HTMLCanvasElement {
@@ -68,7 +70,7 @@ function touch(target: Element, type: string, at: { x: number; y: number }, extr
 async function openMenu(page: Page): Promise<HcmGeorefMenu> {
     await customElements.whenDefined('hcm-georef-menu');
     await updated(page.element);
-    const menu = deep(page.element, 'hcm-georef-menu') as HcmGeorefMenu;
+    const menu = typed(deep(page.element, 'hcm-georef-menu'), HcmGeorefMenu);
     await menu.updateComplete;
     return menu;
 }
@@ -372,7 +374,7 @@ describe('<hcm-georef-menu>', () => {
 
     it('badPath_anUnknownChoiceOrAnAddWithoutAPlaceDoesNothing', () => {
         const heard: string[] = [];
-        const intents = new Proxy({}, { get: (_target, name) => () => heard.push(String(name)) }) as never;
+        const intents = new Proxy({}, { get: (_target, name) => () => heard.push(String(name)) }) as GeorefIntentsPort;
 
         chooseItem('none', { pane: 'map', at: { x: 0, y: 0 }, end: null, hit: null }, intents);
         chooseItem('add', { pane: 'map', at: { x: 0, y: 0 }, end: null, hit: null }, intents);

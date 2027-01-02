@@ -135,7 +135,7 @@ function pinKit(argv: readonly string[], context: ReleaseContext): number {
     return EXIT_OK;
 }
 
-export const runBump: Command = guarded('release:bump -- <MAJOR.MINOR.PATCH>', bump);
-export const runCdn: Command = guarded('release:cdn [-- --check] [--summary <file>]', cdn);
-export const runNotes: Command = guarded('release:notes -- --write <file>', notes);
-export const runPinKit: Command = guarded('release:pin-kit', pinKit);
+export const runBump = guarded('release:bump -- <MAJOR.MINOR.PATCH>', bump);
+export const runCdn = guarded('release:cdn [-- --check] [--summary <file>]', cdn);
+export const runNotes = guarded('release:notes -- --write <file>', notes);
+export const runPinKit = guarded('release:pin-kit', pinKit);

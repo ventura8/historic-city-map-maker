@@ -15,7 +15,7 @@ import type { GoogleTransport } from './transport.js';
  *   for events sent after the name was registered).
  */
 
-export type PendingReason = 'notRegistered' | 'notReady' | 'noData';
+type PendingReason = 'notRegistered' | 'notReady' | 'noData';
 
 export interface StatisticsPending {
     readonly reason: PendingReason;

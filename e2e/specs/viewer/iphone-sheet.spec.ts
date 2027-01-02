@@ -68,7 +68,7 @@ async function safariFocusModel(page: Page): Promise<void> {
 async function hitAt(page: Page, x: number, y: number): Promise<string> {
     return page.evaluate(
         ([px, py]) => {
-            let hit: Element | null = document.elementFromPoint(px, py);
+            let hit = document.elementFromPoint(px, py);
             while (hit?.shadowRoot) {
                 const inner = hit.shadowRoot.elementFromPoint(px, py);
                 if (inner === null || inner === hit) {

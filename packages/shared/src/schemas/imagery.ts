@@ -161,7 +161,7 @@ const s2CheckSchema = z
         chosen: z.number().int().min(0),
         scenes: z.array(s2CheckSceneSchema).min(1).max(5),
     })
-    .refine((check) => check.chosen < check.scenes.length, { message: 'chosen names no scene', path: ['chosen'] });
+    .refine((check) => check.chosen < check.scenes.length, { error: 'chosen names no scene', path: ['chosen'] });
 
 /** The reference rasters the pipeline fetched for the window (OSM data drawn as lines, Sentinel-2 L2A true colour). */
 const referenceSchema = z.strictObject({

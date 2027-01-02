@@ -20,6 +20,7 @@ import { createFakeDocumentStore, type FakeDocumentStore } from '../support/docu
 import { fakeAdmins, recordingLogger } from '../support/fakes.js';
 import { PortRecorder } from '../support/recorder.js';
 import { createFakeWikipedia, type FakeWikipedia } from '../support/wikipedia-fake.js';
+import { emptyRequest } from '../raw-request.js';
 
 export const TEST_CONFIG: RuntimeConfig = {
     projectId: 'demo-hcm',
@@ -218,7 +219,7 @@ export function adminCall(data: unknown, uid = 'u-admin'): CallableRequest<unkno
     return {
         data,
         auth: { uid, token, rawToken: 'test-id-token' },
-        rawRequest: {} as CallableRequest['rawRequest'],
+        rawRequest: emptyRequest(),
         acceptsStreaming: false,
     } as CallableRequest<unknown>;
 }

@@ -2,13 +2,13 @@ import { axeViolations } from '@hcm/test-support/axe';
 import { html } from 'lit';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import type { AdminStatePort } from '../../../src/admin/admin-port.js';
 import type { HcmBlockedPanel } from '../../../src/admin/auth/hcm-blocked-panel.js';
 import type { HcmClaimPanel } from '../../../src/admin/auth/hcm-claim-panel.js';
-import type { HcmConsentNote } from '../../../src/admin/auth/hcm-consent-note.js';
+import { HcmConsentNote } from '../../../src/admin/auth/hcm-consent-note.js';
 import type { HcmJoinPanel } from '../../../src/admin/auth/hcm-join-panel.js';
 import type { HcmSignIn } from '../../../src/admin/auth/hcm-sign-in.js';
 import { adminState, cleanup, deep, deepAll, deepText, defineAll, FakeAdminApp, mount, updated } from '../shell/fake-app.js';
+import { typed } from '../../helpers.js';
 
 const SIGNED_OUT = adminState({ auth: 'signedOut', user: null, role: null });
 
@@ -41,7 +41,7 @@ describe('<hcm-sign-in>', () => {
         const panel = await mount<HcmSignIn>(html`<hcm-sign-in .app=${app} .state=${app.state}></hcm-sign-in>`);
         await updated(panel);
 
-        const note = deep(panel, 'hcm-consent-note') as HcmConsentNote;
+        const note = typed(deep(panel, 'hcm-consent-note'), HcmConsentNote);
         expect(note.scope).toBe('cloudReadOnly');
         expect(deepText(panel)).toContain('Proprietarul proiectului Google Cloud demo-hcm o configurează de aici.');
         expect(deepText(note)).toContain('Atunci alege opțiunile avansate și continuă spre demo-hcm.firebaseapp.com.');
@@ -78,7 +78,7 @@ describe('<hcm-sign-in>', () => {
 
         button(panel, 'Enable with Google').click();
 
-        expect((deep(panel, 'hcm-consent-note') as HcmConsentNote).scope).toBe('cloudPlatform');
+        expect(typed(deep(panel, 'hcm-consent-note'), HcmConsentNote).scope).toBe('cloudPlatform');
         expect(deepText(panel)).toContain('cloudresourcemanager.googleapis.com');
         expect(app.named('enableApi')).toHaveLength(1);
     });
@@ -117,13 +117,13 @@ describe('<hcm-claim-panel> and <hcm-join-panel>', () => {
         button(panel, 'Confirm with Google').click();
 
         expect(deep(panel, 'h1').textContent).toBe('Confirm that you own Google Cloud project demo-hcm');
-        expect((deep(panel, 'hcm-consent-note') as HcmConsentNote).scope).toBe('cloudReadOnly');
+        expect(typed(deep(panel, 'hcm-consent-note'), HcmConsentNote).scope).toBe('cloudReadOnly');
         expect(app.named('claim')).toHaveLength(1);
         expect(await axeViolations(panel)).toEqual([]);
     });
 
     it('badPath_aRunningClaimDisablesTheButtonAndARefusalShows', async () => {
-        const state: AdminStatePort = adminState({
+        const state = adminState({
             auth: 'claimPending',
             busy: true,
             gate: { reconsent: false, issue: { id: 3, key: 'apiError.claim.tokenMismatch' }, enableApi: null },

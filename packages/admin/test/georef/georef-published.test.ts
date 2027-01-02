@@ -22,8 +22,7 @@ import { loadGeorefExtras, type ExtrasLoader } from '../../src/georef/extras.js'
 import { loadWarp, WARP_DELAY_MS } from '../../src/georef/georef-pictures.js';
 import { warpTriangles } from '../../src/georef/warp.js';
 import { georefModule } from '../../src/georef/georef.js';
-import type { FakeClock } from '../app/fakes.js';
-import { settle } from '../app/fakes.js';
+import { FakeClock, settle } from '../app/fakes.js';
 import { factoryOf, host, mapboxHandle } from '../imagery/maps.js';
 import { CITY, cityDoc, golden, imageryWorld, VERSIONS } from '../imagery/world.js';
 
@@ -99,7 +98,8 @@ const OFFLINE: ExtrasLoader = () => Promise.reject(new TypeError('Failed to fetc
 
 async function setup(withLattice: boolean, overTerrain = false, extras = LOADED) {
     const { handle, native } = await mapboxHandle(new FakeMapDraw());
-    const world = imageryWorld({ maps: factoryOf([{ ok: true, map: handle }]) });
+    const clock = new FakeClock();
+    const world = imageryWorld({ maps: factoryOf([{ ok: true, map: handle }]), clock });
     const doc = golden('version.awaiting-approval.json');
     const georef = goldenGeoref();
     const withTerrain = overTerrain ? { terrain: terrain(georef.gcps) } : {};
@@ -108,7 +108,7 @@ async function setup(withLattice: boolean, overTerrain = false, extras = LOADED)
     world.store.docs.set(VERSIONS(RENDERED), own);
     world.files.put(PREVIEW);
     const store = georefModule(extras).create(world.services);
-    return { ...world, map: native, georef: store, clock: world.services.clock as FakeClock };
+    return { ...world, map: native, georef: store, clock };
 }
 
 /** The west edge of the warped preview on the map (longitude). */

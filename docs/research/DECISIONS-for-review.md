@@ -7646,3 +7646,10 @@ All 19 open alerts were fixed in the code, none dismissed. `write_atomic` withou
 CNES's worldwide SPOT World Heritage archive (L1A) is under the Etalab Open Licence 2.0, which allows public display; ESA's terms and the older Theia set do not
 fit a public map. Etalab 2.0 becomes a layer licence of its own, and each layer carries the CNES credit, its date and a link. Downloads need a free GEODES account
 that the owner creates, and the portal was closed for the holidays on this date.
+
+## 290. A dependency hold covers only the version it names (2027-01-02) — APPLIED
+
+Every dependency is at its latest stable version or has a `HELD` entry naming the newer version that was refused and why; a still newer release reopens the
+question by itself. New: `ast-v8-to-istanbul` stays at 1.1.0 (1.1.1 counts some branches twice, lesson 961), until a later release gives both transforms the same
+branch ends. It is a root devDependency referenced as `$name`, because an override alone is not a pin to the dependency gate, so `knip.json` ignores it as it
+does `braces` and `minimatch`. The GPU matcher's pins are left for a run on a real GPU.

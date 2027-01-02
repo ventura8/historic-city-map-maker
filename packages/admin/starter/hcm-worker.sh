@@ -34,7 +34,7 @@ set -u
 
 # This file's version: the first 12 hex digits of the SHA-256 of both starter templates with this line emptied
 # (scripts/site/src/admin/starter.ts; a test fails when the files change and it does not). The worker gets it as HCM_STARTER.
-STARTER_VERSION=2e531f79bd41
+STARTER_VERSION=447ebdbae616
 
 HCM_PROJECT='__HCM_PROJECT__'
 HCM_CITY='__HCM_CITY__'
@@ -284,7 +284,7 @@ install_nvidia_toolkit() {
 	if curl -fsSL "$NVIDIA_REPO/gpgkey" | as_root gpg --dearmor --yes -o /usr/share/keyrings/nvidia-container-toolkit.gpg &&
 		curl -fsSL "$NVIDIA_REPO/stable/deb/nvidia-container-toolkit.list" |
 		sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit.gpg] https://#' |
-			as_root tee /etc/apt/sources.list.d/nvidia-container-toolkit.list >/dev/null &&
+		as_root tee /etc/apt/sources.list.d/nvidia-container-toolkit.list >/dev/null &&
 		as_root apt-get update -q && as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y -q nvidia-container-toolkit </dev/null &&
 		as_root nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml >/dev/null 2>&1; then
 		as_root nvidia-ctk runtime configure --runtime=docker >/dev/null 2>&1 && as_root systemctl restart docker >/dev/null 2>&1

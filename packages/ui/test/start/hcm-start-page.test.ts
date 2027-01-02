@@ -3,13 +3,7 @@ import { translateStart, type StartKey } from '@hcm/shared';
 import type { LitElement } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import {
-    defineHcmStartPage,
-    HCM_START_PAGE_TAG,
-    type HcmStartPage,
-    type StartPagePort,
-    type StartPageView,
-} from '../../src/start/hcm-start-page.js';
+import { defineHcmStartPage, HcmStartPage, type StartPagePort, type StartPageView } from '../../src/start/hcm-start-page.js';
 
 const t = (key: StartKey, params?: Readonly<Record<string, string>>): string => translateStart('en', key, params);
 
@@ -70,7 +64,7 @@ async function rendered(
                     calls.push([name, ...args]),
         },
     ) as StartPagePort['intents'];
-    const page = document.createElement(HCM_START_PAGE_TAG) as HcmStartPage;
+    const page = new HcmStartPage();
     page.port = {
         get view() {
             return current;
@@ -340,7 +334,7 @@ describe('hcm-start-page, the run', () => {
 
     it('edge_noPortRendersNothingAndAMovedPageFollowsItsPort', async () => {
         defineHcmStartPage();
-        const page = document.createElement(HCM_START_PAGE_TAG) as HcmStartPage;
+        const page = new HcmStartPage();
         document.body.append(page);
         await page.updateComplete;
         expect(page.shadowRoot?.querySelector('main')).toBeNull();

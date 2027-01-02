@@ -20,8 +20,9 @@ registry (this is the only network-bound gate besides `contract`, and it is neve
    (git matching-refs: some repositories publish other things as their "latest release").
 
 `HELD` lists the deliberate holds with their reason (docs/CI_PIPELINE.md -> Held dependencies repeats them). A
-held pin that is behind is reported and passes; a hold that no longer matches its pin, names a pin that does not
-exist, or is no longer needed fails, so a bump also removes its hold.
+held pin that is behind is reported and passes (another pin of the same package at another version is judged on its own);
+a hold that no longer matches its pin, names a pin that does not exist, or is no longer needed fails, so a bump also
+removes its hold.
 
 Usage: check_dependency_updates.py [--root DIR]. Output: one `  - ` line per pin that is behind (the weekly
 issue quotes them), then the verdict. Exit status: 0 every pin is current (holds aside), 1 a pin is behind or a
@@ -96,22 +97,23 @@ class Held:
 # Deliberate holds: "<ecosystem>:<name>" -> the pinned version that stays, and why (keep docs/CI_PIPELINE.md ->
 # Held dependencies in step).
 HELD: dict[str, Held] = {
-    "npm:typescript": Held("6.0.3", "typescript-eslint@8.72.2 peers typescript >=4.8.4 <6.1.0"),
-    "npm:@types/node": Held("24.19.2", "follows the Node 24 runtime (engines >=24.12.0), not the newest Node line"),
-    "npm:@axe-core/playwright": Held(
-        "4.13.0",
-        "4.14.0 brings axe-core 4.14.0, whose element grid leaves slotted content of a scrolling shadow-root pane unclipped: "
-        "false target-size and color-contrast violations (docs/LESSONS.md 294)",
-    ),
+    "npm:typescript": Held("6.0.3", "typescript-eslint@8.79.0 peers typescript >=4.8.4 <6.1.0"),
+    "npm:@types/node": Held("24.19.5", "follows the Node 24 runtime (engines >=24.12.0), not the newest Node line"),
     "npm:mapbox-gl": Held(
         "3.34.1",
         "the released engine (cdn/engine/release.json) and the starter kit pin Mapbox GL JS 3.34.1 with its SRI, which "
         "the kit tests read from this package; it moves with the next engine release",
     ),
+    "npm:ast-v8-to-istanbul": Held(
+        "1.1.0",
+        "1.1.1 ends a branch one column later in Vitest's node transform than in its browser transform, so a file both load "
+        "counts the branch twice, once as never hit",
+    ),
     "docker:node": Held("24-bookworm-slim", "Node 24 is the runtime line (engines >=24.12.0); it moves together with engines"),
     "pypi:mando": Held("0.7.1", "radon 6.0.1 (the latest radon) requires mando >=0.6,<0.8"),
-    "pypi:findpython": Held("0.8.0", "poetry 2.5.1 (the latest Poetry) requires findpython >=0.6.2,<0.9.0"),
-    "pypi:pkginfo": Held("1.13.3", "poetry 2.5.1 (the latest Poetry) requires pkginfo >=1.12,<2.0"),
+    "pypi:CacheControl": Held("0.14.4", "poetry 2.5.4 (the latest Poetry) requires cachecontrol >=0.14.0,<0.15.0"),
+    "pypi:RapidFuzz": Held("3.14.7", "cleo 2.1.0 (the latest cleo, under Poetry) requires rapidfuzz >=3.0.0,<4.0.0"),
+    "pypi:findpython": Held("0.8.0", "poetry 2.5.4 (the latest Poetry) requires findpython >=0.6.2,<0.9.0"),
 }
 
 
@@ -513,11 +515,19 @@ def judge_hold(pin: Pin, hold: Held, latest: str | None) -> tuple[str, str]:
     return "held", f"{pin.label()} (latest {latest}): {hold.reason}"
 
 
-def classify(pin: Pin, lookup: Lookup) -> tuple[str, str]:
+def hold_of(pin: Pin, pins: Iterable[Pin]) -> Held | None:
+    """The hold that judges a pin. A package pinned at two versions (CacheControl: Poetry's venv holds it, the CI tools' does
+    not) is held at the version its hold names only; when no pin has that version, every one of them is a stale hold."""
+    hold = HELD.get(pin.key)
+    if hold is None or hold.version == pin.version:
+        return hold
+    return None if (pin.key, hold.version) in {(other.key, other.version) for other in pins} else hold
+
+
+def classify(pin: Pin, lookup: Lookup, hold: Held | None) -> tuple[str, str]:
     """(kind, line): ok, behind, held, stale, unchecked, or warning (a Docker registry is best effort)."""
     if lookup.problem is not None:
         return "warning" if pin.ecosystem == "docker" else "unchecked", f"{pin.label()} not checked: {lookup.problem}"
-    hold = HELD.get(pin.key)
     if hold is not None:
         return judge_hold(pin, hold, lookup.latest)
     if is_newer(lookup.latest, pin.version):
@@ -535,7 +545,7 @@ def check(pins: Mapping[str, Sequence[Pin]], ports: Ports) -> dict[str, list[str
     kinds: dict[str, list[str]] = defaultdict(list)
     for ecosystem, group in pins.items():
         for pin, lookup in zip(group, LOOKUPS[ecosystem](group, ports), strict=True):
-            kind, line = classify(pin, lookup)
+            kind, line = classify(pin, lookup, hold_of(pin, group))
             kinds[kind].append(line)
     kinds["stale"].extend(orphan_holds(pin for group in pins.values() for pin in group))
     return kinds

@@ -6,11 +6,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { deepActiveElement } from '../../src/components/focus.js';
-import type { HcmTimeline } from '../../src/viewer/hcm-timeline.js';
+import { HcmTimeline } from '../../src/viewer/hcm-timeline.js';
 import { shadowQuery } from './doubles.js';
 import { readyState } from './fake-store.js';
 import { testManifest } from './fixtures.js';
 import { EXPANDED, mountViewer, part, type Mounted } from './viewer-harness.js';
+import { typed } from '../helpers.js';
 
 function twoDates() {
     return testManifest((raw) => {
@@ -57,7 +58,7 @@ describe('<hcm-map-viewer>: the year panel from the slider keys (V13)', () => {
 
     it('happyPath_theArrowsUpAndDownBringTheNextDateToTheFrontAndSayIt', async () => {
         const mounted = await mountViewer(readyState(twoDates(), { year: 1966, locale: 'en' }), EXPANDED);
-        const timeline = part(mounted, 'hcm-timeline') as HcmTimeline;
+        const timeline = typed(part(mounted, 'hcm-timeline'), HcmTimeline);
 
         key(mounted, 'ArrowDown');
         await vi.waitFor(() => {

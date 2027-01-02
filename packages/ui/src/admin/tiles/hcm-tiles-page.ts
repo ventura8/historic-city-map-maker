@@ -36,7 +36,7 @@ const STATUS_KEYS = {
 
 /** The step on screen (none: the wizard is not shown). */
 function shownStep(view: TilesViewState | null): TileStepPort | null {
-    return view !== null && view.status === 'ready' ? view.step : null;
+    return view?.status === 'ready' ? view.step : null;
 }
 
 function stepAt(step: TileStepPort, by: number): TileStepPort | undefined {

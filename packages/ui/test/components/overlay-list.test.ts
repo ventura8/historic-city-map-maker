@@ -11,8 +11,8 @@ import {
     type OverlayListGroup,
     type OverlayListItem,
 } from '../../src/components/overlay-list.js';
-import type { HcmSlider } from '../../src/components/slider.js';
-import { cleanup, fixture, nextFrame, press, recordEvents, release, shadowPart } from '../helpers.js';
+import { HcmSlider } from '../../src/components/slider.js';
+import { cleanup, fixture, nextFrame, press, recordEvents, release, shadowPart, typed } from '../helpers.js';
 
 defineHcmOverlayList();
 
@@ -56,7 +56,7 @@ function inScroller(element: HcmOverlayList): { readonly element: HcmOverlayList
 }
 
 function sliderOf(element: HcmOverlayList, id: string): HcmSlider {
-    return shadowPart(element, `[data-overlay="${id}"] hcm-slider`) as HcmSlider;
+    return typed(shadowPart(element, `[data-overlay="${id}"] hcm-slider`), HcmSlider);
 }
 
 function liveRegion(element: HcmOverlayList): string {

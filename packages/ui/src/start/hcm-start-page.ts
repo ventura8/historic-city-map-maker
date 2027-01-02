@@ -360,3 +360,9 @@ export function defineHcmStartPage(registry: CustomElementRegistry = customEleme
     defineHcmImageryCensus(registry);
     defineOnce(registry, HCM_START_PAGE_TAG, HcmStartPage);
 }
+
+declare global {
+    interface HTMLElementTagNameMap {
+        'hcm-start-page': HcmStartPage;
+    }
+}

@@ -3,14 +3,14 @@ import { html } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 
-import type { HcmCrashGroups } from '../../../src/admin/setup/hcm-crash-groups.js';
+import { HcmCrashGroups } from '../../../src/admin/setup/hcm-crash-groups.js';
 import type { HcmCrashesPage } from '../../../src/admin/setup/hcm-crashes-page.js';
 import { defineHcmCrashesPage } from '../../../src/admin/setup/hcm-crashes-page.js';
 import type { HcmSetupAnalytics } from '../../../src/admin/setup/hcm-setup-analytics.js';
 import { defineHcmSetupAnalytics } from '../../../src/admin/setup/hcm-setup-analytics.js';
 import type { HcmSetupImport } from '../../../src/admin/setup/hcm-setup-import.js';
 import { defineHcmSetupImport } from '../../../src/admin/setup/hcm-setup-import.js';
-import { cleanup, fixture, shadowPart } from '../../helpers.js';
+import { cleanup, fixture, shadowPart, typed } from '../../helpers.js';
 import { FakeSetupPort, setupView, type ViewChanges } from './fixtures.js';
 
 defineHcmSetupAnalytics();
@@ -34,7 +34,7 @@ async function analytics(changes: ViewChanges = {}, locale = 'ro') {
 }
 
 function crashPanel(element: HcmSetupAnalytics): HcmCrashGroups {
-    return shadowPart(element, 'hcm-crash-groups') as HcmCrashGroups;
+    return typed(shadowPart(element, 'hcm-crash-groups'), HcmCrashGroups);
 }
 
 describe('<hcm-setup-analytics>', () => {
@@ -171,7 +171,7 @@ describe('<hcm-crashes-page>', () => {
                 .state=${{ locale: 'en', setup: port.getState() }}
             ></hcm-crashes-page>`,
         );
-        const panel = shadowPart(element, 'hcm-crash-groups') as HcmCrashGroups;
+        const panel = typed(shadowPart(element, 'hcm-crash-groups'), HcmCrashGroups);
         await panel.updateComplete;
 
         expect(port.calls).toEqual([['loadCrashGroups']]);

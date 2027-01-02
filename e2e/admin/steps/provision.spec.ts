@@ -1,4 +1,4 @@
-import type { Locator, Page, Route } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { GOOGLE_SCOPES } from '../../../packages/admin/src/google/scopes.js';
 import { apiText, setupText, shellText, templatePattern } from '../support/i18n.js';
@@ -202,7 +202,7 @@ test(
         test.setTimeout(150_000);
         // The owner's first token expires when the run reaches Secret Manager: Google answers 401 to it from then on.
         let expired: string | null = null;
-        await page.route('https://*.googleapis.com/**', async (route: Route) => {
+        await page.route('https://*.googleapis.com/**', async (route) => {
             const token = (await route.request().headerValue('authorization')) ?? '';
             if (expired === null && route.request().url().startsWith('https://secretmanager.googleapis.com/')) {
                 expired = token;

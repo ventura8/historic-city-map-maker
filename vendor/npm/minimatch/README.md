@@ -1,6 +1,6 @@
-# minimatch 11.0.3, callable from CommonJS
+# minimatch 11.0.33, callable from CommonJS
 
-Vendored copy of [minimatch](https://github.com/isaacs/minimatch) 11.0.3 (Blue Oak Model License 1.0.0, see
+Vendored copy of [minimatch](https://github.com/isaacs/minimatch) 11.0.33 (Blue Oak Model License 1.0.0, see
 `LICENSE.md`) that every `minimatch` of the tree resolves to, through `"minimatch": "$minimatch"` in the root
 `overrides` and the root dependency `"minimatch": "file:vendor/npm/minimatch"` (as `vendor/npm/braces`).
 
@@ -15,25 +15,25 @@ A plain `overrides` to 11 breaks the last three: 11's CommonJS entry exports an 
 
 ## What is in it
 
-- `commonjs/` and `esm/`: upstream's `dist/commonjs/` and `dist/esm/`, byte for byte, without the source maps (the
-  folders are renamed because `dist/` is build output to `.gitignore` and the repository's checkers).
+- `commonjs/` and `esm/`: upstream's `dist/commonjs/` and `dist/esm/`, byte for byte, without the source maps and the minified
+  `index.min.js` (the folders are renamed because `dist/` is build output to `.gitignore` and the repository's checkers).
 - `index.cjs`, the CommonJS entry: 11's own `minimatch` function with every named export of 11 set on it (`minimatch`,
   `Minimatch`, `filter`, `match`, `braceExpand`, `escape`, `unescape`, `defaults`, `sep`, `GLOBSTAR`) and
   `default`. So `require('minimatch')(...)`, `require('minimatch').minimatch(...)`,
   `const { Minimatch } = require('minimatch')` and TypeScript's `__importDefault` all reach 11's code.
 - `index.mjs`, the ES module entry: 11's named exports, and its `minimatch` function as the default export.
-- `package.json`: version `11.0.3-callable.1` (above 11.0.1, so `npm audit` does not flag it; the suffix marks the
+- `package.json`: version `11.0.33-callable.1` (above 11.0.1, so `npm audit` does not flag it; the suffix marks the
   copy), the entries above in `exports`, 11's own dependencies.
 
 Nothing of 11 is changed or re-implemented. 11 has no `makeRe` and no `regexp`; no dependant in the tree uses either
-(checked with `grep` in each dependant on 2026-10-31).
+(checked with `grep` in each dependant on 2026-10-31; 11.0.33 exports the same names, 2027-01-02).
 
 ## Source
 
-`minimatch-11.0.3.tgz` from the npm registry, SHA-256
-`175b2fd9c9d3611e06980341c1be226c7af72b1f414eefb424dca1be9cd9e8ae`, integrity
-`sha512-iny/40PEGkNJQ5/Pv6z3nm6FbRAby32GeZRjCUJk2WnNDbgPSTcdI+DDvLqsgBdD4cD5sMtMheqPPnehCCa8Nw==` (the integrity the
-lockfile held for `glob`'s own copy of 11.0.3).
+`minimatch-11.0.33.tgz` from the npm registry, SHA-256
+`bcf0bf9a6c8d5d9932d9e493061f5db2749f40b699c06124ddc16a35b006a02c`, integrity
+`sha512-c3tJtUdqWVMukGJK5Zuw5Ch4dWm3iUYV6+dnHEiAoXedMbXpXBJiP21ZOiUOlYQmsgvORlVZih5gVlDqGQ0ddw==` (checked against the
+registry's metadata).
 
 ## The install bundle
 

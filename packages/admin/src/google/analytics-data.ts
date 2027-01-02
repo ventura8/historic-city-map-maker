@@ -29,13 +29,12 @@ import { createGoogleTransport, type GoogleTransport, type GoogleTransportOption
  */
 
 /** The viewer's key actions the overview counts. */
-export const KEY_EVENTS: readonly string[] = ['year_change', 'compass_reset', 'layer_toggle', 'photo_open', 'compare_open', 'share'];
+const KEY_EVENTS: readonly string[] = ['year_change', 'compass_reset', 'layer_toggle', 'photo_open', 'compare_open', 'share'];
 const TOP = 10;
 
-export type { PendingReason, StatisticsPending } from './analytics-fields.js';
-export type { NamedCount, StatisticsDays } from './analytics-batch.js';
+export type { StatisticsDays } from './analytics-batch.js';
 
-export interface StepNumbers {
+interface StepNumbers {
     readonly wizard: string;
     readonly step: string;
     /** People who saw the step. */
@@ -46,14 +45,14 @@ export interface StepNumbers {
     readonly errors: readonly NamedCount[];
 }
 
-export interface DayNumbers {
+interface DayNumbers {
     /** `YYYYMMDD`, as GA4 names a day. */
     readonly date: string;
     readonly visitors: number;
     readonly sessions: number;
 }
 
-export interface SurfaceNumbers {
+interface SurfaceNumbers {
     /** `app_surface`: `viewer`, `admin_owner` … or `(not set)` for events sent before the apps tagged themselves. */
     readonly surface: string;
     readonly visitors: number;
@@ -119,7 +118,7 @@ const OVERVIEW_REPORTS: readonly ReportSpec[] = [
 const PLACE_REPORTS: readonly ReportSpec[] = [{ dimensions: ['country'], metrics: ['totalUsers'], orderBy: 'totalUsers', limit: TOP }];
 
 /** Every custom parameter the view's reports name. */
-const WANTED: readonly string[] = parametersOf([...WIZARD_REPORTS, ...OVERVIEW_REPORTS, ...PLACE_REPORTS].flatMap(fieldsOf));
+const WANTED = parametersOf([...WIZARD_REPORTS, ...OVERVIEW_REPORTS, ...PLACE_REPORTS].flatMap(fieldsOf));
 
 const keyOf = (wizard: string, step: string): string => `${wizard}/${step}`;
 

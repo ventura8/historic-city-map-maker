@@ -6,10 +6,11 @@ import { axeViolations } from '@hcm/test-support/axe';
 import { html } from 'lit';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { defineHcmScanViewer, type HcmScanViewer } from '../../../src/admin/georef/hcm-scan-viewer.js';
+import { defineHcmScanViewer, HcmScanViewer } from '../../../src/admin/georef/hcm-scan-viewer.js';
 import { drawScan } from '../../../src/admin/georef/scan-draw.js';
 import { followed, TURN_STEP, type Gesture } from '../../../src/admin/georef/scan-input.js';
 import { draggedView } from '../../../src/admin/georef/scan-gestures.js';
+import { HcmCompass } from '../../../src/viewer/hcm-compass.js';
 import { detailScene, TileCache, type ScanTiles } from '../../../src/admin/georef/scan-tiles.js';
 import {
     centredView,
@@ -23,6 +24,7 @@ import {
 } from '../../../src/admin/georef/scan-view.js';
 import { blankImage, defineImagery, georefPage, georefState } from '../imagery/fixtures.js';
 import { cleanup, deep, deepAll, mount, updated } from '../shell/fake-app.js';
+import { typed } from '../../helpers.js';
 
 defineHcmScanViewer();
 
@@ -228,12 +230,12 @@ describe('the turn buttons on the page', () => {
         const map = new FakeMap();
         const { element, area } = await georefPage(georefState({ map: 'ready' }), {}, { compassMap: map });
         map.flyTo({ bearing: 40 });
-        const compass = deep(element, '.map-pane hcm-compass') as HTMLElementTagNameMap['hcm-compass'];
+        const compass = typed(deep(element, '.map-pane hcm-compass'), HcmCompass);
         await compass.updateComplete;
         expect(compass.camera.bearing).toBe(40);
         deep(compass, 'button').click();
         expect(map.getView().bearing).toBe(0);
-        const scan = deep(element, '.scan-pane hcm-scan-viewer') as HcmScanViewer;
+        const scan = typed(deep(element, '.scan-pane hcm-scan-viewer'), HcmScanViewer);
         const turnedBy = vi.spyOn(scan, 'rotateBy');
         const upright = vi.spyOn(scan, 'upright');
         const press = (pane: string, name: string): void => {

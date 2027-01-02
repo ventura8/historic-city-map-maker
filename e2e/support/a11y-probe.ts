@@ -122,7 +122,7 @@ export function fieldFrameOf(element: Element): Element {
     if (!element.matches(fields) || drawsBorder(element)) {
         return element;
     }
-    for (let node = element.parentElement; node !== null && node.querySelectorAll(fields).length === 1; node = node.parentElement) {
+    for (let node = element.parentElement; node?.querySelectorAll(fields).length === 1; node = node.parentElement) {
         if (drawsBorder(node)) {
             return node;
         }
@@ -269,7 +269,7 @@ export function restoreFocus(): void {
 
 /** The deep element that has the focus now, or null (the page's body). */
 export function deepActive(): Element | null {
-    let active: Element | null = document.activeElement;
+    let active = document.activeElement;
     while (active?.shadowRoot?.activeElement) {
         active = active.shadowRoot.activeElement;
     }

@@ -101,7 +101,7 @@ class Drawing:
     extra: list[Line] = field(default_factory=list)
 
     def to_pixels(self, points: Line) -> Line:
-        moved = points @ self.matrix[:, :2].T + self.matrix[:, 2]
+        moved: Line = points @ self.matrix[:, :2].T + self.matrix[:, 2]
         if self.wobble_px:
             width, height = self.size
             moved = moved + self.wobble_px * numpy.column_stack(

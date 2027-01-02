@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Manifest, Photo } from '@hcm/shared';
 
-import { defineHcmSearch, type HcmSearch } from '../../src/viewer/hcm-search.js';
+import { defineHcmSearch, HcmSearch } from '../../src/viewer/hcm-search.js';
 import type { SearchResult } from '../../src/viewer/viewer-search.js';
 import { defineKitDoubles, shadowQuery } from './doubles.js';
 import { testManifest } from './fixtures.js';
@@ -20,7 +20,7 @@ function firstPhoto(manifest: Manifest): Photo {
 }
 
 async function mountSearch(manifest: Manifest | null = testManifest(), locale: 'ro' | 'en' = 'ro'): Promise<HcmSearch> {
-    const el = document.createElement('hcm-search') as HcmSearch;
+    const el = new HcmSearch();
     el.manifest = manifest;
     el.locale = locale;
     document.body.append(el);

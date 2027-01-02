@@ -64,9 +64,7 @@ describe('runBulk', () => {
         seedPhoto(world, 'processing', { processing: 'pending', image: undefined });
         seedPhoto(world, 'failed', { processing: 'failed', image: undefined });
         seedPhoto(world, 'unknown', { license: 'unknown' });
-        const photos = ['ok', 'processing', 'failed', 'unknown'].map((id) =>
-            stored(id, world.store.docs.get(photoPath(id)) as Partial<PhotoDoc>),
-        );
+        const photos = ['ok', 'processing', 'failed', 'unknown'].map((id) => stored(id, world.store.docs.get(photoPath(id))));
 
         const report = await runBulk({ store: world.store, cityId: CITY, checkPlace: () => false }, { kind: 'publish' }, photos);
 

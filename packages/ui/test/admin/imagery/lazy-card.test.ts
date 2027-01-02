@@ -41,7 +41,7 @@ function scriptedChunk(): { readonly chunk: ChunkLoader<OrderCardChunk>; readonl
     return { chunk, fetches };
 }
 
-const PAID: SceneItemPort = scene({ id: 'DS1105-1071DF076', displayId: 'DS1105-1071DF076', free: false });
+const PAID = scene({ id: 'DS1105-1071DF076', displayId: 'DS1105-1071DF076', free: false });
 
 function contextOf(refresh: () => void): ImageryContext {
     return {

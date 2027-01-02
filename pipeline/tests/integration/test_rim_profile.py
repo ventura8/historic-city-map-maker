@@ -36,7 +36,7 @@ def depth_of(angle: float) -> NDArray[numpy.float64]:
     """Each pixel's depth in pixels below a straight edge tilted by `angle` degrees (negative outside)."""
     rows, columns = numpy.indices((SIDE, SIDE)).astype(float)
     tilt = math.radians(angle)
-    return (rows - 40) * math.cos(tilt) - columns * math.sin(tilt)
+    return numpy.asarray((rows - 40) * math.cos(tilt) - columns * math.sin(tilt), numpy.float64)
 
 
 def preview(angle: float, grey_of_depth_m: NDArray[numpy.float64]) -> tuple[UInt8Array, UInt8Array]:

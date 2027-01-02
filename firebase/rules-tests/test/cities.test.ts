@@ -154,7 +154,7 @@ describe('update', () => {
         expect(await edit(changes)).toBe('deny');
     });
 
-    it.each([
+    it.each<[string, Readonly<Record<string, unknown>>]>([
         ['another editor', { updatedBy: 'someone-else', updatedAt: serverTime() }],
         ['a client clock', { updatedBy: 'cities-admin', updatedAt: past() }],
         ['no stamp at all', {}],

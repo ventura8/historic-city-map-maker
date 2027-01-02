@@ -3,9 +3,9 @@ import { html } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import { defineHcmDialog, type HcmDialog } from '../../src/components/dialog.js';
+import { defineHcmDialog, HcmDialog } from '../../src/components/dialog.js';
 import { watchModals } from '../../src/components/modal-registry.js';
-import { cleanup, deepFocus, fixture, part, recordEvents, shadowPart } from '../helpers.js';
+import { cleanup, deepFocus, fixture, part, recordEvents, shadowPart, typed } from '../helpers.js';
 
 defineHcmDialog();
 
@@ -19,7 +19,7 @@ async function dialogWithOpener(): Promise<{ dialog: HcmDialog; opener: HTMLButt
             >
         </div>`,
     );
-    const dialog = part(box, 'hcm-dialog') as HcmDialog;
+    const dialog = typed(part(box, 'hcm-dialog'), HcmDialog);
     await dialog.updateComplete;
     return { dialog, opener: part(box, '#opener') as HTMLButtonElement };
 }

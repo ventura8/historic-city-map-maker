@@ -26,7 +26,7 @@ CELL_M = 27.0
 
 def picture(seed: int = 5) -> numpy.typing.NDArray[numpy.float64]:
     noise = numpy.random.default_rng(seed).normal(0, 1, (SIZE, SIZE))
-    return 120.0 + 40.0 * numpy.asarray(cv2.GaussianBlur(noise, (0, 0), 3.0), numpy.float64) / 0.09
+    return numpy.asarray(120.0 + 40.0 * cv2.GaussianBlur(noise, (0, 0), 3.0) / 0.09, numpy.float64)
 
 
 def raster(values: numpy.typing.NDArray[numpy.float64], x0: int = 0, x1: int = SIZE) -> Raster:

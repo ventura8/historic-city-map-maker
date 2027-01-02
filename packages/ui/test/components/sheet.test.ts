@@ -3,8 +3,8 @@ import { html } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import { SHEET_DETENTS, defineHcmSheet, detentHeights, settleDetent, type HcmSheet } from '../../src/components/sheet.js';
-import { cleanup, deepFocus, fixture, part, press, recordEvents, shadowPart } from '../helpers.js';
+import { SHEET_DETENTS, defineHcmSheet, detentHeights, settleDetent, HcmSheet } from '../../src/components/sheet.js';
+import { cleanup, deepFocus, fixture, part, press, recordEvents, shadowPart, typed } from '../helpers.js';
 
 defineHcmSheet();
 
@@ -18,7 +18,7 @@ async function sheetIn(modal: boolean, variant = 'bottom'): Promise<{ sheet: Hcm
             >
         </div>`,
     );
-    const sheet = part(box, 'hcm-sheet') as HcmSheet;
+    const sheet = typed(part(box, 'hcm-sheet'), HcmSheet);
     await sheet.updateComplete;
     return { sheet, opener: part(box, '#opener') as HTMLButtonElement };
 }
@@ -237,7 +237,7 @@ describe('<hcm-sheet> actions and landmarks', () => {
                 >
             </div>`,
         );
-        const sheet = part(box, 'hcm-sheet') as HcmSheet;
+        const sheet = typed(part(box, 'hcm-sheet'), HcmSheet);
         sheet.open = true;
         await sheet.updateComplete;
 

@@ -17,8 +17,8 @@
 # Manager over REST at run time, with its own service account (never --set-secrets, never an argument).
 # The quality gates run the same suite in docker/Dockerfile.quality (same base digest, same lock).
 
-# ghcr.io/osgeo/gdal:ubuntu-small-3.13.3 (Ubuntu 26.04, Python 3.14.4 with matching osgeo bindings)
-FROM ghcr.io/osgeo/gdal:ubuntu-small-3.13.3@sha256:64250faf833c06d4b21afce4c27190039ba7ab58d70f0eebc87cf77d929c0b40 AS base
+# ghcr.io/osgeo/gdal:ubuntu-small-3.13.4 (Ubuntu 26.04, Python 3.14.4 with matching osgeo bindings)
+FROM ghcr.io/osgeo/gdal:ubuntu-small-3.13.4@sha256:8e046b5a136714258d371e3b6b56a231832654ed05bf101a116d92db1effa1bf AS base
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -29,7 +29,7 @@ ENV LANG=C.UTF-8 \
 # --- deps: Poetry and the locked runtime dependencies --------------------------------------------
 FROM base AS deps
 
-ARG PIP_VERSION=26.2.1
+ARG PIP_VERSION=26.3.1
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PIP_DISABLE_PIP_VERSION_CHECK=1

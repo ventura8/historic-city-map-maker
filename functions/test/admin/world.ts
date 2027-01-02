@@ -27,6 +27,7 @@ import type { FirebaseManagement } from '../../src/ports/firebase-management.js'
 import type { GoogleIam } from '../../src/ports/google-iam.js';
 import type { RuntimeConfig } from '../../src/ports/runtime-config.js';
 import { createFakeFirebaseManagement } from '../support/services.js';
+import { emptyRequest } from '../raw-request.js';
 
 const NOW = '2026-10-12T08:30:00.000Z';
 
@@ -120,7 +121,7 @@ export function googleToken(email: string, overrides: Partial<CallerToken> = {})
 
 /** What a callable's `.run()` receives (the ID token already verified by firebase-functions). */
 export function callableRequest(data: unknown, auth?: Caller): CallableRequest<unknown> {
-    const base = { data, rawRequest: {} as CallableRequest['rawRequest'], acceptsStreaming: false };
+    const base = { data, rawRequest: emptyRequest(), acceptsStreaming: false };
     return (auth === undefined ? base : { ...base, auth: { ...auth, rawToken: 'e2e-id-token' } }) as CallableRequest<unknown>;
 }
 

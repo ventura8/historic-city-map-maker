@@ -5,6 +5,7 @@
  * source, which Node's type stripping (the site build's loader) leaves valid JavaScript. Every value is a test value.
  */
 import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
 import process from 'node:process';
 
 import ts from 'typescript';
@@ -19,6 +20,9 @@ import {
     type PushWorkerScope,
 } from '../src/admin/service-worker.js';
 import { ROOT, cleanup, repositoryWithTemporaryDist } from './support.js';
+
+/** The site build's loader: TypeScript read with Node's type stripping. */
+const LOADER = join(ROOT, 'scripts/site/register-ts.mjs');
 
 const ORIGIN = 'https://demo-hcm.web.app';
 /** The worker's scope since M6: the admin's folder, its start page (docs/research/M6-interfaces.md §2.3). */
@@ -148,7 +152,7 @@ describe('the worker file', () => {
     it('happyPath_underTheSiteBuildsLoaderItIsPlainJavaScriptCalledOnSelf', () => {
         const script =
             "const m = await import('./scripts/site/src/admin/service-worker.ts'); process.stdout.write(m.PUSH_SERVICE_WORKER_SOURCE);";
-        const result = spawnSync(process.execPath, ['--import', './scripts/site/register-ts.mjs', '--input-type=module', '-e', script], {
+        const result = spawnSync(process.execPath, ['--import', LOADER, '--input-type=module', '-e', script], {
             cwd: ROOT,
             encoding: 'utf8',
         });

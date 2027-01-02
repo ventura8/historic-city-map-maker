@@ -18,7 +18,7 @@ const FRAME = {
     view: { center: [26.1, 44.45] as const, zoom: 13, bearing: 0 },
 };
 
-function georefMap(handle: AdminMapHandle | null): { map: GeorefMap; port: FakeMap | null } {
+function georefMap(handle: AdminMapHandle | null): { map: GeorefMap } {
     const maps: AdminMapFactory = {
         create: () => Promise.resolve(handle === null ? { ok: false, reason: 'no-token' } : { ok: true, map: handle }),
     };
@@ -29,7 +29,7 @@ function georefMap(handle: AdminMapHandle | null): { map: GeorefMap; port: FakeM
     });
     map.attach(host());
     map.setFrame(FRAME);
-    return { map, port: handle === null ? null : (handle.port as FakeMap) };
+    return { map };
 }
 
 async function settle(): Promise<void> {

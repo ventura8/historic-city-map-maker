@@ -20,7 +20,7 @@ const ANSWER: WikipediaManageResponse = {
 
 function world() {
     const content = contentWorld();
-    let state: WikipediaSectionState = NO_WIKIPEDIA_SECTION;
+    let state = NO_WIKIPEDIA_SECTION;
     const states: WikipediaSectionState[] = [];
     const intents = wikipediaIntents(
         content.services,

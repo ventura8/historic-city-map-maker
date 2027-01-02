@@ -34,7 +34,7 @@
         },
         {
             "id": "build",
-            "name": "gcr.io/cloud-builders/docker@sha256:6a6635024a23c8ed596c26fefc744bd3c5dbe269e8d8d541f2fda2beb0664ea5",
+            "name": "gcr.io/cloud-builders/docker@sha256:2024660c3fa7b70f5f6d33b1a6e1bee52c41f64904cc2edda52fdb3f258c945a",
             "dir": "pipeline",
             "env": ["DOCKER_BUILDKIT=1"],
             "args": [
@@ -52,7 +52,7 @@
         },
         {
             "id": "push",
-            "name": "gcr.io/cloud-builders/docker@sha256:6a6635024a23c8ed596c26fefc744bd3c5dbe269e8d8d541f2fda2beb0664ea5",
+            "name": "gcr.io/cloud-builders/docker@sha256:2024660c3fa7b70f5f6d33b1a6e1bee52c41f64904cc2edda52fdb3f258c945a",
             "entrypoint": "bash",
             "dir": "pipeline",
             "args": [

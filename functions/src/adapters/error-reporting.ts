@@ -128,7 +128,7 @@ function groupFields(groupId: string, stats: Fields, representative: Fields): Om
 
 function toResponse(body: unknown): ListGroupsResponse {
     const page = fields(body);
-    const stats: unknown = page['errorGroupStats'];
+    const stats = page['errorGroupStats'];
     const nextPageToken = text(page['nextPageToken']);
     return {
         groups: (Array.isArray(stats) ? (stats as readonly unknown[]) : []).flatMap(toGroups),

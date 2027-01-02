@@ -1,4 +1,4 @@
-import type { Locator, Page, Request, Route } from '@playwright/test';
+import type { Locator, Page, Request } from '@playwright/test';
 
 import { STUCK_PHOTO_MS } from '../../../packages/admin/src/import/legacy-import.js';
 import { apiText, setupText } from '../support/i18n.js';
@@ -87,7 +87,7 @@ test(
         test.setTimeout(420_000);
         // One original is damaged on its way: its bytes are no image.
         let damaged: string | null = null;
-        await page.route('**/legacy/bucharest/originals/**', async (route: Route) => {
+        await page.route('**/legacy/bucharest/originals/**', async (route) => {
             if (damaged === null) {
                 damaged = new URL(route.request().url()).pathname;
                 await route.fulfill({ status: 200, contentType: 'image/jpeg', body: Buffer.from('not an image at all') });
@@ -136,7 +136,7 @@ function snackbarMessage(page: Page): Locator {
  */
 async function loseFirstUploadEvent(page: Page, file: string): Promise<() => string | null> {
     let photo: string | null = null;
-    await page.route(/\/v0\/b\/[^/]+\/o\?.*name=uploads/, async (route: Route) => {
+    await page.route(/\/v0\/b\/[^/]+\/o\?.*name=uploads/, async (route) => {
         const url = new URL(route.request().url());
         const parts = (url.searchParams.get('name') ?? '').split('/');
         if (photo !== null || route.request().method() !== 'POST' || parts.length !== 6) {
@@ -215,7 +215,7 @@ test(
         // server makes, so the page's call is answered as photos.reprocess answers and no copy is made: the photo stays
         // `pending` (photos.reprocess itself runs for real in S-A28-HAPPY-STUCK-REPROCESSED).
         let asked = 0;
-        await page.route(`${emulatorOrigin('functions')}/**/photos-reprocess`, async (route: Route) => {
+        await page.route(`${emulatorOrigin('functions')}/**/photos-reprocess`, async (route) => {
             asked += 1;
             await route.fulfill({ json: { result: { processing: 'pending' } } });
         });

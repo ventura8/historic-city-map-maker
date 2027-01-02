@@ -3,11 +3,11 @@ import { html } from 'lit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import { defineHcmSegmentedButton, type HcmSegmentedButton, type SegmentOption } from '../../src/components/segmented-button.js';
+import { defineHcmSegmentedButton, HcmSegmentedButton, type SegmentOption } from '../../src/components/segmented-button.js';
 import { applyTheme, clearTheme } from '../../src/theme/apply.js';
 import { BASELINE_THEME } from '../../src/theme/baseline.js';
 import { contrastRatio } from '../../src/theme/dynamic-color.js';
-import { cleanup, fixture, hexOf, part, press, recordEvents, shadowPart } from '../helpers.js';
+import { cleanup, fixture, hexOf, part, press, recordEvents, shadowPart, typed } from '../helpers.js';
 
 defineHcmSegmentedButton();
 
@@ -181,7 +181,7 @@ describe('<hcm-segmented-button> too wide for its container', () => {
                 <hcm-segmented-button .options=${options} value="system" label="Temă"></hcm-segmented-button>
             </div>`,
         );
-        const element = part(box, 'hcm-segmented-button') as HcmSegmentedButton;
+        const element = typed(part(box, 'hcm-segmented-button'), HcmSegmentedButton);
         await document.fonts.ready;
         return { box, element };
     }

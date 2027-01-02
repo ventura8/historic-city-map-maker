@@ -63,6 +63,17 @@ describe("a whole-city date's paid frames", () => {
         expect(deepAll(row, '[data-paid="D3C1205-200122F021"] .tag')).toEqual([]);
     });
 
+    it('badPath_aPaidFrameProbablyCloudyWarnsBeforeItIsBought_theOtherDoesNot', async () => {
+        const cloudyFrames = [{ entityId: 'D3C1205-200122F022', percent: 70 }];
+        const paid = { ...ROW, paidFrames: ['D3C1205-200122F021', 'D3C1205-200122F022'], cloudyFrames };
+        const { element } = await imageryPage(imageryState({ dates: [paid] }));
+
+        expect(deep(element, '[data-paid="D3C1205-200122F022"] [data-state="join-cloudy"]').textContent.trim()).toBe(
+            'Probably cloudy over the city: 70 %. Look at its preview before you buy it.',
+        );
+        expect(deepAll(element, '[data-paid="D3C1205-200122F021"] [data-state="join-cloudy"]')).toEqual([]);
+    });
+
     it('badPath_aPaidFrameWhoseOrderExpiredOffersToOrderItAgain', async () => {
         // Review of 2026-11-12: an expired order read "Your order" with the red chip, as if nothing were left to do.
         const order = {

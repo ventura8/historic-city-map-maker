@@ -198,7 +198,10 @@ export function sceneOffer(context: ImageryContext, scene: SceneItemPort): Templ
 
 /** The scene's estimate (0 to 1), once the frame's own scene is read. */
 function sceneEstimate(scene: SceneItemPort | null, entityId: string | null): number | null {
-    return scene !== null && scene.id === entityId ? scene.coverage : null;
+    if (scene === null) {
+        return null;
+    }
+    return scene.id === entityId ? scene.coverage : null;
 }
 
 /** M9: what the render measured (0 to 1), else the scene's estimate; null while neither is known. */
@@ -321,7 +324,7 @@ export function versionJoin(context: ImageryContext, version: VersionViewPort, j
     return html`${calibrationCard(context.locale, version)} ${joinOfVersion(context, version, job)}
         <hcm-archive-join
             .locale=${context.locale}
-            .intents=${context.intents ?? null}
+            .intents=${context.intents}
             .version=${version}
             .held=${joinOfFrame(context, version) !== null}
             .hrefOf=${context.href}

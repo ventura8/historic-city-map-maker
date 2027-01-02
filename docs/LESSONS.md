@@ -5816,3 +5816,18 @@ at points it was not made from, and compare two fits on the same points.
 `withStep` hands the open step over when it turns ok, and it could not tell a step finished on the page from one whose first check found it already done. A
 step whose first check is still out now stays open.
 Pin: `badPath_aCardOpenedBeforeItsFirstCheckAnsweredStaysOpenWhenTheCheckFindsItDone`.
+
+### 960. A machine that slowed itself down looked like random test time-outs
+
+At 92 °C the household guard cuts a running test container to one processor until it ends, and healthy tests then pass their 5 s limit. Read
+`docker inspect -f '{{.HostConfig.NanoCpus}}' <container>` before blaming the code, and keep runs short or at three processors on that machine.
+
+### 961. Per-file coverage fell with every test passing
+
+`ast-v8-to-istanbul` 1.1.1 gives a branch a different end in the browser's and in Node's transform, so a file loaded by both is counted twice, once with no hit.
+The same branch listed twice in `lcov.info`, once at 0, is a merge artefact and not a missing test; the package is held at 1.1.0.
+
+### 962. A test pressed a target while something was still sliding over it
+
+The date menu's test waited for the viewport and not for the year pill's movement, so it failed under load. Wait until the geometry rests before a press or a
+hit test (extends lesson 914).

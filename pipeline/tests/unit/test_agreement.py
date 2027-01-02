@@ -51,7 +51,7 @@ def texture(seed: int, size: int) -> UInt8Array:
         row, column = rng.integers(0, size - 40, 2).tolist()
         side = int(rng.integers(8, 40))
         image[row : row + side, column : column + side] = image[row : row + side, column : column + side] + float(rng.normal(0, 40))
-    return numpy.clip(image + 128, 1, 255).astype(numpy.uint8)
+    return numpy.asarray(numpy.clip(image + 128, 1, 255), numpy.uint8)
 
 
 def window(lng: float, lat: float, half_m: float = WINDOW_HALF_M) -> Bounds:
