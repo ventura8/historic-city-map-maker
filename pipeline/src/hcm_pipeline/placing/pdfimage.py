@@ -150,6 +150,18 @@ class PdfImage:
         found = [value_in(self.stream, key) for key in ("/SMask", "/Mask")]
         return next((item for item in found if isinstance(item, StreamObject | ArrayObject)), None)
 
+    @property
+    def has_mask(self) -> bool:
+        return self._mask() is not None
+
+    @property
+    def finest(self) -> tuple[int, int]:
+        """The image's width and height, or its mask's where that is finer: a coarse colour is often cut to shape by a fine mask."""
+        mask = self._mask()
+        if not isinstance(mask, StreamObject):
+            return self.width, self.height
+        return max(self.width, number_in(mask, "/Width")), max(self.height, number_in(mask, "/Height"))
+
     def _most(self, codec: str) -> int:
         """The bytes this image can have once unpacked: exactly those of its samples, or what a picture file of its size stays under."""
         if codec:
@@ -275,6 +287,14 @@ class PdfImage:
         pixels = self._unmasked()
         grey = numpy.asarray(pdfpixels.high_byte(pixels.values)[:, :, 0], numpy.uint8)
         return ~grey if self.stencil else grey
+
+    def drawn(self) -> tuple[UInt8Array, UInt8Array | None]:
+        """(height, width, 3) pixels and how opaque each is, in the mask's own size; None without a mask."""
+        found = self._encoded()
+        samples, bits, space = self._samples(found)
+        # Before the colours: they may take the samples' place.
+        alpha = self._alpha(samples, space)
+        return pdfpixels.as_rgb(self._coloured(found, samples, bits, space)), alpha
 
     def rgb(self) -> UInt8Array:
         """(height, width, 3) pixels; a mask hides nothing."""

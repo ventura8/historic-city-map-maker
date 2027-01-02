@@ -223,6 +223,17 @@ These are skipped with a reason shown in the report and nothing is processed:
   stream's images by their matrices, at the finest image's density and the page's true aspect, as a TIFF (`placing/pdfcompose.py`,
   at most 200 million pixels; the plan-ghid 1923 reduced to one page came out 1029 x 1934 px against a landscape page, LESSONS 759).
   An upright image that is the page is still taken out byte for byte.
+- A page kept in pieces (2027-01-02, the 1929 Teodorescu guide: a background with white holes, and over each hole a label or a figure, every
+  one an image in a form of its own) names no image in its own drawing, so it was taken for a page with one scan and only the background came
+  out. Forms are now walked as the page is (`placing/pdfdrawing.py`):
+  - each form's `/Matrix`, its `/BBox` and a clip of one rectangle, its own names (the page's when it has none), and the opacity it is drawn
+    with; masks are applied, at their own fineness. A clip along other lines and blend modes are not followed;
+  - the page is as fine as its sharpest image, of those in forms only the ones over 2 % of the page;
+  - the page stays one scan, byte for byte, when what forms add is off the page, clipped away, clear, under an image that hides the whole
+    page, on a layer switched off, a stencil (ink, as before), or a mark under 0.1 % of the page (the guide's smallest piece covers 0.17 %);
+  - bounded: no form inside itself, at most 20 deep, 2,000 forms, 100 MB of their text and 10,000 images a page; a form that can reach no
+    image is not read. A damaged form or piece is left out, and a piece whose mask is damaged is drawn whole;
+  - only the part of the canvas that an image touches is worked on.
 
 #### The PDF reader without Pillow (2027-01-02)
 
@@ -231,7 +242,8 @@ pikepdf requires Pillow, and every Pillow release has CVE-2026-137940, so the re
 | Step | Module | By |
 | --- | --- | --- |
 | The file, its repair, its encryption (RC4, AES), the page tree | `placing/pdfpages.py` | pypdf, cryptography |
-| The page's drawing (`q`, `Q`, `cm`, `Do`) | `placing/pdfcontent.py`, `pdfcompose.py` | our own tolerant reader |
+| The page's drawing (`q`, `Q`, `cm`, `gs`, `re`, `W`, `Do`) and its forms' | `placing/pdfcontent.py`, `pdfdrawing.py` | our own tolerant reader |
+| The page drawn from its images | `placing/pdfcompose.py`, `pdfshapes.py` | numpy, OpenCV |
 | What a dictionary says, also through a reference | `placing/pdfvalues.py` | pypdf |
 | The simple filters (Flate, LZW, RunLength, ASCII) and TIFF's predictor | `placing/pdffilters.py`, chained by `pdfstream.py` | zlib, numpy |
 | The rows of a PNG predictor, JBIG2, fax rows that start on a byte | `placing/pdfium.py` | PDFium (pypdfium2), asked through a one-image PDF |
@@ -255,8 +267,8 @@ pikepdf requires Pillow, and every Pillow release has CVE-2026-137940, so the re
   raised for that one read. Taken out as stored, it stays a file that GDAL refuses without the same setting, as before.
 - Read although the file is wrong about it: a stream length too large, too small or kept in the stream itself, and a predictor's last row cut
   short (filled with zeros before the predictor, as qpdf did).
-- Images and forms are looked up in each list of names once, whoever shares it. Of several images as large, the one the page draws is taken,
-  else the first by name.
+- Images and forms are looked up in each list of names once, whoever shares it. The scan a page draws is taken, also when a larger one is
+  only listed (pages often share one list); a page that draws none gives the largest, the first by name of several.
 - JPEG 2000 on a drawn page: a palette of the file's own gives its colours, and samples under 8 bits reach from black to white (4 bits: 0 to
   255; pikepdf gave 0 to 240).
 - `/Crypt` is read in a file that is not encrypted. In an encrypted one such an image is counted as missing: pypdf decrypts it all the same.

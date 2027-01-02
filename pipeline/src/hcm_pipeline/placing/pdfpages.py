@@ -8,8 +8,8 @@ one we cannot read (printing inks, a picture cut short), gives no file and is co
 (`pdfimage.py`). A file that cannot be opened at all (truncated, not a PDF) fails the job with one clear line
 (`apiError.imagery.archiveCorrupt`), never a crash. The pages are written to the job's scratch folder, never beside the originals:
 every placer reads the pages, never the PDF itself (GDAL's PDF driver in the pipeline image can write, not read, 2026-11-12).
-A page whose image is not the page as shown (turned by `/Rotate`, placed stretched, cut into strips) is drawn from its images at full
-resolution with its true aspect instead (`pdfcompose.py`, LESSONS 759).
+A page whose image is not the page as shown (turned by `/Rotate`, placed stretched, cut into strips or into pieces that
+forms draw) is drawn from its images at full resolution with its true aspect instead (`pdfcompose.py`, LESSONS 759).
 
 pypdf reads the file's structure. It is pure Python and needs no Pillow as long as its image code is not called, which it is not here.
 """
@@ -24,33 +24,19 @@ from io import BytesIO
 from pathlib import Path
 from typing import BinaryIO, Final, override
 
-import cv2
 from pypdf import Configuration, PageObject, PasswordType, PdfReader, apply_configuration
-from pypdf.errors import DeprecationError, PdfReadError, PyPdfError
-from pypdf.generic import DictionaryObject, IndirectObject, PdfObject, StreamObject
+from pypdf.errors import PdfReadError, PyPdfError
+from pypdf.generic import IndirectObject, PdfObject
 
 from hcm_pipeline.contract import Errors
 from hcm_pipeline.jobs import StepFailedError
-from hcm_pipeline.placing.pdfcompose import Placement, compose, is_as_stored, placements
+from hcm_pipeline.placing.pdfcompose import compose, is_as_stored, main_images, shown
+from hcm_pipeline.placing.pdfdrawing import UNREADABLE, Placement, named_images, placements
 from hcm_pipeline.placing.pdfimage import PdfImage, Stored
 from hcm_pipeline.placing.pdfpixels import Pixels, write_tiff
-from hcm_pipeline.placing.pdfvalues import inside, name_in, value_in
+from hcm_pipeline.placing.pdfvalues import inside
 
 LOCKED_REASON: Final = "pdf-password"
-# What reading a damaged or hostile file raises, in pypdf, PDFium, GDAL (RuntimeError) and OpenCV. Writing a page is outside it: a full
-# disk fails the job.
-UNREADABLE: Final = (
-    PyPdfError,
-    DeprecationError,
-    ArithmeticError,
-    AttributeError,
-    LookupError,
-    OSError,
-    RuntimeError,
-    TypeError,
-    ValueError,
-    cv2.error,
-)
 # A read of more than this is cut to what the file holds before room is made for it.
 LONG_READ: Final = 1 << 20
 # The text of one page's drawing at most, unpacked: a map drawn in lines over its scan passes the same 75 MB.
@@ -69,42 +55,23 @@ class Pages:
     without_image: int
 
 
-def _of_kind(names: DictionaryObject, kind: str) -> dict[str, StreamObject]:
-    """The images or the forms in a list of names."""
-    found = {name: value_in(names, name) for name in names}
-    return {name: item for name, item in found.items() if isinstance(item, StreamObject) and name_in(item, "/Subtype") == kind}
-
-
-def _named(page: PageObject) -> Iterator[tuple[str, StreamObject]]:
-    """The images a page and the forms in it can draw, by name. Each list of names is read once: forms often share the page's own, and
-    a form may even name itself."""
-    waiting: list[DictionaryObject] = [page]
-    read: dict[int, DictionaryObject] = {}
-    while waiting:
-        names = inside(inside(waiting.pop(), "/Resources"), "/XObject")
-        if id(names) in read:
-            continue
-        read[id(names)] = names
-        waiting.extend(_of_kind(names, "/Form").values())
-        yield from _of_kind(names, "/Image").items()
-
-
 def _images(page: PageObject) -> list[PdfImage]:
     """Every image a page can draw, in the order of their names; stencils are ink, not pictures."""
-    images = (PdfImage(item) for _, item in sorted(_named(page), key=lambda named: named[0]))
+    images = (PdfImage(item) for _, item in sorted(named_images(inside(page, "/Resources")), key=lambda named: named[0]))
     return [image for image in images if not image.stencil]
 
 
 def _largest(page: PageObject, drawn: list[Placement]) -> PdfImage | None:
-    """The page's largest image. Of several as large, the one the page itself draws: pages often share one list of all their scans."""
-    shown = [placement.image.stream for placement in drawn]
-    return max(_images(page), key=lambda image: (image.pixels_in_all, any(image.stream is item for item in shown)), default=None)
+    """The largest image the page draws, tiny marks in forms aside; of a page that draws none, the largest it could draw. Pages often share
+    one list of all their scans, so what is only listed says nothing about a page that draws another."""
+    seen = [placement.image for placement in main_images(page, drawn) if not placement.image.stencil]
+    return max(seen or _images(page), key=lambda image: image.pixels_in_all, default=None)
 
 
 def _picture(page: PageObject) -> Stored | Pixels | None:
     """The page's picture: its one image as stored when that is the page, else the page drawn from its images."""
     try:
-        drawn = placements(page)
+        drawn = shown(page, placements(page))
         if not is_as_stored(page, drawn):
             return compose(page, drawn)
         image = _largest(page, drawn)
