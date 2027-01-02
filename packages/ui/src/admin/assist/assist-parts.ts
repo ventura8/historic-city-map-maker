@@ -167,7 +167,7 @@ function draftButton(input: DraftAssistInput, to: Side, working: boolean): Templ
     </div>`;
 }
 
-/** The pair's slot: the draft button for the language that is empty, and what the last draft said (kept once it filled it). */
+/** The pair's slot: the draft button for the language that is empty, and what the last one said. */
 export function draftAssist(input: DraftAssistInput): TemplateResult {
     const to = draftTarget(input.text);
     const shown = to ?? draftedSide(input);
