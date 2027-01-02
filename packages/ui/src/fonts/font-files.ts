@@ -39,7 +39,8 @@ export interface FontFile {
 export const ICON_FONT_AXES = { pinned: { wght: 400, GRAD: 0, opsz: 24 }, variable: ['FILL'] } as const;
 
 /**
- * @fontsource's ranges for its `latin`, `latin-ext` and `cyrillic` files: Romanian needs the first two (ă, ș, ț are in
+ * The ranges of @fontsource 5 for its `latin`, `latin-ext` and `cyrillic` files (version 6 lists the exact characters
+ * instead; its files hold every character of 5's, compared on 2027-01-02): Romanian needs the first two (ă, ș, ț are in
  * latin-ext, as Polish and Turkish letters are), Russian and Ukrainian the third (ґ included). A page fetches a file only
  * when it draws a character of its range. Arabic, Devanagari, Chinese, Japanese and Korean use the stack's system fonts
  * (`system-ui, sans-serif`): no font of theirs is small enough to ship (docs/research/DECISIONS-for-review.md §218).
