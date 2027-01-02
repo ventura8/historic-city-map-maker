@@ -19,10 +19,13 @@ const WIKIPEDIA_THUMB_ROUTE = '**/bucharest/data/wikipedia/ro-1.png';
 const ARTICLE_AT: LngLat = [26.0973, 44.4413];
 
 /** A 1×1 PNG: the article's free thumbnail, as the server copies it beside the manifest. */
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==', 'base64');
+export const WIKIPEDIA_PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==',
+    'base64',
+);
 
 /** The file the server writes: one article on both Wikipedias, with a thumbnail. */
-function wikipediaFile(): Json {
+export function wikipediaFile(): Json {
     return {
         version: 1,
         generatedAt: '2026-11-22T08:00:00.000Z',
@@ -51,8 +54,7 @@ function wikipediaFile(): Json {
 }
 
 /** The fixture with the overlay's category (hidden at open) and the file's reference, as the manifest builder adds them. */
-function wikipediaManifest(): Json {
-    const manifest = siteManifestData();
+export function wikipediaManifest(manifest: Json = siteManifestData()): Json {
     (manifest['poiCategories'] as Json[]).push({
         ...{ id: 'wikipedia', label: { ro: WIKIPEDIA_LABEL, en: WIKIPEDIA_LABEL }, icon: 'info', color: '#3c4043', defaultOpacity: 1 },
         ...{ defaultVisible: false, attribution: 'Wikipedia (CC BY-SA 4.0)' },
@@ -67,7 +69,7 @@ export async function serveWikipedia(page: Page, file = true): Promise<void> {
     await page.route(WIKIPEDIA_FILE_ROUTE, (route) =>
         file ? route.fulfill({ json: wikipediaFile() }) : route.fulfill({ status: 404, body: '' }),
     );
-    await page.route(WIKIPEDIA_THUMB_ROUTE, (route) => route.fulfill({ body: PNG, contentType: 'image/png' }));
+    await page.route(WIKIPEDIA_THUMB_ROUTE, (route) => route.fulfill({ body: WIKIPEDIA_PNG, contentType: 'image/png' }));
 }
 
 /** Clicks the article's place on the map (a modal Layers sheet closed first). */

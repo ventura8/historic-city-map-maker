@@ -5,6 +5,9 @@
  */
 import {
     EXPORT_LAYOUT,
+    STORAGE_PATHS,
+    WIKIPEDIA_CATEGORY_ID,
+    WIKIPEDIA_FILE,
     exportPhotoPath,
     exportRasterPath,
     exportTilesPath,
@@ -21,6 +24,7 @@ import type { BucketRole } from '../ports/blob-store.js';
 import type { KitFile } from '../ports/export-kit.js';
 import { exportReadme, rightsDocument } from './documents.js';
 import { exportPage } from './page.js';
+import type { ExportedWikipedia } from './wikipedia.js';
 
 /** Where an entry's bytes come from: text the export writes, an object of a bucket, or a file of the kit. */
 export type PlannedSource =
@@ -57,6 +61,8 @@ export interface PlanInput {
     readonly madeAt: Date;
     /** The city's own tab icon (32 px, a `data:` address); absent, the page keeps the kit's default. */
     readonly icon?: string;
+    /** M31: the Wikipedia overlay's file; null when the map has the overlay but its file could not be read; absent, no overlay. */
+    readonly wikipedia?: ExportedWikipedia;
 }
 
 type ExportCounts = NonNullable<CityExportDoc['counts']>;
@@ -157,6 +163,38 @@ function layerFiles(layer: Layer, input: PlanInput): LayerFiles {
     };
 }
 
+/** M31: the overlay's file beside `city.json` and its pictures, at the addresses the file already names. */
+function wikipediaFiles(cityId: string, wikipedia: ExportedWikipedia | undefined): readonly PlannedEntry[] {
+    if (wikipedia === undefined || wikipedia === null) {
+        return [];
+    }
+    const thumbs = new Set(wikipedia.articles.flatMap((article) => (article.thumb === undefined ? [] : [article.thumb])));
+    return [
+        text(WIKIPEDIA_FILE, JSON.stringify(wikipedia)),
+        ...[...thumbs].map((name) => ({
+            name,
+            source: { kind: 'object', bucket: 'public', path: STORAGE_PATHS.wikipediaThumb(cityId, name) } as const,
+        })),
+    ];
+}
+
+/** M31: without its file the overlay's switch would only fail, so its category and reference go too. */
+function withoutLostWikipedia(manifest: Manifest, wikipedia: ExportedWikipedia | undefined): Manifest {
+    if (wikipedia !== null) {
+        return manifest;
+    }
+    const { poiCategories = [] } = manifest;
+    return {
+        ...omit(manifest, ['wikipedia']),
+        poiCategories: poiCategories.filter((category) => category.id !== WIKIPEDIA_CATEGORY_ID),
+    };
+}
+
+/** The articles the archive carries: 0 when their file could not be read, no count for a map without the overlay. */
+function wikipediaCount(wikipedia: ExportedWikipedia | undefined): Pick<ExportCounts, 'wikipedia'> {
+    return wikipedia === undefined ? {} : { wikipedia: wikipedia?.articles.length ?? 0 };
+}
+
 function text(name: string, value: string): PlannedEntry {
     return { name, source: { kind: 'text', text: value } };
 }
@@ -166,7 +204,7 @@ export function planExport(input: PlanInput): ExportPlan {
     const photos = input.manifest.photos.map((photo) => photoFiles(photo, input.publicPrefix));
     const layers = input.manifest.layers.map((layer) => layerFiles(layer, input));
     const manifest = exportedManifest(
-        input.manifest,
+        withoutLostWikipedia(input.manifest, input.wikipedia),
         photos.map((files) => files.photo),
         layers.map((files) => files.layer),
     );
@@ -177,15 +215,17 @@ export function planExport(input: PlanInput): ExportPlan {
         rasters: input.rasters.length + input.archives.length,
         kitReadme: input.kitReadme,
         madeAt: input.madeAt,
+        wikipedia: input.wikipedia,
     });
     const entries: PlannedEntry[] = [
         text(EXPORT_LAYOUT.page, exportPage(input.kitPage, manifest, input.icon)),
         text(EXPORT_LAYOUT.manifest, `${JSON.stringify(manifest, null, 2)}\n`),
         text(EXPORT_LAYOUT.readme, readme),
-        text(EXPORT_LAYOUT.rights, rightsDocument(manifest.city.name, rights)),
+        text(EXPORT_LAYOUT.rights, rightsDocument(manifest.city.name, rights, input.wikipedia?.articles)),
         ...input.engine.map((file) => ({ name: `${EXPORT_LAYOUT.engineFolder}/${file.path}`, source: { kind: 'kit', file } }) as const),
         ...photos.flatMap((files) => files.entries),
         ...layers.flatMap((files) => files.entries),
+        ...wikipediaFiles(manifest.city.id, input.wikipedia),
         ...input.rasters.map((raster) => ({
             name: exportRasterPath(raster.layerId),
             source: { kind: 'object', bucket: 'private', path: raster.path } as const,
@@ -199,6 +239,7 @@ export function planExport(input: PlanInput): ExportPlan {
             layers: manifest.layers.length,
             rasters: input.rasters.length + input.archives.length,
             pois: manifest.pois?.length ?? 0,
+            ...wikipediaCount(input.wikipedia),
         },
     };
 }

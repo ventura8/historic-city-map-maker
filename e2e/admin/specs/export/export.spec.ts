@@ -123,6 +123,34 @@ test('A failed export says why and offers Export again', { tag: '@S-A53-BAD-TOO-
     await expectStateSound(page, adminVisit('export.failed', lang));
 });
 
+test(
+    'An export without its Wikipedia articles says why and links to the fix',
+    { tag: '@S-A53-BAD-WIKIPEDIA-UNREAD' },
+    async ({ page, lang, content, request }) => {
+        test.setTimeout(180_000);
+        await seedExportableCity(content, request);
+        await awaitManifest(content, 'built', () => true);
+        await seedExport(content, 'x-20261017-1', {
+            state: 'ready',
+            bytes: 2048,
+            sha256: 'a'.repeat(64),
+            counts: { photos: 1, restrictedPhotos: 0, layers: 0, rasters: 0, pois: 0, wikipedia: 0 },
+            finishedAt: AT,
+            expiresAt: new Date('2099-01-01T00:00:00Z'),
+        });
+        await page.goto(content.address(lang, 'settings/export', { map: false }));
+
+        const section = exportSection(page);
+        await expect(section).toContainText(exportText(lang, 'adminContent.export.wikipediaMissing'));
+        await expect(section).toContainText(exportText(lang, 'adminContent.export.wikipediaFix'));
+        await expectStateSound(page, adminVisit('export.no-wikipedia', lang));
+        await section.getByRole('link', { name: exportText(lang, 'adminContent.export.wikipediaOpen') }).click();
+
+        await expect(page).toHaveURL(/settings\/wikipedia/);
+        await expect(page.getByRole('button', { name: exportText(lang, 'adminContent.settings.wikipedia.refresh') })).toBeVisible();
+    },
+);
+
 test('An editor sees the export read-only', { tag: '@S-A53-BAD-EDITOR' }, async ({ page, lang, content, request }) => {
     test.setTimeout(180_000);
     await seedExportableCity(content, request);

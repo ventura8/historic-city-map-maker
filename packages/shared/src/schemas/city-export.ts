@@ -127,6 +127,8 @@ export const cityExportDocSchema = z.strictObject({
             layers: countSchema,
             rasters: countSchema,
             pois: countSchema,
+            /** M31: the Wikipedia articles carried; 0 when their file could not be read; absent on a map without them. */
+            wikipedia: countSchema.optional(),
         })
         .optional(),
     error: apiErrorCodeSchema.optional(),

@@ -73,6 +73,22 @@ function expiryLine(locale: UiLocale, expiresAt: string): TemplateResult {
     return html`<p class="note">${contentText(locale, 'adminContent.export.expires', { date: formatWhen(locale, expiresAt) })}</p>`;
 }
 
+/** The Wikipedia articles carried; when they could not be read, why they are missing and the way to fix it. */
+function wikipediaLine(locale: UiLocale, count: number | undefined): TemplateResult {
+    if (count === undefined) {
+        return EMPTY;
+    }
+    if (count > 0) {
+        return html`<p class="note" data-field="wikipedia">
+            ${contentText(locale, 'adminContent.export.wikipedia', { count: String(count) })}
+        </p>`;
+    }
+    return html`<p class="note" data-field="wikipedia-missing">
+        ${contentText(locale, 'adminContent.export.wikipediaMissing')} ${contentText(locale, 'adminContent.export.wikipediaFix')}
+        <a href="#/settings/wikipedia">${contentText(locale, 'adminContent.export.wikipediaOpen')}</a>
+    </p>`;
+}
+
 /** A ready export's size and counts. */
 function readySummary(locale: UiLocale, latest: ExportRecordPort): string {
     const counts = latest.counts ?? NO_COUNTS;
@@ -89,7 +105,8 @@ function readyBody(context: ExportCardContext, latest: ExportRecordPort): Templa
     return html`<p class="note" data-state="ready">${readySummary(locale, latest)}</p>
         ${when(latest.expiresAt !== null, () => expiryLine(locale, String(latest.expiresAt)))}
         ${when(latest.sha256 !== null, () => checksum(locale, String(latest.sha256)))}
-        ${when(counts.restrictedPhotos > 0, () => restrictedLine(locale, counts.restrictedPhotos))}`;
+        ${when(counts.restrictedPhotos > 0, () => restrictedLine(locale, counts.restrictedPhotos))}
+        ${wikipediaLine(locale, counts.wikipedia)}`;
 }
 
 function progressBody(locale: UiLocale, state: 'queued' | 'building'): TemplateResult {

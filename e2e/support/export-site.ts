@@ -3,7 +3,7 @@ import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { join, normalize, relative, resolve, sep } from 'node:path';
 import { Readable } from 'node:stream';
 
-import { publicObjectUrl, validateManifest, type Manifest } from '@hcm/shared';
+import { STORAGE_PATHS, publicObjectUrl, validateManifest, wikipediaFileSchema, type Manifest } from '@hcm/shared';
 import type { Page } from '@playwright/test';
 
 import { planExport, type PlannedEntry } from '../../functions/src/export/plan.js';
@@ -12,6 +12,7 @@ import type { KitFile } from '../../functions/src/ports/export-kit.js';
 import { siteManifestData } from '../fixtures/manifest.js';
 import { E2E_PUBLIC_BUCKET, E2E_SITE_DIR, SITE_ORIGIN } from '../fixtures/world.js';
 import { isFile } from '../mock-apis/server.js';
+import { WIKIPEDIA_PNG, wikipediaFile, wikipediaManifest } from '../tour/wikipedia-states.js';
 import { unzipInto } from './unzip.js';
 
 /**
@@ -62,10 +63,21 @@ async function engineFiles(): Promise<KitFile[]> {
     return Promise.all([...[...ENGINE_FILES, ...extras].map((name) => join(ENGINE_DIST, name)), ...folders.flat()].map(fileOf));
 }
 
-/** The fixture city as the admin publishes it: its photos in the public bucket, the GA4 id when asked. */
-function publishedFixture(analytics: boolean): { readonly manifest: Manifest; readonly files: ReadonlyMap<string, string> } {
-    const data = siteManifestData({ analytics });
-    const files = new Map<string, string>();
+export interface ExportOptions {
+    /** The published city has a GA4 id. */
+    readonly analytics?: boolean;
+    /** M31: the published map has the Wikipedia overlay, and its file could (`read`) or could not (`lost`) be read. */
+    readonly wikipedia?: 'read' | 'lost';
+}
+
+/** A fixture object of the public bucket: a file on the disk, or its bytes. */
+type FixtureFiles = ReadonlyMap<string, string | Buffer>;
+
+/** The fixture city as the admin publishes it: its photos in the public bucket, the GA4 id and the Wikipedia overlay when asked. */
+function publishedFixture(options: ExportOptions): { readonly manifest: Manifest; readonly files: FixtureFiles } {
+    const site = siteManifestData({ analytics: options.analytics === true });
+    const data = options.wikipedia === undefined ? site : wikipediaManifest(site);
+    const files = new Map<string, string | Buffer>([[STORAGE_PATHS.wikipediaThumb('bucharest', 'wikipedia/ro-1.png'), WIKIPEDIA_PNG]]);
     const photos = (data['photos'] as { readonly id: string; readonly image: Record<string, unknown> }[]).map((photo) => {
         const image = { ...photo.image };
         for (const variant of ['web', 'thumb'] as const) {
@@ -82,7 +94,7 @@ function publishedFixture(analytics: boolean): { readonly manifest: Manifest; re
     return { manifest: result.value, files };
 }
 
-function bodyOf(entry: PlannedEntry, files: ReadonlyMap<string, string>): () => AsyncIterable<Uint8Array> {
+function bodyOf(entry: PlannedEntry, files: FixtureFiles): () => AsyncIterable<Uint8Array> {
     const { source } = entry;
     if (source.kind === 'text') {
         return () => Readable.from([Buffer.from(source.text, 'utf8')]);
@@ -94,12 +106,20 @@ function bodyOf(entry: PlannedEntry, files: ReadonlyMap<string, string>): () => 
     if (file === undefined) {
         throw new Error(`the fixture has no file for ${source.path}`);
     }
-    return () => createReadStream(file);
+    return () => (typeof file === 'string' ? createReadStream(file) : Readable.from([file]));
+}
+
+/** What the export's build reads of the overlay (`functions/src/export/wikipedia.ts`): the file, or null when it cannot. */
+function exportedOverlay({ wikipedia }: ExportOptions): Pick<Parameters<typeof planExport>[0], 'wikipedia'> {
+    if (wikipedia === undefined) {
+        return {};
+    }
+    return { wikipedia: wikipedia === 'read' ? wikipediaFileSchema.parse(wikipediaFile()) : null };
 }
 
 /** The export's archive of the fixture city, made by the export's own planner and writer. */
-async function exportArchive(madeAt: Date, analytics: boolean): Promise<{ readonly zip: Buffer; readonly manifest: Manifest }> {
-    const { manifest, files } = publishedFixture(analytics);
+async function exportArchive(madeAt: Date, options: ExportOptions): Promise<{ readonly zip: Buffer; readonly manifest: Manifest }> {
+    const { manifest, files } = publishedFixture(options);
     const plan = planExport({
         manifest,
         publicPrefix: PUBLIC_PREFIX,
@@ -109,6 +129,7 @@ async function exportArchive(madeAt: Date, analytics: boolean): Promise<{ readon
         kitReadme: await readFile(join(KIT, 'README.md'), 'utf8'),
         engine: await engineFiles(),
         madeAt,
+        ...exportedOverlay(options),
     });
     const entries = plan.entries.map((entry) => ({ name: entry.name, method: zipMethodFor(entry.name), body: bodyOf(entry, files) }));
     const chunks: Uint8Array[] = [];
@@ -127,8 +148,8 @@ export async function unpackExport(name: string, zip: Buffer): Promise<Omit<Expo
 }
 
 /** Builds the fixture city's export and unpacks it into `exports/<name>/` of the site server (replacing an older one). */
-export async function exportSite(name: string, options: { readonly analytics?: boolean } = {}): Promise<ExportSite> {
-    const { zip, manifest } = await exportArchive(new Date('2026-11-02T10:00:00Z'), options.analytics === true);
+export async function exportSite(name: string, options: ExportOptions = {}): Promise<ExportSite> {
+    const { zip, manifest } = await exportArchive(new Date('2026-11-02T10:00:00Z'), options);
     return { ...(await unpackExport(name, zip)), manifest };
 }
 

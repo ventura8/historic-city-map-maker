@@ -104,6 +104,7 @@ describe('the export record', () => {
 
     it('happyPath_aReadyExportValidates', () => {
         expect(validate(cityExportDocSchema, ready).ok).toBe(true);
+        expect(validate(cityExportDocSchema, { ...ready, counts: { ...ready.counts, wikipedia: 0 } }).ok).toBe(true);
         expect(validate(cityExportDocSchema, { ...ready, state: 'failed', error: 'apiError.export.tooLarge' }).ok).toBe(true);
         // The message's parameters travel with the code (the size the export would have had, and the limit).
         expect(

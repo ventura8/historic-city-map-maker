@@ -587,6 +587,7 @@ one-time code.
   engine/             the deployed backend's engine: engine.iife.js, engine.css, fonts/, i18n/, THIRD_PARTY_NOTICES.txt
   photos/<id>/web.webp, thumb.webp
   rasters/<layer>.tif only when asked, only USGS layers (rasterExportable), the layer version's Cloud-Optimized GeoTIFF
+  wikipedia.json, wikipedia/<article>.<ext>  the Wikipedia overlay, when the map has it (2027-01-02, M31-wikipedia.md §6)
 ```
 
 Layout constants and helpers (done): `EXPORT_LAYOUT`, `exportPhotoPath`, `exportRasterPath`, `exportFileName`,
@@ -604,6 +605,8 @@ template inlines the default the same way, so `create-historic-city`, the releas
 - Photos licensed `permission` or `permission-legacy` are the owner's archive and go in the zip, named in `RIGHTS.md`
   and counted on the card ("licensed for this map only"); excluding them by default is the user's alternative
   (decisions §58).
+- Wikipedia's texts are CC BY-SA 4.0 (2027-01-02): `RIGHTS.md` names the licence and links every article
+  (`M31-wikipedia.md` §6).
 
 ### 5.3 The callables, the task and the record
 

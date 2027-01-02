@@ -232,6 +232,34 @@ describe('the export card', () => {
     });
 });
 
+describe('the export card and the Wikipedia articles', () => {
+    beforeAll(defineAll);
+    afterEach(cleanup);
+
+    it('happyPath_theWikipediaArticlesAreCounted_andAMapWithoutThemSaysNothing', () => {
+        const counts = { ...READY.counts, wikipedia: 312 } as ExportRecordPort['counts'];
+        const { root } = draw(sectionOf({ latest: { ...READY, counts } }));
+
+        expect(deep(root, '[data-field="wikipedia"]').textContent.trim()).toBe('Wikipedia articles: 312, with their credit and links.');
+        expect(text(draw(sectionOf({ latest: READY })).root)).not.toContain('Wikipedia');
+    });
+
+    it('badPath_articlesThatCouldNotBeReadSayWhyAndLinkToTheFix @S-A53-BAD-WIKIPEDIA-UNREAD', async () => {
+        const counts = { ...READY.counts, wikipedia: 0 } as ExportRecordPort['counts'];
+        const { root } = draw(sectionOf({ latest: { ...READY, counts } }));
+
+        const line = deep(root, '[data-field="wikipedia-missing"]');
+        expect(line.textContent).toContain(translateAdminContent('en', 'adminContent.export.wikipediaMissing'));
+        expect(line.textContent).toContain(translateAdminContent('en', 'adminContent.export.wikipediaFix'));
+        expect(deep(line, 'a').getAttribute('href')).toBe('#/settings/wikipedia');
+        // Refresh now only asks for a build, so the fix has the owner wait for it before the next export.
+        expect(line.textContent).toContain('press Refresh now, wait a few minutes, then export again.');
+        expect(translateAdminContent('ro', 'adminContent.export.wikipediaFix')).toContain('așteaptă câteva minute');
+        expect(buttons(root)).toEqual(['Download', 'Export']);
+        expect(await axeViolations(root)).toEqual([]);
+    });
+});
+
 describe('the export card’s texts', () => {
     it.each([
         ['en', 512, '512 byte'],

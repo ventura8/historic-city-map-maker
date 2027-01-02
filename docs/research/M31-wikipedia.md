@@ -77,5 +77,21 @@ press Refresh now again; each article has **Ascunde** / **Hide** (or **Arată** 
 - No other languages than Romanian and English (the places' texts are bilingual); a third would need the POI title to
   carry more languages.
 - No popularity ranking: the nearest 6,000 articles to the centre are kept.
-- The static export does not copy `wikipedia.json`: an exported map shows the overlay's switch only when the file is
-  copied by hand beside the manifest.
+
+## 6. In the static export (2027-01-02)
+
+Until this date the export left `wikipedia.json` out ("not done" above, never a decision against it), while `city.json`
+kept the overlay's category and reference: the copy showed a switch that could only fail. Now `export.build`
+(`functions/src/export/wikipedia.ts`) carries what visitors already get, asking Wikipedia nothing:
+
+- `wikipedia.json` (checked against `wikipediaFileSchema`, so no hidden article) and `wikipedia/<id>.<ext>`, at the same
+  addresses relative to `city.json`; the viewer needs no change. An article whose picture is gone from the bucket travels
+  without it.
+- The licence: each article keeps its link and the credit `Wikipedia (CC BY-SA 4.0)` on the map; `RIGHTS.md` names the
+  licence with its address, links every article in each language, and says the pictures have licences and authors of their
+  own, shown on the article's page.
+- The copy is of its day: it is not refreshed.
+- A file that is missing, invalid or not answered never fails the export: the category and the reference are left out, the
+  README and the card say so with the way to fix it (Refresh now, a few minutes for the build that writes the file, a new export), `counts.wikipedia` is 0 and the log has the `reason`.
+  `counts.wikipedia` is absent on a map without the overlay. An admin from before this addition refuses a record that has
+  it (the unknown key), so the admin goes live with or before the functions, as with every addition.
