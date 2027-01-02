@@ -18,8 +18,12 @@ dependencies = [
     "google-cloud-firestore==2.34.3",
     "google-cloud-storage==3.18.2",
     # M20 (docs/research/M20-import-local.md §3, PDFs): page images out of an archive's PDFs without re-encoding, an owner-only
-    # encrypted file (an empty user password) read, a password one skipped. qpdf is bundled in its wheel.
-    "pikepdf==10.21.0",
+    # encrypted file (an empty user password) read, a password one skipped. pypdf reads the file's structure, cryptography opens an
+    # encrypted one (RC4 and AES), pypdfium2 (PDFium in its wheel) undoes the stream filters and JBIG2. None of them needs Pillow:
+    # pypdf's own image code does, and we do not call it (`placing/pdfimage.py`).
+    "pypdf==7.4.2",
+    "cryptography==51.0.1",
+    "pypdfium2==5.16.1",
 ]
 
 [tool.poetry]

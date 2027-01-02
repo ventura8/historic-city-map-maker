@@ -508,8 +508,8 @@ the shipped image; its `test` target runs the same suite on the same base digest
   to `scripts.xml`; `sonar-project.properties` lists both, so `check_coverage.py` merges them (no
   `coverage combine`). Data file `reports/.coverage-pipeline`, mypy cache `reports/.cache/mypy-pipeline`.
 - **Pins** (latest stable, checked on PyPI 2027-01-02): numpy 2.6.0, opencv-python-headless
-  5.1.0.95 (abi3 wheel), httpx 0.29.0, google-cloud-firestore 2.34.3, google-cloud-storage 3.18.2, pikepdf 10.21.0 (M20's
-  PDF pages, 2026-11-09; with Pillow 13.0.0 and lxml 6.2.1);
+  5.1.0.95 (abi3 wheel), httpx 0.29.0, google-cloud-firestore 2.34.3, google-cloud-storage 3.18.2, pypdf 7.4.2,
+  cryptography 51.0.1 and pypdfium2 5.16.1 (M20's PDF pages; they replaced pikepdf and its Pillow on 2027-01-02);
   dev: pytest 9.2.0, pytest-cov 7.1.0, coverage 7.18.1, respx 0.23.1, hypothesis 6.179.0; build
   backend poetry-core 2.5.0; Poetry 2.5.4. The venv's numpy shadows the image's numpy 2.3.5;
   `osgeo.gdal_array` works with it (same 2.x ABI line).

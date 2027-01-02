@@ -5,7 +5,6 @@ from pathlib import Path
 
 import cv2
 import numpy
-import pikepdf
 import pytest
 from hcm_pipeline.jobs import Done, JobContext, Waiting
 from hcm_pipeline.placing import assemble, autoplace, joins, maps
@@ -17,6 +16,7 @@ from hcm_pipeline.steps.place import PlaceStep
 
 from tests.fakes.world import PipelineWorld, dig
 from tests.synthetic.town import Drawing, draw_map, placement, town_lines, write_map
+from tests.unit.pdf_support import Lock, pdf_of
 from tests.unit.placing_support import originals, series_context
 
 RNG = numpy.random.default_rng(11)
@@ -119,25 +119,9 @@ def test_bad_path_a_page_that_joins_nothing_is_left_out() -> None:
     assert assemble.ncc(numpy.zeros(4), numpy.ones(4)) == 0.0
 
 
-def pdf_of(path: Path, pages: list[numpy.ndarray | None], encryption: pikepdf.Encryption | None = None) -> Path:
-    """A PDF whose pages each hold one JPEG (or nothing)."""
-    document = pikepdf.new()
-    for image in pages:
-        page = document.add_blank_page(page_size=(200, 200))
-        if image is not None:
-            encoded = cv2.imencode(".jpg", image)[1].tobytes()
-            stream = pikepdf.Stream(document, encoded)
-            stream.Type, stream.Subtype = pikepdf.Name.XObject, pikepdf.Name.Image
-            stream.Width, stream.Height, stream.BitsPerComponent = image.shape[1], image.shape[0], 8
-            stream.ColorSpace, stream.Filter = pikepdf.Name.DeviceGray, pikepdf.Name.DCTDecode
-            page.Resources = pikepdf.Dictionary(XObject=pikepdf.Dictionary(Im0=stream))
-    document.save(path, encryption=encryption or False)
-    return path
-
-
 def test_happy_path_a_pdfs_page_images_come_out_as_they_are_stored_even_owner_locked(tmp_path: Path) -> None:
     """Scenarios: S-P20-HAPPY-PDF"""
-    owner_only = pikepdf.Encryption(owner="owner-secret-x", user="", R=4)
+    owner_only = Lock("", "AES-128")
     source = pdf_of(
         tmp_path / "atlas.pdf", [numpy.full((40, 30), 90, numpy.uint8), None, numpy.full((20, 20), 30, numpy.uint8)], owner_only
     )
@@ -155,7 +139,7 @@ def test_happy_path_a_pdfs_page_images_come_out_as_they_are_stored_even_owner_lo
 def test_bad_path_a_pdf_that_needs_a_password_is_skipped_not_cracked(world: PipelineWorld, tmp_path: Path) -> None:
     """Scenarios: S-P20-BAD-PDF-PASSWORD"""
     ctx = series_context(world, tmp_path, ["Harti/locked.pdf"], {"class": "single", "encoding": "grey"})
-    locked = pikepdf.Encryption(owner="owner-secret-x", user="user-secret-y", R=6)
+    locked = Lock("user-secret-y")
     (originals(ctx) / "Harti").mkdir()
     pdf_of(originals(ctx) / "Harti" / "locked.pdf", [numpy.full((40, 30), 90, numpy.uint8)], locked)
 

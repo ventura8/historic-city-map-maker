@@ -1,6 +1,6 @@
 """The placers of drawn maps (docs/research/M20-import-local.md §3 c, *Atlases and pieces*, *PDFs*): single, atlas and pieces.
 
-A single map is placed by its streets as it is. An atlas's pages (image files, or a PDF's pages taken out with pikepdf) and overlapping
+A single map is placed by its streets as it is. An atlas's pages (image files, or a PDF's pages taken out by `pdfpages`) and overlapping
 pieces are first assembled into one canvas in the job's scratch folder (`assemble`, `joins`), then placed as one map: many junctions
 over the whole city are far stronger than page by page. Pieces are joined by their features at a higher resolution (`joins`); when the
 archive holds a complete smaller-scale overview of the same area, pieces are laid on that overview first (`overview_find`) and that

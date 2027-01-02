@@ -22425,7 +22425,7 @@
             "area": "pipeline",
             "path": "happy",
             "title": "A PDF's page images come out as stored, owner-locked too",
-            "asserts": "pikepdf, an empty user password, JPEG bytes unchanged, a page with no image counted",
+            "asserts": "a real PDF file, an empty user password, JPEG bytes unchanged, a page with no image counted",
             "tier": "e2e-pipeline",
             "status": "exists",
             "notes": "M20 paths (docs/research/M20-import-local.md §3, §15). Tests: pipeline/tests/unit/test_placing_assemble.py."

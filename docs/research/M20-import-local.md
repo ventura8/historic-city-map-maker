@@ -211,18 +211,42 @@ These are skipped with a reason shown in the report and nothing is processed:
 
 ### PDFs
 
-- Pages are extracted with **pikepdf**, pinned in the pipeline's requirements. It takes images out without re-encoding (`/DCTDecode` streams are written as is). Each page then becomes a single or an atlas page.
+- Pages are extracted with **pypdf** and **pypdfium2**, pinned in the pipeline's requirements (pikepdf until 2027-01-02, see *The PDF reader without Pillow* below). Images come out without re-encoding (`/DCTDecode` streams are written as is). Each page then becomes a single or an atlas page.
 - An encrypted PDF that opens with an empty user password (owner restrictions only) is read. One that needs a password is skipped (`pdf-password`). The worker never asks for or cracks one.
 - Miorini 1923: the encryption type is **UNVERIFIED**. Its 143 pages go to the atlas path.
 - Every placer swaps a PDF for its pages before it reads anything, the overview search included (2026-11-12: the 1923 plan-ghid failed
   with `GDAL cannot read … .pdf`: the atlas's overview search ran on the PDF itself, found a loose map beside it, and asked GDAL, whose
   PDF driver in the pipeline image writes but cannot read, to open the PDF). A page stored in a form that cannot be written as is
-  (JBIG2, an unusual colour space) is decoded once and written as a TIFF; a PDF pikepdf cannot open fails the series with
+  (JBIG2, an unusual colour space) is decoded once and written as a TIFF; a PDF that cannot be opened fails the series with
   `apiError.imagery.archiveCorrupt` naming the file. A page with no image at all (vector only) is still counted and left out.
 - A page whose image is not the page as shown (turned by `/Rotate`, placed stretched, cut into strips) is drawn from its content
   stream's images by their matrices, at the finest image's density and the page's true aspect, as a TIFF (`placing/pdfcompose.py`,
   at most 200 million pixels; the plan-ghid 1923 reduced to one page came out 1029 x 1934 px against a landscape page, LESSONS 759).
   An upright image that is the page is still taken out byte for byte.
+
+#### The PDF reader without Pillow (2027-01-02)
+
+pikepdf requires Pillow, and every Pillow release has CVE-2026-137940, so the reader was rebuilt on packages that need none:
+
+| Step | Module | By |
+| --- | --- | --- |
+| The file, its repair, its encryption (RC4, AES), the page tree | `placing/pdfpages.py` | pypdf, cryptography |
+| The page's drawing (`q`, `Q`, `cm`, `Do`) | `placing/pdfcontent.py`, `pdfcompose.py` | our own tolerant reader |
+| The simple filters (Flate, LZW, RunLength, ASCII, predictors), JBIG2, fax rows that start on a byte | `placing/pdfstream.py` | PDFium (pypdfium2), asked through a one-image PDF |
+| JPEG and JPEG 2000 samples | `placing/pdfimage.py` | GDAL |
+| Bit depths, palettes, `/Decode`, CMYK, Lab, masks, the TIFF | `placing/pdfpixels.py` | numpy, OpenCV, GDAL |
+
+- As stored, byte for byte: JPEG (`.jpg`), JPEG 2000 (`.jp2`) and fax pictures (`.tif`, behind a header). Everything else is a lossless
+  `.tif` of its own kind (grey, palette, RGB, CMYK, Lab), with the soft mask as its opacity channel. A black and white page is an 8-bit
+  0 and 255 one: the 1-bit PNG of before was read as 0 and 1.
+- 16-bit grey stays 16-bit; drawn on a composed page it is shown by its high byte. ICC profiles are not applied and not copied.
+- Printing inks (`/Separation`, `/DeviceN`) other than a fax or JBIG2 picture's are not read: the page is counted without an image.
+- `/CropBox` is not used, as before: a page is its `/MediaBox`.
+- PDFium ends the whole process when the buffer for a decoded stream is too short: `pdfstream` asks for the length first, always.
+- pypdf keeps every object it has read, scans included: `extract_pages` forgets them after each page. Its 75 MB limit for a stream is raised
+  to the file's own size; the limits for a page's drawing stay (`DRAWING_BYTES`).
+- A file that lost its end is read from the objects it still has. It is refused as cut short when no page's image is left, or when it is
+  encrypted and how went with the end.
 
 ### Atlases and pieces (the two assembly cases)
 
@@ -423,7 +447,7 @@ For Bucharest:
 
 ### E. Assembly
 
-- Scope: atlas layout from the index page, edge alignment, piece stitching with graph-cut seams, PDF page extraction (pikepdf), a password PDF skipped, DWG reported.
+- Scope: atlas layout from the index page, edge alignment, piece stitching with graph-cut seams, PDF page extraction (pikepdf, since 2027-01-02 pypdf), a password PDF skipped, DWG reported.
 - Tests:
   - a synthetic atlas of 3×3 pages with one missing page leaves one hole;
   - a page out of order is placed by the index;
@@ -574,7 +598,7 @@ What landed (§3 a–e, *PDFs*, *Atlases and pieces*, the reference ladder of §
 | Grid series (§3 b) | `placing/grid.py`, `gridscheme.py`, `render.py` | `CityGrid` (500 m cells, rows south, columns east, quarters, 2 × 2 blocks, cadastral cells) as a pluggable scheme per grammar; the quarter order of eight chosen by the seams; the series' mosaic at 2 m (coarser past 6,000 px) placed as one map of known scale, north up, rigid; or from the owner's confirmed grid (`params.gridId` → `cities/{c}/grids/{g}`). Every sheet rendered by a 5 × 5 lattice through its frame's homography, cut at its neat line, hard seams. Not built: the joint seam solve, printed-crossing detection, TPS per sheet. |
 | Atlases and pieces | `placing/assemble.py`, `placing/maps.py`, `placing/overview_find.py` | Atlas pages (or a PDF's pages) cropped to their frames and laid out by edge continuity, strongest links first (no OCR of the index page); pieces chained by SIFT affines along the strongest overlaps, nearest-centre hard seams (no graph cut, no bundle adjustment). When the archive holds a complete smaller-scale overview beside the tiles — or, climbing towards the archive root, a same-year raster loose beside an ancestor's branch or in its sibling folders (harti.zip: `Harti/Harta Bucuresti 1895.png` for the coloured pieces in `Harti/Bucuresti 1895-1899/1895-1899.jpg/N_quadrat/`; the city's name alone never qualifies, lesson 561) — `find_overview` + `overview_canvas` lay the pieces (and an atlas's pages) on that overview first (`method: overview`) and that mosaic is the series' picture for the georeferencer. Pieces and overview are read at one size, so the pieces' downscale is estimated from their count (`expected_scale`: n pieces cover the overview) and swept ×0.5–1.4; the overview's 20,000 ORB features are detected once; a fit under 25 inliers (at least 10) is kept only when its scale and turn agree within 5 % / 0.05 rad with the strong fits; the canvas keeps the pieces' detail (median fit scale, at most 8× and `CANVAS_MAX_PX`). Fitting always runs on grey features; a `colour` series' canvas is composed in three bands (`CanvasOpts.colour`, from the series' encoding): each placed piece is read again in its own colour, one at a time as it is pasted (a piece that did not fit is not read again), and warped by the same matrix on paper-white RGB (the overview itself is only the frame and the features, never painted), so the stitched picture, the georeferencer's `scan.tif` and the warped output (placed on its own or from the owner's pairs) keep the map's colour (harti.zip 1895-1899 showed grey; `S-P20-HAPPY-OVERVIEW-COLOUR`); a grey or line-art series stays one band exactly as before, even from colour pieces (`S-P20-BAD-OVERVIEW-GREY-STAYS-GREY`). harti.zip 1895: 57 of 60 pieces, RMS 0.9 px (was 0 on the overview, 4 by joins). **The second pass in the holes** (`placing/overview_holes.py`, `refit_in_holes`, run by `overview_canvas` after `fit_tiles`): a piece left out because its streets lost the ratio test to look-alikes elsewhere on the overview is turned and scaled by the strong fits' consensus (as scanned and upside down) and searched by normalised cross-correlation only where it would cover at least 20 % of overview no placed piece covers; it lands when the best place scores at least 0.45 and beats every place that does not overlap it by 0.1, and its features matched within that window refine it when they agree (scale and turn within the consensus' 5 % / 0.05 rad, within a tenth of its size of the correlation's place). A blank piece, a piece of another map or one whose best place is not clearly the best stays left out and listed in `help.stitched.leftOut` (`S-P20-HAPPY-OVERVIEW-HOLES`, `S-P20-BAD-OVERVIEW-HOLES-NOT-FOUND`). Only the archive's own pieces are pasted; a hole no piece fills stays paper. harti.zip 1895: the three left out (img366, img390, img418, the published layer's white patches near Obor/Gara de Est, Grivița and Tineretului) scored 0.96, 0.91 and 0.90 (img418 upside down) against a next best of 0.66, 0.51 and 0.15: 60 of 60 (DECISIONS-for-review.md §216, LESSONS 669). A published series with pieces left out of its overview mosaic is laid on it again in a new version of the same layer by **Locate again** (`functions/src/imagery/restitch.ts` → job parameter `restitch` → `placing/restitch.py`): the new mosaic becomes its stitched picture and scan, and the base's pairs, in the base scan's pixels, are scaled onto it (the overview's frame is the same); a series the overview no longer places waits for points (`S-A122-HAPPY-RESTITCH`, `S-A122-BAD-RESTITCH-NOTHING-LEFT`, `S-P20-HAPPY-RESTITCH`, `S-P20-BAD-RESTITCH-NO-OVERVIEW`). A blank or unmatched overview falls back to today's joins. The canvas stays in the job's scratch folder and is placed as one drawn map. |
 | Grid wait mosaic | `placing/grid.py` (+ `overview_find.py`) | When the grid does not prove, the wait's stitched picture prefers the same overview mosaic over the name/frame mosaic, in three bands for a `colour` series as above (proved / `grid-names` render unchanged). |
-| PDFs | `placing/pdfpages.py` (pikepdf 10.18.0) | Each page's largest image written as stored; an owner-locked PDF (Miorini 1923: Standard handler, V4 R4) is read; a password PDF waits (`PDF_LOCKED`) and is never cracked. |
+| PDFs | `placing/pdfpages.py` (pikepdf 10.18.0; since 2027-01-02 pypdf and pypdfium2) | Each page's largest image written as stored; an owner-locked PDF (Miorini 1923: Standard handler, V4 R4) is read; a password PDF waits (`PDF_LOCKED`) and is never cracked. |
 | Georeferenced files (§3 a) | `placing/embedded.py` | Own tags or GCPs; a world file read by the placer itself (lesson 522), its system inferred among Stereo 70, the city's UTM zone, EPSG:3857 and 4326 by where the centre lands; the ruler against OpenStreetMap: a shared shift (median offset vector, at least half the median distance, at least 8 checks) over 15 m waits ("disagrees with OpenStreetMap by N m"). |
 | Pieces at the scan | `archive/classify.py` `take_pieces` | A folder of ≥ 3 scans in a scanner's order (`img362.jpg`) is one pieces series; sibling folders that are all pieces merge at their parent (the four `N_quadrat` of the coloured 1895 plan). |
 | Server | `functions/src/worker/{allow-list,step-update}.ts` | A run may write `source`, but only an archive series' `placedCount` and `skipped` (`sourceAllowed`). |

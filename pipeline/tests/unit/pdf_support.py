@@ -1,0 +1,159 @@
+"""PDFs written for the tests, every image stored exactly as a test says (pypdf writes the file around it)."""
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy
+from hcm_pipeline.placing.pdfimage import PdfImage, Stored
+from hcm_pipeline.placing.pdfpixels import Pixels
+from hcm_pipeline.raster import gdal
+from pypdf import PdfWriter
+from pypdf.generic import (
+    ArrayObject,
+    BooleanObject,
+    ByteStringObject,
+    DictionaryObject,
+    FloatObject,
+    NameObject,
+    NumberObject,
+    PdfObject,
+    StreamObject,
+)
+
+WIDTH, HEIGHT = SIZE = (37, 53)
+RNG = numpy.random.default_rng(5)
+
+# What a test writes in a dictionary: a name starts with a slash.
+Value = str | bytes | bool | int | float | list["Value"] | dict[str, "Value"] | StreamObject
+
+
+@dataclass(frozen=True)
+class Lock:
+    """The passwords a PDF is encrypted with, and how."""
+
+    user: str
+    algorithm: str = "AES-256"
+
+
+@dataclass
+class Page:
+    """A page that draws `content` with its named images."""
+
+    images: dict[str, StreamObject]
+    content: bytes = b""
+    size: tuple[float, float] = (200, 200)
+    extra: dict[str, Value] = field(default_factory=dict)
+
+
+def _array(value: list[Value]) -> PdfObject:
+    return ArrayObject(value_of(item) for item in value)
+
+
+def _dictionary(value: dict[str, Value]) -> PdfObject:
+    return DictionaryObject({NameObject(key): value_of(item) for key, item in value.items()})
+
+
+MAKERS: dict[type, Callable[[Any], PdfObject]] = {
+    bool: BooleanObject,
+    int: NumberObject,
+    float: FloatObject,
+    str: NameObject,
+    bytes: ByteStringObject,
+    list: _array,
+    dict: _dictionary,
+    StreamObject: lambda value: value,
+}
+
+
+def value_of(value: Value) -> PdfObject:
+    return MAKERS[type(value)](value)
+
+
+def stream(data: bytes, entries: dict[str, Value] | None = None) -> StreamObject:
+    """A stream whose bytes are `data` as they are, whatever filters `entries` names."""
+    found = StreamObject()
+    found.set_data(data)
+    found.update({NameObject(key): value_of(value) for key, value in (entries or {}).items()})
+    return found
+
+
+def image(data: bytes, size: tuple[int, int], entries: dict[str, Value]) -> StreamObject:
+    """An image of `size` (width, height)."""
+    return stream(data, {"/Type": "/XObject", "/Subtype": "/Image", "/Width": size[0], "/Height": size[1], **entries})
+
+
+def grey_jpeg(pixels: numpy.ndarray) -> StreamObject:
+    size = (pixels.shape[1], pixels.shape[0])
+    facts: dict[str, Value] = {"/ColorSpace": "/DeviceGray", "/BitsPerComponent": 8, "/Filter": "/DCTDecode"}
+    return image(cv2.imencode(".jpg", pixels)[1].tobytes(), size, facts)
+
+
+def _filled(writer: PdfWriter, value: DictionaryObject) -> PdfObject:
+    value.update({key: _added(writer, value.raw_get(key)) for key in list(value)})
+    return writer._add_object(value) if isinstance(value, StreamObject) else value
+
+
+def _added(writer: PdfWriter, value: PdfObject) -> PdfObject:
+    """`value` with every stream in it an object of the file, as a PDF asks."""
+    if isinstance(value, ArrayObject):
+        return ArrayObject(_added(writer, item) for item in value)
+    return _filled(writer, value) if isinstance(value, DictionaryObject) else value
+
+
+def write_pdf(path: Path, pages: list[Page], lock: Lock | None = None) -> Path:
+    writer = PdfWriter()
+    for page in pages:
+        made = writer.add_blank_page(*page.size)
+        made[NameObject("/Resources")] = _added(writer, value_of({"/XObject": {f"/{name}": item for name, item in page.images.items()}}))
+        made[NameObject("/Contents")] = _added(writer, stream(page.content))
+        made.update({NameObject(key): value_of(value) for key, value in page.extra.items()})
+    if lock is not None:
+        writer.encrypt(lock.user, "owner-secret-x", algorithm=lock.algorithm)
+    writer.write(path)
+    return path
+
+
+def pdf_of(path: Path, pages: list[numpy.ndarray | None], lock: Lock | None = None) -> Path:
+    """A PDF whose pages each hold one JPEG (or nothing)."""
+    return write_pdf(path, [Page({} if pixels is None else {"Im0": grey_jpeg(pixels)}) for pixels in pages], lock)
+
+
+def tiff_strip(path: Path, pixels: numpy.ndarray, compression: str) -> bytes:
+    """The picture's bytes as a TIFF of one strip packs them: a PDF's fax and LZW filters read the same."""
+    height, width = pixels.shape
+    bits = ["NBITS=1"] if compression.startswith("CCITT") else []
+    driver = gdal.GetDriverByName("GTiff")
+    assert driver is not None
+    dataset = driver.Create(str(path), width, height, 1, gdal.GDT_Byte, [f"COMPRESS={compression}", f"BLOCKYSIZE={height}", *bits])
+    dataset.GetRasterBand(1).WriteArray(pixels)
+    dataset.Close()
+    with gdal.Open(str(path)) as written:
+        band = written.GetRasterBand(1)
+        at, length = (int(band.GetMetadataItem(f"BLOCK_{what}_0_0", "TIFF") or 0) for what in ("OFFSET", "SIZE"))
+    return path.read_bytes()[at : at + length]
+
+
+def read(path: Path) -> numpy.ndarray:
+    """A picture's pixels in grey."""
+    pixels = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+    assert pixels is not None
+    return pixels
+
+
+def samples(channels: int, bits: int) -> numpy.ndarray:
+    return RNG.integers(0, 1 << bits, (HEIGHT, WIDTH, channels))
+
+
+def decoded(found: StreamObject) -> Pixels:
+    pixels = PdfImage(found).picture()
+    assert isinstance(pixels, Pixels)
+    return pixels
+
+
+def stored(found: StreamObject) -> Stored:
+    picture = PdfImage(found).picture()
+    assert isinstance(picture, Stored)
+    return picture
