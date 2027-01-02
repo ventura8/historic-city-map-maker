@@ -41,7 +41,7 @@ function chromium() {
  * What the browser projects import from node_modules, pre-bundled before the first test: on a cold Vite cache (every CI
  * run; `npm ci` deletes node_modules/.vite) a dependency discovered mid-run re-optimises and reloads the page, which
  * fails the test and can load Lit twice. A new Lit directive or browser-test dependency joins this list in the same change.
- * `@hcm/test-support > axe-core` is the test kit's own axe-core 4.14 (the root one is the 4.13 of @axe-core/playwright).
+ * `@hcm/test-support > axe-core` is the test kit's own axe-core (the same 4.14.1 that @axe-core/playwright resolves to).
  */
 const BROWSER_TEST_DEPS = [
     'lit',

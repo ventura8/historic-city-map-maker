@@ -149,7 +149,7 @@ describe('observe: what stands in the way', () => {
         });
         const unpinned = await installWorld();
         unpinned.manifest = installManifest({
-            tools: { firebaseTools: '15.36.0', node: `node:24@sha256:${'d'.repeat(64)}`, docker: null },
+            tools: { firebaseTools: '16.0.1', node: `node:24@sha256:${'d'.repeat(64)}`, docker: null },
         });
         expect((await unpinned.installer.observe('pipeline', ACCESS)).blocker).toEqual({ key: 'apiError.install.notAvailable' });
         // Finding 43 of 2026-11-01: known without a look at Google (the admin's own bundle).
@@ -348,7 +348,7 @@ describe('submit', () => {
 
     it('badPath_thePipelineIsNotSubmittedWithoutItsBuilder', async () => {
         const world = await installWorld();
-        world.manifest = installManifest({ tools: { firebaseTools: '15.36.0', node: `node:24@sha256:${'d'.repeat(64)}`, docker: null } });
+        world.manifest = installManifest({ tools: { firebaseTools: '16.0.1', node: `node:24@sha256:${'d'.repeat(64)}`, docker: null } });
 
         await expect(world.installer.submit('pipeline', ACCESS)).rejects.toBeInstanceOf(InstallBundleError);
         expect(world.fakes.callsTo('cloud-build.builds.create')).toHaveLength(0);

@@ -1,11 +1,11 @@
 {
     "name": "glob",
-    "version": "15.0.14-compat.1",
+    "version": "15.0.21-compat.1",
     "private": true,
     "description": "Glob 15 with the globStream API used by HTMLHint 1.9.2.",
     "license": "UNLICENSED",
     "main": "index.cjs",
     "dependencies": {
-        "glob-upstream": "npm:glob@15.0.14"
+        "glob-upstream": "npm:glob@15.0.21"
     }
 }

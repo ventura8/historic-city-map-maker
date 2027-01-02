@@ -1,5 +1,5 @@
 {
-    "$schema": "https://unpkg.com/knip@6.44.0/schema.json",
+    "$schema": "https://unpkg.com/knip@6.59.0/schema.json",
     "workspaces": {
         ".": {
             "entry": ["scripts/*/test/**/*.test.ts"],
@@ -13,7 +13,7 @@
             "project": ["src/**/*.ts", "test/**/*.ts", "scripts/test/**/*.ts"]
         },
         "packages/create-historic-city": {
-            "entry": ["cli.ts", "test/**/*.test.ts"],
+            "entry": ["test/**/*.test.ts"],
             "project": ["*.ts", "src/**/*.ts", "test/**/*.ts"]
         },
         "packages/*": {
