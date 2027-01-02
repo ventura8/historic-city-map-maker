@@ -264,9 +264,14 @@ jobs:
 
             # The log is kept for the failure issue. `shell: bash` is what turns pipefail on (a step without it runs
             # `bash -e`, and tee's 0 then hid every failed stage until 2027-01-02), so the stage's status decides.
+            # Its own limit, under the job's: a stage stopped here has failed, so the uploads below still run, while a job
+            # that reaches its deadline is cancelled and skips them (the nights of 2026-11-27 to 2027-01-01 left no log).
             - name: E2E stage
+              id: stage
               shell: bash
+              timeout-minutes: 38
               env:
+                  PART: ${{ matrix.part }}
                   PIPELINE_STAGE: ${{ matrix.stage }}
                   E2E_TIER: ${{ matrix.tier }}
                   E2E_SHARD: ${{ matrix.shard }}
@@ -275,7 +280,19 @@ jobs:
                   LOG_FILE: reports/nightly/e2e-${{ strategy.job-index }}.log
               run: |
                   mkdir -p "$(dirname "$LOG_FILE")"
-                  bash scripts/ci/run-all-checks.sh 2>&1 | tee "$LOG_FILE"
+                  echo "[part] ${PART}" >"$LOG_FILE"
+                  bash scripts/ci/run-all-checks.sh 2>&1 | tee -a "$LOG_FILE"
+
+            # A stage stopped at its limit prints no verdict of its own.
+            - name: Say that the stage did not end
+              if: ${{ failure() && steps.stage.outcome == 'failure' }}
+              env:
+                  PART: ${{ matrix.part }}
+                  LOG_FILE: reports/nightly/e2e-${{ strategy.job-index }}.log
+              run: |
+                  if ! grep -qE '^\[(SUCCESS|FAILURE)\] stage' "$LOG_FILE"; then
+                      echo "[FAILURE] ${PART}: no verdict, the stage was stopped at its 38 minute limit or broke off" | tee -a "$LOG_FILE"
+                  fi
 
             - name: E2E test report
               if: ${{ !cancelled() }}
@@ -319,6 +336,8 @@ jobs:
         permissions:
             contents: read
             issues: write
+            # The run's job list, which names the parts that left no log.
+            actions: read
         steps:
             # Only for the local action below; no build, test or install code runs in this job.
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -333,12 +352,21 @@ jobs:
                   merge-multiple: true
                   path: logs
 
+            # First every job that failed or was cancelled, by name from the run's own job list: a job stopped at its
+            # deadline uploads nothing, so its log cannot say it. Then each part's log, which starts with its name.
             - name: Collect the verdicts
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  RUN_PATH: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+                  BROKEN_JOBS: >-
+                      .jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | "[job] \(.name): " +
+                      (if .conclusion == "cancelled" then "cancelled, at the deadline of its job or by hand; it may have left no log"
+                      else "failed" end)
               run: |
-                  find logs -name 'e2e-*.log' -print0 | sort -z | xargs -0 -r cat >nightly.log
-                  if [[ ! -s nightly.log ]]; then
-                      echo "[FAILURE] no e2e log: the quality image build failed, or every part was cancelled" >nightly.log
-                  fi
+                  gh api --paginate "${RUN_PATH}/jobs?per_page=100" --jq "$BROKEN_JOBS" >nightly.log ||
+                      echo "[FAILURE] the job list could not be read: open the run to see which parts failed" >>nightly.log
+                  mkdir -p logs
+                  find logs -name 'e2e-*.log' -print0 | sort -z | xargs -0 -r cat >>nightly.log
 
             - name: Open or update the failure issue
               uses: ./.github/actions/upsert-issue
@@ -347,7 +375,9 @@ jobs:
                   log: nightly.log
                   token: ${{ github.token }}
                   advice: >-
-                      The full e2e matrix failed on master. Open the run, download the `nightly-e2e-*` artifact of the
-                      failed part (the Playwright report and the traces), reproduce it locally with
+                      The full e2e matrix failed on master. The `[job]` lines name what failed. Open the run and download the
+                      `nightly-e2e-*` artifact of that part (the Playwright report and the traces; a part stopped at its limit
+                      has at most the traces, a cancelled one may have no artifact: read its job log, and rebalance the shards,
+                      docs/CI_PIPELINE.md, Hosted shards). Reproduce it locally with
                       `PIPELINE_STAGE=<stage> E2E_TIER=<tier> E2E_SHARD=<shard> bash scripts/ci/run-all-checks.sh`, and record the
                       cause in docs/LESSONS.md if a test found a bug.

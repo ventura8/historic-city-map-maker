@@ -6,6 +6,7 @@ E2E_TIER, its `shard` E2E_SHARD and its `admin-part` E2E_ADMIN_PART. Only "index
 """
 
 import re
+import subprocess
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,15 @@ Job = dict[str, str]
 def jobs(workflow: str) -> list[Job]:
     parsed: Any = YAML(typ="safe").load((ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8"))
     return [dict(job) for job in parsed["jobs"]["e2e"]["strategy"]["matrix"]["include"]]
+
+
+def nightly_step(job: str, name: str) -> dict[str, Any]:
+    parsed: Any = YAML(typ="safe").load((ROOT / ".github" / "workflows" / "nightly.yml").read_text(encoding="utf-8"))
+    return next(dict(step) for step in parsed["jobs"][job]["steps"] if step.get("name") == name)
+
+
+def run_step(step: dict[str, Any], cwd: Path, env: dict[str, str]) -> None:
+    subprocess.run(["bash", "-e", "-c", step["run"]], cwd=cwd, env={"PATH": "/usr/bin:/bin", **env}, check=True)
 
 
 def slice_of(shard: str) -> tuple[int, int]:
@@ -90,3 +100,45 @@ def test_bad_path_a_step_that_pipes_its_stage_needs_pipefail() -> None:
             for step in job.get("steps", []):
                 if "run-all-checks.sh" in step.get("run", "") and "|" in step["run"]:
                     assert step.get("shell") == "bash", f"{path.name}: {step.get('name')}"
+
+
+def test_bad_path_a_nightly_stage_stops_before_its_job_does() -> None:
+    """A job past its deadline is cancelled and skips its uploads; a step past its own limit has failed and does not."""
+    parsed: Any = YAML(typ="safe").load((ROOT / ".github" / "workflows" / "nightly.yml").read_text(encoding="utf-8"))
+    setup_minutes = 5
+
+    limit = nightly_step("e2e", "E2E stage")["timeout-minutes"]
+
+    assert limit + setup_minutes < parsed["jobs"]["e2e"]["timeout-minutes"]
+    assert f"{limit} minute limit" in nightly_step("e2e", "Say that the stage did not end")["run"]
+
+
+@pytest.mark.parametrize(("last_line", "said"), [("  running", True), ("[FAILURE] stage 'repeat' failed: e2e/playwright-repeat", False)])
+def test_bad_path_a_part_without_a_verdict_is_named_in_its_log(tmp_path: Path, last_line: str, said: bool) -> None:
+    log = tmp_path / "e2e-30.log"
+    log.write_text(f"[part] repeat 1/12\n{last_line}\n", encoding="utf-8")
+
+    run_step(nightly_step("e2e", "Say that the stage did not end"), tmp_path, {"PART": "repeat 1/12", "LOG_FILE": str(log)})
+
+    assert ("[FAILURE] repeat 1/12: no verdict" in log.read_text(encoding="utf-8")) is said
+
+
+@pytest.mark.parametrize(
+    ("gh", "first"),
+    [
+        ("echo '[job] repeat 2/12: cancelled'", "[job] repeat 2/12: cancelled"),
+        ("exit 1", "[FAILURE] the job list could not be read: open the run to see which parts failed"),
+    ],
+)
+def test_bad_path_the_report_names_the_jobs_that_left_no_log(tmp_path: Path, gh: str, first: str) -> None:
+    stub = tmp_path / "bin" / "gh"
+    stub.parent.mkdir()
+    stub.write_text(f"#!/bin/sh\n{gh}\n", encoding="utf-8")
+    stub.chmod(0o755)
+    (tmp_path / "logs").mkdir()
+    (tmp_path / "logs" / "e2e-3.log").write_text("[part] tour 1/6\n", encoding="utf-8")
+    env = {"PATH": f"{stub.parent}:/usr/bin:/bin", "RUN_PATH": "repos/o/r/actions/runs/1/attempts/1", "BROKEN_JOBS": "."}
+
+    run_step(nightly_step("report", "Collect the verdicts"), tmp_path, env)
+
+    assert (tmp_path / "nightly.log").read_text(encoding="utf-8").splitlines() == [first, "[part] tour 1/6"]
