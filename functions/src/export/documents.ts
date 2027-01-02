@@ -116,7 +116,7 @@ function wikipediaRights(articles: readonly WikipediaArticle[]): string {
 export function rightsDocument(
     city: Manifest['city']['name'],
     photos: readonly Photo[],
-    articles: readonly WikipediaArticle[] | undefined = undefined,
+    articles?: readonly WikipediaArticle[],
 ): string {
     return photoRights(city, photos) + (articles === undefined ? '' : wikipediaRights(articles));
 }

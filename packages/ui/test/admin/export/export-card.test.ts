@@ -167,25 +167,6 @@ describe('the export card', () => {
         expect(deepAll(bare.root, '[data-field]')).toEqual([]);
     });
 
-    it('happyPath_theWikipediaArticlesAreCounted_andAMapWithoutThemSaysNothing', () => {
-        const counts = { ...READY.counts, wikipedia: 312 } as ExportRecordPort['counts'];
-        const { root } = draw(sectionOf({ latest: { ...READY, counts } }));
-
-        expect(deep(root, '[data-field="wikipedia"]').textContent.trim()).toBe('Wikipedia articles: 312, with their credit and links.');
-        expect(text(draw(sectionOf({ latest: READY })).root)).not.toContain('Wikipedia');
-    });
-
-    it('badPath_articlesThatCouldNotBeReadSayWhyAndLinkToTheFix @S-A53-BAD-WIKIPEDIA-UNREAD', async () => {
-        const counts = { ...READY.counts, wikipedia: 0 } as ExportRecordPort['counts'];
-        const { root } = draw(sectionOf({ latest: { ...READY, counts } }));
-
-        const line = deep(root, '[data-field="wikipedia-missing"]');
-        expect(line.textContent).toContain(translateAdminContent('en', 'adminContent.export.wikipediaMissing'));
-        expect(deep(line, 'a').getAttribute('href')).toBe('#/settings/wikipedia');
-        expect(buttons(root)).toEqual(['Download', 'Export']);
-        expect(await axeViolations(root)).toEqual([]);
-    });
-
     it('badPath_aFailedExportSaysWhyAndOffersExportAgain', async () => {
         const failed: ExportRecordPort = {
             ...READY,
@@ -248,6 +229,30 @@ describe('the export card', () => {
         await click(deep(root, 'hcm-button'));
 
         expect(calls).toEqual(['retryExport']);
+    });
+});
+
+describe('the export card and the Wikipedia articles', () => {
+    beforeAll(defineAll);
+    afterEach(cleanup);
+
+    it('happyPath_theWikipediaArticlesAreCounted_andAMapWithoutThemSaysNothing', () => {
+        const counts = { ...READY.counts, wikipedia: 312 } as ExportRecordPort['counts'];
+        const { root } = draw(sectionOf({ latest: { ...READY, counts } }));
+
+        expect(deep(root, '[data-field="wikipedia"]').textContent.trim()).toBe('Wikipedia articles: 312, with their credit and links.');
+        expect(text(draw(sectionOf({ latest: READY })).root)).not.toContain('Wikipedia');
+    });
+
+    it('badPath_articlesThatCouldNotBeReadSayWhyAndLinkToTheFix @S-A53-BAD-WIKIPEDIA-UNREAD', async () => {
+        const counts = { ...READY.counts, wikipedia: 0 } as ExportRecordPort['counts'];
+        const { root } = draw(sectionOf({ latest: { ...READY, counts } }));
+
+        const line = deep(root, '[data-field="wikipedia-missing"]');
+        expect(line.textContent).toContain(translateAdminContent('en', 'adminContent.export.wikipediaMissing'));
+        expect(deep(line, 'a').getAttribute('href')).toBe('#/settings/wikipedia');
+        expect(buttons(root)).toEqual(['Download', 'Export']);
+        expect(await axeViolations(root)).toEqual([]);
     });
 });
 

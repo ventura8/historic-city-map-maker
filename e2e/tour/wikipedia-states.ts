@@ -19,7 +19,10 @@ const WIKIPEDIA_THUMB_ROUTE = '**/bucharest/data/wikipedia/ro-1.png';
 const ARTICLE_AT: LngLat = [26.0973, 44.4413];
 
 /** A 1×1 PNG: the article's free thumbnail, as the server copies it beside the manifest. */
-export const WIKIPEDIA_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==', 'base64');
+export const WIKIPEDIA_PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==',
+    'base64',
+);
 
 /** The file the server writes: one article on both Wikipedias, with a thumbnail. */
 export function wikipediaFile(): Json {

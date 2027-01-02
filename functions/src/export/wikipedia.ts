@@ -31,7 +31,9 @@ function checked(bytes: Uint8Array): WikipediaFile {
 async function withPresentThumbs(deps: WikipediaExportDeps, cityId: string, file: WikipediaFile): Promise<WikipediaFile> {
     const present = new Set(await deps.blobs.list('public', STORAGE_PATHS.wikipediaThumb(cityId, `${WIKIPEDIA_THUMBS}/`)));
     const articles = file.articles.map((article) =>
-        article.thumb === undefined || present.has(STORAGE_PATHS.wikipediaThumb(cityId, article.thumb)) ? article : omit(article, ['thumb']),
+        article.thumb === undefined || present.has(STORAGE_PATHS.wikipediaThumb(cityId, article.thumb))
+            ? article
+            : omit(article, ['thumb']),
     );
     return { ...file, articles };
 }
