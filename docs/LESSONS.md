@@ -6037,7 +6037,9 @@ then the containers whose working directory is `<dir>`, and look at `docker ps` 
 the navigation rail (`tour-m768`, S-A32). The first fix, opening towards the window's roomier side, laid the Photos list's menu over the Mapbox logo at
 1440 px. A menu now stays in its button's pane (`paneOf`, `data-opens`, `packages/ui/src/components/menu.ts`): the window is the wrong box to measure.
 
-### 999. A click measured while the timeline still slid landed on no year
+### 999. A click on a year while the year pill slid across it only closed the menu
 
-`map-pictures.spec.ts:62` read a stop's `boundingBox()` and clicked there with the mouse; on a loaded NUC the phone's card was still scrolling to the year
-before. A raw mouse click has none of Playwright's waiting: measure with `stillBox` (`e2e/support/viewer.ts`), two equal boxes in a row.
+With a picture-only year's menu open, `map-pictures.spec.ts:61` clicked 1980 and the year stayed 1842, about one run in four on a loaded NUC. The pill
+slides for 350 ms to the year just picked; a press on the year it was crossing hit the pill, and a press on the pill only closes the menu. First read as a
+test that measured a moving timeline (`stillBox`, `e2e/support/viewer.ts`): repeating the test (`--repeat-each`) after that "fix" showed it was the app.
+`press-through.ts` now gives the press to the track while the pill slides. Repeat a flaky test before believing its cause.

@@ -8,6 +8,7 @@ interface World {
     readonly stop: HTMLElement;
     readonly pill: HTMLElement;
     readonly map: HTMLElement;
+    readonly track: HTMLElement;
 }
 
 const BOX = 'position: absolute; width: 100px; height: 40px';
@@ -25,16 +26,18 @@ function world(): World {
     const timeline = document.createElement('div');
     timeline.style.cssText = 'width: 400px; height: 40px';
     const inner = timeline.attachShadow({ mode: 'open' });
+    const track = document.createElement('div');
     const stop = document.createElement('div');
     stop.style.cssText = `${BOX}; left: 0; top: 0`;
     const pill = document.createElement('div');
     pill.setAttribute('data-year-pill', '');
     pill.style.cssText = `${BOX}; left: 200px; top: 0`;
-    inner.append(stop, pill);
+    track.append(stop, pill);
+    inner.append(track);
     dock.append(timeline);
     root.append(map, dock);
     document.body.append(viewer);
-    return { viewer, dock, stop, pill, map };
+    return { viewer, dock, stop, pill, map, track };
 }
 
 function press(x: number, y: number): PointerEvent {
@@ -77,6 +80,20 @@ describe('press-through', () => {
 
         expect(onPill).toHaveLength(0);
         expect(onMap).toHaveLength(0);
+    });
+
+    it('happyPath_aPressOnThePillSlidingAcrossAYearReachesTheTrack', () => {
+        const { viewer, pill, track } = world();
+        const onPill = presses(pill);
+        const onTrack = presses(track);
+        const slide = pill.animate({ opacity: [1, 0.5] }, 10_000);
+
+        expect(passToTimeline(viewer, press(250, 220))).toBe(true);
+        slide.cancel();
+        expect(passToTimeline(viewer, press(250, 220))).toBe(false);
+
+        expect(onTrack).toHaveLength(1);
+        expect(onPill).toHaveLength(0);
     });
 
     it('badPath_aViewerWithoutAShadowRootOrADockTakesNothing', () => {
