@@ -1,13 +1,15 @@
 import { css } from 'lit';
 
-import { buttonBox, stateLayer, touchTarget } from './styles.js';
+import { buttonBox, focusRing, stateLayer, touchTarget } from './styles.js';
 
 /**
  * `hcm-button`'s look for what has to stay a native element in the page's own tree: a link that is a button to the eye, and a
  * form's submit button (Enter in a field presses it, which a button inside a shadow root does not get). The markup is
- * `class="button interactive touch-target"`, filled, or with `tonal` or `text`. The page brings the focus ring.
+ * `class="button interactive touch-target"`, filled, or with `tonal` or `text`. The kit's focus
+ * ring comes with it: five pages that had to bring their own forgot it, and the browser's ring had 2.16:1 (lesson 988).
  */
 export const buttonStyles = [
+    focusRing,
     stateLayer,
     touchTarget,
     css`

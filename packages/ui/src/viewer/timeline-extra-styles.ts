@@ -182,8 +182,10 @@ export const timelineExtraStyles = css`
         }
     }
 
-    /* The year's date menu is open: its sliders sit beside it (hcm-date-menu.ts), not this card (one of each, no overlap). */
-    :host([dates-open]) .opacity {
+    /* The year's date menu is open: its sliders sit beside it (hcm-date-menu.ts), not this card (one of each, no overlap); on a
+       phone on its side those sliders lie where the Opacity button is, which opens the same ones. */
+    :host([dates-open]) .opacity,
+    :host([dates-open]:not([orientation='vertical'])) .opacity-open {
         display: none;
     }
 

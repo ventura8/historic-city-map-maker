@@ -42,6 +42,8 @@ async function backToList(page: Page, lang: 'ro' | 'en'): Promise<void> {
         return;
     }
     const name = contentText(lang, phone ? 'adminContent.common.close' : 'adminContent.common.back');
+    // A dialog just answered fades out with a Close of its own.
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByRole('button', { name, exact: true }).click();
 }
 

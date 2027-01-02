@@ -51,7 +51,8 @@ test(
         await expectStateSound(page, adminVisit('pois.duplicate', lang));
 
         await dialog.getByRole('button', { name: poisText(lang, 'adminContent.pois.duplicate.merge') }).click();
-        await expect(page.getByText(poisText(lang, 'adminContent.pois.duplicate.merged'))).toBeVisible();
+        // The snackbar's message, not its live region, which repeats the text a moment after it shows.
+        await expect(page.locator('hcm-snackbar .snackbar .message')).toHaveText(poisText(lang, 'adminContent.pois.duplicate.merged'));
         await expect.poll(async () => content.document('pois/hala-2')).toBeUndefined();
         const kept = await content.document('pois/hala');
         expect(kept?.['category']).toBe('monuments');

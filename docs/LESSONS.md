@@ -5959,3 +5959,20 @@ With `HCM_IMAGE=hcm-quality:next`, `scripts/ci/e2e-split.sh` copied that image t
 own `hcm-quality:local`; w5090 has no buildx and its part failed after four seconds. The image's name now goes with the host's part. Two more of its kind: the
 host's folder has no history, so the build there could not stamp its release (the commit goes along as `HCM_COMMIT`), and an argument with spaces arrives over
 ssh in pieces, so the image's label was never read and the image was copied every time.
+
+### 986. Ten browsers ran the PC out of memory, and 350 tests failed for it
+
+w5090's WSL has 23 GB and no swap. At a Playwright worker per 2 GiB it took ten, two of them drawing 3840 px tours beside the emulators; the kernel killed a
+browser, the Firestore emulator was gone and every later test failed with `ECONNREFUSED 127.0.0.1:8080`. `scripts/ci/parallel.py` now counts 3 GiB a worker.
+When hundreds of tests fail at once, count the errors by kind and read the host's `dmesg` before reading any one test.
+
+### 987. A landscape phone's date menu lay over the Opacity button
+
+With wider text spacing the sliders of a year's date menu reached the button that opens the same sliders (S-V68-HAPPY-TOUR, 915 px on its side). While a lying
+timeline's menu is open the button steps aside (`timeline-extra-styles.ts`).
+
+### 988. A link drawn as a button kept the browser's faint focus ring
+
+`buttonStyles` said "the page brings the focus ring", and five of its pages did not (USGS, billing, the worker cards, orders): the browser's own ring had
+2.16:1 (the Tab round of admin.setup.done-usgs-pending, on "Open the USGS token page"). The shared style carries `focusRing` itself now. A
+style that needs a second one to be accessible should include it.

@@ -7,8 +7,10 @@ a test that reaches the internet fails with NetworkBlockedError instead of passi
 import ipaddress
 import socket
 from collections.abc import Callable
+from pathlib import Path
 
 import pytest
+from splitutil import Split, make_split
 
 
 class NetworkBlockedError(RuntimeError):
@@ -40,3 +42,9 @@ def _guard(original: Callable[..., object]) -> Callable[..., object]:
 def block_network(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(socket.socket, "connect", _guard(socket.socket.connect))
     monkeypatch.setattr(socket.socket, "connect_ex", _guard(socket.socket.connect_ex))
+
+
+@pytest.fixture
+def split(tmp_path: Path) -> Split:
+    """scripts/ci/e2e-split.sh in a throwaway tree with fake hosts."""
+    return make_split(tmp_path)

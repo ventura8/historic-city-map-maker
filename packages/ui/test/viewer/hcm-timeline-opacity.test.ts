@@ -346,6 +346,19 @@ describe('the opacity card on a phone', () => {
         expect(card(element), "no card in the timeline: the sheet is the viewer's").toBeNull();
     });
 
+    it('badPath_underTheDateMenuOfALyingTimelineTheOpacityButtonStepsAside', async () => {
+        const element = await timeline(TWO);
+        element.setAttribute('phone', '');
+        element.requestUpdate();
+        await element.updateComplete;
+        const opener = shadowQuery(element, '.opacity-open');
+        expect(getComputedStyle(opener).display).toBe('flex');
+        element.setAttribute('dates-open', '');
+        expect(getComputedStyle(opener).display, 'the menu brings the same sliders, over its place').toBe('none');
+        element.setAttribute('orientation', 'vertical');
+        expect(getComputedStyle(opener).display, 'a standing card keeps it, clear of the menu').toBe('flex');
+    });
+
     it('badPath_aMouseOverThePillShowsNothingAndTheCollapsedPillHasNoButton', async () => {
         const element = await timeline();
         element.setAttribute('phone', '');

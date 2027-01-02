@@ -9,7 +9,7 @@
 | `lint` | one ESLint group per 2 CPUs and per 4 GiB available | how many of `scripts/ci/lint.sh`'s groups run at once |
 | `gates` | the CPUs, one per 2 GiB available | how many gates of a stage run at once (`PIPELINE_JOBS` still wins) |
 | `vitest` | the CPUs, one per 2 GiB available | `VITEST_MAX_WORKERS` |
-| `playwright` | half the CPUs, one per 2 GiB available | `HCM_E2E_WORKERS` (`e2e/playwright.config.ts`) |
+| `playwright` | half the CPUs, one per 3 GiB available | `HCM_E2E_WORKERS` (`e2e/playwright.config.ts`) |
 | `pytest` | the CPUs, one per 2 GiB available | `HCM_PYTEST_WORKERS`: the pipeline's pytest-xdist workers (`pipeline-pytest`) |
 
 Always at least one. `HCM_MAX_PARALLEL=<n>` caps every kind; `HCM_LOW_MEM=1` is the low-memory mode (gates one at a time, one lint
@@ -55,7 +55,9 @@ KINDS: Mapping[str, Kind] = {
     "lint": Kind(cpus_each=2, gib_each=4, low=1),
     "gates": Kind(cpus_each=1, gib_each=2, low=1),
     "vitest": Kind(cpus_each=1, gib_each=2, low=2),
-    "playwright": Kind(cpus_each=2, gib_each=2, low=2),
+    # Ten browsers beside the emulators and the fakes filled the 23 GB of w5090's WSL (2027-01-02, two 3840 px tours among them): the
+    # kernel killed a browser, then the Firestore emulator was gone and every test after it failed.
+    "playwright": Kind(cpus_each=2, gib_each=3, low=2),
     # pytest-xdist's `-n auto` counted the host's 16 cores inside a 12 GB container on the NUC (2026-12-02): the kernel killed a
     # worker in every run and the memory-budget probes timed out.
     "pytest": Kind(cpus_each=1, gib_each=2, low=4),

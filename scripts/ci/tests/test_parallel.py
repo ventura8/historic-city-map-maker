@@ -26,7 +26,8 @@ SCRIPT = Path(parallel.__file__)
         ("gates", LAPTOP, 4),
         ("vitest", LAPTOP, 4),
         ("playwright", Machine(16, 30), 8),
-        ("playwright", LAPTOP, 4),
+        ("playwright", LAPTOP, 3),
+        ("playwright", Machine(20, 21), 7),
         ("playwright", Machine(16, None), 8),
         ("pytest", Machine(16, 12), 6),
         ("pytest", Machine(16, None), 16),
@@ -49,7 +50,7 @@ def test_happy_path_overrides_cap_every_kind_and_set_the_lint_workers() -> None:
     assert parallel.workers("gates", {parallel.MAX_VARIABLE: "3"}, roomy) == 3
     assert parallel.workers("lint", {parallel.MAX_VARIABLE: "3"}, roomy) == 3
     assert parallel.workers("lint", {parallel.LINT_VARIABLE: "6", parallel.LOW_VARIABLE: "1"}, roomy) == 6
-    assert parallel.workers("playwright", {parallel.LINT_VARIABLE: "6"}, LAPTOP) == 4
+    assert parallel.workers("playwright", {parallel.LINT_VARIABLE: "6"}, LAPTOP) == 3
 
 
 @pytest.mark.parametrize("value", ["", "0", "-1", "many"])
@@ -61,7 +62,7 @@ def test_happy_path_the_tools_get_their_counts_unless_already_told() -> None:
     assert parallel.tool_variables({}, LAPTOP) == {
         "HCM_LINT_WORKERS": "2",
         "VITEST_MAX_WORKERS": "4",
-        "HCM_E2E_WORKERS": "4",
+        "HCM_E2E_WORKERS": "3",
         "HCM_PYTEST_WORKERS": "4",
     }
     assert parallel.tool_variables({"HCM_E2E_WORKERS": "1"}, LAPTOP) == {
@@ -154,4 +155,4 @@ def test_budget_sets_worker_count_and_existing_output_wins(name: str, variable: 
 @pytest.mark.parametrize("value", ["", "0", "-1", "many", "1.5"])
 def test_invalid_budget_keeps_machine_default(value: str) -> None:
     assert parallel.workers("vitest", {"VITEST_MAX_THREADS": value}, LAPTOP) == 4
-    assert parallel.workers("playwright", {"PLAYWRIGHT_WORKERS": value}, LAPTOP) == 4
+    assert parallel.workers("playwright", {"PLAYWRIGHT_WORKERS": value}, LAPTOP) == 3

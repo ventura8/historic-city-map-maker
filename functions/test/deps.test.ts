@@ -149,6 +149,7 @@ describe('createDeps', () => {
                 'secrets',
                 'setup',
                 'signer',
+                'spot',
                 'starters',
                 'tasks',
                 'tilesets',
