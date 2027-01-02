@@ -32,12 +32,12 @@ export interface ServedBundle {
     readonly manifestSha256: string;
 }
 
-/** Serves the admin's release (in start-up mode when `startUp`) and its bundle's manifest on the admin's origin. */
+/** Serves the admin's release (in start-up mode when `startUp`) and its bundle's manifest (or `manifest`) on the admin's origin. */
 export async function serveInstallBundle(
     page: Page,
-    options: { readonly startUp?: boolean; readonly docker?: boolean } = {},
+    options: { readonly startUp?: boolean; readonly docker?: boolean; readonly manifest?: string | undefined } = {},
 ): Promise<ServedBundle> {
-    const text = installManifestText(E2E_PROJECT_ID, options.docker ?? true);
+    const text = options.manifest ?? installManifestText(E2E_PROJECT_ID, options.docker ?? true);
     const runtime = {
         ...{ ...ADMIN_RUNTIME, release: INSTALL_RELEASE, releaseTime: INSTALL_RELEASE_TIME },
         ...(options.startUp === true ? { startUp: true } : {}),
@@ -135,6 +135,8 @@ export interface StartOptions {
     readonly signInConsent: InputFlow;
     /** The state Prepare the project ends in (default `ok`; finding 31: an item may fail while the server's are done). */
     readonly provisioned?: string;
+    /** The bundle's manifest, for a spec whose bundle has real files (default: the fixture's). */
+    readonly manifest?: string;
 }
 
 /** Start-up mode after billing: sign in, Prepare the project (one click, one consent), the server's card open. */
@@ -143,7 +145,7 @@ export async function preparedProject(options: StartOptions): Promise<Started> {
     await upstream.scenario('cloud-billing.enabled', 'browser');
     // Step (b) made the app's budget, so Prepare the project's budget alerts are not waiting for it.
     await upstream.scenario('billing-budgets.appBudget', 'browser');
-    const bundle = await serveInstallBundle(page, { startUp: true });
+    const bundle = await serveInstallBundle(page, { startUp: true, manifest: options.manifest });
     await rememberBootstrap(page, E2E_PROJECT_ID, billingDoneRecord());
     await page.clock.install();
     await page.clock.resume();

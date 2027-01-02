@@ -1,15 +1,11 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-
 import type { BrowserContext, Page } from '@playwright/test';
 
-import { splitAdminSite } from '../../../../scripts/site/src/hosting/admin-site.js';
 import { E2E_CITY_ID } from '../../../fixtures/world.js';
 import { hostingUrl, serveBucketCity } from '../../../support/hosting.js';
 import { waitForEngineEvent } from '../../../support/viewer.js';
 import { ADMIN_LOCK, adminPath, expect, test } from '../../support/test.js';
 import { FIREBASE_USER_KEY } from '../../support/session.js';
+import { splitHosting } from '../../support/split-hosting.js';
 import { ADMIN_ORIGIN, ADMIN_PATH } from '../../world.js';
 
 // One admin test at a time: the owner's sign-in and the project are shared.
@@ -122,27 +118,10 @@ test("Without the admin's own site the sign-in stays in the admin's tab", { tag:
     expect(await page.evaluate(signInStorage)).toEqual(['sessionStorage']);
 });
 
-/** The public map's forward of `/admin/…` as the site build writes it into `firebase.json`, made from a tree in a folder. */
+/** The public map's forward of `/admin/…` as the site build writes it into `firebase.json`. */
 function forwardRule(): { readonly pattern: RegExp; readonly destination: string } {
-    const dir = mkdtempSync(join(tmpdir(), 'hcm-e2e-admin-site-'));
-    try {
-        mkdirSync(join(dir, 'public/admin'), { recursive: true });
-        writeFileSync(join(dir, 'public/admin/index.html'), 'the admin');
-        const hosting = (
-            JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../../firebase.json'), 'utf8')) as {
-                hosting: Record<string, unknown>;
-            }
-        ).hosting;
-        writeFileSync(join(dir, 'firebase.json'), JSON.stringify({ hosting: { ...hosting, site: 'demo-hcm', public: 'public' } }));
-        splitAdminSite({ config: join(dir, 'firebase.json'), siteId: 'demo-hcm-admin' });
-        const split = JSON.parse(readFileSync(join(dir, 'firebase.json'), 'utf8')) as {
-            hosting: { redirects: Record<string, string>[] }[];
-        };
-        const rule = split.hosting[0]?.redirects[1];
-        return { pattern: new RegExp(String(rule?.['regex']).replace('(?P<', '(?<')), destination: String(rule?.['destination']) };
-    } finally {
-        rmSync(dir, { recursive: true, force: true });
-    }
+    const rule = splitHosting().map.redirects[1];
+    return { pattern: new RegExp(String(rule?.['regex']).replace('(?P<', '(?<')), destination: String(rule?.['destination']) };
 }
 
 test(

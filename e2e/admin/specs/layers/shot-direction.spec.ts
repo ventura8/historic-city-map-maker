@@ -140,3 +140,19 @@ test(
         await expect(degrees(page, lang)).toHaveValue(String(bearing));
     },
 );
+
+test('With no preview map Set from view is off and says why', { tag: '@S-A233-BAD-SHOT-VIEW' }, async ({ page, lang, content }) => {
+    await seedPublicCity(content, AT);
+    await seedLayer(content, LAYER, AT, { attribution: 'USGS EarthExplorer (e2e)', rights: { licence: 'PD' } });
+    await page.goto(content.address(lang, `layers/${LAYER}`, { map: false }));
+    await expect(page.getByRole('heading', { level: 2, name: 'Corona 1968' })).toBeVisible();
+
+    await expect(page.getByRole('button', { name: text(lang, 'adminContent.layers.shot.fromView'), exact: true })).toBeDisabled();
+    await expect(page.getByText(text(lang, 'adminContent.layers.shot.mapNotReady'))).toBeVisible();
+    await expect(page.locator('hcm-compass')).toHaveCount(0);
+    // The direction is still set by hand.
+    await degrees(page, lang).fill('90');
+    await degrees(page, lang).blur();
+    await save(page, lang);
+    await expect.poll(async () => (await content.document(`layers/${LAYER}`))?.['shotDirection']).toBe(90);
+});

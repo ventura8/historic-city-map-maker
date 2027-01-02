@@ -48,6 +48,10 @@ export const OLDER_BUILD_RELEASE = '1.0.0+e2e0000';
 export const NEWER_BUILD_RELEASE = '1.0.0+e2e0002';
 export const NEWER_BUILD_TIME = 1_762_041_600;
 
+/** The e2e admin's own release and build time (`INSTALL_RELEASE` of `e2e/fixtures/install-bundle.ts`): a server it installed. */
+const ADMIN_RELEASE = '1.0.0+e2e0001';
+const ADMIN_RELEASE_TIME = 1_761_955_200;
+
 const FUNCTIONS: GoogleApi = {
     service: 'cloudfunctions.googleapis.com',
     title: 'Cloud Functions API',
@@ -172,6 +176,8 @@ export function createCloudFunctionsFake(state: DeploymentState, services: Servi
             // M6: a server installed by an older and by a newer release than the e2e admin's.
             deployedOlderRelease: deployedWith(OLDER_SERVER_RELEASE),
             deployedNewerRelease: deployedWith(NEWER_SERVER_RELEASE),
+            // Lesson 864 of 2026-12-03: the admin's own release, which a redeploy put over the one Setup recorded as newer.
+            deployedAdminRelease: deployedWith(ADMIN_RELEASE, 'deployed', undefined, ADMIN_RELEASE_TIME),
             // Finding 39 of 2026-11-01: other builds of the admin's own version, before the build times and after it.
             deployedOlderBuild: deployedWith(OLDER_BUILD_RELEASE),
             deployedNewerBuild: deployedWith(NEWER_BUILD_RELEASE, 'deployed', undefined, NEWER_BUILD_TIME),

@@ -418,3 +418,28 @@ test(
         await expect(page.locator('hcm-jobs-page [data-to-computer="tune"]')).toHaveCount(0);
     },
 );
+
+test(
+    "A failed job's reason is a sentence with its next step, never a key or an exception",
+    { tag: ['@S-A186-HAPPY', '@S-A186-BAD-RAW-MESSAGE'] },
+    async ({ page, lang, content }) => {
+        await seedCity(content, AT);
+        const failed = { status: 'failed', attempt: 1, createdBy: content.uid };
+        const gone = 'apiError.imagery.joinPartGone';
+        const frame = { frame: 'DS1103-1058DF027' };
+        const join = { type: 'layer-join', layerId: 'kh-4b-1968', params: { parts: [], maxzoom: 17 }, versionId: 'join' };
+        await seedJob(content, 'join', { ...join, ...failed, error: { code: gone, message: gone, params: frame } }, AT);
+        const crash = { code: 'usgs.down', message: 'ZeroDivisionError: division by zero' };
+        await seedJob(content, 'crash', { ...IMPORT, ...failed, versionId: 'crash', error: crash }, AT);
+
+        // The frame that changed is named, and what to choose next said.
+        await page.goto(content.address(lang, 'jobs/join', { map: false }));
+        await expect(page.getByText(translateApiError(lang, gone, frame))).toBeVisible();
+        await expect(page.getByText('apiError')).toHaveCount(0);
+
+        await page.goto(content.address(lang, 'jobs/crash', { map: false }));
+        await expect(page.getByText(translateApiError(lang, 'apiError.internal'))).toBeVisible();
+        await expect(page.getByText('ZeroDivisionError')).toHaveCount(0);
+        await expect(page.getByText('apiError')).toHaveCount(0);
+    },
+);

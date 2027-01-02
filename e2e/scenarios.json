@@ -13242,8 +13242,8 @@
             "title": "Update the map and Check again look again at a server recorded newer than the admin",
             "asserts": "setup/status records the server newerInstalled while Google now runs this admin's release -> Update the map (or Check again on the server's card) looks with its token, the server card says installed and the pipeline's update is submitted",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Live finding of 2026-12-03 (docs/LESSONS.md): a server recorded newer than the admin, from functions built without their commit, was never looked at again. Unit test: packages/admin/test/setup/install-newer.test.ts; the Playwright spec is planned in e2e/admin/steps/install/update.spec.ts."
+            "status": "exists",
+            "notes": "Live finding of 2026-12-03 (docs/LESSONS.md): a server recorded newer than the admin, from functions built without their commit, was never looked at again. Unit test: packages/admin/test/setup/install-newer.test.ts. Spec: e2e/admin/steps/install/recheck-newer.spec.ts."
         },
         {
             "id": "S-A55-BAD-RECHECK-NEWER",
@@ -13253,8 +13253,8 @@
             "title": "A server still newer after the look keeps the newer note and submits nothing",
             "asserts": "Check again on the server's card while Google still runs a newer release -> the card keeps \"This page is older than the installed version\" with Install this release anyway, and no build is submitted",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Live finding of 2026-12-03 (docs/LESSONS.md): a server recorded newer than the admin, from functions built without their commit, was never looked at again. Unit test: packages/admin/test/setup/install-newer.test.ts; the Playwright spec is planned in e2e/admin/steps/install/update.spec.ts."
+            "status": "exists",
+            "notes": "Live finding of 2026-12-03 (docs/LESSONS.md): a server recorded newer than the admin, from functions built without their commit, was never looked at again. Unit test: packages/admin/test/setup/install-newer.test.ts. Spec: e2e/admin/steps/install/recheck-newer.spec.ts."
         },
         {
             "id": "S-A55-HAPPY-UPDATE-STALE-RECORD",
@@ -15948,8 +15948,8 @@
             "title": "Join with… offers the year's other maps and starts the join",
             "asserts": "an archive map's page -> Join with {map} for each other map of its year (one version per map, the published else the newest); a click -> imagery.join {versionIds}, the join linked",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Finding of 2026-11-14. Unit tests today (Vitest, not scanned): packages/ui/test/admin/imagery/archive-join.test.ts, packages/admin/test/imagery/archive-join.test.ts. Planned: e2e/admin/specs/imagery/join.spec.ts."
+            "status": "exists",
+            "notes": "Finding of 2026-11-14. Unit tests: packages/ui/test/admin/imagery/archive-join.test.ts, packages/admin/test/imagery/archive-join.test.ts. Spec: e2e/admin/specs/imagery/archive-join.spec.ts."
         },
         {
             "id": "S-A65-BAD-ARCHIVE-OFFER",
@@ -15959,8 +15959,8 @@
             "title": "Join with… offers nothing the join cannot take",
             "asserts": "a USGS frame, a map with no points or an embedded georeference, one a join holds, one waiting for points, another year's map or a rejected one -> not offered; a refused join -> its plain words in the snackbar, the buttons stay",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Finding of 2026-11-14. Unit tests today (Vitest, not scanned): packages/ui/test/admin/imagery/archive-join.test.ts, packages/admin/test/imagery/archive-join.test.ts. Planned: e2e/admin/specs/imagery/join.spec.ts."
+            "status": "exists",
+            "notes": "Finding of 2026-11-14. Unit tests: packages/ui/test/admin/imagery/archive-join.test.ts, packages/admin/test/imagery/archive-join.test.ts. Spec: e2e/admin/specs/imagery/archive-join.spec.ts."
         },
         {
             "id": "S-A65-HAPPY-ADD-FRAME",
@@ -26145,8 +26145,8 @@
             "title": "The admin's own site revalidates its pages and scripts",
             "asserts": "the split configuration's admin site keeps the no-cache rules of the pages, scripts and runtime files (the glob and the extension-less regex) and, after them, the install bundles' one-year immutable rule",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Lesson 707 (2026-11-14: a cached admin.mjs built the pipeline without its release). Unit test: scripts/site/test/hosting-admin-site.test.ts."
+            "status": "exists",
+            "notes": "Lesson 707 (2026-11-14: a cached admin.mjs built the pipeline without its release). Unit test: scripts/site/test/hosting-admin-site.test.ts. Spec: e2e/admin/specs/shell/admin-cache.spec.ts."
         },
         {
             "id": "S-A160-BAD-ADMIN-STALE-SCRIPT",
@@ -26156,8 +26156,8 @@
             "title": "A reload after a deploy never runs the older admin beside the newer release",
             "asserts": "admin.mjs and index.html on the admin's site carry no-cache, never Hosting's one-hour default -> a reload revalidates them, so an install build names the release whose build steps it submits",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Lesson 707. Unit test: scripts/site/test/hosting-admin-site.test.ts."
+            "status": "exists",
+            "notes": "Lesson 707. Unit test: scripts/site/test/hosting-admin-site.test.ts. Spec: e2e/admin/specs/shell/admin-cache.spec.ts."
         },
         {
             "id": "S-A160-HAPPY-ADMIN-TOKEN",
@@ -26497,8 +26497,8 @@
             "title": "A build submitted from the old address reads its files from the admin's own site",
             "asserts": "the bundle URL on the public map's /admin/ answers 301 to the project's admin site -> fetch follows that one redirect and unpacks the checked files; a redirect anywhere else stops the step naming where it went",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "DECISIONS-for-review.md §210; lesson 675. Unit: packages/admin/test/install/fetch-script.test.ts."
+            "status": "exists",
+            "notes": "DECISIONS-for-review.md §210; lesson 675. Unit: packages/admin/test/install/fetch-script.test.ts. Spec: e2e/admin/steps/install/old-address.spec.ts."
         },
         {
             "id": "S-A160-BAD-STALE-OLD-ADDRESS-TAB",
@@ -26508,8 +26508,8 @@
             "title": "An admin tab left on the old address names the new one instead of installing",
             "asserts": "Update the map in a tab still on <project>.web.app/admin/ after the move -> no build is submitted; the card says a newer admin (https://<project>-admin.web.app/admin/) is out and to reload, which lands there",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "DECISIONS-for-review.md §210; lesson 675. Unit: packages/admin/test/install/cloud-build-installer.test.ts."
+            "status": "exists",
+            "notes": "DECISIONS-for-review.md §210; lesson 675. Unit: packages/admin/test/install/cloud-build-installer.test.ts. Spec: e2e/admin/steps/install/old-address.spec.ts."
         },
         {
             "id": "S-A170-HAPPY",
@@ -26794,8 +26794,8 @@
             "title": "Without the USGS photos and Landsat the USGS account step leaves the list and Setup is done without it",
             "asserts": "both switches off -> Save my choice -> the USGS card is gone, the count drops by one, USGS is recorded for later so Home and the header read done",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/admin/test/setup/sources.test.ts (happyPath_withoutUsgsAndLandsat…, ready without USGS)."
+            "status": "exists",
+            "notes": "Unit: packages/admin/test/setup/sources.test.ts (happyPath_withoutUsgsAndLandsat…, ready without USGS). Spec: e2e/admin/steps/sources.spec.ts."
         },
         {
             "id": "S-A180-BAD-USGS-OFF",
@@ -26805,8 +26805,8 @@
             "title": "Paid scans wait for the declassified photos",
             "asserts": "the declassified photos off -> the paid-scans switch is off and disabled, with the line saying to turn the photos on first",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/ui/test/admin/setup/hcm-setup-sources.test.ts."
+            "status": "exists",
+            "notes": "Unit: packages/ui/test/admin/setup/hcm-setup-sources.test.ts. Spec: e2e/admin/steps/sources.spec.ts."
         },
         {
             "id": "S-A180-BAD-SAVE-REFUSED",
@@ -26816,8 +26816,8 @@
             "title": "A choice the database refuses is not lost and says what to do",
             "asserts": "the write is refused -> the card says the choice was not saved, why, and to press Save again or open Admins; the switches keep the choice; the log names the code",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/admin/test/setup/sources.test.ts."
+            "status": "exists",
+            "notes": "Unit: packages/admin/test/setup/sources.test.ts. Spec: e2e/admin/steps/sources.spec.ts."
         },
         {
             "id": "S-A180-HAPPY-ACCOUNT-STATES",
@@ -26827,8 +26827,8 @@
             "title": "A chosen source's account reads Account needed, Waiting for approval or Signed in, with its next action",
             "asserts": "no USGS account -> Account needed with Create the free USGS account (ERS) and Open the USGS step; a saved key waiting -> Waiting for approval with the usual 24–48 working hours and that the map goes on by itself; USGS ok -> Signed in",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/ui/test/admin/setup/hcm-setup-sources.test.ts."
+            "status": "exists",
+            "notes": "Unit: packages/ui/test/admin/setup/hcm-setup-sources.test.ts. Spec: e2e/admin/steps/sources.spec.ts."
         },
         {
             "id": "S-A180-BAD-ACCOUNT-BILLING",
@@ -26838,8 +26838,8 @@
             "title": "The cloud AI drafts without a billing account send to the billing step",
             "asserts": "cloud AI on, billing not done -> Account needed and Open the billing step (#/setup/billing)",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/ui/test/admin/setup/hcm-setup-sources.test.ts."
+            "status": "exists",
+            "notes": "Unit: packages/ui/test/admin/setup/hcm-setup-sources.test.ts. Spec: e2e/admin/steps/sources.spec.ts."
         },
         {
             "id": "S-A180-HAPPY-IMAGERY-GATED",
@@ -26849,8 +26849,8 @@
             "title": "Imagery follows the sources: Landsat alone keeps Find",
             "asserts": "the declassified photos off, Landsat on -> Imagery → Find still searches",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/ui/test/admin/imagery/sources-off.test.ts."
+            "status": "exists",
+            "notes": "Unit: packages/ui/test/admin/imagery/sources-off.test.ts. Spec: e2e/admin/steps/sources.spec.ts."
         },
         {
             "id": "S-A180-BAD-IMAGERY-OFF",
@@ -26860,8 +26860,8 @@
             "title": "With the USGS photos and Landsat off, Find says why and links Sources; without scanned maps the local import is off",
             "asserts": "both off -> Find shows the plain line and Open Sources (#/setup/sources); archives off -> Upload shows the line instead of the archive panel",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/ui/test/admin/imagery/sources-off.test.ts."
+            "status": "exists",
+            "notes": "Unit: packages/ui/test/admin/imagery/sources-off.test.ts. Spec: e2e/admin/steps/sources.spec.ts."
         },
         {
             "id": "S-A180-BAD-LANDSAT-OFF",
@@ -26882,8 +26882,8 @@
             "title": "Settings lists the map's sources, which open Setup's Sources step",
             "asserts": "Settings' list ends with The map's sources -> #/setup/sources",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/ui/test/admin/settings/settings-page.test.ts."
+            "status": "exists",
+            "notes": "Unit: packages/ui/test/admin/settings/settings-page.test.ts. Spec: e2e/admin/steps/sources.spec.ts."
         },
         {
             "id": "S-A181-HAPPY-PLATFORM",
@@ -26904,8 +26904,8 @@
             "title": "A section still to do offers the provider's sign-up page",
             "asserts": "Mapbox not done -> Sign up or sign in: Mapbox opens Mapbox's sign-up page in a new tab; the app never types a credential",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/ui/test/admin/setup/hcm-setup-sources.test.ts."
+            "status": "exists",
+            "notes": "Unit: packages/ui/test/admin/setup/hcm-setup-sources.test.ts. Spec: e2e/admin/steps/sources.spec.ts."
         },
         {
             "id": "S-A182-HAPPY-UPLOADER-PHOTOS",
@@ -26915,8 +26915,8 @@
             "title": "An uploader sends a photo found in an allowed source, held for review",
             "asserts": "an uploader adds a photo with its author, licence and source address through Contribute -> it waits in Review until a moderator approves",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "The existing M13 path (S-A92, S-A93); docs/research/M28-sources.md §7."
+            "status": "exists",
+            "notes": "The existing M13 path (S-A92, S-A93); docs/research/M28-sources.md §7. Spec: e2e/admin/specs/roles/uploader-sources.spec.ts."
         },
         {
             "id": "S-A182-BAD-UPLOADER-SATELLITE",
@@ -26926,8 +26926,8 @@
             "title": "An uploader is told why satellite search is missing",
             "asserts": "an uploader on Contribute -> the line says satellite search is for the map's owner because it uses paid quota; imagery.search refuses an uploader (cityEditor) and the Imagery route is not offered",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/ui/test/admin/contribute/contribute-page.test.ts; the callable's access in packages/shared/src/api/registry.ts."
+            "status": "exists",
+            "notes": "Unit: packages/ui/test/admin/contribute/contribute-page.test.ts; the callable's access in packages/shared/src/api/registry.ts. Spec: e2e/admin/specs/roles/uploader-sources.spec.ts."
         },
         {
             "id": "S-A183-HAPPY-FINDER",
@@ -26948,8 +26948,8 @@
             "title": "Before ops.tick has placed the city, the finder says the list comes within the hour; an unreadable list says what to do",
             "asserts": "no list names the city -> the finder says the app looks it up at its next regular check; a refused read -> Check again, then Admins; the step's state stays as it was",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/ui/test/admin/setup/sources-finder.test.ts, packages/admin/test/setup/sources.test.ts."
+            "status": "exists",
+            "notes": "Unit: packages/ui/test/admin/setup/sources-finder.test.ts, packages/admin/test/setup/sources.test.ts. Spec: e2e/admin/steps/sources.spec.ts."
         },
         {
             "id": "S-A183-BAD-NO-EMAIL",
@@ -26959,8 +26959,8 @@
             "title": "A place that publishes no email offers printing the request, and a site that did not answer is said so",
             "asserts": "ANCPI has no email -> Print the letter prints it; a website that did not answer at the last refresh -> a plain line says it may be down for a while",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/ui/test/admin/setup/sources-finder.test.ts."
+            "status": "exists",
+            "notes": "Unit: packages/ui/test/admin/setup/sources-finder.test.ts. Spec: e2e/admin/steps/sources.spec.ts."
         },
         {
             "id": "S-A183-HAPPY-REFRESH",
@@ -27003,8 +27003,8 @@
             "title": "A limit or a privacy rule the provider does not state is said to be unstated, never guessed",
             "asserts": "MyMemory states no over-limit rule nor what it keeps -> the card says the provider does not say; Google bills past its free amount -> said",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Unit: packages/ui/test/admin/setup/sources-finder.test.ts."
+            "status": "exists",
+            "notes": "Unit: packages/ui/test/admin/setup/sources-finder.test.ts. Spec: e2e/admin/steps/sources.spec.ts."
         },
         {
             "id": "S-V72-HAPPY-INSTALLABLE",
@@ -27155,21 +27155,21 @@
             "area": "admin",
             "path": "happy",
             "title": "Find lists imported scenes past the first page, each with its version's state and Imported: run again",
-            "asserts": "120 frames ranked above three imported Landsat 5 scenes -> the Landsat filter reads the next page by itself and lists 1984, 1991 and 2008; an imported scene's tag says its version's state and its card runs it again",
+            "asserts": "120 frames ranked above three imported Landsat 5 scenes -> the whole list is read, past the first hundred, and the Landsat filter lists the three; an imported scene's tag says its version's state and its card runs it again",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Lesson 728 (2026-11-14: Bucharest's cancelled 1991 and 2008 Landsat 5 imports could not be imported again; Find showed only 1984 and 1985; Search read Searching… on every source for five minutes). Covered today by Vitest only (a Playwright spec is planned): packages/admin/test/imagery/rerun.test.ts, packages/ui/test/admin/imagery/run-again.test.ts."
+            "status": "exists",
+            "notes": "Lesson 728 (2026-11-14: Bucharest's cancelled 1991 and 2008 Landsat 5 imports could not be imported again; Find showed only 1984 and 1985; Search read Searching… on every source for five minutes). Unit tests: packages/admin/test/imagery/rerun.test.ts, packages/ui/test/admin/imagery/run-again.test.ts. Spec: e2e/admin/specs/imagery/find-imported.spec.ts."
         },
         {
             "id": "S-A130-BAD-FIND-IMPORTED",
             "behaviour": "A130",
             "area": "admin",
             "path": "bad",
-            "title": "No filter, enough kept or no more pages reads nothing more; a still-running version offers no run again",
-            "asserts": "no source or year filter, 50 kept, no further page or that page already asked -> no read; an imported scene whose version is processing -> no Imported: run again",
+            "title": "An imported scene whose version is still running offers no run again",
+            "asserts": "an imported scene whose version is processing -> no Imported: run again",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Lesson 728 (2026-11-14: Bucharest's cancelled 1991 and 2008 Landsat 5 imports could not be imported again; Find showed only 1984 and 1985; Search read Searching… on every source for five minutes). Covered today by Vitest only (a Playwright spec is planned): packages/admin/test/imagery/rerun.test.ts, packages/ui/test/admin/imagery/run-again.test.ts."
+            "status": "exists",
+            "notes": "Lesson 728 (2026-11-14: Bucharest's cancelled 1991 and 2008 Landsat 5 imports could not be imported again; Find showed only 1984 and 1985; Search read Searching… on every source for five minutes). Unit tests: packages/admin/test/imagery/rerun.test.ts, packages/ui/test/admin/imagery/run-again.test.ts. No further page read (no source or year filter, 50 kept, a page already asked): unit-tested only, as the list now reads up to 2,000 scenes at once. Spec: e2e/admin/specs/imagery/find-imported.spec.ts."
         },
         {
             "id": "S-A11-HAPPY-HARVEST-QUEUED",
@@ -27201,8 +27201,8 @@
             "title": "A running search says the usual length and the minutes so far",
             "asserts": "a search running 2 min -> the elapsed time is said again every 15 s; the line says usually up to 7 minutes, then 3 min so far",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Lesson 728 (2026-11-14: Bucharest's cancelled 1991 and 2008 Landsat 5 imports could not be imported again; Find showed only 1984 and 1985; Search read Searching… on every source for five minutes). Covered today by Vitest only (a Playwright spec is planned): packages/admin/test/imagery/rerun.test.ts, packages/ui/test/admin/imagery/run-again.test.ts."
+            "status": "exists",
+            "notes": "Lesson 728 (2026-11-14: Bucharest's cancelled 1991 and 2008 Landsat 5 imports could not be imported again; Find showed only 1984 and 1985; Search read Searching… on every source for five minutes). Unit tests: packages/admin/test/imagery/rerun.test.ts, packages/ui/test/admin/imagery/run-again.test.ts. Spec: e2e/admin/specs/imagery/search-elapsed.spec.ts."
         },
         {
             "id": "S-A11-BAD-SEARCH-ELAPSED",
@@ -27212,8 +27212,8 @@
             "title": "Under a minute the line says only the usual length",
             "asserts": "elapsed 30 s -> no minutes so far, only the usual length",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Lesson 728 (2026-11-14: Bucharest's cancelled 1991 and 2008 Landsat 5 imports could not be imported again; Find showed only 1984 and 1985; Search read Searching… on every source for five minutes). Covered today by Vitest only (a Playwright spec is planned): packages/ui/test/admin/imagery/run-again.test.ts."
+            "status": "exists",
+            "notes": "Lesson 728 (2026-11-14: Bucharest's cancelled 1991 and 2008 Landsat 5 imports could not be imported again; Find showed only 1984 and 1985; Search read Searching… on every source for five minutes). Unit tests: packages/ui/test/admin/imagery/run-again.test.ts. Spec: e2e/admin/specs/imagery/search-elapsed.spec.ts."
         },
         {
             "id": "S-A11-BAD-BROWSE-MEMORY",
@@ -27278,8 +27278,8 @@
             "title": "A failed join's sentence names the frame and the next step",
             "asserts": "a job failed with apiError.imagery.joinPartGone -> the frame named, Join frames again, no apiError key on screen",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Covered today by Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
+            "status": "exists",
+            "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Unit tests: packages/ui/test/admin/ops/jobs-page.test.ts. Spec: e2e/admin/specs/imagery/jobs.spec.ts."
         },
         {
             "id": "S-A186-HAPPY-NO-ROOM-FIX",
@@ -27344,8 +27344,8 @@
             "title": "A crash message never reaches the screen",
             "asserts": "a job failed with ZeroDivisionError: division by zero as its message -> the fault-on-our-side sentence, no exception text",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Covered today by Vitest: packages/ui/test/admin/ops/jobs-page.test.ts."
+            "status": "exists",
+            "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Unit tests: packages/ui/test/admin/ops/jobs-page.test.ts. Spec: e2e/admin/specs/imagery/jobs.spec.ts."
         },
         {
             "id": "S-A187-HAPPY-NAMED-ARGON",
@@ -27355,8 +27355,8 @@
             "title": "An Argon frame imported as Corona is named Argon",
             "asserts": "a version of DS09059A041MC015 labelled KH-4A Corona -> KH-5 Argon with its date, set aside, not waiting for the owner",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Covered today by Vitest: packages/admin/test/imagery/model.test.ts."
+            "status": "exists",
+            "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Unit tests: packages/admin/test/imagery/model.test.ts. Spec: e2e/admin/specs/imagery/argon.spec.ts."
         },
         {
             "id": "S-A187-BAD-TOO-COARSE",
@@ -27366,8 +27366,8 @@
             "title": "Work sets an Argon frame aside with its reason",
             "asserts": "Work with an Argon frame -> under Too coarse for streets (kept), the 140 m reason, not under In progress",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Covered today by Vitest: packages/ui/test/admin/imagery/imagery-find.test.ts."
+            "status": "exists",
+            "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Unit tests: packages/ui/test/admin/imagery/imagery-find.test.ts. Spec: e2e/admin/specs/imagery/argon.spec.ts."
         },
         {
             "id": "S-A188-HAPPY-OPENS-ON-CITY",
@@ -27377,8 +27377,8 @@
             "title": "A whole strip opens zoomed on the expected city",
             "asserts": "a version with calibration.expected -> the scan pane centred on its first box, zoomed in",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Covered today by Vitest: packages/ui/test/admin/georef/scan-viewer-keep.test.ts, packages/admin/test/georef/opening.test.ts."
+            "status": "exists",
+            "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Unit tests: packages/ui/test/admin/georef/scan-viewer-keep.test.ts, packages/admin/test/georef/opening.test.ts. Spec: e2e/admin/specs/imagery/georef-opening.spec.ts."
         },
         {
             "id": "S-A188-BAD-NO-EXPECTED",
@@ -27388,8 +27388,8 @@
             "title": "No expected place opens the whole scan",
             "asserts": "a version without calibration.expected -> the scan fitted whole",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Covered today by Vitest: packages/ui/test/admin/georef/scan-viewer-keep.test.ts."
+            "status": "exists",
+            "notes": "Admin sweep 2026-11-14 (reports/admin-sweep/bugs.md), lesson 730. Unit tests: packages/ui/test/admin/georef/scan-viewer-keep.test.ts. Spec: e2e/admin/specs/imagery/georef-opening.spec.ts."
         },
         {
             "id": "S-A189-HAPPY",
@@ -27466,7 +27466,7 @@
             "asserts": "a read-only page lists the cancelled versions but offers no Remove control",
             "tier": "e2e-admin",
             "status": "planned",
-            "notes": "Backlog t130/t131 (split from t35), 2026-11-16. Unit tests: packages/ui/test/admin/imagery/cancelled-list.test.ts, packages/admin/test/imagery/remove-cancelled.test.ts; the Playwright spec (a cancelled version seeded in the emulator) is still to write."
+            "notes": "Backlog t130/t131 (split from t35), 2026-11-16. Unit tests: packages/ui/test/admin/imagery/cancelled-list.test.ts, packages/admin/test/imagery/remove-cancelled.test.ts; still planned (2027-01-02): not reachable from the page. The shell keeps a revoked admin's page only while an editor holds unsaved changes (auth/controller.ts), the Imagery area holds none, and opening it after the access is gone reads nothing (the rules refuse the list)."
         },
         {
             "id": "S-A192-HAPPY",
@@ -28048,8 +28048,8 @@
             "title": "A place's photos move up and down",
             "asserts": "Move up on the last and Move down on the first each edit photoIds to the new order",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Test: packages/ui/test/admin/pois/poi-editor.test.ts."
+            "status": "exists",
+            "notes": "Test: packages/ui/test/admin/pois/poi-editor.test.ts. Spec: e2e/admin/specs/pois/photo-order.spec.ts."
         },
         {
             "id": "S-A198-BAD-REORDER",
@@ -28059,8 +28059,8 @@
             "title": "The first photo cannot move up nor the last down",
             "asserts": "the first Move up and the last Move down are disabled",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Test: packages/ui/test/admin/pois/poi-editor.test.ts."
+            "status": "exists",
+            "notes": "Test: packages/ui/test/admin/pois/poi-editor.test.ts. Spec: e2e/admin/specs/pois/photo-order.spec.ts."
         },
         {
             "id": "S-A199-BAD-PLAN-DISCARD",
@@ -28543,8 +28543,8 @@
             "title": "The preview map is unavailable",
             "asserts": "Set from view is disabled and explains that the preview map is not ready.",
             "tier": "e2e-admin",
-            "status": "planned",
-            "notes": "Test: packages/ui/test/admin/layers/shot-direction-row.test.ts."
+            "status": "exists",
+            "notes": "Test: packages/ui/test/admin/layers/shot-direction-row.test.ts. Spec: e2e/admin/specs/layers/shot-direction.spec.ts."
         },
         {
             "id": "S-A197-HAPPY-UNCLEAR",
