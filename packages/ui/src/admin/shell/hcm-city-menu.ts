@@ -1,6 +1,6 @@
 /**
  * `<hcm-city-menu>`: M5's city switcher (`docs/research/M5-interfaces.md` §1.5; behaviour A49). From the medium window
- * class it is the top bar's button naming the current city, whose dialog lists the admin's cities, each with its role;
+ * class it is the top bar's button naming the current city, whose anchored menu lists the admin's cities, each with its role;
  * on a compact window (or a phone held sideways) the same list sits in the account menu (`inline`). Choosing another city
  * opens it with a page load (`switchCity`: an unsaved edit is asked about first); the project's owner also gets New city.
  * It shows only to an admin of two cities or more, or to the project's owner: an admin of one city sees the shell as
@@ -11,6 +11,9 @@ import type { UiLocale } from '@hcm/shared';
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 
 import type { AdminAppPort, AdminCityPort, AdminStatePort } from '../admin-port.js';
+import { buttonStyles } from '../../components/button-styles.js';
+import { defineHcmButton } from '../../components/button.js';
+import { defineHcmMenu } from '../../components/menu.js';
 import { adminBase } from './admin-styles.js';
 import { EMPTY } from './empty.js';
 import { shellText } from './text.js';
@@ -52,6 +55,7 @@ export class HcmCityMenu extends LitElement {
 
     static override readonly styles = [
         adminBase,
+        ...buttonStyles,
         css`
             :host {
                 display: inline-flex;
@@ -87,6 +91,26 @@ export class HcmCityMenu extends LitElement {
                 flex: 1;
             }
 
+            .bar {
+                max-inline-size: 100%;
+            }
+
+            /* The open city's row: the chosen one of the kit's menus. */
+            [role='menuitem'][aria-current='true'] {
+                background: var(--md-sys-color-secondary-container, Highlight);
+                color: var(--md-sys-color-on-secondary-container, HighlightText);
+
+                --md-sys-color-on-surface-variant: currentcolor;
+            }
+
+            [role='menuitem'][aria-current='true']:is(:hover, :focus-visible, :active) {
+                background: color-mix(
+                    in srgb,
+                    currentcolor calc(var(--md-sys-state-focus-state-layer-opacity, 0.1) * 100%),
+                    var(--md-sys-color-secondary-container, Highlight)
+                );
+            }
+
             .role {
                 color: var(--md-sys-color-on-surface-variant, CanvasText);
             }
@@ -96,6 +120,7 @@ export class HcmCityMenu extends LitElement {
     declare app: AdminAppPort | null;
     declare state: AdminStatePort | null;
     declare inline: boolean;
+    /** The top bar's menu is open. */
     declare open: boolean;
 
     constructor() {
@@ -121,38 +146,93 @@ export class HcmCityMenu extends LitElement {
 
     #bar(state: AdminStatePort): TemplateResult {
         const locale = state.locale;
-        const show = (): void => {
-            this.open = true;
-            void this.app?.intents.refreshCities?.();
-        };
-        const hide = (): void => {
-            this.open = false;
-        };
         const label = currentCityLabel(state);
         // Its name says what the button shows (the open city) and what it opens (docs/LESSONS.md 249).
-        return html`<hcm-button
-                variant="text"
-                icon="apartment"
-                .popup=${'dialog'}
-                .label=${label === '' ? undefined : shellText(locale, 'adminShell.city.current', { city: label })}
+        return html`<button
+                class="bar button text interactive touch-target"
+                popovertarget="cities"
+                aria-haspopup="menu"
+                aria-expanded=${this.open}
+                aria-label=${label === '' ? nothing : shellText(locale, 'adminShell.city.current', { city: label })}
                 data-city-menu
-                @click=${show}
-                >${label === '' ? shellText(locale, 'adminShell.city.switch') : label}</hcm-button
             >
-            <hcm-dialog
-                .open=${this.open}
-                .headline=${shellText(locale, 'adminShell.city.switch')}
-                .closeLabel=${shellText(locale, 'adminShell.account.close')}
-                @hcm-close=${hide}
+                <hcm-icon name="apartment"></hcm-icon>${label === '' ? shellText(locale, 'adminShell.city.switch') : label}
+            </button>
+            <hcm-menu
+                id="cities"
+                popover="auto"
+                role="menu"
+                aria-label=${shellText(locale, 'adminShell.city.switch')}
+                @toggle=${this.#toggled}
             >
-                ${this.#choices(state)}
-            </hcm-dialog>`;
+                ${(state.cities ?? []).map((city) => this.#row(state, city))} ${this.#newCityRow(state)}
+            </hcm-menu>`;
+    }
+
+    /** Opening asks the server for the admin's cities again. */
+    readonly #toggled = (event: Event): void => {
+        this.open = (event.target as HTMLElement).matches(':popover-open');
+        if (this.open) {
+            void this.app?.intents.refreshCities?.();
+        }
+    };
+
+    #closeMenu(): void {
+        this.open = false;
+        this.renderRoot.querySelector('hcm-menu')?.hidePopover();
+    }
+
+    #row(state: AdminStatePort, city: AdminCityPort): TemplateResult {
+        const current = city.id === state.cityId;
+        return html`<button
+            role="menuitem"
+            tabindex="-1"
+            aria-current=${current ? 'true' : nothing}
+            data-city=${city.id}
+            @click=${() => {
+                this.#closeMenu();
+                this.#switch(city, current);
+            }}
+        >
+            <hcm-icon name=${current ? 'check' : 'apartment'}></hcm-icon>
+            <span
+                >${nameOf(city, state.locale)}
+                <span class="role">· ${shellText(state.locale, `adminShell.city.role.${city.role}`)}</span></span
+            >
+        </button>`;
+    }
+
+    #newCityRow(state: AdminStatePort): TemplateResult {
+        if (state.projectOwner !== true) {
+            return EMPTY;
+        }
+        return html`<button
+            role="menuitem"
+            tabindex="-1"
+            data-new-city
+            @click=${() => {
+                this.#closeMenu();
+                this.#create();
+            }}
+        >
+            <hcm-icon name="add_location_alt"></hcm-icon>${shellText(state.locale, 'adminShell.city.new')}
+        </button>`;
+    }
+
+    #switch(city: AdminCityPort, current: boolean): void {
+        if (!current) {
+            this.app?.intents.switchCity?.(city.id);
+        }
+    }
+
+    #create(): void {
+        this.app?.intents.navigate({ id: 'cities', params: ['new'] });
     }
 
     /** Each city with its role (the open one marked), then New city for the project's owner. */
     #choices(state: AdminStatePort): TemplateResult {
         const locale = state.locale;
-        return html`<ul aria-labelledby=${this.inline ? 'cities-label' : nothing}>
+        return html`<ul aria-labelledby="cities-label">
                 ${(state.cities ?? []).map((city) => this.#choice(state, city))}
             </ul>
             ${this.#newCity(state, locale)}`;
@@ -163,11 +243,8 @@ export class HcmCityMenu extends LitElement {
         const current = city.id === state.cityId;
         const role = shellText(locale, `adminShell.city.role.${city.role}`);
         const choose = (): void => {
-            this.open = false;
             this.#closeAccountMenu();
-            if (!current) {
-                this.app?.intents.switchCity?.(city.id);
-            }
+            this.#switch(city, current);
         };
         return html`<li class="choice">
             <hcm-button
@@ -186,9 +263,8 @@ export class HcmCityMenu extends LitElement {
             return EMPTY;
         }
         const create = (): void => {
-            this.open = false;
             this.#closeAccountMenu();
-            this.app?.intents.navigate({ id: 'cities', params: ['new'] });
+            this.#create();
         };
         return html`<hcm-button variant="outlined" icon="add_location_alt" @click=${create}
             >${shellText(locale, 'adminShell.city.new')}</hcm-button
@@ -203,6 +279,8 @@ export class HcmCityMenu extends LitElement {
 
 /** Registers `<hcm-city-menu>` once; calling it again is a no-op. */
 export function defineHcmCityMenu(registry: CustomElementRegistry = customElements): void {
+    defineHcmButton(registry);
+    defineHcmMenu(registry);
     if (registry.get(HCM_CITY_MENU_TAG) === undefined) {
         registry.define(HCM_CITY_MENU_TAG, HcmCityMenu);
     }

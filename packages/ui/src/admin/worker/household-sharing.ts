@@ -27,10 +27,10 @@ function sendingWords({ t, locale }: PartContext, sharing: NonNullable<ComputerV
     }
     const sent = megabytes(locale, sharing.sentBytes);
     const total = megabytes(locale, sharing.totalBytes);
-    return html`<p class="note" role="status" data-sharing="sending">
-        ${who} ${t('adminWorkerHousehold.sharingProgress', { sent, total })}
-        <progress max=${sharing.totalBytes} value=${sharing.sentBytes} aria-label=${t('adminWorkerHousehold.sharingBar')}></progress>
-    </p>`;
+    return html`<div class="meter note" role="status" data-sharing="sending">
+        <span>${who} ${t('adminWorkerHousehold.sharingProgress', { sent, total })}</span>
+        <hcm-progress .value=${sharing.sentBytes / sharing.totalBytes} .label=${t('adminWorkerHousehold.sharingBar')}></hcm-progress>
+    </div>`;
 }
 
 /** What the computer shares now; nothing when it shares nothing. */

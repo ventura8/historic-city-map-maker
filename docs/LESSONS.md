@@ -5873,3 +5873,10 @@ One rule turned the scroll fade for `:dir(rtl)` whatever the orientation, so a p
 hid the mistake; a mask that is fully transparent under the edge buttons left an empty card. The rule: a style that depends on the direction names the
 orientation too, and a change to the timeline is looked at in Arabic and in French, whose "Aujourd'hui" is wider than a 48 px button.
 Pin: `S-V04-BAD-SCROLL-HINT-LANGUAGES`, `hcm-timeline-edges.test.ts`.
+
+### 971. Passing over "Quiet" with the arrow keys sent it to the computer
+
+Automatic / Quiet / Full became a radio group, which selects on every arrow key, and each selection was a server call that also disabled the group:
+the way to Full put the computer on Quiet, and the focus fell to the page. A group whose choice acts at once is `manual` (arrows move, Enter or Space
+chooses), and a busy control says `aria-disabled` instead of `disabled`, which drops the focus.
+Pin: `packages/ui/test/admin/worker/household-profile.test.ts`, `packages/ui/test/components/segmented-button.test.ts`.

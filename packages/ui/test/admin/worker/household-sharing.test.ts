@@ -45,8 +45,10 @@ describe('<hcm-worker-household>: what a computer shares', () => {
         expect(said(element)).toBe(
             `${t('adminWorkerHousehold.sharing.other', { count: '2' })} ${t('adminWorkerHousehold.sharingProgress', { sent: '120', total: '677' })}`,
         );
-        const bar = deep(element, 'progress') as HTMLProgressElement;
-        expect([bar.value, bar.max]).toEqual([120 * MB, 677 * MB]);
+        const bar = deep(deep(element, 'hcm-progress'), '[role=progressbar]');
+        expect([bar.getAttribute('aria-valuenow'), bar.getAttribute('aria-label')]).toEqual(['18', t('adminWorkerHousehold.sharingBar')]);
+        const words = deep(element, '[data-sharing] span').getBoundingClientRect();
+        expect(deep(element, 'hcm-progress').getBoundingClientRect().top - words.bottom).toBeGreaterThanOrEqual(4);
         expect(await axeViolations(element)).toEqual([]);
     });
 
@@ -56,7 +58,7 @@ describe('<hcm-worker-household>: what a computer shares', () => {
         expect(said(element)).toBe(
             `${t('adminWorkerHousehold.sharing.one', { count: '1' }, 'ro')} ${t('adminWorkerHousehold.sharingStarts', {}, 'ro')}`,
         );
-        expect(deepAll(element, 'progress')).toHaveLength(0);
+        expect(deepAll(element, 'hcm-progress')).toHaveLength(0);
     });
 
     it('badPath_todaysLimitSaysWhyAndWhatGoesOnMeanwhile @S-A143-BAD-SHARING-DAY-LIMIT', async () => {

@@ -47,7 +47,7 @@ export function introScreen(t: StartText, view: IntroView, signIn: () => void): 
             <p>${t('start.consent.token')}</p>
             <p>${t('start.consent.warning')}</p>
             <p>${t('start.consent.warningNo')}</p>
-            <button type="button" class="filled" @click=${signIn}>${t('start.signIn')}</button>
+            <button type="button" class="button interactive touch-target" @click=${signIn}>${t('start.signIn')}</button>
         </section>
         <section>
             <h2>${t('start.terminal.title')}</h2>

@@ -21,6 +21,7 @@ export const UI_ICONS = [
     'arrow_downward',
     'arrow_forward',
     'arrow_upward',
+    'block',
     'brightness_auto',
     'broken_image',
     'bug_report',

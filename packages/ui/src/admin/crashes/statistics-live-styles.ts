@@ -90,7 +90,7 @@ export const statisticsLiveStyles = css`
         color: var(--md-sys-color-on-surface);
         font-size: var(--md-sys-typescale-display-small-size);
         line-height: var(--md-sys-typescale-display-small-line-height);
-        font-weight: 500;
+        font-weight: var(--md-sys-typescale-emphasized-display-small-weight);
         font-variant-numeric: tabular-nums;
     }
 
@@ -117,11 +117,11 @@ export const statisticsLiveStyles = css`
     .statistics thead th {
         color: var(--md-sys-color-on-surface-variant);
         font-size: var(--md-sys-typescale-label-large-size);
-        font-weight: 500;
+        font-weight: var(--md-sys-typescale-label-large-weight);
     }
 
     .statistics tbody th {
-        font-weight: 400;
+        font-weight: var(--md-sys-typescale-body-medium-weight);
     }
 
     .statistics .num {
@@ -167,7 +167,7 @@ export const statisticsLiveStyles = css`
     }
 
     .statistics .bar-value {
-        font-weight: 500;
+        font-weight: var(--md-sys-typescale-emphasized-body-large-weight);
     }
 
     .statistics .bar-share {
@@ -269,7 +269,7 @@ export const statisticsLiveStyles = css`
         min-inline-size: 0;
         font-size: var(--md-sys-typescale-title-small-size);
         line-height: var(--md-sys-typescale-title-small-line-height);
-        font-weight: 500;
+        font-weight: var(--md-sys-typescale-title-small-weight);
     }
 
     .statistics pre.cause {

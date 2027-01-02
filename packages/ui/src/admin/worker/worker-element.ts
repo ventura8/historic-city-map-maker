@@ -59,7 +59,7 @@ export const workerStyles = [
         .title {
             font-size: var(--md-sys-typescale-title-medium-size, 1rem);
             line-height: var(--md-sys-typescale-title-medium-line-height, 1.5rem);
-            font-weight: var(--md-sys-typescale-title-medium-weight, 500);
+            font-weight: var(--md-sys-typescale-emphasized-title-medium-weight, 700);
         }
 
         /* Empty, the computer's live region stays in the page but takes no line of the panel's rhythm. */

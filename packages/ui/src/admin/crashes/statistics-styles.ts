@@ -60,18 +60,16 @@ export const statisticsStyles = css`
         color: var(--md-sys-color-on-surface);
     }
 
-    /* Show all, the full text of an error and the help: a native disclosure, its summary 48 px high. */
+    /* Show all, the full text of an error and the help: the editors' disclosure (components/disclosure-styles.ts). */
     .statistics summary {
-        padding-block: 12px;
-        line-height: 24px;
         color: var(--md-sys-color-primary);
-        font-weight: 500;
-        cursor: pointer;
     }
 
     .statistics .help > summary {
         color: inherit;
         font-size: var(--md-sys-typescale-title-medium-size);
+        font-weight: var(--md-sys-typescale-emphasized-title-medium-weight);
+        line-height: var(--md-sys-typescale-title-medium-line-height);
     }
 
     .statistics .help-body {

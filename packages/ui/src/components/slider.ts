@@ -49,6 +49,7 @@ export class HcmSlider extends LitElement {
         value: { type: Number },
         label: { type: String },
         valueText: { type: String, attribute: 'value-text' },
+        description: { type: String },
         disabled: { type: Boolean, reflect: true },
         dragged: { state: true },
     };
@@ -152,6 +153,8 @@ export class HcmSlider extends LitElement {
     declare value: number;
     declare label: string;
     declare valueText: string;
+    /** A longer hint a screen reader says after the value (`aria-describedby`); the page shows its own beside the slider. */
+    declare description: string;
     declare disabled: boolean;
     /** A mouse, a pen or a finger holds the handle. */
     declare dragged: boolean;
@@ -172,6 +175,7 @@ export class HcmSlider extends LitElement {
         this.value = 0;
         this.label = '';
         this.valueText = '';
+        this.description = '';
         this.disabled = false;
         this.dragged = false;
     }
@@ -197,22 +201,27 @@ export class HcmSlider extends LitElement {
         return html`<div class="track" part="track" ${cssProperties({ '--fraction': String(fraction) })} @pointerdown=${this.onPointerDown}>
             <span class="active"></span>
             <span class="inactive"></span>
-            <span
-                class="handle touch-target"
-                ?data-dragged=${this.dragged}
-                part="handle"
-                role="slider"
-                tabindex=${this.disabled ? '-1' : '0'}
-                aria-label=${this.label}
-                aria-valuemin=${String(this.min)}
-                aria-valuemax=${String(this.max)}
-                aria-valuenow=${String(value)}
-                aria-valuetext=${this.valueText === '' ? nothing : this.valueText}
-                aria-disabled=${this.disabled ? 'true' : nothing}
-                @keydown=${this.onKeyDown}
-                @keyup=${this.onKeyUp}
-            ></span>
+            ${this.handle(value)} ${this.description ? html`<span id="description" hidden>${this.description}</span>` : nothing}
         </div>`;
+    }
+
+    private handle(value: number): TemplateResult {
+        return html`<span
+            class="handle touch-target"
+            ?data-dragged=${this.dragged}
+            part="handle"
+            role="slider"
+            tabindex=${this.disabled ? '-1' : '0'}
+            aria-label=${this.label}
+            aria-valuemin=${String(this.min)}
+            aria-valuemax=${String(this.max)}
+            aria-valuenow=${String(value)}
+            aria-valuetext=${this.valueText === '' ? nothing : this.valueText}
+            aria-describedby=${this.description ? 'description' : nothing}
+            aria-disabled=${this.disabled ? 'true' : nothing}
+            @keydown=${this.onKeyDown}
+            @keyup=${this.onKeyUp}
+        ></span>`;
     }
 
     /** The value a key moves to, or null for a key the slider does not handle. */

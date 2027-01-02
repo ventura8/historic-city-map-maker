@@ -94,7 +94,7 @@ function hasCityButton(page: Page): boolean {
 export async function openCityMenu(page: Page, flow: InputFlow): Promise<Locator> {
     if (hasCityButton(page)) {
         await flow.click(cityMenuButton(page));
-        return page.locator('hcm-city-menu:not([inline]) hcm-dialog[open]');
+        return page.locator('hcm-city-menu:not([inline]) hcm-menu:popover-open');
     }
     await flow.click(page.locator('hcm-account-menu hcm-icon-button').first());
     return page.locator('hcm-city-menu[inline]');
@@ -103,6 +103,11 @@ export async function openCityMenu(page: Page, flow: InputFlow): Promise<Locator
 /** A city of the menu, by its id. */
 export function cityChoice(menu: Locator, cityId: string): Locator {
     return menu.locator(`[data-city="${cityId}"]`);
+}
+
+/** The focused button of a city: the row itself in the top bar's menu, the one inside the kit's button in the account menu. */
+export function cityButton(menu: Locator, cityId: string): Locator {
+    return menu.locator(`button[data-city="${cityId}"], [data-city="${cityId}"] button`);
 }
 
 /** Every Firestore request body the page sends, decoded, so a spec can tell which documents it listened to or read. */

@@ -39,20 +39,6 @@ class HcmStoriesPage extends AreaPage<StoriesViewState, StoriesIntentsPort> {
     static override readonly styles = [
         ...editingStyles,
         css`
-            button.row {
-                inline-size: 100%;
-                border: none;
-                background: none;
-                font: inherit;
-                text-align: start;
-                cursor: pointer;
-            }
-
-            button.row[aria-current='true'] {
-                background: var(--md-sys-color-secondary-container, Highlight);
-                color: var(--md-sys-color-on-secondary-container, HighlightText);
-            }
-
             .actions a {
                 display: inline-flex;
                 align-items: center;
@@ -164,8 +150,8 @@ class HcmStoriesPage extends AreaPage<StoriesViewState, StoriesIntentsPort> {
             this.intents?.more();
         };
         const shown = this.#query.keep(list.items).toSorted(compareNewestFirst);
-        return html`${this.#query.box(locale, list.items)} ${countLine(locale, shown.length, list.hasMore)}
-        ${listWindow(locale, shown, list.hasMore, { more, items: rows })}`;
+        return html`<div class="list-head">${this.#query.box(locale, list.items)}</div>
+            ${countLine(locale, shown.length, list.hasMore)} ${listWindow(locale, shown, list.hasMore, { more, items: rows })}`;
     }
 
     /** No story yet, or none read yet. */

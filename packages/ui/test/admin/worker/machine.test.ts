@@ -6,6 +6,7 @@ import { translateAdminWorkerLocal, type AdminWorkerLocalKey } from '@hcm/shared
 import { axeViolations } from '@hcm/test-support/axe';
 import { html, LitElement } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import { defineHcmButton } from '../../../src/components/button.js';
 import { defineHcmSegmentedButton } from '../../../src/components/segmented-button.js';
@@ -69,6 +70,20 @@ describe('<hcm-worker-machine>', () => {
         await updated(machine);
         expect(local.calls).toContain('profile quiet');
         expect(await axeViolations(element)).toEqual([]);
+    });
+
+    it('badPath_theArrowKeysPassAChoiceWithoutTakingIt @S-A141-HAPPY', async () => {
+        const local = new FakeLocal();
+        local.set({ phase: 'connected', machine: { kind: 'known', machine: LAPTOP, failed: false } });
+        const machine = card(await shown(local));
+        await updated(machine);
+        deepAll(deep(machine, 'hcm-segmented-button'), 'button')[0]?.focus();
+
+        await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+        await updated(machine);
+        expect(local.calls.filter((call) => call.startsWith('profile'))).toEqual([]);
+        await userEvent.keyboard('{Enter}');
+        expect(local.calls.filter((call) => call.startsWith('profile'))).toEqual(['profile full']);
     });
 
     it('happyPath_theOwnerTurnsTheGraphicsCardOffAndTheCardSaysTheAiRunsOnTheProcessor @S-A141-HAPPY-CPU-ONLY', async () => {

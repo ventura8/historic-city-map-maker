@@ -19,43 +19,32 @@ interface AreaContext {
 
 /** The panel's styles: the four sides typed in scan pixels, beside the buttons. */
 export const areaPanelStyles = css`
-    /* The Map area's panel: the four sides typed in scan pixels, beside the button that clears them. */
+    /* The Map area's panel: the four sides typed in scan pixels, two by two (a row of four when there is room), then the buttons. */
     .area-panel {
         display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 16px;
+        flex-direction: column;
+        gap: 12px;
+        container-type: inline-size;
     }
 
     .area-panel > .note {
-        flex-basis: 100%;
         margin: 0;
     }
 
-    .area-panel label {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-    }
-
     .area-panel .paper-margin {
+        max-inline-size: 28rem;
+    }
+
+    .area-panel .sides {
         display: grid;
-        inline-size: min(100%, 28rem);
-        min-inline-size: 0;
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 16px;
     }
 
-    .area-panel select {
-        inline-size: 100%;
-        min-inline-size: 0;
-        min-block-size: 48px;
-        font: inherit;
-    }
-
-    .area-panel input {
-        box-sizing: border-box;
-        inline-size: 7rem;
-        min-block-size: 48px;
+    @container (inline-size >= 480px) {
+        .area-panel .sides {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
     }
 `;
 
@@ -80,9 +69,10 @@ function sideField(context: AreaContext, side: Side, shown: MapAreaPort, max: nu
             context.intents?.setArea?.(typedArea(panel, shown));
         }
     };
-    return html`<label
-        >${label} <input name=${side} type="number" min="0" max=${max} step="1" .value=${String(shown[side])} @change=${typed}
-    /></label>`;
+    return html`<div class="field">
+        <label for="area-${side}">${label}</label>
+        <input id="area-${side}" name=${side} type="number" min="0" max=${max} step="1" .value=${String(shown[side])} @change=${typed} />
+    </div>`;
 }
 
 /** The version already has a saved map area and none is drawn now. */
@@ -135,9 +125,9 @@ function marginField({ locale, view, intents, locked }: AreaContext): TemplateRe
     const change = (event: Event): void => {
         intents?.setMarginMode?.((event.currentTarget as HTMLSelectElement).value as (typeof modes)[number]);
     };
-    return html`<label class="paper-margin">
-        ${contentText(locale, 'adminContent.georef.area.paper')}
-        <select name="paper-margin" @change=${change} ?disabled=${locked}>
+    return html`<div class="field paper-margin">
+        <label for="area-paper-margin">${contentText(locale, 'adminContent.georef.area.paper')}</label>
+        <select id="area-paper-margin" name="paper-margin" @change=${change} ?disabled=${locked}>
             ${modes.map(
                 (mode) =>
                     html`<option value=${mode} .selected=${chosen === mode}>
@@ -145,7 +135,7 @@ function marginField({ locale, view, intents, locked }: AreaContext): TemplateRe
                     </option>`,
             )}
         </select>
-    </label>`;
+    </div>`;
 }
 
 /** The paper margin choice, for a whole scan only (a sheet of a series is cut by its own area). */
@@ -170,22 +160,25 @@ export function areaPanel(context: AreaContext): TemplateResult {
     >
         ${marginOf(context)}
         <p class="note">${helpOf(locale, view)}</p>
-        ${view.areaRefused === true ? refusedNote(locale) : nothing} ${sidesOf(context, shown, scan)}
-        <hcm-button
-            variant="text"
-            data-action="area-whole"
-            @click=${() => {
-                intents?.setArea?.(whole);
-            }}
-            >${contentText(locale, 'adminContent.georef.area.whole')}</hcm-button
-        >
-        <hcm-button
-            variant="text"
-            data-action="area-clear"
-            @click=${() => {
-                intents?.setArea?.(null);
-            }}
-            >${contentText(locale, 'adminContent.georef.area.clear')}</hcm-button
-        >
+        ${view.areaRefused === true ? refusedNote(locale) : nothing}
+        <div class="sides">${sidesOf(context, shown, scan)}</div>
+        <div class="actions">
+            <hcm-button
+                variant="text"
+                data-action="area-whole"
+                @click=${() => {
+                    intents?.setArea?.(whole);
+                }}
+                >${contentText(locale, 'adminContent.georef.area.whole')}</hcm-button
+            >
+            <hcm-button
+                variant="text"
+                data-action="area-clear"
+                @click=${() => {
+                    intents?.setArea?.(null);
+                }}
+                >${contentText(locale, 'adminContent.georef.area.clear')}</hcm-button
+            >
+        </div>
     </div>`;
 }

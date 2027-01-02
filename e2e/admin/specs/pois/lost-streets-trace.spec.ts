@@ -56,7 +56,8 @@ test(
         // The old map goes under the drawing.
         await tracedOn(page, lang).selectOption({ label: optionOf(lang, 1911, 'Planul 1911') });
         await expect.poll(() => rasterShown(page, 'plan-1911')).toBe(true);
-        await expect(page.getByRole('slider', { name: poisText(lang, 'adminContent.pois.field.traceOpacity') })).toHaveValue('100');
+        const opacity = page.getByRole('slider', { name: poisText(lang, 'adminContent.pois.field.traceOpacity') });
+        await expect(opacity).toHaveAttribute('aria-valuetext', '100 %');
 
         await titleField(page, lang).fill('Strada Francmasonă');
         await yearField(page, lang).fill('1911');

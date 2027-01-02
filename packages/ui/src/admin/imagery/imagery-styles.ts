@@ -12,6 +12,12 @@ export const imageryStyles = [
     ...editingStyles,
     visuallyHidden,
     css`
+        /* The form beside the scene list keeps a pane's inset. */
+        hcm-local-replace {
+            display: block;
+            padding: 16px;
+        }
+
         /* §251: the line that says the scene list took its new order; empty, it keeps no room (its live region stays). */
         .note.resorted {
             margin-block: 0 8px;
@@ -61,23 +67,22 @@ export const imageryStyles = [
             overflow-wrap: anywhere;
         }
 
-        /* t130/t131: the folded Cancelled versions and each row's Remove open from a full-size target. */
-        [data-sentinel-years] > summary,
-        [data-cancelled-versions] > summary,
-        .remove > summary {
-            display: flex;
-            align-items: center;
-            min-block-size: 48px;
-            cursor: pointer;
-        }
-
         .section > h3 {
             padding-inline: 16px;
         }
 
-        [data-cancelled-versions] > summary h3 {
-            display: inline;
-            margin: 0;
+        /* t130/t131: the folded Cancelled versions and each row's Remove keep the list's 16 px line; the rows bring their own. */
+        [data-cancelled-versions] > summary {
+            margin-inline: 4px;
+        }
+
+        [data-cancelled-versions] > .note,
+        .remove {
+            padding-inline: 16px;
+        }
+
+        .remove[open] {
+            padding-block-end: 12px;
         }
 
         .thumb {

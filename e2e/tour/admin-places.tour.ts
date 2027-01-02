@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { STARTER_POI_CATEGORIES, translate } from '@hcm/shared';
 import type { Page } from '@playwright/test';
 
+import { settleAnimations } from '../support/layout.js';
 import { recordLiveRegions } from '../support/live-regions.js';
 import { expectStateSound } from '../support/state-check.js';
 import { adminVisit } from './states.js';
@@ -140,6 +141,8 @@ test(
         await opener.click();
         const actions = overflowMenu(page, more);
         await expect(actions.getByRole('menuitem', { name: poisText(lang, 'adminContent.pois.history') })).toBeVisible();
+        // Where it rests: the menu slides in from its button.
+        await settleAnimations(page);
         const trigger = await opener.evaluate((button) => {
             const { top, bottom } = button.getBoundingClientRect();
             return { top, bottom };

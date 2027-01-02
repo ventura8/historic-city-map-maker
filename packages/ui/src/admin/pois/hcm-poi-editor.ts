@@ -11,6 +11,7 @@ import type { CityRole, AdminContentKey, LngLat, UiLocale } from '@hcm/shared';
 import { LitElement, html, type TemplateResult } from 'lit';
 
 import { defineOnce, emit } from '../../components/internal.js';
+import { defineHcmSlider } from '../../components/slider.js';
 import type { AssistViewPort } from '../assist/assist-port.js';
 import { assistStyles, draftAssist, titleAssist } from '../assist/assist-parts.js';
 import { NOBODY, type WhoPort } from '../editing/conflict.js';
@@ -387,6 +388,7 @@ function listed(draft: PoiDraftPort): readonly LngLat[] {
 
 /** Registers `<hcm-poi-editor>` once. */
 export function defineHcmPoiEditor(registry: CustomElementRegistry = customElements): void {
+    defineHcmSlider(registry);
     defineOnce(registry, HCM_POI_EDITOR_TAG, HcmPoiEditor);
 }
 

@@ -345,8 +345,9 @@ function rankedRows(context: ImageryContext): TemplateResult {
         intents?.more();
     };
     const shown = filteredScenes(context, hold === undefined ? view.visible : hold.order(view.visible));
-    return html`${sceneFilterBox(context)} ${countLine(locale, shown.length, view.scenes.hasMore)} ${hold?.note(locale)}
-    ${listWindow(locale, shown, view.scenes.hasMore, { more, items: rows })}`;
+    return html`<div class="list-head">${sceneFilterBox(context)}</div>
+        ${countLine(locale, shown.length, view.scenes.hasMore)} ${hold?.note(locale)}
+        ${listWindow(locale, shown, view.scenes.hasMore, { more, items: rows })}`;
 }
 
 /** The scenes the list filter keeps (all of them without one). */

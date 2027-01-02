@@ -14,6 +14,13 @@ export const layersStyles = [
     visuallyHidden,
     touchTarget,
     css`
+        /* The link dialog's fields, as the editors' dialogs space theirs. */
+        .dialog-body {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
         .layer-map {
             block-size: clamp(240px, 40vh, 420px);
         }
@@ -56,11 +63,6 @@ export const layersStyles = [
          */
         .fields.pairs {
             grid-template-columns: repeat(auto-fit, minmax(min(100%, max(220px, calc((100% - 16px) / 2))), 1fr));
-        }
-
-        .field textarea {
-            padding-block: 12px;
-            resize: vertical;
         }
 
         .switch-row {

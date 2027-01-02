@@ -111,7 +111,7 @@ test(
         await computers(page)
             .getByRole('button', { name: text(lang, 'adminWorkerHousehold.add') })
             .click();
-        await computers(page).locator('[data-kind="headless"]').click();
+        await computers(page).locator('[data-kinds] [data-value="headless"]').click();
         const base = `http://127.0.0.1:5001/${E2E_PROJECT_ID}/us-central1/worker-starter?city=${imagery.city}&os=linux&action=install`;
         const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         await expect(line(page, 'headless')).toHaveText(
@@ -135,7 +135,7 @@ test(
 
         // A computer with a screen: this admin's address.
         await computers(page)
-            .getByRole('button', { name: text(lang, 'adminWorkerHousehold.kind.windows') })
+            .getByRole('radio', { name: text(lang, 'adminWorkerHousehold.kind.windows') })
             .click();
         await expect(line(page, 'address')).toContainText('#/jobs');
         await expectStateSound(page, adminVisit('worker.household-add-screen', lang));
@@ -329,7 +329,7 @@ test(
         await page.goto(adminPath(lang, 'jobs'));
         const nuc = computers(page).locator(`[data-computer="${NUC}"]`);
         await expect(nuc.locator('[data-profile="auto"]')).toBeVisible({ timeout: FUNCTIONS_TIMEOUT_MS });
-        await nuc.locator('[data-profile-choice="full"]').click();
+        await nuc.locator('[data-profile] [data-value="full"]').click();
 
         const full = text(lang, 'adminWorkerHousehold.profile.full');
         await expect(nuc.locator('[data-profile-pending="full"]')).toContainText(
@@ -358,7 +358,7 @@ test.describe('an editor', () => {
 
             await page.goto(adminPath(lang, 'jobs'));
             const nuc = computers(page).locator(`[data-computer="${NUC}"]`);
-            await nuc.locator('[data-profile-choice="quiet"]').click({ timeout: FUNCTIONS_TIMEOUT_MS });
+            await nuc.locator('[data-profile] [data-value="quiet"]').click({ timeout: FUNCTIONS_TIMEOUT_MS });
 
             await expect(computers(page).getByRole('alert')).toContainText(translateApiError(lang, 'apiError.city.notOwner'), {
                 timeout: FUNCTIONS_TIMEOUT_MS,

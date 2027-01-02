@@ -4,8 +4,9 @@
  * its stored name.
  */
 import { isApiErrorCode, translateApiError, type AdminContentKey, type UiLocale } from '@hcm/shared';
-import { html, nothing, type TemplateResult } from 'lit';
+import { html, type TemplateResult } from 'lit';
 
+import { EMPTY } from '../shell/empty.js';
 import { contentText } from '../shell/text.js';
 import type { JobFilterPort, JobItemPort, JobLogLinePort, JobStatusPort } from './jobs-port.js';
 
@@ -28,10 +29,10 @@ export function freesSpace(error: JobItemPort['error']): boolean {
 }
 
 /** A series whose sheets were laid out too far apart (`stitchedTooLarge`): its message comes with a link to Arrange the tiles. */
-export function arrangeTiles(locale: UiLocale, error: JobItemPort['error']): TemplateResult | typeof nothing {
+export function arrangeTiles(locale: UiLocale, error: JobItemPort['error']): TemplateResult {
     return error?.code === 'apiError.imagery.stitchedTooLarge'
         ? html`<a href="#/help" data-arrange-tiles>${contentText(locale, 'adminContent.jobs.arrangeTiles')}</a>`
-        : nothing;
+        : EMPTY;
 }
 
 const TYPES: Readonly<Record<string, AdminContentKey>> = {

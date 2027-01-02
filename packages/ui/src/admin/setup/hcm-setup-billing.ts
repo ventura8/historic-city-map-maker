@@ -13,9 +13,10 @@ import { defineHcmButton } from '../../components/button.js';
 import { defineHcmIcon } from '../../components/icon.js';
 import { defineOnce } from '../../components/internal.js';
 import { defineHcmProgress } from '../../components/progress.js';
+import { buttonStyles } from '../../components/button-styles.js';
 import { visuallyHidden } from '../../components/styles.js';
 import { EMPTY } from '../shell/empty.js';
-import { fieldStyles, linkButtonStyles, setupTextStyles } from './setup-styles.js';
+import { fieldStyles, setupTextStyles } from './setup-styles.js';
 import { SetupBody, defineSetupBodyParts } from './setup-body.js';
 import type { SetupViewState } from './setup-port.js';
 import { formatDateTime, formatMoney } from './setup-text.js';
@@ -26,7 +27,7 @@ const HCM_SETUP_BILLING_TAG = 'hcm-setup-billing';
 const NO_ACCOUNT: ReadonlySet<string> = new Set(['adminSetup.billing.noAccount', 'adminSetup.billing.waitTimeout']);
 
 export class HcmSetupBilling extends SetupBody {
-    static override readonly styles = [radioStyles, setupTextStyles, fieldStyles, linkButtonStyles, visuallyHidden];
+    static override readonly styles = [radioStyles, setupTextStyles, fieldStyles, ...buttonStyles, visuallyHidden];
 
     protected override renderBody(state: SetupViewState): TemplateResult {
         const amount = formatMoney(this.locale, state.billing.amount, state.billing.currency);
@@ -73,7 +74,7 @@ export class HcmSetupBilling extends SetupBody {
         }
         return html`<div class="actions">
             <a
-                class="link-button"
+                class="button interactive touch-target"
                 href=${state.billing.createUrl}
                 target="_blank"
                 rel="noopener noreferrer"

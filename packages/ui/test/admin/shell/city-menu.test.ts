@@ -31,27 +31,38 @@ async function shellOf(app: FakeAdminApp, width: number): Promise<HcmAdminShell>
     return element;
 }
 
+/** Opens the top bar's menu: its `toggle` comes a task later. */
+async function openMenu(menu: HTMLElement): Promise<void> {
+    const toggled = new Promise((resolve) => {
+        deep(menu, 'hcm-menu').addEventListener('toggle', resolve, { once: true });
+    });
+    deep(menu, '[data-city-menu]').click();
+    await toggled;
+    await updated(menu);
+}
+
 describe('<hcm-city-menu>', () => {
     beforeAll(defineAll);
     afterEach(cleanup);
 
-    it('happyPath_theTopBarNamesTheCityAndItsDialogSwitchesToAnother @S-A49-HAPPY-SWITCH', async () => {
+    it('happyPath_theTopBarNamesTheCityAndItsMenuSwitchesToAnother @S-A49-HAPPY-SWITCH', async () => {
         const app = new FakeAdminApp(adminState({ destinations: DESTINATIONS, cities: TWO_CITIES, projectOwner: false }));
         const element = await shellOf(app, 1300);
         const menu = typed(deep(element, 'hcm-city-menu'), HcmCityMenu);
 
         expect(deep(menu, '[data-city-menu]').textContent).toContain('Bucharest');
-        // docs/LESSONS.md 249: the focused inner button says what it opens and which city is open (on the host, nothing).
-        const bar = deep(deep(menu, '[data-city-menu]'), 'button');
-        expect([bar.getAttribute('aria-haspopup'), bar.getAttribute('aria-label')]).toEqual(['dialog', 'City: Bucharest']);
-        expect(deep(menu, '[data-city-menu]').hasAttribute('aria-haspopup')).toBe(false);
-        deep(menu, '[data-city-menu]').click();
-        await updated(menu);
-        expect(deep(menu, 'hcm-dialog').hasAttribute('open')).toBe(true);
+        // docs/LESSONS.md 249: the button says what it opens, which city is open and whether its menu is.
+        const bar = deep(menu, '[data-city-menu]');
+        expect(['aria-haspopup', 'aria-label', 'aria-expanded'].map((name) => bar.getAttribute(name))).toEqual([
+            'menu',
+            'City: Bucharest',
+            'false',
+        ]);
+        await openMenu(menu);
+        expect(bar.getAttribute('aria-expanded')).toBe('true');
+        expect(deep(menu, '[role=menu]').getAttribute('aria-label')).toBe('Switch city');
         expect(app.calls).toContain('refreshCities');
-        expect(
-            deepAll(menu, '[data-city]').map((choice) => [choice.dataset['city'], deep(choice, 'button').getAttribute('aria-current')]),
-        ).toEqual([
+        expect(deepAll(menu, '[data-city]').map((choice) => [choice.dataset['city'], choice.getAttribute('aria-current')])).toEqual([
             ['bucharest', 'true'],
             ['cluj', null],
         ]);
@@ -71,13 +82,11 @@ describe('<hcm-city-menu>', () => {
         const element = await shellOf(app, 1300);
         const menu = deep(element, 'hcm-city-menu');
 
-        deep(menu, '[data-city-menu]').click();
-        await updated(menu);
+        await openMenu(menu);
         deep(menu, '[data-city="bucharest"]').click();
-        deep(menu, '[data-city-menu]').click();
-        await updated(menu);
-        const create = deepAll(menu, 'hcm-button').find((button) => button.textContent.includes('Oraș nou'));
-        create?.click();
+        await openMenu(menu);
+        expect(deep(menu, '[data-new-city]').textContent).toContain('Oraș nou');
+        deep(menu, '[data-new-city]').click();
         await updated(menu);
 
         expect(app.calls.filter((call) => call.startsWith('switchCity'))).toEqual([]);
@@ -124,8 +133,7 @@ describe('<hcm-city-menu>', () => {
         expect(bare.shadowRoot?.childElementCount).toBe(0);
 
         const orphan = await mount<HcmCityMenu>(html`<hcm-city-menu .state=${adminState({ cities: TWO_CITIES })}></hcm-city-menu>`);
-        deep(orphan, '[data-city-menu]').click();
-        await updated(orphan);
+        await openMenu(orphan);
         deep(orphan, '[data-city="cluj"]').click();
         await updated(orphan);
         expect(orphan.open).toBe(false);

@@ -141,6 +141,7 @@ class HcmWorkerMachine extends LitElement {
         const size = { cores: String(machine.cpu.cores), memory: gigabytes(machine.memory.totalMb) };
         return html`<p>${this.#t('adminWorkerLocal.machine.size', size)}</p>
             <hcm-segmented-button
+                manual
                 .label=${this.#t('adminWorkerLocal.machine.choice')}
                 .options=${WORKER_PROFILE_CHOICES.map((value) => ({ value, label: this.#t(`adminWorkerLocal.machine.choice.${value}`) }))}
                 .value=${profile.chosen}

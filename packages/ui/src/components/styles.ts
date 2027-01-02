@@ -100,6 +100,32 @@ export const cornerMorph = css`
     transition: border-radius var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-default-effects-easing);
 `;
 
+/** The box of an M3 Expressive common button (small: 40 px high, a pill at rest), shared by `hcm-button` and `.button`. */
+export const buttonBox = css`
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    align-self: flex-start;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 48px;
+
+    /* A label that wraps grows the button (a 360 px phone's long Romanian label filled a fixed 40 px edge to edge). */
+    min-height: var(--hcm-control-size, 40px);
+    padding-block: 6px;
+    padding-inline: 16px;
+    margin: 0;
+    border: none;
+    border-radius: calc(var(--hcm-control-size, 40px) / 2);
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    overflow: visible;
+
+    ${cornerMorph}
+
+    --hcm-icon-size: 20px;
+`;
+
 /** Text for screen readers only (live regions, extra labels). */
 export const visuallyHidden = css`
     .visually-hidden {

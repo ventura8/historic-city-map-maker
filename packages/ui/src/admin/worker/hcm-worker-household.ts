@@ -10,7 +10,10 @@ import { DEFAULT_LOCALE, type UiLocale } from '@hcm/shared';
 import { translateAdminWorkerHousehold } from '@hcm/shared/admin-worker-household';
 import { css, html, LitElement, type PropertyValues, type TemplateResult } from 'lit';
 
+import { buttonStyles } from '../../components/button-styles.js';
 import { defineOnce } from '../../components/internal.js';
+import { defineHcmProgress } from '../../components/progress.js';
+import { defineHcmSegmentedButton } from '../../components/segmented-button.js';
 import { defineHcmSwitch } from '../../components/switch.js';
 import { errorTemplate } from '../editing/states.js';
 import { copyToClipboard } from '../setup/setup-body.js';
@@ -51,43 +54,12 @@ export class HcmWorkerHousehold extends LitElement {
 
     static override readonly styles = [
         ...workerStyles,
+        ...buttonStyles,
         css`
             :host {
                 display: flex;
                 flex-direction: column;
                 gap: 12px;
-            }
-
-            /* Add another computer's code form (028e36c2a): a full-size field and button, a visible border and focus ring. */
-            form label {
-                display: flex;
-                flex-direction: column;
-                gap: 4px;
-            }
-
-            form input,
-            form button {
-                box-sizing: border-box;
-                min-block-size: 48px;
-                padding-inline: 12px;
-                border: 1px solid var(--md-sys-color-outline);
-                border-radius: var(--md-sys-shape-corner-medium);
-                background: var(--md-sys-color-surface);
-                color: var(--md-sys-color-on-surface);
-                font: inherit;
-            }
-
-            form button {
-                margin-block-start: 8px;
-                border-color: var(--md-sys-color-primary);
-                color: var(--md-sys-color-primary);
-                cursor: pointer;
-            }
-
-            form input:focus-visible,
-            form button:focus-visible {
-                outline: 2px solid var(--md-sys-color-primary);
-                outline-offset: 2px;
             }
 
             .computers {
@@ -100,7 +72,8 @@ export class HcmWorkerHousehold extends LitElement {
             }
 
             .computer,
-            .add {
+            .add,
+            form {
                 display: flex;
                 flex-direction: column;
                 gap: 8px;
@@ -367,6 +340,8 @@ export class HcmWorkerHousehold extends LitElement {
 
 /** Registers `<hcm-worker-household>` (its kit elements are the panel's, registered with it); again, a no-op. */
 export function defineWorkerHousehold(registry: CustomElementRegistry = customElements): void {
+    defineHcmProgress(registry);
+    defineHcmSegmentedButton(registry);
     defineHcmSwitch(registry);
     defineOnce(registry, HCM_WORKER_HOUSEHOLD_TAG, HcmWorkerHousehold);
 }

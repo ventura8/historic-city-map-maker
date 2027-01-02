@@ -135,7 +135,7 @@ describe('<hcm-worker-household>: Add another computer', () => {
         const element = await list(household);
         button(element, t('adminWorkerHousehold.add')).click();
         await updated(element);
-        deep(deep(element, '[data-kind="headless"]'), 'button').click();
+        deep(deep(element, '[data-kinds]'), 'button[data-value="headless"]').click();
         await updated(element);
         expect(deepText(element)).toContain(t('adminWorkerHousehold.lineMaking'));
 
@@ -154,7 +154,7 @@ describe('<hcm-worker-household>: Add another computer', () => {
         const element = await list(household);
         deep(deep(element, '[data-add]'), 'button').click();
         await updated(element);
-        deep(deep(element, '[data-kind="windows"]'), 'button').click();
+        deep(deep(element, '[data-kinds]'), 'button[data-value="windows"]').click();
         await updated(element);
 
         expect(deep(element, '[data-line="address"]').textContent).toBe('https://demo-hcm.web.app/admin/#/jobs');

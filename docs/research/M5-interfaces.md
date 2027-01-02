@@ -212,7 +212,7 @@ The `exists` and the `get` of the same document count as one read of a request. 
 - **Switching is a page load**: the shell writes `#/c/<new>/home` and reloads (`AdminWindow.location.reload()`), after
   the unsaved-changes guard of the editors. Every area module, listener and draft belongs to one city, and a reload is
   the one way that cannot leave a listener of the previous city behind (the e2e firewall records the Firestore listens).
-- **Where**: the top bar from the medium window class (the current city's name as a menu button), the account menu on a
+- **Where**: the top bar from the medium window class (the current city's name as a menu button that opens an anchored `hcm-menu`), the account menu on a
   compact window; shown only to an admin of two cities or more, or to the project owner (whose menu ends with New
   city). The menu lists each city with its role (`adminShell.city.role.*`) and asks `admin.session` again when it
   opens (at most once a minute), so a city an admin was just added to appears without a reload. Input budget

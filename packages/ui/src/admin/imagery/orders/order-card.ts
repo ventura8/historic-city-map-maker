@@ -61,7 +61,12 @@ function earthExplorerLink(context: ImageryContext, scene: SceneItemPort): Templ
     const { locale } = context;
     const newTab = html`<span class="visually-hidden"> ${contentText(locale, 'adminContent.orders.newTab')}</span>`;
     if (scene.earthExplorerUrl !== null) {
-        return html`<a class="ee-link" href=${scene.earthExplorerUrl} target="_blank" rel="noopener noreferrer"
+        return html`<a
+            class="button interactive touch-target"
+            data-earth-explorer
+            href=${scene.earthExplorerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             >${contentText(locale, 'adminContent.orders.open')}${newTab}</a
         >`;
     }

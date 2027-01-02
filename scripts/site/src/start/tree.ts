@@ -14,6 +14,7 @@ import {
 } from '@hcm/shared';
 import { createHash } from 'node:crypto';
 
+import { FONTS_FOLDER } from '../admin/build.js';
 import { adminRelease, releaseTime, type BuildEnvironment, type CommitClock } from '../admin/runtime.js';
 import { SiteBuildError } from '../errors.js';
 import type { SiteFileSystem } from '../files.js';
@@ -29,6 +30,7 @@ import { START_SITE_STYLESHEET_FILE, startFooter } from './legal.js';
  * ```text
  * index.html, start.mjs, start-config.json       the page: dist/start-app's build, its policy and its configuration
  * i18n/<locale>.json                             the languages beyond ro and en, fetched when chosen (docs/I18N.md)
+ * fonts/…                                        the kit's self-hosted fonts and their licences (packages/ui/fonts)
  * privacy.html, terms.html, start-site.css       what Google's OAuth verification asks for (`legal.ts`), and its file
  * release/<slug>/start-release.json              every file below, with its SHA-256, and Hosting's rules
  * release/<slug>/tree/…                          what a new project's first Hosting release holds
@@ -134,6 +136,9 @@ function manifestEntry(file: StartTreeFile): StartFile {
     return { path: file.path, bytes: file.bytes.length, sha256: sha256(file.bytes), ...(file.template ? { template: true as const } : {}) };
 }
 
+/** The kit's fonts in the repository. */
+const FONTS_SOURCE = 'packages/ui/fonts';
+
 /** The public Landsat catalogue the imagery census searches and whose previews it shows (M29, `CENSUS_ORIGIN`). */
 const CENSUS_ORIGIN = 'https://planetarycomputer.microsoft.com';
 
@@ -144,6 +149,7 @@ export function startPagePolicy(): string {
         "script-src 'self'",
         "style-src 'self' 'unsafe-inline'",
         `img-src 'self' data: ${CENSUS_ORIGIN}`,
+        "font-src 'self'",
         [
             "connect-src 'self'",
             'https://cloudresourcemanager.googleapis.com',
@@ -194,6 +200,13 @@ function copyLanguages(inputs: StartTreeInputs, files: SiteFileSystem): void {
     }
 }
 
+/** The kit's fonts, which the page loads from `fonts/` beside it, as the admin does. */
+function copyFonts(inputs: StartTreeInputs, files: SiteFileSystem): void {
+    for (const path of files.listFiles(FONTS_SOURCE)) {
+        files.copy(`${FONTS_SOURCE}/${path}`, `${inputs.outDir}/${FONTS_FOLDER}/${path}`);
+    }
+}
+
 /** Writes the start site; the install bundle joins the tree first (`build.ts`), so the manifest lists it. */
 export function writeStartSite(
     inputs: StartTreeInputs,
@@ -222,5 +235,6 @@ export function writeStartSite(
     files.write(`${inputs.outDir}/index.html`, renderStartPage());
     files.copy(`${inputs.appDir}/start.mjs`, `${inputs.outDir}/start.mjs`);
     copyLanguages(inputs, files);
+    copyFonts(inputs, files);
     return manifest;
 }

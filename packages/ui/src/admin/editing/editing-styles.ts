@@ -1,7 +1,7 @@
 /**
  * Styles of the editors' pages (`docs/research/M2c-interfaces.md` §9.5): the rows of a list (links to their item, the
  * selected one marked), a pane's sections and headings, the notes, alerts and statuses every screen has (§1.4), chips,
- * rows of actions, and native fields (outlined, 48 px, the ring on `:focus-visible, :focus-within` as the USGS card's
+ * rows of actions, and native fields (outlined, 56 px, the ring on `:focus-visible, :focus-within` as the USGS card's
  * fix). Rings stay inside the pane: rows and fields leave room for the 3 px ring and its 2 px offset, because a pane
  * scrolls and would cut a ring that reaches past it (`docs/research/layout-a11y-findings.md`).
  */
@@ -9,7 +9,8 @@ import { css } from 'lit';
 
 import { checkboxStyles } from '../../components/checkbox-styles.js';
 import { selectStyles } from '../../components/select-styles.js';
-import { visuallyHidden } from '../../components/styles.js';
+import { disclosureStyles } from '../../components/disclosure-styles.js';
+import { cornerMorph, visuallyHidden } from '../../components/styles.js';
 import { adminBase } from '../shell/admin-styles.js';
 import { bulkBarStyles } from './bulk-bar.js';
 
@@ -18,6 +19,7 @@ export const editingStyles = [
     visuallyHidden,
     checkboxStyles,
     selectStyles,
+    disclosureStyles,
     css`
         :host {
             display: block;
@@ -87,6 +89,11 @@ export const editingStyles = [
 
         .alert a {
             color: inherit;
+        }
+
+        /* The budget guard's banner lies in a list without a padding of its own (Historical imagery, Jobs). */
+        .alert[data-state='guard-paused'] {
+            margin: 12px 16px 0;
         }
 
         .alert-body {
@@ -179,6 +186,8 @@ export const editingStyles = [
         .rows:not(.log) > li {
             border-radius: var(--md-sys-shape-corner-extra-small, 4px);
             background: var(--md-sys-color-surface-container, Canvas);
+
+            ${cornerMorph}
         }
 
         .rows:not(.log) > li:first-child {
@@ -209,22 +218,62 @@ export const editingStyles = [
             outline-offset: calc(-1 * var(--md-sys-state-focus-indicator-thickness, 3px));
         }
 
-        a.row:hover {
-            background: color-mix(in srgb, var(--md-sys-color-on-surface, CanvasText) 8%, transparent);
+        button.row {
+            inline-size: 100%;
+            border: none;
+            font: inherit;
+            text-align: start;
+            cursor: pointer;
         }
 
-        /* The whole chosen row is one shape: its check box, handle and arrows in the container's own colour too. */
-        .rows:not(.log) > li:has(> [aria-current='page']) {
+        /* The state layer of every row that is a link or a button: the row's own text colour over its fill. */
+        :is(a, button):is(.row, .photo) {
+            background: var(--hcm-row-fill, transparent);
+        }
+
+        :is(a, button):is(.row, .photo):hover {
+            background: color-mix(
+                in srgb,
+                currentcolor calc(var(--md-sys-state-hover-state-layer-opacity, 0.08) * 100%),
+                var(--hcm-row-fill, transparent)
+            );
+        }
+
+        :is(a, button):is(.row, .photo):active {
+            background: color-mix(
+                in srgb,
+                currentcolor calc(var(--md-sys-state-pressed-state-layer-opacity, 0.1) * 100%),
+                var(--hcm-row-fill, transparent)
+            );
+        }
+
+        /* The whole chosen row is one shape, its check box, handle and arrows too; a pressed row takes the same corners. */
+        .rows:not(.log) > li:has(> [aria-current]:not([aria-current='false'])),
+        .rows:not(.log) > li:has(> :is(.row, .photo):active) {
             border-radius: var(--md-sys-shape-corner-large, 16px);
+        }
+
+        /* A ticked row is tinted like the chosen one and keeps its corners: the large ones mark the open item among the ticked. */
+        .rows:not(.log) > li:has(> [aria-current]:not([aria-current='false'])),
+        .rows:not(.log) > li:has(> :is(.select, .check) input:checked) {
             background: var(--md-sys-color-secondary-container, Highlight);
+            color: var(--md-sys-color-on-secondary-container, HighlightText);
 
             --md-sys-color-on-surface-variant: var(--md-sys-color-on-secondary-container, HighlightText);
         }
 
-        a.row[aria-current='page'] {
-            border-radius: var(--md-sys-shape-corner-large, 16px);
-            background: var(--md-sys-color-secondary-container, Highlight);
+        /* Its check box takes the row's text colour: primary reaches only 2:1 on the tint in high contrast. */
+        .rows:not(.log) > li > :is(.select, .check):has(input:checked),
+        .rows:not(.log) > li:has(> [aria-current]:not([aria-current='false'])) > :is(.select, .check) {
+            --md-sys-color-primary: var(--md-sys-color-on-secondary-container, HighlightText);
+            --md-sys-color-on-primary: var(--md-sys-color-secondary-container, Highlight);
+            --md-sys-color-secondary: var(--md-sys-color-on-secondary-container, HighlightText);
+        }
+
+        :is(a, button):is(.row, .photo)[aria-current]:not([aria-current='false']) {
             color: var(--md-sys-color-on-secondary-container, HighlightText);
+
+            --hcm-row-fill: var(--md-sys-color-secondary-container, Highlight);
         }
 
         .row-title {
@@ -238,7 +287,7 @@ export const editingStyles = [
             line-height: var(--md-sys-typescale-body-medium-line-height, 1.25rem);
         }
 
-        a.row[aria-current='page'] .row-detail {
+        [aria-current]:not([aria-current='false']) .row-detail {
             color: inherit;
         }
 
@@ -247,6 +296,11 @@ export const editingStyles = [
             flex-direction: column;
             gap: 12px;
             padding: 16px 16px 0;
+        }
+
+        /* Under a pane's own padding the head starts at once. */
+        .pane + .list-head {
+            padding-block-start: 0;
         }
 
         .facts {
@@ -292,6 +346,12 @@ export const editingStyles = [
             background: transparent;
             color: inherit;
             font: inherit;
+        }
+
+        .field textarea {
+            min-block-size: 96px;
+            padding-block: 12px;
+            resize: vertical;
         }
 
         .field input:focus-visible,

@@ -4,12 +4,16 @@
  */
 import { css } from 'lit';
 
+import { disclosureStyles } from '../../components/disclosure-styles.js';
+
 /** Body text, paragraphs, notes and alerts inside a card. */
 export const setupTextStyles = css`
     :host {
         display: block;
         color: var(--md-sys-color-on-surface);
     }
+
+    ${disclosureStyles}
 
     p {
         margin: 0;
@@ -61,7 +65,7 @@ export const setupTextStyles = css`
     }
 `;
 
-/** Labelled text fields: a 48 px tall box, a visible label above it, the M3 outlined look. */
+/** Labelled text fields: a 56 px tall box, a visible label above it, the M3 outlined look. */
 export const fieldStyles = css`
     .field {
         display: flex;
@@ -84,8 +88,8 @@ export const fieldStyles = css`
 
     .field input {
         box-sizing: border-box;
-        min-block-size: 48px;
-        padding-inline: 12px;
+        min-block-size: 56px;
+        padding-inline: 16px;
         border: 1px solid var(--md-sys-color-outline);
         border-radius: var(--md-sys-shape-corner-medium);
         background: var(--md-sys-color-surface);
@@ -94,13 +98,13 @@ export const fieldStyles = css`
     }
 
     /*
-     * The focused field (M3's 2 px active indicator); :focus-within too, for a field whose focus sits on a part of it.
+     * The focused field has the kit's one ring, on its border; :focus-within too, for a field whose focus sits on a part of it.
      * Dates are text fields in the admin's language (../editing/date-text.ts), not the browser's date input.
      */
     .field input:focus-visible,
     .field input:focus-within {
-        outline: 2px solid var(--md-sys-color-primary);
-        outline-offset: -1px;
+        outline: var(--md-sys-state-focus-indicator-thickness, 3px) solid var(--md-sys-color-secondary);
+        outline-offset: 0;
     }
 
     .hint {
@@ -153,34 +157,5 @@ export const copyStyles = css`
         flex: 1 1 auto;
         flex-direction: column;
         min-inline-size: 0;
-    }
-`;
-
-/**
- * A deep link drawn as a filled button (it opens a provider's page in a new tab): the USGS token page, and Google's
- * page that creates a billing account (M6 setup-ux, finding 3).
- */
-export const linkButtonStyles = css`
-    .link-button {
-        display: inline-flex;
-        gap: 8px;
-        align-items: center;
-        box-sizing: border-box;
-        min-block-size: 48px;
-        padding-inline: 24px;
-        border-radius: var(--md-sys-shape-corner-full);
-        background: var(--md-sys-color-primary);
-        color: var(--md-sys-color-on-primary);
-        font-family: var(--md-sys-typescale-label-large-font);
-        font-size: var(--md-sys-typescale-label-large-size);
-        font-weight: var(--md-sys-typescale-label-large-weight);
-        text-decoration: none;
-
-        --hcm-icon-size: 18px;
-    }
-
-    .link-button:focus-visible {
-        outline: 3px solid var(--md-sys-color-secondary);
-        outline-offset: 2px;
     }
 `;

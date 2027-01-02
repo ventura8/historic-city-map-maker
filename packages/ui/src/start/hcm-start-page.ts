@@ -1,7 +1,8 @@
 /**
  * The public start page (`docs/research/M14-start-your-map.md`): what you get, the cost in honest words, the accounts, then
  * Google's consent, the city and the project, the run, and the one console click no API can do. Every word comes from the
- * `start.*` catalogue, in logical CSS, with no kit element: this page loads before anything exists, and stays small.
+ * `start.*` catalogue, in logical CSS with the kit's typeface, type scale and control styles on native elements (no kit
+ * element): this page loads before anything exists, and stays small.
  */
 import { directionOf, familyLanguage, translateStart, type UiLocale, type StartKey } from '@hcm/shared';
 import { trackFunnel } from '@hcm/shared/funnels';
@@ -10,6 +11,7 @@ import { LitElement, html, nothing, type TemplateResult } from 'lit';
 import { radioStyles } from '../components/radio-styles.js';
 import { defineHcmImageryCensus } from '../census/hcm-imagery-census.js';
 import { defineOnce } from '../components/internal.js';
+import { installFonts } from '../fonts/font-faces.js';
 import { applyTheme } from '../theme/apply.js';
 import { BASELINE_THEME } from '../theme/baseline.js';
 import { defineHcmStartLanguage } from './hcm-start-language.js';
@@ -85,7 +87,7 @@ const valueOf = (event: Event): string => (event.target as HTMLInputElement).val
 
 export class HcmStartPage extends LitElement {
     static override readonly properties = { port: { attribute: false } };
-    static override readonly styles = [radioStyles, startHostStyles, startStyles];
+    static override readonly styles = [radioStyles, ...startStyles, startHostStyles];
 
     declare port: StartPagePort | undefined;
     #unsubscribe: (() => void) | null = null;
@@ -95,6 +97,8 @@ export class HcmStartPage extends LitElement {
     override connectedCallback(): void {
         super.connectedCallback();
         applyTheme(this, BASELINE_THEME, 'system', false);
+        // The kit's typeface, beside the page (scripts/site/src/start/tree.ts puts it there).
+        installFonts(document, './fonts/');
         this.#follow();
     }
 
@@ -348,7 +352,7 @@ export class HcmStartPage extends LitElement {
                         : html`<hcm-imagery-census .box=${port.censusBox()} .locale=${view.locale}></hcm-imagery-census>`
                 }
                 ${this.#projectKind(view, port)}
-                <button type="submit" class="filled" ?disabled=${!port.problems().ready}>
+                <button type="submit" class="button interactive touch-target" ?disabled=${!port.problems().ready}>
                     ${this.#t(form.create ? 'start.plan.go' : 'start.plan.goExisting')}
                 </button>
             </form>`;

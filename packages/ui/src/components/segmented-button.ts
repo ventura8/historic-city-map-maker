@@ -26,10 +26,19 @@ function segmentsOf(options: readonly SegmentOption[] | undefined): string {
     return (options ?? []).map((option) => [option.value, option.label, option.icon ?? ''].join('\u0000')).join('\u0001');
 }
 
+/** A segment's icon: the check mark of the selected one, or its own, if any. */
+function segmentIcon(name: string | undefined): TemplateResult | typeof nothing {
+    return name === undefined || name === '' ? nothing : html`<hcm-icon name=${name}></hcm-icon>`;
+}
+
 /**
  * An M3 Expressive single-select connected button group, with radio-group semantics: one Tab stop on the selected segment, arrow keys
  * (wrapping), Home and End move and select, a click selects. Every selection fires `hcm-change` with `{value}`; the
- * selected segment shows a check mark. A press on the segment already selected fires `hcm-reselect` with `{value}` instead. `label` names the group. When the segments do not fit side by side even with
+ * selected segment shows a check mark. A press on the segment already selected fires `hcm-reselect` with `{value}` instead.
+ * `manual`: the arrow keys only move the focus, and Space, Enter or a click selects, for a choice that acts at once (it asks a
+ * server), where passing over a segment must do nothing. `disabled` keeps the focus: the segments say `aria-disabled` and answer
+ * nothing, so a keyboard user is still there when the choice is free again. `label` names the group.
+ * When the segments do not fit side by side even with
  * their labels wrapped (single words, a narrow dialog, WCAG 1.4.12's text spacing), the group stacks them one per row
  * (`stacked`, set on the next frame after a resize) until its host is again as wide as they need: a row that ran past a
  * dialog's edge made the dialog scroll sideways (the visual audit of 2026-10-17, 360 px).
@@ -39,7 +48,10 @@ export class HcmSegmentedButton extends LitElement {
         options: { attribute: false },
         value: { type: String },
         label: { type: String },
+        disabled: { type: Boolean, reflect: true },
+        manual: { type: Boolean },
         stacked: { type: Boolean, reflect: true },
+        roving: { state: true },
     };
 
     static override readonly styles = [
@@ -123,6 +135,28 @@ export class HcmSegmentedButton extends LitElement {
                 min-height: 48px;
             }
 
+            /* M3 Expressive's connected group: the chosen segment filled in secondary; every one keeps its edge of 3:1. */
+            button[aria-checked='true'] {
+                background: var(--md-sys-color-secondary);
+                color: var(--md-sys-color-on-secondary);
+            }
+
+            /* Dimmed by colour, not by opacity: the ring of a focused segment stays whole. */
+            :host([disabled]) button {
+                border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+                background: none;
+                color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+                cursor: default;
+            }
+
+            :host([disabled]) button[aria-checked='true'] {
+                background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+            }
+
+            :host([disabled]) button::before {
+                opacity: 0;
+            }
+
             :host(:not([stacked])) button:first-child {
                 border-start-start-radius: var(--segment-pill);
                 border-end-start-radius: var(--segment-pill);
@@ -143,17 +177,15 @@ export class HcmSegmentedButton extends LitElement {
                 border-end-end-radius: var(--md-sys-shape-corner-large);
             }
 
-            /* M3 Expressive's connected group: the chosen segment filled in secondary; every one keeps its edge of 3:1. */
-            button[aria-checked='true'] {
-                background: var(--md-sys-color-secondary);
-                color: var(--md-sys-color-on-secondary);
-            }
-
             :host([stacked]) button[aria-checked='true'] {
                 border-radius: var(--segment-pill);
             }
 
             @media (forced-colors: active) {
+                :host([disabled]) button {
+                    color: GrayText;
+                }
+
                 button[aria-checked='true'] {
                     outline: 2px solid Highlight;
                     outline-offset: -3px;
@@ -165,7 +197,13 @@ export class HcmSegmentedButton extends LitElement {
     declare options: readonly SegmentOption[];
     declare value: string;
     declare label: string;
+    /** No segment answers: what the choice changes is busy. */
+    declare disabled: boolean;
+    /** The arrow keys move the focus without selecting. */
+    declare manual: boolean;
     declare stacked: boolean;
+    /** `manual`: the segment the focus is on, the group's Tab stop until the focus leaves; else null. */
+    declare private roving: string | null;
 
     /** The width the segments need side by side, measured when they last overflowed. */
     private needed = 0;
@@ -179,7 +217,10 @@ export class HcmSegmentedButton extends LitElement {
         this.options = [];
         this.value = '';
         this.label = '';
+        this.disabled = false;
+        this.manual = false;
         this.stacked = false;
+        this.roving = null;
     }
 
     override connectedCallback(): void {
@@ -228,31 +269,42 @@ export class HcmSegmentedButton extends LitElement {
     }
 
     override render(): TemplateResult {
-        const tabStop = this.options.some((option) => option.value === this.value) ? this.value : this.options[0]?.value;
-        return html`<div class="group" role="radiogroup" aria-label=${this.label} @keydown=${this.onKeyDown}>
+        const stop = this.roving ?? this.value;
+        const tabStop = this.options.some((option) => option.value === stop) ? stop : this.options[0]?.value;
+        return html`<div
+            class="group"
+            role="radiogroup"
+            aria-label=${this.label}
+            @keydown=${this.onKeyDown}
+            @focusin=${this.onFocusIn}
+            @focusout=${this.onFocusOut}
+        >
             ${this.options.map((option) => this.renderOption(option, option.value === tabStop))}
         </div>`;
     }
 
     private renderOption(option: SegmentOption, tabStop: boolean): TemplateResult {
         const checked = option.value === this.value;
-        const icon = checked ? 'check' : (option.icon ?? '');
         return html`<button
             class="interactive touch-target label-large"
             role="radio"
             aria-checked=${String(checked)}
             tabindex=${tabStop ? '0' : '-1'}
             data-value=${option.value}
+            aria-disabled=${this.disabled ? 'true' : nothing}
             lang=${ifDefined(option.lang)}
             @click=${() => {
                 this.select(option.value);
             }}
         >
-            ${icon === '' ? nothing : html`<hcm-icon name=${icon}></hcm-icon>`}<span>${option.label}</span>
+            ${segmentIcon(checked ? 'check' : option.icon)}<span>${option.label}</span>
         </button>`;
     }
 
     private select(value: string): void {
+        if (this.disabled) {
+            return;
+        }
         if (value !== this.value) {
             this.value = value;
             emit(this, 'hcm-change', { value });
@@ -262,16 +314,35 @@ export class HcmSegmentedButton extends LitElement {
     }
 
     private readonly onKeyDown = (event: KeyboardEvent): void => {
-        const index = this.options.findIndex((option) => option.value === this.value);
+        const from = this.roving ?? this.value;
+        const index = this.options.findIndex((option) => option.value === from);
         const target = this.options[this.keyIndex(event.key, index)];
         if (target === undefined) {
             return;
         }
         event.preventDefault();
-        this.select(target.value);
+        if (this.manual) {
+            this.roving = target.value;
+        } else {
+            this.select(target.value);
+        }
         void this.updateComplete.then(() => {
-            this.renderRoot.querySelector<HTMLElement>(`[aria-checked='true']`)?.focus();
+            this.renderRoot.querySelector<HTMLElement>(`[tabindex='0']`)?.focus();
         });
+    };
+
+    /** `manual`: the focused segment, by a key or a click, is where the next arrow key starts. */
+    private readonly onFocusIn = (event: FocusEvent): void => {
+        if (this.manual) {
+            this.roving = (event.target as HTMLElement).dataset['value'] ?? null;
+        }
+    };
+
+    /** The focus left the group: its Tab stop is the selected segment again. */
+    private readonly onFocusOut = (event: FocusEvent): void => {
+        if (!(event.relatedTarget instanceof Node && this.renderRoot.contains(event.relatedTarget))) {
+            this.roving = null;
+        }
     };
 
     /** The option index a key moves to (wrapping), or -1 for a key the group does not handle. */

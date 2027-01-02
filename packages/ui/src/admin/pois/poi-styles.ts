@@ -152,12 +152,6 @@ export const poiStyles = [
             gap: 12px;
         }
 
-        .field textarea {
-            min-block-size: 96px;
-            padding-block: 12px;
-            resize: vertical;
-        }
-
         .preview {
             padding: 12px 16px;
             border: 1px dashed var(--md-sys-color-outline-variant, CanvasText);

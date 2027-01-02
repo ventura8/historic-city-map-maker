@@ -162,6 +162,79 @@ describe('<hcm-segmented-button>', () => {
     });
 });
 
+describe('<hcm-segmented-button> for a choice that acts at once', () => {
+    afterEach(cleanup);
+
+    async function manual(): Promise<HcmSegmentedButton> {
+        const box = await fixture<HTMLElement>(
+            html`<div>
+                <hcm-segmented-button manual .options=${THEMES} value="system" label="Temă"></hcm-segmented-button><button>After</button>
+            </div>`,
+        );
+        return part(box, 'hcm-segmented-button') as HcmSegmentedButton;
+    }
+
+    function focused(element: HcmSegmentedButton): string | undefined {
+        return element.shadowRoot?.activeElement?.getAttribute('data-value') ?? undefined;
+    }
+
+    it('happyPath_theArrowsOnlyMoveTheFocusAndEnterSelects', async () => {
+        const element = await manual();
+        const changes = recordEvents(element, 'hcm-change');
+        shadowPart(element, '[data-value="system"]').focus();
+
+        await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+        await vi.waitFor(() => {
+            expect(focused(element)).toBe('dark');
+        });
+        expect(changes).toEqual([]);
+        expect(element.value).toBe('system');
+        expect(radios(element).map((radio) => radio.tabIndex)).toEqual([-1, -1, 0]);
+
+        await userEvent.keyboard('{Enter}');
+        expect(changes).toEqual([{ value: 'dark' }]);
+    });
+
+    it('happyPath_leavingTheGroupMakesTheSelectionItsTabStopAgain', async () => {
+        const element = await manual();
+        shadowPart(element, '[data-value="system"]').focus();
+        await userEvent.keyboard('{End}');
+        await vi.waitFor(() => {
+            expect(focused(element)).toBe('dark');
+        });
+
+        await userEvent.keyboard('{Tab}');
+        await element.updateComplete;
+
+        expect(document.activeElement?.textContent).toBe('After');
+        expect(radios(element).map((radio) => radio.tabIndex)).toEqual([0, -1, -1]);
+    });
+
+    it('badPath_disabledItKeepsTheFocusAndAnswersNothing', async () => {
+        const element = await group('light');
+        const changes = recordEvents(element, 'hcm-change');
+        recordEvents(element, 'hcm-reselect', changes);
+        const selected = shadowPart(element, '[data-value="light"]');
+        selected.focus();
+        element.disabled = true;
+        await element.updateComplete;
+
+        expect(radios(element).map((radio) => radio.getAttribute('aria-disabled'))).toEqual(['true', 'true', 'true']);
+        selected.click();
+        shadowPart(element, '[data-value="dark"]').click();
+        await userEvent.keyboard('{ArrowRight}');
+        await element.updateComplete;
+
+        expect(changes).toEqual([]);
+        expect(element.value).toBe('light');
+        expect(focused(element)).toBe('light');
+        expect(await axeViolations(element)).toEqual([]);
+        element.disabled = false;
+        await element.updateComplete;
+        expect(selected.hasAttribute('aria-disabled')).toBe(false);
+    });
+});
+
 describe('<hcm-segmented-button> too wide for its container', () => {
     afterEach(cleanup);
 

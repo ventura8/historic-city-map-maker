@@ -159,19 +159,6 @@ function screen(context: PartContext, view: HouseholdViewPort, kind: WorkerOsPor
         ${copyable(context, 'address', [t('adminWorkerHousehold.address'), view.link, 'adminWorkerHousehold.copyAddress'])} ${windows}`;
 }
 
-/** One kind of computer: the chosen one tonal and pressed (a group of buttons wraps on a phone, as a segmented row cannot). */
-function kindButton(context: PartContext, value: AddKindPort, chosen: AddKindPort): TemplateResult {
-    return html`<hcm-button
-        variant=${value === chosen ? 'tonal' : 'text'}
-        .pressed=${value === chosen}
-        data-kind=${value}
-        @click=${() => {
-            context.household.intents.add(value);
-        }}
-        >${context.t(`adminWorkerHousehold.kind.${value}`)}</hcm-button
-    >`;
-}
-
 function devicePanel(context: PartContext, view: HouseholdViewPort): TemplateResult {
     const submit = (event: SubmitEvent): void => {
         event.preventDefault();
@@ -181,11 +168,13 @@ function devicePanel(context: PartContext, view: HouseholdViewPort): TemplateRes
         void context.household.intents.approve(code.trim().toLowerCase());
     };
     return html`<form @submit=${submit}>
-        <label
-            >${context.t('adminWorkerHousehold.codeLabel')}
-            <input name="code" required maxlength="12" pattern="[a-fA-F0-9]{6}-[0-9]{5}" autocomplete="off" spellcheck="false" />
-        </label>
-        <button type="submit" ?disabled=${view.acting !== null}>${context.t('adminWorkerHousehold.connect')}</button>
+        <div class="field">
+            <label for="code">${context.t('adminWorkerHousehold.codeLabel')}</label>
+            <input id="code" name="code" required maxlength="12" pattern="[a-fA-F0-9]{6}-[0-9]{5}" autocomplete="off" spellcheck="false" />
+        </div>
+        <button type="submit" class="button interactive touch-target" ?disabled=${view.acting !== null}>
+            ${context.t('adminWorkerHousehold.connect')}
+        </button>
         <p role="status">${view.approval ? context.t(`adminWorkerHousehold.device.${view.approval}`) : ''}</p>
     </form>`;
 }
@@ -215,9 +204,16 @@ export function addPanel(context: PartContext, view: HouseholdViewPort): Templat
         </div>`;
     }
     return html`<div class="add" data-adding=${kind}>
-        <div class="actions" role="group" aria-label=${t('adminWorkerHousehold.addKind')}>
-            ${ADD_KINDS.map((value) => kindButton(context, value, kind))}
-        </div>
+        <hcm-segmented-button
+            manual
+            data-kinds
+            .label=${t('adminWorkerHousehold.addKind')}
+            .options=${ADD_KINDS.map((value) => ({ value, label: t(`adminWorkerHousehold.kind.${value}`) }))}
+            .value=${kind}
+            @hcm-change=${(event: CustomEvent<{ readonly value: AddKindPort }>) => {
+                household.intents.add(event.detail.value);
+            }}
+        ></hcm-segmented-button>
         ${choice(context, view, kind)}
         <div class="actions">
             <hcm-button
