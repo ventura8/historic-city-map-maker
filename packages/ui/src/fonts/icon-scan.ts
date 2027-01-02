@@ -5,12 +5,12 @@
 // * a literal icon attribute or property, and a literal `name` attribute on `hcm-icon` alone (any element may have a name);
 // * the literal outcomes of a hole of either: a literal after `?` or `:`, or the whole hole, is an outcome; a literal
 //   compared against is not, nor an expression with no literal;
-// * a literal a page's own button helper takes after its label (the Review page asked for one the font did not have, 2027-01-02).
+// * a literal a page's own button helper takes after its text (the Review page asked for one the font did not have, 2027-01-02).
 const NAME = String.raw`[a-z][a-z0-9_]*`;
 const LITERAL = new RegExp(String.raw`\bicon(?:=|: )["'](${NAME})["']`, 'g');
 const ICON_NAME = new RegExp(String.raw`<hcm-icon\b[^>]*?\sname="(${NAME})"`, 'g');
 const HOLE = /(?:\bicon=|<hcm-icon\b[^>]*?\sname=)\$\{([^}]*)\}/g;
-const HELPER = new RegExp(String.raw`#button\((?:[^()]|\([^()]*\))*?,\s*'(${NAME})'`, 'g');
+const HELPER = new RegExp(String.raw`#button\(\w+Text\([^()]*\),\s*'(${NAME})'`, 'g');
 const OUTCOME = new RegExp(String.raw`(?:^\s*|[?:]\s*)'(${NAME})'`, 'g');
 
 function firstGroups(source: string, pattern: RegExp): string[] {

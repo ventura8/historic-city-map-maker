@@ -27,7 +27,7 @@ describe('iconNamesIn', () => {
     });
 
     it('happyPath_theIconAPagesButtonHelperTakes', () => {
-        const source = "this.#button(contentText(locale, 'adminContent.review.block'), 'block', ask) this.#button(label, icon, act)";
+        const source = "this.#button(contentText(locale, 'adminContent.review.block'), 'block', ask) this.#button(view, 'cloud', true)";
 
         expect(iconNamesIn(source)).toEqual(['block']);
     });
