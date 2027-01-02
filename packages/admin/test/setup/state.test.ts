@@ -202,7 +202,14 @@ describe('availability', () => {
 describe('withStep and withCount', () => {
     it('badPath_aGreenAnalyticsCardStaysOpenUntilItsStreamSettingIsDone', () => {
         const base = {
-            ...done(withChecksAnswered(initialSetupState(createHarness().host, 'normal')), 'signIn', 'billing', 'provision', 'deploy', 'claim'),
+            ...done(
+                withChecksAnswered(initialSetupState(createHarness().host, 'normal')),
+                'signIn',
+                'billing',
+                'provision',
+                'deploy',
+                'claim',
+            ),
             openStep: 'analytics' as const,
         };
 

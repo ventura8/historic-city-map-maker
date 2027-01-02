@@ -52,8 +52,12 @@ def gaps(matrix: list[Job]) -> list[str]:
         taken[job["tier"]].append(index)
         totals[job["tier"]].add(total)
     mixed = [f"{tier}: totals {sorted(found)}" for tier, found in totals.items() if len(found) > 1]
-    holes = [f"{tier}: slices {sorted(taken[tier])}" for tier in taken if sorted(taken[tier]) != list(range(1, max(totals[tier]) + 1))]
-    return mixed + holes
+    return mixed + holes(taken, totals)
+
+
+def holes(taken: dict[str, list[int]], totals: dict[str, set[int]]) -> list[str]:
+    """The tiers whose slices are not each of 1..total exactly once."""
+    return [f"{tier}: slices {sorted(found)}" for tier, found in taken.items() if sorted(found) != list(range(1, max(totals[tier]) + 1))]
 
 
 @pytest.mark.parametrize(("workflow", "tiers"), [("ci.yml", PUSH_TIERS), ("nightly.yml", PUSH_TIERS | NIGHTLY_ONLY)])
@@ -92,14 +96,19 @@ def test_bad_path_a_missing_or_repeated_slice_is_named(shards: list[str], proble
     assert problem in gaps([{"tier": "fn", "shard": shard} for shard in shards])
 
 
+def workflow_steps() -> list[tuple[str, dict[str, Any]]]:
+    """Every step of every workflow, with its file's name."""
+    paths = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+    files = [(path.name, YAML(typ="safe").load(path.read_text(encoding="utf-8"))) for path in paths]
+    return [(name, step) for name, parsed in files for job in parsed["jobs"].values() for step in job.get("steps", [])]
+
+
 def test_bad_path_a_step_that_pipes_its_stage_needs_pipefail() -> None:
     """`bash -e` without `shell: bash` has no pipefail: tee's 0 hid a failed nightly stage until 2027-01-02."""
-    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
-        parsed: Any = YAML(typ="safe").load(path.read_text(encoding="utf-8"))
-        for job in parsed["jobs"].values():
-            for step in job.get("steps", []):
-                if "run-all-checks.sh" in step.get("run", "") and "|" in step["run"]:
-                    assert step.get("shell") == "bash", f"{path.name}: {step.get('name')}"
+    piped = [(name, step) for name, step in workflow_steps() if "run-all-checks.sh" in step.get("run", "") and "|" in step["run"]]
+
+    assert piped
+    assert [f"{name}: {step.get('name')}" for name, step in piped if step.get("shell") != "bash"] == []
 
 
 def test_bad_path_a_nightly_stage_stops_before_its_job_does() -> None:
